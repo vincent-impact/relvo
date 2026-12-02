@@ -253,6 +253,15 @@
   "en_cours": "Une conversation par personne",
   "journal": [
     {
+      "date": "2026-12-02",
+      "entrees": [
+        {
+          "type": "new",
+          "texte": "Dans l'échange avec Relvo, annuler la suppression d'une tâche la fait revenir exactement comme elle était."
+        }
+      ]
+    },
+    {
       "date": "2026-11-25",
       "entrees": [
         {

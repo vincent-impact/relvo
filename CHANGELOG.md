@@ -4,6 +4,10 @@
      Ne pas éditer à la main. Depuis la reprise, une entrée s'écrit dans le
      pied « Client: » du commit ; avant elle, dans backlog/journal-client.md. -->
 
+## 2026-12-02
+
+- **Nouveau** — Dans l'échange avec Relvo, annuler la suppression d'une tâche la fait revenir exactement comme elle était.
+
 ## 2026-11-25
 
 - **Nouveau** — Dans un groupe WhatsApp, quand quelqu'un répond à l'un de vos messages, Relvo le traite comme une mention : il lit l'échange et vous pose la tâche s'il y en a une.
