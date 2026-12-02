@@ -2883,8 +2883,8 @@ nettoyage peut effacer une conversation e-mail vidée dont une tâche dépend en
 
 ### Le banc d'essai de la lecture : une commande, et ce qu'elle trouve d'emblée
 
-**`tranché`**, sauf le dernier point · Par le dirigeant, le 2026-12-02 — « oui pour tout » sur
-les huit points du plan de M31.1. Commande : `pnpm --filter web eval:lecture`.
+**`tranché`** · Par le dirigeant, le 2026-12-02 — « oui pour tout » sur les huit points du plan
+de M31.1 ; la palette, le même jour. Commande : `pnpm --filter web eval:lecture`.
 
 **Le cœur de la lecture vit déjà là où elle tournera** (`apps/web/src/server/ia/lecture/`) : les
 consignes, le schéma de sortie, le message creux, la proposition des candidats, le contexte de
@@ -2919,15 +2919,44 @@ appels pour 0,067 €, soit 0,052 centime par appel (0,050 à la passe 4), 77 % 
 cache (77 %) ; la production avait coûté 0,127 € sur les mêmes messages. Cette passe a précédé la
 correction du filtre : cinq messages y ont été lus qui auraient été écartés sans appel.
 
-**À trancher par le dirigeant — la palette.** Le jeu de cas écrits donne cinq réponses attendues
-sur six. Le sixième échoue à chaque essai (huit sur huit) : « Une palette de frites est bloquée
-à Narbonne. Vous pouvez m'envoyer le BL signé ? » — l'exemple même de l'étude, qui en attend un
-sujet avec sa tâche. La lecture répond : une tâche, sans sujet. Les consignes lui donnent raison
-à la lettre — « réponds non quand une seule action règle la question : […] envoyer un document
-demandé ». Deux issues : le cas a tort, et une palette bloquée n'est qu'une tâche tant que
-l'échange ne se poursuit pas ; ou les consignes ont tort, et un incident de livraison « va se
-suivre » même quand une seule action est demandée (à régler dans M31.6). Le cas reste écrit
-comme l'étude le veut : le banc le signale tant que ce n'est pas tranché.
+**La palette : le cas a raison, les consignes sont à régler.** Le jeu de cas écrits donne cinq
+réponses attendues sur six. Le sixième échoue à chaque essai (huit sur huit) : « Une palette de
+frites est bloquée à Narbonne. Vous pouvez m'envoyer le BL signé ? » — l'exemple même de l'étude,
+qui en attend un sujet avec sa tâche. La lecture répond : une tâche, sans sujet. Les consignes
+lui donnent raison à la lettre — « réponds non quand une seule action règle la question : […]
+envoyer un document demandé ». Tranché par le dirigeant : c'est un sujet. **Même quand une seule
+tâche est demandée, un message ouvre un sujet si la chose est urgente et que ses conséquences
+peuvent être lourdes.** Ce sujet ira le plus souvent dans un dossier que le dirigeant a déjà
+créé — les gérants de magasins classent par magasin. Les consignes de l'ouverture se règlent
+dans M31.6 ; d'ici là le banc signale le cas, et c'est voulu.
+
+### Le sujet reste : c'est le liant entre les messages et les tâches
+
+**`tranché`** · Par le dirigeant, le 2026-12-02, après avoir envisagé de le faire disparaître.
+
+**Ce qui a été envisagé.** Un modèle à deux notions : le **dossier** pour classer, la **tâche**
+pour agir. Le dossier devient le projet et embarque ses dossiers, ses conversations, ses tâches,
+ses documents et ses automatisations ; les tâches urgentes remplacent les tickets. Les raisons :
+la confusion entre dossier et sujet ; un sujet que les uns emploient comme un ticket (court
+terme) et les autres comme un projet (long terme) ; deux besoins seulement chez les
+utilisateurs, classer et agir.
+
+**Ce que le compte du dirigeant en disait** (production, lecture seule, agrégats) : sur 37
+sujets, 11 ont la forme d'un ticket — une conversation, deux tâches au plus, sept jours au plus
+—, 9 celle d'un projet — plusieurs conversations, plus de sept jours —, 17 sont entre les deux ;
+16 n'ont pas de dossier, et le compte n'a que 4 dossiers. Le même mot couvre bien deux usages.
+
+**Pourquoi le sujet reste.** Le dirigeant a essayé le modèle sur plusieurs sujets : il a des
+trous. Le sujet est le **liant** entre plusieurs messages et plusieurs tâches ; il assure leur
+continuité. À mi-chemin entre la tâche, très atomique, et le dossier, macroscopique, c'est lui
+qui donne un sens immédiat à l'activité en cours. La refonte M30 à M33 continue comme prévu.
+
+**Gardé en réserve**, si la question revient — ce que le sujet porte et qu'il faudrait reloger :
+il se ferme, quand un dossier ne se ferme pas ; il relie plusieurs conversations et plusieurs
+tâches d'une même histoire ; il dit où on en est ; il décide de ce que Relvo garde (le nettoyage
+à trente jours, les pièces stockées) ; il porte l'urgence. Et les questions restées sans
+réponse : qui crée le dossier d'un projet, si Relvo ne doit pas recréer le sujet sous un autre
+nom ; si un dossier se termine ; ce que Relvo garde quand rien ne se ferme.
 
 ### Le journal d'un sujet ne sert pas
 

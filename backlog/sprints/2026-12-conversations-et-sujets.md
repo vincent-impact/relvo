@@ -11,8 +11,9 @@
 > quatre épiques sur la page de suivi et joue la migration en production — sur le mot du
 > dirigeant seulement.
 >
-> **À trancher avant de régler les consignes** : la palette (`ecarts`, « Le banc d'essai de la
-> lecture… ») — le cas phare de l'étude attend un sujet, la lecture rend une tâche seule.
+> **La palette est tranchée** (`ecarts`, « Le banc d'essai de la lecture… ») : c'est un sujet —
+> une seule tâche suffit quand la chose est urgente et lourde de conséquences. Les consignes se
+> règlent dans M31.6 ; d'ici là `eval:lecture --cas` signale le cas, et c'est voulu.
 >
 > **La suite** : l'identité, M30.1, M30.2 et la reprise M30.7 — **préparées avec le
 > dirigeant**, la reprise simulée avant d'être exécutée, son compte en premier.
@@ -62,6 +63,9 @@ des conversations sans rapport.
 - **La nature d'une conversation est posée par Relvo seul** (2026-12-02) : le dirigeant ne la
   règle pas. On y reviendra si le besoin s'en fait sentir.
 - **Annuler la suppression d'une tâche lui rend son état exact** (2026-12-02).
+- **Le sujet reste** (2026-12-02) : le dirigeant a envisagé un modèle à deux notions, dossier
+  et tâche, puis l'a écarté — le sujet est le liant entre plusieurs messages et plusieurs
+  tâches. La décomposition est gardée en réserve dans `ecarts`, « Le sujet reste ».
 
 **Ce qui reste ouvert.**
 
@@ -132,7 +136,7 @@ nouveau modèle et leur actualité de départ (`lecture/etat.ts`). À M30.1 et M
 se lira en base. La nature de départ est celle du dernier avis de tri : quand la migration de
 M30 sera en production, lire la nature tenue.
 
-**Vérifié.** Les six cas : cinq justes, la palette en échec stable. Une passe sur la base
+**Vérifié.** Les six cas : cinq justes, la palette en échec stable — le cas a raison, M31.6 règle les consignes. Une passe sur la base
 locale. Une passe de sept jours sur le seul compte du dirigeant, en production, lecture seule :
 128 appels, 0,067 €, dans les ordres de grandeur de la passe 4 (`ecarts`). ⚠️ **Aucune passe
 n'a été lancée sur les comptes des testeurs** : celle des neuf comptes attend un accord.
