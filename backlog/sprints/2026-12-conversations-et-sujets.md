@@ -50,7 +50,12 @@
 > écrire sur des données réelles, lire le contenu de son courrier. Les décisions de détail se
 > consignent dans `ecarts`.
 >
-> **La suite** : M31.6 à M31.9, chaque question réglée contre le banc. ⚠️ Deux
+> **L'ouverture est construite, non branchée, et la lecture a été relue** (huitième tranche,
+> plus bas) : M31.6. Sur le compte d'un testeur que le dirigeant a nommé, là où la lecture
+> s'écarte de la production, c'est elle qui a raison. Une salve de notices d'appel ne coûte
+> plus d'appel : un quart des événements de ce compte.
+>
+> **La suite** : M31.7 à M31.9, chaque question réglée contre le banc. ⚠️ Deux
 > versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
 > une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
 > dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
@@ -336,6 +341,25 @@ et 0,076 €. ⚠️ **Aucun compte de testeur n'a été lu.**
 **Ce que la tranche a trouvé** (`ecarts`) : le trou est fermé, l'effet est petit — le jugement
 du modèle décide, et rien dans les agrégats ne dit s'il a raison. La formulation d'une question
 pèse autant que la règle.
+
+## La huitième tranche — M31.6, l'ouverture, et la relecture des décisions (2026-12-02)
+
+**Ce qui est construit.**
+
+- **La question 3** : l'urgence, quatrième critère, regardé avant les autres ; les instructions
+  du dirigeant priment quand elles parlent de ce qui mérite d'être suivi.
+- **La partie fixe** porte les instructions écrites pour tout le compte (`blocCompteLecture`,
+  `getLectureAccount`), bornées ; le budget de la partie fixe est relevé d'autant.
+- **Rien à lire** (`avantLecture`, `estNotice`) : une salve de notices d'appel ou de messages
+  vides ne coûte aucun appel, même avec une tâche ouverte.
+- **Faible ou nul** : le même interlocuteur seul ne fait pas un lien.
+
+**Vérifié.** Les tables de cas. Les douze cas contre le modèle, trois fois : onze ou douze
+justes, la palette toujours. Trois jours du compte du testeur nommé, deux fois, et sept jours
+du compte du dirigeant, en production et en lecture seule. Le détail lu a été effacé.
+
+**Ce que la tranche a trouvé** (`ecarts`) : la lecture a raison là où elle s'écarte de la
+production ; elle coûte 0,143 € là où la production en dépensait 0,241 €.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

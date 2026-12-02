@@ -74,7 +74,8 @@
         "chemin": ["nouveau", "nouveau-proche"],
         "sujet": null,
         "tachesMin": 1,
-        "tachesMax": 1
+        "tachesMax": 1,
+        "critere": ["urgence", "suivi"]
       },
       "reponse": {
         "creux": false,
@@ -86,7 +87,7 @@
         "liaison_force": "nul",
         "liaison_commun": null,
         "merite_sujet": true,
-        "critere": "suivi",
+        "critere": "urgence",
         "titre_sujet": "Palette de frites bloquée à Narbonne",
         "dossier": "Fournisseurs › Sauces du Sud",
         "taches": [

@@ -22,6 +22,7 @@ export type Lecteur = Pick<
   | "folder"
   | "task"
   | "eventLog"
+  | "knowledgeDocument"
 >;
 
 export type TypeConversation = "email_subject" | "whatsapp_direct";
@@ -138,6 +139,8 @@ export type Compte = {
   dirigeant: string;
   /** Les boîtes et messageries ACTIVES : ce sur quoi le courrier arrive. */
   messageries: string[];
+  /** Les instructions écrites pour tout le compte : les notes lues de « Général ». */
+  instructions: { titre: string; contenu: string }[];
 };
 /** Une tâche ouverte au début de la fenêtre, avec la conversation de son message. */
 export type TacheProd = {
@@ -230,6 +233,16 @@ export async function chargerComptes(
       config: { select: { provider: true } },
     },
   });
+  const notes = await db.knowledgeDocument.findMany({
+    where: {
+      accountId: { in: comptes.map((c) => c.id) },
+      kind: "note",
+      absorptionStatus: "read",
+      folder: { isDefault: true },
+    },
+    select: { accountId: true, name: true, content: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
   return comptes.map((c) => {
     const siens = canaux.filter((b) => b.accountId === c.id);
     return {
@@ -250,6 +263,9 @@ export async function chargerComptes(
         .filter((b) => b.isActive)
         .map((b) => b.identifier)
         .sort(),
+      instructions: notes
+        .filter((n) => n.accountId === c.id)
+        .map((n) => ({ titre: n.name, contenu: n.content ?? "" })),
     };
   });
 }

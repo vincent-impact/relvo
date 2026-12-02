@@ -193,9 +193,10 @@ function ligneCandidat(k: {
 /**
  * Budgets en jetons (estimés) de la PARTIE FIXE — dépassement = test rouge.
  * Les consignes sont payées par tous les comptes à chaque lecture ; le compte
- * porte ses dossiers, chemin et description, jamais leurs instructions.
+ * porte ses dossiers, chemin et description, et les instructions écrites
+ * pour tout le compte, bornées — jamais celles d'un dossier.
  */
-export const BUDGET_LECTURE = { consignes: 2_700, compte: 1_100 } as const;
+export const BUDGET_LECTURE = { consignes: 3_000, compte: 1_900 } as const;
 
 export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   e: EntreeContexte<S, T>,

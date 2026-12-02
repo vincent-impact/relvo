@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  CRITERES_OUVERTURE,
   NATURES_LECTURE,
   SortieLecture,
   contexteLecture,
@@ -86,7 +87,7 @@ export const casSchema = z.object({
     chemin: z.array(z.enum(CHEMINS)).min(1),
     /** La référence du sujet rejoint, ou null quand aucun sujet existant ne doit l'être. */
     sujet: z.string().nullable(),
-    critere: z.array(z.enum(["suivi", "engagement", "piece"])).optional(),
+    critere: z.array(z.enum(CRITERES_OUVERTURE)).optional(),
     /** Le sujet qui s'ouvre est marqué « proche de » l'un de ceux-ci. */
     procheDe: z.array(z.string()).optional(),
     tachesMin: z.number().int(),
@@ -106,6 +107,9 @@ export const jeuSchema = z.object({
     dossiers: z.array(
       z.object({ nom: z.string(), description: z.string().nullable() }),
     ),
+    instructions: z
+      .array(z.object({ titre: z.string(), contenu: z.string() }))
+      .default([]),
   }),
   cas: z.array(casSchema),
 });
@@ -116,8 +120,8 @@ type TacheDuCas = Cas["taches"][number] & { at: number };
 
 /** Le compte du jeu, tel que la lecture lit celui d'un vrai compte. */
 export function compteDuJeu(jeu: Jeu): CompteLecture {
-  const { dossiers, ...compte } = jeu.compte;
-  return { ...compte, domaines: dossiers };
+  const { dossiers, instructions, ...compte } = jeu.compte;
+  return { ...compte, domaines: dossiers, instructionsGenerales: instructions };
 }
 
 /** Le contexte de l'appel pour un cas — le même que celui d'une vraie conversation. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createFolder,
+  createNote,
   createSubject,
   ecrireActualite,
   getLectureAccount,
@@ -74,9 +75,45 @@ describe("getLectureAccount", () => {
         { nom: "Fournisseurs", description: "Achats et livraisons" },
         { nom: "Fournisseurs › Sauces du Sud", description: null },
       ],
+      instructionsGenerales: [],
     });
     // Deux lectures du même compte : la même partie fixe, à l'octet.
     expect(await getLectureAccount(db, account.id)).toEqual(compte);
+  });
+
+  it("rend les instructions écrites pour tout le compte : les notes de « Général », par nom", async () => {
+    const { account, db } = await makeAccount("lecture-regles@relvo.test");
+    const general = await prisma.folder.findFirstOrThrow({
+      where: { accountId: account.id, isDefault: true },
+    });
+    const fournisseurs = await createFolder(db, { name: "Fournisseurs" });
+    await createNote(db, {
+      folderId: general.id,
+      name: "Urgences",
+      content: "Une panne de froid est toujours urgente.",
+    });
+    await createNote(db, {
+      folderId: general.id,
+      name: "Franchises",
+      content: "Toute demande d'un franchisé mérite un sujet.",
+    });
+    // L'instruction d'un dossier n'est pas une instruction de tout le compte.
+    await createNote(db, {
+      folderId: fournisseurs.id,
+      name: "Sauces",
+      content: "Toujours demander le BL.",
+    });
+    const compte = await getLectureAccount(db, account.id);
+    expect(compte.instructionsGenerales).toEqual([
+      {
+        titre: "Franchises",
+        contenu: "Toute demande d'un franchisé mérite un sujet.",
+      },
+      {
+        titre: "Urgences",
+        contenu: "Une panne de froid est toujours urgente.",
+      },
+    ]);
   });
 
   it("ne lit que le compte du client donné", async () => {

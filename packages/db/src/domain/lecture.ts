@@ -1,6 +1,8 @@
 import {
+  AbsorptionStatus,
   ChannelType,
   ConversationType,
+  KnowledgeKind,
   SubjectStatus,
 } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
@@ -37,14 +39,20 @@ export type LectureAccountProjection = {
   secteurs: ("food" | "construction" | "other")[];
   /** Les dossiers actifs par leur CHEMIN, en ordre d'arbre, « Général » exclu. */
   domaines: { nom: string; description: string | null }[];
+  /**
+   * Les instructions que le dirigeant a écrites pour tout son compte — les
+   * notes LUES de « Général », par nom. Elles précisent ce qui mérite d'être
+   * suivi (M31.6).
+   */
+  instructionsGenerales: { titre: string; contenu: string }[];
 };
 
-/** Le compte tel que la lecture le lit — trois lectures, aucune écriture. */
+/** Le compte tel que la lecture le lit — quatre lectures, aucune écriture. */
 export async function getLectureAccount(
   db: TenantDb,
   accountId: string,
 ): Promise<LectureAccountProjection> {
-  const [account, folders, channels] = await Promise.all([
+  const [account, folders, channels, instructions] = await Promise.all([
     db.account.findUnique({
       where: { id: accountId },
       select: { firstName: true, lastName: true, sectors: true },
@@ -72,6 +80,15 @@ export async function getLectureAccount(
       select: { identifier: true },
       orderBy: { identifier: "asc" },
     }),
+    db.knowledgeDocument.findMany({
+      where: {
+        kind: KnowledgeKind.note,
+        absorptionStatus: AbsorptionStatus.read,
+        folder: { isDefault: true },
+      },
+      select: { name: true, content: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    }),
   ]);
   const compte = assertFound(account, "Compte");
   const description = new Map(folders.map((f) => [f.id, f.description]));
@@ -83,6 +100,10 @@ export async function getLectureAccount(
     domaines: arbreOrdonne(new Map(folders.map((f) => [f.id, f]))).map((f) => ({
       nom: f.path,
       description: description.get(f.id) ?? null,
+    })),
+    instructionsGenerales: instructions.map((i) => ({
+      titre: i.name,
+      contenu: i.content ?? "",
     })),
   };
 }

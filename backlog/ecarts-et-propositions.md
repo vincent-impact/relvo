@@ -3238,6 +3238,48 @@ les tarifs hésitent encore entre lien nul et lien faible.
 sujet, et le modèle juge presque toujours que l'échange ne mérite pas de sujet — même au
 cinquième message. « Cela va se suivre » devrait se lire aussi de ce qui s'est déjà suivi.
 
+### L'ouverture, et ce que la relecture a montré
+
+**`tranché`** par délégation · Le 2026-12-02, le dirigeant a autorisé la lecture du détail des
+décisions sur son compte, et de préférence sur celui d'un testeur qu'il a nommé, plus proche de
+l'usage réel. Trois jours de ce compte ont été rejoués deux fois, en lecture seule, le détail
+gardé hors du dépôt puis effacé ; rien de son courrier n'est écrit ici.
+
+**Là où la lecture s'écarte de la production, c'est elle qui a raison.** Un échantillon relu de
+ce que la production gardait dans le sujet en cours et que la lecture en sort : des messages
+sans rapport avec ce sujet — un autre local, un autre contrat, une revue de presse —, versés là
+parce que le fil était écouté. C'est le mélange que les testeurs reprochent. Les liaisons
+relues rattachent à bon escient, neuf fois sur onze ; les sujets ouverts sont de vrais sujets.
+Le seuil du lien fort reste donc celui de l'étude.
+
+**Un quart des appels lisait des notices d'appel.** Sur ce compte, 89 événements sur 354 ne
+sont que des notices de la messagerie — appel vocal reçu, terminé, manqué — ou des messages
+vides. La règle du message creux ne les arrêtait pas, la conversation portant une tâche
+ouverte. *Retenu* : une salve sans rien à lire ne coûte aucun appel, tâche ouverte ou non.
+324 appels deviennent 241, pour 0,143 € au lieu de 0,174 € — la production en avait dépensé
+0,241 € sur les mêmes messages.
+
+**L'urgence est un quatrième critère, regardé d'abord.** La palette est tranchée depuis M31.1 :
+une seule tâche suffit quand la chose est urgente et lourde de conséquences. Écrit après les
+trois autres critères, il ne prenait pas : « envoyer un document demandé » figurait dans les
+exemples du non, et l'emportait. Placé en tête de la question, il prend — la palette est juste
+trois fois sur trois — sans ouvrir à tort : un sujet sur vingt-deux sur le compte chargé, aucun
+sur celui du dirigeant.
+
+**Faible ou nul.** *Retenu* : le même interlocuteur ou la même société, seuls, ne font pas un
+lien — c'est « nul ». Le texte disait « faible », l'exemple de l'étude « nul » ; or « faible »
+pose la ligne « proche de » sur le sujet qui s'ouvre. Dans la continuité aussi, « le même
+interlocuteur » sort de la définition de « faible » : dans une conversation, il l'est toujours.
+
+**Les instructions du dirigeant entrent dans la partie fixe** : les notes qu'il a écrites pour
+tout son compte, bornées en longueur, relues en cache. Celles des dossiers attendent M31.12.
+
+**Regardé, laissé.** *Un échange qui se prolonge sans sujet* ne mérite pas un sujet du seul
+fait qu'il dure : relus, ce sont des validations du quotidien avec un collaborateur, une tâche
+chacune. *Une pièce reçue sans un mot* ouvre parfois un sujet pour un document qui n'a rien
+d'officiel : à resserrer si l'usage le montre. *Les tâches* : la lecture en crée pour des
+riens (« regarde ton agenda ») — c'est M31.7.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

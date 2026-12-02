@@ -6,6 +6,19 @@
 const FORMULES =
   /^(merci( beaucoup| bien| à (toi|vous))?|ok|okay|d'?accord|dac|top|super|parfait|nickel|bien re[çc]u|[çc]a marche|entendu|oui|non|avec plaisir|de rien|bonne (journ[ée]e|soir[ée]e|nuit)|[àa] (demain|bient[oô]t|plus tard|tout [àa] l'heure)|bonjour|bonsoir|salut|hello|coucou)[\s!.,…]*$/i;
 
+/**
+ * UNE NOTICE de la messagerie n'est pas un message : un appel vocal ou vidéo
+ * reçu, passé, manqué, terminé ; ce que l'agrégateur ne sait pas afficher.
+ * Elle ne se lit pas — même quand la conversation porte une tâche ouverte :
+ * une notice ne règle rien.
+ */
+const NOTICES =
+  /^\s*(?:(?:(?:incoming|outgoing|missed)\s+)?(?:voice|video)\s+call(?:\s+(?:ended|answered|missed|declined|rejected|cancell?ed))?|--\s*unipile cannot display this type of message.*)\s*$/i;
+
+export function estNotice(texte: string): boolean {
+  return NOTICES.test(texte);
+}
+
 /** Longueur au-delà de laquelle un message n'est jamais tenu pour creux sans lecture. */
 export const CREUX_LONGUEUR_MAX = 40;
 

@@ -225,6 +225,7 @@ function monde(): Donnees {
         boitesAvecFil: [GMAIL],
         dirigeant: "Mam's Diallo",
         messageries: ["moi@relvo.test", "+33600000000"],
+        instructions: [],
       },
     ],
     conversations: [

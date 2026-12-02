@@ -136,7 +136,11 @@ export type ProdMontre =
 export type Ligne =
   | (Base & { issue: "non-importe"; sujet: null })
   | (Base & { issue: "filtre"; regle: string; sujet: null })
-  | (Base & { issue: "creux"; sujet: string | null; simule: boolean })
+  | (Base & {
+      issue: "creux" | "notice";
+      sujet: string | null;
+      simule: boolean;
+    })
   | (Base & { issue: "echec"; motif: string; sujet: null })
   | LigneAppel;
 
@@ -231,6 +235,7 @@ export function comptesDeLecture(d: Donnees): Map<string, CompteLecture> {
       domaines: siens
         .filter((x) => !x.defaut)
         .map((x) => ({ nom: chemin(x), description: x.description || null })),
+      instructionsGenerales: c.instructions,
     });
   }
   return comptes;
@@ -454,13 +459,13 @@ export async function jouerPasse(
     }
 
     // 3. Un message creux suit le sujet de l'actualité, sans appel.
-    if (avant.issue === "creux") {
+    if (avant.issue === "creux" || avant.issue === "notice") {
       const s = f.actualite?.sujet
         ? (etat.sujets.get(f.actualite.sujet) ?? null)
         : null;
       return {
         ...base,
-        issue: "creux",
+        issue: avant.issue,
         sujet: s?.id ?? null,
         simule: s?.simule ?? false,
       };

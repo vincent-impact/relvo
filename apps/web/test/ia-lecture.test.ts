@@ -17,6 +17,7 @@ import {
   BUDGET_LECTURE,
   CANDIDATS_MAX,
   CONSIGNES_LECTURE,
+  PLAFOND_INSTRUCTIONS_LECTURE,
   PLAFOND_TEXTE,
   SERIE_AVANT_IGNORANCE,
   SortieLecture,
@@ -923,7 +924,8 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
     expect(estimerJetons(CONSIGNES_LECTURE)).toBeLessThanOrEqual(
       BUDGET_LECTURE.consignes,
     );
-    // Dix boîtes et trente dossiers décrits : un compte bien rangé.
+    // Dix boîtes, trente dossiers décrits, et un dirigeant qui écrit beaucoup
+    // d'instructions : un compte bien rangé, et bavard.
     const gros = blocCompteLecture({
       ...compte,
       messageries: Array.from({ length: 10 }, (_, i) => `boite${i}@x.fr`),
@@ -931,8 +933,50 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
         nom: `Clients › Franchise numéro ${i}`,
         description: "Commandes, réclamations et suivi du point de vente",
       })),
+      instructionsGenerales: Array.from({ length: 12 }, (_, i) => ({
+        titre: `Règle ${i}`,
+        contenu:
+          "Toujours ouvrir un sujet pour une demande de franchise. ".repeat(40),
+      })),
     });
     expect(estimerJetons(gros)).toBeLessThanOrEqual(BUDGET_LECTURE.compte);
+  });
+
+  it("les instructions du dirigeant ferment le compte, bornées, et rien quand il n'en a pas écrit", () => {
+    expect(blocCompteLecture(compte)).not.toContain(
+      "Instructions du dirigeant",
+    );
+    const bloc = blocCompteLecture({
+      ...compte,
+      instructionsGenerales: [
+        {
+          titre: "Franchises",
+          contenu: "Toute demande d'un franchisé mérite un sujet.",
+        },
+        { titre: "Longue", contenu: "x".repeat(5_000) },
+        { titre: "Deuxième longue", contenu: "y".repeat(5_000) },
+        { titre: "Troisième longue", contenu: "z".repeat(5_000) },
+        { titre: "Quatrième longue", contenu: "w".repeat(5_000) },
+      ],
+    });
+    expect(bloc).toContain("## Instructions du dirigeant");
+    expect(bloc).toContain(
+      "### Franchises\nToute demande d'un franchisé mérite un sujet.",
+    );
+    // Chaque instruction est plafonnée, le bloc aussi : la suite n'est pas montrée, et c'est dit.
+    expect(bloc).not.toContain(
+      "x".repeat(PLAFOND_INSTRUCTIONS_LECTURE.une + 1),
+    );
+    expect(bloc).toMatch(/\(\d autres? non montrées?\.\)/);
+    expect(bloc.indexOf("## Instructions du dirigeant")).toBeGreaterThan(
+      bloc.indexOf("## Dossiers du compte"),
+    );
+  });
+
+  it("la question de l'ouverture connaît l'urgence, et s'en remet aux instructions du dirigeant", () => {
+    expect(CONSIGNES_LECTURE).toContain("« urgence »");
+    expect(CONSIGNES_LECTURE).toContain("INSTRUCTIONS DU DIRIGEANT");
+    expect(SortieLecture.shape.critere.safeParse("urgence").success).toBe(true);
   });
 });
 
@@ -1256,6 +1300,48 @@ describe("un appel est-il utile ? — la table de cas", () => {
     [
       "un message envoyé par le dirigeant n'est jamais du bruit",
       cas({ messages: [m("Nos offres", { sens: "outgoing", bruit: BRUIT })] }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "que des notices d'appel : rien à lire, même avec une tâche ouverte",
+      cas({
+        conversation: { tachesOuvertes: 3 },
+        messages: [
+          m("Incoming Voice call"),
+          m("Voice call answered"),
+          m("Voice call ended"),
+        ],
+      }),
+      { issue: "notice" },
+    ],
+    [
+      "un appel manqué, un message que l'agrégateur ne sait pas afficher, un message vide : rien à lire",
+      cas({
+        conversation: { tachesOuvertes: 1 },
+        messages: [
+          m("Missed video call"),
+          m("-- Unipile cannot display this type of message --"),
+          m("  ", { sens: "outgoing" }),
+        ],
+      }),
+      { issue: "notice" },
+    ],
+    [
+      "une notice mêlée à une vraie phrase : on lit",
+      cas({
+        conversation: { tachesOuvertes: 1 },
+        messages: [m("Voice call ended"), m("J'ai envoyé")],
+      }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "une phrase qui parle d'un appel n'est pas une notice",
+      cas({ messages: [m("Je suis en call je te rappelle")] }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "une pièce sans texte n'est jamais une notice",
+      cas({ messages: [m("", { pieces: 1 })] }),
       { issue: "lire", large: false },
     ],
     [

@@ -5,7 +5,7 @@ import {
   retirerSignature,
 } from "../contexte/hygiene";
 import type { GenreConversation } from "./contexte";
-import { estCreux } from "./creux";
+import { estCreux, estNotice } from "./creux";
 
 // CE QUI NE COÛTE AUCUN APPEL (M31.3) — avant toute lecture, le code décide si
 // un appel au modèle est utile. Dans l'ordre :
@@ -17,11 +17,15 @@ import { estCreux } from "./creux";
 //   2. LE FILTRE DE BRUIT — tous les messages sont reçus, et une règle sans
 //      modèle les a tous écartés (`pipeline/bruit`) : ils restent sans sujet,
 //      et allongent la série d'ignorance.
-//   3. LE MESSAGE CREUX — une politesse, un accusé, une réaction : il suit le
+//   3. RIEN À LIRE — la salve n'est faite que de notices de la messagerie (un
+//      appel vocal passé ou manqué, un message que l'agrégateur ne sait pas
+//      afficher) ou de messages vides : même avec une tâche ouverte, il n'y a
+//      rien qui puisse la régler.
+//   4. LE MESSAGE CREUX — une politesse, un accusé, une réaction : il suit le
 //      sujet de l'actualité et ne récrit rien. JAMAIS quand la conversation
 //      porte une tâche ouverte : un « oui » peut la régler, et sans appel la
 //      lecture ne le verrait pas.
-//   4. Sinon, LA LECTURE — et le contexte dépend de l'état de la conversation :
+//   5. Sinon, LA LECTURE — et le contexte dépend de l'état de la conversation :
 //      les candidats larges de la liaison partent pour un nouveau fil, et tant
 //      que l'actualité de la conversation n'a pas de sujet — une conversation
 //      neuve n'en a pas. Dès qu'elle en a un, seuls les sujets du même contact
@@ -63,6 +67,8 @@ export type EntreeAvantLecture = {
 export type AvantLecture =
   | { issue: "non-importe" }
   | { issue: "filtre"; regle: string; nature: string | null }
+  /** Rien à lire : des notices d'appel, des messages vides. Suit le sujet de l'actualité, comme un message creux. */
+  | { issue: "notice" }
   | { issue: "creux" }
   | {
       issue: "lire";
@@ -100,6 +106,13 @@ export function avantLecture(e: EntreeAvantLecture): AvantLecture {
     const { regle, nature } = e.messages[0]!.bruit!;
     return { issue: "filtre", regle, nature };
   }
+
+  const rienALire =
+    e.messages.length > 0 &&
+    e.messages.every(
+      (m) => m.pieces === 0 && (!m.texte.trim() || estNotice(m.texte)),
+    );
+  if (rienALire) return { issue: "notice" };
 
   if (
     c.tachesOuvertes === 0 &&

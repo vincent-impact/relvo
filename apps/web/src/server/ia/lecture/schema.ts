@@ -32,6 +32,18 @@ export const NATURES_DE_BRUIT: readonly NatureLecture[] = [
 export const TacheLecture = TacheProposee.omit({ provenance: true });
 export type TacheLecture = z.infer<typeof TacheLecture>;
 
+/**
+ * Ce qui fait mériter un sujet (M31.6) : cela va se suivre, cela engage, il y
+ * a une pièce à garder — ou, même pour une seule tâche, la chose est urgente
+ * et ses conséquences peuvent être lourdes.
+ */
+export const CRITERES_OUVERTURE = [
+  "suivi",
+  "engagement",
+  "piece",
+  "urgence",
+] as const;
+
 export const SortieLecture = z.object({
   /** Les nouveaux messages n'apportent rien : une politesse, un accusé, une réaction. */
   creux: z.boolean(),
@@ -49,7 +61,7 @@ export const SortieLecture = z.object({
   liaison_commun: z.string().nullable(),
   // 3 · Ouverture
   merite_sujet: z.boolean(),
-  critere: z.enum(["suivi", "engagement", "piece"]).nullable(),
+  critere: z.enum(CRITERES_OUVERTURE).nullable(),
   titre_sujet: z.string().nullable(),
   dossier: z.string().nullable(),
   // 4 · Action
