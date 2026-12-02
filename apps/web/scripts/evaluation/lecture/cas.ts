@@ -173,6 +173,7 @@ export function jugerLeCas(jeu: Jeu, cas: Cas, sortie: SortieLecture): Verdict {
     listes: c.listes,
     origine: c.origine,
     tacheDe: c.tacheDe,
+    tachesOuvertes: cas.taches.map((t) => t.titre),
     sortie,
   });
   const a = cas.attendu;

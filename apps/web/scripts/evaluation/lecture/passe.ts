@@ -158,6 +158,8 @@ export type Detail = {
     pieces: number;
   }[];
   actualiteAvant: { titre: string; sujet: string | null } | null;
+  /** Les tâches ouvertes montrées à la lecture, par leur titre. */
+  tachesOuvertes: string[];
   precedents: string[];
   candidats: { ref: string; titre: string; indices: string[] }[];
   /** Ce que la production a fait de ces messages : son sujet, et s'il a été montré à la lecture. */
@@ -600,6 +602,7 @@ export async function jouerPasse(
           listes: c.listes,
           origine: c.origine,
           tacheDe: c.tacheDe,
+          tachesOuvertes: f.taches.map((t) => t.titre),
           sortie: r.sortie,
         });
         const lie =
@@ -651,6 +654,7 @@ export async function jouerPasse(
             pieces: m.pieces,
           })),
           actualiteAvant,
+          tachesOuvertes: [...c.tacheDe.values()].map((t) => t.titre),
           precedents: c.montres.map((s) => s.titre),
           candidats: candidats.map((k) => ({
             ref: k.sujet.ref,

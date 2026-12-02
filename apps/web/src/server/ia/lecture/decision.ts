@@ -68,6 +68,12 @@ export type EntreeDecision<S extends { etat: "open" | "validated" }, T> = {
   listes: ReadonlyMap<string, S>;
   origine: ReadonlyMap<string, OrigineSujet>;
   tacheDe: ReadonlyMap<string, T>;
+  /**
+   * Les titres de TOUTES les tâches ouvertes de la conversation — pas
+   * seulement celles qui ont été montrées : une tâche déjà ouverte n'est
+   * jamais recréée, même quand le modèle l'oublie.
+   */
+  tachesOuvertes?: readonly string[];
   sortie: SortieLecture;
 };
 
@@ -119,6 +125,16 @@ export function identifiantsDeTaches(liste: readonly string[]): string[] {
       liste.map((x) => x.match(/T\d+/)?.[0]).filter((x): x is string => !!x),
     ),
   ];
+}
+
+/** Un titre de tâche ramené à ce qui le distingue : sans casse, sans accents, sans ponctuation. */
+export function titreNorme(titre: string): string {
+  return titre
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
@@ -227,8 +243,18 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     .map((k) => e.tacheDe.get(k))
     .filter((t): t is T => t !== undefined && !reglees.includes(t));
 
-  // Action : une tâche suit son message.
-  const taches = s.creux || !peutSuivre ? [] : s.taches;
+  // Action : une tâche suit son message. Jamais une tâche déjà ouverte, ni
+  // deux fois la même dans une réponse — tenu ici, pas laissé au modèle.
+  const dejaLa = new Set((e.tachesOuvertes ?? []).map(titreNorme));
+  const taches =
+    s.creux || !peutSuivre
+      ? []
+      : s.taches.filter((t) => {
+          const cle = titreNorme(t.titre);
+          if (!cle || dejaLa.has(cle)) return false;
+          dejaLa.add(cle);
+          return true;
+        });
   const rejoint = sujet !== null || ouvre !== null;
 
   return {

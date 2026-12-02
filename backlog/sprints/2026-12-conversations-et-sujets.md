@@ -55,7 +55,11 @@
 > s'écarte de la production, c'est elle qui a raison. Une salve de notices d'appel ne coûte
 > plus d'appel : un quart des événements de ce compte.
 >
-> **La suite** : M31.7 à M31.9, chaque question réglée contre le banc. ⚠️ Deux
+> **L'action et la résolution sont relues et réglées** (neuvième tranche, plus bas) : M31.7,
+> M31.8.
+>
+> **La suite** : M31.9 — le code applique la décision et garde la preuve, dans le domaine —,
+> puis M31.12 et la bascule M31.10, qui demande le mot du dirigeant. ⚠️ Deux
 > versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
 > une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
 > dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
@@ -360,6 +364,16 @@ du compte du dirigeant, en production et en lecture seule. Le détail lu a été
 
 **Ce que la tranche a trouvé** (`ecarts`) : la lecture a raison là où elle s'écarte de la
 production ; elle coûte 0,143 € là où la production en dépensait 0,241 €.
+
+## La neuvième tranche — M31.7 et M31.8, l'action et la résolution (2026-12-03)
+
+**Ce qui est construit.** La question 4 dit ce qui n'est pas une tâche du dirigeant ; la
+décision écarte une tâche déjà ouverte ou rendue deux fois (`titreNorme`) ; le détail d'une
+passe du banc porte les tâches ouvertes montrées. La question 5 n'a pas bougé.
+
+**Vérifié.** Les tables de cas ; les douze cas contre le modèle, deux fois (douze et onze
+justes) ; trois jours du compte du testeur nommé, deux fois, en lecture seule — 64 tâches
+deviennent 44, les vingt écartées relues une à une.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

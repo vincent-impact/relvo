@@ -3280,6 +3280,30 @@ chacune. *Une pièce reçue sans un mot* ouvre parfois un sujet pour un document
 d'officiel : à resserrer si l'usage le montre. *Les tâches* : la lecture en crée pour des
 riens (« regarde ton agenda ») — c'est M31.7.
 
+### L'action et la résolution, relues
+
+**`tranché`** par délégation · Le 2026-12-02. Trois jours du compte du testeur nommé par le
+dirigeant, rejoués deux fois, le détail lu puis effacé.
+
+**Ce qui n'est pas une tâche du dirigeant.** La lecture créait des tâches pour ce qu'un
+collaborateur demandait à toute l'équipe, pour les conseils d'une notification automatique
+(« si ce n'est pas vous, changez votre mot de passe »), pour ce qui se règle en lisant le
+message. La question le dit désormais : 64 tâches deviennent 44 sur les mêmes messages, et les
+vingt qui disparaissent étaient de ce bruit — vérifié une à une. La production en avait créé 72.
+
+**« Jamais une tâche déjà ouverte », tenu par le code.** Le modèle a recréé une même tâche à
+deux salves d'écart. La décision écarte un titre déjà ouvert dans la conversation, montré ou
+non, et un titre rendu deux fois — à la casse, aux accents et à la ponctuation près, pas plus :
+deux formulations différentes de la même action passent encore.
+
+**La résolution tient.** Les tâches cochées le sont à bon escient — presque toujours sur un
+message envoyé par le dirigeant. Quand un message relance une tâche déjà ouverte, la lecture
+n'en crée pas une seconde.
+
+**Laissé.** *Une conversation personnelle ne crée aucune tâche*, comme l'étude l'a écrit — un
+ami qui attend une réponse n'en fait pas naître. *Les tâches d'un sujet nées dans une autre
+conversation* ne sont pas montrées à la lecture : elle ne peut pas les cocher.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

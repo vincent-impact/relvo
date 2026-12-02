@@ -33,6 +33,7 @@ import {
   proposerCandidats,
   referenceDans,
   serieFaitIgnorer,
+  titreNorme,
   type EntreeAvantLecture,
   type SujetCandidat,
 } from "../src/server/ia/lecture";
@@ -523,6 +524,45 @@ describe("la décision", () => {
     const sans = decider({ aActualite: true, sujetActu: null, sortie: creux });
     expect(sans.chemin).toBe("sans-sujet");
     expect(sans.merite).toBe(false);
+  });
+
+  it("une tâche déjà ouverte n'est jamais recréée, ni la même deux fois dans une réponse", () => {
+    const base = {
+      precedents: [],
+      sortie: sortie({
+        taches: [
+          tache("Répondre à Ethan sur le déroulement de demain"),
+          tache("répondre à ethan sur le déroulement de demain !"),
+          tache("Envoyer le Kbis"),
+        ],
+      }),
+    };
+    // Sans tâche ouverte : le doublon de la réponse tombe.
+    expect(decider(base).taches.map((t) => t.titre)).toEqual([
+      "Répondre à Ethan sur le déroulement de demain",
+      "Envoyer le Kbis",
+    ]);
+    // Avec la même tâche déjà ouverte dans la conversation — montrée ou non.
+    const d = deciderLecture<S, string>({
+      natureTenue: "professionnel",
+      aActualite: false,
+      sujetActu: null,
+      listes: new Map(),
+      origine: new Map(),
+      tacheDe: new Map(),
+      tachesOuvertes: ["Envoyer le KBIS"],
+      sortie: base.sortie,
+    });
+    expect(d.taches.map((t) => t.titre)).toEqual([
+      "Répondre à Ethan sur le déroulement de demain",
+    ]);
+    expect(titreNorme("  Décider — pour Colmar ?")).toBe("decider pour colmar");
+  });
+
+  it("la question de l'action dit ce qui n'est pas une tâche du dirigeant", () => {
+    expect(CONSIGNES_LECTURE).toContain(
+      "Ce ne sont PAS des tâches du dirigeant",
+    );
   });
 
   it("la résolution ne retient que les tâches montrées, et jamais la même deux fois", () => {
