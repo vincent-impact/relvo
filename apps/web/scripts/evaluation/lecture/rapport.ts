@@ -82,6 +82,7 @@ export function rapportDeLaPasse(
     v.push(
       `appels : ${A.length} | total : ${r.eur.toFixed(3)} € | par appel : ${((100 * r.eur) / A.length).toFixed(4)} centime`,
       `entrée moyenne : ${entree.toFixed(0)} jetons (relus en cache ${J("cacheLecture").toFixed(0)} = ${pct(J("cacheLecture"), entree)}) | sortie moyenne : ${J("sortie").toFixed(0)} (dont raisonnement ${J("raisonnement").toFixed(0)}) | durée moyenne : ${(somme(A, (l) => l.ms) / A.length / 1000).toFixed(1)} s`,
+      `partie fixe (consignes + compte, estimée) : ${(somme(A, (l) => l.fixe) / A.length).toFixed(0)} jetons par appel — ce que le cache devrait relire`,
       `par compte sur la fenêtre (€) : ${tri.map((x) => x.toFixed(3)).join(", ")}`,
       `projeté sur 30 jours : max ${((tri[0]! * 30) / jours).toFixed(2)} €, médiane ${((mediane(tri) * 30) / jours).toFixed(2)} €, total ${((r.eur * 30) / jours).toFixed(2)} €`,
     );

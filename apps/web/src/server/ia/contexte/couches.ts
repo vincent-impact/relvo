@@ -127,7 +127,9 @@ export function blocMessage(
  * arrivent. Ce dernier point est ce qui empêche de prendre un homonyme ou une
  * adresse personnelle pour le dirigeant lui-même.
  */
-export function enteteCompte(compte: CompteContexte): string[] {
+export function enteteCompte(
+  compte: Pick<CompteContexte, "dirigeant" | "entreprise" | "messageries">,
+): string[] {
   return [
     `Dirigeant : ${compte.dirigeant}`,
     ...(compte.entreprise ? [`Entreprise : ${compte.entreprise}`] : []),

@@ -1,9 +1,12 @@
+import { estimerJetons } from "../../../src/server/ia/produit";
 import {
   contexteLecture,
   deciderLecture,
   estCreux,
   proposerCandidats,
   type CheminLecture,
+  type CompteLecture,
+  type ContexteLecture,
   type DecisionLecture,
   type GenreConversation,
   type SortieLecture,
@@ -37,7 +40,11 @@ export type Jetons = {
   sortie: number;
   raisonnement: number;
 };
-export type Lire = (a: { compte: string; prompt: string }) => Promise<{
+export type Lire = (a: {
+  compte: string;
+  /** L'appel assemblé — la partie fixe en tête, la variable à la fin. */
+  contexte: ContexteLecture<unknown, unknown>["contexte"];
+}) => Promise<{
   sortie: SortieLecture;
   eur: number;
   jetons: Jetons;
@@ -92,6 +99,8 @@ export type LigneAppel = Base & {
   sujet: string | null;
   simule: boolean;
   faitFil: boolean;
+  /** Jetons (estimés) de la partie fixe poussée : ce que le cache devrait relire. */
+  fixe: number;
   jetons: Jetons;
   eur: number;
   ms: number;
@@ -165,30 +174,32 @@ export type OptionsPasse = {
   progres?: (appels: number, eur: number) => void;
 };
 
-/** Le compte et ses dossiers, par leur chemin : la partie de l'appel qui ne bouge pas d'un message à l'autre. */
-export function blocsDesComptes(d: Donnees): Map<string, string> {
-  const blocs = new Map<string, string>();
+/**
+ * Le compte de chaque appel, tel que la lecture le lit : le dirigeant, ses
+ * boîtes, son secteur, ses dossiers par leur chemin (« Général » exclu). Le
+ * banc le charge lui-même, par ses sélections explicites ; il est écrit par la
+ * même fonction que celui d'un vrai appel (`blocCompteLecture`).
+ */
+export function comptesDeLecture(d: Donnees): Map<string, CompteLecture> {
+  const comptes = new Map<string, CompteLecture>();
   for (const c of d.comptes) {
     const siens = d.dossiers.filter((x) => x.compte === c.id);
     const parId = new Map(siens.map((x) => [x.id, x]));
-    const chemin = (x: (typeof siens)[number]): string =>
-      x.pere && parId.get(x.pere)
-        ? `${chemin(parId.get(x.pere)!)} › ${x.nom}`
-        : x.nom;
-    const lignes = siens
-      .map((x) => `- ${chemin(x)}${x.description ? ` — ${x.description}` : ""}`)
-      .sort();
-    blocs.set(
-      c.id,
-      [
-        `# Le compte`,
-        `Secteur : ${c.secteurs.join(", ") || "non précisé"}.`,
-        `Dossiers :`,
-        ...lignes,
-      ].join("\n"),
-    );
+    const chemin = (x: (typeof siens)[number]): string => {
+      const pere = x.pere ? parId.get(x.pere) : undefined;
+      return pere && !pere.defaut ? `${chemin(pere)} › ${x.nom}` : x.nom;
+    };
+    comptes.set(c.id, {
+      dirigeant: c.dirigeant,
+      entreprise: null,
+      messageries: c.messageries,
+      secteurs: c.secteurs,
+      domaines: siens
+        .filter((x) => !x.defaut)
+        .map((x) => ({ nom: chemin(x), description: x.description || null })),
+    });
   }
-  return blocs;
+  return comptes;
 }
 
 type Numeros = { sujet: number; tache: number };
@@ -341,7 +352,7 @@ export async function jouerPasse(
   etat: Etat,
   o: OptionsPasse,
 ): Promise<ResultatPasse> {
-  const blocs = blocsDesComptes(d);
+  const comptes = comptesDeLecture(d);
   const numeros: Numeros = { sujet: 0, tache: 0 };
   const lignes: Ligne[] = [];
   const plafond = o.plafondEur ?? Infinity;
@@ -451,7 +462,7 @@ export async function jouerPasse(
       large: !f.actualite,
     });
     const c = contexteLecture({
-      blocCompte: blocs.get(f.compte) ?? "",
+      compte: comptes.get(f.compte)!,
       conversation: {
         genre: f.genre,
         nom: f.nom,
@@ -470,7 +481,7 @@ export async function jouerPasse(
         nom: m.nom ?? m.exp,
         objet: m.objet,
         texte: m.texte,
-        pieces: m.pieces,
+        pieces: m.piecesNoms,
         at: m.at,
       })),
       at: e.at,
@@ -478,7 +489,7 @@ export async function jouerPasse(
 
     for (let essai = 1; ; essai++) {
       try {
-        const r = await o.lire({ compte: e.compte, prompt: c.prompt });
+        const r = await o.lire({ compte: e.compte, contexte: c.contexte });
         eur += r.eur;
         appels++;
         o.progres?.(appels, eur);
@@ -569,6 +580,9 @@ export async function jouerPasse(
           sujet: a.sujet?.id ?? null,
           simule: a.sujet?.simule ?? false,
           faitFil: c.faitFil,
+          fixe: estimerJetons(
+            `${c.contexte.couches.produit}\n\n${c.contexte.couches.compte}`,
+          ),
           jetons: r.jetons,
           eur: r.eur,
           ms: r.ms,

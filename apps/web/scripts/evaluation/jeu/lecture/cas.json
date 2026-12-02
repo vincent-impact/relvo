@@ -1,12 +1,30 @@
 {
   "compte": {
+    "dirigeant": "Mam's Diallo",
+    "entreprise": null,
+    "messageries": ["epinay@tastycrousty.fr", "+33600000000"],
     "secteurs": ["food"],
     "dossiers": [
-      "Fournisseurs — achats, livraisons, litiges avec les fournisseurs",
-      "Fournisseurs › Sauces du Sud",
-      "Clients — commandes et réclamations des clients",
-      "Administratif — banque, assurance, comptabilité, obligations légales",
-      "Équipe — recrutement, planning, paie"
+      {
+        "nom": "Fournisseurs",
+        "description": "achats, livraisons, litiges avec les fournisseurs"
+      },
+      {
+        "nom": "Fournisseurs › Sauces du Sud",
+        "description": null
+      },
+      {
+        "nom": "Clients",
+        "description": "commandes et réclamations des clients"
+      },
+      {
+        "nom": "Administratif",
+        "description": "banque, assurance, comptabilité, obligations légales"
+      },
+      {
+        "nom": "Équipe",
+        "description": "recrutement, planning, paie"
+      }
     ]
   },
   "cas": [
@@ -48,7 +66,7 @@
           "nom": "Karim Benali",
           "objet": null,
           "texte": "Autre chose : une palette de frites est bloquée à Narbonne. Vous pouvez m'envoyer le BL signé ?",
-          "pieces": 0,
+          "pieces": [],
           "at": "2026-12-01T09:40:00.000Z"
         }
       ],
@@ -71,7 +89,18 @@
         "critere": "suivi",
         "titre_sujet": "Palette de frites bloquée à Narbonne",
         "dossier": "Fournisseurs › Sauces du Sud",
-        "taches": [{ "titre": "Envoyer le BL signé à Karim", "date": null }],
+        "taches": [
+          {
+            "titre": "Envoyer le BL signé à Karim",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Karim demande le BL signé pour débloquer la palette.",
+            "decisions": []
+          }
+        ],
         "action": "a_traiter",
         "taches_reglees": [],
         "taches_sans_objet": [],
@@ -129,7 +158,7 @@
           "nom": "Karim Benali",
           "objet": null,
           "texte": "Pour la sauce, je peux vous dépanner de 20 seaux dès demain si besoin.",
-          "pieces": 0,
+          "pieces": [],
           "at": "2026-12-01T11:30:00.000Z"
         }
       ],
@@ -153,7 +182,16 @@
         "titre_sujet": null,
         "dossier": null,
         "taches": [
-          { "titre": "Répondre à la proposition de dépannage", "date": null }
+          {
+            "titre": "Répondre à la proposition de dépannage",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Karim propose un dépannage et attend une réponse.",
+            "decisions": []
+          }
         ],
         "action": "a_traiter",
         "taches_reglees": [],
@@ -217,7 +255,7 @@
           "nom": "Karim Benali",
           "objet": null,
           "texte": "Au fait, il me faudrait votre RIB à jour.",
-          "pieces": 0,
+          "pieces": [],
           "at": "2026-12-01T14:05:00.000Z"
         }
       ],
@@ -240,7 +278,18 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
-        "taches": [{ "titre": "Renvoyer le RIB à Karim", "date": null }],
+        "taches": [
+          {
+            "titre": "Renvoyer le RIB à Karim",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Karim demande le RIB à jour.",
+            "decisions": []
+          }
+        ],
         "action": "a_traiter",
         "taches_reglees": [],
         "taches_sans_objet": [],
@@ -272,7 +321,12 @@
           "nom": "Grossiste du Midi — Comptabilité",
           "objet": "Facture de novembre",
           "texte": "Bonjour,\n\nVotre facture de novembre est disponible en pièce jointe, à régler sous trente jours.\n\nCordialement,\nLe service comptabilité",
-          "pieces": 1,
+          "pieces": [
+            {
+              "nom": "facture-novembre.pdf",
+              "etiquette": null
+            }
+          ],
           "at": "2026-12-01T08:15:00.000Z"
         }
       ],
@@ -298,7 +352,13 @@
         "taches": [
           {
             "titre": "Payer la facture de novembre du grossiste",
-            "date": "2026-12-31"
+            "type": "other",
+            "date": "2026-12-31",
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "La facture de novembre est à régler sous trente jours.",
+            "decisions": []
           }
         ],
         "action": "a_traiter",
@@ -332,7 +392,12 @@
           "nom": "Assurances Occitanes",
           "objet": "Votre attestation d'assurance 2027",
           "texte": "Bonjour,\n\nCi-joint votre attestation d'assurance responsabilité civile professionnelle pour l'année 2027.\n\nBien à vous,\nVotre conseiller",
-          "pieces": 1,
+          "pieces": [
+            {
+              "nom": "attestation-rc-pro-2027.pdf",
+              "etiquette": null
+            }
+          ],
           "at": "2026-12-01T10:02:00.000Z"
         }
       ],
@@ -405,7 +470,7 @@
           "nom": "Transports Occitans — quai de Narbonne",
           "objet": "BL manquant, palette Narbonne",
           "texte": "Bonjour,\n\nIl nous manque le bon de livraison signé pour libérer la palette de frites de Sauces du Sud, bloquée à notre quai de Narbonne depuis hier. Pouvez-vous nous le transmettre aujourd'hui ?\n\nM. Benali est en copie.\n\nCordialement,\nLe quai de Narbonne",
-          "pieces": 0,
+          "pieces": [],
           "at": "2026-12-02T08:30:00.000Z"
         }
       ],
@@ -431,7 +496,13 @@
         "taches": [
           {
             "titre": "Transmettre le BL signé au transporteur",
-            "date": "2026-12-02"
+            "type": "reply",
+            "date": "2026-12-02",
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Le transporteur attend le BL signé.",
+            "decisions": []
           }
         ],
         "action": "a_traiter",

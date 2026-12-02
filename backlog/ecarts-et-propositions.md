@@ -3019,6 +3019,47 @@ conversation de Karim. À décider avant toute bascule : ce qui compte comme « 
 boîtes reliées — les adresses par lesquelles une boîte reçoit, une liste que le dirigeant
 confirme une fois, ou tout son domaine. La simulation compte ces fils.
 
+### Une lecture, un appel : le cadre repris des règles du pipeline
+
+**`tranché`** · Par le dirigeant, le 2026-12-02 — « oui pour les 9 points » du plan de M31.2.
+
+**Ce que le cœur de la lecture ignorait.** Repris tel quel du script de l'étude, il laissait de
+côté trois règles que le pipeline tient déjà, chacune payée par un retour de testeur. *L'heure* :
+il datait tout en UTC, et une tâche n'avait qu'un jour (`PITFALLS.md` #55). *Les messages sont
+des données* : ils partaient sans délimiteurs, avec leurs citations de réponse et leurs
+signatures. *La tâche* : un titre et une date, là où le produit écrit un type, une heure, une
+raison et des décisions avec leurs réponses suggérées. L'appel est donc rebâti sur les briques
+du pipeline (`blocMessage`, la couche Instant, l'en-tête du compte), et la tâche rendue est
+celle de la structuration, moins la provenance — la lecture ne lit ni précédent ni document.
+
+**Le cadre.** Le message système est les consignes, identiques pour tous les comptes. Le
+message suivant s'ouvre sur le compte — le dirigeant, ses boîtes, son secteur, ses dossiers par
+leur chemin, dans un ordre stable — puis vient tout ce qui change. La clé de cache est celle du
+compte, comme pour les autres appels, et la taille de la partie fixe est rendue avec la mesure.
+Reçu ou envoyé, e-mail ou salve : le même appel.
+
+**Mesuré**, sur le seul compte du dirigeant, la même fenêtre de sept jours, en production et en
+lecture seule : 128 appels pour 0,072 € (0,067 € avant), l'entrée passe de 2 700 à 3 500 jetons
+en moyenne et la part relue en cache de 77 % à 81 % — toute la partie fixe est relue. Les six
+cas écrits : cinq justes, la palette toujours en échec (M31.6).
+
+**Ce que la mesure a failli faire croire.** La première passe créait 22 tâches, contre 33 le
+matin. Quatre autres passes ont cherché la cause sans la trouver ; l'ancien code, rejoué sur la
+même fenêtre, en a donné 28. L'écart d'une passe à l'autre, à code identique, est du même ordre
+que l'effet cherché (`PITFALLS.md` #86). Ce qui reste : 22 et 23 tâches sur deux passes du
+cadre livré, 24 à 25 sur trois variantes d'essai, contre 28 et 33 sur deux passes de l'ancien —
+et presque toujours une seule tâche par e-mail ou par salve (une exception sur cinq passes), là
+où l'ancien cadre en créait parfois deux ou trois. Ni le nettoyage des messages, ni
+l'identité du dirigeant, ni la phrase des consignes, ni le schéma de la tâche ne l'expliquent
+seuls. **À regarder dans M31.7**, sur des décisions relues : un message qui demande plusieurs
+choses doit donner plusieurs tâches.
+
+**Laissé pour la suite.** *Les socles de secteur* (restauration, bâtiment) ne sont pas donnés à
+la lecture : ils disent ce qui est urgent dans le métier, mais leurs exemples sont écrits pour
+le tri — à récrire dans M31.6, avec la règle de la palette. *L'identité du banc* : il calcule
+encore la sienne, à rebrancher sur la règle livrée au début de M31.3. *Le frontmatter de M31*
+reste « a-faire » : la page de suivi n'admet qu'une épique publique en cours, et c'est M30.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

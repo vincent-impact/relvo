@@ -976,3 +976,24 @@ réponse est non, l'objet tient lieu de fil. Une mesure sur « les e-mails qui o
 de fil » se fait **par fournisseur**, sinon elle additionne deux choses différentes. ⚠️ Une
 boîte passée de l'agrégateur au relais garde l'ancien signal sur ses anciens messages.
 
+### #86 — Une passe du banc d'essai ne se compare pas à une autre sur un seul tirage
+
+**Symptôme** : on change le cadre de l'appel de la lecture, on rejoue la même semaine, et le
+banc annonce un tiers de tâches en moins (22 contre 33). On cherche la cause pendant quatre
+passes — le nettoyage des messages, l'identité du dirigeant, la phrase des consignes, le schéma
+de la tâche : retirer chacun ne change rien. L'ancien code, rejoué tel quel sur la même
+fenêtre, en donne alors 28, pas 33.
+
+**Cause** : deux bruits s'additionnent. Le modèle ne répond pas deux fois pareil ; et une passe
+**dépend de son chemin** — une décision écrit l'actualité, les sujets précédents et les tâches
+ouvertes que la lecture suivante reçoit, si bien qu'un écart au dixième événement déplace les
+quarante suivants. Sur une semaine d'un compte, les décisions bougent de dix points d'une passe
+à l'autre et les tâches de cinq, à code identique.
+
+**Règle** : on ne conclut jamais d'**une** passe contre **une** autre. Pour comparer deux
+versions : la même fenêtre exacte (`--jusqua <instant ISO>`), **plusieurs passes de chaque
+côté**, et l'ancienne version rejouée le même jour — pas un chiffre relevé la veille. Un écart
+plus petit que l'étendue des passes d'une même version n'est pas un effet. Ce qui se lit
+sûrement d'une seule passe : le coût par appel, la taille de l'entrée, la part relue en cache.
+La justesse, elle, ne se lit d'aucune : elle se juge sur des cas écrits (`--cas`) et sur des
+décisions relues.

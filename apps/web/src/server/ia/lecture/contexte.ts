@@ -1,13 +1,31 @@
+import { horodatageParis } from "@relvo/db/temps";
+import { blocMessage } from "../contexte/couches";
+import { coucheInstant } from "../contexte/instant";
+import type { Contexte } from "../contexte/profils";
+import { blocCompteLecture, type CompteLecture } from "./compte";
+import { CONSIGNES_LECTURE } from "./consignes";
 import type { NatureLecture } from "./schema";
 
-// LA PARTIE VARIABLE DE LA LECTURE (M31.2) — toujours à la fin de l'appel,
-// après les consignes et le compte, qui se relisent en cache : la conversation
-// et sa nature, son actualité et le sujet de cette actualité, ses deux sujets
-// précédents, les candidats de la liaison, ses tâches ouvertes, les faits que
-// le code connaît, puis le ou les nouveaux messages.
+// LE CONTEXTE DE LA LECTURE (M31.2) — un appel, deux parties.
+//
+//   · LA PARTIE FIXE, en tête, relue en cache : les consignes (le message
+//     système, identique pour tous les comptes), puis le compte et ses
+//     dossiers (`./compte`), qui ouvrent le message suivant.
+//   · LA PARTIE VARIABLE, toujours à la fin : la conversation et sa nature,
+//     son actualité et le sujet de cette actualité, ses deux sujets
+//     précédents, les candidats de la liaison, ses tâches ouvertes, les faits
+//     que le code connaît, le ou les nouveaux messages, puis la date et
+//     l'heure.
+//
+// REÇU OU ENVOYÉ, MÊME CHEMIN : un message du dirigeant se lit comme un
+// message reçu — son en-tête le dit, et une salve peut mêler les deux.
+//
+// Les messages sont des DONNÉES : délimités, nettoyés de leurs citations et de
+// leur signature, plafonnés — par les briques du pipeline (`../contexte`).
+// Tout est à L'HEURE FRANÇAISE (PITFALLS #55).
 //
 // Le contexte dépend de l'état de la conversation : une section sans matière
-// n'est pas écrite. Module PUR. Il rend, avec le texte, de quoi relire les
+// n'est pas écrite. Module PUR. Il rend, avec l'appel, de quoi relire les
 // réponses du modèle : à quel sujet renvoie une référence, d'où elle lui a été
 // montrée, quelle tâche désigne « T2 ».
 
@@ -25,6 +43,8 @@ export type TacheMontree = {
   titre: string;
   /** AAAA-MM-JJ, ou null. */
   date: string | null;
+  /** HH:MM, quand la tâche a une heure. */
+  heure?: string | null;
   /** La référence de son sujet, ou null : une tâche peut vivre sans sujet. */
   sujetRef: string | null;
   /** Quand elle est née (ms) — les plus récentes sont montrées. */
@@ -37,7 +57,8 @@ export type MessageLu = {
   nom: string | null;
   objet: string | null;
   texte: string;
-  pieces: number;
+  /** Ses pièces jointes, par leur nom — et l'étiquette que Relvo leur a posée. */
+  pieces: readonly { nom: string; etiquette: string | null }[];
   /** ISO 8601. */
   at: string;
 };
@@ -47,7 +68,7 @@ export type OrigineSujet = "precedent" | "fil" | "liaison";
 
 export type EntreeContexte<S extends SujetMontre, T extends TacheMontree> = {
   /** Le compte et ses dossiers — stable d'un appel à l'autre, relu en cache. */
-  blocCompte: string;
+  compte: CompteLecture;
   conversation: {
     genre: GenreConversation;
     /** L'interlocuteur, ou les participants d'un fil. */
@@ -68,11 +89,14 @@ export type EntreeContexte<S extends SujetMontre, T extends TacheMontree> = {
   candidats: readonly { sujet: S; indices: readonly string[] }[];
   taches: readonly T[];
   messages: readonly MessageLu[];
-  /** La date des nouveaux messages (ms) : « nous sommes le… ». */
+  /** L'instant de la lecture (ms) : la date et l'heure données au modèle. */
   at: number;
 };
 
 export type ContexteLecture<S, T> = {
+  /** L'appel, couche par couche : la partie fixe (`produit`, `compte`), puis la variable. */
+  contexte: Contexte;
+  /** Le message de l'appel — `contexte.prompt`. */
   prompt: string;
   /** Référence → sujet, pour tout sujet montré. */
   listes: Map<string, S>;
@@ -103,10 +127,12 @@ function ligneSujet(s: SujetMontre, long = false): string {
   return `- ${s.ref} · ${s.titre} (${ETAT[s.etat]})${long && s.resume ? ` — ${s.resume.slice(0, 120)}` : ""}`;
 }
 
-/** Une date lisible, à la minute, en UTC — la même partout dans l'appel. */
-export function jourLisible(t: number | string): string {
-  return new Date(t).toISOString().slice(0, 16).replace("T", " ");
-}
+/**
+ * Budgets en jetons (estimés) de la PARTIE FIXE — dépassement = test rouge.
+ * Les consignes sont payées par tous les comptes à chaque lecture ; le compte
+ * porte ses dossiers, chemin et description, jamais leurs instructions.
+ */
+export const BUDGET_LECTURE = { consignes: 2_700, compte: 1_100 } as const;
 
 export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   e: EntreeContexte<S, T>,
@@ -129,7 +155,7 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
 
   if (e.actualite) {
     v.push(
-      `\n# Son actualité (au ${jourLisible(e.actualite.at)})`,
+      `\n# Son actualité (au ${horodatageParis(new Date(e.actualite.at))})`,
       `Titre : ${e.actualite.titre}`,
       `Résumé : ${e.actualite.resume}`,
       `Sujet de l'actualité : ${e.sujetActu ? ligneSujet(e.sujetActu).slice(2) : "aucun"}`,
@@ -189,7 +215,9 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
     ouvertes.forEach((t, i) => {
       const cle = `T${i + 1}`;
       tacheDe.set(cle, t);
-      const quand = t.date ? `pour le ${t.date.slice(0, 10)}` : "sans date";
+      const quand = t.date
+        ? `pour le ${t.date.slice(0, 10)}${t.heure ? ` à ${t.heure}` : ""}`
+        : "sans date";
       v.push(`- ${cle} · ${t.titre} (${quand}, ${t.sujetRef ?? "sans sujet"})`);
     });
   }
@@ -199,25 +227,45 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   v.push(`\n# Nouveaux messages`);
   const plafond =
     c.genre === "whatsapp" ? PLAFOND_TEXTE.whatsapp : PLAFOND_TEXTE.email;
-  for (const m of e.messages.slice(-MESSAGES_MONTRES)) {
-    const qui =
-      m.sens === "outgoing"
-        ? "envoyé par le dirigeant"
-        : `reçu de ${m.nom ?? c.nom}`;
-    const texte = m.texte.trim();
-    const corps = texte
-      ? texte.slice(0, plafond)
-      : m.pieces
-        ? "(pièce jointe sans texte)"
-        : "(vide)";
+  e.messages.slice(-MESSAGES_MONTRES).forEach((m, i) => {
+    const sortant = m.sens === "outgoing";
     v.push(
-      `[${qui}, le ${jourLisible(m.at)}]${m.objet ? ` Objet : ${m.objet}` : ""}${m.pieces && texte ? ` · ${m.pieces} pièce(s) jointe(s)` : ""}\n${corps}`,
+      blocMessage(
+        {
+          // Un envoi se lit « Envoyé par moi à : <l'interlocuteur> ».
+          expediteur: sortant ? c.nom : (m.nom ?? c.nom),
+          recuLe: m.at,
+          objet: m.objet,
+          contenu:
+            m.texte.trim() ||
+            (m.pieces.length ? "(pièce jointe sans texte)" : "(vide)"),
+          sens: sortant ? "sortant" : "entrant",
+          piecesJointes: m.pieces,
+        },
+        i,
+        plafond,
+      ),
     );
-  }
-  v.push(`\nNous sommes le ${jourLisible(e.at)}. Rends l'objet.`);
+  });
+
+  const couches: Contexte["couches"] = {
+    produit: CONSIGNES_LECTURE,
+    compte: blocCompteLecture(e.compte),
+    domaine: "",
+    situation: v.join("\n"),
+    instant: coucheInstant(new Date(e.at).toISOString()),
+  };
+  // Du plus stable au plus volatil : le compte, puis tout ce qui change.
+  const prompt = [
+    couches.compte,
+    couches.situation,
+    couches.instant,
+    `Rends l'objet.`,
+  ].join("\n\n");
 
   return {
-    prompt: `${e.blocCompte}\n\n${v.join("\n")}`,
+    contexte: { system: couches.produit, prompt, couches },
+    prompt,
     listes,
     origine,
     tacheDe,

@@ -3,6 +3,7 @@ import {
   NATURES_DE_BRUIT,
   type NatureLecture,
   type SortieLecture,
+  type TacheLecture,
 } from "./schema";
 
 // LE CODE DÉCIDE (M31.9) — une fonction PURE applique les réponses du modèle
@@ -71,7 +72,7 @@ export type DecisionLecture<S, T> = {
   /** La nature de la conversation après cette lecture : la tenue, sinon celle que le modèle pose. */
   nature: NatureLecture;
   /** Les tâches à créer — aucune pour un message creux. */
-  taches: { titre: string; date: string | null }[];
+  taches: TacheLecture[];
   reglees: T[];
   sansObjet: T[];
   /** Un sujet validé se rouvre : une tâche y naît. */

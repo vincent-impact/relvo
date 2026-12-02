@@ -207,7 +207,7 @@ export function contexteStructuration(args: {
  * Les DÉCISIONS (`05 §3.1`) : ce qu'un message demande au dirigeant devient un
  * formulaire sur la tâche qui se répond — jamais un choix dans le texte.
  */
-const CONSIGNE_DECISIONS = `Quand le message demande une DÉCISION au dirigeant — valider un devis, choisir entre des options, donner une date ou une quantité —, la tâche de réponse porte ses « decisions » : une question par décision, courte, avec de deux à quatre options COMPLÈTES et courtes (« Oui, commandez », « Non », « 8 m³ », « 12 m³ »), la plus probable en premier, et une précision chiffrée quand elle aide (montant, délai). Une seule tâche de réponse porte toutes les décisions du message. Aucune décision sur une tâche qui ne se répond pas, et aucune si le message n'en demande pas.`;
+export const CONSIGNE_DECISIONS = `Quand le message demande une DÉCISION au dirigeant — valider un devis, choisir entre des options, donner une date ou une quantité —, la tâche de réponse porte ses « decisions » : une question par décision, courte, avec de deux à quatre options COMPLÈTES et courtes (« Oui, commandez », « Non », « 8 m³ », « 12 m³ »), la plus probable en premier, et une précision chiffrée quand elle aide (montant, délai). Une seule tâche de réponse porte toutes les décisions du message. Aucune décision sur une tâche qui ne se répond pas, et aucune si le message n'en demande pas.`;
 
 /** Fiches de clôture poussées en relecture — une seule : c'est le poste le plus fréquent (`05 §10.1`). */
 export const FICHES_PRECEDENTS_RELECTURE = 1;

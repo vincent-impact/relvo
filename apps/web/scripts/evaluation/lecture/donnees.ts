@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@relvo/db";
+import type { CompteLecture } from "../../../src/server/ia/lecture";
 import { detecterBruitDeterministe } from "../../../src/server/ia/pipeline/bruit";
 
 // CE QUE LE BANC D'ESSAI DE LA LECTURE LIT EN BASE (M31.1) — en LECTURE SEULE,
@@ -26,8 +27,11 @@ export type Lecteur = Pick<
 export type TypeConversation = "email_subject" | "whatsapp_direct";
 const TYPES: TypeConversation[] = ["email_subject", "whatsapp_direct"];
 
-/** Caractères d'un message gardés en mémoire : au-delà de ce que la lecture montre. */
-const TEXTE_GARDE = 2200;
+/**
+ * Caractères d'un message gardés en mémoire : au-delà de ce que la lecture
+ * montre, pour que le nettoyage (citations, signature) passe AVANT le plafond.
+ */
+const TEXTE_GARDE = 6000;
 
 export type Msg = {
   id: string;
@@ -44,6 +48,8 @@ export type Msg = {
   /** Le sujet que la production lui a donné, ou null. */
   sujetProd: string | null;
   pieces: number;
+  /** Ses pièces jointes, par leur nom et l'étiquette posée par Relvo. */
+  piecesNoms: { nom: string; etiquette: string | null }[];
   /** Le fil du fournisseur (e-mail seulement), ou null. */
   thread: string | null;
   /**
@@ -85,13 +91,19 @@ export type Dossier = {
   nom: string;
   pere: string | null;
   description: string;
+  /** « Général », la racine : il n'entre dans aucun chemin. */
+  defaut: boolean;
 };
 export type Compte = {
   id: string;
   email: string;
   role: string;
-  secteurs: string[];
+  secteurs: CompteLecture["secteurs"][number][];
   boites: string[];
+  /** Le dirigeant, nommé comme tel dans la partie fixe de l'appel. */
+  dirigeant: string;
+  /** Les boîtes et messageries ACTIVES : ce sur quoi le courrier arrive. */
+  messageries: string[];
 };
 /** Une tâche ouverte au début de la fenêtre, avec la conversation de son message. */
 export type TacheProd = {
@@ -160,22 +172,40 @@ export async function chargerComptes(
 ): Promise<Compte[]> {
   const comptes = await db.account.findMany({
     where: { isActive: true, ...(email ? { email } : {}) },
-    select: { id: true, email: true, role: true, sectors: true },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      sectors: true,
+      firstName: true,
+      lastName: true,
+    },
     orderBy: { createdAt: "asc" },
   });
-  const boites = await db.channel.findMany({
-    where: { accountId: { in: comptes.map((c) => c.id) }, type: "email" },
-    select: { accountId: true, identifier: true },
+  const canaux = await db.channel.findMany({
+    where: {
+      accountId: { in: comptes.map((c) => c.id) },
+      type: { in: ["email", "whatsapp"] },
+    },
+    select: { accountId: true, identifier: true, type: true, isActive: true },
   });
-  return comptes.map((c) => ({
-    id: c.id,
-    email: c.email,
-    role: c.role,
-    secteurs: c.sectors,
-    boites: boites
-      .filter((b) => b.accountId === c.id)
-      .map((b) => b.identifier.toLowerCase()),
-  }));
+  return comptes.map((c) => {
+    const siens = canaux.filter((b) => b.accountId === c.id);
+    return {
+      id: c.id,
+      email: c.email,
+      role: c.role,
+      secteurs: c.sectors,
+      boites: siens
+        .filter((b) => b.type === "email")
+        .map((b) => b.identifier.toLowerCase()),
+      dirigeant: `${c.firstName} ${c.lastName}`.trim(),
+      messageries: siens
+        .filter((b) => b.isActive)
+        .map((b) => b.identifier)
+        .sort(),
+    };
+  });
 }
 
 /**
@@ -213,7 +243,10 @@ export async function chargerDonnees(
           subjectId: true,
           externalThreadId: true,
           conversation: { select: { type: true } },
-          _count: { select: { attachments: true } },
+          attachments: {
+            select: { name: true, aiLabel: true },
+            orderBy: { createdAt: "asc" },
+          },
         },
       }),
       db.conversation.findMany({
@@ -263,6 +296,7 @@ export async function chargerDonnees(
           name: true,
           parentId: true,
           description: true,
+          isDefault: true,
         },
       }),
       // Ouvertes au début de la fenêtre : nées avant, pas encore cochées alors.
@@ -321,7 +355,11 @@ export async function chargerDonnees(
         texte: texte.slice(0, TEXTE_GARDE),
         at: (m.receivedAt ?? m.sentAt ?? m.createdAt).toISOString(),
         sujetProd: m.subjectId,
-        pieces: m._count.attachments,
+        pieces: m.attachments.length,
+        piecesNoms: m.attachments.map((a) => ({
+          nom: a.name,
+          etiquette: a.aiLabel,
+        })),
         thread: email ? m.externalThreadId : null,
         bruit: bruit ? { regle: bruit.regle, nature: "advertising" } : null,
       };
@@ -440,6 +478,7 @@ export async function chargerDonnees(
       nom: d.name,
       pere: d.parentId,
       description: d.description ?? "",
+      defaut: d.isDefault,
     })),
     taches: taches
       .filter(

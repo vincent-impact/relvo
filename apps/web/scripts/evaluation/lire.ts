@@ -18,6 +18,7 @@
 //   pnpm --filter web eval:lecture --cas [palette,rib]
 //       rejoue le jeu de cas écrits contre le modèle (aucune base)
 //   pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--jusqua AAAA-MM-JJ]
+//       (`--jusqua` prend aussi un instant ISO : la fenêtre exacte d'une passe précédente)
 //       [--limite N] [--plafond <euros>] [--detail <fichier>] [--production]
 //
 // Sans `--production`, la base est celle que `DATABASE_URL` désigne (la base
@@ -31,9 +32,8 @@
 
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { extract } from "../../src/server/ia/client";
+import { lireMessages } from "../../src/server/ia/lecture/appel";
 import { adresseDeProduction } from "../prod-lecture";
-import { CONSIGNES_LECTURE, SortieLecture } from "../../src/server/ia/lecture";
 import { contexteDuCas, jeuSchema, jugerLeCas } from "./lecture/cas";
 import { chargerComptes, chargerDonnees } from "./lecture/donnees";
 import { construireEtat } from "./lecture/etat";
@@ -56,16 +56,12 @@ function valeur(nom: string): string | null {
 }
 const present = (nom: string) => process.argv.includes(`--${nom}`);
 
-/** Le vrai modèle : le tier de l'extraction, au niveau de l'étude, le cache adressé par compte. */
-const lire: Lire = async ({ compte, prompt }) => {
-  const { sortie, mesure } = await extract({
+/** Le vrai modèle, par l'appel même de la lecture (`lireMessages`) — le banc mesure ce qui tournera. */
+const lire: Lire = async ({ compte, contexte }) => {
+  const { sortie, mesure } = await lireMessages({
+    compteId: compte,
+    contexte,
     sollicitation: "banc-essai",
-    schema: SortieLecture,
-    nomSchema: "lecture",
-    system: CONSIGNES_LECTURE,
-    prompt,
-    reasoning: "low",
-    cacheCle: `lecture-${compte}`,
   });
   return {
     sortie,
@@ -90,7 +86,7 @@ async function jouerLesCas(seuls: string[]): Promise<void> {
   for (const c of cas) {
     const r = await lire({
       compte: "jeu",
-      prompt: contexteDuCas(jeu, c).prompt,
+      contexte: contexteDuCas(jeu, c).contexte,
     });
     eur += r.eur;
     const v = jugerLeCas(jeu, c, r.sortie);
@@ -122,10 +118,14 @@ async function main(): Promise<void> {
   const detail = valeur("detail");
   const production = present("production");
   const jusqua = valeur("jusqua");
-  const fin = jusqua ? new Date(`${jusqua}T00:00:00.000Z`) : new Date();
+  // Un jour (minuit UTC), ou un instant ISO complet — pour rejouer la fenêtre
+  // exacte d'une passe précédente et comparer sur les mêmes messages.
+  const fin = !jusqua
+    ? new Date()
+    : new Date(jusqua.includes("T") ? jusqua : `${jusqua}T00:00:00.000Z`);
   if (Number.isNaN(fin.getTime()) || fin.getTime() > Date.now() + 86_400_000) {
     throw new RefusDuBanc(
-      `--jusqua attend une date AAAA-MM-JJ passée, reçu « ${jusqua} ».`,
+      `--jusqua attend une date AAAA-MM-JJ (ou un instant ISO) passée, reçu « ${jusqua} ».`,
     );
   }
   const debut = new Date(fin.getTime() - jours * 86_400_000);

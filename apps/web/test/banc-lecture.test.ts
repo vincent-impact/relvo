@@ -118,6 +118,7 @@ function msg(
     objet: null,
     sujetProd: null,
     pieces: 0,
+    piecesNoms: [],
     thread: null,
     bruit: null,
     ...o,
@@ -152,6 +153,8 @@ function monde(): Donnees {
         role: "admin",
         secteurs: ["food"],
         boites: ["moi@relvo.test"],
+        dirigeant: "Mam's Diallo",
+        messageries: ["moi@relvo.test", "+33600000000"],
       },
     ],
     conversations: [
@@ -230,6 +233,7 @@ function monde(): Donnees {
         nom: "Fournisseurs",
         pere: null,
         description: "Achats et livraisons",
+        defaut: false,
       },
     ],
     taches: [
@@ -279,9 +283,24 @@ const NEUTRE: SortieLecture = {
   resume_sujet: null,
 };
 
+/** Une tâche telle que la lecture la rend : sans date, sans décision. */
+function tache(titre: string): SortieLecture["taches"][number] {
+  return {
+    titre,
+    type: "reply",
+    date: null,
+    heure: null,
+    date_fin: null,
+    heure_fin: null,
+    raison: "Demandé dans le message.",
+    decisions: [],
+  };
+}
+
 /** Un faux modèle : il répond comme le ferait une bonne lecture des trois messages de Karim. */
 function fauxModele(prompts: string[]): Lire {
-  return async ({ prompt }) => {
+  return async ({ contexte }) => {
+    const { prompt } = contexte;
     prompts.push(prompt);
     const nouveaux = prompt.slice(prompt.indexOf("# Nouveaux messages"));
     let sortie: SortieLecture = NEUTRE;
@@ -292,7 +311,7 @@ function fauxModele(prompts: string[]): Lire {
         critere: "suivi",
         titre_sujet: "Palette de frites bloquée à Narbonne",
         dossier: "Fournisseurs",
-        taches: [{ titre: "Envoyer le BL signé à Karim", date: null }],
+        taches: [tache("Envoyer le BL signé à Karim")],
         actualite: {
           titre: "Palette de frites bloquée à Narbonne",
           resume: "Une palette est bloquée, Karim demande le BL signé.",
@@ -303,9 +322,7 @@ function fauxModele(prompts: string[]): Lire {
         ...NEUTRE,
         precedent: "SUB-0101",
         preuve_precedent: "La sauce dont la livraison est en retard.",
-        taches: [
-          { titre: "Répondre à la proposition de dépannage", date: null },
-        ],
+        taches: [tache("Répondre à la proposition de dépannage")],
         taches_reglees: prompt.includes("Confirmer la quantité de sauce")
           ? ["T2"]
           : [],
@@ -317,7 +334,7 @@ function fauxModele(prompts: string[]): Lire {
     } else if (nouveaux.includes("RIB")) {
       sortie = {
         ...NEUTRE,
-        taches: [{ titre: "Renvoyer le RIB à Karim", date: null }],
+        taches: [tache("Renvoyer le RIB à Karim")],
         actualite: { titre: "RIB à jour", resume: "Karim demande le RIB." },
       };
     }

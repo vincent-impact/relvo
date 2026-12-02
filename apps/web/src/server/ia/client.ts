@@ -85,6 +85,7 @@ export type Sollicitation =
   | "tri" // A1–A6 : verdict sur une conversation orpheline
   | "structuration" // A2–A6 : situation, tâches, contact d'un sujet nouveau
   | "relecture" // A7 : message entrant sur un sujet suivi
+  | "lecture" // M31 : un e-mail ou une salve, cinq questions en un appel
   | "etiquette-piece-jointe" // A9
   | "brouillon" // B1
   | "resume-piece-jointe" // B2

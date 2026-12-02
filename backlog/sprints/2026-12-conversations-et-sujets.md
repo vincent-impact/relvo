@@ -22,9 +22,15 @@
 > l'agrégateur ne donne pas d'identifiant de fil, et les alias du dirigeant passent pour des
 > tiers.
 >
-> **La suite** : la lecture, M31.2 à M31.9, réglée contre le banc. **L'identité et la lecture
-> basculent ensemble**, le compte du dirigeant d'abord : le passage réel de la reprise et le
-> script qui le défait se construisent à ce moment-là.
+> **L'appel de la lecture est construit, non branché** (quatrième tranche, plus bas) : M31.2 —
+> `lireMessages`, la partie fixe en tête, les messages délimités et à l'heure française, la
+> tâche dans la forme du produit. Le banc d'essai passe par lui.
+>
+> **La suite** : M31.3 à M31.9, chaque question réglée contre le banc — en commençant par
+> rebrancher l'identité du banc sur la règle livrée. ⚠️ Deux versions de la lecture se comparent
+> sur **plusieurs** passes de la même fenêtre, jamais sur une (`PITFALLS.md` #86). **L'identité
+> et la lecture basculent ensemble**, le compte du dirigeant d'abord : le passage réel de la
+> reprise et le script qui le défait se construisent à ce moment-là.
 
 Le 2026-12-01, une session de conception avec le dirigeant a refondu le modèle conversation /
 sujet / tâche, sur le retour unanime des testeurs de la bêta : Relvo mélange dans un même sujet
@@ -179,6 +185,39 @@ passage réel lira le même plan.
 `reprise.test.ts`). La simulation sur la base locale, et sur le seul compte du dirigeant en
 production, lecture seule : 280 conversations e-mail → 136 (`ecarts`). ⚠️ **Aucun compte de
 testeur n'a été lu.**
+
+## La quatrième tranche — M31.2, une lecture, un appel (2026-12-02)
+
+**Ce qui est construit.**
+
+- **L'appel** (`server/ia/lecture/appel.ts`, `lireMessages`) : le tier de l'extraction, le
+  raisonnement minimal, la clé de cache du compte, le tarif différé pour le rattrapage, la
+  taille de la partie fixe rendue avec la mesure. Il n'écrit rien : l'appelant consignera et
+  appliquera.
+- **La partie fixe** : les consignes (`consignes.ts`), puis le compte (`compte.ts`,
+  `blocCompteLecture`) — le dirigeant, ses boîtes, son secteur, ses dossiers par leur chemin.
+  Le domaine la charge par `getLectureAccount` ; le banc la charge lui-même et l'écrit par la
+  même fonction. Budgets tenus par un test (`BUDGET_LECTURE`).
+- **La partie variable** (`contexte.ts`) : les sections de l'étude, dans leur ordre, sur les
+  briques du pipeline — messages délimités et nettoyés, pièces jointes nommées, heure française.
+- **Le schéma** : la tâche porte son type, sa date, son heure, sa fin, sa raison et ses
+  décisions (`TacheLecture`).
+- **Le banc** : `--jusqua` prend aussi un instant, pour rejouer la fenêtre exacte d'une passe.
+
+**Ce qui n'a pas bougé, exprès.** Le texte des cinq questions : la palette reste en échec
+(M31.6). Les socles de secteur ne sont pas donnés à la lecture (M31.6). Les champs de M31.12
+— étiquettes, question de Relvo, urgence, état du sujet, fiche du contact — ne sont pas dans le
+schéma. Le frontmatter de M31 reste « a-faire » : une seule épique publique peut être en cours,
+et c'est M30. `05-ia.md` ne dit rien de la lecture : rien ne tourne.
+
+**Vérifié.** Les tests du cadre (`ia-lecture.test.ts`, `banc-lecture.test.ts`,
+`packages/db/test/lecture.test.ts`). Les six cas : cinq justes. Sept jours du seul compte du
+dirigeant, en production, lecture seule : 0,072 € pour 128 appels, 81 % de l'entrée relue en
+cache (`ecarts`, « Une lecture, un appel… »). ⚠️ **Aucun compte de testeur n'a été lu.**
+
+**Ce que la tranche laisse à M31.7.** Dans le nouveau cadre, la lecture crée presque toujours
+une seule tâche par e-mail ou par salve — 22 à 25 sur la semaine, contre 28 à 33 avant. À juger
+sur des décisions relues.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

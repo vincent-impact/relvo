@@ -5,6 +5,7 @@ import {
   contexteLecture,
   deciderLecture,
   type CheminLecture,
+  type CompteLecture,
   type DecisionLecture,
 } from "../../../src/server/ia/lecture";
 
@@ -62,6 +63,7 @@ export const casSchema = z.object({
     z.object({
       titre: z.string(),
       date: z.string().nullable(),
+      heure: z.string().nullable().optional(),
       sujetRef: z.string().nullable(),
     }),
   ),
@@ -71,7 +73,9 @@ export const casSchema = z.object({
       nom: z.string().nullable(),
       objet: z.string().nullable(),
       texte: z.string(),
-      pieces: z.number().int(),
+      pieces: z.array(
+        z.object({ nom: z.string(), etiquette: z.string().nullable() }),
+      ),
       at: z.iso.datetime(),
     }),
   ),
@@ -91,8 +95,13 @@ export type Cas = z.infer<typeof casSchema>;
 
 export const jeuSchema = z.object({
   compte: z.object({
-    secteurs: z.array(z.string()),
-    dossiers: z.array(z.string()),
+    dirigeant: z.string(),
+    entreprise: z.string().nullable(),
+    messageries: z.array(z.string()),
+    secteurs: z.array(z.enum(["food", "construction", "other"])),
+    dossiers: z.array(
+      z.object({ nom: z.string(), description: z.string().nullable() }),
+    ),
   }),
   cas: z.array(casSchema),
 });
@@ -101,14 +110,10 @@ export type Jeu = z.infer<typeof jeuSchema>;
 type SujetDuCas = z.infer<typeof sujetSchema>;
 type TacheDuCas = Cas["taches"][number] & { at: number };
 
-/** Le compte du jeu, écrit comme le banc écrit celui d'un vrai compte. */
-export function blocDuJeu(jeu: Jeu): string {
-  return [
-    `# Le compte`,
-    `Secteur : ${jeu.compte.secteurs.join(", ") || "non précisé"}.`,
-    `Dossiers :`,
-    ...jeu.compte.dossiers.map((x) => `- ${x}`),
-  ].join("\n");
+/** Le compte du jeu, tel que la lecture lit celui d'un vrai compte. */
+export function compteDuJeu(jeu: Jeu): CompteLecture {
+  const { dossiers, ...compte } = jeu.compte;
+  return { ...compte, domaines: dossiers };
 }
 
 /** Le contexte de l'appel pour un cas — le même que celui d'une vraie conversation. */
@@ -117,7 +122,7 @@ export function contexteDuCas(jeu: Jeu, cas: Cas) {
     cas.sujets.filter((s) => s.role === r);
   const at = new Date(cas.messages.at(-1)!.at).getTime();
   return contexteLecture<SujetDuCas, TacheDuCas>({
-    blocCompte: blocDuJeu(jeu),
+    compte: compteDuJeu(jeu),
     conversation: cas.conversation,
     actualite: cas.actualite
       ? {

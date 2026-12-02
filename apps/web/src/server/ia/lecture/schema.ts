@@ -1,8 +1,12 @@
 import { z } from "zod";
+import { TacheProposee } from "../schemas";
 
-// LA SORTIE DE LA LECTURE (M31) — ce que le modèle rend en un appel : ses
+// LA SORTIE DE LA LECTURE (M31.2) — ce que le modèle rend en UN appel : ses
 // réponses aux cinq questions, puis la mémoire. Le code décide ensuite
 // (`./decision`) : rien de ce qui est rendu ici n'écrit seul.
+//
+// Mode strict du fournisseur : tous les champs sont présents, ce qui peut
+// manquer est `null` (`../schemas`).
 
 export const NATURES_LECTURE = [
   "professionnel",
@@ -19,6 +23,14 @@ export const NATURES_DE_BRUIT: readonly NatureLecture[] = [
   "automatique",
   "indesirable",
 ];
+
+/**
+ * Une tâche que la lecture propose : celle que le pipeline sait déjà écrire —
+ * type, date, HEURE, fin, raison, décisions avec leurs réponses suggérées —,
+ * moins la provenance : la lecture ne lit ni précédent ni document.
+ */
+export const TacheLecture = TacheProposee.omit({ provenance: true });
+export type TacheLecture = z.infer<typeof TacheLecture>;
 
 export const SortieLecture = z.object({
   /** Les nouveaux messages n'apportent rien : une politesse, un accusé, une réaction. */
@@ -41,7 +53,7 @@ export const SortieLecture = z.object({
   titre_sujet: z.string().nullable(),
   dossier: z.string().nullable(),
   // 4 · Action
-  taches: z.array(z.object({ titre: z.string(), date: z.string().nullable() })),
+  taches: z.array(TacheLecture),
   action: z.enum(["a_traiter", "a_considerer", "rien_a_faire"]),
   // 5 · Résolution
   taches_reglees: z.array(z.string()),
