@@ -2840,6 +2840,47 @@ appel revient s'il le faut. Schéma : `etudes/conversations-et-sujets/schemas/se
 
 Portées par M30.7, M31.7, M31.11, M31.12, M32.13 et M32.14.
 
+### La nature est posée par Relvo seul ; une suppression annulée rend la tâche entière
+
+**`tranché`** · Par le dirigeant, le 2026-12-02, à l'ouverture de la première tranche de M30
+(M30.3 et M30.4). Deux corrections au plan de la tranche.
+
+**La nature d'une conversation ne se règle pas à la main.** L'étude et l'épique prévoyaient une
+nature « qu'une correction du dirigeant fixe ». Retiré : « elle est posée par l'IA ; plus tard,
+si le besoin s'en fait sentir, on donnera la possibilité de la modifier. L'objectif est de
+simplifier au maximum l'usage de Relvo et d'en demander le moins possible à l'utilisateur en
+limitant les paramétrages manuels. » Conséquence sur le modèle : la nature tenue est une seule
+colonne, sans acteur ni geste. « Tenue » garde un sens : un avis qui ne porte pas de nature — le
+filtre déterministe n'en connaît qu'une — ne l'efface pas.
+
+**Annuler la suppression d'une tâche lui rend son état exact.** Trouvé en lisant le code :
+l'échange recréait une tâche supprimée depuis un instantané de huit champs gardé par l'écran —
+sans son message, donc sans sa conversation, sans son état, sa source ni sa raison. Le dirigeant :
+« il faut pouvoir redonner à la tâche l'état exact qu'elle avait avant ». L'instantané complet
+est désormais gardé par le **journal**, dans l'entrée de la suppression, et relu de là
+(`restoreTask`) : la tâche revient avec le même identifiant et retrouve son brouillon et ses
+entrées de journal. *Écarté* : enrichir l'instantané que porte l'écran — il revient du
+téléphone, il faudrait lui faire confiance pour la source et la raison d'une tâche. *Limite
+assumée* : le journal d'un sujet part avec le sujet ; une tâche supprimée dont le sujet a été
+effacé ensuite ne revient pas, comme les autres tâches de ce sujet. La feuille d'une tâche n'a
+pas de geste d'annulation aujourd'hui : seul l'échange en propose un.
+
+**Tranché en construisant, sur l'accord du dirigeant.**
+- La nature tenue est une colonne **à part** de la nature de l'avis de tri, qui reste celle du
+  dernier avis. Elle part de celle-ci, et l'ancien tri la tient à jour : les écrans de M32,
+  livrés avant la bascule des testeurs, n'auront qu'une colonne à lire.
+- La conversation d'une tâche est **déduite** du message par le domaine, jamais donnée par
+  l'appelant. Elle se vide si la conversation disparaît (`SET NULL`) : une tâche survit à la
+  suppression d'un canal ou d'une conversation e-mail vidée, comme avant.
+- Les bornes de l'actualité (60 et 200 caractères) sont tenues par le domaine, qui coupe au mot
+  entier plutôt que de refuser : une contrainte en base ferait échouer une lecture pour un
+  caractère.
+
+**Trouvé dans le code, laissé à la suite.** La feuille laisse toute tâche changer de sujet, alors
+qu'une tâche née d'un message ne doit pas en changer seule (M33). `Action.subject_id` est
+obligatoire : répondre depuis une tâche sans sujet n'a nulle part où s'écrire (M32, M33). Le
+nettoyage peut effacer une conversation e-mail vidée dont une tâche dépend encore (M30.6).
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

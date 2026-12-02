@@ -17,7 +17,11 @@ import { revokeResolutionSuggestion, suggestResolution } from "./subjects";
 // Domaine Tasks (M3.9). Unité de travail DU sujet (pas de l'utilisateur).
 // Dates asymétriques : start_* = deadline, end_* = durée (cf. 02-modele §9).
 // Suppression = vrai effacement ; le journal conserve la tâche telle qu'elle
-// avait été proposée (02, Task et EventLog).
+// avait été proposée (02, Task et EventLog) — et telle qu'elle ÉTAIT, entière :
+// c'est de là qu'une suppression annulée lui rend son état exact (`restoreTask`).
+//
+// Une tâche née d'un message PORTE SA CONVERSATION (M30.4) : `createTask` la
+// déduit du message, l'appelant ne la donne jamais.
 //
 // `metadata` porte la PROVENANCE d'une déduction de Relvo — le précédent, le
 // document ou l'instruction sur lesquels il s'est appuyé — et sa RAISON en une
@@ -166,10 +170,22 @@ export async function createTask(
         "Sujet",
       );
     }
+    // La conversation de la tâche est celle de son message (M30.4) — un
+    // message du compte, lu ici : jamais une valeur de l'appelant.
+    const message = data.messageId
+      ? assertFound(
+          await tx.message.findFirst({
+            where: { id: data.messageId },
+            select: { conversationId: true },
+          }),
+          "Message",
+        )
+      : null;
     const task = await tx.task.create({
       data: {
         subjectId: data.subjectId ?? null,
         messageId: data.messageId ?? null,
+        conversationId: message?.conversationId ?? null,
         title: data.title,
         description: data.description ?? null,
         sourceActor: data.sourceActor,
@@ -519,6 +535,16 @@ export async function deleteTask(db: TenantDb, id: string, origine?: Origine) {
       await tx.task.findFirst({ where: { id } }),
       "Tâche",
     );
+    // Ce que l'effacement va détacher d'elle (`SET NULL`) : relevé AVANT, pour
+    // qu'une suppression annulée le lui rende.
+    const [actions, entrees] = await Promise.all([
+      tx.action.findMany({ where: { taskId: id }, select: { id: true } }),
+      tx.eventLog.findMany({ where: { taskId: id }, select: { id: true } }),
+    ]);
+    const snapshot = snapshotOfTask(task, {
+      actionIds: actions.map((a) => a.id),
+      eventLogIds: entrees.map((e) => e.id),
+    });
     const { count } = await tx.task.deleteMany({ where: { id } });
     ensureAffected(count, "Tâche");
     if (task.subjectId) {
@@ -543,9 +569,193 @@ export async function deleteTask(db: TenantDb, id: string, origine?: Origine) {
             startDate: task.startDate?.toISOString().slice(0, 10) ?? null,
             metadata: readTaskMetadata(task.metadata),
           },
+          snapshot,
         },
         origine,
       ),
+    });
+    return task;
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Annuler une suppression — la tâche revient telle qu'elle était
+// ─────────────────────────────────────────────────────────────
+
+const instant = z.iso.datetime().nullable();
+
+/**
+ * L'INSTANTANÉ d'une tâche, gardé par le journal à sa suppression : la ligne
+ * entière, et ce que l'effacement a détaché d'elle — ses actions (un brouillon
+ * de réponse) et ses entrées de journal. C'est lui que `restoreTask` relit ; il
+ * ne quitte jamais la base.
+ */
+export const taskSnapshotSchema = z.object({
+  id: z.uuid(),
+  subjectId: z.uuid().nullable(),
+  messageId: z.uuid().nullable(),
+  conversationId: z.uuid().nullable(),
+  title: z.string(),
+  description: z.string().nullable(),
+  sourceActor: actorEnum,
+  kind: z.enum(TaskKind),
+  status: z.enum(TaskStatus),
+  completionMode: z.enum(CompletionMode),
+  startDate: instant,
+  startTime: instant,
+  endDate: instant,
+  endTime: instant,
+  completedAt: instant,
+  completedByActor: actorEnum.nullable(),
+  metadata: z.unknown(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  actionIds: z.array(z.uuid()),
+  eventLogIds: z.array(z.uuid()),
+});
+
+export type TaskSnapshot = z.infer<typeof taskSnapshotSchema>;
+
+function snapshotOfTask(
+  task: Prisma.TaskGetPayload<object>,
+  detache: { actionIds: string[]; eventLogIds: string[] },
+): TaskSnapshot {
+  const iso = (d: Date | null) => d?.toISOString() ?? null;
+  return {
+    id: task.id,
+    subjectId: task.subjectId,
+    messageId: task.messageId,
+    conversationId: task.conversationId,
+    title: task.title,
+    description: task.description,
+    sourceActor: task.sourceActor,
+    kind: task.kind,
+    status: task.status,
+    completionMode: task.completionMode,
+    startDate: iso(task.startDate),
+    startTime: iso(task.startTime),
+    endDate: iso(task.endDate),
+    endTime: iso(task.endTime),
+    completedAt: iso(task.completedAt),
+    completedByActor: task.completedByActor,
+    metadata: task.metadata ?? null,
+    createdAt: task.createdAt.toISOString(),
+    updatedAt: task.updatedAt.toISOString(),
+    ...detache,
+  };
+}
+
+/**
+ * ANNULE la suppression d'une tâche : elle revient avec l'état exact qu'elle
+ * avait — le même identifiant, son sujet, son message et sa conversation, son
+ * état (une tâche cochée revient cochée), ses dates, sa source, sa raison et
+ * sa provenance, sa date de création — et retrouve ce que l'effacement avait
+ * détaché d'elle : ses actions et ses entrées de journal.
+ *
+ * L'instantané est relu du JOURNAL, jamais reçu de l'appelant. Un message
+ * expiré depuis, une conversation disparue ne se réinventent pas : la tâche
+ * revient sans eux. Et si son SUJET a été effacé depuis, elle ne revient pas :
+ * le journal d'un sujet part avec lui (02, EventLog), instantané compris — un
+ * sujet effacé emporte ses tâches. Journalisé.
+ */
+export async function restoreTask(db: TenantDb, id: string, origine?: Origine) {
+  return db.$transaction(async (tx) => {
+    if (await tx.task.findFirst({ where: { id }, select: { id: true } })) {
+      throw new DomainError(
+        "INVALID_STATE",
+        "Cette tâche n'est pas supprimée.",
+      );
+    }
+    const suppression = await tx.eventLog.findFirst({
+      where: {
+        eventType: EVENT_TYPES.taskDeleted,
+        entityType: "task",
+        entityId: id,
+      },
+      orderBy: { createdAt: "desc" },
+      select: { metadata: true },
+    });
+    const lu = taskSnapshotSchema.safeParse(
+      (suppression?.metadata as { snapshot?: unknown } | null)?.snapshot,
+    );
+    if (!lu.success || lu.data.id !== id) {
+      throw new DomainError(
+        "NOT_FOUND",
+        "Rien ne permet de rendre cette tâche telle qu'elle était.",
+      );
+    }
+    const s = lu.data;
+
+    // Son message et sa conversation existent-ils encore ? Son sujet, lui,
+    // existe : l'entrée de journal qu'on vient de lire serait partie avec lui.
+    const [message, conversation] = await Promise.all([
+      s.messageId
+        ? tx.message.findFirst({
+            where: { id: s.messageId },
+            select: { id: true },
+          })
+        : null,
+      s.conversationId
+        ? tx.conversation.findFirst({
+            where: { id: s.conversationId },
+            select: { id: true },
+          })
+        : null,
+    ]);
+    const date = (v: string | null) => (v ? new Date(v) : null);
+    const task = await tx.task.create({
+      data: {
+        id: s.id,
+        subjectId: s.subjectId,
+        messageId: message?.id ?? null,
+        conversationId: conversation?.id ?? null,
+        title: s.title,
+        description: s.description,
+        sourceActor: s.sourceActor,
+        kind: s.kind,
+        status: s.status,
+        completionMode: s.completionMode,
+        startDate: date(s.startDate),
+        startTime: date(s.startTime),
+        endDate: date(s.endDate),
+        endTime: date(s.endTime),
+        completedAt: date(s.completedAt),
+        completedByActor: s.completedByActor,
+        ...(s.metadata != null
+          ? { metadata: s.metadata as Prisma.InputJsonValue }
+          : {}),
+        createdAt: new Date(s.createdAt),
+        updatedAt: new Date(s.updatedAt),
+      } as Prisma.TaskUncheckedCreateInput,
+    });
+    // Ce que l'effacement avait détaché — seulement ce qui est resté libre.
+    if (s.actionIds.length) {
+      await tx.action.updateMany({
+        where: { id: { in: s.actionIds }, taskId: null },
+        data: { taskId: task.id },
+      });
+    }
+    if (s.eventLogIds.length) {
+      await tx.eventLog.updateMany({
+        where: { id: { in: s.eventLogIds }, taskId: null },
+        data: { taskId: task.id },
+      });
+    }
+    if (task.subjectId) {
+      await tx.subject.updateMany({
+        where: { id: task.subjectId },
+        data: { lastActivityAt: new Date() },
+      });
+    }
+    await logEvent(tx as Tx, {
+      entityType: "task",
+      entityId: task.id,
+      taskId: task.id,
+      subjectId: task.subjectId,
+      eventType: EVENT_TYPES.taskRestored,
+      title: `Suppression annulée : ${task.title}`,
+      actor: Actor.user,
+      metadata: avecOrigine(null, origine),
     });
     return task;
   });

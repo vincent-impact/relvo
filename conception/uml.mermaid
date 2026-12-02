@@ -45,6 +45,9 @@ classDiagram
         +IgnoreReason ignored_reason « choisie en un appui — la leçon »
         +TriageVerdict triage_verdict « bruit | sujet | incertain — ne conditionne RIEN »
         +Confidence triage_confidence « haute | moyenne | basse »
+        +TriageNature nature       « tenue — posée par Relvo seul »
+        +string actualite_title / summary « mémoire courte — jamais sur le contact »
+        +uuid actualite_subject_id « le sujet de l'actualité, ou aucun »
     }
 
     class SubjectConversation {
@@ -76,6 +79,7 @@ classDiagram
     class Task {
         +TaskStatus status
         +Actor source_actor        « attribut historique permanent »
+        +uuid conversation_id      « celle de son message — déduite, gardée »
         +date start_date / time    « deadline — la taxonomie en dérive »
         +date end_date / time      « durée »
     }
@@ -137,7 +141,9 @@ classDiagram
     SubjectConversation "0..1" --> "1" Message : closing
 
     Subject "0..1" --> "*" Message : appartenance
-    Subject "1" --> "*" Task
+    Subject "0..1" --> "*" Task
+    Conversation "0..1" --> "*" Task : née d'un message
+    Subject "0..1" --> "*" Conversation : actualité
     Subject "1" --> "*" Action
     Subject "1" --> "*" EventLog
     Subject "1" --> "*" Attachment

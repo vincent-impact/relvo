@@ -437,6 +437,11 @@ nécessaire, indépendamment de qui l'exécutera. En V1, un compte = un humain.
 Une tâche peut n'avoir **aucun sujet** : créée à la volée, ou détachée. La suppression d'un sujet
 supprime en cascade les tâches qui lui sont rattachées.
 
+**Une tâche née d'un message porte sa conversation.** C'est celle de son message, et elle ne se
+choisit pas : le domaine la déduit à la création. Elle la garde quand le message s'efface, et
+suit ses messages quand ils changent de conversation. Une tâche créée à la main, sans message,
+n'en porte pas.
+
 **Taxonomie dérivée de la date**, sans champ dédié : **rendez-vous** (date + heure), **tâche
 datée** (date sans heure), **flottante** (sans date). Le marqueur **En retard** est dérivé —
 tâche ouverte à échéance passée, à la granularité du jour ; une flottante n'est jamais en retard.
@@ -465,6 +470,14 @@ pas recréée pour la même attente. C'est le premier bénéfice concret d'une s
 **Une tâche proposée par Relvo ne s'efface jamais sans trace.** Sa suppression est un vrai
 effacement, mais le journal conserve la tâche telle qu'elle avait été proposée, avec le geste :
 c'est la matière première de l'apprentissage (cf. `05 §9`).
+
+**Annuler la suppression d'une tâche lui rend son état exact.** Elle revient avec le même
+identifiant, son sujet, son message et sa conversation, son état — une tâche cochée revient
+cochée —, ses dates, sa source, sa raison et sa provenance, et retrouve ce que l'effacement
+avait détaché d'elle : son brouillon de réponse, ses entrées de journal. L'instantané est relu
+du journal, jamais d'un écran. Deux limites, assumées : un message effacé entre-temps ne se
+réinvente pas, la tâche revient sans lui ; et un sujet effacé a emporté ses tâches, supprimées
+comprises — rien ne revient.
 
 ### Contact
 

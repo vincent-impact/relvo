@@ -254,6 +254,7 @@ dans `04`.
   messages, depuis quand, la date du dernier, et l'identifiant externe du dernier — jamais un
   contenu.
 - La **date et la référence du dernier message**, qui pilotent le tri de la liste.
+- Sa **nature tenue** et son **actualité** — ce qu'elle garde en tête (voir plus bas).
 
 ### Les clés
 
@@ -304,6 +305,26 @@ la nature de l'avis donne la raison et sa phrase la note. La raison est ce qui r
 exploitable par Relvo (cf. `05 §9`) : sans elle, une conversation ignorée dit qu'on n'en veut pas,
 jamais pourquoi. L'acteur est ce qui permet à la liste de dire qui a ignoré. Réactiver
 efface la raison et l'acteur ; le verdict de tri, lui, reste.
+
+### La nature tenue et l'actualité
+
+La conversation garde en tête deux choses, à côté de ce qu'elle est.
+
+**Sa nature tenue** : de quoi elle relève — professionnel, publicité, automatique, personnel,
+indésirable. **Relvo la pose, seul** : l'utilisateur ne la règle pas. Elle **tient** : un avis
+qui ne porte pas de nature ne l'efface pas, la conversation reste ce qu'elle était. C'est ce qui
+la distingue de la nature de l'avis de tri, qui est celle du **dernier** avis et peut être vide.
+Chaque avis de tri qui porte une nature la tient à jour.
+
+**Son actualité**, sa mémoire courte : de quoi parlent ses derniers échanges. Elle porte un
+**titre** et un **résumé**, courts — leurs bornes sont tenues par le domaine
+(`fiche-conversation.ts`), qui coupe au mot entier plutôt que de refuser —, le **sujet** auquel
+elle se rattache quand il y en a un, et sa **date**. Une conversation peut n'avoir aucune
+actualité, et une actualité aucun sujet. Un sujet effacé laisse l'actualité sans sujet : le titre
+et le résumé restent.
+
+⚠️ **L'actualité vit sur la conversation, jamais sur la fiche du contact.** Un contact a une
+conversation par canal, chacune avec sa nature et son actualité.
 
 ### L'avis de tri
 
@@ -502,6 +523,13 @@ Unité de travail **du sujet**, pas de l'utilisateur.
 
 - **`subject_id` — nullable.** Une tâche peut exister sans sujet : créée à la volée, ou détachée.
   La clé étrangère reste en cascade — supprimer un sujet supprime ses tâches rattachées.
+- **`message_id` — nullable.** Le message qui a fait naître la tâche. Il se vide quand le message
+  est effacé : la tâche reste.
+- **`conversation_id` — nullable.** **Une tâche née d'un message porte sa conversation** : celle
+  de ce message, déduite par le domaine à la création, jamais donnée par l'appelant. La tâche la
+  **garde** quand son message disparaît ; elle se vide seulement si la conversation elle-même
+  disparaît, et la tâche reste. Une tâche créée à la main, sans message, n'en a pas. Quand des
+  messages changent de conversation, leurs tâches les suivent.
 - **`source_actor`** — qui a créé ou proposé la tâche. C'est un **attribut historique permanent**.
   C'est aussi ce qui autorise Relvo à **retirer** une tâche devenue sans objet (statut `deleted`,
   journalisé — cf. `05-ia.md` §4.2) : seulement une tâche qu'il avait lui-même proposée.
@@ -520,7 +548,9 @@ Unité de travail **du sujet**, pas de l'utilisateur.
 
 ⚠️ **La valeur `deleted` du statut subsiste dans l'énuméré mais n'est plus posée** : la
 suppression est un vrai effacement. Les références depuis le journal et les actions sont en
-`SET NULL` — la ligne disparaît sans casser l'historique.
+`SET NULL` — la ligne disparaît sans casser l'historique. L'entrée de journal de la suppression
+garde la tâche **entière** (cf. `EventLog`) : c'est d'elle qu'une suppression annulée la fait
+revenir telle qu'elle était.
 
 ### Sémantique des quatre champs de date
 
@@ -583,7 +613,10 @@ Deux familles d'entrées portent la **boucle d'apprentissage** et la **maîtrise
   supprimée ou modifiée, un dossier reclassé, un verdict de tri confirmé ou contredit, un
   brouillon envoyé après retouche : l'entrée porte ce que Relvo avait proposé **et** ce que
   l'utilisateur en a fait. La suppression d'une tâche étant un vrai effacement, c'est **ici, et
-  nulle part ailleurs**, que l'original survit.
+  nulle part ailleurs**, que l'original survit — et il y survit **entier** : l'entrée porte
+  l'instantané de la ligne et de ce que l'effacement en détache (ses actions, ses entrées de
+  journal). Une suppression annulée relit cet instantané ; il ne quitte jamais la base. Le
+  journal d'un sujet part avec le sujet, cet instantané compris.
 - **Chaque sollicitation du modèle est une entrée** : la sollicitation, le tier, le niveau de
   raisonnement, les jetons d'entrée, de sortie, de cache et de raisonnement, et le coût converti
   en euros par une table de tarifs versionnée (cf. `05 §10`). C'est ce compteur qui alimente le

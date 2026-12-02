@@ -19,6 +19,7 @@ export * from "./knowledge";
 export * from "./contacts";
 export * from "./channels";
 export * from "./conversations";
+export * from "./fiche-conversation";
 export * from "./subjects";
 export * from "./subject-conversations";
 export * from "./messages";

@@ -185,7 +185,7 @@
     {
       "titre": "Les photos et vidéos reçues, sans encombrer",
       "resume": "Relvo garde ce qui sert à un sujet et va rechercher le reste à la source quand vous le demandez. Les conversations en sourdine ne pèsent rien, et l'espace de chaque compte est surveillé.",
-      "statut": "en-cours",
+      "statut": "partiel",
       "gauche": 82.24,
       "largeur": 0
     },
@@ -220,8 +220,8 @@
     {
       "titre": "Une conversation par personne",
       "resume": "Tous vos échanges avec une même personne tiennent dans une seule conversation par canal, quel que soit l'objet de ses e-mails. Chaque conversation garde en tête de quoi vous parliez en dernier, et porte ses propres tâches, même celles qui ne relèvent d'aucun sujet.",
-      "statut": "a-faire",
-      "gauche": null,
+      "statut": "en-cours",
+      "gauche": 85.98,
       "largeur": 0
     },
     {
@@ -250,7 +250,7 @@
     "date": "2026-12-23",
     "gauche": 95.79
   },
-  "en_cours": "Les photos et vidéos reçues, sans encombrer",
+  "en_cours": "Une conversation par personne",
   "journal": [
     {
       "date": "2026-11-25",

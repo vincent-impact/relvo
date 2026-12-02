@@ -1507,9 +1507,9 @@ export async function listerConversationsFantomes(
 
 /**
  * Fond chaque conversation fantôme dans la conversation de son fil : ses
- * messages y passent, ses écoutes aussi (ou se retirent si le sujet y écoute
- * déjà), le dernier message de la cible est recalculé, le fantôme est effacé.
- * Rend ce qui a été fondu.
+ * messages y passent, leurs tâches les suivent (M30.4), ses écoutes aussi (ou
+ * se retirent si le sujet y écoute déjà), le dernier message de la cible est
+ * recalculé, le fantôme est effacé. Rend ce qui a été fondu.
  */
 export async function reparerConversationsFantomes(
   db: TenantDb,
@@ -1518,6 +1518,11 @@ export async function reparerConversationsFantomes(
   for (const f of fantomes) {
     await db.$transaction(async (tx) => {
       await tx.message.updateMany({
+        where: { conversationId: f.fantomeId },
+        data: { conversationId: f.cibleId },
+      });
+      // Une tâche porte la conversation de son message : elle le suit.
+      await tx.task.updateMany({
         where: { conversationId: f.fantomeId },
         data: { conversationId: f.cibleId },
       });

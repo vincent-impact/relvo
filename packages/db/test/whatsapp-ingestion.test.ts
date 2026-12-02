@@ -584,6 +584,13 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
       data: { subjectId: subject.id, conversationId: fantome.conversationId },
     });
     expect(await db.conversation.count()).toBe(2);
+    // Une tâche née du message fantôme porte la conversation fantôme (M30.4).
+    const tache = await createTask(db, {
+      subjectId: subject.id,
+      messageId: fantome.id,
+      title: "Relancer Lila",
+    });
+    expect(tache.conversationId).toBe(fantome.conversationId);
 
     const avant = await listerConversationsFantomes(db);
     expect(avant).toHaveLength(1);
@@ -597,6 +604,11 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
       where: { id: fantome.id },
     });
     expect(deplace.conversationId).toBe(entrant.conversationId);
+    // La tâche a suivi son message : elle n'a pas perdu sa conversation.
+    expect(
+      (await db.task.findFirstOrThrow({ where: { id: tache.id } }))
+        .conversationId,
+    ).toBe(entrant.conversationId);
     const cible = await db.conversation.findFirstOrThrow({
       where: { id: entrant.conversationId },
     });

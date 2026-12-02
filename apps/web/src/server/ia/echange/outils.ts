@@ -1238,7 +1238,12 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
           return {
             type: "tache-supprimee",
             titre: t.title,
-            annulation: { type: "tache-supprimee", precedent: avant, a: a() },
+            annulation: {
+              type: "tache-supprimee",
+              id: t.id,
+              precedent: avant,
+              a: a(),
+            },
           };
         } catch (e) {
           return erreur(e);

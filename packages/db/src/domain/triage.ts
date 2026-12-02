@@ -28,6 +28,7 @@ import {
   resoudreDossier,
 } from "./folders";
 import { EVENT_TYPES, logEvent } from "./events";
+import { natureATenir } from "./fiche-conversation";
 import { openSubjectOnConversation } from "./messages";
 import {
   attachConversationToSubjectFromMessage,
@@ -668,7 +669,8 @@ const NATURE_LABELS: Record<TriageNature, string> = {
  * la proposition. L'avis ne conditionne rien : la conversation est rangée et
  * lisible quel qu'il soit. Tient aussi la SÉRIE de « rien à faire » sûrs
  * (M25.11) et la rend : un avis « rien à faire » en confiance haute l'allonge,
- * tout autre la remet à zéro.
+ * tout autre la remet à zéro. Et la NATURE TENUE de la conversation (M30.3) :
+ * elle prend celle de l'avis, et reste ce qu'elle était quand il n'en porte pas.
  */
 export async function recordTriageVerdict(
   db: TenantDb,
@@ -690,6 +692,8 @@ export async function recordTriageVerdict(
         triageReason: data.reason,
         triagedAt: now,
         noiseStreak: rienASur ? { increment: 1 } : 0,
+        // La nature TENUE suit celle de l'avis, sauf quand il n'en porte pas (M30.3).
+        ...natureATenir(nature),
       },
     });
     if (count === 0)

@@ -68,6 +68,8 @@ export const EVENT_TYPES = {
   taskCompleted: "task_completed",
   taskReopened: "task_reopened",
   taskDeleted: "task_deleted",
+  /** Une suppression annulée : la tâche est revenue telle qu'elle était, relue de l'instantané que garde l'entrée de sa suppression. */
+  taskRestored: "task_restored",
   /** Le dirigeant a répondu à une décision portée par une tâche (05 §3.1) — la question et la réponse en métadonnée. */
   taskDecisionAnswered: "task_decision_answered",
   /** Relvo a retiré une tâche devenue sans objet à la relecture (05 §4.2) — la tâche et la raison en métadonnée. */

@@ -18,7 +18,13 @@ import { deleteFolder, moveFolder } from "./folders";
 import { createNote, deleteNote, updateNote } from "./knowledge";
 import { getKpis } from "./queries";
 import { formatSubjectReference } from "./reference";
-import { createTask, deleteTask, reopenTask, updateTask } from "./tasks";
+import {
+  createTask,
+  deleteTask,
+  reopenTask,
+  restoreTask,
+  updateTask,
+} from "./tasks";
 import {
   deleteSubject,
   updateSubject,
@@ -1037,6 +1043,8 @@ export const annulationSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("tache-supprimee"),
+    /** La tâche supprimée : elle revient telle qu'elle était, relue du journal. Absent d'un bloc d'avant — il se recrée alors de `precedent`. */
+    id: z.uuid().optional(),
     precedent: tacheSnapshotSchema,
     a: horodatage,
   }),
@@ -1110,8 +1118,8 @@ function datesDuSnapshot(s: TacheSnapshot) {
 /**
  * DÉFAIT un geste de l'échange, par la fonction du domaine que l'écran
  * appelle pour le même geste — journalisée avec la provenance `chat`. Une
- * tâche supprimée se recrée depuis son instantané (l'écran non plus ne sait
- * pas la ressusciter) ; un sujet ouvert dans l'échange se supprime.
+ * tâche supprimée REVIENT TELLE QU'ELLE ÉTAIT (`restoreTask`, qui relit
+ * l'instantané du journal) ; un sujet ouvert dans l'échange se supprime.
  */
 export async function defaireGeste(
   db: TenantDb,
@@ -1139,6 +1147,10 @@ export async function defaireGeste(
       );
       return { fait: "Tâche remise comme avant." };
     case "tache-supprimee":
+      if (g.id) {
+        await restoreTask(db, g.id, CHAT);
+        return { fait: "Tâche remise comme avant." };
+      }
       await createTask(
         db,
         {

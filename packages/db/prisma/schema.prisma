@@ -498,7 +498,7 @@ model Channel {
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
 
-  account       Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account       Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
   config        ChannelConfig?
   catchups      ChannelCatchup[]
   conversations Conversation[]
@@ -611,72 +611,87 @@ model ChannelCatchup {
 // ─────────────────────────────────────────────────────────────
 
 model Conversation {
-  id                String             @id @default(uuid()) @db.Uuid
-  accountId         String             @map("account_id") @db.Uuid
-  channelId         String             @map("channel_id") @db.Uuid
-  type              ConversationType
+  id                       String             @id @default(uuid()) @db.Uuid
+  accountId                String             @map("account_id") @db.Uuid
+  channelId                String             @map("channel_id") @db.Uuid
+  type                     ConversationType
   /// Clé canonique — LE discriminant, calculé à la réception (cf. enum
   /// ConversationType). Unique par compte : c'est elle qui fait le find-or-create.
-  key               String
+  key                      String
   /// Objet de l'email, nom du groupe WhatsApp, ou nom de l'interlocuteur.
-  title             String
+  title                    String
   /// L'interlocuteur, quand c'est un contact enregistré. TOUJOURS null pour un
   /// groupe : un groupe n'a pas d'interlocuteur unique, il EST l'interlocuteur.
-  contactId         String?            @map("contact_id") @db.Uuid
+  contactId                String?            @map("contact_id") @db.Uuid
   /// Email ou numéro brut, tant que l'interlocuteur n'est pas un contact.
-  interlocutorRaw   String?            @map("interlocutor_raw")
+  interlocutorRaw          String?            @map("interlocutor_raw")
   /// E-MAIL uniquement (M6quater) — le SET de destinataires externes (adresses
   /// brutes, triées, minuscules) qui, avec l'objet normalisé, forme la clé
   /// `email:<objet>:<set>`. 1 entrée = e-mail direct, ≥ 2 = « Groupe ». VIDE pour
   /// la messagerie (qui porte un contactId unique + interlocutorRaw).
-  participantsRaw   String[]           @default([]) @map("participants_raw")
+  participantsRaw          String[]           @default([]) @map("participants_raw")
   /// E-MAIL uniquement (M6quater) — les contacts enregistrés du set, remplis à
   /// mesure qu'ils sont créés (à l'ouverture d'un sujet). VIDE pour la messagerie.
-  contactIds        String[]           @default([]) @map("contact_ids") @db.Uuid
+  contactIds               String[]           @default([]) @map("contact_ids") @db.Uuid
   /// `chat_id` WhatsApp — sert aussi de CIBLE D'ENVOI pour la réponse.
-  externalThreadId  String?            @map("external_thread_id")
+  externalThreadId         String?            @map("external_thread_id")
   /// Objet normalisé (type `email_subject` uniquement) — mémorisé pour l'audit
   /// et le débogage ; la clé fait déjà foi.
-  normalizedSubject String?            @map("normalized_subject")
-  status            ConversationStatus @default(active)
+  normalizedSubject        String?            @map("normalized_subject")
+  status                   ConversationStatus @default(active)
   /// Raison de l'ignorance, choisie en un appui — ce qui rend le geste exploitable
   /// par Relvo (05 §9). Sans elle, une conversation ignorée dit qu'on n'en veut
   /// pas, jamais pourquoi.
-  ignoreReason      IgnoreReason?      @map("ignore_reason")
-  ignoreNote        String?            @map("ignore_note")
+  ignoreReason             IgnoreReason?      @map("ignore_reason")
+  ignoreNote               String?            @map("ignore_note")
   /// Qui a fait taire la source : l'utilisateur (geste), ou Relvo (verdict
   /// « bruit » en confiance haute, 05 §9.5). Null tant que la conversation est active.
-  ignoredByActor    Actor?             @map("ignored_by_actor")
+  ignoredByActor           Actor?             @map("ignored_by_actor")
   /// Ce qu'une conversation IGNORÉE n'a pas importé (M25.9) — un compte, jamais
   /// un contenu : combien de messages, depuis quand, le dernier. Remis à zéro
   /// quand la conversation est réactivée.
-  unimportedCount   Int                @default(0) @map("unimported_count")
-  unimportedSince   DateTime?          @map("unimported_since")
-  unimportedLastAt  DateTime?          @map("unimported_last_at")
+  unimportedCount          Int                @default(0) @map("unimported_count")
+  unimportedSince          DateTime?          @map("unimported_since")
+  unimportedLastAt         DateTime?          @map("unimported_last_at")
   /// Identifiant externe du dernier message non importé : une seconde
   /// livraison du même webhook ne compte pas deux fois.
-  unimportedLastExternalId String?     @map("unimported_last_external_id")
+  unimportedLastExternalId String?            @map("unimported_last_external_id")
   /// Le DERNIER avis de tri de Relvo sur cette conversation orpheline (05 §1.1) :
   /// action, nature, confiance, raison en une phrase, horodatage. Visible dans
   /// la liste à trier et en tête du fil ; l'utilisateur confirme ou contredit
   /// d'un geste, et les deux issues sont journalisées.
-  triageVerdict     TriageVerdict?     @map("triage_verdict")
-  triageNature      TriageNature?      @map("triage_nature")
-  triageConfidence  TriageConfidence?  @map("triage_confidence")
-  triageReason      String?            @map("triage_reason")
-  triagedAt         DateTime?          @map("triaged_at")
+  triageVerdict            TriageVerdict?     @map("triage_verdict")
+  triageNature             TriageNature?      @map("triage_nature")
+  triageConfidence         TriageConfidence?  @map("triage_confidence")
+  triageReason             String?            @map("triage_reason")
+  triagedAt                DateTime?          @map("triaged_at")
   /// La SÉRIE de « rien à faire » sûrs (M25.11) : combien d'avis consécutifs
   /// concluent qu'il n'y a rien à faire, en confiance haute. Tout autre avis,
   /// et la réactivation, la remettent à zéro. C'est elle qui retient Relvo
   /// d'ignorer un interlocuteur de messagerie sur une seule salve.
-  noiseStreak       Int                @default(0) @map("noise_streak")
+  noiseStreak              Int                @default(0) @map("noise_streak")
   /// GROUPE uniquement (M29.5) — jusqu'où la lecture du jour a lu ce groupe :
   /// la date de création du dernier message qu'elle a montré à Relvo. Les
   /// messages arrivés après sont ceux de la prochaine lecture. Null tant
   /// qu'aucune lecture n'a eu lieu : le repère est alors la date de l'avis.
-  groupReadUntil    DateTime?          @map("group_read_until")
+  groupReadUntil           DateTime?          @map("group_read_until")
+  /// LA NATURE TENUE (M30.3) — de quoi relève la conversation, posée par Relvo
+  /// seul : le dirigeant ne la règle pas. Elle TIENT : un avis qui ne porte pas
+  /// de nature (le filtre déterministe) ne l'efface pas. Distincte de
+  /// `triageNature`, qui reste la nature du DERNIER avis de tri.
+  nature                   TriageNature?
+  /// L'ACTUALITÉ (M30.3) — la mémoire courte de la conversation : de quoi
+  /// parlent ses derniers échanges. Un titre (60 caractères), un résumé (200),
+  /// le sujet auquel elle se rattache s'il y en a un, et sa date. Les bornes
+  /// sont tenues par le domaine (`ecrireActualite`). Vit sur la conversation,
+  /// JAMAIS sur la fiche du contact : un contact a une conversation par canal.
+  actualiteTitle           String?            @map("actualite_title")
+  actualiteSummary         String?            @map("actualite_summary")
+  /// Un sujet effacé laisse l'actualité sans sujet : le titre et le résumé restent.
+  actualiteSubjectId       String?            @map("actualite_subject_id") @db.Uuid
+  actualiteAt              DateTime?          @map("actualite_at")
   /// Pilote le tri de la liste (plus récent en tête).
-  lastMessageAt     DateTime?          @map("last_message_at")
+  lastMessageAt            DateTime?          @map("last_message_at")
   /// Dernier message reçu/envoyé — dénormalisé, et c'est délibéré : le KPI
   /// « Sans sujet » se définit comme « le DERNIER message n'est rattaché à
   /// aucun sujet », ce que Prisma ne sait pas exprimer (pas d'ordre dans un
@@ -685,21 +700,24 @@ model Conversation {
   /// conception, et le KPI ne retomberait jamais à zéro.
   /// Ne bouge qu'à l'ARRIVÉE d'un message — jamais lors d'un rattachement,
   /// puisque rattacher ne change pas l'identité du dernier message.
-  lastMessageId     String?            @unique @map("last_message_id") @db.Uuid
-  createdAt         DateTime           @default(now()) @map("created_at")
-  updatedAt         DateTime           @updatedAt @map("updated_at")
+  lastMessageId            String?            @unique @map("last_message_id") @db.Uuid
+  createdAt                DateTime           @default(now()) @map("created_at")
+  updatedAt                DateTime           @updatedAt @map("updated_at")
 
-  account     Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  channel     Channel               @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  contact     Contact?              @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  lastMessage Message?              @relation("ConversationLastMessage", fields: [lastMessageId], references: [id], onDelete: SetNull)
-  messages    Message[]
-  subjects    SubjectConversation[]
+  account          Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  channel          Channel               @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  contact          Contact?              @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  lastMessage      Message?              @relation("ConversationLastMessage", fields: [lastMessageId], references: [id], onDelete: SetNull)
+  actualiteSubject Subject?              @relation("ConversationActualiteSubject", fields: [actualiteSubjectId], references: [id], onDelete: SetNull)
+  messages         Message[]
+  subjects         SubjectConversation[]
+  tasks            Task[]
 
   @@unique([accountId, key])
   @@index([accountId])
   @@index([accountId, status, lastMessageAt])
   @@index([accountId, channelId])
+  @@index([actualiteSubjectId])
   @@map("conversations")
 }
 
@@ -805,6 +823,7 @@ model Subject {
   folder               Folder?               @relation(fields: [folderId], references: [id], onDelete: SetNull)
   sourceChannel        Channel?              @relation(fields: [sourceChannelId], references: [id], onDelete: SetNull)
   conversations        SubjectConversation[]
+  actualiteOf          Conversation[]        @relation("ConversationActualiteSubject")
   messages             Message[]
   attachments          Attachment[]
   tasks                Task[]
@@ -927,42 +946,42 @@ model Message {
 // ─────────────────────────────────────────────────────────────
 
 model Attachment {
-  id           String    @id @default(uuid()) @db.Uuid
-  accountId    String    @map("account_id") @db.Uuid
-  messageId    String    @map("message_id") @db.Uuid
-  subjectId    String?   @map("subject_id") @db.Uuid
-  name         String
-  mimeType     String?   @map("mime_type")
+  id            String    @id @default(uuid()) @db.Uuid
+  accountId     String    @map("account_id") @db.Uuid
+  messageId     String    @map("message_id") @db.Uuid
+  subjectId     String?   @map("subject_id") @db.Uuid
+  name          String
+  mimeType      String?   @map("mime_type")
   /// Clé de l'objet dans le stockage (R2), pas une URL : le bucket est privé et
   /// les URLs pré-signées expirent. Toujours signer via `@relvo/storage`.
   /// NULL : la pièce n'est PAS stockée (M25.3) — c'est une RÉFÉRENCE, que
   /// `externalId` permet de relire chez le fournisseur du canal, ou une simple
   /// TRACE (un autocollant, un GIF) quand `externalId` manque aussi.
-  storageKey   String?   @map("storage_key")
+  storageKey    String?   @map("storage_key")
   /// L'identifiant de la pièce chez le fournisseur du canal — avec celui du
   /// message, c'est ce qui la relit à la source quand on l'ouvre.
-  externalId   String?   @map("external_id")
+  externalId    String?   @map("external_id")
   /// La vignette que le réseau joint au message (JPEG en base64, quelques
   /// kilo-octets) : ce que le fil montre d'une image ou d'une vidéo non stockée.
-  thumbnail    String?   @db.Text
+  thumbnail     String?   @db.Text
   /// Le fournisseur a répondu qu'il ne sert plus cette pièce : on ne le
   /// redemande pas, et l'écran le dit.
   unavailableAt DateTime? @map("unavailable_at")
   /// En octets. Pour une référence, c'est le poids ANNONCÉ par le fournisseur.
-  fileSize     Int?      @map("file_size")
+  fileSize      Int?      @map("file_size")
   /// L'EMPREINTE du contenu stocké (MD5, en hexadécimal — celle que le
   /// stockage calcule lui-même pour chaque objet). Deux pièces d'un même
   /// compte qui portent la même empreinte et le même poids PARTAGENT une clé
   /// (M25.8) : le fichier n'est stocké qu'une fois.
-  contentHash  String?   @map("content_hash")
-  aiLabel      String?   @map("ai_label")
-  aiSummary    String?   @map("ai_summary") @db.Text
-  aiAnalysis   String?   @map("ai_analysis") @db.Text
-  aiLabelAt    DateTime? @map("ai_label_at")
-  aiSummaryAt  DateTime? @map("ai_summary_at")
-  aiAnalysisAt DateTime? @map("ai_analysis_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  contentHash   String?   @map("content_hash")
+  aiLabel       String?   @map("ai_label")
+  aiSummary     String?   @map("ai_summary") @db.Text
+  aiAnalysis    String?   @map("ai_analysis") @db.Text
+  aiLabelAt     DateTime? @map("ai_label_at")
+  aiSummaryAt   DateTime? @map("ai_summary_at")
+  aiAnalysisAt  DateTime? @map("ai_analysis_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
 
   account Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   message Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
@@ -1014,6 +1033,11 @@ model Task {
   accountId        String         @map("account_id") @db.Uuid
   subjectId        String?        @map("subject_id") @db.Uuid
   messageId        String?        @map("message_id") @db.Uuid
+  /// LA CONVERSATION de la tâche (M30.4) : celle du message qui l'a fait
+  /// naître, déduite par le domaine (`createTask`) — jamais donnée par
+  /// l'appelant. La tâche la GARDE quand son message disparaît. Nulle pour une
+  /// tâche créée à la main, sans message.
+  conversationId   String?        @map("conversation_id") @db.Uuid
   title            String
   description      String?        @db.Text
   sourceActor      Actor          @map("source_actor")
@@ -1030,16 +1054,18 @@ model Task {
   createdAt        DateTime       @default(now()) @map("created_at")
   updatedAt        DateTime       @updatedAt @map("updated_at")
 
-  account   Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  message   Message?   @relation(fields: [messageId], references: [id], onDelete: SetNull)
-  actions   Action[]
-  eventLogs EventLog[]
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  subject      Subject?      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  message      Message?      @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  actions      Action[]
+  eventLogs    EventLog[]
 
   @@index([accountId])
   @@index([accountId, subjectId])
   @@index([accountId, status])
   @@index([accountId, startDate])
+  @@index([accountId, conversationId, status])
   @@map("tasks")
 }
 
