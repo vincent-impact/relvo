@@ -2958,6 +2958,67 @@ tâches d'une même histoire ; il dit où on en est ; il décide de ce que Relvo
 réponse : qui crée le dossier d'un projet, si Relvo ne doit pas recréer le sujet sous un autre
 nom ; si un dossier se termine ; ce que Relvo garde quand rien ne se ferme.
 
+### L'identité par personne, posée éteinte ; elle bascule avec la lecture
+
+**`tranché`**, sauf les deux derniers points · Par le dirigeant, le 2026-12-02 — « oui pour A, B
+et les 8 points » du plan de M30.1, M30.2 et M30.7.
+
+**A. L'identité ne bascule jamais sans la lecture.** L'ordre prévu basculait l'identité du
+compte du dirigeant avant la lecture. Or un sujet ouvert « écoute » sa conversation : tout
+message qui y entre le rejoint. Avec une conversation par personne, tous ses e-mails, quel
+qu'en soit l'objet, entreraient dans ce sujet — le défaut que la refonte corrige, en pire. Une
+seule date sur le compte, `bascule_at`, allume donc les deux ensemble. *Écarté* : basculer
+l'identité seule, comme l'ordre du sprint le disait.
+
+**B. La conversation d'une personne traverse les boîtes.** L'épique dit « toutes les boîtes du
+compte sont vous » ; le code donne une boîte à chaque conversation, et supprimer cette boîte
+effaçait la conversation entière. Tranché : on suit l'épique. La conversation porte la boîte de
+son dernier message reçu — c'est de là qu'on répond — et supprimer une boîte n'emporte que ses
+messages. Un fil à plusieurs, lui, reste propre à sa boîte : le fournisseur numérote les fils
+boîte par boîte. *Trouvé au passage* : l'ancienne clé ne contenait pas la boîte non plus ; la
+suppression d'une boîte pouvait déjà emporter les messages d'une autre. C'est corrigé pour tous.
+
+**Ce qui est posé, éteint pour tous.** La règle (`domain/identite-email.ts`) : avec une personne,
+son adresse ; à plusieurs, le fil ; le fil décide. La réception, la garde « ignorer, c'est ne
+plus importer » et la reprise rangent par la même fonction. La reprise (`domain/reprise.ts`) se
+calcule sans rien écrire et se simule par `pnpm --filter web reprise:simuler`. Aucune exécution :
+le passage réel et le script qui le défait se construisent avec la bascule. Le retour arrière
+est tranché : le journal note d'où vient chaque message, les anciennes conversations vidées ne
+sont pas gardées — le nettoyage du matin les effacerait de toute façon.
+
+**Deux écarts au plan.** Il annonçait une seule colonne ; il y en a deux, dans la même
+migration : le message garde **à qui il est parti** (`recipients_raw`), sans quoi une réponse à
+un seul, restée dans le fil, ne dirait plus à qui elle est allée. Et l'objet tient lieu de fil
+un peu plus largement que dans la simulation de l'étude : une réponse à un seul sans identifiant
+de fil rejoint le fil de même objet dont son correspondant fait partie.
+
+**Simulé sur le seul compte du dirigeant**, en production, lecture seule : 280 conversations
+e-mail en deviennent 136 — 57 avec une personne, 79 fils — pour 379 messages ; 42 en regroupent
+plusieurs d'avant, jusqu'à 13 ; 105 conversations ignorées en deviennent 57, et 13 redeviennent
+actives parce qu'une autre de la même personne ne l'était pas ; 59 reçoivent une actualité de
+départ ; 88 tâches suivent leur message. Aucun compte de testeur n'a été lu.
+
+**À trancher — l'agrégateur ne donne pas de fil.** L'épique compte sur « le fil du fournisseur ».
+Seul le relais Gmail en donne un. Pour une boîte reliée par l'agrégateur, la colonne porte
+l'identifiant du message auquel on répond : absent du premier message, différent à chaque
+réponse (`PITFALLS.md` #85). Sur le compte du dirigeant : 40 e-mails sur 41 ont un vrai fil sur
+la boîte du relais, 69 sur 338 un signal sur celle de l'agrégateur. La mesure de l'étude — 13 %
+d'e-mails à plusieurs sans identifiant de fil — additionnait les deux. Posé en attendant, comme
+l'épique le prévoit pour le cas sans identifiant : sur ces boîtes, l'objet tient lieu de fil.
+Trois issues : s'en tenir là ; ne basculer un compte qu'une fois ses boîtes passées au relais
+(M24.9) ; chercher chez l'agrégateur un vrai identifiant de fil. ⚠️ Une boîte passée de
+l'agrégateur au relais garde l'ancien signal sur ses anciens messages : la reprise devra les
+distinguer.
+
+**À trancher — « vous », quand le dirigeant reçoit par un alias.** Sur le compte du dirigeant,
+50 des 79 fils « à plusieurs » ont parmi leurs participants une adresse d'un de ses propres
+domaines, soit 146 messages sur 219 ; 50 fils n'ont qu'un message. Le plus souvent ce n'est pas
+un tiers : c'est un alias ou une redirection du dirigeant, que Relvo ne connaît pas comme boîte.
+Un e-mail de Karim reçu par cet alias devient alors un fil à lui seul, au lieu d'entrer dans la
+conversation de Karim. À décider avant toute bascule : ce qui compte comme « vous » au-delà des
+boîtes reliées — les adresses par lesquelles une boîte reçoit, une liste que le dirigeant
+confirme une fois, ou tout son domaine. La simulation compte ces fils.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

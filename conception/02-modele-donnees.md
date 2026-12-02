@@ -95,6 +95,13 @@ administrateur le rallume : personne n'a d'interrupteur à trouver pour que Relv
 L'utilisateur le règle dans ses préférences ; un administrateur peut le couper à tout moment,
 et l'état ne change jamais que par la méthode du domaine qui le journalise.
 
+Il porte la **bascule** : la date à laquelle le compte est passé au modèle « une conversation
+par personne ». Nulle, ses conversations e-mail gardent les clés décrites plus bas — l'objet et
+ses destinataires. Posée, ses e-mails se rangent par personne ou par fil
+(`domain/identite-email.ts`), et « vous » désigne toutes ses boîtes e-mail. Elle allume
+ensemble cette identité et la lecture des messages, jamais l'une sans l'autre : aucun compte
+n'est basculé tant que la lecture n'est pas livrée.
+
 Il porte enfin le **dernier passage** de l'utilisateur sur les onglets « Suivies » et
 « Ignorées » de Conversations. Ces deux horodatages servent aux **pastilles** du sélecteur :
 elles comptent ce que Relvo a rangé dans l'onglet depuis, et tombent quand l'onglet est vu.
@@ -447,6 +454,10 @@ qui porte des données passées ne se récupère pas.
 **`mentions_self`** dit qu'un message de messagerie **mentionne le dirigeant**. Il se pose à la
 réception, sans modèle, d'après l'annuaire des identifiants (ci-dessous) ; la liste des
 conversations s'en sert pour marquer un fil où l'on interpelle le dirigeant sans qu'il l'ait lu.
+
+**`recipients_raw`** garde, pour un e-mail, **à qui il est parti** : ses destinataires tels que
+le fournisseur les donne, en minuscules et sans doublon. Vide pour la messagerie, et pour les
+e-mails entrés avant la colonne — leur conversation porte l'ensemble de leurs destinataires.
 
 **`quoted_self_text`** dit qu'un message de groupe **répond au dirigeant** : c'est l'extrait du
 message du dirigeant qu'il cite — vide quand ce message n'avait pas de texte —, nul partout

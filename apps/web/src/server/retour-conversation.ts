@@ -173,6 +173,7 @@ async function relireCourrier(
         interlocutorRaw: courrier.entrant.senderRaw,
         recipients: courrier.entrant.recipients,
         subjectLine: courrier.entrant.subjectLine,
+        externalThreadId: courrier.entrant.externalThreadId,
       });
       if (cle !== trou.key) continue;
       const range = await rangerCourrier(db, boite, courrier, fournisseur);

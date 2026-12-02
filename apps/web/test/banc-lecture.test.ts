@@ -79,7 +79,10 @@ describe("ce que le banc refuse", () => {
       ),
     ];
     expect(fichiers.length).toBeGreaterThan(5);
-    const fautifs = fichiers.filter((f) =>
+    // La simulation de la reprise (M30.7) lit la production par le même
+    // accès : même garde.
+    const reprise = join(BANC, "../reprise/simuler.ts");
+    const fautifs = [...fichiers, reprise].filter((f) =>
       ECRITURES.test(readFileSync(f, "utf8")),
     );
     expect(fautifs).toEqual([]);

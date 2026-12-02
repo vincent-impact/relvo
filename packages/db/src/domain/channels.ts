@@ -334,6 +334,51 @@ export async function deleteChannel(db: TenantDb, id: string) {
       title: `Canal « ${channel.name} » supprimé`,
       actor: "user",
     });
+    // Une conversation qui TRAVERSE les boîtes (M30.1 : avec une personne,
+    // toutes les boîtes du compte sont « vous ») ne part pas avec l'une
+    // d'elles : seuls les messages de cette boîte s'en vont. On la confie à la
+    // boîte de son dernier message d'ailleurs, AVANT la cascade.
+    const partagees = await tx.conversation.findMany({
+      where: {
+        messages: { some: { channelId: id } },
+        AND: { messages: { some: { channelId: { not: id } } } },
+      },
+      select: { id: true, channelId: true },
+    });
+    for (const c of partagees) {
+      // Le dernier message d'ailleurs : reçu ou envoyé, chacun a sa date.
+      const ailleurs = { conversationId: c.id, channelId: { not: id } };
+      const select = {
+        id: true,
+        channelId: true,
+        receivedAt: true,
+        sentAt: true,
+      };
+      const [recu, envoye] = await Promise.all([
+        tx.message.findFirst({
+          where: { ...ailleurs, receivedAt: { not: null } },
+          orderBy: { receivedAt: "desc" },
+          select,
+        }),
+        tx.message.findFirst({
+          where: { ...ailleurs, sentAt: { not: null } },
+          orderBy: { sentAt: "desc" },
+          select,
+        }),
+      ]);
+      const quand = (m: typeof recu) =>
+        m ? (m.receivedAt ?? m.sentAt ?? new Date(0)).getTime() : -1;
+      const dernier = quand(envoye) > quand(recu) ? envoye : recu;
+      if (!dernier) continue;
+      await tx.conversation.updateMany({
+        where: { id: c.id },
+        data: {
+          ...(c.channelId === id ? { channelId: dernier.channelId } : {}),
+          lastMessageId: dernier.id,
+          lastMessageAt: new Date(quand(dernier)),
+        },
+      });
+    }
     const { count } = await tx.channel.deleteMany({ where: { id } });
     ensureAffected(count, "Canal");
     return { id, externalAccountId, provider, connectionData };

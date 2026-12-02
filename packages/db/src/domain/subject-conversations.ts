@@ -10,7 +10,11 @@ import {
 } from "../generated/prisma/enums";
 import { canalPrioritaireDuContact } from "./contacts";
 import type { TenantDb, Tx } from "../tenant";
-import { conversationIdentity, resolveConversation } from "./conversations";
+import {
+  cadreEmail,
+  designerConversation,
+  resolveConversation,
+} from "./conversations";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import type { TenantCreate } from "./helpers";
@@ -659,7 +663,12 @@ export async function extendSubjectToConversation(
             : {}),
       },
       orderBy: { createdAt: "asc" },
-      select: { id: true, type: true },
+      select: {
+        id: true,
+        type: true,
+        identifier: true,
+        account: { select: { email: true, basculeAt: true } },
+      },
     }),
     "Canal",
   );
@@ -702,25 +711,20 @@ export async function extendSubjectToConversation(
   // 2) Sinon : find-or-create par clé canonique. Pour l'email, l'objet donne la
   //    clé → objet neuf = vraie nouvelle conversation.
   if (!conversation) {
-    const identity = conversationIdentity({
+    // Compte basculé (M30.1) : la conversation est celle de la PERSONNE, quel
+    // que soit l'objet — elle existe le plus souvent déjà.
+    const designe = {
       channelId: channel.id,
       channelType: channel.type,
       interlocutorRaw: identifier,
       contactId: contact.id,
       subjectLine: emailSubjectLine,
-    });
-    const before = await db.conversation.findFirst({
-      where: { key: identity.key },
-      select: { id: true },
-    });
-    created = !before;
-    conversation = await resolveConversation(db as Tx, {
-      channelId: channel.id,
-      channelType: channel.type,
-      interlocutorRaw: identifier,
-      contactId: contact.id,
-      subjectLine: emailSubjectLine,
-    });
+      bascule:
+        channel.type === ChannelType.email &&
+        (await cadreEmail(db, channel)).bascule,
+    };
+    created = !(await designerConversation(db, designe)).existante;
+    conversation = await resolveConversation(db as Tx, designe);
   }
 
   const link = await attachConversationToSubject(db, {

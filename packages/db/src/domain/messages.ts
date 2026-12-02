@@ -21,6 +21,7 @@ import {
 } from "./contacts";
 import {
   conversationDuFil,
+  cadreEmail,
   emailParticipants,
   findInSetEmailSubject,
   findListeningSubjectForConversation,
@@ -139,6 +140,17 @@ export async function getMessage(db: TenantDb, id: string) {
   return assertFound(await db.message.findFirst({ where: { id } }), "Message");
 }
 
+/** Les destinataires d'un e-mail tels qu'on les garde : minuscules, sans doublon. */
+function destinatairesDe(
+  recipients: readonly string[] | null | undefined,
+): string[] {
+  return Array.from(
+    new Set(
+      (recipients ?? []).map((r) => r.trim().toLowerCase()).filter(Boolean),
+    ),
+  );
+}
+
 export async function createMessage(db: TenantDb, input: CreateMessageInput) {
   const data = createMessageSchema.parse(input);
   const incoming = data.direction === MessageDirection.incoming;
@@ -161,7 +173,8 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
         id: true,
         type: true,
         identifier: true,
-        account: { select: { email: true } },
+        account: { select: { email: true, basculeAt: true } },
+        config: { select: { provider: true } },
       },
     }),
     "Canal",
@@ -191,11 +204,21 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
   // en crée une nouvelle. Hors e-mail, pas de set (la messagerie garde un
   // contact unique + interlocutorRaw).
   let participantsRaw: string[] | undefined;
+  let bascule = false;
+  // Compte basculé sur une boîte dont le fournisseur ne donne pas de fil : ce
+  // qu'il envoie à la place ne range pas (`fournisseurDonneLeFil`). Le message
+  // le garde, la conversation ne s'en sert pas.
+  let filIgnore = false;
   if (channel.type === ChannelType.email) {
     // « Nous » = l'identifiant du canal ET l'e-mail de connexion du compte.
     // Symétrise entrant/sortant : mes adresses n'apparaissent JAMAIS dans le set.
+    // Compte BASCULÉ (M30.1) : « nous », ce sont toutes ses boîtes, et la
+    // conversation est la personne ou le fil (`./identite-email`).
+    const cadre = await cadreEmail(db, channel);
+    bascule = cadre.bascule;
+    filIgnore = cadre.bascule && !cadre.filDuFournisseur;
     participantsRaw = emailParticipants({
-      selfAddresses: [channel.identifier, channel.account?.email],
+      selfAddresses: cadre.vous,
       interlocutorRaw,
       recipients: data.recipients,
     });
@@ -210,9 +233,10 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
     contactId:
       (incoming ? data.senderContactId : data.recipientContactId) ?? null,
     subjectLine: data.subjectLine ?? null,
-    externalThreadId: data.externalThreadId ?? null,
+    externalThreadId: filIgnore ? null : (data.externalThreadId ?? null),
     isGroup: data.isGroup ?? false,
     groupTitle: data.groupTitle ?? null,
+    bascule,
   });
 
   // Règle d'ancrage (M6ter) : à défaut de sujet imposé par l'appelant, un message
@@ -269,6 +293,11 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
         externalThreadId: data.externalThreadId ?? null,
         isGroup: data.isGroup ?? false,
         subjectLine: data.subjectLine ?? null,
+        // À qui il est parti (M30.2) — l'e-mail seulement.
+        recipientsRaw:
+          channel.type === ChannelType.email
+            ? destinatairesDe(data.recipients)
+            : [],
         content: data.content ?? null,
         contentHtml: data.contentHtml ?? null,
         mentionsSelf: data.mentionsSelf ?? false,
@@ -292,7 +321,16 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
     // transaction que la création : c'est le seul moment où il change.
     await tx.conversation.updateMany({
       where: { id: conversation.id },
-      data: { lastMessageId: message.id, lastMessageAt: occurredAt },
+      data: {
+        lastMessageId: message.id,
+        lastMessageAt: occurredAt,
+        // Compte basculé : la conversation d'une personne traverse les boîtes.
+        // Elle porte celle de son dernier message REÇU — c'est de là qu'on
+        // répond (M30.1).
+        ...(bascule && incoming && conversation.channelId !== data.channelId
+          ? { channelId: data.channelId }
+          : {}),
+      },
     });
     await logEvent(tx as Tx, {
       entityType: "message",
@@ -883,7 +921,7 @@ export async function sendEmailReply(
   const channel = assertFound(
     await db.channel.findFirst({
       where: { id: data.channelId },
-      include: { config: true },
+      include: { config: true, account: { select: { basculeAt: true } } },
     }),
     "Canal",
   );
@@ -971,6 +1009,12 @@ export async function sendEmailReply(
       // d'origine → le sortant retombe dans LA MÊME conversation e-mail.
       recipients: identifiers,
       externalId: emailId,
+      // Compte basculé : la réponse garde le fil du message auquel elle
+      // répond — c'est lui qui la laisse dans le fil même quand elle ne part
+      // qu'à une personne (M30.2, « le fil décide »).
+      ...(channel.account?.basculeAt && enReponseA?.externalThreadId
+        ? { externalThreadId: enReponseA.externalThreadId }
+        : {}),
       subjectLine,
       content: data.body,
       status: MessageStatus.sent,

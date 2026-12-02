@@ -955,3 +955,24 @@ tout ce qu'il avait reçu. Quand ce qu'il a conclu est **journalisé**, on relit
 (`triage_verdict`, source `deterministic` — c'est ce que fait `eval:lecture`), et on ne rejoue
 le traitement que là où le journal ne dit rien. Sinon, on compte ce que la production a conclu
 sur la même fenêtre avant de croire le chiffre du banc.
+
+
+### #85 — L'« identifiant de fil » d'un e-mail de l'agrégateur n'en est pas un
+
+**Symptôme** : on range les e-mails par fil d'après `Message.externalThreadId`, et un même fil
+s'éclate en plusieurs conversations sur certaines boîtes — pas sur d'autres. Sur le compte du
+dirigeant, quatre e-mails sur cinq de la boîte reliée par l'agrégateur n'en portent aucun, et
+ceux qui en portent un ont presque tous une valeur différente.
+
+**Cause** : la colonne n'a pas le même sens selon le fournisseur. Le relais Gmail y met son
+`threadId`, le même pour tous les messages d'un fil. L'agrégateur y met l'identifiant du
+**message auquel on répond** (`in_reply_to`, `server/unipile/map.ts`) : absent du premier
+message, différent à chaque réponse. Pour WhatsApp, la même colonne porte encore autre chose,
+le fil de discussion.
+
+**Règle** : ne jamais lire `externalThreadId` d'un e-mail sans savoir quel fournisseur l'a
+écrit. Pour ranger, on demande `fournisseurDonneLeFil` (`domain/identite-email.ts`) ; quand la
+réponse est non, l'objet tient lieu de fil. Une mesure sur « les e-mails qui ont un identifiant
+de fil » se fait **par fournisseur**, sinon elle additionne deux choses différentes. ⚠️ Une
+boîte passée de l'agrégateur au relais garde l'ancien signal sur ses anciens messages.
+

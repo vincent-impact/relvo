@@ -20,6 +20,8 @@ export * from "./contacts";
 export * from "./channels";
 export * from "./conversations";
 export * from "./fiche-conversation";
+export * from "./identite-email";
+export * from "./reprise";
 export * from "./subjects";
 export * from "./subject-conversations";
 export * from "./messages";

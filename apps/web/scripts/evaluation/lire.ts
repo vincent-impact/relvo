@@ -32,6 +32,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { extract } from "../../src/server/ia/client";
+import { adresseDeProduction } from "../prod-lecture";
 import { CONSIGNES_LECTURE, SortieLecture } from "../../src/server/ia/lecture";
 import { contexteDuCas, jeuSchema, jugerLeCas } from "./lecture/cas";
 import { chargerComptes, chargerDonnees } from "./lecture/donnees";
@@ -104,25 +105,12 @@ async function jouerLesCas(seuls: string[]): Promise<void> {
 }
 
 /** L'adresse de la base de production en lecture seule — jamais imprimée. */
-function adresseDeProduction(): string {
-  let fichier: string;
+function baseDeProduction(): string {
   try {
-    fichier = readFileSync(resolve(ICI, "../../.env.prod-lecture"), "utf8");
-  } catch {
-    throw new RefusDuBanc(
-      "--production : le fichier .env.prod-lecture est absent.",
-    );
+    return adresseDeProduction();
+  } catch (e) {
+    throw new RefusDuBanc(e instanceof Error ? e.message : String(e));
   }
-  const ligne = fichier
-    .split("\n")
-    .find((l) => l.startsWith("PROD_LECTURE_DATABASE_URL="));
-  const url = ligne
-    ?.slice(ligne.indexOf("=") + 1)
-    .trim()
-    .replace(/^["']|["']$/g, "");
-  if (!url)
-    throw new RefusDuBanc("--production : PROD_LECTURE_DATABASE_URL est vide.");
-  return url;
 }
 
 async function main(): Promise<void> {
@@ -155,7 +143,7 @@ async function main(): Promise<void> {
   }
 
   // La base est choisie AVANT de charger le client : il lit `DATABASE_URL` à l'import.
-  if (production) process.env.DATABASE_URL = adresseDeProduction();
+  if (production) process.env.DATABASE_URL = baseDeProduction();
   const { prisma } = await import("@relvo/db");
   try {
     const comptes = await chargerComptes(prisma, email);

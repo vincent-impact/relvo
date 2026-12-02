@@ -23,6 +23,14 @@ import {
 } from "./attachments";
 import { assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
+import {
+  ADRESSE_SOI,
+  type RangementEmail,
+  cleDuFil,
+  fournisseurDonneLeFil,
+  prefixeDesFils,
+  rangerEmail,
+} from "./identite-email";
 import type { TenantCreate } from "./helpers";
 import { type Page, cursorArgs, paginationSchema, toPage } from "./pagination";
 import type { WhatsAppChatDirectoryPort } from "./whatsapp-port";
@@ -117,6 +125,11 @@ export const resolveConversationSchema = z.object({
   isGroup: z.boolean().optional().nullable(),
   /** Nom du groupe quand il est connu (Unipile `getChat`). */
   groupTitle: z.string().trim().max(200).optional().nullable(),
+  /** E-MAIL — le compte est BASCULÉ (M30.1) : la conversation est la personne
+   *  ou le fil (`./identite-email`), plus l'objet et ses destinataires.
+   *  `participantsRaw` porte alors les adresses qui ne sont aucune des boîtes
+   *  du compte (`cadreEmail`). */
+  bascule: z.boolean().optional().nullable(),
 });
 
 export type ResolveConversationInput = z.infer<
@@ -234,6 +247,9 @@ export async function resolveConversation(
   input: ResolveConversationInput,
 ) {
   const data = resolveConversationSchema.parse(input);
+  if (data.channelType === ChannelType.email && data.bascule) {
+    return resoudreEmailBascule(db, data);
+  }
   const identity = conversationIdentity(data);
 
   const existing = await db.conversation.findFirst({
@@ -285,6 +301,237 @@ export async function resolveConversation(
 
   await db.conversation.updateMany({ where: { id: existing.id }, data: patch });
   return { ...existing, ...patch } as typeof existing;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Une conversation par personne (M30.1, M30.2) — le compte BASCULÉ
+// ─────────────────────────────────────────────────────────────
+
+/** Ce qu'il faut savoir d'un compte pour ranger un e-mail. */
+export type CadreEmail = {
+  /** Le compte est basculé dans le modèle « une conversation par personne ». */
+  bascule: boolean;
+  /** La boîte a un fournisseur qui donne un identifiant de fil
+   *  (`fournisseurDonneLeFil`) ; sinon l'objet en tient lieu. */
+  filDuFournisseur: boolean;
+  /** « VOUS » : les adresses à retirer des participants. Avant la bascule,
+   *  l'identifiant de la boîte et l'e-mail de connexion ; après, TOUTES les
+   *  boîtes e-mail du compte. */
+  vous: string[];
+};
+
+/**
+ * Le cadre dans lequel un e-mail de cette boîte se range. Une requête de plus
+ * pour un compte basculé seulement — les autres gardent leur chemin tel quel.
+ */
+export async function cadreEmail(
+  db: TenantDb | Tx,
+  canal: {
+    identifier: string | null;
+    account?: { email: string; basculeAt?: Date | null } | null;
+    config?: { provider: string | null } | null;
+  },
+): Promise<CadreEmail> {
+  const filDuFournisseur = fournisseurDonneLeFil(canal.config?.provider);
+  const propres = [canal.identifier, canal.account?.email].filter(
+    (a): a is string => Boolean(a),
+  );
+  if (!canal.account?.basculeAt) {
+    return { bascule: false, filDuFournisseur, vous: propres };
+  }
+  const boites = await db.channel.findMany({
+    where: { type: ChannelType.email },
+    select: { identifier: true },
+  });
+  return {
+    bascule: true,
+    filDuFournisseur,
+    vous: [
+      ...propres,
+      ...boites.map((b) => b.identifier).filter((a): a is string => Boolean(a)),
+    ],
+  };
+}
+
+type ConversationRow = NonNullable<
+  Awaited<ReturnType<Tx["conversation"]["findFirst"]>>
+>;
+
+/**
+ * Où un e-mail se range pour un compte basculé — LECTURE SEULE. Rend la
+ * conversation qu'il rejoint si elle existe, et l'identité de celle qu'il
+ * ouvrirait sinon. La réception, sa garde et la résolution passent toutes par
+ * ici : elles ne peuvent pas ranger différemment.
+ */
+async function designerEmailBascule(
+  db: TenantDb | Tx,
+  data: ResolveConversationInput,
+): Promise<{
+  rangement: RangementEmail<string>;
+  existante: ConversationRow | null;
+  identite: ConversationIdentity;
+}> {
+  const interlocuteur = data.interlocutorRaw?.trim().toLowerCase() || null;
+  // Sans ensemble fourni (un envoi à un contact), l'interlocuteur est le seul
+  // autre ; un ensemble VIDE, lui, dit qu'il n'y a que le dirigeant.
+  const brut = data.participantsRaw ?? (interlocuteur ? [interlocuteur] : []);
+  const autres = Array.from(
+    new Set(brut.map((p) => p.trim().toLowerCase()).filter(Boolean)),
+  ).sort();
+  const thread = data.externalThreadId?.trim() || null;
+  const objet = data.subjectLine ? normalizeSubjectLine(data.subjectLine) : "";
+
+  const duThread = thread
+    ? await db.conversation.findFirst({
+        where: { key: cleDuFil(data.channelId, thread) },
+      })
+    : null;
+  // L'objet ne tient lieu d'identifiant que si rien de plus sûr n'a tranché.
+  const parObjet =
+    !duThread && objet && (!thread || autres.length >= 2)
+      ? await db.conversation.findMany({
+          where: {
+            key: { startsWith: prefixeDesFils(data.channelId) },
+            normalizedSubject: objet,
+          },
+          orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
+          take: 20,
+        })
+      : [];
+
+  const rangement = rangerEmail(
+    { channelId: data.channelId, autres, interlocuteur, thread, objet },
+    {
+      filDuThread: duThread
+        ? {
+            ref: duThread.id,
+            thread: duThread.externalThreadId,
+            participants: duThread.participantsRaw,
+          }
+        : null,
+      filsDeLObjet: parObjet.map((c) => ({
+        ref: c.id,
+        thread: c.externalThreadId,
+        participants: c.participantsRaw,
+      })),
+    },
+  );
+
+  if (rangement.genre === "personne") {
+    const adresse =
+      rangement.adresse === ADRESSE_SOI ? null : rangement.adresse;
+    return {
+      rangement,
+      existante: await db.conversation.findFirst({
+        where: { key: rangement.key },
+      }),
+      identite: {
+        type: ConversationType.email_subject,
+        key: rangement.key,
+        title: data.interlocutorName?.trim() || adresse || "Vous",
+        interlocutorRaw: adresse,
+        participantsRaw: adresse ? [adresse] : [],
+        externalThreadId: null,
+        normalizedSubject: null,
+      },
+    };
+  }
+
+  const existante = rangement.rejoint
+    ? ([duThread, ...parObjet].find((c) => c?.id === rangement.rejoint.ref) ??
+      null)
+    : null;
+  return {
+    rangement,
+    existante,
+    identite: {
+      type: ConversationType.email_subject,
+      key: existante?.key ?? (rangement.rejoint ? "" : rangement.key),
+      title: data.subjectLine?.trim() || EMAIL_NO_SUBJECT_TITLE,
+      interlocutorRaw: interlocuteur ?? autres[0] ?? null,
+      participantsRaw: rangement.rejoint
+        ? [...rangement.rejoint.participants]
+        : rangement.participants,
+      externalThreadId: rangement.rejoint
+        ? (existante?.externalThreadId ?? null)
+        : rangement.thread,
+      normalizedSubject: objet,
+    },
+  };
+}
+
+/** Find-or-create de la conversation d'un e-mail, compte basculé. */
+async function resoudreEmailBascule(db: Tx, data: ResolveConversationInput) {
+  const { rangement, existante, identite } = await designerEmailBascule(
+    db,
+    data,
+  );
+
+  if (!existante) {
+    return db.conversation.create({
+      data: {
+        channelId: data.channelId,
+        type: identite.type,
+        key: identite.key,
+        title: identite.title,
+        contactId: data.contactId ?? null,
+        interlocutorRaw: identite.interlocutorRaw,
+        participantsRaw: identite.participantsRaw,
+        externalThreadId: identite.externalThreadId,
+        normalizedSubject: identite.normalizedSubject,
+      } satisfies TenantCreate<Prisma.ConversationUncheckedCreateInput> as Prisma.ConversationUncheckedCreateInput,
+    });
+  }
+
+  const patch: Record<string, unknown> = {};
+  if (rangement.genre === "personne") {
+    if (!existante.contactId && data.contactId) {
+      patch.contactId = data.contactId;
+    }
+    // Le nom remplace l'adresse posée faute de mieux — jamais un nom déjà là.
+    const nom = data.interlocutorName?.trim();
+    if (nom && existante.title === rangement.adresse) patch.title = nom;
+  } else {
+    // Les participants d'un fil peuvent changer : il garde tous ceux qu'il a
+    // vus. ⚠️ Son identifiant de fil, lui, ne se complète JAMAIS après coup :
+    // un fil tenu par son objet le reste, c'est ce qui laisse les messages
+    // suivants le rejoindre (`rangerEmail`, règle 2).
+    const venus = (data.participantsRaw ?? [])
+      .map((p) => p.trim().toLowerCase())
+      .filter((p) => p && !existante.participantsRaw.includes(p));
+    if (venus.length > 0) {
+      patch.participantsRaw = [...existante.participantsRaw, ...venus].sort();
+    }
+  }
+  if (Object.keys(patch).length === 0) return existante;
+
+  await db.conversation.updateMany({
+    where: { id: existante.id },
+    data: patch,
+  });
+  return { ...existante, ...patch } as typeof existante;
+}
+
+/**
+ * La conversation qu'un message DÉSIGNE, sans rien écrire : celle qui existe
+ * déjà (`existante`), et la clé sous laquelle il se rangerait (`key`). Sert à
+ * la garde des conversations ignorées, à qui relit un trou chez le
+ * fournisseur, et à qui veut savoir si une conversation va naître.
+ */
+export async function designerConversation(
+  db: TenantDb | Tx,
+  input: ResolveConversationInput,
+): Promise<{ key: string; existante: ConversationRow | null }> {
+  const data = resolveConversationSchema.parse(input);
+  if (data.channelType === ChannelType.email && data.bascule) {
+    const { existante, identite } = await designerEmailBascule(db, data);
+    return { key: existante?.key ?? identite.key, existante };
+  }
+  const { key } = conversationIdentity(data);
+  return {
+    key,
+    existante: await db.conversation.findFirst({ where: { key } }),
+  };
 }
 
 // ─────────────────────────────────────────────────────────────

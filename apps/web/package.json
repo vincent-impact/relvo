@@ -29,6 +29,7 @@
     "groupes:juger": "node --env-file=.env.local --import tsx scripts/ia/juger-groupes.ts",
     "groupes:lire": "node --env-file=.env.local --import tsx scripts/ia/lire-groupes.ts",
     "nettoyage:simuler": "node --env-file=.env.local --import tsx scripts/nettoyage/simuler.ts",
+    "reprise:simuler": "node --env-file=.env.local --import tsx scripts/reprise/simuler.ts",
     "boites:migrer": "node --env-file=.env.local --import tsx scripts/gmail/migrer.ts",
     "icons": "node scripts/generate-icons.mjs"
   },

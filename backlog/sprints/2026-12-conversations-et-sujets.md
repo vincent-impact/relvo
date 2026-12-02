@@ -15,8 +15,16 @@
 > une seule tâche suffit quand la chose est urgente et lourde de conséquences. Les consignes se
 > règlent dans M31.6 ; d'ici là `eval:lecture --cas` signale le cas, et c'est voulu.
 >
-> **La suite** : l'identité, M30.1, M30.2 et la reprise M30.7 — **préparées avec le
-> dirigeant**, la reprise simulée avant d'être exécutée, son compte en premier.
+> **L'identité par personne est posée, éteinte** (troisième tranche, plus bas) : M30.1 et M30.2
+> rangent pour un compte basculé seulement, et aucun ne l'est ; la reprise M30.7 se simule
+> (`pnpm --filter web reprise:simuler <e-mail>`), elle ne s'exécute pas. ⚠️ **Deux points à
+> trancher avant toute bascule** (`ecarts`, « L'identité par personne, posée éteinte ») :
+> l'agrégateur ne donne pas d'identifiant de fil, et les alias du dirigeant passent pour des
+> tiers.
+>
+> **La suite** : la lecture, M31.2 à M31.9, réglée contre le banc. **L'identité et la lecture
+> basculent ensemble**, le compte du dirigeant d'abord : le passage réel de la reprise et le
+> script qui le défait se construisent à ce moment-là.
 
 Le 2026-12-01, une session de conception avec le dirigeant a refondu le modèle conversation /
 sujet / tâche, sur le retour unanime des testeurs de la bêta : Relvo mélange dans un même sujet
@@ -80,10 +88,11 @@ que la lecture n'en crée chez un testeur. D'où cet ordre :
 1. **Le socle sans risque** — M30.3 (l'actualité et la nature tenue, en plus de l'existant),
    M30.4 (la tâche porte sa conversation), M31.1 (le banc d'essai en commande). Tout s'ajoute,
    rien ne change de comportement.
-2. **L'identité** — M30.1 et M30.2, puis la reprise M30.7 **sur le seul compte du dirigeant**,
-   simulée d'abord.
-3. **La lecture** — M31.2 à M31.9, basculée sur le seul compte du dirigeant. Le tri et la
-   relecture continuent pour tous les autres.
+2. **L'identité, éteinte** — M30.1 et M30.2 posées derrière la bascule du compte, la reprise
+   M30.7 simulée. Rien ne s'exécute : basculer l'identité sans la lecture ferait entrer tous
+   les e-mails d'une personne dans le sujet qui écoute sa conversation.
+3. **La lecture** — M31.2 à M31.9. Puis **la bascule du seul compte du dirigeant**, identité et
+   lecture ensemble, reprise comprise. Le tri et la relecture continuent pour tous les autres.
 4. **Les écrans qui montrent ce que la lecture pose** — M33.2 à M33.4 (À faire), M32.8 et M32.9
    (les onglets Tâches et Sujets), M30.5 (délier et attacher) et M30.6 (le nettoyage).
 5. **Le reste des écrans** — M32 et M33.
@@ -140,6 +149,36 @@ M30 sera en production, lire la nature tenue.
 locale. Une passe de sept jours sur le seul compte du dirigeant, en production, lecture seule :
 128 appels, 0,067 €, dans les ordres de grandeur de la passe 4 (`ecarts`). ⚠️ **Aucune passe
 n'a été lancée sur les comptes des testeurs** : celle des neuf comptes attend un accord.
+
+## La troisième tranche — M30.1, M30.2, la simulation de M30.7 (2026-12-02)
+
+**Ce qui est construit.**
+
+- **La règle** (`domain/identite-email.ts`, pure) : `rangerEmail` — la personne, le fil, le fil
+  décide. `resolveConversation`, la garde de réception et l'ouverture d'une conversation depuis
+  un sujet passent par elle pour un compte basculé (`cadreEmail`, `designerConversation`) ; les
+  autres gardent leur chemin, à la requête près.
+- **La bascule** : `Account.bascule_at`, nulle pour tous. **Aucune méthode ne la pose encore** —
+  elle arrive avec le passage réel de la reprise.
+- **Le message garde ses destinataires** (`recipients_raw`), pour tous les comptes.
+- **Supprimer une boîte** n'emporte plus les messages d'une autre boîte rangés dans la même
+  conversation (`deleteChannel`).
+- **La reprise, calculée** (`domain/reprise.ts`, pure) et **simulée**
+  (`scripts/reprise/simuler.ts`) : elle range chaque e-mail existant, du plus ancien au plus
+  récent, par la règle de la réception.
+
+**Ce qui n'a pas bougé, exprès.** L'écoute d'un sujet sur sa conversation et le rattachement
+« dans l'ensemble » : pour un compte basculé ils capteraient trop — c'est la lecture qui les
+remplace (M31.10), d'où la bascule commune. Le banc d'essai calcule encore son identité à lui
+(`lecture/etat.ts`) : à rebrancher sur `planifierReprise` avant de s'en servir pour régler la
+lecture, sinon il ne mesure pas ce qui tournera. La simulation charge ses données elle-même,
+par sélections explicites, pour tourner sur une production qui n'a pas les colonnes de M30 ; le
+passage réel lira le même plan.
+
+**Vérifié.** Les tests de la règle et de la reprise (`identite-email.test.ts`,
+`reprise.test.ts`). La simulation sur la base locale, et sur le seul compte du dirigeant en
+production, lecture seule : 280 conversations e-mail → 136 (`ecarts`). ⚠️ **Aucun compte de
+testeur n'a été lu.**
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

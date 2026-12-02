@@ -5,8 +5,10 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import {
+  cadreEmail,
   conversationDuFil,
   conversationIdentity,
+  designerConversation,
   emailParticipants,
 } from "./conversations";
 import { EVENT_TYPES, logEvent } from "./events";
@@ -116,6 +118,8 @@ type CourrierDesigne = {
   interlocutorRaw: string | null | undefined;
   recipients: readonly string[] | null | undefined;
   subjectLine: string | null | undefined;
+  /** L'identifiant de fil du fournisseur — il décide, pour un compte basculé. */
+  externalThreadId?: string | null;
 };
 
 /**
@@ -132,22 +136,35 @@ export async function emailConversationKey(
     select: {
       type: true,
       identifier: true,
-      account: { select: { email: true } },
+      account: { select: { email: true, basculeAt: true } },
+      config: { select: { provider: true } },
     },
   });
   if (!channel || channel.type !== ChannelType.email) return null;
   const interlocutorRaw = args.interlocutorRaw?.trim() || null;
-  return conversationIdentity({
+  const cadre = await cadreEmail(db, channel);
+  const designe = {
     channelId: args.channelId,
     channelType: channel.type,
     interlocutorRaw,
     participantsRaw: emailParticipants({
-      selfAddresses: [channel.identifier, channel.account?.email],
+      selfAddresses: cadre.vous,
       interlocutorRaw,
       recipients: args.recipients,
     }),
     subjectLine: args.subjectLine ?? null,
-  }).key;
+  };
+  if (!cadre.bascule) return conversationIdentity(designe).key;
+  // Compte basculé : la clé est celle de la personne, ou du fil que le message
+  // rejoindrait — lue en base, puisque « le fil décide » (M30.2).
+  const { key } = await designerConversation(db, {
+    ...designe,
+    externalThreadId: cadre.filDuFournisseur
+      ? (args.externalThreadId ?? null)
+      : null,
+    bascule: true,
+  });
+  return key;
 }
 
 /** La conversation IGNORÉE qu'un e-mail désigne par sa clé, s'il y en a une. */
@@ -194,6 +211,7 @@ export async function recevoirEmailEntrant(
       interlocutorRaw: data.senderRaw,
       recipients: data.recipients,
       subjectLine: data.subjectLine,
+      externalThreadId: data.externalThreadId,
     });
     if (conversationId) {
       await noterNonImporte(
@@ -227,6 +245,7 @@ export async function recevoirEmailSortant(
       interlocutorRaw: data.recipients[0],
       recipients: data.recipients,
       subjectLine: data.subjectLine,
+      externalThreadId: data.externalThreadId,
     });
     if (conversationId) {
       await noterNonImporte(

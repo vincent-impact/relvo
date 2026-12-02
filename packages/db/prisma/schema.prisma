@@ -373,6 +373,12 @@ model Account {
   /// Compte de test, marqué depuis le backoffice (M21.4) pour le distinguer des
   /// vrais dans les listes et les coûts. Journalisé.
   isTest                Boolean     @default(false) @map("is_test")
+  /// LA BASCULE du compte dans le modèle « une conversation par personne »
+  /// (M30, M31.10). Nulle : le compte suit l'ancien modèle — une conversation
+  /// e-mail est son objet et l'ensemble exact de ses destinataires. Posée : ses
+  /// e-mails se rangent par personne ou par fil (`domain/identite-email.ts`).
+  /// Elle allume ENSEMBLE l'identité et la lecture : jamais l'une sans l'autre.
+  basculeAt             DateTime?   @map("bascule_at")
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
@@ -901,6 +907,11 @@ model Message {
   /// qu'il cite — vide quand le message cité n'avait pas de texte. Non nul, il
   /// vaut mention (`mentionsSelf` est alors vrai). Nul partout ailleurs.
   quotedSelfText     String?                  @map("quoted_self_text") @db.Text
+  /// E-MAIL — À QUI le message est parti (M30.2) : ses destinataires tels que
+  /// le fournisseur les donne (À et Cc), en minuscules, sans doublon. Dans un
+  /// fil à plusieurs, c'est ce qui dit qu'une réponse n'est partie qu'à une
+  /// personne. Vide pour la messagerie, et pour les e-mails d'avant la colonne.
+  recipientsRaw      String[]                 @default([]) @map("recipients_raw")
   status             MessageStatus            @default(received)
   triageHint         TriageHint?              @map("triage_hint")
   /// Vecteur plein texte (français, avec et sans accents) sur l'objet, le nom de

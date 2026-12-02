@@ -656,7 +656,7 @@ reflète —, et c'est le **nettoyage**, lui, qui efface, selon quatre règles :
 
 | Règle | Ce qu'elle fait |
 |---|---|
-| **La suppression** | Supprimer un canal ou un compte efface aussitôt tout ce qui en dépend, fichiers compris. Supprimer un sujet ne supprime pas ses conversations : seule l'attache message-sujet et conversation-sujet disparaît. Supprimer un **dossier** ne détruit rien : son contenu remonte chez son père (§10) |
+| **La suppression** | Supprimer un canal ou un compte efface aussitôt tout ce qui en dépend, fichiers compris. Une conversation qui porte aussi des messages d'une autre boîte ne part pas avec le canal : elle garde ceux-là, et passe à la boîte de son dernier message restant. Supprimer un sujet ne supprime pas ses conversations : seule l'attache message-sujet et conversation-sujet disparaît. Supprimer un **dossier** ne détruit rien : son contenu remonte chez son père (§10) |
 | **L'expiration** | Un message qu'aucun sujet ne porte est effacé trente jours après sa date, texte et pièces, que sa conversation soit active ou ignorée. Ce qu'un sujet porte reste tant que le sujet existe |
 | **L'effacement des sujets fermés** | Un sujet fermé est effacé trente jours après sa fermeture, tâches et journal compris ; ses messages redeviennent ordinaires et expirent par la règle précédente. Un sujet validé ne s'efface jamais |
 | **L'ignorance** | N'efface rien : une conversation ignorée cesse d'accumuler (`05 §5.6`) |
