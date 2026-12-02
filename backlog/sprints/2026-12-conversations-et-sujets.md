@@ -33,14 +33,23 @@
 > (`ecarts`, « Ce qui ne coûte aucun appel… »). Les chiffres de l'étude valaient pour une autre
 > identité.
 >
-> **La suite** : M31.4 à M31.9, chaque question réglée contre le banc. M31.5 d'abord pèse le
-> plus : la liaison n'a aujourd'hui qu'une chance par fil. ⚠️ Deux versions de la lecture se
-> comparent sur **plusieurs** passes de la même fenêtre, jamais sur une (`PITFALLS.md` #86).
-> **L'identité et la lecture basculent ensemble**, le compte du dirigeant d'abord : le passage
-> réel de la reprise et le script qui le défait se construisent à ce moment-là.
+> **La liaison est construite, non branchée** (sixième tranche, plus bas) : M31.5 — les
+> candidats larges repartent tant que l'actualité de la conversation n'a pas de sujet, un
+> candidat arrive avec son résumé et les objets de ses e-mails, même contact et mêmes
+> participants sont deux indices, et le banc dit le rappel contre la production. ⚠️ **Le seuil
+> du lien fort n'est pas réglé** : une trentaine d'e-mails à plusieurs suivent un seul jugement,
+> que le modèle rend tantôt fort, tantôt faible — le dirigeant relit les lectures de sa semaine
+> avant tout réglage (`ecarts`, « La liaison : des candidats qui repartent… »).
+>
+> **La suite** : M31.4, puis M31.6 à M31.9, chaque question réglée contre le banc. ⚠️ Deux
+> versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
+> une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
+> dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
+> à ce moment-là.
 >
 > **À trancher** : garder ou non, à la réception, le message auquel un message répond — sans
-> quoi le fait « réponse à un message précis » ne peut pas être donné à la lecture.
+> quoi le fait « réponse à un message précis » ne peut pas être donné à la lecture ; et le seuil
+> du lien fort, une fois les lectures relues.
 
 Le 2026-12-01, une session de conception avec le dirigeant a refondu le modèle conversation /
 sujet / tâche, sur le retour unanime des testeurs de la bêta : Relvo mélange dans un même sujet
@@ -254,6 +263,45 @@ production, lecture seule : 0,070 € chacune. ⚠️ **Aucun compte de testeur 
 **Ce que la tranche a trouvé** (`ecarts`) : le fait « réponse à un message précis » ne peut pas
 être donné avec ce que la base garde ; et sur l'identité livrée, les e-mails à plusieurs restent
 presque tous sans sujet, la liaison n'ayant qu'une chance par fil.
+
+## La sixième tranche — M31.5, la liaison (2026-12-02)
+
+**Ce qui est construit.**
+
+- **Les candidats** (`server/ia/lecture/candidats.ts`, pure) : le même contact est la personne
+  avec qui l'on parle — l'expéditeur, dans un fil à plusieurs — ; un autre participant du fil
+  est un indice à part, « mêmes participants », moins lourd, qui ne part qu'avec les candidats
+  larges. Chaque candidat rend les objets de ses e-mails à montrer, deux au plus.
+- **Quand les candidats larges partent** (`avantLecture`) : pour un nouveau fil, et tant que
+  l'actualité de la conversation n'a pas de sujet.
+- **Ce que le modèle voit d'un candidat** (`contexteLecture`) : son résumé entier, les objets de
+  ses e-mails, puis les indices.
+- **La décision** (`deciderLecture`) dit pourquoi un lien dit fort ne rattache pas.
+- **Les sujets où la liaison cherche** se lisent du domaine : `listLectureSubjects`
+  (`packages/db/src/domain/lecture.ts`) — adresses et contacts des conversations qui portent
+  chaque sujet ouvert ou validé, objets de ses e-mails, dernière date. Non branchée ; le banc
+  garde ses sélections explicites.
+- **Le banc** : la section « Liaison · le rappel, contre la production » du rapport, et le
+  détail d'une passe dit ce que la production avait fait de chaque lecture.
+- **Deux cas écrits de plus** : les tarifs (même contact, lien nul) et les livraisons de
+  décembre (même société, lien faible, sujet « proche de »). Huit cas.
+
+**Ce qui n'a pas bougé, exprès.** Le texte de la question 2, celui de l'étude : il se règle une
+fois les lectures relues par le dirigeant. Aucune migration : « proche de » n'a pas de colonne,
+elle vient avec M31.9.
+
+**Vérifié.** Les tables de cas (`ia-lecture.test.ts`), une passe au faux modèle où les candidats
+repartent pour le même fil (`banc-lecture.test.ts`), la lecture du domaine sur la base de test
+(`packages/db/test/lecture.test.ts`). Les huit cas contre le modèle, six fois : le fil du
+transporteur toujours juste ; les tarifs cinq fois, les livraisons quatre — le modèle hésite
+entre lien faible et lien nul ; la palette une fois (M31.6) ; le RIB cinq fois, sans que rien
+n'ait changé pour lui. Trois passes de sept jours sur le seul compte du dirigeant, en production, en
+lecture seule : 0,075 €, 0,072 € et 0,072 €. ⚠️ **Aucun compte de testeur n'a été lu.**
+
+**Ce que la tranche a trouvé** (`ecarts`) : les candidats sont montrés (41 à 49 lectures contre
+26) et la liaison rattache plus (3 à 6 entrées contre 1 ou 2), mais les passes s'écartent
+encore — une trentaine d'e-mails à plusieurs suivent le jugement porté sur le premier, fort une
+passe sur trois. Sur WhatsApp, l'écart avec la production est une affaire de continuité (M31.4).
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

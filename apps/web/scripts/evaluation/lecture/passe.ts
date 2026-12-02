@@ -4,12 +4,14 @@ import {
   contexteLecture,
   deciderLecture,
   proposerCandidats,
+  referenceDans,
   serieFaitIgnorer,
   type CheminLecture,
   type CompteLecture,
   type ContexteLecture,
   type DecisionLecture,
   type GenreConversation,
+  type LienEcarte,
   type SortieLecture,
 } from "../../../src/server/ia/lecture";
 import type { Donnees } from "./donnees";
@@ -73,6 +75,21 @@ export type LigneAppel = Base & {
   liaisonForce: SortieLecture["liaison_force"] | "aucun";
   indicesLiaison: string[];
   liaisonSimule: boolean | null;
+  /** Le modèle a dit le lien « fort » et le message n'est pas entré par la liaison : pourquoi. */
+  lienEcarte: LienEcarte | null;
+  /**
+   * LE RAPPEL, contre la production : quand elle a rangé ces messages dans un
+   * sujet d'AVANT la fenêtre, ce sujet a-t-il été montré à la lecture, par
+   * quel chemin, qu'en a dit le modèle, et y sont-ils entrés ? Null sinon.
+   */
+  prod: {
+    montre: ProdMontre;
+    /** Son rang parmi les candidats, quand il en était un. */
+    rang: number | null;
+    indices: string[];
+    dit: string;
+    rejoint: boolean;
+  } | null;
   merite: boolean;
   meriteBrut: boolean;
   critere: SortieLecture["critere"];
@@ -105,6 +122,16 @@ export type LigneAppel = Base & {
   eur: number;
   ms: number;
 };
+/** Par quel chemin le sujet choisi par la production a été montré à la lecture. */
+export type ProdMontre =
+  | "actualité"
+  | "fil déjà rangé"
+  | "sujet précédent"
+  | "candidat"
+  /** Il aurait été un candidat large, que la règle n'a pas donné. */
+  | "candidat non donné"
+  | "aucun indice";
+
 export type Ligne =
   | (Base & { issue: "non-importe"; sujet: null })
   | (Base & { issue: "filtre"; regle: string; sujet: null })
@@ -128,9 +155,15 @@ export type Detail = {
   actualiteAvant: { titre: string; sujet: string | null } | null;
   precedents: string[];
   candidats: { ref: string; titre: string; indices: string[] }[];
+  /** Ce que la production a fait de ces messages : son sujet, et s'il a été montré à la lecture. */
+  production: {
+    titre: string;
+    montre: ProdMontre | "né dans la fenêtre";
+  } | null;
   sortie: SortieLecture;
   decision: CheminLecture;
   preuve: string | null;
+  lienEcarte: LienEcarte | null;
   sujet: { ref: string; titre: string; simule: boolean } | null;
   tachesCreees: string[];
   tachesReglees: string[];
@@ -397,8 +430,10 @@ export async function jouerPasse(
       conversation: {
         genre: f.genre,
         ignoree: f.ignoree,
-        // Un fil déjà rangé fait l'actualité de départ : la conversation n'est pas neuve.
-        aActualite: !!f.actualite || !!sFil,
+        // Un fil déjà rangé fait l'actualité de départ, et elle a un sujet.
+        actualiteAvecSujet:
+          !!(f.actualite?.sujet && etat.sujets.has(f.actualite.sujet)) ||
+          !!sFil,
         tachesOuvertes: f.taches.length,
       },
       messages: e.messages,
@@ -458,9 +493,22 @@ export async function jouerPasse(
       t.sujetRef = t.sujet ? (etat.sujets.get(t.sujet)?.ref ?? null) : null;
     }
     // Les candidats du même contact partent à chaque lecture ; les plus larges
-    // seulement pour une conversation neuve ou un nouveau fil (`avantLecture`).
-    const candidats = proposerCandidats({
-      adresses: f.adresses,
+    // pour un nouveau fil, et tant que l'actualité n'a pas de sujet
+    // (`avantLecture`). Dans un fil à plusieurs, le contact est l'expéditeur.
+    const expediteurs = new Set(
+      e.messages
+        .filter((m) => m.sens === "incoming")
+        .map((m) => m.exp?.trim().toLowerCase())
+        .filter((x): x is string => !!x),
+    );
+    const aPlusieurs = f.genre === "email-fil";
+    const proposition = {
+      contact: aPlusieurs
+        ? f.adresses.filter((a) => expediteurs.has(a))
+        : f.adresses,
+      participants: aPlusieurs
+        ? f.adresses.filter((a) => !expediteurs.has(a))
+        : [],
       contacts: f.contacts,
       objets: e.messages.map((m) => m.objet).filter((x): x is string => !!x),
       at: e.at,
@@ -470,8 +518,30 @@ export async function jouerPasse(
         ...precedents,
         ...(sFil ? [sFil] : []),
       ]),
-      large: avant.large,
-    });
+    };
+    const candidats = proposerCandidats({ ...proposition, large: avant.large });
+
+    // LE RAPPEL : le sujet d'avant la fenêtre où la production a rangé ces
+    // messages a-t-il été montré, et par quel chemin ?
+    const prodId = e.messages.map((m) => m.sujetProd).find(Boolean) ?? null;
+    const sProd = prodId ? (etat.sujets.get(prodId) ?? null) : null;
+    const rangProd = sProd ? candidats.findIndex((k) => k.sujet === sProd) : -1;
+    const montreProd: ProdMontre | null = !sProd
+      ? null
+      : sProd === sujetActu
+        ? "actualité"
+        : sProd === sFil
+          ? "fil déjà rangé"
+          : precedents.includes(sProd)
+            ? "sujet précédent"
+            : rangProd >= 0
+              ? "candidat"
+              : !avant.large &&
+                  proposerCandidats({ ...proposition, large: true }).some(
+                    (k) => k.sujet === sProd,
+                  )
+                ? "candidat non donné"
+                : "aucun indice";
     const c = contexteLecture({
       compte: comptes.get(f.compte)!,
       conversation: {
@@ -530,6 +600,37 @@ export async function jouerPasse(
             ? candidats.find((k) => k.sujet === d1.sujet)
             : undefined;
         const a = appliquer(etat, f, e, r.sortie, d1, numeros);
+        const dit = (): string => {
+          const s = r.sortie;
+          if (montreProd === "actualité") return `continuité ${s.continuite}`;
+          if (montreProd === "candidat") {
+            if (referenceDans(s.liaison_sujet) === sProd!.ref)
+              return `lien ${s.liaison_force}`;
+            return s.liaison_sujet
+              ? "un autre candidat désigné"
+              : "aucun désigné";
+          }
+          if (
+            montreProd === "fil déjà rangé" ||
+            montreProd === "sujet précédent"
+          )
+            return referenceDans(s.precedent) === sProd!.ref
+              ? "désigné"
+              : "non désigné";
+          return "non montré";
+        };
+        const prod = montreProd
+          ? {
+              montre: montreProd,
+              rang: rangProd >= 0 ? rangProd + 1 : null,
+              indices: rangProd >= 0 ? candidats[rangProd]!.indices : [],
+              dit: dit(),
+              rejoint: a.sujet === sProd,
+            }
+          : null;
+        const sujetProd = prodId
+          ? d.sujets.find((x) => x.id === prodId)
+          : undefined;
         o.detail?.({
           at: new Date(e.at).toISOString(),
           genre: f.genre,
@@ -549,9 +650,16 @@ export async function jouerPasse(
             titre: k.sujet.titre,
             indices: k.indices,
           })),
+          production: sujetProd
+            ? {
+                titre: sujetProd.titre,
+                montre: montreProd ?? "né dans la fenêtre",
+              }
+            : null,
           sortie: r.sortie,
           decision: d1.chemin,
           preuve: d1.preuve,
+          lienEcarte: d1.lienEcarte,
           sujet: a.sujet
             ? { ref: a.sujet.ref, titre: a.sujet.titre, simule: a.sujet.simule }
             : null,
@@ -571,6 +679,8 @@ export async function jouerPasse(
           indicesLiaison: lie?.indices ?? [],
           liaisonSimule:
             d1.chemin === "entre-liaison" ? !!d1.sujet?.simule : null,
+          lienEcarte: d1.lienEcarte,
+          prod,
           merite: d1.merite,
           meriteBrut: s.merite_sujet,
           critere: s.critere,

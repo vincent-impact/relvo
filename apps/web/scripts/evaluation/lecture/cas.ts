@@ -9,9 +9,11 @@ import {
   type DecisionLecture,
 } from "../../../src/server/ia/lecture";
 
-// LE JEU DE CAS ÉCRITS (M31.1) — six situations qui tiennent les réponses
+// LE JEU DE CAS ÉCRITS (M31.1) — huit situations qui tiennent les réponses
 // attendues de la lecture : la palette, le dépannage, le RIB, la facture,
-// l'attestation, le fil du transporteur (`jeu/lecture/cas.json`). Chaque cas
+// l'attestation — et les trois issues de la liaison (M31.5) : le fil du
+// transporteur (lien fort), les tarifs (lien nul), les livraisons de décembre
+// (lien faible) (`jeu/lecture/cas.json`). Chaque cas
 // porte l'état d'une conversation, le ou les nouveaux messages, la décision
 // attendue — et une RÉPONSE TYPE du modèle, qui permet de vérifier la décision
 // sans appel (les tests), à côté de la passe contre le vrai modèle (`--cas`).
@@ -85,6 +87,8 @@ export const casSchema = z.object({
     /** La référence du sujet rejoint, ou null quand aucun sujet existant ne doit l'être. */
     sujet: z.string().nullable(),
     critere: z.array(z.enum(["suivi", "engagement", "piece"])).optional(),
+    /** Le sujet qui s'ouvre est marqué « proche de » l'un de ceux-ci. */
+    procheDe: z.array(z.string()).optional(),
     tachesMin: z.number().int(),
     tachesMax: z.number().int(),
   }),
@@ -186,6 +190,14 @@ export function jugerLeCas(jeu: Jeu, cas: Cas, sortie: SortieLecture): Verdict {
     ecarts.push(
       `critère « ${d.ouvre.critere} », attendu ${a.critere.join(" ou ")}`,
     );
+  }
+  if (a.procheDe) {
+    const proche = d.ouvre?.procheDe?.ref ?? null;
+    if (!proche || !a.procheDe.includes(proche)) {
+      ecarts.push(
+        `« proche de » ${proche ?? "aucun"}, attendu ${a.procheDe.join(" ou ")}`,
+      );
+    }
   }
   if (d.taches.length < a.tachesMin || d.taches.length > a.tachesMax) {
     ecarts.push(

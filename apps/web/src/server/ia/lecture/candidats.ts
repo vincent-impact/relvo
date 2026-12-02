@@ -2,15 +2,25 @@
 // candidats, avec les indices qui les font monter. Le modèle juge ensuite le
 // lien (`./consignes`, question 2) ; un indice n'est jamais une preuve.
 //
-// Quatre indices : le MÊME CONTACT (quel que soit le canal), la MÊME SOCIÉTÉ
-// (le domaine de l'adresse, hors messageries grand public), l'OBJET proche du
-// titre du sujet ou de l'objet d'un fil qui y est déjà, et la DATE — plus le
-// sujet a bougé récemment, plus il monte. Module PUR.
+// Quatre indices :
+//   · le MÊME CONTACT, quel que soit le canal — la personne avec qui l'on
+//     parle (l'interlocuteur, ou l'expéditeur dans un fil à plusieurs) a déjà
+//     des messages dans ce sujet ;
+//   · les MÊMES PARTICIPANTS — un AUTRE participant du fil y figure —, ou la
+//     MÊME SOCIÉTÉ (le domaine de l'adresse, hors messageries grand public) ;
+//   · l'OBJET proche du titre du sujet, ou de l'objet d'un fil qui y est déjà ;
+//   · la DATE — plus le sujet a bougé récemment, plus il monte.
+//
+// Seul le même contact fait proposer un sujet resté trente jours sans message,
+// et seul il part à chaque lecture : les candidats plus larges ne partent que
+// quand `large` le dit (`./sans-appel`). Module PUR.
 
 /** Candidats proposés à une lecture, au plus. */
 export const CANDIDATS_MAX = 8;
 /** Passé ce délai sans message, un sujet n'est proposé que pour le même contact. */
 export const CANDIDAT_JOURS_MAX = 30;
+/** Objets de ses e-mails montrés avec un candidat, au plus. */
+export const OBJETS_MONTRES = 2;
 
 const JOUR_MS = 86_400_000;
 
@@ -20,14 +30,20 @@ export type SujetCandidat = {
   adresses: ReadonlySet<string>;
   /** Les contacts enregistrés de ces conversations. */
   contacts: ReadonlySet<string>;
-  /** Les objets des e-mails que le sujet porte déjà. */
+  /** Les objets des e-mails que le sujet porte déjà, du plus ancien au plus récent. */
   objets: ReadonlySet<string>;
   titre: string;
   /** Quand il a bougé pour la dernière fois (ms). */
   at: number;
 };
 
-export type Candidat<S> = { sujet: S; indices: string[]; poids: number };
+export type Candidat<S> = {
+  sujet: S;
+  indices: string[];
+  poids: number;
+  /** Les objets de ses e-mails à montrer : ceux qui ressemblent aux nouveaux messages, puis les plus récents. */
+  objets: string[];
+};
 
 /** Messageries grand public : partager leur domaine ne dit rien d'une société. */
 const DOMAINES_GENERIQUES = new Set([
@@ -85,6 +101,13 @@ const MOTS_VIDES = new Set([
   "with",
 ]);
 
+const PREFIXE_DE_REPONSE = /^((re|tr|fwd?|fw)\s*:\s*)+/i;
+
+/** L'objet d'un e-mail sans ses préfixes de réponse ou de transfert. */
+export function objetNu(objet: string): string {
+  return objet.trim().replace(PREFIXE_DE_REPONSE, "").trim();
+}
+
 /** Les mots porteurs d'un objet ou d'un titre : sans accents, sans préfixe de réponse, quatre lettres au moins. */
 export function motsPorteurs(texte: string): Set<string> {
   return new Set(
@@ -92,7 +115,7 @@ export function motsPorteurs(texte: string): Set<string> {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
-      .replace(/^((re|tr|fwd?|fw)\s*:\s*)+/i, "")
+      .replace(PREFIXE_DE_REPONSE, "")
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length >= 4 && !MOTS_VIDES.has(w)),
   );
@@ -110,15 +133,44 @@ export function objetsProches(
   return communs >= 2 || (communs >= 1 && petit <= 2 && communs / petit >= 0.5);
 }
 
+/** Les objets d'un sujet à montrer avec lui : les proches d'abord, puis les plus récents. */
+function objetsAMontrer(
+  duSujet: ReadonlySet<string>,
+  nouveaux: readonly Set<string>[],
+): string[] {
+  const vus = new Set<string>();
+  const proches: string[] = [];
+  const autres: string[] = [];
+  // Du plus récent au plus ancien, sans doublon à un préfixe de réponse près.
+  for (const brut of [...duSujet].reverse()) {
+    const objet = objetNu(brut);
+    const cle = objet.toLowerCase();
+    if (!objet || vus.has(cle)) continue;
+    vus.add(cle);
+    const mots = motsPorteurs(objet);
+    (nouveaux.some((o) => objetsProches(o, mots)) ? proches : autres).push(
+      objet.slice(0, 80),
+    );
+  }
+  return [...proches, ...autres].slice(0, OBJETS_MONTRES);
+}
+
 /**
  * Les candidats à la liaison, les plus lourds d'abord, `CANDIDATS_MAX` au
  * plus. `sujets` sont ceux du compte, ouverts ou validés. `large` est faux
- * quand la conversation a déjà une actualité : seuls les sujets du même
- * contact sont alors proposés.
+ * quand rien n'appelle les candidats larges (`avantLecture`) : seuls les
+ * sujets du même contact sont alors proposés.
  */
 export function proposerCandidats<S extends SujetCandidat>(args: {
-  /** Les adresses ou le numéro de la conversation lue. */
-  adresses: readonly string[];
+  /**
+   * La personne avec qui l'on parle : l'adresse ou le numéro de
+   * l'interlocuteur — dans un fil à plusieurs, l'expéditeur des nouveaux
+   * messages reçus.
+   */
+  contact: readonly string[];
+  /** Les AUTRES participants d'un fil à plusieurs. */
+  participants: readonly string[];
+  /** Les contacts enregistrés de la conversation. */
   contacts: Iterable<string>;
   /** Les objets des nouveaux messages. */
   objets: readonly string[];
@@ -130,7 +182,7 @@ export function proposerCandidats<S extends SujetCandidat>(args: {
   large: boolean;
 }): Candidat<S>[] {
   const societes = new Set(
-    args.adresses
+    [...args.contact, ...args.participants]
       .map(domaineDe)
       .filter((d): d is string => !!d && !DOMAINES_GENERIQUES.has(d)),
   );
@@ -141,11 +193,14 @@ export function proposerCandidats<S extends SujetCandidat>(args: {
     if (args.exclus.has(s)) continue;
     const jours = Math.max(0, (args.at - s.at) / JOUR_MS);
     const memeContact =
-      args.adresses.some((a) => s.adresses.has(a)) ||
+      args.contact.some((a) => s.adresses.has(a)) ||
       contacts.some((k) => s.contacts.has(k));
     if (!memeContact && (!args.large || jours > CANDIDAT_JOURS_MAX)) continue;
+    const memesParticipants =
+      !memeContact && args.participants.some((a) => s.adresses.has(a));
     const memeSociete =
       !memeContact &&
+      !memesParticipants &&
       [...s.adresses].some((a) => {
         const d = domaineDe(a);
         return !!d && societes.has(d);
@@ -158,7 +213,8 @@ export function proposerCandidats<S extends SujetCandidat>(args: {
           const mx = motsPorteurs(x);
           return objets.some((o) => objetsProches(o, mx));
         }));
-    if (!memeContact && !memeSociete && !objetProche) continue;
+    if (!memeContact && !memesParticipants && !memeSociete && !objetProche)
+      continue;
     const activite =
       jours < 1
         ? "actif aujourd'hui"
@@ -169,15 +225,18 @@ export function proposerCandidats<S extends SujetCandidat>(args: {
       sujet: s,
       indices: [
         memeContact ? "même contact" : null,
+        memesParticipants ? "mêmes participants" : null,
         memeSociete ? "même société" : null,
         objetProche ? "objet proche" : null,
         activite,
       ].filter((x): x is string => !!x),
       poids:
         (memeContact ? 3 : 0) +
+        (memesParticipants ? 2 : 0) +
         (memeSociete ? 2 : 0) +
         (objetProche ? 2 : 0) +
         (jours <= 7 ? 2 : jours <= CANDIDAT_JOURS_MAX ? 1 : 0),
+      objets: objetsAMontrer(s.objets, objets),
     });
   }
   return trouves

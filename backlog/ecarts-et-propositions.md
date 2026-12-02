@@ -3062,8 +3062,8 @@ reste « a-faire » : la page de suivi n'admet qu'une épique publique en cours,
 
 ### Ce qui ne coûte aucun appel, et le banc sur la règle livrée
 
-**`tranché`**, sauf les deux derniers points · Par le dirigeant, le 2026-12-02 — « oui pour les
-9 points » du plan de M31.3.
+**`tranché`**, sauf « réponse à un message précis » · Par le dirigeant, le 2026-12-02 — « oui
+pour les 9 points » du plan de M31.3.
 
 **Une seule fonction dit si un appel est utile**, dans cet ordre : la conversation est ignorée
 (rien ne s'importe), le filtre de bruit a tout écarté, le message est creux, sinon on lit.
@@ -3107,11 +3107,88 @@ que le fil, et la citation d'un message n'est gardée que dans les groupes Whats
 répond — une colonne, et un changement des deux fournisseurs. À décider : le construire, ou s'en
 tenir à « même fil ».
 
-**À trancher dans M31.5 — la liaison n'a qu'une chance par fil.** Les candidats larges ne partent
+**Tranché dans M31.5 (entrée suivante) — la liaison n'a qu'une chance par fil.** Les candidats larges ne partent
 que pour une conversation neuve ou un nouveau fil : c'est l'économie de l'étude. Si le premier
 message ne se relie pas, les suivants ne reverront plus ces candidats. Une piste : les redonner
 tant que l'actualité de la conversation n'a pas de sujet. Deux passes ont aussi montré trois
 liens dits forts par le modèle et non retenus par le code, à lire avec M31.9.
+
+### La liaison : des candidats qui repartent, et de quoi nommer la chose commune
+
+**`tranché`**, sauf le seuil du lien fort · Par le dirigeant, le 2026-12-02 — « oui pour les
+9 points » du plan de M31.5.
+
+**D'abord une mesure, sans modèle.** Sur le seul compte du dirigeant, sept jours, en lecture
+seule : des 46 e-mails à plusieurs que la production avait rangés dans un sujet d'avant la
+semaine, six arrivaient par l'actualité de leur conversation, un par un candidat du même
+contact, trente par un candidat large, neuf par aucun indice. Et si chaque message était rangé
+comme la production l'a fait, 36 arriveraient par l'actualité : **seul le premier message d'un
+fil a besoin de la liaison**, une dizaine de décisions sur la semaine. Les candidats étaient
+donc bien proposés ; c'est le jugement qui ne suivait pas, puis la question n'était plus posée.
+
+**Les candidats larges repartent tant que l'actualité n'a pas de sujet.** *Écarté* : l'économie
+de l'étude — seulement pour une conversation neuve ou un nouveau fil —, qui ne laissait à la
+liaison qu'une chance par fil. Dès que l'actualité a un sujet, seuls les sujets du même contact
+sont proposés, comme avant.
+
+**Un candidat arrive avec de quoi nommer la chose commune** : son résumé entier (trois cents
+caractères, contre cent vingt) et les objets des e-mails qu'il porte déjà, deux au plus — ceux
+qui ressemblent au nouveau message d'abord.
+
+**Même contact et mêmes participants sont deux indices.** Le même contact est la personne avec
+qui l'on parle — l'interlocuteur, ou l'expéditeur dans un fil à plusieurs. Un autre participant
+du fil qui figure dans le sujet pèse moins, et ne fait proposer le sujet qu'avec les candidats
+larges, jamais passé trente jours. Le code rangeait les deux sous « même contact ».
+
+**La décision dit pourquoi un lien dit fort ne rattache pas** : le sujet désigné n'a pas été
+montré, c'est celui de l'actualité, la chose commune n'est pas nommée, le message est creux, la
+conversation est personnelle, ou la continuité l'emporte.
+
+**Le banc dit le rappel**, contre la production : pour chaque lecture qu'elle avait rangée dans
+un sujet d'avant la fenêtre, ce sujet a-t-il été montré, par quel chemin, et qu'en a dit le
+modèle. La production n'a pas raison d'office — elle rattache sur un titre proche, et c'est ce
+que les testeurs reprochent — : c'est une mesure de l'écart, pas une note.
+
+**Mesuré**, trois passes de la même fenêtre sur le seul compte du dirigeant, contre les deux
+d'avant (`PITFALLS.md` #86) :
+
+| | Avant (deux passes) | Maintenant (trois passes) |
+|---|---|---|
+| Lectures où un candidat est montré | 26, relevé sur une passe | 41 · 43 · 49 |
+| Entrées par liaison | 1 · 2 | 5 · 6 · 3 |
+| E-mails à plusieurs rangés dans un sujet, sur 50 | 2 · 15 | 22 · 32 · 12 |
+| E-mails ou salves laissés sans sujet | 78 % · 67 % | 69 % · 51 % · 70 % |
+| Coût des sept jours | 0,070 € | 0,075 € · 0,072 € · 0,072 € |
+
+Les passes s'écartent encore beaucoup, et pour une raison lisible : une trentaine d'e-mails à
+plusieurs suivent **un seul jugement**, celui du premier. Dit fort, tout le fil rejoint le sujet
+de la production (deuxième passe) ; dit faible, il ouvre un sujet « proche de » ou reste sans
+sujet (les deux autres). Quand le sujet de la production était montré comme candidat — 27 à 31
+lectures —, le modèle l'a désigné avec un lien fort 0, 4 et 1 fois ; faible, 8, 6 et 7 fois ;
+il n'en a désigné aucun 18, 14 et 21 fois.
+
+**À trancher — le seuil du lien fort.** Le texte de la question est celui de l'étude, inchangé.
+Qui a raison sur ces lectures, la production ou la lecture, ne se lit pas dans des agrégats : le
+dirigeant relit les 41 lectures de sa semaine où un candidat était montré, puis le texte se
+règle sur plusieurs passes. À aligner alors : la question cite encore quatre indices, sans
+« mêmes participants » ni les objets montrés.
+
+**À trancher avec lui — faible ou nul.** Le texte dit « faible » quand « l'interlocuteur est le
+même, sans chose commune à nommer » ; l'exemple de l'étude dit « nul » pour un e-mail de Karim
+sur ses tarifs, qui n'a rien de commun avec la palette. Les deux cas écrits ajoutés le
+montrent, rejoués six fois : les tarifs sont dits nuls cinq fois et faibles une fois ; les
+livraisons de décembre, faibles quatre fois et nulles deux. Or c'est cette frontière qui pose
+la ligne « proche de » sur un sujet (M32.13). Le fil du transporteur, lui, est dit fort six fois
+sur six.
+
+**Ce que la tranche a vu, et laisse.** *Continuité (M31.4)* : sur WhatsApp, le sujet de la
+production n'est plus que « sujet précédent » dans 16 à 40 lectures, et n'est presque jamais
+repris — la production gardait tout le fil dans le sujet qu'elle écoutait. *Neuf e-mails à
+plusieurs* que la production avait rangés sans aucun indice que le code connaisse — ni contact,
+ni société, ni objet. *Le coût sur un compte chargé* n'est pas mesuré : sur celui du dirigeant,
+un à deux candidats par lecture ; un compte à plus de cent sujets en montrerait jusqu'à huit, et
+cette partie de l'appel n'est pas relue en cache. *« Proche de »* n'a pas de colonne : elle
+vient avec M31.9.
 
 ### Le journal d'un sujet ne sert pas
 

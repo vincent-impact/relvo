@@ -13,7 +13,8 @@ import type { NatureLecture } from "./schema";
 //     dossiers (`./compte`), qui ouvrent le message suivant.
 //   · LA PARTIE VARIABLE, toujours à la fin : la conversation et sa nature,
 //     son actualité et le sujet de cette actualité, ses deux sujets
-//     précédents, les candidats de la liaison, ses tâches ouvertes, les faits
+//     précédents, les candidats de la liaison (avec leur résumé et les objets
+//     de leurs e-mails), ses tâches ouvertes, les faits
 //     que le code connaît, le ou les nouveaux messages, puis la date et
 //     l'heure.
 //
@@ -85,8 +86,15 @@ export type EntreeContexte<S extends SujetMontre, T extends TacheMontree> = {
   precedents: readonly S[];
   /** Le sujet où sont rangés les messages précédents du même fil d'e-mails. */
   sujetDuFil: S | null;
-  /** Les candidats de la liaison, proposés par le code. */
-  candidats: readonly { sujet: S; indices: readonly string[] }[];
+  /**
+   * Les candidats de la liaison, proposés par le code — chacun avec ses
+   * indices, et les objets des e-mails qu'il porte déjà (`proposerCandidats`).
+   */
+  candidats: readonly {
+    sujet: S;
+    indices: readonly string[];
+    objets?: readonly string[];
+  }[];
   taches: readonly T[];
   messages: readonly MessageLu[];
   /** L'instant de la lecture (ms) : la date et l'heure données au modèle. */
@@ -123,8 +131,26 @@ const ETAT: Record<SujetMontre["etat"], string> = {
   validated: "validé",
 };
 
-function ligneSujet(s: SujetMontre, long = false): string {
-  return `- ${s.ref} · ${s.titre} (${ETAT[s.etat]})${long && s.resume ? ` — ${s.resume.slice(0, 120)}` : ""}`;
+/** Caractères du résumé montrés : un sujet précédent, un candidat de la liaison. */
+export const RESUME_MONTRE = { precedent: 120, candidat: 300 } as const;
+
+function ligneSujet(s: SujetMontre, resume = 0): string {
+  return `- ${s.ref} · ${s.titre} (${ETAT[s.etat]})${resume && s.resume ? ` — ${s.resume.slice(0, resume)}` : ""}`;
+}
+
+/**
+ * Un candidat de la liaison : de quoi NOMMER la chose commune — son résumé
+ * entier, les objets des e-mails qu'il porte déjà —, puis les indices.
+ */
+function ligneCandidat(k: {
+  sujet: SujetMontre;
+  indices: readonly string[];
+  objets?: readonly string[];
+}): string {
+  const objets = k.objets?.length
+    ? ` [objets de ses e-mails : ${k.objets.map((o) => `« ${o} »`).join(", ")}]`
+    : "";
+  return `${ligneSujet(k.sujet, RESUME_MONTRE.candidat)}${objets} [indices : ${k.indices.join(", ")}]`;
 }
 
 /**
@@ -187,17 +213,14 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   if (montres.length) {
     v.push(
       `\n# Sujets précédents de la conversation`,
-      ...montres.map((s) => ligneSujet(s, true)),
+      ...montres.map((s) => ligneSujet(s, RESUME_MONTRE.precedent)),
     );
   }
 
   if (e.candidats.length) {
     v.push(
       `\n# Sujets ouverts ailleurs (candidats à la liaison)`,
-      ...e.candidats.map(
-        (k) =>
-          `${ligneSujet(k.sujet, true)} [indices : ${k.indices.join(", ")}]`,
-      ),
+      ...e.candidats.map(ligneCandidat),
     );
   }
   for (const k of e.candidats) origine.set(k.sujet.ref, "liaison");

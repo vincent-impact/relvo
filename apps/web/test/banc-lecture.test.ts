@@ -25,7 +25,7 @@ import {
 import { rapportDeLaPasse } from "../scripts/evaluation/lecture/rapport";
 import type { SortieLecture } from "../src/server/ia/lecture";
 
-// LE BANC D'ESSAI DE LA LECTURE (M31.1, M31.3), sans base ni modèle : ce
+// LE BANC D'ESSAI DE LA LECTURE (M31.1, M31.3, M31.5), sans base ni modèle : ce
 // qu'il refuse (plus de sept jours, le détail hors de son propre compte, toute
 // écriture), l'état de départ qu'il tient de la reprise et de la règle de la
 // réception, le découpage en salves, ce qui ne coûte aucun appel, et une passe
@@ -429,10 +429,12 @@ function mondeEmail(o: {
   emailsAvant?: EmailAvant[];
   messages?: Msg[];
   taches?: Donnees["taches"];
+  sujets?: Donnees["sujets"];
 }): Donnees {
   const d = monde();
   return {
     ...d,
+    sujets: o.sujets ?? d.sujets,
     conversations: o.conversations,
     emailsAvant: o.emailsAvant ?? [],
     messages: o.messages ?? [],
@@ -885,5 +887,139 @@ describe("le fait « même fil », donné à la lecture", () => {
     expect(
       [...etat.fils.get(`c1|email-personne:${KARIM}`)!.filsVus].sort(),
     ).toEqual(["objet:devis", "objet:inventaire de fin d'année"]);
+  });
+});
+
+describe("la liaison, dans une passe", () => {
+  it("les candidats larges repartent tant que l'actualité n'a pas de sujet, et le rapport dit le rappel contre la production", async () => {
+    // Avant la fenêtre : Karim, par e-mail, dans le sujet du retard de sauce.
+    const sauce = mail("c-sauce", [KARIM], "retard livraison sauce blanche");
+    // Dans la fenêtre : un fil à plusieurs, ouvert par le quai, Karim en copie.
+    const fil = mail(
+      "c-fil",
+      [QUAI, KARIM],
+      "sauce blanche : nouvelle date de livraison",
+      { cree: jour("07:55"), canal: AGREGATEUR },
+    );
+    const d = mondeEmail({
+      conversations: [sauce, fil],
+      emailsAvant: [avantFenetre(sauce, "a1", { sujet: "s-sauce" })],
+      messages: [
+        courriel(fil, jour("08:00"), "La tournée est décalée.", {
+          sujetProd: "s-sauce",
+        }),
+        courriel(
+          fil,
+          jour("09:00"),
+          "La sauce blanche en retard arrive jeudi.",
+          { sujetProd: "s-sauce" },
+        ),
+      ],
+    });
+    const prompts: string[] = [];
+    const reponses: Partial<SortieLecture>[] = [
+      // Le premier e-mail : rien de commun à nommer, le lien est faible.
+      {
+        liaison_sujet: "SUB-0101",
+        liaison_force: "faible",
+        actualite: { titre: "Tournée décalée", resume: "Le quai décale." },
+      },
+      // Le second prolonge l'actualité sans sujet, et nomme la chose commune.
+      {
+        continuite: "forte",
+        lien: "La même tournée.",
+        liaison_sujet: "SUB-0101",
+        liaison_force: "fort",
+        liaison_commun: "La livraison en retard de la sauce blanche.",
+      },
+    ];
+    const lire: Lire = async ({ contexte }) => {
+      prompts.push(contexte.prompt);
+      return {
+        sortie: { ...NEUTRE, ...reponses[prompts.length - 1] },
+        eur: 0.0005,
+        jetons: {
+          entree: 600,
+          cacheLecture: 2000,
+          cacheEcriture: 0,
+          sortie: 300,
+          raisonnement: 100,
+        },
+        ms: 1200,
+      };
+    };
+    const etat = construireEtat(d);
+    const r = await jouerPasse(d, etat, { lire, parallele: 1 });
+
+    // Le candidat arrive avec l'objet de ses e-mails et ses indices : Karim
+    // n'écrit pas, il est en copie — « mêmes participants », pas « même contact ».
+    const candidat =
+      "[objets de ses e-mails : « retard livraison sauce blanche »] [indices : mêmes participants, objet proche, actif il y a 11 jours]";
+    expect(prompts[0]).toContain(candidat);
+    // Le MÊME fil, une heure après : son actualité n'a pas de sujet, les
+    // candidats larges repartent — la liaison n'a pas qu'une chance.
+    expect(prompts[1]).toContain("# Son actualité (au");
+    expect(prompts[1]).toContain("Sujet de l'actualité : aucun");
+    expect(prompts[1]).toContain(candidat);
+
+    const [premier, second] = r.lignes;
+    if (premier?.issue !== "appel" || second?.issue !== "appel")
+      throw new Error("deux appels attendus");
+    expect(premier.decision).toBe("sans-sujet");
+    expect(premier.prod).toEqual({
+      montre: "candidat",
+      rang: 1,
+      indices: ["mêmes participants", "objet proche", "actif il y a 11 jours"],
+      dit: "lien faible",
+      rejoint: false,
+    });
+    // Le lien fort rattache, et le sujet emporte le message resté sans sujet.
+    expect(second.decision).toBe("entre-liaison");
+    expect(second.emportes).toBe(1);
+    expect(second.prod).toMatchObject({ dit: "lien fort", rejoint: true });
+    expect(second.lienEcarte).toBeNull();
+
+    const rapport = rapportDeLaPasse(d, etat, r).join("\n");
+    expect(rapport).toContain(
+      "== LIAISON · LE RAPPEL, contre la production ==",
+    );
+    expect(rapport).toContain("ce sujet était montré par : candidat 2");
+    expect(rapport).toContain("… et rejoint : candidat 1 / 2");
+    expect(rapport).toContain(
+      "… ce que le modèle en a dit : lien faible 1 · lien fort 1",
+    );
+    // Toujours des agrégats : ni titre, ni adresse.
+    expect(rapport).not.toContain("sauce");
+    expect(rapport).not.toContain(KARIM);
+  });
+
+  it("dès que l'actualité a un sujet, seuls les sujets du même contact sont proposés", async () => {
+    const sauce = mail("c-sauce", [KARIM], "retard livraison sauce blanche");
+    const d = mondeEmail({
+      conversations: [sauce],
+      emailsAvant: [avantFenetre(sauce, "a1", { sujet: "s-sauce" })],
+      messages: [courriel(sauce, jour("08:00"), "Vous livrez quand ?")],
+      sujets: [
+        ...monde().sujets,
+        {
+          id: "s-ailleurs",
+          compte: COMPTE,
+          ref: "SUB-0200",
+          titre: "Livraison sauce blanche du grossiste",
+          resume: "Un autre fournisseur.",
+          etat: "open",
+          cree: "2026-11-22T08:00:00.000Z",
+        },
+      ],
+    });
+    const prompts: string[] = [];
+    await jouerPasse(d, construireEtat(d), {
+      lire: fauxModele(prompts),
+      parallele: 1,
+    });
+    // L'objet est proche du titre de SUB-0200, mais ce n'est pas le même
+    // contact et l'actualité de la conversation a déjà un sujet.
+    expect(prompts[0]).toContain("Sujet de l'actualité : SUB-0101");
+    expect(prompts[0]).not.toContain("SUB-0200");
   });
 });

@@ -22,8 +22,10 @@ import { estCreux } from "./creux";
 //      porte une tâche ouverte : un « oui » peut la régler, et sans appel la
 //      lecture ne le verrait pas.
 //   4. Sinon, LA LECTURE — et le contexte dépend de l'état de la conversation :
-//      les candidats larges de la liaison ne partent que pour une conversation
-//      neuve ou un nouveau fil.
+//      les candidats larges de la liaison partent pour un nouveau fil, et tant
+//      que l'actualité de la conversation n'a pas de sujet — une conversation
+//      neuve n'en a pas. Dès qu'elle en a un, seuls les sujets du même contact
+//      sont proposés.
 //
 // Module PUR, tenu par une table de cas (`test/ia-lecture.test.ts`).
 
@@ -41,8 +43,11 @@ export type EntreeAvantLecture = {
   conversation: {
     genre: GenreConversation;
     ignoree: boolean;
-    /** Elle a une actualité : sans elle, c'est une conversation neuve. */
-    aActualite: boolean;
+    /**
+     * Son actualité se rattache à un sujet. Faux pour une conversation neuve,
+     * et tant que ce dont on y parle n'a été rangé nulle part.
+     */
+    actualiteAvecSujet: boolean;
     /** Ses tâches ouvertes, avec ou sans sujet. */
     tachesOuvertes: number;
   };
@@ -61,7 +66,7 @@ export type AvantLecture =
   | { issue: "creux" }
   | {
       issue: "lire";
-      /** Les candidats larges de la liaison partent : conversation neuve, ou nouveau fil. */
+      /** Les candidats larges de la liaison partent : nouveau fil, ou actualité sans sujet. */
       large: boolean;
     };
 
@@ -106,7 +111,7 @@ export function avantLecture(e: EntreeAvantLecture): AvantLecture {
 
   return {
     issue: "lire",
-    large: !c.aActualite || (c.genre !== "whatsapp" && e.nouveauFil),
+    large: !c.actualiteAvecSujet || (c.genre !== "whatsapp" && e.nouveauFil),
   };
 }
 

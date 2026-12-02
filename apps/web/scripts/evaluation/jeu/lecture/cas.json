@@ -516,6 +516,180 @@
         },
         "resume_sujet": "La palette est bloquée au quai du transporteur à Narbonne, qui attend lui aussi le BL signé."
       }
+    },
+    {
+      "id": "tarifs",
+      "ce_que_le_cas_tient": "Le même contact ne fait pas le même sujet : un e-mail de Karim sur ses tarifs n'a rien de commun avec la palette ni avec le retard. Le lien est nul, il n'entre dans aucun des deux, et la question de l'ouverture est posée.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": null,
+      "sujets": [
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "candidat",
+          "indices": ["même contact", "actif hier"]
+        },
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+          "etat": "open",
+          "role": "candidat",
+          "indices": ["même contact", "actif hier"]
+        }
+      ],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": "Nos tarifs 2027",
+          "texte": "Bonjour,\n\nVous trouverez ci-joint notre grille tarifaire 2027. Les sauces augmentent de 4 % au 1er janvier. Je vous propose d'en parler la semaine prochaine pour fixer vos volumes de l'année et la remise qui va avec.\n\nBien à vous,\nKarim Benali\nSauces du Sud",
+          "pieces": [
+            {
+              "nom": "Tarifs-2027-Sauces-du-Sud.pdf",
+              "etiquette": null
+            }
+          ],
+          "at": "2026-12-02T09:15:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["nouveau"],
+        "sujet": null,
+        "critere": ["engagement", "piece", "suivi"],
+        "tachesMin": 0,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": true,
+        "critere": "engagement",
+        "titre_sujet": "Tarifs 2027 de Sauces du Sud",
+        "dossier": "Fournisseurs › Sauces du Sud",
+        "taches": [
+          {
+            "titre": "Convenir d'un échange sur les tarifs 2027",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Karim propose d'en parler la semaine prochaine pour fixer les volumes et la remise.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Tarifs 2027 de Sauces du Sud",
+          "resume": "Karim envoie la grille tarifaire 2027, en hausse de 4 %, et propose d'en parler pour fixer les volumes et la remise."
+        },
+        "resume_sujet": null
+      }
+    },
+    {
+      "id": "livraisons",
+      "ce_que_le_cas_tient": "La même société et un thème voisin ne suffisent pas : la collègue de Karim planifie les livraisons de décembre, ce n'est ni la palette ni le retard. Le lien est faible, il ne rattache pas ; le sujet qui s'ouvre est marqué « proche de ».",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Sophie Martin",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "candidat",
+          "indices": ["même société", "actif hier"]
+        },
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+          "etat": "open",
+          "role": "candidat",
+          "indices": ["même société", "actif hier"]
+        }
+      ],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Sophie Martin",
+          "objet": "Livraisons de décembre",
+          "texte": "Bonjour,\n\nJe reprends la planification des livraisons chez Sauces du Sud. Pour décembre, je vous propose trois passages : les 8, 15 et 22. Pouvez-vous me confirmer vos volumes pour chacun, et me dire si le 22 vous convient malgré les fêtes ? Je vous enverrai ensuite le planning définitif.\n\nCordialement,\nSophie Martin\nSauces du Sud — logistique",
+          "pieces": [],
+          "at": "2026-12-02T10:05:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["nouveau-proche"],
+        "sujet": null,
+        "procheDe": ["SUB-0101", "SUB-0102"],
+        "critere": ["suivi", "engagement"],
+        "tachesMin": 1,
+        "tachesMax": 2
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": "SUB-0101",
+        "liaison_force": "faible",
+        "liaison_commun": null,
+        "merite_sujet": true,
+        "critere": "suivi",
+        "titre_sujet": "Planning des livraisons de décembre",
+        "dossier": "Fournisseurs › Sauces du Sud",
+        "taches": [
+          {
+            "titre": "Confirmer les volumes et la date du 22 à Sophie Martin",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Elle demande les volumes des trois passages et si le 22 convient.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Planning des livraisons de décembre",
+          "resume": "Sophie Martin propose trois livraisons, les 8, 15 et 22 décembre, et demande les volumes et un accord sur le 22."
+        },
+        "resume_sujet": null
+      }
     }
   ]
 }

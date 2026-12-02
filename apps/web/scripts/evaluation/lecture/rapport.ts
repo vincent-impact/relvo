@@ -131,9 +131,49 @@ export function rapportDeLaPasse(
         indice,
       ),
     )}`,
-    `lien fort dit mais non retenu : ${fortNonRetenu.length} (${dire(compter(fortNonRetenu, (l) => l.decision))})`,
+    `lien fort dit mais non retenu : ${fortNonRetenu.length} (${dire(compter(fortNonRetenu, (l) => `${l.lienEcarte ?? "?"} → ${l.decision}`))})`,
     `lien faible : ${faibles.length} (${dire(compter(faibles, (l) => l.decision))})`,
     `messages en tête-à-tête gardés dans un fil à plusieurs : ${somme(A, (l) => l.aPart)}`,
+  );
+
+  // ── Le rappel de la liaison, contre la production ─────────────────────────
+  // Sans modèle pour la première ligne : le code a-t-il MONTRÉ le sujet que la
+  // production avait choisi ? Puis ce que le modèle en a dit. La production
+  // n'a pas raison d'office — elle rattache sur un titre proche — : c'est une
+  // mesure de ce qui sépare les deux, pas une note.
+  const P = A.filter((l) => l.prod);
+  const K = P.filter((l) => l.prod!.montre === "candidat");
+  v.push(
+    "",
+    "== LIAISON · LE RAPPEL, contre la production ==",
+    `lectures dont la production rangeait les messages dans un sujet d'avant la fenêtre : ${P.length}`,
+    `ce sujet était montré par : ${dire(compter(P, (l) => l.prod!.montre))}`,
+    `… et rejoint : ${dire(
+      compter(P, (l) => l.prod!.montre).map(([k, n]): [string, number] => [
+        `${k} ${P.filter((l) => l.prod!.montre === k && l.prod!.rejoint).length} /`,
+        n,
+      ]),
+    )}`,
+  );
+  for (const g of GENRES) {
+    const du = P.filter((l) => l.genre === g);
+    if (du.length)
+      v.push(`  ${g} : ${dire(compter(du, (l) => l.prod!.montre))}`);
+  }
+  v.push(
+    `montré comme candidat (${K.length}) — rang : ${dire(compter(K, (l) => (l.prod!.rang! <= 3 ? `rang ${l.prod!.rang}` : "rang 4 à 8")))} | indices : ${dire(
+      compter(
+        K.flatMap((l) => l.prod!.indices),
+        indice,
+      ),
+    )}`,
+    `… ce que le modèle en a dit : ${dire(compter(K, (l) => l.prod!.dit))}`,
+    `montré comme actualité — ce que le modèle en a dit : ${dire(
+      compter(
+        P.filter((l) => l.prod!.montre === "actualité"),
+        (l) => l.prod!.dit,
+      ),
+    )}`,
   );
 
   // ── Décisions ─────────────────────────────────────────────────────────────

@@ -27,6 +27,7 @@ import {
   estCreux,
   identifiantsDeTaches,
   messageCreux,
+  objetNu,
   proposerCandidats,
   referenceDans,
   serieFaitIgnorer,
@@ -36,7 +37,7 @@ import {
 
 // LA LECTURE EN CINQ QUESTIONS (M31), sans base ni modèle : ce qui ne coûte
 // aucun appel, la proposition des candidats, le contexte de l'appel, et la
-// DÉCISION — tenue par les six cas écrits du jeu et par quelques cas limites.
+// DÉCISION — tenue par les huit cas écrits du jeu et par quelques cas limites.
 
 const jeu = jeuSchema.parse(
   JSON.parse(
@@ -131,7 +132,7 @@ function decider(args: {
 }
 
 describe("le jeu de cas écrits", () => {
-  it("porte les six cas de l'étude", () => {
+  it("porte les cas de l'étude, dont les trois issues de la liaison", () => {
     expect(jeu.cas.map((c) => c.id)).toEqual([
       "palette",
       "depannage",
@@ -139,7 +140,46 @@ describe("le jeu de cas écrits", () => {
       "facture",
       "attestation",
       "transporteur",
+      "tarifs",
+      "livraisons",
     ]);
+  });
+
+  it("la liaison a trois issues : fort rattache, nul ouvre, faible ouvre « proche de »", () => {
+    const decide = (id: string) => {
+      const c = jeu.cas.find((x) => x.id === id)!;
+      const ctx = contexteDuCas(jeu, c);
+      return deciderLecture({
+        natureTenue: c.conversation.nature,
+        aActualite: c.actualite !== null,
+        sujetActu: null,
+        listes: ctx.listes,
+        origine: ctx.origine,
+        tacheDe: ctx.tacheDe,
+        sortie: c.reponse,
+      });
+    };
+    const fort = decide("transporteur");
+    expect(fort.chemin).toBe("entre-liaison");
+    expect(fort.preuve).toContain("palette");
+    const nul = decide("tarifs");
+    expect(nul.chemin).toBe("nouveau");
+    expect(nul.ouvre?.procheDe).toBeNull();
+    const faible = decide("livraisons");
+    expect(faible.chemin).toBe("nouveau-proche");
+    expect(faible.sujet).toBeNull();
+    expect(faible.ouvre?.procheDe?.ref).toBe("SUB-0101");
+  });
+
+  it("un « proche de » attendu et absent est un écart", () => {
+    const livraisons = jeu.cas.find((c) => c.id === "livraisons")!;
+    const v = jugerLeCas(jeu, livraisons, {
+      ...livraisons.reponse,
+      liaison_sujet: null,
+      liaison_force: "nul",
+    });
+    expect(v.juste).toBe(false);
+    expect(v.ecarts.join(" ")).toContain("proche de");
   });
 
   it.each(jeu.cas.map((c) => [c.id, c] as const))(
@@ -307,6 +347,47 @@ describe("la décision", () => {
     expect(faible.ouvre?.procheDe).toBe(palette);
   });
 
+  it("un lien fort qui ne rattache pas dit pourquoi", () => {
+    const fort = {
+      liaison_sujet: "SUB-0101",
+      liaison_force: "fort",
+      liaison_commun: "La même livraison de sauce.",
+    } as const;
+    const pourquoi = (
+      args: Omit<Parameters<typeof decider>[0], "sortie">,
+      s: Partial<SortieLecture> = {},
+    ) => decider({ ...args, sortie: sortie({ ...fort, ...s }) }).lienEcarte;
+    // Retenu : rien à dire.
+    expect(pourquoi({ candidats: [sauce] })).toBeNull();
+    // Pas de lien fort : rien à dire non plus.
+    expect(
+      pourquoi({ candidats: [sauce] }, { liaison_force: "faible" }),
+    ).toBeNull();
+    expect(pourquoi({})).toBe("reference-inconnue");
+    expect(pourquoi({ sujetActu: sauce }, { continuite: "faible" })).toBe(
+      "sujet-de-l-actualite",
+    );
+    expect(pourquoi({ candidats: [sauce] }, { liaison_commun: null })).toBe(
+      "chose-non-nommee",
+    );
+    expect(pourquoi({ candidats: [sauce] }, { creux: true })).toBe("creux");
+    expect(pourquoi({ candidats: [sauce], nature: "personnel" })).toBe(
+      "nature",
+    );
+    expect(
+      pourquoi(
+        { sujetActu: palette, candidats: [sauce] },
+        { continuite: "forte", lien: "…" },
+      ),
+    ).toBe("continuite");
+    expect(
+      pourquoi(
+        { precedents: [palette], candidats: [sauce], aActualite: true },
+        { precedent: "SUB-0102", preuve_precedent: "…" },
+      ),
+    ).toBe("precedent");
+  });
+
   it("un sujet né d'une actualité sans sujet emporte ses messages", () => {
     const d = decider({
       aActualite: true,
@@ -459,10 +540,16 @@ describe("la liaison, premier temps : les candidats", () => {
   });
   const proposer = (
     sujets: SujetCandidat[],
-    o: { large?: boolean; objets?: string[]; adresses?: string[] } = {},
+    o: {
+      large?: boolean;
+      objets?: string[];
+      contact?: string[];
+      participants?: string[];
+    } = {},
   ) =>
     proposerCandidats({
-      adresses: o.adresses ?? ["quai@transports-occitans.exemple.fr"],
+      contact: o.contact ?? ["quai@transports-occitans.exemple.fr"],
+      participants: o.participants ?? [],
       contacts: [],
       objets: o.objets ?? ["BL manquant, palette Narbonne"],
       at: maintenant,
@@ -504,9 +591,54 @@ describe("la liaison, premier temps : les candidats", () => {
       "même société",
     );
     const gmail = sujet("Tarifs 2027", { adresses: new Set(["a@gmail.com"]) });
+    expect(proposer([gmail], { objets: [], contact: ["b@gmail.com"] })).toEqual(
+      [],
+    );
+  });
+
+  it("un AUTRE participant du fil rapproche moins que le contact, et seulement quand les candidats larges partent", () => {
+    const karim = "karim.benali@sauces-du-sud.exemple.fr";
+    const palette = sujet("Palette bloquée à Narbonne", {
+      adresses: new Set([karim]),
+    });
+    // Karim est en copie : c'est le quai qui écrit.
+    const enCopie = proposer([palette], { objets: [], participants: [karim] });
+    expect(enCopie[0]!.indices).toEqual(["mêmes participants", "actif hier"]);
+    // Karim écrit lui-même : c'est le même contact, et il pèse plus.
+    const ecrit = proposer([palette], { objets: [], contact: [karim] });
+    expect(ecrit[0]!.indices).toEqual(["même contact", "actif hier"]);
+    expect(ecrit[0]!.poids).toBeGreaterThan(enCopie[0]!.poids);
+    // Sans candidats larges, un participant en copie ne suffit pas ; passé trente jours non plus.
     expect(
-      proposer([gmail], { objets: [], adresses: ["b@gmail.com"] }),
+      proposer([palette], { objets: [], participants: [karim], large: false }),
     ).toEqual([]);
+    const vieux = sujet("Palette bloquée à Narbonne", {
+      adresses: new Set([karim]),
+      ilYA: 40,
+    });
+    expect(proposer([vieux], { objets: [], participants: [karim] })).toEqual(
+      [],
+    );
+    // Un participant commun n'est pas compté une seconde fois comme « même société ».
+    expect(enCopie[0]!.indices).not.toContain("même société");
+  });
+
+  it("un candidat arrive avec les objets de ses e-mails : les proches d'abord, puis les récents, deux au plus", () => {
+    const palette = sujet("Litige transport", {
+      adresses: new Set(["quai@transports-occitans.exemple.fr"]),
+      objets: new Set([
+        "Facture de novembre",
+        "Palette Narbonne : BL signé",
+        "RE: Palette Narbonne : BL signé",
+        "Planning des tournées",
+        "TR: Avoir à établir",
+      ]),
+    });
+    expect(proposer([palette])[0]!.objets).toEqual([
+      "Palette Narbonne : BL signé",
+      "Avoir à établir",
+    ]);
+    expect(objetNu("RE: Fwd : Devis toiture")).toBe("Devis toiture");
   });
 
   it("un mot commun trop banal ne rapproche pas, et les candidats sont plafonnés", () => {
@@ -516,6 +648,38 @@ describe("la liaison, premier temps : les candidats", () => {
       sujet(`Palette Narbonne ${i}`, { ilYA: i }),
     );
     expect(proposer(beaucoup)).toHaveLength(CANDIDATS_MAX);
+  });
+
+  it("un candidat est montré avec de quoi nommer la chose commune : son résumé entier, les objets de ses e-mails, puis les indices", () => {
+    const resume = `${"La palette de frites est bloquée au quai de Narbonne. ".repeat(4)}Le transporteur attend le BL signé.`;
+    const palette = {
+      ref: "SUB-0102",
+      titre: "Palette bloquée à Narbonne",
+      resume,
+      etat: "open" as const,
+    };
+    const { prompt, origine } = contexteLecture(
+      entree({
+        candidats: [
+          {
+            sujet: palette,
+            indices: ["mêmes participants", "objet proche", "actif hier"],
+            objets: ["Palette Narbonne : BL signé"],
+          },
+        ],
+        precedents: [{ ...palette, ref: "SUB-0090" }],
+      }),
+    );
+    const ligne = prompt.split("\n").find((l) => l.startsWith("- SUB-0102"))!;
+    // Le résumé d'un candidat n'est pas coupé à 120 caractères comme celui d'un précédent.
+    expect(ligne).toContain("Le transporteur attend le BL signé.");
+    expect(
+      prompt.split("\n").find((l) => l.startsWith("- SUB-0090")),
+    ).not.toContain("Le transporteur attend le BL signé.");
+    expect(ligne).toContain(
+      "[objets de ses e-mails : « Palette Narbonne : BL signé »] [indices : mêmes participants, objet proche, actif hier]",
+    );
+    expect(origine.get("SUB-0102")).toBe("liaison");
   });
 });
 
@@ -977,7 +1141,7 @@ describe("un appel est-il utile ? — la table de cas", () => {
       conversation: {
         genre: "whatsapp",
         ignoree: false,
-        aActualite: true,
+        actualiteAvecSujet: true,
         tachesOuvertes: 0,
         ...o.conversation,
       },
@@ -1045,17 +1209,25 @@ describe("un appel est-il utile ? — la table de cas", () => {
       { issue: "lire", large: false },
     ],
     [
-      "une conversation neuve : les candidats larges partent",
-      cas({ conversation: { aActualite: false } }),
+      "une conversation neuve, ou dont l'actualité n'a pas de sujet : les candidats larges partent",
+      cas({ conversation: { actualiteAvecSujet: false } }),
       { issue: "lire", large: true },
     ],
     [
-      "un nouveau fil d'e-mails dans une conversation qui a une actualité : larges aussi",
+      "le même fil d'e-mails, tant que son actualité n'a pas de sujet : larges encore — la liaison n'a pas qu'une chance",
+      cas({
+        conversation: { genre: "email-fil", actualiteAvecSujet: false },
+        nouveauFil: false,
+      }),
+      { issue: "lire", large: true },
+    ],
+    [
+      "un nouveau fil d'e-mails dans une conversation dont l'actualité a un sujet : larges aussi",
       cas({ conversation: { genre: "email-personne" }, nouveauFil: true }),
       { issue: "lire", large: true },
     ],
     [
-      "le même fil, dans une conversation qui a une actualité : pas de candidats larges",
+      "le même fil, dans une conversation dont l'actualité a un sujet : pas de candidats larges",
       cas({ conversation: { genre: "email-personne" }, nouveauFil: false }),
       { issue: "lire", large: false },
     ],

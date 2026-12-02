@@ -38,6 +38,24 @@ export type CheminLecture =
   | "nouveau-actualite"
   | "sans-sujet";
 
+/**
+ * Pourquoi un lien que le modèle dit « fort » ne rattache pas — la décision le
+ * garde, pour que la liaison se règle sur des faits et non sur un compte brut.
+ */
+export type LienEcarte =
+  /** Il ne désigne aucun sujet qui lui a été montré. */
+  | "reference-inconnue"
+  /** Il désigne le sujet de l'actualité : c'est la continuité qui en juge. */
+  | "sujet-de-l-actualite"
+  /** La chose commune n'est pas nommée. */
+  | "chose-non-nommee"
+  | "creux"
+  /** La conversation est personnelle ou indésirable. */
+  | "nature"
+  /** Une continuité forte avec l'actualité, ou un sujet précédent, l'emporte. */
+  | "continuite"
+  | "precedent";
+
 export type EntreeDecision<S extends { etat: "open" | "validated" }, T> = {
   /** La nature tenue par la conversation, ou null si elle n'en a pas encore. */
   natureTenue: NatureLecture | null;
@@ -65,6 +83,8 @@ export type DecisionLecture<S, T> = {
   } | null;
   /** La preuve gardée avec le rattachement : le lien cité, ou la chose commune nommée. */
   preuve: string | null;
+  /** Le modèle a dit le lien « fort » et le message n'entre pas par la liaison : pourquoi. */
+  lienEcarte: LienEcarte | null;
   /** La continuité avec l'actualité est forte : l'actualité se prolonge, sinon une autre commence. */
   forte: boolean;
   /** Le sujet rejoint ou ouvert emporte les messages de l'actualité sans sujet qu'il continue. */
@@ -177,6 +197,23 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     }
   }
 
+  let lienEcarte: LienEcarte | null = null;
+  if (s.liaison_force === "fort" && chemin !== "entre-liaison") {
+    lienEcarte = !lie
+      ? "reference-inconnue"
+      : lie === sujetActu
+        ? "sujet-de-l-actualite"
+        : !s.liaison_commun
+          ? "chose-non-nommee"
+          : s.creux
+            ? "creux"
+            : !peutSuivre
+              ? "nature"
+              : chemin === "entre-c0"
+                ? "continuite"
+                : "precedent";
+  }
+
   // Résolution : une tâche réglée ne peut pas être en même temps sans objet.
   const reglees = identifiantsDeTaches(s.taches_reglees)
     .map((k) => e.tacheDe.get(k))
@@ -194,6 +231,7 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     sujet,
     ouvre,
     preuve,
+    lienEcarte,
     forte,
     emporteActualite,
     nature,
