@@ -2881,6 +2881,54 @@ qu'une tâche née d'un message ne doit pas en changer seule (M33). `Action.subj
 obligatoire : répondre depuis une tâche sans sujet n'a nulle part où s'écrire (M32, M33). Le
 nettoyage peut effacer une conversation e-mail vidée dont une tâche dépend encore (M30.6).
 
+### Le banc d'essai de la lecture : une commande, et ce qu'elle trouve d'emblée
+
+**`tranché`**, sauf le dernier point · Par le dirigeant, le 2026-12-02 — « oui pour tout » sur
+les huit points du plan de M31.1. Commande : `pnpm --filter web eval:lecture`.
+
+**Le cœur de la lecture vit déjà là où elle tournera** (`apps/web/src/server/ia/lecture/`) : les
+consignes, le schéma de sortie, le message creux, la proposition des candidats, le contexte de
+l'appel et la fonction de décision, en modules purs repris de la dernière simulation. Seul le
+banc les appelle ; aucun pipeline n'y touche. *Pourquoi* : les autres bancs importent le vrai
+code ; un banc qui porterait sa copie mesurerait autre chose que ce qui tournera. M31.2 à M31.9
+règlent chaque pièce contre lui. *Écarté* : tout garder dans `scripts/evaluation/` et déplacer
+ensuite.
+
+**Ce que la commande refuse, par le code et non par la consigne.** Plus de sept jours. Le détail
+— les messages et ce que la lecture en fait, un à un — hors du compte d'un administrateur nommé :
+sur le compte d'un testeur, elle ne rend que des agrégats. Un fichier de détail dans le dépôt.
+Toute écriture en base : un test relit les fichiers du banc. Rejouer le courrier des testeurs
+reste soumis à l'accord du dirigeant, passe par passe.
+
+**Plus de fichiers extraits.** L'étude lisait des extractions posées dans un dossier temporaire,
+à effacer après chaque passe. Le banc lit la base en direct et garde tout en mémoire ; pour la
+production, `--production` prend l'adresse du rôle en lecture seule.
+
+**Ce que le banc simule encore lui-même** : l'identité des conversations du nouveau modèle (M30.1,
+M30.2) et leur actualité de départ (M30.7), calculées en mémoire tant qu'elles ne sont pas en
+base. Les groupes WhatsApp restent hors du banc.
+
+**Corrigé en construisant : le filtre de bruit se lit au journal.** Le plan proposait de rejouer
+le vrai filtre plutôt que de relire ses avis. Sur le compte du dirigeant, cela n'écartait plus
+aucun message : en production, le filtre conclut surtout sur l'**en-tête de désabonnement**, que
+le webhook voit et que la base ne garde pas. Le banc lit donc ce que le filtre a conclu en
+production, comme le faisait l'étude, et ne rejoue le filtre que là où le journal ne dit rien.
+
+**Vérifié contre la passe 4**, sur le seul compte du dirigeant, sept jours, en production : 128
+appels pour 0,067 €, soit 0,052 centime par appel (0,050 à la passe 4), 77 % de l'entrée relue en
+cache (77 %) ; la production avait coûté 0,127 € sur les mêmes messages. Cette passe a précédé la
+correction du filtre : cinq messages y ont été lus qui auraient été écartés sans appel.
+
+**À trancher par le dirigeant — la palette.** Le jeu de cas écrits donne cinq réponses attendues
+sur six. Le sixième échoue à chaque essai (huit sur huit) : « Une palette de frites est bloquée
+à Narbonne. Vous pouvez m'envoyer le BL signé ? » — l'exemple même de l'étude, qui en attend un
+sujet avec sa tâche. La lecture répond : une tâche, sans sujet. Les consignes lui donnent raison
+à la lettre — « réponds non quand une seule action règle la question : […] envoyer un document
+demandé ». Deux issues : le cas a tort, et une palette bloquée n'est qu'une tâche tant que
+l'échange ne se poursuit pas ; ou les consignes ont tort, et un incident de livraison « va se
+suivre » même quand une seule action est demandée (à régler dans M31.6). Le cas reste écrit
+comme l'étude le veut : le banc le signale tant que ce n'est pas tranché.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

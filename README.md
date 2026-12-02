@@ -140,6 +140,8 @@ pnpm db:studio       # explorer la base
 pnpm --filter web admin:role <e-mail> admin|ceo   # rôle admin (backoffice /admin), par le domaine
 pnpm --filter web boites:migrer <e-mail> [adresse]   # propose la migration d'une boîte de l'agrégateur au relais Gmail (M24.9)
 pnpm --filter web eval:dictee --dossier <hors dépôt> [--compte <e-mail>]   # benchmark de la transcription (M22.1)
+pnpm --filter web eval:lecture --cas   # banc d'essai de la lecture en cinq questions (M31.1) : les six cas écrits, contre le modèle
+pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--production]   # rejoue N jours de courrier (sept au plus) sans rien écrire — agrégats seuls
 ```
 
 ## Stack

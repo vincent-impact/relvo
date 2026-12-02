@@ -2,16 +2,20 @@
 
 ## Démarrage à froid — à lire en premier
 
-> ▶ **M30 est commencée : la première tranche est construite (2026-12-02), pas encore poussée.**
-> M30.3 en partie (l'actualité et la nature tenue sont posées sur la conversation, à côté de
-> l'avis de tri) et M30.4 (la tâche porte sa conversation). **Aucun comportement visible ne
-> change** : rien n'écrit encore l'actualité, c'est M31. Détail plus bas, « La première
-> tranche ». ⚠️ **Rien n'est poussé** : pousser publie les quatre épiques sur la page de suivi
-> et joue la migration en production — sur le mot du dirigeant seulement.
+> ▶ **Le socle sans risque est construit (2026-12-02), pas encore poussé** : M30.3 en partie
+> (l'actualité et la nature tenue sont posées sur la conversation, à côté de l'avis de tri),
+> M30.4 (la tâche porte sa conversation) et M31.1 (le banc d'essai de la lecture en commande,
+> `pnpm --filter web eval:lecture`). **Aucun comportement visible ne change** : rien n'écrit
+> encore l'actualité, et la lecture n'est branchée dans aucun pipeline. Détail plus bas, « La
+> première tranche » et « La deuxième tranche ». ⚠️ **Rien n'est poussé** : pousser publie les
+> quatre épiques sur la page de suivi et joue la migration en production — sur le mot du
+> dirigeant seulement.
 >
-> **La suite** : M31.1 (le banc d'essai en commande) finit le socle sans risque ; puis
-> l'identité, M30.1, M30.2 et la reprise M30.7 — **préparées avec le dirigeant**, la reprise
-> simulée avant d'être exécutée, son compte en premier.
+> **À trancher avant de régler les consignes** : la palette (`ecarts`, « Le banc d'essai de la
+> lecture… ») — le cas phare de l'étude attend un sujet, la lecture rend une tâche seule.
+>
+> **La suite** : l'identité, M30.1, M30.2 et la reprise M30.7 — **préparées avec le
+> dirigeant**, la reprise simulée avant d'être exécutée, son compte en premier.
 
 Le 2026-12-01, une session de conception avec le dirigeant a refondu le modèle conversation /
 sujet / tâche, sur le retour unanime des testeurs de la bêta : Relvo mélange dans un même sujet
@@ -110,6 +114,29 @@ obligatoire, donc répondre depuis une tâche sans sujet n'a nulle part où s'é
 le nettoyage peut effacer une conversation e-mail vidée dont une tâche dépend encore (M30.6) ;
 le journal d'un sujet part avec lui, instantané des tâches supprimées compris.
 
+## La deuxième tranche — M31.1, le banc d'essai (2026-12-02)
+
+**Ce qui est construit.**
+
+- **La commande** `pnpm --filter web eval:lecture` (`apps/web/scripts/evaluation/lire.ts` et
+  `lecture/`) : `--cas` rejoue les six cas écrits contre le modèle ; sinon elle rejoue N jours
+  d'un compte ou de tous, en mémoire, et imprime un rapport d'agrégats. Sept jours au plus, le
+  détail réservé au compte d'un administrateur, aucune écriture — tout cela tenu par des tests
+  (`apps/web/test/banc-lecture.test.ts`).
+- **Le cœur de la lecture** (`apps/web/src/server/ia/lecture/`), pur, appelé par le seul banc :
+  c'est le point de départ de M31.2 à M31.9, pas leur livraison. Les consignes sont celles de la
+  passe 4, mot pour mot.
+
+**Ce que le banc simule lui-même**, faute de l'avoir en base : l'identité des conversations du
+nouveau modèle et leur actualité de départ (`lecture/etat.ts`). À M30.1 et M30.7, cette moitié
+se lira en base. La nature de départ est celle du dernier avis de tri : quand la migration de
+M30 sera en production, lire la nature tenue.
+
+**Vérifié.** Les six cas : cinq justes, la palette en échec stable. Une passe sur la base
+locale. Une passe de sept jours sur le seul compte du dirigeant, en production, lecture seule :
+128 appels, 0,067 €, dans les ordres de grandeur de la passe 4 (`ecarts`). ⚠️ **Aucune passe
+n'a été lancée sur les comptes des testeurs** : celle des neuf comptes attend un accord.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé
@@ -132,9 +159,9 @@ le journal d'un sujet part avec lui, instantané des tâches supprimées compris
 
 ## La simulation
 
-Le script de la dernière passe est dans `etudes/conversations-et-sujets/simulation/` : il porte
-les consignes des cinq questions, la proposition des candidats de la liaison et la fonction de
-décision. C'est le point de départ de M31.1, pas un outil maintenu.
+Le script de la dernière passe est dans `etudes/conversations-et-sujets/simulation/` : il a été
+le point de départ de M31.1, et n'est pas maintenu. **L'outil, c'est désormais le banc d'essai**
+(`pnpm --filter web eval:lecture`).
 
 ⚠️ **Elle lit la production.** Accès en lecture seule, requêtes bornées, agrégats seuls hors du
 compte du dirigeant, données extraites effacées après chaque passe. Le dirigeant a autorisé sept

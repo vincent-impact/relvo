@@ -1,0 +1,642 @@
+import {
+  contexteLecture,
+  deciderLecture,
+  estCreux,
+  proposerCandidats,
+  type CheminLecture,
+  type DecisionLecture,
+  type GenreConversation,
+  type SortieLecture,
+} from "../../../src/server/ia/lecture";
+import type { Donnees } from "./donnees";
+import {
+  SERIE_EMAIL,
+  SERIE_WHATSAPP,
+  natureDe,
+  threadDe,
+  type Etat,
+  type Evenement,
+  type Fil,
+  type Sujet,
+  type Tache,
+} from "./etat";
+
+// UNE PASSE DU BANC D'ESSAI (M31.1) — rejoue les événements d'une fenêtre,
+// compte par compte, dans l'ordre du temps : ce qui ne coûte aucun appel
+// d'abord (conversation ignorée, filtre de bruit, message creux), puis la
+// lecture, puis la décision du code, appliquée à l'état EN MÉMOIRE.
+//
+// ⚠️ RIEN n'est écrit en base, par construction : ce module ne reçoit aucun
+// client de base. Le modèle est injecté (`lire`) — le vrai par le lanceur, un
+// faux par les tests.
+
+export type Jetons = {
+  entree: number;
+  cacheLecture: number;
+  cacheEcriture: number;
+  sortie: number;
+  raisonnement: number;
+};
+export type Lire = (a: { compte: string; prompt: string }) => Promise<{
+  sortie: SortieLecture;
+  eur: number;
+  jetons: Jetons;
+  ms: number;
+}>;
+
+type Base = {
+  compte: string;
+  cle: string;
+  canal: "email" | "whatsapp";
+  genre: GenreConversation;
+  at: number;
+  /** Les messages de l'événement : leur sens, et le sujet que la production leur a donné. */
+  messages: {
+    id: string;
+    sens: "incoming" | "outgoing";
+    prod: string | null;
+  }[];
+};
+export type LigneAppel = Base & {
+  issue: "appel";
+  c0: SortieLecture["continuite"];
+  creuxModele: boolean;
+  lien: boolean;
+  precedentDit: boolean;
+  liaisonForce: SortieLecture["liaison_force"] | "aucun";
+  indicesLiaison: string[];
+  liaisonSimule: boolean | null;
+  merite: boolean;
+  meriteBrut: boolean;
+  critere: SortieLecture["critere"];
+  nature: SortieLecture["nature"];
+  action: SortieLecture["action"];
+  taches: number;
+  tachesAvecSujet: number;
+  tachesEmportees: number;
+  reglees: number;
+  sansObjet: number;
+  sujetRegle: boolean;
+  actualiteAvant: boolean;
+  actualiteNative: boolean;
+  actuSansSujet: boolean;
+  tachesDonnees: number;
+  precedents: number;
+  candidats: number;
+  aPart: number;
+  actualiteRecrite: boolean;
+  resumeRecrit: boolean;
+  decision: CheminLecture;
+  rouvre: boolean;
+  emportes: number;
+  sujet: string | null;
+  simule: boolean;
+  faitFil: boolean;
+  jetons: Jetons;
+  eur: number;
+  ms: number;
+};
+export type Ligne =
+  | (Base & { issue: "non-importe"; sujet: null })
+  | (Base & { issue: "filtre"; regle: string; sujet: null })
+  | (Base & { issue: "creux"; sujet: string | null; simule: boolean })
+  | (Base & { issue: "echec"; motif: string; sujet: null })
+  | LigneAppel;
+
+/** Le détail d'une décision — jamais imprimé : écrit dans un fichier, sur son propre compte seulement. */
+export type Detail = {
+  at: string;
+  genre: GenreConversation;
+  qui: string;
+  objet: string | null;
+  messages: {
+    sens: string;
+    nom: string | null;
+    objet: string | null;
+    texte: string;
+    pieces: number;
+  }[];
+  actualiteAvant: { titre: string; sujet: string | null } | null;
+  precedents: string[];
+  candidats: { ref: string; titre: string; indices: string[] }[];
+  sortie: SortieLecture;
+  decision: CheminLecture;
+  preuve: string | null;
+  sujet: { ref: string; titre: string; simule: boolean } | null;
+  tachesCreees: string[];
+  tachesReglees: string[];
+  tachesSansObjet: string[];
+};
+
+export type ResultatPasse = {
+  lignes: Ligne[];
+  appels: number;
+  eur: number;
+  /** Les sujets nés pendant la passe. */
+  sujetsSimules: {
+    compte: string;
+    conversations: number;
+    evenements: number;
+    procheDe: string | null;
+    critere: string | null;
+  }[];
+  /** Les conversations du nouveau modèle, en fin de passe. */
+  filsFin: {
+    compte: string;
+    genre: GenreConversation;
+    ignoree: boolean;
+    tachesOuvertes: number;
+    tachesSansSujet: number;
+    tachesSimulees: number;
+  }[];
+};
+
+export type OptionsPasse = {
+  lire: Lire;
+  /** Événements joués par compte, au plus. */
+  limite?: number;
+  /** Au-delà de ce coût, la passe n'appelle plus. */
+  plafondEur?: number;
+  parallele?: number;
+  essais?: number;
+  /** Attente avant un nouvel essai (ms) — nulle dans les tests. */
+  attenteMs?: number;
+  detail?: (d: Detail) => void;
+  progres?: (appels: number, eur: number) => void;
+};
+
+/** Le compte et ses dossiers, par leur chemin : la partie de l'appel qui ne bouge pas d'un message à l'autre. */
+export function blocsDesComptes(d: Donnees): Map<string, string> {
+  const blocs = new Map<string, string>();
+  for (const c of d.comptes) {
+    const siens = d.dossiers.filter((x) => x.compte === c.id);
+    const parId = new Map(siens.map((x) => [x.id, x]));
+    const chemin = (x: (typeof siens)[number]): string =>
+      x.pere && parId.get(x.pere)
+        ? `${chemin(parId.get(x.pere)!)} › ${x.nom}`
+        : x.nom;
+    const lignes = siens
+      .map((x) => `- ${chemin(x)}${x.description ? ` — ${x.description}` : ""}`)
+      .sort();
+    blocs.set(
+      c.id,
+      [
+        `# Le compte`,
+        `Secteur : ${c.secteurs.join(", ") || "non précisé"}.`,
+        `Dossiers :`,
+        ...lignes,
+      ].join("\n"),
+    );
+  }
+  return blocs;
+}
+
+type Numeros = { sujet: number; tache: number };
+
+/**
+ * APPLIQUE une décision à l'état en mémoire — ce que le domaine écrira en base
+ * quand la lecture sera en route : le sujet rejoint ou ouvert, les tâches
+ * créées et réglées, l'actualité et les sujets précédents, la série
+ * d'ignorance. Rend ce que le rapport compte.
+ */
+export function appliquer(
+  etat: Etat,
+  f: Fil,
+  e: Evenement,
+  s: SortieLecture,
+  d: DecisionLecture<Sujet, Tache>,
+  numeros: Numeros,
+) {
+  f.nature = d.nature;
+  let sujet = d.sujet;
+  if (d.ouvre) {
+    numeros.sujet++;
+    sujet = {
+      id: `sim-${numeros.sujet}`,
+      compte: f.compte,
+      ref: `N-${String(numeros.sujet).padStart(4, "0")}`,
+      titre: (
+        d.ouvre.titre ??
+        s.actualite?.titre ??
+        f.actualite?.titre ??
+        "Sans titre"
+      ).slice(0, 80),
+      resume: (s.actualite?.resume ?? "").slice(0, 300),
+      etat: "open",
+      simule: true,
+      adresses: new Set(f.adresses),
+      contacts: new Set(f.contacts),
+      objets: new Set(),
+      cles: new Set([f.cle]),
+      procheDe: d.ouvre.procheDe?.ref ?? null,
+      critere: d.ouvre.critere,
+      evenements: 0,
+      at: e.at,
+    };
+    etat.sujets.set(sujet.id, sujet);
+  }
+  const emportes = d.emporteActualite ? f.actuMsgs : 0;
+
+  // L'actualité : une continuité forte la prolonge, sinon une autre commence.
+  if (!d.forte) {
+    f.actuId++;
+    f.actuMsgs = 0;
+  }
+  const actuId = f.actuId;
+
+  // Résolution — les tâches réglées quittent la conversation.
+  const retirees = new Set([...d.reglees, ...d.sansObjet]);
+  if (retirees.size) f.taches = f.taches.filter((t) => !retirees.has(t));
+
+  // Action — une tâche suit son message : dans son sujet, sinon dans la conversation.
+  for (const t of d.taches) {
+    numeros.tache++;
+    f.taches.push({
+      id: `sim-t${numeros.tache}`,
+      titre: t.titre.slice(0, 120),
+      date: t.date,
+      sujet: sujet?.id ?? null,
+      sujetRef: sujet?.ref ?? null,
+      at: e.at,
+      actu: actuId,
+      simule: true,
+    });
+  }
+  // Le sujet qui prend une actualité sans sujet emporte ses messages, donc leurs tâches.
+  let tachesEmportees = 0;
+  if (sujet && d.emporteActualite) {
+    for (const t of f.taches) {
+      if (!t.sujet && t.actu === actuId) {
+        t.sujet = sujet.id;
+        tachesEmportees++;
+      }
+    }
+  }
+  if (sujet && d.rouvre) sujet.etat = "open";
+
+  if (sujet) {
+    f.suivis.add(sujet.id);
+    sujet.cles.add(f.cle);
+    sujet.evenements++;
+    for (const a of f.adresses) sujet.adresses.add(a);
+    for (const k of f.contacts) sujet.contacts.add(k);
+    for (const m of e.messages) if (m.objet) sujet.objets.add(m.objet);
+    sujet.at = e.at;
+    if (s.resume_sujet && !sujet.simule)
+      sujet.resume = s.resume_sujet.slice(0, 300);
+    for (const m of e.messages) {
+      if (m.type !== "email_subject") continue;
+      etat.sujetDuFilEmail.set(m.conv, sujet.id);
+      const t = threadDe(m);
+      if (t) etat.sujetDuThread.set(t, sujet.id);
+    }
+  } else if (!s.creux) f.actuMsgs += e.messages.length;
+
+  // Mémoire : l'actualité, et les sujets précédents (C1, C2).
+  const ancien = f.actualite?.sujet ?? null;
+  if (s.actualite && !s.creux) {
+    f.actualite = {
+      titre: s.actualite.titre.slice(0, 60),
+      resume: s.actualite.resume.slice(0, 200),
+      sujet: sujet?.id ?? (d.forte ? ancien : null),
+      at: e.at,
+      native: true,
+    };
+  } else if (sujet && sujet.id !== ancien) {
+    f.actualite = {
+      titre: sujet.titre.slice(0, 60),
+      resume: sujet.resume.slice(0, 200),
+      sujet: sujet.id,
+      at: e.at,
+      native: f.actualite?.native,
+    };
+  } else if (f.actualite && sujet) f.actualite = { ...f.actualite, at: e.at };
+  const nouveau = f.actualite?.sujet ?? null;
+  if (ancien && ancien !== nouveau) {
+    f.precedents = [ancien, ...f.precedents.filter((x) => x !== ancien)];
+  }
+  if (nouveau) f.precedents = f.precedents.filter((x) => x !== nouveau);
+  f.precedents = f.precedents.slice(0, 4);
+
+  // La série de « rien à faire » : ignorer, c'est ne plus importer. Un fil à
+  // plusieurs ne s'ignore pas de lui-même.
+  if (d.rienASur) {
+    f.serie++;
+    const seuil = f.canal === "email" ? SERIE_EMAIL : SERIE_WHATSAPP;
+    if (
+      f.genre !== "email-fil" &&
+      f.suivis.size === 0 &&
+      f.taches.length === 0 &&
+      f.serie >= seuil
+    )
+      f.ignoree = true;
+  } else f.serie = 0;
+
+  return { sujet, emportes, tachesEmportees };
+}
+
+/** Joue une passe sur l'état donné. Les comptes avancent de front ; une conversation ne lit qu'un événement à la fois. */
+export async function jouerPasse(
+  d: Donnees,
+  etat: Etat,
+  o: OptionsPasse,
+): Promise<ResultatPasse> {
+  const blocs = blocsDesComptes(d);
+  const numeros: Numeros = { sujet: 0, tache: 0 };
+  const lignes: Ligne[] = [];
+  const plafond = o.plafondEur ?? Infinity;
+  const essais = o.essais ?? 3;
+  let eur = 0;
+  let appels = 0;
+
+  const traiter = async (e: Evenement): Promise<Ligne> => {
+    const f = etat.fils.get(e.cle)!;
+    const base: Base = {
+      compte: e.compte,
+      cle: e.cle,
+      canal: f.canal,
+      genre: f.genre,
+      at: e.at,
+      messages: e.messages.map((m) => ({
+        id: m.id,
+        sens: m.sens,
+        prod: m.sujetProd,
+      })),
+    };
+    // 1. Une conversation ignorée n'importe plus rien.
+    if (f.ignoree) return { ...base, issue: "non-importe", sujet: null };
+
+    // 2. Le filtre de bruit, sans modèle : tous les messages sont entrants, et tous filtrés.
+    const entrants = e.messages.filter((m) => m.sens === "incoming");
+    if (
+      entrants.length > 0 &&
+      entrants.length === e.messages.length &&
+      entrants.every((m) => m.bruit)
+    ) {
+      const filtre = entrants[0]!.bruit!;
+      if (!f.nature) f.nature = natureDe(filtre.nature);
+      f.serie++;
+      if (
+        f.genre === "email-personne" &&
+        f.suivis.size === 0 &&
+        f.taches.length === 0 &&
+        f.serie >= SERIE_EMAIL
+      )
+        f.ignoree = true;
+      return { ...base, issue: "filtre", regle: filtre.regle, sujet: null };
+    }
+
+    // 3. Une salve creuse suit le sujet de l'actualité, sans appel.
+    if (f.canal === "whatsapp" && e.messages.every(estCreux)) {
+      const s = f.actualite?.sujet
+        ? (etat.sujets.get(f.actualite.sujet) ?? null)
+        : null;
+      return {
+        ...base,
+        issue: "creux",
+        sujet: s?.id ?? null,
+        simule: s?.simule ?? false,
+      };
+    }
+
+    if (eur > plafond)
+      return { ...base, issue: "echec", motif: "plafond", sujet: null };
+
+    // 4. La lecture. Un e-mail qui répond dans un fil déjà rangé, dans une
+    //    conversation sans actualité : ce sujet fait l'actualité de départ.
+    const duFil = e.messages
+      .map((m) => {
+        const t = threadDe(m);
+        return (
+          (t && etat.sujetDuThread.get(t)) || etat.sujetDuFilEmail.get(m.conv)
+        );
+      })
+      .find(Boolean);
+    const sFil = duFil ? (etat.sujets.get(duFil) ?? null) : null;
+    if (!f.actualite && sFil) {
+      f.actualite = {
+        titre: sFil.titre.slice(0, 60),
+        resume: sFil.resume.slice(0, 200),
+        sujet: sFil.id,
+        at: sFil.at,
+      };
+    }
+    const sujetActu = f.actualite?.sujet
+      ? (etat.sujets.get(f.actualite.sujet) ?? null)
+      : null;
+    const precedents = f.precedents
+      .map((id) => etat.sujets.get(id))
+      .filter((s): s is Sujet => !!s && s !== sujetActu)
+      .slice(0, 2);
+    const duCompte = [...etat.sujets.values()].filter(
+      (s) => s.compte === f.compte,
+    );
+    // Chaque tâche est montrée avec la référence de son sujet, s'il en a un.
+    for (const t of f.taches) {
+      t.sujetRef = t.sujet ? (etat.sujets.get(t.sujet)?.ref ?? null) : null;
+    }
+    // Les candidats du même contact partent à chaque lecture ; les plus larges
+    // seulement pour une conversation sans actualité.
+    const candidats = proposerCandidats({
+      adresses: f.adresses,
+      contacts: f.contacts,
+      objets: e.messages.map((m) => m.objet).filter((x): x is string => !!x),
+      at: e.at,
+      sujets: duCompte,
+      exclus: new Set([
+        ...(sujetActu ? [sujetActu] : []),
+        ...precedents,
+        ...(sFil ? [sFil] : []),
+      ]),
+      large: !f.actualite,
+    });
+    const c = contexteLecture({
+      blocCompte: blocs.get(f.compte) ?? "",
+      conversation: {
+        genre: f.genre,
+        nom: f.nom,
+        objet: f.objet,
+        participants: f.adresses.length,
+        nature: f.nature,
+      },
+      actualite: f.actualite,
+      sujetActu,
+      precedents,
+      sujetDuFil: sFil,
+      candidats,
+      taches: f.taches,
+      messages: e.messages.map((m) => ({
+        sens: m.sens,
+        nom: m.nom ?? m.exp,
+        objet: m.objet,
+        texte: m.texte,
+        pieces: m.pieces,
+        at: m.at,
+      })),
+      at: e.at,
+    });
+
+    for (let essai = 1; ; essai++) {
+      try {
+        const r = await o.lire({ compte: e.compte, prompt: c.prompt });
+        eur += r.eur;
+        appels++;
+        o.progres?.(appels, eur);
+        const avant = {
+          actualiteAvant: !!f.actualite,
+          actualiteNative: !!f.actualite?.native,
+          actuSansSujet: !!f.actualite && !sujetActu,
+          tachesDonnees: c.tacheDe.size,
+          precedents: c.montres.length,
+          candidats: candidats.length,
+          aPart: e.messages.filter((m) => etat.aPart.has(m.id)).length,
+        };
+        const actualiteAvant = f.actualite
+          ? { titre: f.actualite.titre, sujet: sujetActu?.titre ?? null }
+          : null;
+        const d1 = deciderLecture<Sujet, Tache>({
+          natureTenue: f.nature,
+          aActualite: !!f.actualite,
+          sujetActu,
+          listes: c.listes,
+          origine: c.origine,
+          tacheDe: c.tacheDe,
+          sortie: r.sortie,
+        });
+        const lie =
+          d1.chemin === "entre-liaison"
+            ? candidats.find((k) => k.sujet === d1.sujet)
+            : undefined;
+        const a = appliquer(etat, f, e, r.sortie, d1, numeros);
+        o.detail?.({
+          at: new Date(e.at).toISOString(),
+          genre: f.genre,
+          qui: f.nom,
+          objet: f.objet ?? e.messages.find((m) => m.objet)?.objet ?? null,
+          messages: e.messages.slice(-6).map((m) => ({
+            sens: m.sens,
+            nom: m.nom ?? m.exp,
+            objet: m.objet,
+            texte: m.texte.trim().slice(0, 420),
+            pieces: m.pieces,
+          })),
+          actualiteAvant,
+          precedents: c.montres.map((s) => s.titre),
+          candidats: candidats.map((k) => ({
+            ref: k.sujet.ref,
+            titre: k.sujet.titre,
+            indices: k.indices,
+          })),
+          sortie: r.sortie,
+          decision: d1.chemin,
+          preuve: d1.preuve,
+          sujet: a.sujet
+            ? { ref: a.sujet.ref, titre: a.sujet.titre, simule: a.sujet.simule }
+            : null,
+          tachesCreees: d1.taches.map((t) => t.titre),
+          tachesReglees: d1.reglees.map((t) => t.titre),
+          tachesSansObjet: d1.sansObjet.map((t) => t.titre),
+        });
+        const s = r.sortie;
+        return {
+          ...base,
+          issue: "appel",
+          c0: s.continuite,
+          creuxModele: s.creux,
+          lien: !!s.lien,
+          precedentDit: !!s.precedent,
+          liaisonForce: s.liaison_sujet ? s.liaison_force : "aucun",
+          indicesLiaison: lie?.indices ?? [],
+          liaisonSimule:
+            d1.chemin === "entre-liaison" ? !!d1.sujet?.simule : null,
+          merite: d1.merite,
+          meriteBrut: s.merite_sujet,
+          critere: s.critere,
+          nature: s.nature,
+          action: s.action,
+          taches: d1.taches.length,
+          tachesAvecSujet: a.sujet ? d1.taches.length : 0,
+          tachesEmportees: a.tachesEmportees,
+          reglees: d1.reglees.length,
+          sansObjet: d1.sansObjet.length,
+          sujetRegle: d1.sujetRegle,
+          ...avant,
+          actualiteRecrite: !!s.actualite,
+          resumeRecrit: !!s.resume_sujet,
+          decision: d1.chemin,
+          rouvre: d1.rouvre,
+          emportes: a.emportes,
+          sujet: a.sujet?.id ?? null,
+          simule: a.sujet?.simule ?? false,
+          faitFil: c.faitFil,
+          jetons: r.jetons,
+          eur: r.eur,
+          ms: r.ms,
+        };
+      } catch (err) {
+        if (essai >= essais) {
+          return {
+            ...base,
+            issue: "echec",
+            motif: String((err as Error)?.message ?? err).slice(0, 200),
+            sujet: null,
+          };
+        }
+        await new Promise((r) => setTimeout(r, (o.attenteMs ?? 2000) * essai));
+      }
+    }
+  };
+
+  const compte = async (id: string) => {
+    const file = (etat.parCompte.get(id) ?? []).slice(0, o.limite ?? Infinity);
+    const occupes = new Set<string>();
+    const attente: Evenement[] = [];
+    let i = 0;
+    const prochain = (): Evenement | null => {
+      while (attente.length < 40 && i < file.length) attente.push(file[i++]!);
+      const j = attente.findIndex((e) => !occupes.has(e.cle));
+      return j < 0 ? null : attente.splice(j, 1)[0]!;
+    };
+    const ouvrier = async () => {
+      for (;;) {
+        const e = prochain();
+        if (!e) {
+          if (!attente.length && i >= file.length) return;
+          await new Promise((r) => setTimeout(r, 20));
+          continue;
+        }
+        occupes.add(e.cle);
+        try {
+          lignes.push(await traiter(e));
+        } finally {
+          occupes.delete(e.cle);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: o.parallele ?? 5 }, ouvrier));
+  };
+  await Promise.all(d.comptes.map((c) => compte(c.id)));
+
+  return {
+    lignes,
+    appels,
+    eur,
+    sujetsSimules: [...etat.sujets.values()]
+      .filter((s) => s.simule)
+      .map((s) => ({
+        compte: s.compte,
+        conversations: s.cles.size,
+        evenements: s.evenements,
+        procheDe: s.procheDe,
+        critere: s.critere,
+      })),
+    filsFin: [...etat.fils.values()].map((f) => ({
+      compte: f.compte,
+      genre: f.genre,
+      ignoree: f.ignoree,
+      tachesOuvertes: f.taches.length,
+      tachesSansSujet: f.taches.filter((t) => !t.sujet).length,
+      tachesSimulees: f.taches.filter((t) => t.simule).length,
+    })),
+  };
+}

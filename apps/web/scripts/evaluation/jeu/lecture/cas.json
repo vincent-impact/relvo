@@ -1,0 +1,450 @@
+{
+  "compte": {
+    "secteurs": ["food"],
+    "dossiers": [
+      "Fournisseurs — achats, livraisons, litiges avec les fournisseurs",
+      "Fournisseurs › Sauces du Sud",
+      "Clients — commandes et réclamations des clients",
+      "Administratif — banque, assurance, comptabilité, obligations légales",
+      "Équipe — recrutement, planning, paie"
+    ]
+  },
+  "cas": [
+    {
+      "id": "palette",
+      "ce_que_le_cas_tient": "Un message qui parle d'autre chose que l'actualité, et qui va se suivre : un sujet s'ouvre, avec sa tâche.",
+      "conversation": {
+        "genre": "whatsapp",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Retard de livraison de la sauce blanche",
+        "resume": "Sauces du Sud livre la sauce blanche avec une semaine de retard. Karim cherche une solution pour éviter la rupture.",
+        "sujet": "SUB-0101",
+        "at": "2026-11-30T08:10:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Sauces du Sud livre la sauce blanche avec une semaine de retard ; rupture possible en fin de semaine.",
+          "etat": "open",
+          "role": "actualite"
+        }
+      ],
+      "taches": [
+        {
+          "titre": "Confirmer à Karim la quantité de sauce à livrer",
+          "date": null,
+          "sujetRef": "SUB-0101"
+        }
+      ],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": null,
+          "texte": "Autre chose : une palette de frites est bloquée à Narbonne. Vous pouvez m'envoyer le BL signé ?",
+          "pieces": 0,
+          "at": "2026-12-01T09:40:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["nouveau", "nouveau-proche"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": true,
+        "critere": "suivi",
+        "titre_sujet": "Palette de frites bloquée à Narbonne",
+        "dossier": "Fournisseurs › Sauces du Sud",
+        "taches": [{ "titre": "Envoyer le BL signé à Karim", "date": null }],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Palette de frites bloquée à Narbonne",
+          "resume": "Une palette de frites est bloquée à Narbonne. Karim demande le BL signé."
+        },
+        "resume_sujet": null
+      }
+    },
+    {
+      "id": "depannage",
+      "ce_que_le_cas_tient": "Un message qui ne continue pas l'actualité mais reprend un sujet précédent de la conversation : il entre dans ce sujet, sur preuve.",
+      "conversation": {
+        "genre": "whatsapp",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Palette de frites bloquée à Narbonne",
+        "resume": "Une palette de frites est bloquée à Narbonne. Karim demande le BL signé.",
+        "sujet": "SUB-0102",
+        "at": "2026-12-01T09:40:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "actualite"
+        },
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Sauces du Sud livre la sauce blanche avec une semaine de retard ; rupture possible en fin de semaine.",
+          "etat": "open",
+          "role": "precedent"
+        }
+      ],
+      "taches": [
+        {
+          "titre": "Envoyer le BL signé à Karim",
+          "date": null,
+          "sujetRef": "SUB-0102"
+        }
+      ],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": null,
+          "texte": "Pour la sauce, je peux vous dépanner de 20 seaux dès demain si besoin.",
+          "pieces": 0,
+          "at": "2026-12-01T11:30:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["entre-precedent"],
+        "sujet": "SUB-0101",
+        "tachesMin": 0,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": "SUB-0101",
+        "preuve_precedent": "Karim propose de dépanner en sauce, celle dont la livraison est en retard.",
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [
+          { "titre": "Répondre à la proposition de dépannage", "date": null }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Dépannage de 20 seaux de sauce",
+          "resume": "Karim propose de dépanner de 20 seaux de sauce dès demain."
+        },
+        "resume_sujet": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain."
+      }
+    },
+    {
+      "id": "rib",
+      "ce_que_le_cas_tient": "Une demande qu'une seule action règle : une tâche, sans sujet. Elle vit dans la conversation.",
+      "conversation": {
+        "genre": "whatsapp",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Dépannage de 20 seaux de sauce",
+        "resume": "Karim propose de dépanner de 20 seaux de sauce dès demain.",
+        "sujet": "SUB-0101",
+        "at": "2026-12-01T11:30:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+          "etat": "open",
+          "role": "actualite"
+        },
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "precedent"
+        }
+      ],
+      "taches": [
+        {
+          "titre": "Répondre à la proposition de dépannage",
+          "date": null,
+          "sujetRef": "SUB-0101"
+        },
+        {
+          "titre": "Envoyer le BL signé à Karim",
+          "date": null,
+          "sujetRef": "SUB-0102"
+        }
+      ],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": null,
+          "texte": "Au fait, il me faudrait votre RIB à jour.",
+          "pieces": 0,
+          "at": "2026-12-01T14:05:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [{ "titre": "Renvoyer le RIB à Karim", "date": null }],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Demande de RIB à jour",
+          "resume": "Karim demande le RIB à jour."
+        },
+        "resume_sujet": null
+      }
+    },
+    {
+      "id": "facture",
+      "ce_que_le_cas_tient": "Une facture courante à régler : une tâche seule, jamais un sujet. Une facture n'est pas une pièce à garder.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "comptabilite@grossiste-du-midi.exemple.fr",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Grossiste du Midi — Comptabilité",
+          "objet": "Facture de novembre",
+          "texte": "Bonjour,\n\nVotre facture de novembre est disponible en pièce jointe, à régler sous trente jours.\n\nCordialement,\nLe service comptabilité",
+          "pieces": 1,
+          "at": "2026-12-01T08:15:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [
+          {
+            "titre": "Payer la facture de novembre du grossiste",
+            "date": "2026-12-31"
+          }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Facture de novembre",
+          "resume": "Le grossiste envoie sa facture de novembre, à régler sous trente jours."
+        },
+        "resume_sujet": null
+      }
+    },
+    {
+      "id": "attestation",
+      "ce_que_le_cas_tient": "Une pièce à garder, sans rien à faire : un sujet s'ouvre, sans tâche — pour qu'elle ne s'efface pas à trente jours.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "contact@assurances-occitanes.exemple.fr",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Assurances Occitanes",
+          "objet": "Votre attestation d'assurance 2027",
+          "texte": "Bonjour,\n\nCi-joint votre attestation d'assurance responsabilité civile professionnelle pour l'année 2027.\n\nBien à vous,\nVotre conseiller",
+          "pieces": 1,
+          "at": "2026-12-01T10:02:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["nouveau"],
+        "sujet": null,
+        "critere": ["piece"],
+        "tachesMin": 0,
+        "tachesMax": 0
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": true,
+        "critere": "piece",
+        "titre_sujet": "Attestation d'assurance 2027",
+        "dossier": "Administratif",
+        "taches": [],
+        "action": "a_considerer",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Attestation d'assurance 2027",
+          "resume": "L'assureur envoie l'attestation de responsabilité civile professionnelle pour 2027."
+        },
+        "resume_sujet": null
+      }
+    },
+    {
+      "id": "transporteur",
+      "ce_que_le_cas_tient": "Un nouveau fil d'e-mails est une conversation neuve, pas forcément un sujet nouveau : il parle de la même palette, il entre dans son sujet par liaison.",
+      "conversation": {
+        "genre": "email-fil",
+        "nom": "quai.narbonne@transports-occitans.exemple.fr, karim.benali@sauces-du-sud.exemple.fr",
+        "objet": "BL manquant, palette Narbonne",
+        "participants": 2,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "candidat",
+          "indices": ["même contact", "objet proche", "actif hier"]
+        },
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+          "etat": "open",
+          "role": "candidat",
+          "indices": ["même contact", "actif hier"]
+        }
+      ],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Transports Occitans — quai de Narbonne",
+          "objet": "BL manquant, palette Narbonne",
+          "texte": "Bonjour,\n\nIl nous manque le bon de livraison signé pour libérer la palette de frites de Sauces du Sud, bloquée à notre quai de Narbonne depuis hier. Pouvez-vous nous le transmettre aujourd'hui ?\n\nM. Benali est en copie.\n\nCordialement,\nLe quai de Narbonne",
+          "pieces": 0,
+          "at": "2026-12-02T08:30:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["entre-liaison"],
+        "sujet": "SUB-0102",
+        "tachesMin": 0,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": "SUB-0102",
+        "liaison_force": "fort",
+        "liaison_commun": "La palette de frites de Sauces du Sud bloquée à Narbonne.",
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [
+          {
+            "titre": "Transmettre le BL signé au transporteur",
+            "date": "2026-12-02"
+          }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "BL manquant pour la palette de Narbonne",
+          "resume": "Le transporteur demande le BL signé pour libérer la palette bloquée à son quai de Narbonne."
+        },
+        "resume_sujet": "La palette est bloquée au quai du transporteur à Narbonne, qui attend lui aussi le BL signé."
+      }
+    }
+  ]
+}

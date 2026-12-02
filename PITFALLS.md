@@ -939,3 +939,19 @@ des fichiers de Django en 1.3.
 - Une requête qui pèse le stockage compte par **clé distincte**, pas par pièce
   (`mesurerLesPieces`, `poidsStockeDuCompte`).
 
+
+### #84 — Rejouer la réception depuis la base ne rejoue pas ce que le webhook voyait
+
+**Symptôme** : un banc d'essai rejoue le filtre de bruit sur les messages d'une semaine, et
+n'écarte **rien**, là où la production en écartait plusieurs sur les mêmes messages. Aucune
+erreur : le filtre tourne, il ne conclut simplement jamais.
+
+**Cause** : le filtre conclut d'abord sur les **en-têtes** de l'e-mail (désabonnement, envoi en
+masse), que le webhook lui donne à la réception — et que la base ne garde pas. Rejoué depuis la
+base, il n'a plus que le texte : ses règles les plus sûres n'ont plus rien à lire.
+
+**Règle** : un traitement de réception ne se rejoue pas depuis la base comme s'il y trouvait
+tout ce qu'il avait reçu. Quand ce qu'il a conclu est **journalisé**, on relit le journal
+(`triage_verdict`, source `deterministic` — c'est ce que fait `eval:lecture`), et on ne rejoue
+le traitement que là où le journal ne dit rien. Sinon, on compte ce que la production a conclu
+sur la même fenêtre avant de croire le chiffre du banc.

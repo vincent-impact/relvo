@@ -1,0 +1,227 @@
+import type { NatureLecture } from "./schema";
+
+// LA PARTIE VARIABLE DE LA LECTURE (M31.2) — toujours à la fin de l'appel,
+// après les consignes et le compte, qui se relisent en cache : la conversation
+// et sa nature, son actualité et le sujet de cette actualité, ses deux sujets
+// précédents, les candidats de la liaison, ses tâches ouvertes, les faits que
+// le code connaît, puis le ou les nouveaux messages.
+//
+// Le contexte dépend de l'état de la conversation : une section sans matière
+// n'est pas écrite. Module PUR. Il rend, avec le texte, de quoi relire les
+// réponses du modèle : à quel sujet renvoie une référence, d'où elle lui a été
+// montrée, quelle tâche désigne « T2 ».
+
+export type GenreConversation = "whatsapp" | "email-personne" | "email-fil";
+
+/** Ce qu'une lecture montre d'un sujet. */
+export type SujetMontre = {
+  ref: string;
+  titre: string;
+  resume: string;
+  etat: "open" | "validated";
+};
+
+export type TacheMontree = {
+  titre: string;
+  /** AAAA-MM-JJ, ou null. */
+  date: string | null;
+  /** La référence de son sujet, ou null : une tâche peut vivre sans sujet. */
+  sujetRef: string | null;
+  /** Quand elle est née (ms) — les plus récentes sont montrées. */
+  at: number;
+};
+
+export type MessageLu = {
+  sens: "incoming" | "outgoing";
+  /** Nom d'affichage de l'expéditeur, sinon son adresse. */
+  nom: string | null;
+  objet: string | null;
+  texte: string;
+  pieces: number;
+  /** ISO 8601. */
+  at: string;
+};
+
+/** D'où un sujet a été montré au modèle : c'est ce qui dit par quel chemin un message peut y entrer. */
+export type OrigineSujet = "precedent" | "fil" | "liaison";
+
+export type EntreeContexte<S extends SujetMontre, T extends TacheMontree> = {
+  /** Le compte et ses dossiers — stable d'un appel à l'autre, relu en cache. */
+  blocCompte: string;
+  conversation: {
+    genre: GenreConversation;
+    /** L'interlocuteur, ou les participants d'un fil. */
+    nom: string;
+    /** L'objet d'un fil à plusieurs. */
+    objet: string | null;
+    participants: number;
+    nature: NatureLecture | null;
+  };
+  actualite: { titre: string; resume: string; at: number } | null;
+  /** Le sujet de l'actualité, s'il y en a un. */
+  sujetActu: S | null;
+  /** Les sujets précédents de la conversation, du plus récent au plus ancien. */
+  precedents: readonly S[];
+  /** Le sujet où sont rangés les messages précédents du même fil d'e-mails. */
+  sujetDuFil: S | null;
+  /** Les candidats de la liaison, proposés par le code. */
+  candidats: readonly { sujet: S; indices: readonly string[] }[];
+  taches: readonly T[];
+  messages: readonly MessageLu[];
+  /** La date des nouveaux messages (ms) : « nous sommes le… ». */
+  at: number;
+};
+
+export type ContexteLecture<S, T> = {
+  prompt: string;
+  /** Référence → sujet, pour tout sujet montré. */
+  listes: Map<string, S>;
+  origine: Map<string, OrigineSujet>;
+  /** « T1 », « T2 »… → la tâche montrée. */
+  tacheDe: Map<string, T>;
+  /** Les sujets précédents effectivement montrés, celui du fil compris. */
+  montres: S[];
+  /** Un fait a été donné : l'e-mail répond dans un fil déjà rangé. */
+  faitFil: boolean;
+};
+
+/** Sujets précédents montrés à la lecture (C1, C2). */
+export const PRECEDENTS_MONTRES = 2;
+/** Tâches ouvertes montrées, les plus récentes. */
+export const TACHES_MONTREES = 8;
+/** Messages d'une salve montrés, les derniers. */
+export const MESSAGES_MONTRES = 15;
+/** Caractères gardés d'un message, par canal. */
+export const PLAFOND_TEXTE = { email: 2000, whatsapp: 500 } as const;
+
+const ETAT: Record<SujetMontre["etat"], string> = {
+  open: "ouvert",
+  validated: "validé",
+};
+
+function ligneSujet(s: SujetMontre, long = false): string {
+  return `- ${s.ref} · ${s.titre} (${ETAT[s.etat]})${long && s.resume ? ` — ${s.resume.slice(0, 120)}` : ""}`;
+}
+
+/** Une date lisible, à la minute, en UTC — la même partout dans l'appel. */
+export function jourLisible(t: number | string): string {
+  return new Date(t).toISOString().slice(0, 16).replace("T", " ");
+}
+
+export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
+  e: EntreeContexte<S, T>,
+): ContexteLecture<S, T> {
+  const listes = new Map<string, S>();
+  const origine = new Map<string, OrigineSujet>();
+  const v: string[] = [];
+  const c = e.conversation;
+  const canal =
+    c.genre === "whatsapp"
+      ? "WhatsApp"
+      : c.genre === "email-fil"
+        ? `e-mail, fil à plusieurs « ${c.objet ?? "sans objet"} » (${c.participants} participants)`
+        : "e-mail";
+  v.push(
+    `# La conversation`,
+    `Canal : ${canal}. Interlocuteur : ${c.nom}.`,
+    `Nature tenue : ${c.nature ?? "inconnue"}.`,
+  );
+
+  if (e.actualite) {
+    v.push(
+      `\n# Son actualité (au ${jourLisible(e.actualite.at)})`,
+      `Titre : ${e.actualite.titre}`,
+      `Résumé : ${e.actualite.resume}`,
+      `Sujet de l'actualité : ${e.sujetActu ? ligneSujet(e.sujetActu).slice(2) : "aucun"}`,
+    );
+    if (e.sujetActu) listes.set(e.sujetActu.ref, e.sujetActu);
+  } else {
+    v.push(
+      `\n# Son actualité`,
+      `Aucune : cette conversation n'a pas encore d'actualité.`,
+    );
+  }
+
+  // C1, C2 : les deux sujets précédents, puis celui du fil s'il n'y est pas.
+  const precedents = e.precedents
+    .filter((s) => s !== e.sujetActu)
+    .slice(0, PRECEDENTS_MONTRES);
+  const montres = [...precedents];
+  for (const s of precedents) origine.set(s.ref, "precedent");
+  const faits: string[] = [];
+  if (e.sujetDuFil) {
+    faits.push(
+      `Cet e-mail répond dans un fil dont les messages précédents sont dans le sujet ${e.sujetDuFil.ref}.`,
+    );
+    if (e.sujetDuFil !== e.sujetActu && !montres.includes(e.sujetDuFil)) {
+      montres.push(e.sujetDuFil);
+      origine.set(e.sujetDuFil.ref, "fil");
+    }
+  }
+  if (montres.length) {
+    v.push(
+      `\n# Sujets précédents de la conversation`,
+      ...montres.map((s) => ligneSujet(s, true)),
+    );
+  }
+
+  if (e.candidats.length) {
+    v.push(
+      `\n# Sujets ouverts ailleurs (candidats à la liaison)`,
+      ...e.candidats.map(
+        (k) =>
+          `${ligneSujet(k.sujet, true)} [indices : ${k.indices.join(", ")}]`,
+      ),
+    );
+  }
+  for (const k of e.candidats) origine.set(k.sujet.ref, "liaison");
+  for (const s of [...montres, ...e.candidats.map((k) => k.sujet)]) {
+    listes.set(s.ref, s);
+  }
+
+  // Les tâches ouvertes : pour ne pas les recréer, et pour les régler.
+  const ouvertes = [...e.taches]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, TACHES_MONTREES);
+  const tacheDe = new Map<string, T>();
+  if (ouvertes.length) {
+    v.push(`\n# Tâches ouvertes de la conversation`);
+    ouvertes.forEach((t, i) => {
+      const cle = `T${i + 1}`;
+      tacheDe.set(cle, t);
+      const quand = t.date ? `pour le ${t.date.slice(0, 10)}` : "sans date";
+      v.push(`- ${cle} · ${t.titre} (${quand}, ${t.sujetRef ?? "sans sujet"})`);
+    });
+  }
+
+  if (faits.length) v.push(`\n# Faits établis`, ...faits.map((x) => `- ${x}`));
+
+  v.push(`\n# Nouveaux messages`);
+  const plafond =
+    c.genre === "whatsapp" ? PLAFOND_TEXTE.whatsapp : PLAFOND_TEXTE.email;
+  for (const m of e.messages.slice(-MESSAGES_MONTRES)) {
+    const qui =
+      m.sens === "outgoing"
+        ? "envoyé par le dirigeant"
+        : `reçu de ${m.nom ?? c.nom}`;
+    const texte = m.texte.trim();
+    const corps = texte
+      ? texte.slice(0, plafond)
+      : m.pieces
+        ? "(pièce jointe sans texte)"
+        : "(vide)";
+    v.push(
+      `[${qui}, le ${jourLisible(m.at)}]${m.objet ? ` Objet : ${m.objet}` : ""}${m.pieces && texte ? ` · ${m.pieces} pièce(s) jointe(s)` : ""}\n${corps}`,
+    );
+  }
+  v.push(`\nNous sommes le ${jourLisible(e.at)}. Rends l'objet.`);
+
+  return {
+    prompt: `${e.blocCompte}\n\n${v.join("\n")}`,
+    listes,
+    origine,
+    tacheDe,
+    montres,
+    faitFil: faits.length > 0,
+  };
+}

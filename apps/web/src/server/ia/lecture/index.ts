@@ -1,0 +1,18 @@
+// LA LECTURE EN CINQ QUESTIONS (M31) — une lecture par e-mail ou par salve :
+// continuité, liaison, ouverture, action, résolution, puis la mémoire.
+//
+// ⚠️ Rien de ce dossier n'est branché dans un pipeline : le tri, la
+// structuration et la relecture tournent toujours pour tous les comptes. Seul
+// le banc d'essai (`pnpm --filter web eval:lecture`) l'appelle, pour mesurer la
+// lecture avant de la mettre en route.
+//
+// Tout y est PUR — ni base, ni fournisseur : les consignes, le schéma de
+// sortie, ce qui ne coûte aucun appel, la proposition des candidats, le
+// contexte de l'appel et la décision.
+
+export * from "./candidats";
+export * from "./consignes";
+export * from "./contexte";
+export * from "./creux";
+export * from "./decision";
+export * from "./schema";
