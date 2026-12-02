@@ -3060,6 +3060,59 @@ le tri — à récrire dans M31.6, avec la règle de la palette. *L'identité du
 encore la sienne, à rebrancher sur la règle livrée au début de M31.3. *Le frontmatter de M31*
 reste « a-faire » : la page de suivi n'admet qu'une épique publique en cours, et c'est M30.
 
+### Ce qui ne coûte aucun appel, et le banc sur la règle livrée
+
+**`tranché`**, sauf les deux derniers points · Par le dirigeant, le 2026-12-02 — « oui pour les
+9 points » du plan de M31.3.
+
+**Une seule fonction dit si un appel est utile**, dans cet ordre : la conversation est ignorée
+(rien ne s'importe), le filtre de bruit a tout écarté, le message est creux, sinon on lit.
+
+**L'expéditeur déjà jugé, c'est sa conversation ignorée.** Avec une conversation par adresse, il
+n'y a pas de mémoire d'expéditeur à tenir à part : la garde de réception suffit. Dans l'étude,
+cette économie reposait sur un état de départ — une adresse écartée au moins deux fois par
+Relvo, jamais suivie, partait ignorée. La règle tranchée pour la reprise est plus stricte :
+ignorée seulement si toutes ses anciennes conversations l'étaient. *Gardé* : la règle de la
+reprise. Un expéditeur qui redevient actif est relu deux fois au plus, puis la série de « rien à
+faire » le fait taire de nouveau.
+
+**Le message creux, précisé.** Il se reconnaît aussi par e-mail, une fois nettoyé de ses
+citations et de sa signature — « Merci beaucoup », suivi de tout le fil cité. Et **jamais quand
+la conversation porte une tâche ouverte** : un « oui » peut la régler, et sans appel la lecture
+ne le verrait pas. *Écarté* : la règle de l'étude, qui ne regardait que WhatsApp et ignorait les
+tâches.
+
+**Le banc n'a plus de règle à lui.** Son état de départ est le plan de la reprise, et chaque
+e-mail de la fenêtre est rangé par la fonction de la réception (`PITFALLS.md` #87). Sur le seul
+compte du dirigeant, sept jours, en production et en lecture seule, deux passes :
+
+- 125 appels pour 0,070 € ; huit e-mails ne sont plus importés (cinq avant), quatre événements
+  creux ;
+- **deux tiers à trois quarts des e-mails ou salves restent sans sujet** (67 % et 78 %), contre
+  la moitié avant le rebranchement ;
+- l'écart est sur les **e-mails à plusieurs** : sur 50, la production en avait rangé 46 dans un
+  sujet ouvert ; la lecture en range 2 puis 15. Six seulement arrivent dans une conversation
+  qui a une actualité de départ ou dont le fil est déjà rangé ; les autres n'ont que la
+  liaison, qui n'a qu'une chance — au premier message du fil — et n'a rattaché qu'un message,
+  puis deux. Les messages suivants prolongent alors une actualité sans sujet, et y restent.
+
+Les chiffres de l'étude sur la continuité et la liaison des e-mails valaient pour l'identité que
+le banc calculait alors, pas pour celle qui est livrée.
+
+**À trancher — « réponse à un message précis ».** L'épique demande que le code donne ce fait à
+la lecture. La base ne le sait pas : l'identifiant de parent que l'agrégateur envoie ne
+correspond à aucun message enregistré (0 sur 42 sur le compte du dirigeant), le relais ne garde
+que le fil, et la citation d'un message n'est gardée que dans les groupes WhatsApp (aucune sur
+841 messages en tête-à-tête). Le donner demande que la réception garde le message auquel on
+répond — une colonne, et un changement des deux fournisseurs. À décider : le construire, ou s'en
+tenir à « même fil ».
+
+**À trancher dans M31.5 — la liaison n'a qu'une chance par fil.** Les candidats larges ne partent
+que pour une conversation neuve ou un nouveau fil : c'est l'économie de l'étude. Si le premier
+message ne se relie pas, les suivants ne reverront plus ces candidats. Une piste : les redonner
+tant que l'actualité de la conversation n'a pas de sujet. Deux passes ont aussi montré trois
+liens dits forts par le modèle et non retenus par le code, à lire avec M31.9.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

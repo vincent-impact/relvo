@@ -1,9 +1,10 @@
 import { estimerJetons } from "../../../src/server/ia/produit";
 import {
+  avantLecture,
   contexteLecture,
   deciderLecture,
-  estCreux,
   proposerCandidats,
+  serieFaitIgnorer,
   type CheminLecture,
   type CompteLecture,
   type ContexteLecture,
@@ -13,10 +14,9 @@ import {
 } from "../../../src/server/ia/lecture";
 import type { Donnees } from "./donnees";
 import {
-  SERIE_EMAIL,
-  SERIE_WHATSAPP,
+  cleDuFilDe,
   natureDe,
-  threadDe,
+  porteeDuFil,
   type Etat,
   type Evenement,
   type Fil,
@@ -204,6 +204,16 @@ export function comptesDeLecture(d: Donnees): Map<string, CompteLecture> {
 
 type Numeros = { sujet: number; tache: number };
 
+/** La série d'ignorance fait-elle taire cette conversation ? */
+function enSerie(f: Fil): boolean {
+  return serieFaitIgnorer({
+    genre: f.genre,
+    serie: f.serie,
+    sujetsSuivis: f.suivis.size,
+    tachesOuvertes: f.taches.length,
+  });
+}
+
 /**
  * APPLIQUE une décision à l'état en mémoire — ce que le domaine écrira en base
  * quand la lecture sera en route : le sujet rejoint ou ouvert, les tâches
@@ -295,11 +305,10 @@ export function appliquer(
     sujet.at = e.at;
     if (s.resume_sujet && !sujet.simule)
       sujet.resume = s.resume_sujet.slice(0, 300);
+    // MÊME FIL : le prochain e-mail de ce fil saura où sont rangés ceux-ci.
     for (const m of e.messages) {
-      if (m.type !== "email_subject") continue;
-      etat.sujetDuFilEmail.set(m.conv, sujet.id);
-      const t = threadDe(m);
-      if (t) etat.sujetDuThread.set(t, sujet.id);
+      const fil = cleDuFilDe(m, m.objetNorme);
+      if (fil) etat.sujetDuFil.set(porteeDuFil(f, m, fil), sujet.id);
     }
   } else if (!s.creux) f.actuMsgs += e.messages.length;
 
@@ -333,14 +342,7 @@ export function appliquer(
   // plusieurs ne s'ignore pas de lui-même.
   if (d.rienASur) {
     f.serie++;
-    const seuil = f.canal === "email" ? SERIE_EMAIL : SERIE_WHATSAPP;
-    if (
-      f.genre !== "email-fil" &&
-      f.suivis.size === 0 &&
-      f.taches.length === 0 &&
-      f.serie >= seuil
-    )
-      f.ignoree = true;
+    if (enSerie(f)) f.ignoree = true;
   } else f.serie = 0;
 
   return { sujet, emportes, tachesEmportees };
@@ -374,31 +376,49 @@ export async function jouerPasse(
         prod: m.sujetProd,
       })),
     };
-    // 1. Une conversation ignorée n'importe plus rien.
-    if (f.ignoree) return { ...base, issue: "non-importe", sujet: null };
-
-    // 2. Le filtre de bruit, sans modèle : tous les messages sont entrants, et tous filtrés.
-    const entrants = e.messages.filter((m) => m.sens === "incoming");
-    if (
-      entrants.length > 0 &&
-      entrants.length === e.messages.length &&
-      entrants.every((m) => m.bruit)
-    ) {
-      const filtre = entrants[0]!.bruit!;
-      if (!f.nature) f.nature = natureDe(filtre.nature);
-      f.serie++;
-      if (
-        f.genre === "email-personne" &&
-        f.suivis.size === 0 &&
-        f.taches.length === 0 &&
-        f.serie >= SERIE_EMAIL
+    // MÊME FIL : le sujet où sont rangés les messages précédents du fil de cet
+    // e-mail — et le fil est-il déjà connu de la conversation ?
+    const filsDesMessages = e.messages.map((m) => ({
+      m,
+      fil: cleDuFilDe(m, m.objetNorme),
+    }));
+    const duFil = filsDesMessages
+      .map(({ m, fil }) =>
+        fil ? etat.sujetDuFil.get(porteeDuFil(f, m, fil)) : undefined,
       )
-        f.ignoree = true;
-      return { ...base, issue: "filtre", regle: filtre.regle, sujet: null };
+      .find(Boolean);
+    const sFil = duFil ? (etat.sujets.get(duFil) ?? null) : null;
+    const nouveauFil =
+      f.canal === "email" &&
+      filsDesMessages.some(({ fil }) => !fil || !f.filsVus.has(fil));
+
+    // Un appel est-il utile ? (`avantLecture`, M31.3)
+    const avant = avantLecture({
+      conversation: {
+        genre: f.genre,
+        ignoree: f.ignoree,
+        // Un fil déjà rangé fait l'actualité de départ : la conversation n'est pas neuve.
+        aActualite: !!f.actualite || !!sFil,
+        tachesOuvertes: f.taches.length,
+      },
+      messages: e.messages,
+      nouveauFil,
+    });
+    // 1. Une conversation ignorée n'importe plus rien.
+    if (avant.issue === "non-importe")
+      return { ...base, issue: "non-importe", sujet: null };
+    for (const { fil } of filsDesMessages) if (fil) f.filsVus.add(fil);
+
+    // 2. Le filtre de bruit, sans modèle : les messages restent sans sujet.
+    if (avant.issue === "filtre") {
+      if (!f.nature) f.nature = natureDe(avant.nature);
+      f.serie++;
+      if (enSerie(f)) f.ignoree = true;
+      return { ...base, issue: "filtre", regle: avant.regle, sujet: null };
     }
 
-    // 3. Une salve creuse suit le sujet de l'actualité, sans appel.
-    if (f.canal === "whatsapp" && e.messages.every(estCreux)) {
+    // 3. Un message creux suit le sujet de l'actualité, sans appel.
+    if (avant.issue === "creux") {
       const s = f.actualite?.sujet
         ? (etat.sujets.get(f.actualite.sujet) ?? null)
         : null;
@@ -415,15 +435,6 @@ export async function jouerPasse(
 
     // 4. La lecture. Un e-mail qui répond dans un fil déjà rangé, dans une
     //    conversation sans actualité : ce sujet fait l'actualité de départ.
-    const duFil = e.messages
-      .map((m) => {
-        const t = threadDe(m);
-        return (
-          (t && etat.sujetDuThread.get(t)) || etat.sujetDuFilEmail.get(m.conv)
-        );
-      })
-      .find(Boolean);
-    const sFil = duFil ? (etat.sujets.get(duFil) ?? null) : null;
     if (!f.actualite && sFil) {
       f.actualite = {
         titre: sFil.titre.slice(0, 60),
@@ -447,7 +458,7 @@ export async function jouerPasse(
       t.sujetRef = t.sujet ? (etat.sujets.get(t.sujet)?.ref ?? null) : null;
     }
     // Les candidats du même contact partent à chaque lecture ; les plus larges
-    // seulement pour une conversation sans actualité.
+    // seulement pour une conversation neuve ou un nouveau fil (`avantLecture`).
     const candidats = proposerCandidats({
       adresses: f.adresses,
       contacts: f.contacts,
@@ -459,7 +470,7 @@ export async function jouerPasse(
         ...precedents,
         ...(sFil ? [sFil] : []),
       ]),
-      large: !f.actualite,
+      large: avant.large,
     });
     const c = contexteLecture({
       compte: comptes.get(f.compte)!,

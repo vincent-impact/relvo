@@ -17,4 +17,5 @@ export * from "./consignes";
 export * from "./contexte";
 export * from "./creux";
 export * from "./decision";
+export * from "./sans-appel";
 export * from "./schema";

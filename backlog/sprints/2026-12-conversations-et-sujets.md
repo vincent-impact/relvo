@@ -26,11 +26,21 @@
 > `lireMessages`, la partie fixe en tête, les messages délimités et à l'heure française, la
 > tâche dans la forme du produit. Le banc d'essai passe par lui.
 >
-> **La suite** : M31.3 à M31.9, chaque question réglée contre le banc — en commençant par
-> rebrancher l'identité du banc sur la règle livrée. ⚠️ Deux versions de la lecture se comparent
-> sur **plusieurs** passes de la même fenêtre, jamais sur une (`PITFALLS.md` #86). **L'identité
-> et la lecture basculent ensemble**, le compte du dirigeant d'abord : le passage réel de la
-> reprise et le script qui le défait se construisent à ce moment-là.
+> **Ce qui ne coûte aucun appel est construit, non branché** (cinquième tranche, plus bas) :
+> M31.3 — `avantLecture`. **Le banc est rebranché sur la règle livrée** : il part du plan de la
+> reprise et range par la fonction de la réception. ⚠️ Ses chiffres ont changé : deux tiers à
+> trois quarts des messages restent sans sujet, et presque tous les e-mails à plusieurs
+> (`ecarts`, « Ce qui ne coûte aucun appel… »). Les chiffres de l'étude valaient pour une autre
+> identité.
+>
+> **La suite** : M31.4 à M31.9, chaque question réglée contre le banc. M31.5 d'abord pèse le
+> plus : la liaison n'a aujourd'hui qu'une chance par fil. ⚠️ Deux versions de la lecture se
+> comparent sur **plusieurs** passes de la même fenêtre, jamais sur une (`PITFALLS.md` #86).
+> **L'identité et la lecture basculent ensemble**, le compte du dirigeant d'abord : le passage
+> réel de la reprise et le script qui le défait se construisent à ce moment-là.
+>
+> **À trancher** : garder ou non, à la réception, le message auquel un message répond — sans
+> quoi le fait « réponse à un message précis » ne peut pas être donné à la lecture.
 
 Le 2026-12-01, une session de conception avec le dirigeant a refondu le modèle conversation /
 sujet / tâche, sur le retour unanime des testeurs de la bêta : Relvo mélange dans un même sujet
@@ -218,6 +228,32 @@ cache (`ecarts`, « Une lecture, un appel… »). ⚠️ **Aucun compte de teste
 **Ce que la tranche laisse à M31.7.** Dans le nouveau cadre, la lecture crée presque toujours
 une seule tâche par e-mail ou par salve — 22 à 25 sur la semaine, contre 28 à 33 avant. À juger
 sur des décisions relues.
+
+## La cinquième tranche — M31.3, ce qui ne coûte aucun appel (2026-12-02)
+
+**Ce qui est construit.**
+
+- **`avantLecture`** (`server/ia/lecture/sans-appel.ts`, pure) : conversation ignorée, filtre de
+  bruit, message creux, sinon lecture — avec la largeur des candidats de la liaison. Et
+  `serieFaitIgnorer` : la série de « rien à faire » qui fait taire une conversation avec une
+  personne, jamais un fil à plusieurs ni une conversation suivie.
+- **Le message creux** : par e-mail aussi, nettoyé de ses citations et de sa signature ; jamais
+  quand la conversation porte une tâche ouverte.
+- **Le banc rebranché** (`scripts/evaluation/lecture/etat.ts`) : l'état de départ est le plan de
+  la reprise (`planifierReprise`, importé par `@relvo/db/reprise`), chaque e-mail de la fenêtre
+  est rangé par `rangerEmail` ; le fait « même fil » vaut dans toute la boîte pour un
+  identifiant de fil, dans la conversation pour un objet.
+
+**Ce qui n'a pas bougé, exprès.** Le texte des cinq questions. La règle de la reprise.
+L'application d'une décision reste dans le banc (M31.9).
+
+**Vérifié.** La table de cas (`ia-lecture.test.ts`) et les tests de l'état de départ
+(`banc-lecture.test.ts`). Deux passes de sept jours sur le seul compte du dirigeant, en
+production, lecture seule : 0,070 € chacune. ⚠️ **Aucun compte de testeur n'a été lu.**
+
+**Ce que la tranche a trouvé** (`ecarts`) : le fait « réponse à un message précis » ne peut pas
+être donné avec ce que la base garde ; et sur l'identité livrée, les e-mails à plusieurs restent
+presque tous sans sujet, la liaison n'ayant qu'une chance par fil.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

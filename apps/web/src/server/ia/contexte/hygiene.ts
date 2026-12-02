@@ -47,13 +47,18 @@ export function retirerCitations(texte: string): string {
 /**
  * Retire la signature : à partir de la première formule de politesse finale,
  * à condition qu'elle soit dans la seconde moitié du message — une formule en
- * tête (« Bonjour, cordialement ») n'est pas une signature.
+ * tête (« Bonjour, cordialement ») n'est pas une signature. `depuis` déplace
+ * cette borne : à 0, la formule coupe où qu'elle soit — pour juger si un
+ * message très court (« Merci beaucoup », puis la signature) est creux, jamais
+ * pour ce qu'on montre au modèle.
  */
-export function retirerSignature(texte: string): string {
+export function retirerSignature(texte: string, depuis = 0.5): string {
   let coupe = texte.length;
   for (const re of DEBUT_SIGNATURE) {
     const m = re.exec(texte);
-    if (m && m.index >= texte.length / 2 && m.index < coupe) coupe = m.index;
+    if (m && m.index >= texte.length * depuis && m.index < coupe) {
+      coupe = m.index;
+    }
   }
   return texte.slice(0, coupe);
 }

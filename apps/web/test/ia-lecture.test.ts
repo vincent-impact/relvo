@@ -18,14 +18,19 @@ import {
   CANDIDATS_MAX,
   CONSIGNES_LECTURE,
   PLAFOND_TEXTE,
+  SERIE_AVANT_IGNORANCE,
   SortieLecture,
+  avantLecture,
   blocCompteLecture,
   contexteLecture,
   deciderLecture,
   estCreux,
   identifiantsDeTaches,
+  messageCreux,
   proposerCandidats,
   referenceDans,
+  serieFaitIgnorer,
+  type EntreeAvantLecture,
   type SujetCandidat,
 } from "../src/server/ia/lecture";
 
@@ -948,5 +953,172 @@ describe("l'appel au modèle", () => {
       openai?: Record<string, unknown>;
     };
     expect(options.openai?.serviceTier).toBe("flex");
+  });
+});
+
+describe("un appel est-il utile ? — la table de cas", () => {
+  const BRUIT = { regle: "lien-desabonnement", nature: "advertising" };
+  type M = EntreeAvantLecture["messages"][number];
+  const m = (texte: string, o: Partial<M> = {}): M => ({
+    sens: "incoming",
+    texte,
+    pieces: 0,
+    bruit: null,
+    ...o,
+  });
+  const cas = (
+    o: {
+      conversation?: Partial<EntreeAvantLecture["conversation"]>;
+      messages?: M[];
+      nouveauFil?: boolean;
+    } = {},
+  ) =>
+    avantLecture({
+      conversation: {
+        genre: "whatsapp",
+        ignoree: false,
+        aActualite: true,
+        tachesOuvertes: 0,
+        ...o.conversation,
+      },
+      messages: o.messages ?? [m("Pouvez-vous me rappeler demain ?")],
+      nouveauFil: o.nouveauFil ?? false,
+    });
+
+  it.each([
+    [
+      "une conversation ignorée n'importe rien — même un message qui demande quelque chose",
+      cas({ conversation: { ignoree: true } }),
+      { issue: "non-importe" },
+    ],
+    [
+      "ignorée passe avant le bruit et le creux",
+      cas({
+        conversation: { ignoree: true },
+        messages: [m("Merci", { bruit: BRUIT })],
+      }),
+      { issue: "non-importe" },
+    ],
+    [
+      "tous reçus, tous écartés par une règle : le filtre, avec sa règle et sa nature",
+      cas({
+        conversation: { genre: "email-personne" },
+        messages: [m("Nos offres", { bruit: BRUIT })],
+      }),
+      { issue: "filtre", regle: "lien-desabonnement", nature: "advertising" },
+    ],
+    [
+      "un seul message non écarté dans la salve : on lit",
+      cas({
+        messages: [m("Nos offres", { bruit: BRUIT }), m("Et le devis ?")],
+      }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "un message envoyé par le dirigeant n'est jamais du bruit",
+      cas({ messages: [m("Nos offres", { sens: "outgoing", bruit: BRUIT })] }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "une politesse, sans tâche ouverte : creux",
+      cas({ messages: [m("Merci !"), m("👍")] }),
+      { issue: "creux" },
+    ],
+    [
+      "une politesse ENVOYÉE, sans tâche ouverte : creux aussi — reçu ou envoyé, même chemin",
+      cas({ messages: [m("Bien reçu", { sens: "outgoing" })] }),
+      { issue: "creux" },
+    ],
+    [
+      "la même politesse quand une tâche est ouverte : on lit, un mot peut la régler",
+      cas({ conversation: { tachesOuvertes: 1 }, messages: [m("Oui")] }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "une pièce jointe sans texte n'est pas creuse",
+      cas({ messages: [m("", { pieces: 1 })] }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "une politesse mêlée à une vraie phrase : on lit",
+      cas({ messages: [m("Merci"), m("Vous livrez jeudi ?")] }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "une conversation neuve : les candidats larges partent",
+      cas({ conversation: { aActualite: false } }),
+      { issue: "lire", large: true },
+    ],
+    [
+      "un nouveau fil d'e-mails dans une conversation qui a une actualité : larges aussi",
+      cas({ conversation: { genre: "email-personne" }, nouveauFil: true }),
+      { issue: "lire", large: true },
+    ],
+    [
+      "le même fil, dans une conversation qui a une actualité : pas de candidats larges",
+      cas({ conversation: { genre: "email-personne" }, nouveauFil: false }),
+      { issue: "lire", large: false },
+    ],
+    [
+      "« nouveau fil » ne vaut que pour l'e-mail",
+      cas({ nouveauFil: true }),
+      { issue: "lire", large: false },
+    ],
+  ])("%s", (_nom, rendu, attendu) => {
+    expect(rendu).toEqual(attendu);
+  });
+
+  it("un e-mail se juge nettoyé de ce qu'il cite et de sa signature ; WhatsApp tel quel", () => {
+    const courriel = [
+      "Merci beaucoup",
+      "",
+      "Cordialement,",
+      "Karim Benali — Sauces du Sud",
+      "",
+      "Le 30 nov. 2026 à 17:02, Mam's Diallo a écrit :",
+      "> Pouvez-vous confirmer la date de livraison ?",
+    ].join("\n");
+    expect(messageCreux({ texte: courriel, pieces: 0 }, "email-personne")).toBe(
+      true,
+    );
+    expect(messageCreux({ texte: courriel, pieces: 1 }, "email-fil")).toBe(
+      false,
+    );
+    // La même chose écrite sur WhatsApp n'est pas une politesse.
+    expect(messageCreux({ texte: courriel, pieces: 0 }, "whatsapp")).toBe(
+      false,
+    );
+    expect(
+      messageCreux(
+        {
+          texte: "Merci, je confirme jeudi.\n\nCordialement,\nKarim",
+          pieces: 0,
+        },
+        "email-personne",
+      ),
+    ).toBe(false);
+  });
+
+  it("la série fait taire une conversation avec une personne, jamais un fil à plusieurs ni une conversation suivie", () => {
+    const c = (o: Partial<Parameters<typeof serieFaitIgnorer>[0]>) =>
+      serieFaitIgnorer({
+        genre: "email-personne",
+        serie: SERIE_AVANT_IGNORANCE.email,
+        sujetsSuivis: 0,
+        tachesOuvertes: 0,
+        ...o,
+      });
+    expect(c({})).toBe(true);
+    expect(c({ serie: SERIE_AVANT_IGNORANCE.email - 1 })).toBe(false);
+    expect(c({ genre: "email-fil", serie: 99 })).toBe(false);
+    expect(c({ sujetsSuivis: 1 })).toBe(false);
+    expect(c({ tachesOuvertes: 1 })).toBe(false);
+    // WhatsApp a son seuil, plus haut : on y parle à une personne.
+    expect(c({ genre: "whatsapp" })).toBe(
+      SERIE_AVANT_IGNORANCE.email >= SERIE_AVANT_IGNORANCE.whatsapp,
+    );
+    expect(
+      c({ genre: "whatsapp", serie: SERIE_AVANT_IGNORANCE.whatsapp }),
+    ).toBe(true);
   });
 });

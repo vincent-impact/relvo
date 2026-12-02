@@ -27,8 +27,9 @@
 // `--limite` borne les événements joués par compte ; `--plafond` (6 € par
 // défaut) arrête les appels quand la passe a coûté ce montant.
 //
-// Les groupes WhatsApp sont hors du banc (M31.11). L'identité des
-// conversations du nouveau modèle est calculée en mémoire (`lecture/etat.ts`).
+// Les groupes WhatsApp sont hors du banc (M31.11). Le banc n'a aucune règle
+// d'identité à lui : son état de départ est le plan de la reprise, et chaque
+// e-mail est rangé par la fonction de la réception (`lecture/etat.ts`).
 
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";

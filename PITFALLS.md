@@ -997,3 +997,21 @@ plus petit que l'étendue des passes d'une même version n'est pas un effet. Ce 
 sûrement d'une seule passe : le coût par appel, la taille de l'entrée, la part relue en cache.
 La justesse, elle, ne se lit d'aucune : elle se juge sur des cas écrits (`--cas`) et sur des
 décisions relues.
+
+### #87 — Un banc qui recalcule une règle à sa façon mesure sa façon, pas la règle
+
+**Symptôme** : le banc d'essai de la lecture laisse la moitié des messages sans sujet, et l'étude
+bâtit ses chiffres dessus. Le jour où il passe par la règle d'identité réellement livrée, les
+mêmes messages de la même semaine restent sans sujet aux deux tiers ou aux trois quarts — et
+les e-mails à plusieurs presque tous.
+
+**Cause** : le banc, parti du script de l'étude, calculait l'identité des conversations **lui-même**
+— et tenait pour un identifiant de fil ce que l'agrégateur envoie (#85). La règle livrée, plus
+prudente, ouvre d'autres conversations : des fils sans passé, que seule la liaison peut
+rattacher. Rien n'était faux dans le banc pris seul ; il ne mesurait simplement plus ce qui
+allait tourner.
+
+**Règle** : un outil de mesure n'a **aucune règle métier à lui**. Il appelle la fonction du
+produit — ici `planifierReprise` et `rangerEmail`, par `@relvo/db/reprise` — ou il ne mesure rien
+d'utilisable. Quand une règle se construit après la mesure, on rebranche l'outil **avant** de
+régler quoi que ce soit dessus, et on tient les chiffres d'avant pour ceux d'une autre règle.

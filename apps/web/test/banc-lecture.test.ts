@@ -1,9 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Conv, Donnees, Msg } from "../scripts/evaluation/lecture/donnees";
+import type {
+  Conv,
+  Donnees,
+  EmailAvant,
+  Msg,
+} from "../scripts/evaluation/lecture/donnees";
 import {
-  cleDe,
   construireEtat,
   decouperEnEvenements,
 } from "../scripts/evaluation/lecture/etat";
@@ -21,10 +25,11 @@ import {
 import { rapportDeLaPasse } from "../scripts/evaluation/lecture/rapport";
 import type { SortieLecture } from "../src/server/ia/lecture";
 
-// LE BANC D'ESSAI DE LA LECTURE (M31.1), sans base ni modèle : ce qu'il refuse
-// (plus de sept jours, le détail hors de son propre compte, toute écriture),
-// l'identité des conversations qu'il simule, le découpage en salves, et une
-// passe entière jouée avec un faux modèle — dont le rapport ne porte que des
+// LE BANC D'ESSAI DE LA LECTURE (M31.1, M31.3), sans base ni modèle : ce
+// qu'il refuse (plus de sept jours, le détail hors de son propre compte, toute
+// écriture), l'état de départ qu'il tient de la reprise et de la règle de la
+// réception, le découpage en salves, ce qui ne coûte aucun appel, et une passe
+// entière jouée avec un faux modèle — dont le rapport ne porte que des
 // agrégats.
 
 const BANC = resolve(import.meta.dirname, "../scripts/evaluation");
@@ -102,6 +107,11 @@ describe("ce que le banc refuse", () => {
 // ── Un petit monde : un compte, Karim sur WhatsApp, un grossiste par e-mail ──
 
 const COMPTE = "c1";
+/** Deux boîtes : le relais Gmail donne un identifiant de fil, l'agrégateur non. */
+const GMAIL = "b-gmail";
+const AGREGATEUR = "b-agregateur";
+const KARIM = "karim@sauces.exemple.fr";
+const QUAI = "quai@transports.exemple.fr";
 const jour = (h: string) => `2026-12-01T${h}:00.000Z`;
 let n = 0;
 function msg(
@@ -116,10 +126,12 @@ function msg(
     exp: "33600000001@s.whatsapp.net",
     nom: "Karim Benali",
     objet: null,
+    objetNorme: null,
     sujetProd: null,
     pieces: 0,
     piecesNoms: [],
     thread: null,
+    canal: "wa",
     bruit: null,
     ...o,
   };
@@ -137,6 +149,63 @@ function conv(o: Partial<Conv> & { id: string }): Conv {
     verdict: "matter",
     cree: "2026-10-01T00:00:00.000Z",
     objet: null,
+    canal: "wa",
+    titre: "",
+    thread: null,
+    dernier: "2026-11-24T10:00:00.000Z",
+    ...o,
+  };
+}
+
+/** Une conversation e-mail d'aujourd'hui : un objet, un ensemble de destinataires. */
+function mail(
+  id: string,
+  participants: string[],
+  objet: string,
+  o: Partial<Conv> = {},
+): Conv {
+  return conv({
+    id,
+    type: "email_subject",
+    participants,
+    interlocuteur: participants[0] ?? null,
+    contact: null,
+    objet,
+    titre: objet,
+    canal: GMAIL,
+    ...o,
+  });
+}
+/** Un e-mail de la fenêtre, dans une de ces conversations. */
+function courriel(c: Conv, at: string, texte: string, o: Partial<Msg> = {}) {
+  return msg({
+    conv: c.id,
+    type: "email_subject",
+    at,
+    exp: c.interlocuteur,
+    nom: null,
+    objet: c.titre,
+    objetNorme: c.objet,
+    canal: c.canal,
+    texte,
+    ...o,
+  });
+}
+/** Un e-mail d'avant la fenêtre : ce que la reprise range. */
+function avantFenetre(
+  c: Conv,
+  id: string,
+  o: Partial<EmailAvant> = {},
+): EmailAvant {
+  return {
+    id,
+    compte: COMPTE,
+    conv: c.id,
+    canal: c.canal,
+    thread: null,
+    at: "2026-11-20T09:00:00.000Z",
+    recu: true,
+    sujet: null,
     ...o,
   };
 }
@@ -152,24 +221,22 @@ function monde(): Donnees {
         email: "moi@relvo.test",
         role: "admin",
         secteurs: ["food"],
-        boites: ["moi@relvo.test"],
+        boites: ["moi@relvo.test", "magasin@relvo.test"],
+        boitesAvecFil: [GMAIL],
         dirigeant: "Mam's Diallo",
         messageries: ["moi@relvo.test", "+33600000000"],
       },
     ],
     conversations: [
       conv({ id: "wa-karim" }),
-      conv({
-        id: "mail-lettre",
-        type: "email_subject",
-        participants: ["lettre@promo.exemple.fr"],
-        interlocuteur: "lettre@promo.exemple.fr",
-        contact: null,
-        nature: null,
-        verdict: null,
-        objet: "nos offres de décembre",
-      }),
+      mail(
+        "mail-lettre",
+        ["lettre@promo.exemple.fr"],
+        "nos offres de décembre",
+        { nature: null, verdict: null },
+      ),
     ],
+    emailsAvant: [],
     messages: [
       msg({
         conv: "wa-karim",
@@ -202,6 +269,8 @@ function monde(): Donnees {
         exp: "lettre@promo.exemple.fr",
         nom: "Promo",
         objet: "Nos offres de décembre",
+        objetNorme: "nos offres de décembre",
+        canal: GMAIL,
         texte: "Découvrez nos offres.",
         bruit: { regle: "lien-desabonnement", nature: "advertising" },
       }),
@@ -242,13 +311,12 @@ function monde(): Donnees {
         compte: COMPTE,
         sujet: "s-sauce",
         conv: "wa-karim",
+        message: "m-avant",
         titre: "Confirmer la quantité de sauce",
         date: null,
         cree: "2026-11-24T10:05:00.000Z",
       },
     ],
-    sujetDuFilAvant: {},
-    filsAPlusieurs: [],
     production: {
       appels: 5,
       eur: 0.004,
@@ -331,6 +399,8 @@ function fauxModele(prompts: string[]): Lire {
           resume: "Karim propose 20 seaux dès demain.",
         },
       };
+    } else if (nouveaux.includes("Merci")) {
+      sortie = { ...NEUTRE, creux: true, action: "a_considerer" };
     } else if (nouveaux.includes("RIB")) {
       sortie = {
         ...NEUTRE,
@@ -353,58 +423,182 @@ function fauxModele(prompts: string[]): Lire {
   };
 }
 
-describe("l'identité des conversations que le banc simule", () => {
-  const boites = new Set(["moi@relvo.test"]);
-  const mail = (participants: string[], objet = "devis montréal") =>
-    conv({
-      id: "x",
-      type: "email_subject",
-      participants,
-      interlocuteur: participants[0] ?? null,
-      objet,
+/** Un monde sans WhatsApp : seulement les conversations e-mail données. */
+function mondeEmail(o: {
+  conversations: Conv[];
+  emailsAvant?: EmailAvant[];
+  messages?: Msg[];
+  taches?: Donnees["taches"];
+}): Donnees {
+  const d = monde();
+  return {
+    ...d,
+    conversations: o.conversations,
+    emailsAvant: o.emailsAvant ?? [],
+    messages: o.messages ?? [],
+    avant: [],
+    taches: o.taches ?? [],
+  };
+}
+
+describe("l'état de départ : la reprise, puis la règle de la réception", () => {
+  it("avec une personne : une seule conversation, tous objets et toutes boîtes confondus", () => {
+    const devis = mail("c-devis", [KARIM], "devis");
+    const facture = mail(
+      "c-facture",
+      [KARIM, "magasin@relvo.test"],
+      "facture",
+      {
+        canal: AGREGATEUR,
+      },
+    );
+    const neuf = mail("c-neuf", [KARIM], "livraison de jeudi", {
+      cree: "2026-11-30T08:00:00.000Z",
     });
-
-  it("avec une personne : son adresse, tous objets confondus — et toutes les boîtes du compte sont « vous »", () => {
-    const a = cleDe(
-      mail(["karim@sauces.exemple.fr"], "devis"),
-      boites,
-      "fil-1",
-      false,
+    const etat = construireEtat(
+      mondeEmail({
+        conversations: [devis, facture, neuf],
+        emailsAvant: [
+          avantFenetre(devis, "a1", { sujet: "s-sauce" }),
+          avantFenetre(facture, "a2", { at: "2026-11-21T09:00:00.000Z" }),
+        ],
+        messages: [courriel(neuf, jour("08:00"), "La livraison est décalée.")],
+      }),
     );
-    const b = cleDe(
-      mail(["karim@sauces.exemple.fr", "moi@relvo.test"], "facture"),
-      boites,
-      "fil-2",
-      false,
-    );
-    expect(a.genre).toBe("email-personne");
-    expect(a.cle).toBe(b.cle);
+    expect([...etat.fils.keys()]).toEqual([`c1|email-personne:${KARIM}`]);
+    const karim = etat.fils.get(`c1|email-personne:${KARIM}`)!;
+    expect(karim.genre).toBe("email-personne");
+    expect([...karim.convs].sort()).toEqual(["c-devis", "c-facture", "c-neuf"]);
+    // L'actualité de départ est celle de la reprise : le sujet ouvert qu'elle porte.
+    expect(karim.actualite).toMatchObject({
+      titre: "Retard livraison sauce blanche",
+      sujet: "s-sauce",
+    });
+    expect([...karim.suivis]).toEqual(["s-sauce"]);
+    // Les fils déjà vus : l'e-mail de la fenêtre en ouvre un nouveau.
+    expect([...karim.filsVus].sort()).toEqual(["objet:devis", "objet:facture"]);
+    expect(etat.parCompte.get(COMPTE)!.map((e) => e.cle)).toEqual([karim.cle]);
   });
 
-  it("à plusieurs : le fil du fournisseur ; sans identifiant de fil, l'objet", () => {
-    const deux = ["karim@sauces.exemple.fr", "quai@transports.exemple.fr"];
-    const fil = cleDe(mail(deux), boites, "fil-9", false);
+  it("à plusieurs : le fil du fournisseur quand il en donne un, sinon l'objet — et le fil décide", () => {
+    const aDeux = mail("c-deux", [KARIM, QUAI], "palette narbonne", {
+      thread: "fil-9",
+    });
+    // La réponse à Karim seul, dans le même fil : elle y reste.
+    const aUn = mail("c-un", [KARIM], "palette narbonne", {
+      cree: "2026-11-30T08:00:00.000Z",
+    });
+    // La boîte de l'agrégateur ne donne pas de fil : l'objet en tient lieu.
+    const parObjet = mail("c-objet", [KARIM, QUAI], "bl manquant", {
+      canal: AGREGATEUR,
+      cree: "2026-11-30T08:00:00.000Z",
+    });
+    const etat = construireEtat(
+      mondeEmail({
+        conversations: [aDeux, aUn, parObjet],
+        emailsAvant: [avantFenetre(aDeux, "a1", { thread: "fil-9" })],
+        messages: [
+          courriel(aUn, jour("08:00"), "Je vous réponds à part.", {
+            thread: "fil-9",
+          }),
+          courriel(parObjet, jour("09:00"), "Il manque le BL."),
+          courriel(parObjet, jour("10:00"), "Je vous le renvoie."),
+        ],
+      }),
+    );
+    const fil = etat.fils.get(`c1|email-fil:${GMAIL}:fil:fil-9`)!;
     expect(fil.genre).toBe("email-fil");
-    expect(fil.cle).toBe("c1|fil:fil-9");
-    // Les participants changent, le fil reste.
-    expect(
-      cleDe(mail([...deux, "autre@x.fr"]), boites, "fil-9", false).cle,
-    ).toBe(fil.cle);
-    expect(cleDe(mail(deux), boites, null, false).cle).toBe(
-      "c1|fil:objet:devis montréal",
-    );
+    expect(fil.adresses).toEqual([KARIM, QUAI]);
+    const objet = [...etat.fils.values()].find((f) =>
+      f.cle.includes(`${AGREGATEUR}:objet:bl manquant`),
+    )!;
+    expect(objet.genre).toBe("email-fil");
+    // Aucune conversation « avec Karim » ne naît de la réponse à un seul.
+    expect(etat.fils.size).toBe(2);
+    const evenements = etat.parCompte.get(COMPTE)!;
+    expect(evenements.map((e) => e.cle)).toEqual([
+      fil.cle,
+      objet.cle,
+      objet.cle,
+    ]);
+    expect(etat.aPart.size).toBe(1);
   });
 
-  it("le fil décide : dans un fil devenu à plusieurs, une réponse à une seule personne y reste", () => {
-    const seul = mail(["karim@sauces.exemple.fr"]);
-    expect(cleDe(seul, boites, "fil-9", false).genre).toBe("email-personne");
-    expect(cleDe(seul, boites, "fil-9", true).cle).toBe("c1|fil:fil-9");
+  it("une conversation regroupée n'est ignorée que si toutes l'étaient — et une conversation qui a importé un message de la fenêtre ne l'était pas", () => {
+    const promo = "lettre@promo.exemple.fr";
+    const ignoree = (id: string, objet: string, o: Partial<Conv> = {}) =>
+      mail(id, [promo], objet, {
+        etat: "ignored",
+        ignorePar: "ai",
+        nature: "advertising",
+        ...o,
+      });
+    const toutes = construireEtat(
+      mondeEmail({
+        conversations: [ignoree("p1", "offres de novembre")],
+      }),
+    );
+    expect(toutes.fils.get(`c1|email-personne:${promo}`)!.ignoree).toBe(true);
+    expect(toutes.fils.get(`c1|email-personne:${promo}`)!.nature).toBe(
+      "publicite",
+    );
+
+    const uneActive = construireEtat(
+      mondeEmail({
+        conversations: [
+          ignoree("p1", "offres de novembre"),
+          mail("p2", [promo], "votre facture"),
+        ],
+      }),
+    );
+    expect(uneActive.fils.get(`c1|email-personne:${promo}`)!.ignoree).toBe(
+      false,
+    );
+
+    // Ignorée aujourd'hui, mais un de ses messages de la fenêtre a été importé :
+    // au début de la fenêtre, elle ne l'était pas.
+    const p3 = ignoree("p3", "offres de décembre");
+    const depuis = construireEtat(
+      mondeEmail({
+        conversations: [p3],
+        messages: [courriel(p3, jour("07:00"), "Découvrez nos offres.")],
+      }),
+    );
+    expect(depuis.fils.get(`c1|email-personne:${promo}`)!.ignoree).toBe(false);
+  });
+
+  it("les tâches suivent leur message dans la conversation où la reprise le range", () => {
+    const devis = mail("c-devis", [KARIM], "devis");
+    const etat = construireEtat(
+      mondeEmail({
+        conversations: [devis],
+        emailsAvant: [avantFenetre(devis, "a1")],
+        taches: [
+          {
+            id: "t1",
+            compte: COMPTE,
+            sujet: null,
+            conv: "c-devis",
+            message: "a1",
+            titre: "Répondre au devis",
+            date: null,
+            cree: "2026-11-20T09:05:00.000Z",
+          },
+        ],
+      }),
+    );
+    expect(
+      etat.fils
+        .get(`c1|email-personne:${KARIM}`)!
+        .taches.map((t) => [t.titre, t.sujet]),
+    ).toEqual([["Répondre au devis", null]]);
   });
 
   it("WhatsApp ne change pas : la conversation d'aujourd'hui", () => {
-    expect(cleDe(conv({ id: "wa-karim" }), boites, null, false)).toMatchObject({
-      cle: "c1|wa:wa-karim",
+    const etat = construireEtat(monde());
+    expect(etat.fils.get("c1|wa:wa-karim")).toMatchObject({
       genre: "whatsapp",
+      canal: "whatsapp",
     });
   });
 });
@@ -448,7 +642,7 @@ describe("une passe, jouée avec un faux modèle", () => {
     ]);
   });
 
-  it("range message par message, tient l'actualité et les tâches, et n'appelle pas pour le bruit ni le creux", async () => {
+  it("range message par message, tient l'actualité et les tâches, et n'appelle pas pour le bruit", async () => {
     const d = monde();
     const etat = construireEtat(d);
     const prompts: string[] = [];
@@ -460,27 +654,34 @@ describe("une passe, jouée avec un faux modèle", () => {
     });
 
     const parOrdre = [...r.lignes].sort((a, b) => a.at - b.at);
+    // Le « Merci ! » est LU : la conversation porte des tâches ouvertes, et un
+    // mot peut en régler une.
     expect(parOrdre.map((l) => l.issue)).toEqual([
       "filtre",
       "appel",
       "appel",
-      "creux",
+      "appel",
       "appel",
     ]);
-    expect(r.appels).toBe(3);
-    expect(prompts).toHaveLength(3);
+    expect(r.appels).toBe(4);
+    expect(prompts).toHaveLength(4);
     const decisions = parOrdre.flatMap((l) =>
       l.issue === "appel" ? [l.decision] : [],
     );
-    expect(decisions).toEqual(["nouveau", "entre-precedent", "sans-sujet"]);
+    expect(decisions).toEqual([
+      "nouveau",
+      "entre-precedent",
+      "sans-sujet",
+      "sans-sujet",
+    ]);
 
     // La palette ouvre un sujet ; le dépannage retourne dans le sujet de la sauce.
     expect(r.sujetsSimules).toHaveLength(1);
     const palette = [...etat.sujets.values()].find((s) => s.simule)!;
     expect(palette.titre).toBe("Palette de frites bloquée à Narbonne");
     expect(parOrdre[2]).toMatchObject({ sujet: "s-sauce", simule: false });
-    // Le « Merci ! » suit le sujet de l'actualité du moment, sans appel.
-    expect(parOrdre[3]).toMatchObject({ issue: "creux", sujet: "s-sauce" });
+    // Le « Merci ! », lu et dit creux par le modèle, ne crée rien.
+    expect(parOrdre[3]).toMatchObject({ creuxModele: true, taches: 0 });
 
     // Au deuxième appel, la lecture voit l'actualité écrite par le premier,
     // et le sujet de la sauce devenu « précédent ».
@@ -506,7 +707,7 @@ describe("une passe, jouée avec un faux modèle", () => {
     expect(karim.precedents).toEqual(["s-sauce", palette.id]);
 
     // Le détail existe pour qui l'a demandé ; il porte ce que le rapport tait.
-    expect(details).toHaveLength(3);
+    expect(details).toHaveLength(4);
     expect(details[0]!.messages[0]!.texte).toContain("palette de frites");
   });
 
@@ -517,7 +718,7 @@ describe("une passe, jouée avec un faux modèle", () => {
     const rapport = rapportDeLaPasse(d, etat, r).join("\n");
 
     expect(rapport).toContain("== VOLUME ==");
-    expect(rapport).toContain("appels : 3");
+    expect(rapport).toContain("appels : 4");
     expect(rapport).toContain("nouveaux sujets : 1");
     expect(rapport).toContain("tâches créées : 3");
     expect(rapport).toContain("sans sujet à la création : 1");
@@ -555,7 +756,7 @@ describe("une passe, jouée avec un faux modèle", () => {
       attenteMs: 0,
     });
     expect(r.appels).toBe(0);
-    expect(r.lignes.filter((l) => l.issue === "echec")).toHaveLength(3);
+    expect(r.lignes.filter((l) => l.issue === "echec")).toHaveLength(4);
     expect(r.sujetsSimules).toEqual([]);
 
     const d2 = monde();
@@ -569,6 +770,120 @@ describe("une passe, jouée avec un faux modèle", () => {
     expect(r2.appels).toBe(1);
     expect(
       r2.lignes.filter((l) => l.issue === "echec" && l.motif === "plafond"),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
+  });
+});
+
+describe("ce qui ne coûte aucun appel, dans une passe", () => {
+  const jamais: Lire = async () => {
+    throw new Error("aucun appel n'était attendu");
+  };
+
+  it("un message creux suit le sujet de l'actualité — e-mail compris, une fois nettoyé de ce qu'il cite", async () => {
+    const devis = mail("c-devis", [KARIM], "devis");
+    const d = mondeEmail({
+      conversations: [devis],
+      emailsAvant: [avantFenetre(devis, "a1", { sujet: "s-sauce" })],
+      messages: [
+        courriel(
+          devis,
+          jour("08:00"),
+          [
+            "Merci beaucoup",
+            "",
+            "Cordialement,",
+            "Karim Benali",
+            "",
+            "Le 30 nov. 2026 à 17:02, Mam's Diallo a écrit :",
+            "> Voici le devis signé, pouvez-vous confirmer la date de livraison ?",
+          ].join("\n"),
+        ),
+      ],
+    });
+    const r = await jouerPasse(d, construireEtat(d), {
+      lire: jamais,
+      parallele: 1,
+    });
+    expect(r.appels).toBe(0);
+    expect(r.lignes).toHaveLength(1);
+    expect(r.lignes[0]).toMatchObject({ issue: "creux", sujet: "s-sauce" });
+  });
+
+  it("un expéditeur déjà jugé n'est plus relu : sa conversation est ignorée, quel que soit le nouvel objet", async () => {
+    const promo = "lettre@promo.exemple.fr";
+    const ancienne = mail("p1", [promo], "offres de novembre", {
+      etat: "ignored",
+      ignorePar: "ai",
+      nature: "advertising",
+    });
+    // Un nouvel objet du même expéditeur : une conversation de plus, aujourd'hui.
+    const nouvelle = mail("p2", [promo], "offres de décembre", {
+      cree: "2026-12-01T06:59:00.000Z",
+    });
+    const d = mondeEmail({
+      conversations: [ancienne, nouvelle],
+      messages: [courriel(nouvelle, jour("07:00"), "Découvrez nos offres.")],
+    });
+    const r = await jouerPasse(d, construireEtat(d), {
+      lire: jamais,
+      parallele: 1,
+    });
+    expect(r.lignes.map((l) => l.issue)).toEqual(["non-importe"]);
+  });
+
+  it("deux « rien à faire » sans modèle font taire un expéditeur : le troisième message n'est plus importé", async () => {
+    const promo = "lettre@promo.exemple.fr";
+    const lettre = mail("p1", [promo], "nos offres", {
+      nature: null,
+      verdict: null,
+      cree: "2026-12-01T06:00:00.000Z",
+    });
+    const bruit = { regle: "lien-desabonnement", nature: "advertising" };
+    const d = mondeEmail({
+      conversations: [lettre],
+      messages: [
+        courriel(lettre, jour("07:00"), "Offre 1.", { bruit }),
+        courriel(lettre, jour("08:00"), "Offre 2.", { bruit }),
+        courriel(lettre, jour("09:00"), "Offre 3.", { bruit }),
+      ],
+    });
+    const etat = construireEtat(d);
+    const r = await jouerPasse(d, etat, { lire: jamais, parallele: 1 });
+    expect(
+      [...r.lignes].sort((a, b) => a.at - b.at).map((l) => l.issue),
+    ).toEqual(["filtre", "filtre", "non-importe"]);
+    expect(etat.fils.get(`c1|email-personne:${promo}`)).toMatchObject({
+      ignoree: true,
+      nature: "publicite",
+    });
+  });
+});
+
+describe("le fait « même fil », donné à la lecture", () => {
+  it("un e-mail qui répond dans un fil déjà rangé le sait ; un nouvel objet ouvre un nouveau fil", async () => {
+    const devis = mail("c-devis", [KARIM], "devis");
+    const autre = mail("c-autre", [KARIM], "inventaire de fin d'année", {
+      cree: "2026-11-30T08:00:00.000Z",
+    });
+    const d = mondeEmail({
+      conversations: [devis, autre],
+      emailsAvant: [avantFenetre(devis, "a1", { sujet: "s-sauce" })],
+      messages: [
+        courriel(devis, jour("08:00"), "Pouvez-vous valider le devis joint ?"),
+        courriel(autre, jour("09:00"), "Quand faites-vous l'inventaire ?"),
+      ],
+    });
+    const prompts: string[] = [];
+    const etat = construireEtat(d);
+    await jouerPasse(d, etat, { lire: fauxModele(prompts), parallele: 1 });
+    expect(prompts).toHaveLength(2);
+    const fait =
+      "Cet e-mail répond dans un fil dont les messages précédents sont dans le sujet SUB-0101.";
+    expect(prompts[0]).toContain(fait);
+    expect(prompts[1]).not.toContain(fait);
+    // Les deux fils sont désormais connus de la conversation.
+    expect(
+      [...etat.fils.get(`c1|email-personne:${KARIM}`)!.filsVus].sort(),
+    ).toEqual(["objet:devis", "objet:inventaire de fin d'année"]);
   });
 });

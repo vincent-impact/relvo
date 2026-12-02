@@ -33,6 +33,9 @@ const TYPES: TypeConversation[] = ["email_subject", "whatsapp_direct"];
  */
 const TEXTE_GARDE = 6000;
 
+/** E-mails d'avant la fenêtre chargés pour la reprise, au plus — au-delà, la passe est refusée. */
+const EMAILS_AVANT_MAX = 200_000;
+
 export type Msg = {
   id: string;
   compte: string;
@@ -42,6 +45,8 @@ export type Msg = {
   exp: string | null;
   nom: string | null;
   objet: string | null;
+  /** L'objet normalisé de sa conversation d'aujourd'hui (e-mail seulement). */
+  objetNorme: string | null;
   texte: string;
   /** ISO 8601 : reçu, sinon envoyé, sinon créé. */
   at: string;
@@ -50,8 +55,13 @@ export type Msg = {
   pieces: number;
   /** Ses pièces jointes, par leur nom et l'étiquette posée par Relvo. */
   piecesNoms: { nom: string; etiquette: string | null }[];
-  /** Le fil du fournisseur (e-mail seulement), ou null. */
+  /**
+   * L'identifiant de FIL du fournisseur — seulement pour un e-mail d'une boîte
+   * dont le fournisseur en donne un (`fournisseurDonneLeFil`, PITFALLS #85).
+   */
   thread: string | null;
+  /** La boîte (canal) par laquelle il est passé. */
+  canal: string;
   /**
    * Ce message entrant est écarté SANS MODÈLE : la règle qui conclut, et la
    * nature qu'elle pose. Deux sources — ce que le filtre a conclu en
@@ -72,7 +82,28 @@ export type Conv = {
   nature: string | null;
   verdict: string | null;
   cree: string;
+  /** L'objet normalisé d'une conversation e-mail. */
   objet: string | null;
+  canal: string;
+  titre: string;
+  /** L'identifiant de fil qu'elle a retenu, si son fournisseur en donne un. */
+  thread: string | null;
+  /** Sa dernière activité connue : dernier message, sinon dernier écarté, sinon sa création. */
+  dernier: string;
+};
+/**
+ * Un e-mail d'AVANT la fenêtre, réduit à ce que la reprise en lit (M30.7) :
+ * où il est, quand, dans quel sujet. Jamais son contenu.
+ */
+export type EmailAvant = {
+  id: string;
+  compte: string;
+  conv: string;
+  canal: string;
+  thread: string | null;
+  at: string;
+  recu: boolean;
+  sujet: string | null;
 };
 /** Un sujet qu'une conversation portait AVANT la fenêtre : jusqu'à quand, sur combien de messages. */
 export type Avant = { conv: string; sujet: string; dernier: string; n: number };
@@ -99,7 +130,10 @@ export type Compte = {
   email: string;
   role: string;
   secteurs: CompteLecture["secteurs"][number][];
+  /** « VOUS » par e-mail : les adresses de ses boîtes, et son e-mail de connexion. */
   boites: string[];
+  /** Les boîtes dont le fournisseur donne un identifiant de fil. */
+  boitesAvecFil: string[];
   /** Le dirigeant, nommé comme tel dans la partie fixe de l'appel. */
   dirigeant: string;
   /** Les boîtes et messageries ACTIVES : ce sur quoi le courrier arrive. */
@@ -111,6 +145,8 @@ export type TacheProd = {
   compte: string;
   sujet: string | null;
   conv: string;
+  /** Le message dont elle est née : c'est lui qu'elle suit. */
+  message: string;
   titre: string;
   date: string | null;
   cree: string;
@@ -122,14 +158,12 @@ export type Donnees = {
   comptes: Compte[];
   messages: Msg[];
   conversations: Conv[];
+  /** Les e-mails d'avant la fenêtre : la matière de la reprise. */
+  emailsAvant: EmailAvant[];
   avant: Avant[];
   sujets: SujetProd[];
   dossiers: Dossier[];
   taches: TacheProd[];
-  /** « compte|fil » → le sujet où étaient ses messages avant la fenêtre. */
-  sujetDuFilAvant: Record<string, string>;
-  /** « compte|fil » déjà à plusieurs avant la fenêtre. */
-  filsAPlusieurs: string[];
   /** Ce que la production a fait sur la même fenêtre — pour la comparaison. */
   production: {
     appels: number;
@@ -187,7 +221,14 @@ export async function chargerComptes(
       accountId: { in: comptes.map((c) => c.id) },
       type: { in: ["email", "whatsapp"] },
     },
-    select: { accountId: true, identifier: true, type: true, isActive: true },
+    select: {
+      id: true,
+      accountId: true,
+      identifier: true,
+      type: true,
+      isActive: true,
+      config: { select: { provider: true } },
+    },
   });
   return comptes.map((c) => {
     const siens = canaux.filter((b) => b.accountId === c.id);
@@ -196,9 +237,14 @@ export async function chargerComptes(
       email: c.email,
       role: c.role,
       secteurs: c.sectors,
-      boites: siens
-        .filter((b) => b.type === "email")
-        .map((b) => b.identifier.toLowerCase()),
+      boites: [
+        c.email,
+        ...siens.filter((b) => b.type === "email").map((b) => b.identifier),
+      ].map((a) => a.trim().toLowerCase()),
+      // Seul le relais Gmail donne un identifiant de fil (`fournisseurDonneLeFil`).
+      boitesAvecFil: siens
+        .filter((b) => b.type === "email" && b.config?.provider === "gmail")
+        .map((b) => b.id),
       dirigeant: `${c.firstName} ${c.lastName}`.trim(),
       messageries: siens
         .filter((b) => b.isActive)
@@ -224,14 +270,16 @@ export async function chargerDonnees(
     conversation: { type: { in: TYPES } },
   };
 
-  const [bruts, convs, avantBrut, sujets, dossiers, taches] = await Promise.all(
-    [
+  const avecFil = new Set(args.comptes.flatMap((c) => c.boitesAvecFil));
+  const [bruts, convs, avantBrut, sujets, dossiers, taches, emailsAvant] =
+    await Promise.all([
       db.message.findMany({
         where: { ...duBanc, ...dateDuMessage({ gte: debut, lt: fin }) },
         select: {
           id: true,
           accountId: true,
           conversationId: true,
+          channelId: true,
           direction: true,
           senderRaw: true,
           senderName: true,
@@ -242,7 +290,7 @@ export async function chargerDonnees(
           createdAt: true,
           subjectId: true,
           externalThreadId: true,
-          conversation: { select: { type: true } },
+          conversation: { select: { type: true, normalizedSubject: true } },
           attachments: {
             select: { name: true, aiLabel: true },
             orderBy: { createdAt: "asc" },
@@ -264,6 +312,11 @@ export async function chargerDonnees(
           triageVerdict: true,
           createdAt: true,
           normalizedSubject: true,
+          channelId: true,
+          title: true,
+          externalThreadId: true,
+          lastMessageAt: true,
+          unimportedLastAt: true,
         },
       }),
       db.message.groupBy({
@@ -317,6 +370,7 @@ export async function chargerDonnees(
           title: true,
           startDate: true,
           createdAt: true,
+          messageId: true,
           // La conversation d'une tâche est celle de son message.
           message: {
             select: {
@@ -326,8 +380,34 @@ export async function chargerDonnees(
           },
         },
       }),
-    ],
-  );
+      // Les e-mails d'avant la fenêtre, sans leur contenu : ce que la reprise
+      // range, du plus ancien au plus récent (M30.7).
+      db.message.findMany({
+        where: {
+          accountId: { in: ids },
+          conversation: { type: "email_subject" },
+          ...dateDuMessage({ lt: debut }),
+        },
+        take: EMAILS_AVANT_MAX + 1,
+        select: {
+          id: true,
+          accountId: true,
+          conversationId: true,
+          channelId: true,
+          externalThreadId: true,
+          direction: true,
+          receivedAt: true,
+          sentAt: true,
+          createdAt: true,
+          subjectId: true,
+        },
+      }),
+    ]);
+  if (emailsAvant.length > EMAILS_AVANT_MAX) {
+    throw new Error(
+      `plus de ${EMAILS_AVANT_MAX} e-mails avant la fenêtre : la passe est à découper par compte.`,
+    );
+  }
 
   const messages: Msg[] = bruts
     .map((m) => {
@@ -352,6 +432,7 @@ export async function chargerDonnees(
         exp: m.senderRaw,
         nom: m.senderName,
         objet: m.subjectLine,
+        objetNorme: email ? m.conversation.normalizedSubject : null,
         texte: texte.slice(0, TEXTE_GARDE),
         at: (m.receivedAt ?? m.sentAt ?? m.createdAt).toISOString(),
         sujetProd: m.subjectId,
@@ -360,7 +441,8 @@ export async function chargerDonnees(
           nom: a.name,
           etiquette: a.aiLabel,
         })),
-        thread: email ? m.externalThreadId : null,
+        thread: email && avecFil.has(m.channelId) ? m.externalThreadId : null,
+        canal: m.channelId,
         bruit: bruit ? { regle: bruit.regle, nature: "advertising" } : null,
       };
     })
@@ -390,48 +472,6 @@ export async function chargerDonnees(
     }
   }
 
-  // Les fils d'e-mails de la fenêtre, tels qu'ils étaient avant elle : où
-  // étaient rangés leurs messages, et s'ils comptaient déjà plusieurs participants.
-  const participantsDe = new Map(
-    convs.map((c) => [c.id, c.participantsRaw.length]),
-  );
-  const threads = [
-    ...new Set(messages.map((m) => m.thread).filter((t): t is string => !!t)),
-  ];
-  const sujetDuFilAvant: Record<string, string> = {};
-  const dernierDuFil = new Map<string, number>();
-  const filsAPlusieurs = new Set<string>();
-  for (const lot of parLots(threads, 500)) {
-    const anciens = await db.message.findMany({
-      where: {
-        accountId: { in: ids },
-        externalThreadId: { in: lot },
-        conversation: { type: "email_subject" },
-        ...dateDuMessage({ lt: debut }),
-      },
-      select: {
-        accountId: true,
-        externalThreadId: true,
-        conversationId: true,
-        subjectId: true,
-        receivedAt: true,
-        sentAt: true,
-        createdAt: true,
-      },
-    });
-    for (const m of anciens) {
-      const cle = `${m.accountId}|${m.externalThreadId}`;
-      if ((participantsDe.get(m.conversationId) ?? 0) > 1)
-        filsAPlusieurs.add(cle);
-      if (!m.subjectId) continue;
-      const t = (m.receivedAt ?? m.sentAt ?? m.createdAt).getTime();
-      if (t >= (dernierDuFil.get(cle) ?? 0)) {
-        dernierDuFil.set(cle, t);
-        sujetDuFilAvant[cle] = m.subjectId;
-      }
-    }
-  }
-
   return {
     debut,
     fin,
@@ -450,6 +490,24 @@ export async function chargerDonnees(
       verdict: c.triageVerdict,
       cree: c.createdAt.toISOString(),
       objet: c.normalizedSubject,
+      canal: c.channelId,
+      titre: c.title,
+      thread: avecFil.has(c.channelId) ? c.externalThreadId : null,
+      dernier: (
+        c.lastMessageAt ??
+        c.unimportedLastAt ??
+        c.createdAt
+      ).toISOString(),
+    })),
+    emailsAvant: emailsAvant.map((m) => ({
+      id: m.id,
+      compte: m.accountId,
+      conv: m.conversationId,
+      canal: m.channelId,
+      thread: avecFil.has(m.channelId) ? m.externalThreadId : null,
+      at: (m.receivedAt ?? m.sentAt ?? m.createdAt).toISOString(),
+      recu: m.direction === "incoming",
+      sujet: m.subjectId,
     })),
     avant: avantBrut
       .filter((a) => a.subjectId)
@@ -490,12 +548,11 @@ export async function chargerDonnees(
         compte: t.accountId,
         sujet: t.subjectId,
         conv: t.message!.conversationId,
+        message: t.messageId!,
         titre: t.title,
         date: t.startDate ? t.startDate.toISOString().slice(0, 10) : null,
         cree: t.createdAt.toISOString(),
       })),
-    sujetDuFilAvant,
-    filsAPlusieurs: [...filsAPlusieurs],
     production: await chargerProduction(db, ids, debut, fin),
   };
 }

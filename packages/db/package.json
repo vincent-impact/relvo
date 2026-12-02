@@ -15,6 +15,10 @@
     "./erreurs": {
       "types": "./src/domain/errors.ts",
       "default": "./src/domain/errors.ts"
+    },
+    "./reprise": {
+      "types": "./src/domain/reprise.ts",
+      "default": "./src/domain/reprise.ts"
     }
   },
   "main": "./src/index.ts",

@@ -1,0 +1,138 @@
+import { MESSAGERIE } from "../config";
+import {
+  normaliserBlancs,
+  retirerCitations,
+  retirerSignature,
+} from "../contexte/hygiene";
+import type { GenreConversation } from "./contexte";
+import { estCreux } from "./creux";
+
+// CE QUI NE COÛTE AUCUN APPEL (M31.3) — avant toute lecture, le code décide si
+// un appel au modèle est utile. Dans l'ordre :
+//
+//   1. LA CONVERSATION EST IGNORÉE — rien ne s'importe (la garde de réception,
+//      `domain/reception.ts`). C'est aussi ce qui fait qu'un expéditeur déjà
+//      jugé sans intérêt n'est plus relu : avec une conversation par adresse,
+//      l'ignorer suffit — il n'y a pas de mémoire d'expéditeur à part.
+//   2. LE FILTRE DE BRUIT — tous les messages sont reçus, et une règle sans
+//      modèle les a tous écartés (`pipeline/bruit`) : ils restent sans sujet,
+//      et allongent la série d'ignorance.
+//   3. LE MESSAGE CREUX — une politesse, un accusé, une réaction : il suit le
+//      sujet de l'actualité et ne récrit rien. JAMAIS quand la conversation
+//      porte une tâche ouverte : un « oui » peut la régler, et sans appel la
+//      lecture ne le verrait pas.
+//   4. Sinon, LA LECTURE — et le contexte dépend de l'état de la conversation :
+//      les candidats larges de la liaison ne partent que pour une conversation
+//      neuve ou un nouveau fil.
+//
+// Module PUR, tenu par une table de cas (`test/ia-lecture.test.ts`).
+
+/** Un message, tel que le code le voit avant toute lecture. */
+export type MessageAvantLecture = {
+  sens: "incoming" | "outgoing";
+  texte: string;
+  /** Le nombre de ses pièces jointes. */
+  pieces: number;
+  /** La règle sans modèle qui l'écarte, et la nature qu'elle pose — ou null. */
+  bruit: { regle: string; nature: string | null } | null;
+};
+
+export type EntreeAvantLecture = {
+  conversation: {
+    genre: GenreConversation;
+    ignoree: boolean;
+    /** Elle a une actualité : sans elle, c'est une conversation neuve. */
+    aActualite: boolean;
+    /** Ses tâches ouvertes, avec ou sans sujet. */
+    tachesOuvertes: number;
+  };
+  messages: readonly MessageAvantLecture[];
+  /**
+   * L'e-mail ouvre un NOUVEAU FIL dans sa conversation : ni l'identifiant de
+   * fil du fournisseur, ni son objet n'y ont déjà été vus. Toujours faux hors
+   * e-mail.
+   */
+  nouveauFil: boolean;
+};
+
+export type AvantLecture =
+  | { issue: "non-importe" }
+  | { issue: "filtre"; regle: string; nature: string | null }
+  | { issue: "creux" }
+  | {
+      issue: "lire";
+      /** Les candidats larges de la liaison partent : conversation neuve, ou nouveau fil. */
+      large: boolean;
+    };
+
+/**
+ * Un message est-il creux ? Un e-mail se juge NETTOYÉ de ses citations et de
+ * sa signature — « Merci, bien reçu » suivi de tout le fil cité est creux — ;
+ * une pièce jointe n'est jamais creuse.
+ */
+export function messageCreux(
+  m: Pick<MessageAvantLecture, "texte" | "pieces">,
+  genre: GenreConversation,
+): boolean {
+  if (m.pieces > 0) return false;
+  // Dans un e-mail de deux lignes, la signature arrive dès la première moitié :
+  // ici la formule de politesse coupe où qu'elle soit.
+  const texte =
+    genre === "whatsapp"
+      ? m.texte
+      : normaliserBlancs(retirerSignature(retirerCitations(m.texte), 0));
+  return estCreux({ texte, pieces: 0 });
+}
+
+export function avantLecture(e: EntreeAvantLecture): AvantLecture {
+  const c = e.conversation;
+  if (c.ignoree) return { issue: "non-importe" };
+
+  const tousEcartes =
+    e.messages.length > 0 &&
+    e.messages.every((m) => m.sens === "incoming" && m.bruit !== null);
+  if (tousEcartes) {
+    const { regle, nature } = e.messages[0]!.bruit!;
+    return { issue: "filtre", regle, nature };
+  }
+
+  if (
+    c.tachesOuvertes === 0 &&
+    e.messages.length > 0 &&
+    e.messages.every((m) => messageCreux(m, c.genre))
+  ) {
+    return { issue: "creux" };
+  }
+
+  return {
+    issue: "lire",
+    large: !c.aActualite || (c.genre !== "whatsapp" && e.nouveauFil),
+  };
+}
+
+/** Combien de « rien à faire » de bruit d'affilée avant d'ignorer une conversation, par canal. */
+export const SERIE_AVANT_IGNORANCE = {
+  email: 2,
+  whatsapp: MESSAGERIE.verdictsAvantIgnorance,
+} as const;
+
+/**
+ * La série d'ignorance fait-elle taire la conversation ? Jamais un fil à
+ * plusieurs — il ne s'ignore pas de lui-même —, jamais une conversation qu'un
+ * sujet suit ou qui porte une tâche ouverte.
+ */
+export function serieFaitIgnorer(c: {
+  genre: GenreConversation;
+  serie: number;
+  sujetsSuivis: number;
+  tachesOuvertes: number;
+}): boolean {
+  if (c.genre === "email-fil") return false;
+  if (c.sujetsSuivis > 0 || c.tachesOuvertes > 0) return false;
+  return (
+    c.serie >=
+    (c.genre === "whatsapp"
+      ? SERIE_AVANT_IGNORANCE.whatsapp
+      : SERIE_AVANT_IGNORANCE.email)
+  );
+}
