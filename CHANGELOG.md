@@ -6,6 +6,7 @@
 
 ## 2026-12-02
 
+- **Nouveau** — Supprimer une boîte e-mail n'efface plus les messages qu'une autre de vos boîtes a reçus dans la même conversation.
 - **Nouveau** — Dans l'échange avec Relvo, annuler la suppression d'une tâche la fait revenir exactement comme elle était.
 
 ## 2026-11-25

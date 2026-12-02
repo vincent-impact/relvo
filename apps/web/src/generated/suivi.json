@@ -257,6 +257,10 @@
       "entrees": [
         {
           "type": "new",
+          "texte": "Supprimer une boîte e-mail n'efface plus les messages qu'une autre de vos boîtes a reçus dans la même conversation."
+        },
+        {
+          "type": "new",
           "texte": "Dans l'échange avec Relvo, annuler la suppression d'une tâche la fait revenir exactement comme elle était."
         }
       ]
