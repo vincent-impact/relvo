@@ -28,6 +28,7 @@ import {
   identifiantsDeTaches,
   messageCreux,
   objetNu,
+  partirDuFil,
   proposerCandidats,
   referenceDans,
   serieFaitIgnorer,
@@ -37,7 +38,7 @@ import {
 
 // LA LECTURE EN CINQ QUESTIONS (M31), sans base ni modèle : ce qui ne coûte
 // aucun appel, la proposition des candidats, le contexte de l'appel, et la
-// DÉCISION — tenue par les huit cas écrits du jeu et par quelques cas limites.
+// DÉCISION — tenue par les douze cas écrits du jeu et par quelques cas limites.
 
 const jeu = jeuSchema.parse(
   JSON.parse(
@@ -132,7 +133,7 @@ function decider(args: {
 }
 
 describe("le jeu de cas écrits", () => {
-  it("porte les cas de l'étude, dont les trois issues de la liaison", () => {
+  it("porte les cas de l'étude, les trois issues de la liaison et les quatre règles de la continuité", () => {
     expect(jeu.cas.map((c) => c.id)).toEqual([
       "palette",
       "depannage",
@@ -142,7 +143,29 @@ describe("le jeu de cas écrits", () => {
       "transporteur",
       "tarifs",
       "livraisons",
+      "suite",
+      "voisin",
+      "fil-range",
+      "retour",
     ]);
+  });
+
+  it("le sujet précédent repris depuis une actualité sans sujet emporte l'échange", () => {
+    const c = jeu.cas.find((x) => x.id === "retour")!;
+    const ctx = contexteDuCas(jeu, c);
+    const d = deciderLecture({
+      natureTenue: c.conversation.nature,
+      aActualite: true,
+      sujetActu: null,
+      listes: ctx.listes,
+      origine: ctx.origine,
+      tacheDe: ctx.tacheDe,
+      sortie: c.reponse,
+    });
+    expect(d.chemin).toBe("entre-precedent");
+    expect(d.sujet?.ref).toBe("SUB-0101");
+    expect(d.emporteActualite).toBe(true);
+    expect(d.preuve).toContain("sauce blanche");
   });
 
   it("la liaison a trois issues : fort rattache, nul ouvre, faible ouvre « proche de »", () => {
@@ -236,6 +259,58 @@ describe("la décision", () => {
     expect(d.chemin).toBe("entre-c0");
     expect(d.sujet).toBe(palette);
     expect(d.preuve).toBe("Le BL de la palette.");
+  });
+
+  it("forte seulement sur un lien cité : sans lien, le message n'entre pas dans le sujet de l'actualité", () => {
+    for (const lien of [null, "", "   "]) {
+      const d = decider({
+        sujetActu: palette,
+        sortie: sortie({ continuite: "forte", lien }),
+      });
+      expect(d.forte).toBe(false);
+      expect(d.chemin).toBe("sans-sujet");
+    }
+  });
+
+  it("une actualité sans sujet ne ferme pas la porte des sujets précédents", () => {
+    // Les messages prolongent fortement une actualité que rien n'a rangée, et
+    // reprennent un sujet précédent de la conversation, preuve citée.
+    const d = decider({
+      aActualite: true,
+      sujetActu: null,
+      precedents: [sauce],
+      sortie: sortie({
+        continuite: "forte",
+        lien: "Le créneau proposé.",
+        precedent: "SUB-0101",
+        preuve_precedent: "La sauce en retard.",
+      }),
+    });
+    expect(d.chemin).toBe("entre-precedent");
+    expect(d.sujet).toBe(sauce);
+    // Le sujet repris emporte les messages de l'actualité sans sujet.
+    expect(d.emporteActualite).toBe(true);
+    // Quand l'actualité A un sujet et que la continuité est forte, elle l'emporte.
+    const c0 = decider({
+      sujetActu: palette,
+      precedents: [sauce],
+      sortie: sortie({
+        continuite: "forte",
+        lien: "…",
+        precedent: "SUB-0101",
+        preuve_precedent: "…",
+      }),
+    });
+    expect(c0.chemin).toBe("entre-c0");
+    // Sans continuité forte, le précédent n'emporte rien : une autre actualité commence.
+    const autre = decider({
+      aActualite: true,
+      sujetActu: null,
+      precedents: [sauce],
+      sortie: sortie({ precedent: "SUB-0101", preuve_precedent: "…" }),
+    });
+    expect(autre.chemin).toBe("entre-precedent");
+    expect(autre.emporteActualite).toBe(false);
   });
 
   it("sans actualité, une continuité « forte » ne compte pas", () => {
@@ -671,11 +746,11 @@ describe("la liaison, premier temps : les candidats", () => {
       }),
     );
     const ligne = prompt.split("\n").find((l) => l.startsWith("- SUB-0102"))!;
-    // Le résumé d'un candidat n'est pas coupé à 120 caractères comme celui d'un précédent.
+    // Le résumé est montré en entier, pour un candidat comme pour un précédent.
     expect(ligne).toContain("Le transporteur attend le BL signé.");
     expect(
       prompt.split("\n").find((l) => l.startsWith("- SUB-0090")),
-    ).not.toContain("Le transporteur attend le BL signé.");
+    ).toContain("Le transporteur attend le BL signé.");
     expect(ligne).toContain(
       "[objets de ses e-mails : « Palette Narbonne : BL signé »] [indices : mêmes participants, objet proche, actif hier]",
     );
@@ -1292,5 +1367,74 @@ describe("un appel est-il utile ? — la table de cas", () => {
     expect(
       c({ genre: "whatsapp", serie: SERIE_AVANT_IGNORANCE.whatsapp }),
     ).toBe(true);
+  });
+});
+
+describe("la continuité : le fil déjà rangé, et ce qu'on montre d'un sujet précédent", () => {
+  const AT = Date.parse("2026-12-02T09:00:00.000Z");
+  const devis = {
+    ref: "SUB-0130",
+    titre: "Devis toiture — chantier Dupont",
+    resume: "Le couvreur doit renvoyer son devis corrigé.",
+    etat: "open" as const,
+    at: AT - 3 * 86_400_000,
+  };
+
+  it("sans actualité, un e-mail qui répond dans un fil déjà rangé part de ce sujet", () => {
+    const d = partirDuFil({
+      actualite: null,
+      sujetActu: null,
+      sujetDuFil: devis,
+      at: AT,
+    });
+    expect(d).toEqual({
+      actualite: {
+        titre: "Devis toiture — chantier Dupont",
+        resume: "Le couvreur doit renvoyer son devis corrigé.",
+        at: devis.at,
+      },
+      sujetActu: devis,
+      duFil: true,
+    });
+  });
+
+  it("avec une actualité, elle reste : le sujet du fil est montré à côté, avec le fait", () => {
+    const actualite = { titre: "Planning", resume: "Semaine 50.", at: AT - 1 };
+    const d = partirDuFil({
+      actualite,
+      sujetActu: null,
+      sujetDuFil: devis,
+      at: AT,
+    });
+    expect(d).toEqual({ actualite, sujetActu: null, duFil: false });
+    // Et sans fil rangé, rien ne change.
+    expect(
+      partirDuFil({
+        actualite: null,
+        sujetActu: null,
+        sujetDuFil: null,
+        at: AT,
+      }),
+    ).toEqual({ actualite: null, sujetActu: null, duFil: false });
+    const { prompt, origine } = contexteLecture(
+      entree({ actualite, sujetDuFil: devis, at: AT }),
+    );
+    expect(prompt).toContain(
+      "Cet e-mail répond dans un fil dont les messages précédents sont dans le sujet SUB-0130.",
+    );
+    expect(origine.get("SUB-0130")).toBe("fil");
+  });
+
+  it("un sujet précédent est montré avec son résumé et la date où il a bougé", () => {
+    const { prompt } = contexteLecture(entree({ precedents: [devis], at: AT }));
+    expect(prompt).toContain(
+      "- SUB-0130 · Devis toiture — chantier Dupont (ouvert) — Le couvreur doit renvoyer son devis corrigé. [actif il y a 3 jours]",
+    );
+  });
+
+  it("la question des sujets précédents reste posée quand l'actualité n'a pas de sujet", () => {
+    expect(CONSIGNES_LECTURE).toContain(
+      "ou si elle est forte mais que l'actualité n'a PAS de sujet",
+    );
   });
 });

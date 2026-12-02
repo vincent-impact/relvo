@@ -3,6 +3,7 @@ import {
   avantLecture,
   contexteLecture,
   deciderLecture,
+  partirDuFil,
   proposerCandidats,
   referenceDans,
   serieFaitIgnorer,
@@ -468,19 +469,20 @@ export async function jouerPasse(
     if (eur > plafond)
       return { ...base, issue: "echec", motif: "plafond", sujet: null };
 
-    // 4. La lecture. Un e-mail qui répond dans un fil déjà rangé, dans une
-    //    conversation sans actualité : ce sujet fait l'actualité de départ.
-    if (!f.actualite && sFil) {
-      f.actualite = {
-        titre: sFil.titre.slice(0, 60),
-        resume: sFil.resume.slice(0, 200),
-        sujet: sFil.id,
-        at: sFil.at,
-      };
+    // 4. La lecture. Un e-mail qui répond dans un fil déjà rangé PART de ce
+    //    sujet (`partirDuFil`) : sans actualité, il fait celle de départ.
+    const depart = partirDuFil({
+      actualite: f.actualite,
+      sujetActu: f.actualite?.sujet
+        ? (etat.sujets.get(f.actualite.sujet) ?? null)
+        : null,
+      sujetDuFil: sFil,
+      at: e.at,
+    });
+    if (depart.duFil) {
+      f.actualite = { ...depart.actualite!, sujet: depart.sujetActu!.id };
     }
-    const sujetActu = f.actualite?.sujet
-      ? (etat.sujets.get(f.actualite.sujet) ?? null)
-      : null;
+    const sujetActu = depart.sujetActu;
     const precedents = f.precedents
       .map((id) => etat.sujets.get(id))
       .filter((s): s is Sujet => !!s && s !== sujetActu)
@@ -615,8 +617,8 @@ export async function jouerPasse(
             montreProd === "sujet précédent"
           )
             return referenceDans(s.precedent) === sProd!.ref
-              ? "désigné"
-              : "non désigné";
+              ? "repris"
+              : `non repris — continuité ${s.continuite}, actualité ${sujetActu ? "avec sujet" : "sans sujet"}`;
           return "non montré";
         };
         const prod = montreProd

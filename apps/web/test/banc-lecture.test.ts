@@ -1023,3 +1023,88 @@ describe("la liaison, dans une passe", () => {
     expect(prompts[0]).not.toContain("SUB-0200");
   });
 });
+
+describe("la continuité, dans une passe", () => {
+  it("un sujet précédent se reprend depuis une actualité sans sujet, et emporte ses messages", async () => {
+    const d: Donnees = {
+      ...monde(),
+      taches: [],
+      messages: [
+        msg({
+          conv: "wa-karim",
+          at: jour("09:00"),
+          texte: "Je peux passer jeudi matin, ça vous va ?",
+          sujetProd: "s-sauce",
+        }),
+        msg({
+          conv: "wa-karim",
+          at: jour("11:00"),
+          texte: "Jeudi 8 h alors, avec la sauce blanche en retard.",
+          sujetProd: "s-sauce",
+        }),
+      ],
+    };
+    const reponses: Partial<SortieLecture>[] = [
+      // Un créneau, sans lien cité avec le retard : une autre actualité commence, sans sujet.
+      {
+        continuite: "faible",
+        actualite: { titre: "Créneau jeudi", resume: "Karim propose jeudi." },
+      },
+      // Il prolonge ce créneau ET reprend le sujet du retard, preuve citée.
+      {
+        continuite: "forte",
+        lien: "Le créneau de jeudi.",
+        precedent: "SUB-0101",
+        preuve_precedent: "La sauce blanche en retard.",
+      },
+    ];
+    const prompts: string[] = [];
+    const lire: Lire = async ({ contexte }) => {
+      prompts.push(contexte.prompt);
+      return {
+        sortie: { ...NEUTRE, ...reponses[prompts.length - 1] },
+        eur: 0.0005,
+        jetons: {
+          entree: 600,
+          cacheLecture: 2000,
+          cacheEcriture: 0,
+          sortie: 300,
+          raisonnement: 100,
+        },
+        ms: 1200,
+      };
+    };
+    const etat = construireEtat(d);
+    const r = await jouerPasse(d, etat, { lire, parallele: 1 });
+    const [premier, second] = r.lignes;
+    if (premier?.issue !== "appel" || second?.issue !== "appel")
+      throw new Error("deux appels attendus");
+
+    // Au départ, le sujet du retard est l'actualité ; la première salve ne la continue pas.
+    expect(prompts[0]).toContain("Sujet de l'actualité : SUB-0101");
+    expect(premier.decision).toBe("sans-sujet");
+    expect(premier.prod).toMatchObject({
+      montre: "actualité",
+      dit: "continuité faible",
+      rejoint: false,
+    });
+    // À la seconde, l'actualité n'a pas de sujet, et le retard est un sujet
+    // précédent — montré avec son résumé et la date où il a bougé.
+    expect(prompts[1]).toContain("Sujet de l'actualité : aucun");
+    expect(prompts[1]).toMatch(
+      /- SUB-0101 · Retard livraison sauce blanche \(ouvert\) — .+ \[actif il y a \d+ jours\]/,
+    );
+    expect(second.decision).toBe("entre-precedent");
+    expect(second.emportes).toBe(1);
+    expect(second.prod).toMatchObject({
+      montre: "sujet précédent",
+      dit: "repris",
+      rejoint: true,
+    });
+    // L'actualité de la conversation est de nouveau celle du sujet.
+    expect(etat.fils.get("c1|wa:wa-karim")!.actualite?.sujet).toBe("s-sauce");
+    expect(rapportDeLaPasse(d, etat, r).join("\n")).toContain(
+      "montré comme sujet précédent ou fil déjà rangé — ce que le modèle en a dit : repris 1",
+    );
+  });
+});

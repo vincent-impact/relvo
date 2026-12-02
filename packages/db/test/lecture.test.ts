@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   createFolder,
   createSubject,
+  ecrireActualite,
   getLectureAccount,
+  getLectureConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
   listLectureSubjects,
@@ -228,5 +230,113 @@ describe("listLectureSubjects", () => {
     await createSubject(a.db, { title: "Chantier Dupont" });
     expect(await listLectureSubjects(b.db, b.account.id)).toEqual([]);
     expect(await listLectureSubjects(a.db, a.account.id)).toHaveLength(1);
+  });
+});
+
+// LA CONVERSATION POUR LA CONTINUITÉ (M31.4) — son actualité, le sujet de
+// cette actualité, et ses sujets précédents : ceux que ses messages portent,
+// du plus récent au plus ancien, jamais un sujet fermé.
+
+describe("getLectureConversation", () => {
+  it("rend l'actualité, son sujet, et les sujets précédents du plus récent au plus ancien", async () => {
+    const { account, db } = await makeAccount("continuite@relvo.test");
+    const boite = await canal(account.id, "email", "epinay@relvo.test");
+    const recu = async (externalId: string, jours: number) =>
+      (
+        await ingestInboundEmail(db, {
+          channelId: boite.id,
+          externalId,
+          senderRaw: KARIM,
+          subjectLine: "Commandes de décembre",
+          content: "…",
+          receivedAt: il_y_a(jours),
+        })
+      ).message;
+    const m1 = await recu("c-1", 9);
+    const m2 = await recu("c-2", 6);
+    const m3 = await recu("c-3", 4);
+    const m4 = await recu("c-4", 2);
+    await recu("c-5", 1); // sans sujet
+    expect(new Set([m1, m2, m3, m4].map((m) => m.conversationId)).size).toBe(1);
+    const sauce = await createSubject(db, { title: "Retard sauce blanche" });
+    const palette = await createSubject(db, { title: "Palette bloquée" });
+    const tarifs = await createSubject(db, { title: "Tarifs 2027" });
+    const ferme = await createSubject(db, { title: "Ancien litige" });
+    await ranger(m1.id, tarifs.id);
+    await ranger(m2.id, ferme.id);
+    await ranger(m3.id, sauce.id);
+    await ranger(m4.id, palette.id);
+    await updateSubjectStatus(db, ferme.id, "closed");
+    await updateSubjectStatus(db, tarifs.id, "validated");
+
+    // Sans actualité : rien à continuer, mais les sujets que ses messages portent.
+    const neuve = await getLectureConversation(db, m1.conversationId);
+    expect(neuve.actualite).toBeNull();
+    expect(neuve.sujetActualite).toBeNull();
+    expect(neuve.ignoree).toBe(false);
+    expect(neuve.precedents.map((s) => s.title)).toEqual([
+      "Palette bloquée",
+      "Retard sauce blanche",
+    ]);
+
+    // Son actualité est la palette : elle sort des précédents, le suivant y entre.
+    await ecrireActualite(db, {
+      conversationId: m1.conversationId,
+      title: "Palette bloquée à Narbonne",
+      summary: "Karim attend le BL signé.",
+      subjectId: palette.id,
+      at: m4.receivedAt!,
+    });
+    const lue = await getLectureConversation(db, m1.conversationId);
+    expect(lue.actualite).toEqual({
+      title: "Palette bloquée à Narbonne",
+      summary: "Karim attend le BL signé.",
+      at: m4.receivedAt,
+    });
+    expect(lue.sujetActualite).toMatchObject({
+      id: palette.id,
+      reference: palette.reference,
+      status: "open",
+    });
+    expect(lue.precedents.map((s) => [s.title, s.status])).toEqual([
+      ["Retard sauce blanche", "open"],
+      ["Tarifs 2027", "validated"],
+    ]);
+    // La limite se choisit ; le sujet fermé n'y est jamais.
+    expect(
+      (await getLectureConversation(db, m1.conversationId, 1)).precedents,
+    ).toHaveLength(1);
+    expect(
+      (await getLectureConversation(db, m1.conversationId, 10)).precedents.map(
+        (s) => s.title,
+      ),
+    ).not.toContain("Ancien litige");
+
+    // Une actualité dont le sujet est fermé reste, sans sujet.
+    await updateSubjectStatus(db, palette.id, "closed");
+    const apres = await getLectureConversation(db, m1.conversationId);
+    expect(apres.actualite?.title).toBe("Palette bloquée à Narbonne");
+    expect(apres.sujetActualite).toBeNull();
+    expect(apres.precedents.map((s) => s.title)).toEqual([
+      "Retard sauce blanche",
+      "Tarifs 2027",
+    ]);
+  });
+
+  it("ne lit pas la conversation d'un autre compte", async () => {
+    const a = await makeAccount("continuite-a@relvo.test");
+    const b = await makeAccount("continuite-b@relvo.test");
+    const boite = await canal(a.account.id, "email", "a-boite@relvo.test");
+    const { message } = await ingestInboundEmail(a.db, {
+      channelId: boite.id,
+      externalId: "x-1",
+      senderRaw: KARIM,
+      subjectLine: "Bonjour",
+      content: "…",
+      receivedAt: il_y_a(1),
+    });
+    await expect(
+      getLectureConversation(b.db, message.conversationId),
+    ).rejects.toThrow();
   });
 });

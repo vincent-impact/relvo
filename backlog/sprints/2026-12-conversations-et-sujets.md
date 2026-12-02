@@ -41,7 +41,16 @@
 > que le modèle rend tantôt fort, tantôt faible — le dirigeant relit les lectures de sa semaine
 > avant tout réglage (`ecarts`, « La liaison : des candidats qui repartent… »).
 >
-> **La suite** : M31.4, puis M31.6 à M31.9, chaque question réglée contre le banc. ⚠️ Deux
+> **La continuité est construite, non branchée** (septième tranche, plus bas) : M31.4 — un
+> sujet précédent se reprend aussi depuis une actualité sans sujet, « forte » exige un lien
+> cité, le fil déjà rangé est tenu par le cœur de la lecture. Effet mesuré : petit.
+>
+> **Le dirigeant a délégué la suite** (2026-12-02) : M30 à M33 se développent sans plan à
+> valider, il n'est interrompu que sur un point bloquant — pousser, lire le compte d'un testeur,
+> écrire sur des données réelles, lire le contenu de son courrier. Les décisions de détail se
+> consignent dans `ecarts`.
+>
+> **La suite** : M31.6 à M31.9, chaque question réglée contre le banc. ⚠️ Deux
 > versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
 > une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
 > dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
@@ -302,6 +311,31 @@ lecture seule : 0,075 €, 0,072 € et 0,072 €. ⚠️ **Aucun compte de test
 26) et la liaison rattache plus (3 à 6 entrées contre 1 ou 2), mais les passes s'écartent
 encore — une trentaine d'e-mails à plusieurs suivent le jugement porté sur le premier, fort une
 passe sur trois. Sur WhatsApp, l'écart avec la production est une affaire de continuité (M31.4).
+
+## La septième tranche — M31.4, la continuité (2026-12-02)
+
+**Ce qui est construit.**
+
+- **La décision** (`deciderLecture`) : « forte » ne vaut que sur un lien cité ; un sujet
+  précédent se reprend que la continuité soit faible ou que l'actualité n'ait pas de sujet, et
+  il emporte alors les messages de cette actualité.
+- **La question 1** (`consignes.ts`) : la phrase des sujets précédents, dite en deux cas.
+- **Le fil déjà rangé** : `partirDuFil` (`contexte.ts`), sortie du banc.
+- **Un sujet précédent** est montré avec son résumé entier et la date où il a bougé.
+- **La conversation se lit du domaine** : `getLectureConversation`
+  (`packages/db/src/domain/lecture.ts`) — actualité, sujet de l'actualité, sujets précédents.
+  Non branchée.
+- **Le banc** : le rapport dit ce qu'il advient d'un sujet précédent ; quatre cas écrits de
+  plus, douze en tout.
+
+**Vérifié.** Les tables de cas, une passe au faux modèle où le sujet précédent se reprend
+depuis une actualité sans sujet, la lecture du domaine sur la base de test. Trois passes de
+sept jours sur le seul compte du dirigeant, puis une de contrôle : 0,074 €, 0,071 €, 0,071 €
+et 0,076 €. ⚠️ **Aucun compte de testeur n'a été lu.**
+
+**Ce que la tranche a trouvé** (`ecarts`) : le trou est fermé, l'effet est petit — le jugement
+du modèle décide, et rien dans les agrégats ne dit s'il a raison. La formulation d'une question
+pèse autant que la règle.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

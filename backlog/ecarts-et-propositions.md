@@ -3190,6 +3190,54 @@ un à deux candidats par lecture ; un compte à plus de cent sujets en montrerai
 cette partie de l'appel n'est pas relue en cache. *« Proche de »* n'a pas de colonne : elle
 vient avec M31.9.
 
+### La continuité : une actualité sans sujet ne ferme plus la porte des sujets précédents
+
+**`tranché`** · Par le dirigeant, le 2026-12-02 — « oui pour les 8 points » du plan de M31.4.
+Le même jour, il a demandé que la suite de M30 à M33 se développe sans plan à valider, et de
+n'être interrompu que sur un point bloquant : les décisions de détail prises depuis sont
+consignées ici, avec leur raison.
+
+**Le trou du chemin.** Quand une salve prolongeait fortement une actualité sans sujet, les
+sujets précédents de la conversation étaient hors d'atteinte : la question 1 ne les demandait
+que si la continuité n'était pas forte, et la liaison les exclut — ils ne sont pas « ailleurs ».
+Le schéma de l'étude envoie ce cas à la liaison sans voir qu'elle ne les propose pas. Compté
+sur une passe du compte du dirigeant : 18 des 40 salves WhatsApp que la production avait rangées
+dans un sujet devenu « sujet précédent ». *Retenu* : la question des sujets précédents reste
+posée quand l'actualité n'a pas de sujet, avec la même exigence de preuve citée ; le sujet
+repris emporte les messages de cette actualité, comme le fait la liaison. *Écarté* : verser ces
+sujets dans les candidats de la liaison, moins exigeante.
+
+**Forte seulement sur un lien cité, tenu par le code.** La décision acceptait « forte » sans
+lien. Elle l'exige, comme elle exige la preuve d'un précédent et la chose commune d'une liaison.
+
+**Le fil déjà rangé part de son sujet** (`partirDuFil`) : dans une conversation sans actualité,
+le sujet du fil fait l'actualité de départ, sans appel ; il n'y entre que sur une continuité
+forte. La règle vivait dans le banc (`PITFALLS.md` #87).
+
+**Un sujet précédent est montré comme un candidat** : son résumé entier, et la date où il a
+bougé.
+
+**Mesuré**, sur le seul compte du dirigeant, la même fenêtre : trois passes, puis une de
+contrôle après avoir reformulé la question. Le sujet précédent que la production avait choisi
+est repris deux ou trois fois par passe (sur 12 à 22 lectures), contre zéro à deux avant. La
+part laissée sans sujet ne bouge pas au-delà du bruit entre passes (77 %, 50 %, 71 %, puis
+40 %). Le trou est fermé, mais l'effet est petit : quand la question est posée sur une actualité
+sans sujet que la salve prolonge, le modèle ne reprend le plus souvent pas le sujet précédent
+(13, 3 et 10 fois). Qui a raison ne se lit pas dans des agrégats.
+
+**La formulation compte.** La première phrase écrite pour la question — une incise dans une
+incise — donnait le cas écrit « retour » juste quatre fois sur six ; dite en deux cas séparés,
+neuf fois sur neuf. C'est la seconde qui est livrée.
+
+**Douze cas écrits.** Quatre de plus, un par règle : la suite (une réponse prolonge l'actualité
+et entre dans son sujet), le thème voisin (il n'entre pas), le fil déjà rangé, le retour au
+sujet précédent. Rejoués trois fois : dix ou onze justes ; la palette reste en échec (M31.6),
+les tarifs hésitent encore entre lien nul et lien faible.
+
+**Laissé pour M31.6.** Une quarantaine de lectures prolongent fortement une actualité sans
+sujet, et le modèle juge presque toujours que l'échange ne mérite pas de sujet — même au
+cinquième message. « Cela va se suivre » devrait se lire aussi de ce qui s'est déjà suivi.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

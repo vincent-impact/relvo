@@ -36,7 +36,7 @@ continuite — à quel point ils prolongent l'ACTUALITÉ de la conversation.
 - « faible » : le thème est voisin, ou c'est le même interlocuteur, mais rien ne relie explicitement les messages à l'actualité. Un mot commun — un pays, un produit, le nom d'une société — n'est PAS un lien.
 - « nulle » : ils parlent d'autre chose. Réponds aussi « nulle » quand la conversation n'a pas d'actualité.
 Dans le doute entre forte et faible, réponds faible. lien est null si la continuité n'est pas forte.
-precedent — seulement si la continuité n'est pas forte : la référence d'un des SUJETS PRÉCÉDENTS de la conversation que les nouveaux messages reprennent, avec la preuve citée dans preuve_precedent. Même exigence de preuve que pour « forte ». Sinon null, les deux.
+precedent — la référence d'un des SUJETS PRÉCÉDENTS de la conversation que les nouveaux messages reprennent, avec la preuve citée dans preuve_precedent. À juger dans deux cas : si la continuité n'est pas forte ; ou si elle est forte mais que l'actualité n'a PAS de sujet — l'échange que les messages prolongent relève peut-être d'un sujet précédent. Même exigence de preuve que pour « forte ». Sinon null, les deux.
 
 QUESTION 2 — LIAISON : les nouveaux messages parlent-ils de la même chose qu'un sujet ouvert ailleurs ?
 À ne juger que si les messages ne rejoignent ni le sujet de l'actualité par une continuité forte, ni un sujet précédent. Sinon liaison_sujet est null et liaison_force est « nul ».

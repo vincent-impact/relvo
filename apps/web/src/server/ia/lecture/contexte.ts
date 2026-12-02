@@ -1,5 +1,6 @@
 import { horodatageParis } from "@relvo/db/temps";
 import { blocMessage } from "../contexte/couches";
+import { activiteDe } from "./candidats";
 import { coucheInstant } from "../contexte/instant";
 import type { Contexte } from "../contexte/profils";
 import { blocCompteLecture, type CompteLecture } from "./compte";
@@ -38,6 +39,8 @@ export type SujetMontre = {
   titre: string;
   resume: string;
   etat: "open" | "validated";
+  /** Quand il a bougé pour la dernière fois (ms) — dit avec un sujet précédent. */
+  at?: number;
 };
 
 export type TacheMontree = {
@@ -132,7 +135,41 @@ const ETAT: Record<SujetMontre["etat"], string> = {
 };
 
 /** Caractères du résumé montrés : un sujet précédent, un candidat de la liaison. */
-export const RESUME_MONTRE = { precedent: 120, candidat: 300 } as const;
+export const RESUME_MONTRE = { precedent: 300, candidat: 300 } as const;
+
+/**
+ * UN FIL DÉJÀ RANGÉ (M31.4) — un e-mail qui répond dans un fil dont les
+ * messages précédents sont dans un sujet PART de ce sujet : dans une
+ * conversation sans actualité, il fait l'actualité de départ, sans appel au
+ * modèle. Il n'y ENTRE pas pour autant : seulement sur une continuité forte.
+ * Quand la conversation a déjà une actualité, elle reste, et le sujet du fil
+ * est montré parmi les sujets précédents, avec le fait.
+ */
+export function partirDuFil<S extends SujetMontre>(e: {
+  actualite: { titre: string; resume: string; at: number } | null;
+  sujetActu: S | null;
+  sujetDuFil: S | null;
+  /** L'instant de la lecture (ms) — la date de l'actualité de départ, faute de mieux. */
+  at: number;
+}): {
+  actualite: { titre: string; resume: string; at: number } | null;
+  sujetActu: S | null;
+  /** L'actualité rendue est celle du fil : la conversation n'en avait pas. */
+  duFil: boolean;
+} {
+  if (e.actualite || !e.sujetDuFil) {
+    return { actualite: e.actualite, sujetActu: e.sujetActu, duFil: false };
+  }
+  return {
+    actualite: {
+      titre: e.sujetDuFil.titre.slice(0, 60),
+      resume: e.sujetDuFil.resume.slice(0, 200),
+      at: e.sujetDuFil.at ?? e.at,
+    },
+    sujetActu: e.sujetDuFil,
+    duFil: true,
+  };
+}
 
 function ligneSujet(s: SujetMontre, resume = 0): string {
   return `- ${s.ref} · ${s.titre} (${ETAT[s.etat]})${resume && s.resume ? ` — ${s.resume.slice(0, resume)}` : ""}`;
@@ -213,7 +250,10 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   if (montres.length) {
     v.push(
       `\n# Sujets précédents de la conversation`,
-      ...montres.map((s) => ligneSujet(s, RESUME_MONTRE.precedent)),
+      ...montres.map(
+        (s) =>
+          `${ligneSujet(s, RESUME_MONTRE.precedent)}${s.at === undefined ? "" : ` [${activiteDe(Math.max(0, (e.at - s.at) / 86_400_000))}]`}`,
+      ),
     );
   }
 

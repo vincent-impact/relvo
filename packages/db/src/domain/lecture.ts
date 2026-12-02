@@ -9,7 +9,7 @@ import { arbreOrdonne } from "./folders";
 
 // LA LECTURE EN CINQ QUESTIONS (M31) — ce que le domaine en donne à lire.
 //
-// Deux projections :
+// Trois projections :
 //
 //   · LE COMPTE, la partie fixe de l'appel (M31.2). Elle ne porte RIEN de ce
 //     qui change avec le courrier — ni sujet ouvert, ni compteur, ni date :
@@ -19,6 +19,10 @@ import { arbreOrdonne } from "./folders";
 //     les adresses et les contacts des conversations qui les portent, les
 //     objets de leurs e-mails, la date de leur dernier message. Elle change
 //     avec le courrier, et se lit à chaque message.
+//
+//   · LA CONVERSATION, pour la continuité (M31.4) : son actualité, le sujet de
+//     cette actualité, et ses sujets précédents — ceux que ses messages
+//     portent, du plus récent au plus ancien.
 //
 // ⚠️ Aucun pipeline ne les appelle encore : la lecture n'est pas branchée.
 
@@ -214,4 +218,142 @@ export async function listLectureSubjects(
       dernierAt: new Date(dernier),
     };
   });
+}
+
+/** Un sujet tel que la continuité le montre. */
+export type LectureSubjectRef = {
+  id: string;
+  reference: string;
+  title: string;
+  summary: string;
+  status: "open" | "validated";
+  /** Quand il a bougé pour la dernière fois : son dernier message ou son ouverture, au plus récent. */
+  dernierAt: Date;
+};
+
+/** La conversation telle que la lecture la lit pour la continuité. */
+export type LectureConversationProjection = {
+  id: string;
+  /** La nature tenue, ou null tant que rien ne l'a posée. */
+  nature: string | null;
+  ignoree: boolean;
+  /** De quoi parlent ses derniers échanges — null tant que rien ne l'a écrite. */
+  actualite: { title: string; summary: string; at: Date } | null;
+  /** Le sujet de l'actualité — null s'il n'y en a pas, ou s'il est fermé : un sujet fermé ne se rouvre pas. */
+  sujetActualite: LectureSubjectRef | null;
+  /**
+   * Ses sujets précédents : ceux que ses messages portent, ouverts ou validés,
+   * hors celui de l'actualité, du plus récent au plus ancien DANS CETTE
+   * conversation — `limite` au plus.
+   */
+  precedents: LectureSubjectRef[];
+};
+
+/** Sujets précédents rendus par défaut : les deux que la lecture montre. */
+export const LECTURE_PRECEDENTS = 2;
+
+/**
+ * La conversation pour la continuité — quatre lectures, aucune écriture.
+ */
+export async function getLectureConversation(
+  db: TenantDb,
+  conversationId: string,
+  limite: number = LECTURE_PRECEDENTS,
+): Promise<LectureConversationProjection> {
+  const [conversation, parSujet] = await Promise.all([
+    db.conversation.findFirst({
+      where: { id: conversationId },
+      select: {
+        id: true,
+        nature: true,
+        status: true,
+        actualiteTitle: true,
+        actualiteSummary: true,
+        actualiteSubjectId: true,
+        actualiteAt: true,
+      },
+    }),
+    db.message.groupBy({
+      by: ["subjectId"],
+      where: { conversationId, subjectId: { not: null } },
+      _max: { receivedAt: true, sentAt: true, createdAt: true },
+    }),
+  ]);
+  const c = assertFound(conversation, "Conversation");
+  const quand = (m: {
+    receivedAt: Date | null;
+    sentAt: Date | null;
+    createdAt: Date | null;
+  }) =>
+    Math.max(m.receivedAt?.getTime() ?? 0, m.sentAt?.getTime() ?? 0) ||
+    (m.createdAt?.getTime() ?? 0);
+  // Quand chaque sujet a été vu pour la dernière fois DANS cette conversation.
+  const ici = new Map(
+    parSujet
+      .filter((g) => g.subjectId)
+      .map((g) => [g.subjectId!, quand(g._max)]),
+  );
+  const ids = [
+    ...new Set([
+      ...ici.keys(),
+      ...(c.actualiteSubjectId ? [c.actualiteSubjectId] : []),
+    ]),
+  ];
+  const [subjects, partout] = ids.length
+    ? await Promise.all([
+        db.subject.findMany({
+          where: {
+            id: { in: ids },
+            status: { in: [SubjectStatus.open, SubjectStatus.validated] },
+          },
+          select: {
+            id: true,
+            reference: true,
+            title: true,
+            summary: true,
+            status: true,
+            openedAt: true,
+          },
+        }),
+        db.message.groupBy({
+          by: ["subjectId"],
+          where: { subjectId: { in: ids } },
+          _max: { receivedAt: true, sentAt: true, createdAt: true },
+        }),
+      ])
+    : [[], []];
+  const dernier = new Map(
+    partout
+      .filter((g) => g.subjectId)
+      .map((g) => [g.subjectId!, quand(g._max)]),
+  );
+  const montrer = (s: (typeof subjects)[number]): LectureSubjectRef => ({
+    id: s.id,
+    reference: s.reference,
+    title: s.title,
+    summary: s.summary ?? "",
+    status: s.status === SubjectStatus.validated ? "validated" : "open",
+    dernierAt: new Date(Math.max(s.openedAt.getTime(), dernier.get(s.id) ?? 0)),
+  });
+  const actualite =
+    c.actualiteTitle !== null && c.actualiteAt !== null
+      ? {
+          title: c.actualiteTitle,
+          summary: c.actualiteSummary ?? "",
+          at: c.actualiteAt,
+        }
+      : null;
+  const duActu = subjects.find((s) => s.id === c.actualiteSubjectId) ?? null;
+  return {
+    id: c.id,
+    nature: c.nature,
+    ignoree: c.status === "ignored",
+    actualite,
+    sujetActualite: actualite && duActu ? montrer(duActu) : null,
+    precedents: subjects
+      .filter((s) => s.id !== duActu?.id && ici.has(s.id))
+      .sort((a, b) => (ici.get(b.id) ?? 0) - (ici.get(a.id) ?? 0))
+      .slice(0, Math.max(0, limite))
+      .map(montrer),
+  };
 }

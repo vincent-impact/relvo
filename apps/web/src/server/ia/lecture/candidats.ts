@@ -133,6 +133,15 @@ export function objetsProches(
   return communs >= 2 || (communs >= 1 && petit <= 2 && communs / petit >= 0.5);
 }
 
+/** Quand un sujet a bougé pour la dernière fois, tel que la lecture le lit. */
+export function activiteDe(jours: number): string {
+  return jours < 1
+    ? "actif aujourd'hui"
+    : jours < 2
+      ? "actif hier"
+      : `actif il y a ${Math.round(jours)} jours`;
+}
+
 /** Les objets d'un sujet à montrer avec lui : les proches d'abord, puis les plus récents. */
 function objetsAMontrer(
   duSujet: ReadonlySet<string>,
@@ -215,12 +224,7 @@ export function proposerCandidats<S extends SujetCandidat>(args: {
         }));
     if (!memeContact && !memesParticipants && !memeSociete && !objetProche)
       continue;
-    const activite =
-      jours < 1
-        ? "actif aujourd'hui"
-        : jours < 2
-          ? "actif hier"
-          : `actif il y a ${Math.round(jours)} jours`;
+    const activite = activiteDe(jours);
     trouves.push({
       sujet: s,
       indices: [

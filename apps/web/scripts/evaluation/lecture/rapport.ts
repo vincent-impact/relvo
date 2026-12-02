@@ -168,6 +168,16 @@ export function rapportDeLaPasse(
       ),
     )}`,
     `… ce que le modèle en a dit : ${dire(compter(K, (l) => l.prod!.dit))}`,
+    `montré comme sujet précédent ou fil déjà rangé — ce que le modèle en a dit : ${dire(
+      compter(
+        P.filter(
+          (l) =>
+            l.prod!.montre === "sujet précédent" ||
+            l.prod!.montre === "fil déjà rangé",
+        ),
+        (l) => l.prod!.dit,
+      ),
+    )}`,
     `montré comme actualité — ce que le modèle en a dit : ${dire(
       compter(
         P.filter((l) => l.prod!.montre === "actualité"),

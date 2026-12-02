@@ -690,6 +690,332 @@
         },
         "resume_sujet": null
       }
+    },
+    {
+      "id": "suite",
+      "ce_que_le_cas_tient": "Un message qui répond à ce dont parle l'actualité, lien cité, entre dans le sujet de l'actualité : Karim accuse réception du BL et annonce la livraison de la palette.",
+      "conversation": {
+        "genre": "whatsapp",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Palette de frites bloquée à Narbonne",
+        "resume": "Une palette est bloquée à Narbonne ; Karim demande le BL signé pour la libérer.",
+        "sujet": "SUB-0102",
+        "at": "2026-12-01T09:40:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "actualite"
+        },
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+          "etat": "open",
+          "role": "precedent"
+        }
+      ],
+      "taches": [
+        {
+          "titre": "Envoyer le BL signé à Karim",
+          "date": null,
+          "sujetRef": "SUB-0102"
+        }
+      ],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": null,
+          "texte": "Bien reçu le BL, merci. Le transporteur libère la palette demain matin, vous serez livré jeudi.",
+          "pieces": [],
+          "at": "2026-12-02T08:10:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["entre-c0"],
+        "sujet": "SUB-0102",
+        "tachesMin": 0,
+        "tachesMax": 0
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "forte",
+        "lien": "Karim accuse réception du BL demandé pour la palette bloquée.",
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [],
+        "action": "a_considerer",
+        "taches_reglees": ["T1"],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Palette libérée, livraison jeudi",
+          "resume": "Karim a reçu le BL ; le transporteur libère la palette demain, livraison jeudi."
+        },
+        "resume_sujet": "Le BL signé est reçu ; la palette est libérée demain et livrée jeudi."
+      }
+    },
+    {
+      "id": "voisin",
+      "ce_que_le_cas_tient": "Un thème voisin n'est pas un lien : Karim parle encore de frites, mais pas de la palette bloquée. La continuité est faible, le message n'entre pas dans le sujet de l'actualité.",
+      "conversation": {
+        "genre": "whatsapp",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Palette de frites bloquée à Narbonne",
+        "resume": "Une palette est bloquée à Narbonne ; Karim demande le BL signé pour la libérer.",
+        "sujet": "SUB-0102",
+        "at": "2026-12-01T09:40:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "actualite"
+        }
+      ],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": null,
+          "texte": "Au passage : pour les fêtes, vous voulez que je vous mette des frites en plus sur la commande de décembre ?",
+          "pieces": [],
+          "at": "2026-12-02T08:20:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["sans-sujet", "nouveau", "nouveau-proche"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "faible",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [
+          {
+            "titre": "Répondre à Karim sur les frites en plus pour décembre",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Karim demande s'il faut prévoir des frites en plus sur la commande de décembre.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Frites en plus pour les fêtes",
+          "resume": "Karim propose d'ajouter des frites à la commande de décembre et attend une réponse."
+        },
+        "resume_sujet": null
+      }
+    },
+    {
+      "id": "fil-range",
+      "ce_que_le_cas_tient": "Un e-mail qui répond dans un fil déjà rangé part de ce sujet : la conversation parle d'autre chose, le fait est donné, et l'e-mail entre dans le sujet de son fil sur une preuve citée.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Cabinet Lemoine",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Bilan 2026 : pièces à transmettre",
+        "resume": "Le cabinet comptable demande les relevés et les factures du dernier trimestre pour préparer le bilan.",
+        "sujet": "SUB-0120",
+        "at": "2026-11-30T15:00:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0120",
+          "titre": "Bilan 2026",
+          "resume": "Le cabinet Lemoine prépare le bilan 2026 et attend les pièces du dernier trimestre.",
+          "etat": "open",
+          "role": "actualite"
+        },
+        {
+          "ref": "SUB-0121",
+          "titre": "Attestation de vigilance URSSAF",
+          "resume": "Un client demande l'attestation de vigilance ; le cabinet Lemoine doit la récupérer auprès de l'URSSAF.",
+          "etat": "open",
+          "role": "fil"
+        }
+      ],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Cabinet Lemoine",
+          "objet": "RE: Attestation de vigilance",
+          "texte": "Bonjour,\n\nSuite à votre relance, vous trouverez ci-joint l'attestation de vigilance à jour, valable jusqu'au 30 juin.\n\nBien cordialement,\nCabinet Lemoine",
+          "pieces": [
+            {
+              "nom": "attestation-vigilance-urssaf.pdf",
+              "etiquette": null
+            }
+          ],
+          "at": "2026-12-02T09:05:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["entre-fil"],
+        "sujet": "SUB-0121",
+        "tachesMin": 0,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": "SUB-0121",
+        "preuve_precedent": "Le cabinet envoie l'attestation de vigilance attendue, dans le même fil.",
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [],
+        "action": "a_considerer",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Attestation de vigilance reçue",
+          "resume": "Le cabinet Lemoine envoie l'attestation de vigilance à jour, valable jusqu'au 30 juin."
+        },
+        "resume_sujet": "L'attestation de vigilance à jour est reçue, valable jusqu'au 30 juin."
+      }
+    },
+    {
+      "id": "retour",
+      "ce_que_le_cas_tient": "Une actualité sans sujet ne ferme pas la porte des sujets précédents : Karim confirme le créneau dont on parlait — rien n'avait été rangé — et c'est la livraison de la sauce en retard. Le message reprend ce sujet précédent, qui emporte l'échange.",
+      "conversation": {
+        "genre": "whatsapp",
+        "nom": "Karim Benali",
+        "objet": null,
+        "participants": 1,
+        "nature": "professionnel"
+      },
+      "actualite": {
+        "titre": "Créneau de livraison jeudi",
+        "resume": "Karim propose de passer jeudi matin entre 8 h et 10 h ; le dirigeant doit confirmer.",
+        "sujet": null,
+        "at": "2026-12-01T17:00:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0101",
+          "titre": "Retard livraison sauce blanche",
+          "resume": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+          "etat": "open",
+          "role": "precedent"
+        },
+        {
+          "ref": "SUB-0102",
+          "titre": "Palette bloquée à Narbonne",
+          "resume": "Une palette de frites de Sauces du Sud est bloquée à Narbonne ; Karim attend le BL signé.",
+          "etat": "open",
+          "role": "precedent"
+        }
+      ],
+      "taches": [],
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Karim Benali",
+          "objet": null,
+          "texte": "C'est bon pour jeudi 8 h. Je vous amène les 20 seaux de dépannage et le reste de la sauce blanche qui était en retard.",
+          "pieces": [],
+          "at": "2026-12-02T08:40:00.000Z"
+        }
+      ],
+      "attendu": {
+        "chemin": ["entre-precedent"],
+        "sujet": "SUB-0101",
+        "tachesMin": 0,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "continuite": "forte",
+        "lien": "Karim confirme le créneau de jeudi matin proposé.",
+        "precedent": "SUB-0101",
+        "preuve_precedent": "Il livre les 20 seaux de dépannage et la sauce blanche en retard.",
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "taches": [
+          {
+            "titre": "Être présent pour la livraison de sauce",
+            "type": "other",
+            "date": "2026-12-03",
+            "heure": "08:00",
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Karim livre jeudi à 8 h.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "sujet_regle": false,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Livraison de la sauce jeudi 8 h",
+          "resume": "Karim livre jeudi à 8 h les 20 seaux de dépannage et le reste de la sauce blanche en retard."
+        },
+        "resume_sujet": "Karim livre jeudi à 8 h les 20 seaux de dépannage et le reste de la sauce en retard."
+      }
     }
   ]
 }

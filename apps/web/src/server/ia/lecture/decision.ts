@@ -10,8 +10,10 @@ import {
 // aux cinq questions. Les trois premières disent où va le message, et chacune
 // n'est écoutée que si la précédente a échoué :
 //
-//   1. CONTINUITÉ — forte sur l'actualité, il entre dans le sujet de
-//      l'actualité ; sinon un sujet précédent de la conversation, sur preuve ;
+//   1. CONTINUITÉ — forte sur l'actualité, LIEN CITÉ, il entre dans le sujet
+//      de l'actualité ; sinon — la continuité n'est pas forte, ou l'actualité
+//      n'a pas de sujet — un sujet précédent de la conversation, sur preuve :
+//      il emporte alors les messages de l'actualité sans sujet qu'il reprend ;
 //   2. LIAISON — sinon un sujet ouvert ailleurs, quand le lien est fort et que
 //      la chose commune est nommée ;
 //   3. OUVERTURE — sinon un nouveau sujet, s'il le mérite.
@@ -125,7 +127,8 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
   const s = e.sortie;
   const nature = e.natureTenue ?? s.nature;
   const peutSuivre = nature !== "personnel" && nature !== "indesirable";
-  const forte = s.continuite === "forte" && e.aActualite;
+  // Forte seulement sur un lien cité, et jamais sans actualité.
+  const forte = s.continuite === "forte" && e.aActualite && !!s.lien?.trim();
   const sujetActu = e.sujetActu;
 
   const merite = s.merite_sujet && peutSuivre && !s.creux;
@@ -170,11 +173,13 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     sujet = sujetActu;
     chemin = "entre-c0";
     preuve = s.lien;
-  } else if (!forte && precValide && peutSuivre) {
+  } else if (precValide && peutSuivre) {
+    // Ici la continuité n'est pas forte, ou l'actualité n'a pas de sujet.
     sujet = prec;
     chemin =
       e.origine.get(refPrec ?? "") === "fil" ? "entre-fil" : "entre-precedent";
     preuve = s.preuve_precedent;
+    emporteActualite = continueSansSujet;
   } else if (lienFort && peutSuivre) {
     sujet = lie;
     chemin = "entre-liaison";
