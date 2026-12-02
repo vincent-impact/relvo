@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Le second appel réparti</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de lecture, un schéma à deux colonnes reliées, un tableau, puis les décisions. */
+  :root {
+    --bg: #f6f5fa; --surface: #ffffff; --band: #eeecf5; --fg: #1c1a29; --muted: #585570;
+    --line: #c6c3d6; --ia: #5441c9; --ia-soft: #ebe8fb; --s2: #ad4f14; --s2-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 52px; }
+  header, section { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 36px); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.25; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+  h2 .no { font-size: 14px; color: var(--ia); }
+  p { margin: 0; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 66ch; }
+  .intro { max-width: 70ch; }
+  .note { font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); max-width: 74ch; font-size: 14px; }
+  .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.5; }
+  .focus { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 3; }
+  .res { fill: var(--surface); stroke: var(--fg); stroke-width: 2.2; }
+  .new { fill: var(--s2-soft); stroke: var(--s2); stroke-width: 2.2; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--fg); text-anchor: middle; }
+  .s { font-size: 12px; fill: var(--fg); text-anchor: middle; }
+  .a { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .ah { fill: var(--fg); }
+  .al { font-size: 12px; font-weight: 600; fill: var(--muted); }
+
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+  .case { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .case.sujet { border-color: var(--s2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--line); color: var(--fg); }
+  .tag.oui { background: var(--ia-soft); border-color: var(--ia-soft); }
+  .tag.sujet { background: var(--s2-soft); border-color: var(--s2-soft); }
+  blockquote { margin: 0; padding: 8px 12px; background: var(--band); border-radius: 10px; font-size: 14.5px; }
+  .case .key { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .case p { font-size: 14px; }
+  .case .old { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: auto; }
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card .kind { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .card .key { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .card p, .card li { font-size: 14px; }
+  .card ul, .card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14.5px; min-width: 720px; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td b.oui { color: var(--s2); }
+  .ask { counter-reset: q; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .ask li { counter-increment: q; background: var(--surface); border: 1px solid var(--ia); border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: 30px minmax(0, 1fr); }
+  .ask li::before { content: counter(q); font-family: var(--display); font-weight: 600; color: var(--ia); font-size: 17px; }
+  .ask b { display: block; }
+  .ask span { font-size: 14px; }
+  .idx { counter-reset: i; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 1px 9px; background: var(--ia-soft); margin: 1px 2px 1px 0; white-space: nowrap; }
+  td .fort { color: var(--s2); font-weight: 600; }
+  .l { font-size: 13px; font-weight: 600; fill: var(--fg); }
+  .h { font-size: 12px; font-weight: 600; fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Session de conception · proposition tranchée le 2 décembre 2026</span>
+    <h1>Le second appel, réparti dans la lecture</h1>
+    <p class="lede">Ce que le second appel écrit à l'ouverture d'un sujet trouve sa place dans les questions déjà définies : il n'a plus de raison d'exister à part.</p>
+  </header>
+
+  <section>
+    <h2><span class="no">1</span>De quoi on parle</h2>
+    <p class="intro">Aujourd'hui, trois appels au modèle se partagent le travail. Le <b>tri</b> lit chaque message et décide où il va. La <b>structuration</b>, le second appel, passe une fois quand un sujet vient de s'ouvrir. La <b>relecture</b> passe à chaque message d'un sujet déjà suivi.</p>
+    <p class="intro">La lecture en cinq questions remplace le tri et la relecture. Elle donne déjà le titre du sujet, son dossier, son résumé et ses tâches. Restent dix choses que la structuration et la relecture écrivent et que la lecture simulée n'écrit pas. La liste complète est dans le schéma.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>Où va chacune des dix choses</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 690" role="img" aria-label="Dix choses écrites aujourd'hui par le second appel et la relecture, et leur place dans la nouvelle lecture. Étiquettes, dossier proposé et question de Relvo vont dans l'ouverture. Le caractère urgent va dans l'action. L'attente d'un tiers va dans la résolution. Où on en est et la fiche du contact vont dans la mémoire. La prochaine étape et l'échéance sont déduites par le code. Le brouillon s'écrit à la demande.">
+          <defs>
+            <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+          </defs>
+          <text class="h" x="20" y="30">Écrit aujourd'hui à part</text>
+          <text class="h" x="640" y="30">Où cela va</text>
+          <rect class="n" x="20" y="50" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="77">Étiquettes du sujet</text>
+          <line class="a" x1="380" y1="72" x2="636" y2="72" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="106" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="133">Dossier proposé, quand aucun ne convient</text>
+          <line class="a" x1="380" y1="128" x2="636" y2="128" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="162" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="189">Question de Relvo, quand une information manque</text>
+          <line class="a" x1="380" y1="184" x2="636" y2="184" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="232" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="259">Sujet urgent</text>
+          <line class="a" x1="380" y1="254" x2="636" y2="254" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="302" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="329">En attente d'un tiers : de qui, de quoi</text>
+          <line class="a" x1="380" y1="324" x2="636" y2="324" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="372" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="399">Où on en est</text>
+          <line class="a" x1="380" y1="394" x2="636" y2="394" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="428" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="455">Fiche du contact, lue dans la signature</text>
+          <line class="a" x1="380" y1="450" x2="636" y2="450" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="498" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="525">Prochaine étape</text>
+          <line class="a" x1="380" y1="520" x2="636" y2="520" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="554" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="581">Échéance du sujet</text>
+          <line class="a" x1="380" y1="576" x2="636" y2="576" marker-end="url(#f)"/>
+          <rect class="n" x="20" y="624" width="360" height="44" rx="10"/>
+          <text class="l" x="36" y="651">Brouillon de réponse</text>
+          <line class="a" x1="380" y1="646" x2="636" y2="646" marker-end="url(#f)"/>
+          <rect class="ia" x="640" y="50" width="340" height="156" rx="10"/>
+          <text class="t" x="810" y="123">3 · Ouverture</text>
+          <text class="s" x="810" y="140">Une fois, à la naissance du sujet.</text>
+          <rect class="ia" x="640" y="232" width="340" height="44" rx="10"/>
+          <text class="t" x="810" y="250">4 · Action</text>
+          <text class="s" x="810" y="267">Dit si c'est urgent.</text>
+          <rect class="ia" x="640" y="302" width="340" height="44" rx="10"/>
+          <text class="t" x="810" y="320">5 · Résolution</text>
+          <text class="s" x="810" y="337">En cours, en attente, ou réglé.</text>
+          <rect class="ia" x="640" y="372" width="340" height="100" rx="10"/>
+          <text class="t" x="810" y="408">Mémoire</text>
+          <text class="s" x="810" y="425">Le résumé du sujet, tenu à jour.</text>
+          <text class="s" x="810" y="442">Le contact : sujet ou non.</text>
+          <rect class="n" x="640" y="498" width="340" height="100" rx="10"/>
+          <text class="t" x="810" y="543">Le code, sans modèle</text>
+          <text class="s" x="810" y="560">Lues des tâches ouvertes du sujet.</text>
+          <rect class="n" x="640" y="624" width="340" height="44" rx="10"/>
+          <text class="t" x="810" y="642">À la demande</text>
+          <text class="s" x="810" y="659">« Rédiger la réponse », sous la tâche.</text>
+        </svg>
+      </div>
+      <figcaption>Six choses entrent dans la lecture, deux se déduisent sans modèle, une ne s'écrit plus que sur demande. La continuité et la liaison ne reçoivent rien de plus. En violet : les questions posées au modèle.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>Ce que cela change sur la fiche d'un sujet</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Sur la fiche</th><th>Aujourd'hui</th><th>Avec la répartition</th></tr></thead>
+        <tbody>
+          <tr><td><b>Où on en est</b></td><td>Une phrase récrite à chaque message.</td><td>Le résumé du sujet, récrit seulement quand un message change où il en est.</td></tr>
+          <tr><td><b>Prochaine étape</b></td><td>Une ligne écrite par le modèle.</td><td>La première tâche ouverte du sujet. S'il n'y en a pas, ce qu'on attend d'un tiers.</td></tr>
+          <tr><td><b>Échéance</b></td><td>Une date écrite par le modèle.</td><td>La date la plus proche parmi ses tâches ouvertes.</td></tr>
+          <tr><td><b>En attente</b></td><td>Oui ou non, jugé à chaque message.</td><td>Une réponse de la résolution, qui dit de qui et de quoi.</td></tr>
+          <tr><td><b>Urgent</b></td><td>Jugé à chaque message.</td><td>Dit par l'action, quand le message porte un délai court ou un blocage.</td></tr>
+          <tr><td><b>Étiquettes</b></td><td>Posées à l'ouverture, complétées ensuite.</td><td>Posées à l'ouverture seulement.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>Pourquoi il y avait un second appel, et ce qu'on perd</h2>
+    <div class="cols">
+      <div class="card">
+        <span class="kind">La raison d'origine</span>
+        <span class="key">Le dossier n'était connu qu'après le tri</span>
+        <p>Les instructions d'un dossier et ses sujets déjà validés ne pouvaient être chargés qu'une fois le dossier choisi. D'où un appel pour choisir, un autre pour écrire.</p>
+        <p>Dans la nouvelle lecture, les instructions de tous les dossiers du compte et le registre des étiquettes entrent dans la partie fixe, relue en cache.</p>
+      </div>
+      <div class="card">
+        <span class="kind">Ce qu'on perd</span>
+        <span class="key">Les sujets validés semblables ne sont plus lus à l'ouverture</span>
+        <p>Ils servaient à écrire les tâches et le brouillon « comme la dernière fois ». Ils serviront encore au brouillon, quand vous le demandez.</p>
+      </div>
+      <div class="card">
+        <span class="kind">Ce qui n'est pas mesuré</span>
+        <span class="key">Une lecture qui répond à plus de choses répond-elle moins bien à chacune ?</span>
+        <p>Rien ne le mesure encore. Le banc d'essai le dira sur les cas écrits, avant toute bascule. Si la lecture y perd, le second appel revient, réduit à ce qui la gêne.</p>
+        <p>À gagner : environ 270 appels de moins par semaine pour les neuf comptes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">5</span>Tranché</h2>
+    <ol class="ask">
+      <li><div><b>Plus de second appel.</b><span>Ce qu'il écrivait part dans la lecture, selon le schéma. Il ne revient que si le banc d'essai montre que la lecture y perd.</span></div></li>
+      <li><div><b>La fiche d'un sujet se lit des tâches.</b><span>« Où on en est » devient le résumé tenu à jour ; « prochaine étape » et « échéance » se lisent des tâches ouvertes.</span></div></li>
+      <li><div><b>« En attente d'un tiers » devient une réponse de la résolution.</b><span>Trois réponses pour un sujet : en cours, en attente (de qui, de quoi), réglé.</span></div></li>
+      <li><div><b>La fiche du contact se complète pour toute conversation.</b><span>Aujourd'hui seulement quand un sujet s'ouvre ; demain dès qu'une signature se lit, sujet ou non, tant que la fiche n'est pas vérifiée.</span></div></li>
+      <li><div><b>Les étiquettes, le dossier proposé et la question de Relvo se posent une fois.</b><span>À la naissance du sujet, par l'ouverture. Les messages suivants n'en ajoutent plus.</span></div></li>
+    </ol>
+  </section>
+</div>
+
+</body>
+</html>

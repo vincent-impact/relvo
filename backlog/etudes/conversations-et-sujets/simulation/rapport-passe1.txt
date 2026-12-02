@@ -1,0 +1,110 @@
+== VOLUME ==
+messages: 5033 | événements: 3372 | conversations (ancien modèle): 1691 | conversations (nouveau): 1104
+  email: 1398 → 811
+  whatsapp: 293 → 293
+
+== ISSUES ==
+  filtre: 206 événements (6 %), 206 messages
+  creux: 112 événements (3 %), 151 messages
+  non-importe: 319 événements (9 %), 350 messages
+  appel: 2735 événements (81 %), 4326 messages
+  filtres par règle: Counter({'en-tete-desabonnement': 96, 'source-deja-ecartee': 58, 'lien-desabonnement': 52})
+  échecs: []
+
+== COÛT ==
+appels: 2735 | total: 1.064 € | par appel: 0.0389 centime
+entrée moy: 1717 jetons (dont relus en cache 1187 = 69 %) | sortie moy: 268 (dont raisonnement 127) | durée moy: 4.8 s
+  email: 1240 appels, 0.576 €, 0.0465 c/appel
+  whatsapp: 1495 appels, 0.488 €, 0.0326 c/appel
+par compte sur 7 j (€): [0.281, 0.262, 0.191, 0.097, 0.062, 0.055, 0.052, 0.05, 0.014]
+projeté sur 30 j : max 1.20 €, médiane 0.26 €, total 4.56 €
+PRODUCTION même fenêtre, hors groupes : 2814 appels, 2.153 € (0.0765 c/appel)
+    relecture email_subject 540 0.5899
+    relecture whatsapp_direct 1048 0.8376
+    structuration email_subject 124 0.1332
+    structuration whatsapp_direct 18 0.0197
+    tri email_subject 722 0.4013
+    tri whatsapp_direct 362 0.1715
+
+== SCORE (appels) ==
+tous: Counter({'sans_actualite': 950, 'fort': 931, 'nul': 584, 'faible': 270})
+actualité écrite par la simulation (1564): Counter({'fort': 778, 'nul': 481, 'faible': 221, 'sans_actualite': 84})
+actualité héritée de l'existant (298): Counter({'fort': 122, 'nul': 103, 'faible': 47, 'sans_actualite': 26})
+sans actualité (873): Counter({'sans_actualite': 840, 'fort': 31, 'faible': 2})
+action: Counter({'rien_a_faire': 980, 'a_considerer': 966, 'a_traiter': 789}) | nature: Counter({'professionnel': 1842, 'automatique': 529, 'personnel': 287, 'publicite': 67, 'indesirable': 10})
+avec tâche: 772 | creux (modèle): 803
+actualité récrite: 64 % | résumé de sujet récrit: 24 %
+
+== DÉCISIONS (appels) ==
+tous: Counter({'sans-sujet': 1321, 'entre-actualite': 935, 'nouveau': 295, 'nouveau-proche': 141, 'entre-autre': 43})
+actualité native: Counter({'entre-actualite': 726, 'sans-sujet': 631, 'nouveau': 125, 'nouveau-proche': 67, 'entre-autre': 15})
+score × tâche × décision:
+    ('sans_actualite', False, 'sans-sujet') 658
+    ('fort', False, 'entre-actualite') 346
+    ('fort', True, 'entre-actualite') 293
+    ('nul', False, 'sans-sujet') 280
+    ('fort', False, 'sans-sujet') 232
+    ('nul', False, 'entre-actualite') 198
+    ('faible', False, 'sans-sujet') 151
+    ('sans_actualite', True, 'nouveau') 140
+    ('nul', True, 'nouveau') 80
+    ('sans_actualite', False, 'entre-actualite') 67
+    ('faible', True, 'nouveau-proche') 64
+    ('fort', True, 'nouveau') 60
+    ('sans_actualite', True, 'nouveau-proche') 57
+    ('faible', False, 'entre-actualite') 31
+    ('sans_actualite', True, 'entre-autre') 28
+    ('nul', True, 'nouveau-proche') 20
+    ('faible', True, 'nouveau') 15
+    ('faible', True, 'entre-autre') 9
+    ('nul', True, 'entre-autre') 6
+rouvertures: 0
+
+== SUJETS ==
+sujets ouverts par la simulation: 436 | dont « proche de »: 141 | à une seule conversation: 419
+par compte: [157, 100, 82, 39, 18, 12, 12, 11, 5]
+PRODUCTION : sujets créés dans la fenêtre et portant ces messages: 143
+PRODUCTION : sujets antérieurs qui ont reçu des messages: 149
+SIMULATION : sujets antérieurs qui ont reçu des messages: 123
+
+== MESSAGE PAR MESSAGE : production × simulation ==
+  prod existant (2236): {'neuf': 975, 'aucun': 639, 'même sujet existant': 619, 'autre sujet existant': 3}
+  prod neuf (629): {'neuf': 441, 'aucun': 176, 'écarté sans appel': 10, 'autre sujet existant': 2}
+  prod aucun (2168): {'aucun': 1370, 'écarté sans appel': 546, 'neuf': 233, 'autre sujet existant': 19}
+
+== Là où la production rattachait à un sujet existant : que dit le score ? ==
+    ('fort', 'sans tâche', 'entre-actualite') 243
+    ('fort', 'tâche', 'entre-actualite') 186
+    ('nul', 'sans tâche', 'entre-actualite') 163
+    ('nul', 'sans tâche', 'sans-sujet') 148
+    ('faible', 'sans tâche', 'sans-sujet') 78
+    ('fort', 'sans tâche', 'sans-sujet') 77
+    ('sans_actualite', 'sans tâche', 'entre-actualite') 57
+    ('nul', 'tâche', 'nouveau') 57
+    ('faible', 'tâche', 'nouveau-proche') 50
+    ('sans_actualite', 'sans tâche', 'sans-sujet') 40
+    ('fort', 'tâche', 'nouveau') 29
+    ('faible', 'sans tâche', 'entre-actualite') 26
+    ('nul', 'tâche', 'nouveau-proche') 12
+    ('faible', 'tâche', 'nouveau') 10
+    ('sans_actualite', 'tâche', 'entre-autre') 7
+    ('faible', 'tâche', 'entre-autre') 6
+    ('sans_actualite', 'tâche', 'nouveau') 6
+    ('nul', 'tâche', 'entre-autre') 4
+    ('sans_actualite', 'tâche', 'nouveau-proche') 3
+
+== CONVERSATIONS (nouveau modèle) ==
+ignorées en fin de fenêtre: 225 sur 2639
+
+== CREUX SELON LE MODÈLE ==
+[(('whatsapp', 'sans_actualite', 'sans-sujet'), 229), (('whatsapp', 'nul', 'entre-actualite'), 189), (('whatsapp', 'nul', 'sans-sujet'), 91), (('whatsapp', 'fort', 'entre-actualite'), 68), (('whatsapp', 'sans_actualite', 'entre-actualite'), 65), (('email', 'sans_actualite', 'sans-sujet'), 33), (('whatsapp', 'fort', 'sans-sujet'), 33), (('whatsapp', 'faible', 'entre-actualite'), 31), (('whatsapp', 'faible', 'sans-sujet'), 21), (('email', 'fort', 'entre-actualite'), 14), (('email', 'nul', 'entre-actualite'), 9), (('email', 'fort', 'sans-sujet'), 9), (('email', 'nul', 'sans-sujet'), 8), (('email', 'sans_actualite', 'entre-actualite'), 2)]
+
+== NOUVEAUX SUJETS : par canal, par état de l'actualité ==
+Counter({('email', 'groupe'): 182, ('whatsapp', 'tête-à-tête'): 166, ('email', 'tête-à-tête'): 88})
+[(('sans actualité', 'sans_actualite'), 196), (('native', 'nul'), 84), (('native', 'faible'), 62), (('native', 'fort'), 45), (('héritée', 'nul'), 16), (('héritée', 'faible'), 16), (('sans actualité', 'fort'), 15), (('sans actualité', 'faible'), 1), (('native', 'sans_actualite'), 1)]
+nature des nouveaux sujets: Counter({'professionnel': 363, 'automatique': 63, 'publicite': 6, 'personnel': 4})
+par compte, simulation / production : [(157, 69), (100, 21), (82, 8), (39, 19), (18, 2), (12, 8), (12, 6), (11, 7), (5, 3)]
+
+== ENTRÉES DANS UN SUJET EXISTANT ==
+événements: 978 | vers un sujet d'avant la fenêtre: 381 | vers un sujet né dans la simulation: 597
+avec lien cité: 636 | creux: 378

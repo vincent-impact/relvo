@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Le chemin d'un message entrant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de lecture étroite, la figure seule prend toute la largeur. */
+  :root {
+    --bg: #f6f5fa;
+    --surface: #ffffff;
+    --band: #eeecf5;
+    --fg: #1c1a29;
+    --muted: #65627a;
+    --line: #c6c3d6;
+    --ia: #5441c9;
+    --ia-soft: #ebe8fb;
+    --door: #ad4f14;
+    --door-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --door: #f0a26c; --door-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --door: #f0a26c; --door-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+  .prose { max-width: 68ch; }
+  header { display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+  p { margin: 0; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 62ch; }
+
+  /* La figure */
+  figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .scroll { overflow-x: auto; border-radius: 14px; }
+  .scroll svg { display: block; width: 100%; min-width: 900px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); max-width: 72ch; font-size: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); padding: 0; margin: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .legend svg { flex: none; }
+
+  .band { fill: var(--band); }
+  .band-l { font-size: 10.5px; letter-spacing: .09em; fill: var(--muted); font-weight: 600; }
+  .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .d { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; }
+  .x { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.4; }
+  .door { fill: var(--door-soft); stroke: var(--door); stroke-width: 1.6; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--fg); text-anchor: middle; }
+  .s { font-size: 11.5px; fill: var(--muted); text-anchor: middle; }
+  .k { font-size: 9.5px; letter-spacing: .1em; font-weight: 600; fill: var(--ia); text-anchor: middle; }
+  .w { font-size: 11.5px; font-weight: 600; fill: var(--door); text-anchor: middle; }
+  .lbl { font-size: 11px; fill: var(--muted); font-weight: 500; }
+  .e { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+  .ed { fill: none; stroke: var(--door); stroke-width: 1.8; }
+  .ah { fill: var(--fg); }
+  .ahd { fill: var(--door); }
+
+  /* Les trois entrées */
+  .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .doorcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .doorcard h3 { margin: 0; font-family: var(--display); font-size: 16px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
+  .doorcard h3 b { color: var(--door); font-weight: 600; }
+  .doorcard p { font-size: 14px; }
+  .measure { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .measure strong { color: var(--fg); font-weight: 600; }
+  .total { font-size: 14px; color: var(--muted); }
+  .total strong { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 40px; }
+  .two > div { min-width: 0; }
+  .two h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  section > h2 { margin-bottom: 0; }
+  .source { font-size: 12.5px; color: var(--muted); }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Session de conception · ce que fait le code aujourd'hui</span>
+    <h1>Le chemin d'un message entrant</h1>
+    <p class="lede">De la réception aux tâches, étape par étape. En orange, les trois endroits où un message rejoint un sujet qui existe déjà.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1020 1354" role="img" aria-label="Graphe du traitement d'un message entrant : réception et rangement sans IA, puis le tri d'une conversation sans sujet, puis ce que Relvo écrit. Trois chemins mènent à un sujet existant et aboutissent tous à la relecture, qui ne peut pas refuser un message hors sujet.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
+          <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0 0 L10 5 L0 10 z"/></marker>
+        </defs>
+
+        <!-- bandes -->
+        <rect class="band" x="8" y="84" width="1004" height="316" rx="14"/>
+        <text class="band-l" x="28" y="108">RÉCEPTION ET RANGEMENT · SANS IA</text>
+        <rect class="band" x="8" y="416" width="1004" height="644" rx="14"/>
+        <text class="band-l" x="28" y="440">LE TRI · UNE CONVERSATION SANS SUJET</text>
+        <rect class="band" x="8" y="1076" width="1004" height="262" rx="14"/>
+        <text class="band-l" x="28" y="1100">CE QUE RELVO ÉCRIT</text>
+
+        <!-- départ -->
+        <rect class="n" x="360" y="16" width="280" height="52" rx="26"/>
+        <text class="t" x="500" y="38">Un message arrive</text>
+        <text class="s" x="500" y="55">e-mail · WhatsApp direct · groupe WhatsApp</text>
+        <path class="e" d="M500 68 V122" marker-end="url(#ah)"/>
+
+        <!-- D1 -->
+        <polygon class="d" points="334,124 666,124 680,154 666,184 334,184 320,154"/>
+        <text class="t" x="500" y="150">Conversation ignorée, ou message</text>
+        <text class="t" x="500" y="168">de plus de trente jours ?</text>
+        <path class="e" d="M320 154 H274" marker-end="url(#ah)"/>
+        <text class="lbl" x="297" y="147" text-anchor="middle">oui</text>
+        <rect class="x" x="30" y="128" width="240" height="52" rx="10"/>
+        <text class="t" x="150" y="150">Non importé</text>
+        <text class="s" x="150" y="167">la conversation en tient le compte</text>
+        <path class="e" d="M500 184 V210" marker-end="url(#ah)"/>
+        <text class="lbl" x="509" y="201">non</text>
+
+        <!-- P1 -->
+        <rect class="n" x="320" y="212" width="360" height="70" rx="10"/>
+        <text class="t" x="500" y="236">Rangé dans sa conversation</text>
+        <text class="s" x="500" y="254">e-mail : objet + destinataires</text>
+        <text class="s" x="500" y="270">WhatsApp : le contact, ou le groupe</text>
+        <path class="e" d="M500 282 V308" marker-end="url(#ah)"/>
+
+        <!-- D2 + porte A -->
+        <polygon class="d" points="334,310 666,310 680,345 666,380 334,380 320,345"/>
+        <text class="t" x="500" y="340">Un sujet tient déjà cette conversation ?</text>
+        <text class="s" x="500" y="359">e-mail : fil rattaché · WhatsApp : écoute ouverte</text>
+        <path class="ed" d="M680 345 H726" marker-end="url(#ahd)"/>
+        <text class="lbl" x="703" y="338" text-anchor="middle">oui</text>
+        <rect class="door" x="730" y="309" width="240" height="72" rx="10"/>
+        <text class="t" x="850" y="331">A · Rejoint le sujet d'office</text>
+        <text class="s" x="850" y="349">e-mail : pour toute la vie du fil</text>
+        <text class="s" x="850" y="365">WhatsApp : tant que l'écoute dure</text>
+        <path class="e" d="M500 380 V461" marker-end="url(#ah)"/>
+        <text class="lbl" x="509" y="396">non</text>
+
+        <!-- P2 salve -->
+        <rect class="n" x="320" y="463" width="360" height="58" rx="10"/>
+        <text class="t" x="500" y="487">WhatsApp : la salve se laisse arriver</text>
+        <text class="s" x="500" y="505">une minute ; seul son dernier message porte le tri</text>
+        <path class="e" d="M320 492 H274" marker-end="url(#ah)"/>
+        <rect class="x" x="30" y="456" width="240" height="72" rx="10"/>
+        <text class="t" x="150" y="478">Groupe sans mention</text>
+        <text class="s" x="150" y="496">lu deux fois par jour, par lot :</text>
+        <text class="s" x="150" y="512">même tri, seuil de confiance haut</text>
+        <path class="e" d="M500 521 V548" marker-end="url(#ah)"/>
+
+        <!-- D4 -->
+        <polygon class="d" points="334,550 666,550 680,580 666,610 334,610 320,580"/>
+        <text class="t" x="500" y="576">Publicité évidente, ou expéditeur</text>
+        <text class="t" x="500" y="594">déjà écarté trois fois ?</text>
+        <path class="e" d="M320 580 H274" marker-end="url(#ah)"/>
+        <text class="lbl" x="297" y="573" text-anchor="middle">oui</text>
+        <rect class="x" x="30" y="552" width="240" height="56" rx="10"/>
+        <text class="t" x="150" y="575">Ignorée, sans appel</text>
+        <text class="s" x="150" y="592">plus rien n'est importé de ce fil</text>
+        <path class="e" d="M500 610 V636" marker-end="url(#ah)"/>
+        <text class="lbl" x="509" y="627">non</text>
+
+        <!-- D5 + porte B -->
+        <polygon class="d" points="334,638 666,638 680,668 666,698 334,698 320,668"/>
+        <text class="t" x="500" y="664">Contact connu dont le seul sujet</text>
+        <text class="t" x="500" y="682">ouvert attend sa réponse ?</text>
+        <path class="ed" d="M680 668 H726" marker-end="url(#ahd)"/>
+        <text class="lbl" x="703" y="661" text-anchor="middle">oui</text>
+        <rect class="door" x="730" y="636" width="240" height="64" rx="10"/>
+        <text class="t" x="850" y="658">B · Rattaché sans appel</text>
+        <text class="s" x="850" y="676">à ce sujet, quoi que dise</text>
+        <text class="s" x="850" y="692">le nouveau fil</text>
+        <path class="e" d="M500 698 V724" marker-end="url(#ah)"/>
+        <text class="lbl" x="509" y="715">non</text>
+
+        <!-- P3 appel 1 -->
+        <rect class="ia" x="320" y="726" width="360" height="126" rx="10"/>
+        <text class="k" x="500" y="746">APPEL AU MODÈLE</text>
+        <text class="t" x="500" y="765">1 · Le tri</text>
+        <text class="s" x="500" y="784">Lit : le premier et les trois derniers messages,</text>
+        <text class="s" x="500" y="800">le profil de l'expéditeur, les dossiers, et jusqu'à</text>
+        <text class="s" x="500" y="816">20 sujets ouverts : référence et titre seulement.</text>
+        <text class="s" x="500" y="836">Rend : action, nature, confiance, sujet existant.</text>
+        <path class="e" d="M500 852 V878" marker-end="url(#ah)"/>
+
+        <!-- D6 + porte C -->
+        <polygon class="d" points="334,880 666,880 680,917 666,954 334,954 320,917"/>
+        <text class="t" x="500" y="906">Le modèle désigne un sujet existant ?</text>
+        <text class="s" x="500" y="925">nature professionnelle ou automatique, confiance</text>
+        <text class="s" x="500" y="941">moyenne ou haute, même s'il n'y a rien à faire</text>
+        <path class="ed" d="M680 917 H726" marker-end="url(#ahd)"/>
+        <text class="lbl" x="703" y="910" text-anchor="middle">oui</text>
+        <rect class="door" x="730" y="881" width="240" height="72" rx="10"/>
+        <text class="t" x="850" y="903">C · Rattaché au sujet désigné</text>
+        <text class="s" x="850" y="921">choisi sur son titre, sans voir</text>
+        <text class="s" x="850" y="937">ses interlocuteurs ni son résumé</text>
+        <path class="e" d="M500 954 V980" marker-end="url(#ah)"/>
+        <text class="lbl" x="509" y="971">non</text>
+
+        <!-- D7 -->
+        <polygon class="d" points="334,982 666,982 680,1012 666,1042 334,1042 320,1012"/>
+        <text class="t" x="500" y="1008">« À traiter », en confiance</text>
+        <text class="t" x="500" y="1026">moyenne ou haute ?</text>
+        <path class="e" d="M320 1012 H274" marker-end="url(#ah)"/>
+        <text class="lbl" x="297" y="1005" text-anchor="middle">non</text>
+        <rect class="x" x="30" y="976" width="240" height="72" rx="10"/>
+        <text class="t" x="150" y="998">Reste sans sujet</text>
+        <text class="s" x="150" y="1016">avec l'avis de Relvo ; ignorée</text>
+        <text class="s" x="150" y="1032">si « rien à faire » est certain</text>
+        <path class="e" d="M500 1042 V1114" marker-end="url(#ah)"/>
+        <text class="lbl" x="509" y="1056">oui</text>
+
+        <!-- P5 appel 2 -->
+        <rect class="ia" x="320" y="1116" width="360" height="94" rx="10"/>
+        <text class="k" x="500" y="1136">APPEL AU MODÈLE</text>
+        <text class="t" x="500" y="1155">2 · La structuration</text>
+        <text class="s" x="500" y="1174">Le sujet s'ouvre avec son titre et son dossier.</text>
+        <text class="s" x="500" y="1190">Relvo écrit résumé, situation, contact, tâches.</text>
+        <path class="e" d="M500 1210 V1252" marker-end="url(#ah)"/>
+
+        <!-- le rail des trois portes vers la relecture -->
+        <path class="ed" d="M970 345 H996"/>
+        <path class="ed" d="M970 668 H996"/>
+        <path class="ed" d="M970 917 H996"/>
+        <path class="ed" d="M996 345 V1163 H974" marker-end="url(#ahd)"/>
+
+        <!-- relecture -->
+        <rect class="ia" x="730" y="1108" width="240" height="110" rx="10"/>
+        <text class="k" x="850" y="1128">APPEL AU MODÈLE</text>
+        <text class="t" x="850" y="1147">La relecture</text>
+        <text class="s" x="850" y="1165">récrit le résumé et la situation,</text>
+        <text class="s" x="850" y="1181">ajoute, coche ou retire des tâches</text>
+        <text class="w" x="850" y="1203">aucune sortie « hors sujet »</text>
+        <path class="e" d="M850 1218 V1286 H684" marker-end="url(#ah)"/>
+
+        <!-- tâches -->
+        <rect class="n" x="320" y="1254" width="360" height="64" rx="10"/>
+        <text class="t" x="500" y="1281">Les tâches du sujet</text>
+        <text class="s" x="500" y="1299">chacune garde le message dont elle vient</text>
+      </svg>
+    </div>
+    <ul class="legend">
+      <li><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><polygon class="d" points="5,1 25,1 29,8 25,15 5,15 1,8"/></svg>Question tranchée par le code</li>
+      <li><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><rect class="ia" x="1" y="1" width="28" height="14" rx="4"/></svg>Appel au modèle</li>
+      <li><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><rect class="door" x="1" y="1" width="28" height="14" rx="4"/></svg>Entrée dans un sujet existant</li>
+      <li><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true"><rect class="x" x="1" y="1" width="28" height="14" rx="4"/></svg>Le message ne va pas plus loin</li>
+    </ul>
+    <figcaption>Trois chemins mènent à un sujet existant. A et B ne lisent pas le message ; C choisit le sujet sur son titre. Les trois aboutissent à la relecture, qui doit récrire le résumé et n'a aucun moyen de dire que le message parle d'autre chose.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Les trois entrées dans un sujet existant</h2>
+    <div class="doors">
+      <article class="doorcard">
+        <h3><b>A</b>Au rangement</h3>
+        <p>Le fil e-mail est déjà rattaché, ou une écoute WhatsApp est ouverte. Le message rejoint le sujet avant toute lecture.</p>
+        <p>Sur WhatsApp, l'écoute ne s'arrête qu'à la validation ou à la fermeture du sujet, ou à la main. Un fil ne nourrit qu'un sujet ouvert à la fois.</p>
+        <p class="measure"><strong>1 écoute sur 10</strong> a capté plus de 110 messages.</p>
+      </article>
+      <article class="doorcard">
+        <h3><b>B</b>Par l'expéditeur</h3>
+        <p>Un contact connu n'a qu'un sujet ouvert, ce sujet attend sa réponse et a bougé depuis moins de trente jours. Son nouveau fil y entre, sans appel au modèle.</p>
+        <p class="measure"><strong>43</strong> rattachements en trente jours.</p>
+      </article>
+      <article class="doorcard">
+        <h3><b>C</b>Par le modèle</h3>
+        <p>Le tri désigne un sujet parmi vingt lignes « référence · titre ». Une confiance moyenne suffit, même quand il juge qu'il n'y a rien à faire.</p>
+        <p class="measure"><strong>Environ 520</strong> rattachements en trente jours.</p>
+      </article>
+    </div>
+    <p class="total">Sur la même période, Relvo a rattaché <strong>560</strong> conversations à un sujet existant et ouvert <strong>418</strong> sujets.</p>
+    <p class="source">Mesures : base de production en lecture seule, tous comptes, trente jours au 30 novembre 2026. La porte A n'est pas comptée en messages.</p>
+  </section>
+
+  <section>
+    <h2>Ce que le tri sait de l'expéditeur</h2>
+    <div class="two">
+      <div>
+        <h3>Il lit</h3>
+        <ul class="plain">
+          <li>S'il est connu du carnet, son nom, son entreprise, son rôle.</li>
+          <li>Combien de sujets ses fils ont ouverts, combien ont été validés.</li>
+          <li>Son dossier habituel.</li>
+          <li>Combien de fois il a été ignoré, et pour quelle raison.</li>
+          <li>Les références de ses sujets ouverts, en attente ou non.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Il ne lit pas</h3>
+        <ul class="plain">
+          <li>La note que Relvo tient sur ce contact.</li>
+          <li>Ses autres fils e-mail, passés ou en cours.</li>
+          <li>Le résumé, les interlocuteurs et le dossier des sujets ouverts.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>D'où viennent les tâches</h2>
+    <p>Un sujet neuf reçoit ses tâches de la structuration. Un sujet existant les reçoit de la relecture, qui en ajoute, coche celles que le message règle et retire celles qu'il rend caduques. Dans les deux cas, la tâche garde en base le message dont elle vient.</p>
+  </section>
+</div>
+
+</body>
+</html>

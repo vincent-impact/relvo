@@ -41,6 +41,7 @@ compte personnel, **même « en attendant »** — c'est exactement ce qui ne se
 | [`backlog/definition-of-done.md`](backlog/definition-of-done.md) | Les conditions de clôture d'un item. Non négociables |
 | [`backlog/ecarts-et-propositions.md`](backlog/ecarts-et-propositions.md) | **L'historique des décisions** — le seul endroit du dépôt où il est à sa place |
 | [`backlog/suivi-client.md`](backlog/suivi-client.md) | La **page de suivi du client** : ses sources, sa liste blanche, ce qui n'est **jamais** publié |
+| [`backlog/etudes/`](backlog/etudes/) | Les **études** : un modèle conçu avant d'être construit, avec ses schémas. Elles ne font pas foi — ce qui est livré passe dans `conception/` |
 
 ### La règle d'écriture de `conception/` — non négociable
 
@@ -153,7 +154,7 @@ relvo/
 │   ├── 03-cas-usage.md · 04-design-domaine.md · 05-ia.md · uml.mermaid
 │   ├── design-system/ · sources/ · mockup/
 ├── backlog/                  # product-backlog · epics/ · definition-of-done
-│   └── ecarts-et-propositions.md · sprints/
+│   └── ecarts-et-propositions.md · sprints/ · etudes/
 ├── apps/web/                 # SEUL déployable
 │   └── src/{app,components,hooks,lib,server,types}
 │       └── app/{(shell),(public)}  # deux layouts racine — voir Architecture

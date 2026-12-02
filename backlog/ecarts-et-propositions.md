@@ -2641,6 +2641,205 @@ les 860 pièces à leur sujet sans rien réécrire en production. La colonne `At
 reste tenue à jour, mais plus rien d'affiché n'en dépend ; elle pourra partir à la prochaine
 migration qui touche la table.
 
+### Une conversation, c'est une personne sur un canal
+
+**`tranché`, à construire** · Par le dirigeant, le 2026-12-01, au terme d'une session de
+conception ouverte sur le retour unanime des testeurs de la bêta : Relvo mélange dans un même
+sujet des conversations sans rapport. Épique **M30** ; le modèle et ses schémas sont dans
+`etudes/conversations-et-sujets/`.
+
+**Décision.** Ce qui fait une conversation, c'est avec qui l'on parle et par où. WhatsApp ne
+change pas. Par e-mail, **avec une personne, la conversation est son adresse, tous objets
+confondus** ; **à plusieurs, c'est le fil**, titré par son objet, dont les participants peuvent
+changer. Toutes les boîtes du compte sont « vous ». Cela remplace l'identité de M6quater
+(« objet + ensemble exact des destinataires »).
+
+**Le fil décide.** Dans un fil à plusieurs, répondre à l'expéditeur seul ne crée pas une seconde
+conversation : la réponse reste dans le fil, qui dit à qui elle est partie. À l'inverse, un
+échange commencé avec une personne devient un fil quand des destinataires s'y ajoutent ; les
+messages d'avant restent dans la conversation de la personne, et le sujet réunit les deux. Sans
+identifiant de fil chez le fournisseur, l'objet en tient lieu.
+
+**La conversation garde une mémoire courte, l'actualité** : un titre et un résumé de ce dont
+parlent ses derniers échanges, récrits par la lecture. Le dirigeant a refusé de la poser sur la
+fiche du contact — « il ne faut pas mélanger Contact et Conversation » : un contact a une
+conversation par canal, chacune avec sa nature. La **confiance** et la **raison** du tri quittent
+la fiche ; le rang « à traiter » se déduit des tâches ouvertes au lieu d'être jugé à part.
+
+**Mesuré en production, lecture seule.** Sur trente jours : la confiance ne filtre rien (878
+avis « à traiter » sur 888 passent le seuil) ; 147 fils d'e-mails sont étalés sur plusieurs
+conversations parce que leurs destinataires ont changé ; 37 des 831 fils à plusieurs contiennent
+des messages en tête-à-tête. Sur une semaine, 13 % des e-mails à plusieurs n'ont pas
+d'identifiant de fil.
+
+**Écarté** : un e-mail à plusieurs identifié par l'ensemble exact de ses participants, retenu un
+temps dans la session — la simulation a montré qu'il fragmente (199 sujets ouverts sur 466
+venaient de ces ensembles changeants).
+
+### Un message se range seul : cinq questions en une lecture
+
+**`tranché`, à construire** · Par le dirigeant, le 2026-12-01. Épique **M31**. Remplace le tri
+et la relecture de M7, « le rattachement prime » et l'écoute d'un fil WhatsApp.
+
+**Décision.** Un message appartient à un seul sujet, ou à aucun, et il se range **seul** : plus
+jamais une conversation entière. À chaque e-mail ou salve, **un appel** répond à cinq questions,
+et le code applique :
+
+1. **Continuité** — continue-t-il l'actualité de la conversation, ou l'un de ses deux sujets
+   précédents ? Forte seulement sur un **lien cité**.
+2. **Liaison** — sinon, parle-t-il de la même chose qu'un sujet ouvert ailleurs ? Le code
+   propose les candidats (même contact, participants ou société, date, objet), huit au plus ;
+   Relvo juge, et le lien est fort quand c'est **la même chose concrète, qu'il nomme**. Un lien
+   faible ne rattache pas, il marque le sujet éventuel « proche de ».
+3. **Ouverture** — sinon, mérite-t-il un nouveau sujet ? Oui si cela va se suivre, si cela
+   engage, ou s'il y a une pièce à garder. **Dans le doute, non.**
+4. **Action** — y a-t-il quelque chose à faire ? Une tâche, qui suit son message.
+5. **Résolution** — règle-t-il une tâche, ou le sujet ? Relvo coche, et propose de valider.
+
+Un sujet validé se rouvre si une tâche y naît ; un sujet fermé, jamais. Reçu ou envoyé, un
+message suit le même chemin — ce qui reprend « Un envoi qui ouvre une conversation se trie comme
+un message reçu » (M12.11).
+
+**Ce que le dirigeant a refusé en route.** D'abord « toute tâche ouvre un sujet » : la première
+simulation ouvrait 466 sujets là où la production en avait ouvert 143. Puis la correction
+proposée ensuite, « une première demande reste une tâche, le sujet s'ouvre si l'échange se poursuit » :
+« il est inconsidéré de devoir attendre ; si une conversation traite d'un nouveau sujet sur un
+nouveau message, Relvo doit être capable de comprendre qu'il faille créer un nouveau sujet ».
+D'où une question d'ouverture **séparée** de l'action, posée dès le premier message. La liaison
+est venue en dernier, quand la simulation a montré que chaque nouveau fil d'e-mails ouvrait son
+sujet : « chaque nouveau fil est une conversation neuve, cela ne veut pas dire que c'est un sujet
+nouveau ».
+
+**Trois cas tranchés pour l'ouverture** : une facture à régler, non, une tâche seule ; une
+demande d'offre d'un inconnu, oui ; une attestation reçue sans rien à faire, oui, pour qu'elle ne
+s'efface pas à trente jours.
+
+**L'éclatement est voulu.** Qu'un sujet de production devienne plusieurs sujets n'est pas un
+défaut à corriger : c'est le mélange que le modèle doit défaire.
+
+**Six économies sont intégrées** : un expéditeur déjà jugé sans intérêt n'est plus relu ; un
+message creux suit le sujet du précédent sans appel ; ce qui change sort de la partie mise en
+cache ; la lecture ne récrit que ce qui change ; le code donne les faits qu'il connaît ; le
+contexte dépend de l'état de la conversation.
+
+### Une tâche suit son message, et peut vivre sans sujet
+
+**`tranché`, à construire** · Par le dirigeant, le 2026-12-01. Épiques **M30** (le modèle) et
+**M33** (la feuille, le calendrier).
+
+**Décision.** « Après tout, une tâche naît d'une conversation » : une tâche née d'un message
+**suit son message** — dans son sujet s'il en a un, sinon dans la conversation. Elle porte donc
+toujours sa conversation, et peut n'avoir aucun sujet. Une tâche née d'un message ne change pas
+de sujet dans sa feuille ; une tâche créée à la main garde ce choix. Un message qui porte une
+tâche ouverte ne s'efface pas à trente jours.
+
+**Le calendrier leur fait une place.** Trois indicateurs : Aujourd'hui, À faire, En retard. « À
+faire » liste **toutes** les tâches ouvertes sans date, « comme une TODO liste ». Une tâche sans
+date qui n'est pas faite se retire d'elle-même **deux mois** après sa création : « si l'utilisateur
+ne répond pas pendant trente jours, on peut espérer que l'interlocuteur le relancera ; dans le
+doute, on conserve deux mois ».
+
+**La feuille d'une tâche se simplifie**, jugée « beaucoup trop complexe » : seuls le titre, la
+date et l'heure se modifient ; le reste se lit.
+
+**Mesuré en production le 2026-12-01.** 958 des 1 398 tâches ouvertes n'ont pas de date, et le
+calendrier, qui ne lit que les tâches datées, n'en montre aucune ; 63 par compte en médiane, 320
+au plus ; 4 seulement ont plus de deux mois. Sur trente jours, les 2 032 tâches créées par Relvo
+portent toutes leur message.
+
+**Écarté** : un badge « sans sujet » sur une tâche ou sur une conversation — « on n'affiche rien
+quand aucun sujet ouvert n'est affecté ».
+
+### On affecte à un seul endroit, et l'écran dit ce qui attend
+
+**`tranché`, à construire** · Par le dirigeant, le 2026-12-01, sur maquettes. Épique **M32**.
+
+**Décision.**
+- **Un seul point d'accès pour l'affectation : l'onglet Sujets de la conversation.** Attacher
+  des messages à un sujet existant ou nouveau, par l'écran d'attachement existant ; délier, avec
+  un toast qui annule. Deux raccourcis restent : glisser une conversation dans la fiche d'un
+  sujet, et le demander à Relvo. « C'est l'usage qui parlera. »
+- **La liste des conversations a trois positions** : À traiter (une tâche ouverte), À classer
+  (toutes les autres), Ignorées. Les compteurs sont des totaux et ne retombent plus à zéro après
+  lecture. « À trier, suivies, ignorées » est abandonné, « actives, inactives » aussi.
+- **La page d'une conversation** : un en-tête (contact, canal, identifiant), une zone de lecture
+  rapide qui montre l'actualité, trois onglets — Fil, Tâches, Sujets. Une tâche se lit sous le
+  message qui l'a créée. **Le composer est toujours là**, sauf si la conversation est ignorée.
+- **Répondre par e-mail** : avec une personne, un bouton « Répondre » qui montre les objets en
+  cours ou un nouvel objet à taper ; dans un fil à plusieurs, « Répondre à tous » ou « Répondre
+  à » l'expéditeur — « on ne va pas réinventer la roue ».
+
+**Ce que cela remplace.** « Les filtres des conversations : trois sélecteurs, sur une ligne »
+(M12.12) : le sélecteur « conseil » devient le grand sélecteur à trois positions, il reste le
+canal et la nature. Le filtre du fil par badges de sujet, dessiné puis retiré « pour le moment ».
+
+### Quatre simulations sur les mêmes sept jours
+
+**`tranché` par défaut, à régler sur l'usage** · Le 2026-12-01, sur autorisation du dirigeant
+— sept jours, pas trente : « trente jours me paraît disproportionné ». Quatre passes ont rejoué
+en lecture seule le courrier réel de neuf comptes du 24 novembre au 1ᵉʳ décembre, hors groupes
+WhatsApp : 5 033 messages, 3 372 e-mails ou salves. Rien n'a été écrit en base ; les données
+extraites et les résultats détaillés ont été effacés après chaque passe. Les agrégats sont dans
+`etudes/conversations-et-sujets/simulation/`.
+
+| | Sujets ouverts | Coût des sept jours |
+|---|---|---|
+| Production | 143 | 2,15 € |
+| Toute tâche ouvre un sujet | 466 | 1,02 € |
+| L'ouverture séparée de l'action, l'e-mail à plusieurs par fil | 339 | 1,26 € |
+| Avec la liaison, et le fil qui décide | 271 | 1,36 € |
+
+**Ce que la dernière passe mesure.** Un événement sur cinq est traité sans appel. La moitié des
+messages lus restent sans sujet ; là où la production rangeait dans un sujet existant, 60 %
+restent sans sujet, à 92 % des salves WhatsApp — l'effet recherché, la fin de l'écoute d'un fil
+entier. 95 rattachements par liaison, dont 81 sur des fils d'e-mails ; 37 visent un sujet d'avant
+la semaine, et dans 25 cas c'est celui que la production avait choisi. 883 tâches créées, dont
+249 sans sujet ; 153 réglées par la lecture, contre 60 terminées par Relvo en production. Un
+seul compte concentre 139 des 271 sujets ; sur les huit autres, 132 contre 74 en production.
+Projeté sur trente jours : 5,80 € pour les neuf comptes, 1,57 € pour le plus actif.
+
+**Ce que la simulation ne dit pas** : qui a raison. Elle part à froid, laisse les groupes de
+côté, et ne donne à la lecture que les tâches de la conversation. Le dirigeant a relu 44
+décisions prises sur son propre compte : « cela me paraît bon, mais c'est surtout à l'usage
+global que je pourrai faire un retour ». Deux points à regarder à l'usage : les 94 fils où Relvo
+ne voit aucun rapport avec ses candidats, et les 59 sujets ouverts sans tâche sur le seul critère
+« cela va se suivre ».
+
+### La bascule ne relit pas le passé ; deux sujets proches se fusionnent d'un geste
+
+**`tranché`** · Le 2026-12-01, à la suite de « Un message se range seul : cinq questions en une
+lecture ». Neuf points restaient à dessiner ; le dirigeant les a tranchés d'un mot — « oui pour
+les neuf points » —, avec une réserve sur un seul.
+
+- **Le jour où un compte bascule, le passé n'est pas relu.** La lecture ne vaut que pour les
+  messages qui arrivent ensuite ; les sujets existants restent tels quels, mélanges compris.
+  *Écarté* : relire les trente derniers jours — environ 6 € pour les neuf comptes, mais les
+  testeurs retrouveraient leurs sujets éclatés du jour au lendemain.
+- **Les conversations e-mail d'une même adresse se regroupent** : ignorée seulement si toutes
+  les anciennes l'étaient ; la nature de la plus récente.
+- **L'actualité de départ** vient du sujet ouvert de la conversation, sans appel au modèle.
+- **Les groupes WhatsApp ne bougent pas** tant que la lecture n'a pas tourné sur les
+  conversations en tête-à-tête. Un sujet né d'un groupe reste un candidat de la liaison.
+- **Le brouillon de réponse s'écrit à la demande**, plus à l'ouverture du sujet.
+- **Deux sujets proches** : une ligne sur la fiche du sujet, « Fusionner » ou « Ce n'est pas
+  lié ». Fusionner verse le plus récent dans le plus ancien, un toast annule, et le geste existe
+  aussi au crayon de la fiche pour deux sujets que Relvo n'a pas rapprochés. Relvo ne fusionne
+  jamais seul. Aucun geste de fusion n'existait.
+
+**La réserve, levée le lendemain.** Le second appel à l'ouverture d'un sujet était gardé, mais
+le dirigeant le jugeait « redondant », ou bon à « dispatcher dans un des algorithmes que nous
+avons définis ». Le code relu, il écrit dix choses que la lecture ne donnait pas. Le 2026-12-02,
+le dirigeant tranche — « oui pour les cinq points » — : **plus de second appel**. Étiquettes,
+dossier proposé et question de Relvo vont à l'ouverture, une fois ; l'urgence à l'action ;
+l'attente d'un tiers à la résolution ; le résumé du sujet et la fiche du contact à la mémoire,
+la fiche se complétant pour toute conversation, sujet ou non ; la prochaine étape et l'échéance
+se lisent des tâches ouvertes, sans modèle. *Ce qu'on perd* : les sujets validés semblables ne
+sont plus lus à l'ouverture. *Ce qui n'est pas mesuré* : si une lecture qui répond à plus de
+choses répond moins bien à chacune — le banc d'essai le dira avant toute bascule, et le second
+appel revient s'il le faut. Schéma : `etudes/conversations-et-sujets/schemas/second-appel.html`.
+
+Portées par M30.7, M31.7, M31.11, M31.12, M32.13 et M32.14.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>L'algorithme de liaison</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de lecture, un schéma, deux temps côte à côte, trois exemples, puis les décisions. */
+  :root {
+    --bg: #f6f5fa; --surface: #ffffff; --band: #eeecf5; --fg: #1c1a29; --muted: #585570;
+    --line: #c6c3d6; --ia: #5441c9; --ia-soft: #ebe8fb; --s2: #ad4f14; --s2-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 52px; }
+  header, section { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 36px); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.25; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+  h2 .no { font-size: 14px; color: var(--ia); }
+  p { margin: 0; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 66ch; }
+  .intro { max-width: 70ch; }
+  .note { font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); max-width: 74ch; font-size: 14px; }
+  .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.5; }
+  .focus { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 3; }
+  .res { fill: var(--surface); stroke: var(--fg); stroke-width: 2.2; }
+  .new { fill: var(--s2-soft); stroke: var(--s2); stroke-width: 2.2; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--fg); text-anchor: middle; }
+  .s { font-size: 12px; fill: var(--fg); text-anchor: middle; }
+  .a { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .ah { fill: var(--fg); }
+  .al { font-size: 12px; font-weight: 600; fill: var(--muted); }
+
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+  .case { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .case.sujet { border-color: var(--s2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--line); color: var(--fg); }
+  .tag.oui { background: var(--ia-soft); border-color: var(--ia-soft); }
+  .tag.sujet { background: var(--s2-soft); border-color: var(--s2-soft); }
+  blockquote { margin: 0; padding: 8px 12px; background: var(--band); border-radius: 10px; font-size: 14.5px; }
+  .case .key { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .case p { font-size: 14px; }
+  .case .old { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: auto; }
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card .kind { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .card .key { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .card p, .card li { font-size: 14px; }
+  .card ul, .card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14.5px; min-width: 720px; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td b.oui { color: var(--s2); }
+  .ask { counter-reset: q; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .ask li { counter-increment: q; background: var(--surface); border: 1px solid var(--ia); border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: 30px minmax(0, 1fr); }
+  .ask li::before { content: counter(q); font-family: var(--display); font-weight: 600; color: var(--ia); font-size: 17px; }
+  .ask b { display: block; }
+  .ask span { font-size: 14px; }
+  .idx { counter-reset: i; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 1px 9px; background: var(--ia-soft); margin: 1px 2px 1px 0; white-space: nowrap; }
+  td .fort { color: var(--s2); font-weight: 600; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Session de conception · proposition à trancher</span>
+    <h1>Liaison : relier un message à un sujet déjà ouvert</h1>
+    <p class="lede">Un nouveau fil d'e-mails est une conversation neuve, pas forcément un sujet nouveau. La liaison est l'algorithme qui rattache un message à un sujet existant quand il ne continue rien dans sa propre conversation. Il manquait au modèle ; voici comment je propose de l'écrire.</p>
+  </header>
+
+  <section>
+    <h2><span class="no">1</span>Où il se place</h2>
+    <p class="intro">Entre la continuité et l'ouverture. La continuité regarde dans la conversation ; la liaison regarde ailleurs, dans les sujets déjà ouverts du compte ; l'ouverture ne se pose que si les deux ont échoué.</p>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 560" role="img" aria-label="Un message arrive. Continuité : s'il continue un sujet de sa conversation, il y entre. Sinon, liaison : le code propose des sujets candidats, et si Relvo juge le lien fort, le message entre dans le sujet relié. Si le lien est faible ou nul, ouverture : un nouveau sujet s'ouvre, ou le message reste sans sujet.">
+          <defs>
+            <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+          </defs>
+          <rect class="n" x="400" y="14" width="200" height="40" rx="20"/>
+          <text class="t" x="500" y="39">Un message arrive</text>
+          <line class="a" x1="500" y1="54" x2="500" y2="88" marker-end="url(#f)"/>
+
+          <rect class="ia" x="340" y="90" width="320" height="64" rx="10"/>
+          <text class="t" x="500" y="116">Continuité</text>
+          <text class="s" x="500" y="136">Continue-t-il ce dont on parlait ici ?</text>
+          <polyline class="a" points="340,122 170,122 170,218" marker-end="url(#f)"/>
+          <text class="al" x="255" y="114" text-anchor="middle">oui, un sujet</text>
+          <rect class="res" x="40" y="220" width="260" height="64" rx="10"/>
+          <text class="t" x="170" y="246">Il entre dans ce sujet</text>
+          <text class="s" x="170" y="266">Celui de l'actualité, ou un précédent.</text>
+
+          <line class="a" x1="500" y1="154" x2="500" y2="218" marker-end="url(#f)"/>
+          <text class="al" x="510" y="192">non</text>
+
+          <rect class="focus" x="340" y="220" width="320" height="64" rx="10"/>
+          <text class="t" x="500" y="246">Liaison</text>
+          <text class="s" x="500" y="266">Appartient-il à un sujet déjà ouvert ?</text>
+
+          <rect class="n" x="720" y="220" width="250" height="64" rx="10"/>
+          <text class="t" x="845" y="246">Le code propose des candidats</text>
+          <text class="s" x="845" y="266">Contact, participants, date, objet.</text>
+          <line class="a dash" x1="720" y1="252" x2="664" y2="252" marker-end="url(#f)"/>
+
+          <polyline class="a" points="400,284 400,316 170,316 170,348" marker-end="url(#f)"/>
+          <text class="al" x="285" y="308" text-anchor="middle">lien fort</text>
+          <rect class="res" x="40" y="350" width="260" height="64" rx="10"/>
+          <text class="t" x="170" y="376">Il entre dans le sujet relié</text>
+          <text class="s" x="170" y="396">Relvo nomme ce qui est commun.</text>
+
+          <line class="a" x1="500" y1="284" x2="500" y2="348" marker-end="url(#f)"/>
+          <text class="al" x="510" y="322">lien faible ou nul</text>
+          <rect class="ia" x="340" y="350" width="320" height="64" rx="10"/>
+          <text class="t" x="500" y="376">Ouverture</text>
+          <text class="s" x="500" y="396">Mérite-t-il un nouveau sujet ?</text>
+
+          <line class="a" x1="500" y1="414" x2="500" y2="446"/>
+          <polyline class="a" points="500,446 400,446 400,478" marker-end="url(#f)"/>
+          <text class="al" x="408" y="468">oui</text>
+          <polyline class="a" points="500,446 720,446 720,478" marker-end="url(#f)"/>
+          <text class="al" x="728" y="468">non</text>
+          <rect class="new" x="250" y="480" width="300" height="64" rx="10"/>
+          <text class="t" x="400" y="506">Un nouveau sujet s'ouvre</text>
+          <text class="s" x="400" y="526">Marqué « proche de » si le lien était faible.</text>
+          <rect class="res" x="590" y="480" width="260" height="64" rx="10"/>
+          <text class="t" x="720" y="506">Le message reste sans sujet</text>
+          <text class="s" x="720" y="526">Il vit dans sa conversation.</text>
+        </svg>
+      </div>
+      <figcaption>La liaison, au trait épais, est posée chaque fois que la continuité échoue : pour un fil neuf, un nouvel interlocuteur, ou un message qui change de propos dans une conversation existante. L'action et la résolution restent posées à part, à chaque message.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>Deux temps : le code propose, Relvo juge</h2>
+    <div class="cols">
+      <div class="card">
+        <span class="kind">Premier temps · sans modèle</span>
+        <span class="key">Le code choisit les sujets candidats</span>
+        <p>Parmi les sujets ouverts ou validés du compte, jamais les fermés. Quatre indices les font monter :</p>
+        <ol>
+          <li><b>Même contact</b> : la personne a déjà des messages dans ce sujet, quel que soit le canal.</li>
+          <li><b>Mêmes participants, même société</b> : un autre participant du fil y figure, ou une adresse du même nom de domaine.</li>
+          <li><b>Date</b> : plus le dernier message du sujet est récent, plus il monte. Passé trente jours sans message, un sujet n'est proposé que pour le même contact.</li>
+          <li><b>Objet</b> : l'objet de l'e-mail ressemble au titre du sujet, ou à l'objet d'un fil qui y est déjà.</li>
+        </ol>
+        <p>Huit candidats au plus. Chacun arrive avec son titre, son résumé, la date de son dernier message et les indices qui l'ont fait retenir.</p>
+      </div>
+      <div class="card">
+        <span class="kind">Second temps · dans la lecture</span>
+        <span class="key">Relvo juge le lien avec le meilleur candidat</span>
+        <ul>
+          <li><b>Fort</b> : le message et le sujet portent sur la même chose concrète, que Relvo nomme : la même commande, le même devis, le même chantier, la même livraison, le même événement.</li>
+          <li><b>Faible</b> : le thème est voisin ou l'interlocuteur est le même, sans chose commune à nommer.</li>
+          <li><b>Nul</b> : rien de commun.</li>
+        </ul>
+        <p>Un mot partagé ne suffit pas : un pays, un produit, le nom d'une société.</p>
+        <p>La différence avec la continuité : la liaison ne demande pas que le message réponde à quelque chose. Elle demande qu'il parle de la même chose.</p>
+      </div>
+    </div>
+    <p class="note">Les candidats du même contact sont peu nombreux et partent à chaque lecture. Les candidats plus larges (société, participants, objet) ne partent que pour une conversation neuve ou un nouveau fil, pour ne pas alourdir chaque appel.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>Trois exemples</h2>
+    <p class="intro">Un sujet est ouvert depuis hier : « Palette bloquée à Narbonne », né d'un WhatsApp de Karim Benali, de Sauces du Sud.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Ce qui arrive</th><th>Ce que le code propose</th><th>Ce que Relvo juge</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Un nouveau fil d'e-mails du transporteur, Karim en copie. Objet : « BL manquant, palette Narbonne ».</td>
+            <td><span class="pill">même contact</span> <span class="pill">actif hier</span> <span class="pill">objet proche</span></td>
+            <td><span class="fort">Fort.</span> La même palette, bloquée à Narbonne.</td>
+            <td>Le fil entre dans le sujet.</td>
+          </tr>
+          <tr>
+            <td>Un e-mail de Karim. Objet : « Nos tarifs 2027 ».</td>
+            <td><span class="pill">même contact</span> <span class="pill">actif hier</span></td>
+            <td>Nul. Rien de commun avec la palette.</td>
+            <td>La question de l'ouverture est posée.</td>
+          </tr>
+          <tr>
+            <td>Un e-mail d'une collègue de Karim. Objet : « Livraisons de décembre ».</td>
+            <td><span class="pill">même société</span> <span class="pill">actif hier</span></td>
+            <td>Faible. Des livraisons, mais pas cette palette.</td>
+            <td>Ouverture ; si un sujet s'ouvre, il est marqué « proche de » Palette.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>Ce que la simulation en dit</h2>
+    <div class="cols">
+      <div class="card">
+        <span class="kind">Mesuré</span>
+        <span class="key">La liaison existait à peine, et trop stricte</span>
+        <ul>
+          <li>198 nouveaux fils d'e-mails ont ouvert un sujet. Dans 173 cas, des sujets du même contact étaient sous les yeux de Relvo.</li>
+          <li>Il n'en a rejoint aucun. La consigne exigeait la même preuve que pour la continuité, une réponse explicite : c'est la cause la plus probable.</li>
+          <li>65 sujets ont été ouverts « proches de » un sujet existant.</li>
+          <li>Seuls 86 e-mails ou salves sont entrés dans un sujet d'une autre conversation.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="kind">Le risque</span>
+        <span class="key">Relier trop, c'est mêler de nouveau</span>
+        <ul>
+          <li>Aujourd'hui, Relvo rattache sur un simple titre : c'est ce que vos testeurs reprochent.</li>
+          <li>Le garde-fou proposé : pas de lien fort sans une chose commune nommée, et cette phrase est gardée avec le rattachement.</li>
+          <li>Le correctif : délier depuis l'onglet Sujets ; une conversation déliée ne revient pas d'elle-même.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">5</span>Ce que je vous demande de trancher</h2>
+    <ol class="ask">
+      <li><div><b>Le seuil du lien fort.</b><span>Je propose : la même chose concrète, nommée par Relvo, sans exiger une réponse explicite. Plus exigeant qu'aujourd'hui, moins que la continuité.</span></div></li>
+      <li><div><b>Quand la question est posée.</b><span>Je propose : chaque fois que la continuité échoue, y compris dans une conversation existante qui change de propos. Pas seulement pour un fil neuf.</span></div></li>
+      <li><div><b>Les indices et leurs bornes.</b><span>Même contact, participants ou société, date, objet. Huit candidats au plus. Trente jours sans message : proposé seulement pour le même contact. En voyez-vous d'autres ?</span></div></li>
+      <li><div><b>Le lien faible.</b><span>Je propose : il ne rattache pas. Si un sujet s'ouvre, il est marqué « proche de », et la fusion se fait d'un geste.</span></div></li>
+    </ol>
+  </section>
+</div>
+
+</body>
+</html>

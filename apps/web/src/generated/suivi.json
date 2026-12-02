@@ -216,6 +216,34 @@
       "statut": "partiel",
       "gauche": 82.24,
       "largeur": 0
+    },
+    {
+      "titre": "Une conversation par personne",
+      "resume": "Tous vos échanges avec une même personne tiennent dans une seule conversation par canal, quel que soit l'objet de ses e-mails. Chaque conversation garde en tête de quoi vous parliez en dernier, et porte ses propres tâches, même celles qui ne relèvent d'aucun sujet.",
+      "statut": "a-faire",
+      "gauche": null,
+      "largeur": 0
+    },
+    {
+      "titre": "Relvo range message par message",
+      "resume": "Relvo ne range plus une conversation entière dans un sujet. Il lit chaque message : continue-t-il ce dont vous parliez, concerne-t-il un sujet déjà ouvert ailleurs, en mérite-t-il un nouveau ? Les sujets ne se mélangent plus, et une simple demande devient une tâche sans encombrer vos sujets.",
+      "statut": "a-faire",
+      "gauche": null,
+      "largeur": 0
+    },
+    {
+      "titre": "La page d'une conversation",
+      "resume": "Chaque conversation a sa page : le fil, ses tâches et ses sujets. Vous voyez d'un coup d'œil de quoi il est question, vous répondez d'où vous êtes, et vous corrigez le rangement d'un message à un seul endroit. La liste dit ce qui attend une action de vous et ce qui reste à classer.",
+      "statut": "a-faire",
+      "gauche": null,
+      "largeur": 0
+    },
+    {
+      "titre": "Vos tâches, d'un coup d'œil",
+      "resume": "Une tâche s'ouvre sur l'essentiel : ce qu'il faut faire, pour quand, de quelle conversation elle vient, et la réponse que Relvo vous suggère. Le calendrier se resserre sur trois vues — aujourd'hui, à faire, en retard — et « à faire » rassemble enfin toutes vos tâches sans date.",
+      "statut": "a-faire",
+      "gauche": null,
+      "largeur": 0
     }
   ],
   "livraison": {

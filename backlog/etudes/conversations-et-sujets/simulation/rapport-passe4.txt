@@ -1,0 +1,102 @@
+== VOLUME ==
+messages: 5033 | événements: 3372 | conversations touchées (ancien modèle): 1691 | (nouveau): 1215
+  ancien: {'email': 1398, 'whatsapp': 293} | nouveau par genre: {'whatsapp': 293, 'email-personne': 420, 'email-fil': 502}
+
+== ISSUES ==
+  filtre: 213 événements (6 %), 213 messages
+  creux: 112 événements (3 %), 151 messages
+  non-importe: 324 événements (10 %), 359 messages
+  appel: 2723 événements (81 %), 4310 messages
+  échecs: []
+
+== COÛT ==
+appels: 2723 | total: 1.355 € | par appel: 0.0498 centime
+entrée moy: 2802 jetons (relus en cache 2145 = 77 %) | sortie moy: 336 (dont raisonnement 147) | durée moy: 4.3 s
+par compte sur 7 j (€): [0.366, 0.337, 0.25, 0.115, 0.075, 0.068, 0.066, 0.063, 0.016]
+projeté sur 30 j : max 1.57 €, médiane 0.32 €, total 5.81 €
+PRODUCTION même fenêtre, hors groupes : 2814 appels, 2.153 € (0.0765 c/appel)
+
+== QUESTION 1 · CONTINUITÉ ==
+C0, tous: {'nulle': 1533, 'forte': 941, 'faible': 249}
+C0, actualité écrite par la simulation (1539): {'nulle': 550, 'forte': 786, 'faible': 203}
+forte avec lien cité: 940 / 941
+actualité sans sujet au moment de l'appel: 813 | dont continuité forte: 323
+appels avec sujets précédents montrés: 671 | précédent désigné: 45
+
+== QUESTION 2 · LIAISON ==
+appels avec candidats montrés: 858 | par genre: {'email-personne': 125, 'email-fil': 638, 'whatsapp': 95} | candidats en moyenne: 5.7
+force du lien (appels avec candidats): {'aucun': 679, 'fort': 95, 'faible': 84}
+entrées par liaison: 95 | par genre: {'email-fil': 81, 'email-personne': 13, 'whatsapp': 1} | vers un sujet né dans la simulation: 58 | vers un sujet d'avant: 37
+indices des sujets rejoints: [('actif ≤ 7 j', 91), ('objet proche', 79), ('même contact', 77), ('même société', 5), ('actif > 7 j', 4)]
+liaison forte dite mais non retenue (entre ailleurs, nature, creux): 0 | par décision: {}
+lien faible: 85 | décisions: {'nouveau-proche': 57, 'sans-sujet': 28}
+messages en tête-à-tête gardés dans un fil à plusieurs: 20
+
+== DÉCISIONS ==
+  sans-sujet: 1700 (62 %)
+  entre-c0: 613 (23 %)
+  nouveau: 194 (7 %)
+  entre-liaison: 95 (3 %)
+  nouveau-proche: 65 (2 %)
+  entre-precedent: 44 (2 %)
+  nouveau-actualite: 12 (0 %)
+par genre:
+   whatsapp {'sans-sujet': 1171, 'entre-c0': 221, 'nouveau': 54, 'nouveau-proche': 4, 'nouveau-actualite': 7, 'entre-precedent': 30, 'entre-liaison': 1}
+   email-personne {'sans-sujet': 317, 'entre-c0': 127, 'nouveau': 41, 'nouveau-proche': 10, 'entre-liaison': 13, 'entre-precedent': 13, 'nouveau-actualite': 1}
+   email-fil {'nouveau': 99, 'entre-c0': 265, 'sans-sujet': 212, 'entre-liaison': 81, 'nouveau-proche': 51, 'nouveau-actualite': 4, 'entre-precedent': 1}
+rouvertures d'un sujet validé: 0
+
+== QUESTION 4 · OUVERTURE ==
+nouveaux sujets: 271 | par genre: {'email-fil': 154, 'email-personne': 52, 'whatsapp': 65} | par critère: {'suivi': 158, 'piece': 39, 'engagement': 74}
+nature: {'professionnel': 250, 'automatique': 20, 'publicite': 1}
+état de l'actualité × C0: [(('sans actualité', 'nulle'), 200), (('native', 'nulle'), 41), (('native', 'forte'), 12), (('native', 'faible'), 12), (('héritée', 'faible'), 5), (('héritée', 'nulle'), 1)]
+messages emportés par les sujets nés d'une actualité sans sujet: 36 | tâches emportées: 4
+mérite dit par le modèle mais non retenu (rejoint un sujet, nature, creux): 0
+sujets ouverts: 271 | « proche de »: 65 | à une seule conversation: 227 | à un seul événement (jamais rejoints): 135
+PRODUCTION : sujets créés dans la fenêtre et portant ces messages: 143
+par compte, simulation / production : [(139, 69), (53, 21), (26, 19), (16, 8), (12, 8), (9, 6), (8, 2), (4, 7), (4, 3)]
+sujets antérieurs qui ont reçu des messages — production: 149 | simulation: 126
+
+== QUESTIONS 2 ET 3 · TÂCHES ==
+tâches créées: 883 | événements qui en créent: 661 | dans un sujet: 638 | sans sujet à la création: 249
+tâches créées par décision: {'sans-sujet': 249, 'entre-c0': 259, 'nouveau': 173, 'entre-liaison': 101, 'nouveau-proche': 72, 'nouveau-actualite': 7, 'entre-precedent': 22}
+appels où des tâches ouvertes étaient données: 1333 | tâches réglées: 141 | sans objet: 12 | événements qui en règlent: 140
+sujet proposé à la validation: 21
+PRODUCTION même fenêtre : créées 603 | avec sujet 603 | terminées 194 | dont par Relvo 60
+fin de fenêtre : tâches ouvertes 1368 | dont sans sujet 203 | dont nées dans la simulation 755 | conversations avec tâche ouverte (« à traiter ») 617 / 2387
+conversations ignorées en fin de fenêtre: 229 sur 2387
+
+== MESSAGE PAR MESSAGE : production × simulation ==
+  prod existant (2236): {'aucun': 1419, 'même sujet existant': 547, 'neuf': 262, 'autre sujet existant': 8}
+  prod neuf (629): {'neuf': 377, 'aucun': 234, 'écarté sans appel': 10, 'autre sujet existant': 8}
+  prod aucun (2168): {'aucun': 1375, 'écarté sans appel': 562, 'neuf': 210, 'autre sujet existant': 21}
+
+== Là où la production rattachait à un sujet existant (événements lus) ==
+   sans-sujet: 727 (60 %)
+   entre-c0: 357 (30 %)
+   nouveau: 38 (3 %)
+   entre-precedent: 34 (3 %)
+   entre-liaison: 32 (3 %)
+   nouveau-proche: 10 (1 %)
+   nouveau-actualite: 4 (0 %)
+
+== CREUX SELON LE MODÈLE ==
+764 [(('whatsapp', 'sans-sujet'), 652), (('email-personne', 'sans-sujet'), 42), (('email-fil', 'sans-sujet'), 28), (('whatsapp', 'entre-c0'), 21), (('email-fil', 'entre-c0'), 18), (('email-personne', 'entre-c0'), 3)]
+actualité récrite: 66 % | résumé de sujet récrit: 26 %
+
+== COMPLÉMENTS (agrégats) ==
+ouvertures × genre × liaison: [(('email-fil', 'candidats, lien aucun'), 94), (('email-fil', 'candidats, lien faible'), 51), (('email-fil', 'sans candidat'), 9), (('email-personne', 'candidats, lien aucun'), 15), (('email-personne', 'candidats, lien faible'), 6), (('email-personne', 'sans candidat'), 31), (('whatsapp', 'candidats, lien aucun'), 5), (('whatsapp', 'sans candidat'), 60)]
+email-fil | conversations lues: 440 | qui ouvrent: 154 | sujets: 154
+email-personne | conversations lues: 259 | qui ouvrent: 46 | sujets: 52
+whatsapp | conversations lues: 282 | qui ouvrent: 50 | sujets: 65
+par compte: [(139, {'email-fil': 117, 'email-personne': 15, 'whatsapp': 7}), (53, {'whatsapp': 34, 'email-personne': 5, 'email-fil': 14}), (26, {'email-personne': 20, 'email-fil': 6}), (16, {'whatsapp': 16}), (12, {'email-fil': 9, 'email-personne': 3}), (9, {'email-personne': 5, 'email-fil': 2, 'whatsapp': 2}), (8, {'email-fil': 4, 'email-personne': 2, 'whatsapp': 2}), (4, {'email-fil': 2, 'email-personne': 2}), (4, {'whatsapp': 4})]
+hors premier compte: 132 | production hors ce compte: 74
+fragmentation : sujets de production touchés 124 | éclatés en 2+: 26 | excédent: 83 | max: [27, 10, 8, 6, 5, 4]
+sujets simulés entièrement hors de tout sujet de production: 86 | à cheval sur 2+ sujets de production: 17
+ouvertures avec tâche: 164 | sans tâche: 107 | sans tâche par critère: {'piece': 26, 'suivi': 59, 'engagement': 22}
+entrées par liaison × statut en production: {'prod: sujet existant': 32, 'prod: sujet neuf': 39, 'prod: aucun sujet': 24}
+entrées par liaison vers le sujet même que la production (sujets d'avant): 25 / 37
+tâches sans sujet à la création par genre: {'whatsapp': 120, 'email-personne': 60, 'email-fil': 69}
+sujets simulés, événements par sujet: {1: 135, 2: 57, 3: 28, 4: 21, 5: 4, 6: 26} | conversations par sujet: {1: 227, 2: 25, 3: 14, 4: 5}
+prod existant → sans sujet: 727 | par genre: {'whatsapp': 671, 'email-personne': 49, 'email-fil': 7} | creux: 370
+appels sans actualité: 877 | modèle dit forte sans actualité: 0

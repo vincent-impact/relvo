@@ -47,13 +47,17 @@ frontmatter l'est.
 | **[M24 — Dix boîtes par compte](epics/M24-dix-boites.md)**                 | 🟡 **livrée, en attente du dirigeant** — les huit tranches sont en production ; restent la vérification Google puis la migration des boîtes (`sprints/2026-10-m24-dix-boites.md`) | la marge                        |
 | **[M25 — La maîtrise des médias](epics/M25-maitrise-des-medias.md)**       | 🔶 **en cours** — ouvert le 2026-11-24, `sprints/2026-11-m25-maitrise-des-medias.md` ; tranches 1 à 7 livrées (le quota par compte et la déduplication ; « décider avant de télécharger » : une pièce de messagerie n'est stockée que si un sujet la porte, le reste se relit à la source ; « ignorer, c'est ne plus importer » ; le compte montré, le trou relu au retour ; le filet d'un faux verdict ; la purge du stock déjà ignoré, retirée au profit du nettoyage ; la mesure du stockage au backoffice) et **le nettoyage** (ce qu'aucun sujet ne porte expire à trente jours — armé le 2026-11-25) ; reste au dirigeant : sortir du palier gratuit, dédoublonner le stock | M29, M8.6, M20.3                |
 | **[M29 — Les groupes et les mentions](epics/M29-groupes-et-mentions.md)** | 🟡 **livrée, en attente de l'usage** — ouvert le 2026-11-24, `sprints/2026-11-m29-groupes-et-mentions.md` ; tranches 1 à 4 livrées (l'annuaire des identifiants, la mention qui se lit ; la mention du dirigeant qui fait lire le groupe ; le groupe jugé une fois — le lot du stock à lancer par le dirigeant ; les deux lectures du jour), puis M29.7 (une réponse au dirigeant vaut mention) le 2026-11-25 ; plus rien à construire | —                               |
+| **[M30 — Une conversation par personne](epics/M30-conversation-par-personne.md)** | ⬜ **conçue le 2026-12-01, la prochaine à construire** — `sprints/2026-12-conversations-et-sujets.md` | M31, M32, M33                   |
+| **[M31 — La lecture en cinq questions](epics/M31-lecture-en-cinq-questions.md)** | ⬜ conçue le 2026-12-01 — reprend M12.11 | M32, M33, M17.16                |
+| **[M32 — La page d'une conversation](epics/M32-page-conversation.md)**     | ⬜ conçue le 2026-12-01 — reprend M12.12         | —                               |
+| **[M33 — Les tâches et le calendrier](epics/M33-taches-et-calendrier.md)** | ⬜ conçue le 2026-12-01                          | —                               |
 | **[M26 — Des chiffres vrais](epics/M26-chiffres-vrais.md)**                | ⬜ recette de l'alpha                            | —                               |
 | [M11 — Connaissances](epics/M11-connaissances.md)                          | ⬜                                               | M7, M10                         |
 | **[M10 — Échange avec Relvo](epics/M10-echange-relvo.md)**                 | ✅ — le déclencheur du script à la connexion d'un canal est M7.19 | M13                             |
 | [M8 — Pièces jointes IA](epics/M8-pieces-jointes-ia.md)                    | ⬜ — **M8.7 (le vocal transcrit, qui participe au tri) demandé par le dirigeant le 2026-11-25**, après M12.11 et M12.12 | —                               |
 | [M17 — Mémoire et apprentissage](epics/M17-memoire-apprentissage.md)       | ⬜                                               | la qualité du tri dans la durée |
 | [M20 — Les usages de la messagerie](epics/M20-usages-messagerie.md)        | ⬜ après M7 et M10                               | —                               |
-| [M12 — Mécanismes transverses](epics/M12-transverses.md)                   | 🟡 partiellement livré au fil de l'eau — **M12.11 puis M12.12 sont les prochains à construire** (demandés par le dirigeant le 2026-11-25) | —                               |
+| [M12 — Mécanismes transverses](epics/M12-transverses.md)                   | 🟡 partiellement livré au fil de l'eau — M12.11 et M12.12 sont repris par M31 et M32 (2026-12-01) | —                               |
 | [M13 — Onboarding et bêta](epics/M13-onboarding-beta.md)                   | ⬜                                               | mise en service                 |
 | [M14 — Qualité et exploitation](epics/M14-qualite-exploitation.md)         | ⬜                                               | —                               |
 | [M15 — Suivi de projet](epics/M15-suivi-client.md)                         | ✅                                               | la relation client              |
@@ -99,6 +103,18 @@ règle est dans M17 (M17.15, M17.16).
 les tranches 1 à 4 de M25 sont livrées, le stockage est soulagé dès que la purge est lancée,
 et la mention qui ne pèse sur rien est ce que les testeurs remontent sans cesse. M25 reprend
 après M29, à sa tranche 5.
+
+**La refonte des conversations passe devant** (décision du 2026-12-01, `ecarts`, « Une
+conversation, c'est une personne sur un canal » et les quatre entrées qui la suivent) : les
+testeurs de la bêta remontent tous que Relvo mélange des conversations sans rapport dans un même
+sujet, et la cause est dans le modèle. Quatre épiques, **dans cet ordre** : **M30** (la
+conversation par personne, l'actualité, la tâche portée par la conversation), **M31** (la
+lecture en cinq questions, basculée compte par compte, celui du dirigeant d'abord), **M32** (la
+page d'une conversation), **M33** (les tâches et le calendrier). Une tâche sans sujet doit avoir
+une place à l'écran avant que M31 n'en crée chez un testeur : M33.2 à M33.4 et M32.8 remontent
+alors devant la bascule. Le modèle et ses schémas sont dans
+[`etudes/conversations-et-sujets/`](etudes/conversations-et-sujets/README.md). M12.13 et M8.7
+gardent leur place : ils ne dépendent pas de la refonte.
 
 **La quatrième vague de la recette passe en premier** (décision du 2026-11-11, `ecarts`, « Un
 fichier s'ouvre dans Relvo, jamais sur une page blanche » et « La recherche de l'échange… ») :

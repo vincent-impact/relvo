@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>La quatrième question</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de lecture, un schéma, un tableau à quatre cases, puis trois décisions. */
+  :root {
+    --bg: #f6f5fa; --surface: #ffffff; --band: #eeecf5; --fg: #1c1a29; --muted: #585570;
+    --line: #c6c3d6; --ia: #5441c9; --ia-soft: #ebe8fb; --s2: #ad4f14; --s2-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 52px; }
+  header, section { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 36px); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.25; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+  h2 .no { font-size: 14px; color: var(--ia); }
+  p { margin: 0; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 66ch; }
+  .intro { max-width: 70ch; }
+  .note { font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); max-width: 74ch; font-size: 14px; }
+  .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.5; }
+  .focus { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 3; }
+  .res { fill: var(--surface); stroke: var(--fg); stroke-width: 2.2; }
+  .new { fill: var(--s2-soft); stroke: var(--s2); stroke-width: 2.2; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--fg); text-anchor: middle; }
+  .s { font-size: 12px; fill: var(--fg); text-anchor: middle; }
+  .a { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .ah { fill: var(--fg); }
+  .al { font-size: 12px; font-weight: 600; fill: var(--muted); }
+
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+  .case { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .case.sujet { border-color: var(--s2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--line); color: var(--fg); }
+  .tag.oui { background: var(--ia-soft); border-color: var(--ia-soft); }
+  .tag.sujet { background: var(--s2-soft); border-color: var(--s2-soft); }
+  blockquote { margin: 0; padding: 8px 12px; background: var(--band); border-radius: 10px; font-size: 14.5px; }
+  .case .key { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .case p { font-size: 14px; }
+  .case .old { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: auto; }
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card .kind { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .card .key { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .card p, .card li { font-size: 14px; }
+  .card ul, .card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14.5px; min-width: 720px; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td b.oui { color: var(--s2); }
+  .ask { counter-reset: q; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .ask li { counter-increment: q; background: var(--surface); border: 1px solid var(--ia); border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: 30px minmax(0, 1fr); }
+  .ask li::before { content: counter(q); font-family: var(--display); font-weight: 600; color: var(--ia); font-size: 17px; }
+  .ask b { display: block; }
+  .ask span { font-size: 14px; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Session de conception · reprise d'un point mal expliqué</span>
+    <h1>Ce message mérite-t-il un sujet ?</h1>
+    <p class="lede">C'est la quatrième question de la lecture d'un message, celle que vous aviez appelée « Scoring ». Mon paragraphe sur « affaire, geste et rien » parlait de la réponse à cette question, avec trois mots que j'avais inventés. Je les retire et je reprends depuis le début.</p>
+  </header>
+
+  <section>
+    <h2><span class="no">1</span>À quel moment le choix se fait</h2>
+    <p class="intro">Quand un message arrive, Relvo regarde d'abord s'il continue ce dont on parlait. S'il continue un sujet, il y entre et tout est dit. Le choix dont je parlais ne se pose que dans l'autre cas : le message ne continue aucun sujet.</p>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 452" role="img" aria-label="Un message arrive. Question 1, la continuité : s'il continue un sujet, il y entre et la question 4 n'est pas posée. Sinon, question 4 : mérite-t-il un sujet ? Oui, un nouveau sujet s'ouvre ; non, le message reste sans sujet dans sa conversation. À part, la question 2 est posée à chaque message : s'il y a quelque chose à faire, une tâche est créée et suit son message.">
+          <defs>
+            <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+          </defs>
+
+          <rect class="n" x="400" y="14" width="200" height="40" rx="20"/>
+          <text class="t" x="500" y="39">Un message arrive</text>
+          <line class="a" x1="500" y1="54" x2="500" y2="88" marker-end="url(#f)"/>
+
+          <rect class="ia" x="340" y="90" width="320" height="64" rx="10"/>
+          <text class="t" x="500" y="116">1 · Continuité</text>
+          <text class="s" x="500" y="136">Continue-t-il ce dont on parlait ?</text>
+
+          <polyline class="a" points="340,122 170,122 170,218" marker-end="url(#f)"/>
+          <text class="al" x="255" y="114" text-anchor="middle">oui, un sujet</text>
+          <rect class="res" x="40" y="220" width="260" height="64" rx="10"/>
+          <text class="t" x="170" y="246">Il entre dans ce sujet</text>
+          <text class="s" x="170" y="266">La question 4 n'est pas posée.</text>
+
+          <line class="a" x1="500" y1="154" x2="500" y2="218" marker-end="url(#f)"/>
+          <text class="al" x="510" y="192">non, aucun sujet à rejoindre</text>
+
+          <rect class="focus" x="340" y="220" width="320" height="64" rx="10"/>
+          <text class="t" x="500" y="246">4 · Mérite-t-il un sujet ?</text>
+          <text class="s" x="500" y="266">Le choix se fait ici, et seulement ici.</text>
+
+          <line class="a" x1="500" y1="284" x2="500" y2="326"/>
+          <polyline class="a" points="500,326 340,326 340,372" marker-end="url(#f)"/>
+          <text class="al" x="348" y="354">oui</text>
+          <polyline class="a" points="500,326 660,326 660,372" marker-end="url(#f)"/>
+          <text class="al" x="668" y="354">non</text>
+
+          <rect class="new" x="210" y="374" width="260" height="64" rx="10"/>
+          <text class="t" x="340" y="400">Un nouveau sujet s'ouvre</text>
+          <text class="s" x="340" y="420">Relvo propose son titre et son dossier.</text>
+
+          <rect class="res" x="530" y="374" width="260" height="64" rx="10"/>
+          <text class="t" x="660" y="400">Le message reste sans sujet</text>
+          <text class="s" x="660" y="420">Il vit dans sa conversation.</text>
+
+          <polyline class="a dash" points="600,34 845,34 845,88" marker-end="url(#f)"/>
+          <text class="al" x="722" y="26" text-anchor="middle">posée à part, à chaque message</text>
+          <rect class="ia" x="720" y="90" width="250" height="64" rx="10"/>
+          <text class="t" x="845" y="116">2 · Action</text>
+          <text class="s" x="845" y="136">Y a-t-il quelque chose à faire ?</text>
+          <line class="a" x1="845" y1="154" x2="845" y2="218" marker-end="url(#f)"/>
+          <text class="al" x="853" y="192">oui</text>
+          <rect class="n" x="720" y="220" width="250" height="64" rx="10"/>
+          <text class="t" x="845" y="246">Une tâche est créée</text>
+          <text class="s" x="845" y="266">Elle suit son message.</text>
+        </svg>
+      </div>
+      <figcaption>La question 4, au trait épais, n'est posée qu'à un message sans sujet à rejoindre. La question 2 est indépendante : un message peut porter une tâche sans mériter un sujet. La question 3 (Résolution) ne joue pas ici.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>Deux questions, quatre cas</h2>
+    <p class="intro">Pour un message qui ne continue aucun sujet, Relvo répond donc à deux questions séparées : « mérite-t-il un sujet ? » et « y a-t-il quelque chose à faire ? ». Deux réponses par oui ou non donnent quatre cas.</p>
+    <div class="cases">
+      <div class="case sujet">
+        <div class="tags"><span class="tag sujet">Sujet : oui</span><span class="tag oui">Tâche : oui</span></div>
+        <blockquote>« Une palette de frites est bloquée à Narbonne. Vous pouvez m'envoyer le BL signé ? »</blockquote>
+        <span class="key">Un sujet s'ouvre, avec sa tâche dedans</span>
+        <p>Sujet « Palette bloquée à Narbonne », tâche « Envoyer le BL signé ».</p>
+        <p class="old">Ce que j'appelais « une affaire ».</p>
+      </div>
+      <div class="case">
+        <div class="tags"><span class="tag">Sujet : non</span><span class="tag oui">Tâche : oui</span></div>
+        <blockquote>« Au fait, il me faudrait votre RIB à jour. »</blockquote>
+        <span class="key">Une tâche seule, sans sujet</span>
+        <p>Tâche « Renvoyer le RIB à Karim ». Elle reste dans la conversation : c'est la tâche orpheline dont nous avons parlé.</p>
+        <p class="old">Ce que j'appelais « un geste » : une demande qu'une seule action règle.</p>
+      </div>
+      <div class="case sujet">
+        <div class="tags"><span class="tag sujet">Sujet : oui</span><span class="tag">Tâche : non</span></div>
+        <blockquote>« Ci-joint le contrat 2027, signé par nos soins. »</blockquote>
+        <span class="key">Un sujet s'ouvre, sans tâche</span>
+        <p>Rien à faire, mais un engagement et une pièce à retrouver plus tard.</p>
+        <p class="old">Aussi « une affaire » dans mon vocabulaire.</p>
+      </div>
+      <div class="case">
+        <div class="tags"><span class="tag">Sujet : non</span><span class="tag">Tâche : non</span></div>
+        <blockquote>« Bonne année à toute l'équipe ! »</blockquote>
+        <span class="key">Ni sujet ni tâche</span>
+        <p>Le message reste dans sa conversation.</p>
+        <p class="old">Ce que j'appelais « rien ».</p>
+      </div>
+    </div>
+    <p class="note">Pourquoi je retire ces trois mots : « affaire » est l'ancien nom du sujet, abandonné, et « geste » désigne déjà ce que vous faites à l'écran. La page du modèle parle désormais de « oui » et de « non » à la question 4.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>Ce qui fait répondre oui</h2>
+    <p class="intro">Relvo ne peut répondre à la question 4 que si on lui dit ce qui mérite un sujet. Cette consigne n'est écrite nulle part aujourd'hui. Voici celle que je propose, et ce que devient un message quand la réponse est non.</p>
+    <div class="cols">
+      <div class="card">
+        <span class="kind">Proposition</span>
+        <span class="key">Oui, si l'un des trois est vrai</span>
+        <ol>
+          <li><b>Cela va se suivre</b> : plusieurs échanges ou plusieurs étapes sont attendus (un problème à résoudre, une commande, un devis, un recrutement).</li>
+          <li><b>Cela engage</b> : de l'argent, un contrat, un délai.</li>
+          <li><b>Il y a une pièce à garder</b> : contrat, devis, attestation.</li>
+        </ol>
+        <p>Sinon, la réponse est non.</p>
+      </div>
+      <div class="card">
+        <span class="kind">Conséquences</span>
+        <span class="key">Ce que devient un message sans sujet</span>
+        <ul>
+          <li>Il reste lisible dans sa conversation, et sa tâche éventuelle apparaît au calendrier.</li>
+          <li>Il s'efface à trente jours, sauf s'il porte une tâche ouverte.</li>
+          <li>Vous pouvez lui donner un sujet vous-même : onglet Sujets de la conversation, « Attacher des messages à un sujet », puis « nouveau sujet ». C'est ce que voulait dire ma phrase « vous pouvez en faire un sujet d'un geste ».</li>
+          <li>Si l'échange se poursuit, la question 4 est reposée au message suivant, qui peut alors ouvrir le sujet et emporter les messages précédents.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>Les trois points, tranchés : oui aux trois propositions</h2>
+    <ol class="ask">
+      <li><div><b>Les trois critères du « oui » vous conviennent-ils ?</b><span>Se suivre, engager, pièce à garder. Vous pouvez en retirer, en ajouter, ou les reformuler.</span></div></li>
+      <li><div><b>Trois cas où la réponse n'est pas évidente.</b><span>Ma proposition est dans le tableau ci-dessous.</span></div></li>
+      <li><div><b>Quand Relvo hésite, que répond-il ?</b><span>Je propose « non » : une tâche seule. Un sujet manquant se crée depuis l'onglet Sujets ; un sujet ouvert à tort encombre la liste et doit être fermé à la main.</span></div></li>
+    </ol>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Premier message reçu</th><th>Décision</th><th>Pourquoi</th></tr></thead>
+        <tbody>
+          <tr><td>« Votre facture de novembre est disponible, à régler sous trente jours. »</td><td><b>Non.</b> Une tâche « Payer la facture ».</td><td>Une seule action la règle. Si la facture est ensuite contestée, le message suivant ouvre le sujet.</td></tr>
+          <tr><td>Un inconnu : « Nous ouvrons un restaurant à Sète en mars. Pouvez-vous nous faire une offre ? »</td><td><b class="oui">Oui.</b> Un sujet, avec la tâche « Envoyer une offre ».</td><td>Plusieurs échanges attendus, et de l'argent en jeu.</td></tr>
+          <tr><td>« Ci-joint votre attestation d'assurance 2027. »</td><td><b class="oui">Oui.</b> Un sujet, sans tâche.</td><td>Une pièce à garder : sans sujet, elle s'efface à trente jours.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Pourquoi la troisième décision compte : dans la simulation sur sept jours, chaque tâche ouvrait un sujet, et Relvo en ouvrait 466 là où la production en avait ouvert 143. Séparer les deux questions corrige cela, à condition que le « oui » reste exigeant.</p>
+  </section>
+</div>
+
+</body>
+</html>

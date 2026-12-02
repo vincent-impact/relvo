@@ -1,0 +1,48 @@
+---
+id: M30
+public: true
+ordre_public: 27
+titre_client: Une conversation par personne
+resume_client: >
+  Tous vos échanges avec une même personne tiennent dans une seule conversation par canal, quel
+  que soit l'objet de ses e-mails. Chaque conversation garde en tête de quoi vous parliez en
+  dernier, et porte ses propres tâches, même celles qui ne relèvent d'aucun sujet.
+statut: a-faire
+---
+
+# M30 — Une conversation par personne
+
+**Objectif** — que la conversation devienne « avec qui je parle, par où », garde une mémoire
+courte, et porte ses tâches. C'est le socle de la refonte : sans lui, la lecture de M31 n'a ni
+actualité à continuer ni endroit où poser une tâche sans sujet. **Dépendances** : M6quater (dont
+elle remplace l'identité e-mail), M24 (l'identifiant de fil du relais Gmail), M25 (le nettoyage).
+
+**Pourquoi.** Les testeurs remontent tous le même défaut : des conversations sans rapport dans un
+même sujet. Une conversation e-mail est aujourd'hui « objet + ensemble exact des destinataires » :
+chaque nouvel objet est une conversation neuve, sans mémoire, et un fil dont les destinataires
+changent s'étale sur plusieurs conversations (147 fils sur 30 jours). Décision, mesures et
+schémas : `ecarts`, « Une conversation, c'est une personne sur un canal » et « Une tâche suit son
+message, et peut vivre sans sujet » ; l'étude est dans
+[`etudes/conversations-et-sujets/`](../etudes/conversations-et-sujets/README.md).
+
+**Ce qui ne change pas.** WhatsApp, tête-à-tête comme groupe. « Ignorer, c'est ne plus importer »
+(M25.9). Le nettoyage à trente jours de ce qu'aucun sujet ne porte. Un message appartient à un
+seul sujet, ou à aucun. Un contact reste distinct de ses conversations : la mémoire courte vit
+sur la conversation, jamais sur la fiche du contact.
+
+| #     | Item | État |
+| ----- | ---- | ---- |
+| M30.1 | **L'identité d'une conversation e-mail.** Avec une personne : son adresse, tous objets confondus ; toutes les boîtes du compte sont « vous ». À plusieurs : le fil du fournisseur (`external_thread_id`), titré par son objet, dont les participants peuvent changer ; sans identifiant de fil, l'objet normalisé en tient lieu. Remplace la clé `email:<objet>:<destinataires>` | ⬜ |
+| M30.2 | **Le fil décide.** Dans un fil à plusieurs, une réponse à une seule personne reste dans le fil, et le message garde à qui il est parti. Un échange commencé avec une personne devient un fil au premier message qui ajoute des destinataires : les messages d'avant restent dans la conversation de la personne | ⬜ |
+| M30.3 | **La fiche de la conversation.** L'**actualité** (titre de 60 caractères, résumé de 200, sujet auquel elle se rattache, date) ; la **nature tenue**, qu'une correction du dirigeant fixe ; les **sujets précédents**, lus des messages et non stockés. Quittent la fiche : la confiance et la raison du tri (il reste la note d'une conversation ignorée). Le rang se déduit : « à traiter » si une tâche est ouverte, sinon « à classer » | ⬜ |
+| M30.4 | **La tâche porte sa conversation.** Une tâche née d'un message garde sa conversation, et le sujet de son message s'il en a un ; elle peut n'avoir aucun sujet. Les tâches existantes sont reliées à leur conversation par leur message. Une tâche née d'un message ne change pas de sujet seule ; une tâche créée à la main garde ce choix | ⬜ |
+| M30.5 | **Délier et attacher déplacent des messages.** Délier sort d'un sujet les messages d'une conversation ; attacher y fait entrer des messages choisis. Pièces et tâches suivent leurs messages. Délier ne crée un sujet que si la conversation a une actualité ou des tâches, dans le dossier de l'ancien. Une conversation déliée d'un sujet n'y revient plus d'elle-même. Chaque geste est journalisé | ⬜ |
+| M30.6 | **Le nettoyage connaît les tâches.** Un message qui porte une tâche ouverte ne s'efface pas à trente jours. Une tâche sans date qui n'est pas faite se retire d'elle-même deux mois après sa création, journalisée ; son message suit alors la règle des trente jours. Le passage réel et sa simulation lisent les mêmes filtres | ⬜ |
+| M30.7 | **La reprise de l'existant**, compte par compte, simulée avant d'être exécutée, journalisée. **Le passé n'est pas relu** : la lecture ne vaut que pour les messages qui arrivent après la bascule, et les sujets existants restent tels quels. Les conversations e-mail d'une même adresse se regroupent, comme celles d'un même fil à plusieurs : la conversation regroupée n'est ignorée que si toutes l'étaient, et prend la nature de la plus récente. Une conversation dont un sujet est ouvert reçoit pour actualité le titre et le résumé de ce sujet — le plus récent s'il y en a plusieurs —, sans appel au modèle ; les autres partent sans actualité. Rien n'est perdu. Le compte du dirigeant passe en premier | ⬜ |
+
+**À trancher en construisant.** Si la reprise garde les anciennes conversations e-mail le temps
+d'un retour arrière.
+
+**À mesurer en livrant** : le nombre de conversations e-mail avant et après la reprise (la
+simulation donnait 1 398 → 922 sur une semaine), et la part des e-mails à plusieurs sans
+identifiant de fil (13 % sur la même semaine).

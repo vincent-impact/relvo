@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Conversations et sujets : le modèle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de référence, sommaire en tête, sept sections numérotées ; trois figures pleine largeur. */
+  :root {
+    --bg: #f6f5fa;
+    --surface: #ffffff;
+    --band: #eeecf5;
+    --fg: #1c1a29;
+    --muted: #585570;
+    --line: #c6c3d6;
+    --ia: #5441c9;
+    --ia-soft: #ebe8fb;
+    --s2: #ad4f14;
+    --s2-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --s2: #f0a26c; --s2-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+  header { display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.2; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+  h2 .no { font-size: 14px; color: var(--ia); font-variant-numeric: tabular-nums; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.25; margin: 0; }
+  p { margin: 0; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+  section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+  .intro { max-width: 70ch; }
+  .source { font-size: 12.5px; color: var(--muted); max-width: 84ch; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a { font-size: 13.5px; color: var(--fg); text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; }
+  nav a:hover { border-color: var(--ia); color: var(--ia); }
+
+  /* Règles en tête */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; counter-reset: r; }
+  .rules li { counter-increment: r; display: grid; grid-template-columns: 26px minmax(0, 1fr); font-size: 14.5px; }
+  .rules li::before { content: counter(r); font-family: var(--display); font-weight: 600; color: var(--ia); }
+
+  /* Figures */
+  figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { display: block; width: 100%; min-width: 900px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); max-width: 74ch; font-size: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); padding: 0; margin: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .legend svg { flex: none; }
+  .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .d { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; }
+  .ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.5; }
+  .res { fill: var(--surface); stroke: var(--fg); stroke-width: 2.2; }
+  .new { fill: var(--s2-soft); stroke: var(--s2); stroke-width: 2.2; }
+  .off { fill: var(--band); stroke: var(--line); stroke-width: 1.2; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--fg); text-anchor: middle; }
+  .s { font-size: 12px; fill: var(--fg); text-anchor: middle; }
+  .sl { font-size: 12px; fill: var(--fg); }
+  .a { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .ah { fill: var(--fg); }
+  .al { font-size: 12px; font-weight: 600; fill: var(--muted); }
+
+  /* Cartes génériques */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .grid.wide { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .grid.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 640px) { .grid.deux { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .card .kind { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .card .key { font-family: var(--display); font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .card p, .card li { font-size: 14px; }
+  .card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .card .foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+  .card.hi { border-color: var(--ia); }
+  .card.hi .key { color: var(--ia); }
+  .grid.algos { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .algos .key { font-size: 15.5px; line-height: 1.4; color: var(--fg) !important; }
+  .algos .kind { color: var(--ia); font-size: 12.5px; }
+
+  /* La fiche */
+  .fiche { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .zone { padding: 14px 20px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .zone:last-child { border-bottom: 0; }
+  .zone-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .zone-h b { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; }
+  .zone-h span { font-size: 13px; color: var(--muted); }
+  .zone.fresh { background: var(--ia-soft); }
+  .zone.fresh .zone-h b { color: var(--ia); }
+  .zone.fresh .zone-h span, .zone.fresh dd small { color: var(--fg); }
+  dl { margin: 0; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 16px; font-size: 14.5px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; min-width: 0; }
+  dd small { display: block; font-size: 13px; color: var(--muted); }
+  @media (max-width: 520px) { dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } dd { margin-bottom: 8px; } }
+
+  /* Tableaux */
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 14.5px; min-width: 520px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 9px 18px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  table.left th, table.left td { text-align: left; vertical-align: top; }
+  table.left { min-width: 720px; }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  td.hi { color: var(--ia); font-weight: 600; }
+  tr.sum td { font-weight: 600; }
+
+  /* Maquette : l'application est claire seulement, ces valeurs ne changent pas avec le thème */
+  .apps { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .slot { display: flex; flex-direction: column; gap: 10px; width: 322px; max-width: 100%; }
+  .slot > span { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .phone { --blanc: #ffffff; --noir: #111111; --gris: #5b6170; --relvo: #4a3fb5; --relvo-fonce: #372e92; --pale: #f2f0ff; --filet: #e3dffb; --fond: #f6f6fa; --bulle: #eceef3; --t1: #0a665d; --t1p: #e0f3f0; --t2: #96450f; --t2p: #fbeadb; --t3: #2f5fb3; --t3p: #e4ecfa; --ambre: #85520a; --ambre-pale: #f8e9c9; --rouge: #b3261e;
+    background: var(--blanc); color: var(--noir); font-family: "Barlow", "Inter", system-ui, sans-serif; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; font-size: 14px; line-height: 1.4; }
+  .phone button { font: inherit; cursor: pointer; }
+  .ciel { background: var(--relvo); color: var(--blanc); padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ciel .t1 { font-size: 19px; font-weight: 600; line-height: 1.3; display: block; }
+  .ciel .t2 { font-size: 13.5px; display: block; }
+  .qui { display: flex; gap: 10px; align-items: center; }
+  .av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--blanc); color: var(--relvo); font-weight: 600; font-size: 14px; display: grid; place-items: center; }
+  .canal { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+  .canal summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+  .canal summary::-webkit-details-marker { display: none; }
+  .canal p { font-size: 13px; margin-top: 6px; }
+  details.canal { display: block; }
+  .canal svg { width: 18px; height: 18px; fill: none; stroke: var(--blanc); stroke-width: 1.6; flex: none; }
+  .lecture { background: var(--relvo-fonce); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .lecture b { font-weight: 600; font-size: 14.5px; }
+  .lecture p { font-size: 13px; }
+  .lecture .puce { background: var(--blanc); border-color: var(--blanc); color: var(--relvo); }
+  .puces { display: flex; flex-wrap: wrap; gap: 6px; }
+  .puce { font-size: 12.5px; font-weight: 500; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--filet); background: var(--blanc); color: var(--relvo); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .puce.on { background: var(--relvo); border-color: var(--relvo); color: var(--blanc); }
+  .puce.alerte { background: var(--ambre-pale); border-color: var(--ambre-pale); color: var(--ambre); }
+  .puce.retard { background: #fde7e7; border-color: #fde7e7; color: #9c1f24; }
+  .puce i { width: 8px; height: 8px; border-radius: 50%; }
+  .puce.s1 { background: var(--t1p); border-color: var(--t1p); color: var(--t1); } .puce.s1 i { background: var(--t1); }
+  .puce.s2 { background: var(--t2p); border-color: var(--t2p); color: var(--t2); } .puce.s2 i { background: var(--t2); }
+  .puce.s3 { background: var(--t3p); border-color: var(--t3p); color: var(--t3); } .puce.s3 i { background: var(--t3); }
+  .i1 { background: var(--t1); } .i2 { background: var(--t2); } .i0 { background: var(--gris); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--relvo-fonce); padding: 6px; gap: 4px; }
+  .kpis div { padding: 8px 4px; text-align: center; font-size: 12.5px; color: var(--blanc); border-radius: 10px; }
+  .kpis b { display: block; font-size: 19px; font-weight: 600; }
+  .kpis .on { background: var(--blanc); color: var(--relvo); }
+  .kpis button { border: 0; background: none; padding: 8px 4px; text-align: center; font-size: 12.5px; color: var(--blanc); border-radius: 10px; }
+  .kpis button[aria-selected="true"] { background: var(--blanc); color: var(--relvo); }
+  .rail { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px 10px 8px; }
+  .rail span { text-align: center; font-size: 12px; color: var(--gris); border-radius: 10px; padding: 5px 0; line-height: 1.35; }
+  .rail span b { display: block; font-size: 14.5px; font-weight: 600; color: var(--noir); }
+  .rail .on { background: var(--pale); color: var(--relvo); } .rail .on b { color: var(--relvo); }
+  .tache .de { display: block; color: var(--gris); font-size: 12.5px; }
+  .tache .de + .puces { margin-top: 5px; }
+  .reste { border-top: 1px solid var(--filet); padding: 10px 14px; color: var(--gris); font-size: 13px; }
+  .objet { font-size: 12.5px; font-weight: 600; color: var(--gris); margin-top: 8px; }
+  .repondre { border-top: 1px solid var(--filet); display: block; }
+  .repondre summary { list-style: none; cursor: pointer; margin: 10px 12px; text-align: center; background: var(--relvo); color: var(--blanc); border-radius: 12px; padding: 9px 14px; font-weight: 600; }
+  .repondre summary::-webkit-details-marker { display: none; }
+  .repondre[open] summary { background: var(--pale); color: var(--relvo); }
+  .phone .autre2 { border: 1px solid var(--relvo); background: var(--blanc); color: var(--relvo); border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+  .objets { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; align-items: center; }
+  .objets .lbl { flex-basis: 100%; font-size: 12.5px; color: var(--gris); }
+  .objets button.puce { cursor: pointer; }
+  .neuf { display: block; box-sizing: border-box; width: calc(100% - 24px); margin: 0 12px 10px; border: 1px solid var(--relvo); border-radius: 10px; padding: 8px 10px; font: inherit; color: var(--noir); background: var(--blanc); }
+  .barre { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--filet); }
+  .rang { border-bottom: 1px solid var(--filet); padding: 11px 14px; display: flex; flex-direction: column; gap: 5px; }
+  .rang .nom { font-weight: 600; font-size: 14.5px; display: flex; justify-content: space-between; gap: 8px; }
+  .rang .nom span { font-weight: 400; font-size: 12.5px; color: var(--gris); }
+  .rang .pre { color: var(--gris); font-size: 13px; }
+  .onglets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--relvo-fonce); padding: 6px; }
+  .onglets button { border: 0; background: none; padding: 7px 4px; font-size: 13.5px; font-weight: 500; color: var(--blanc); border-radius: 10px; }
+  .onglets button[aria-selected="true"] { background: var(--blanc); color: var(--relvo); font-weight: 600; }
+  .vue { display: flex; flex-direction: column; }
+  .fil { padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .tete { font-size: 12.5px; font-weight: 600; color: var(--relvo); margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+  .tete.sans { color: var(--gris); }
+  .tete i { width: 8px; height: 8px; border-radius: 50%; }
+  .msg { max-width: 86%; border-radius: 14px; padding: 8px 11px; background: var(--bulle); align-self: flex-start; }
+  .msg.moi { background: var(--pale); border: 1px solid var(--filet); align-self: flex-end; }
+  .msg small { display: block; text-align: right; font-size: 12px; color: var(--gris); }
+  .tl, .tl summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--relvo); }
+  .tl { align-self: stretch; margin: -1px 0 3px 4px; }
+  details.tl { display: block; }
+  .tl summary { cursor: pointer; list-style: none; }
+  .tl summary::-webkit-details-marker { display: none; }
+  .rond { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--relvo); }
+  .decision { margin-top: 8px; background: var(--pale); border: 1px solid var(--filet); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; color: var(--noir); }
+  .decision b { font-weight: 600; font-size: 14px; }
+  .decision p { font-size: 12.5px; color: var(--gris); font-weight: 400; }
+  .decision button { border: 1px solid var(--filet); background: var(--blanc); color: var(--noir); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+  .decision .autre { border-style: dashed; color: var(--gris); }
+  .phone .plein { border: 0; background: var(--relvo); color: var(--blanc); border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 14px; align-self: stretch; }
+  .vue > .plein { margin: 12px; }
+  .composer { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--filet); }
+  .composer span { flex: 1; background: var(--fond); border-radius: 999px; padding: 8px 14px; color: var(--gris); font-size: 13.5px; }
+  .composer b { width: 34px; height: 34px; border-radius: 50%; background: var(--relvo); flex: none; }
+  .bascule { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; font-size: 13px; color: var(--gris); }
+  .liste { display: flex; flex-direction: column; }
+  .tache { border-top: 1px solid var(--filet); padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .tache > i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--relvo); margin-top: 1px; }
+  .tache.faite > i { background: var(--relvo); }
+  .tache.faite b { text-decoration: line-through; color: var(--gris); }
+  .tache b { font-weight: 500; display: block; margin-bottom: 5px; }
+  .sujet { border-top: 1px solid var(--filet); padding: 11px 14px; display: flex; gap: 10px; align-items: center; }
+  .sujet div { flex: 1; min-width: 0; }
+  .sujet b { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .sujet b i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .sujet small { font-size: 12.5px; color: var(--gris); }
+  .sujet button { border: 1px solid var(--filet); background: var(--blanc); color: var(--relvo); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 500; flex: none; }
+  .aide { padding: 0 14px 12px; font-size: 12.5px; color: var(--gris); }
+  .proche { margin: 12px; border: 1px solid var(--filet); background: var(--pale); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .proche small { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--gris); }
+  .proche .autre { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .proche .gestes { display: flex; gap: 8px; }
+  .proche .gestes button { flex: 1; padding: 9px 8px; font-size: 13.5px; }
+  .menu { margin: 0 12px 12px; border: 1px solid var(--filet); border-radius: 14px; overflow: hidden; }
+  .menu span { display: block; padding: 10px 14px; font-size: 14px; border-top: 1px solid var(--filet); }
+  .menu span:first-child { border-top: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--gris); }
+  .menu span.plus { color: var(--relvo); font-weight: 600; }
+  .voile { background: #55536a; padding: 44px 10px 10px; }
+  .feuille { background: var(--blanc); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .feuille .titre { display: flex; gap: 10px; align-items: flex-start; }
+  .feuille .titre b { flex: 1; font-size: 16px; font-weight: 600; line-height: 1.3; }
+  .feuille .titre .rond { width: 18px; height: 18px; margin-top: 2px; }
+  .crayon { font-size: 12.5px; font-weight: 500; color: var(--relvo); }
+  .quand { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quand .puce { padding: 6px 12px; font-size: 13px; }
+  .faits { grid-template-columns: 92px minmax(0, 1fr); gap: 8px 10px; font-size: 13.5px; background: var(--fond); border-radius: 14px; padding: 12px; }
+  .faits dt { font-weight: 500; color: var(--gris); }
+  .faits dd { min-width: 0; }
+  .faits .puce { white-space: normal; }
+  .lien { font-weight: 600; color: var(--relvo); font-size: 14px; }
+  .suppr { align-self: center; font-size: 13px; color: var(--rouge); font-weight: 500; }
+
+  ul.plain, ol.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; max-width: 78ch; font-size: 14.5px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px 40px; }
+  .cols > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .cols h3 { font-family: var(--text); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Session de conception · image unique du modèle</span>
+    <h1>Conversations et sujets : le modèle</h1>
+    <p class="lede">Ce que nous avons défini ensemble, en une page : ce qu'est une conversation, comment un message trouve son sujet, ce que le dirigeant peut corriger, et ce que sept jours de courrier réel en disent.</p>
+    <nav aria-label="Sommaire">
+      <a href="#objets">1 · Les objets</a>
+      <a href="#conversation">2 · La conversation</a>
+      <a href="#chemin">3 · Les cinq questions</a>
+      <a href="#lecture">4 · L'appel au modèle</a>
+      <a href="#gestes">5 · Les gestes</a>
+      <a href="#ecran">6 · À l'écran</a>
+      <a href="#simulation">7 · La simulation</a>
+      <a href="#suite">8 · Ce qui change, ce qui reste ouvert</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2>Le modèle en dix règles</h2>
+    <ol class="rules">
+      <li>Une conversation est le fil des échanges avec une personne sur un canal, avec un groupe, ou un fil d'e-mails à plusieurs.</li>
+      <li>Un sujet est quelque chose qui se suit dans la durée. Il rassemble des messages, d'une ou de plusieurs conversations.</li>
+      <li>Un message appartient à un seul sujet, ou à aucun.</li>
+      <li>La conversation garde une actualité : le résumé du dernier sujet abordé.</li>
+      <li>À chaque message, Relvo répond à cinq questions : continuité, liaison, ouverture, action, résolution.</li>
+      <li>Un message entre dans un sujet sur preuve : il continue l'actualité ou l'un des deux sujets précédents, ou il parle de la même chose qu'un sujet ouvert ailleurs.</li>
+      <li>Un sujet s'ouvre quand un message le mérite, pas dès qu'il porte une tâche.</li>
+      <li>Une tâche née d'un message suit son message : dans son sujet s'il en a un, sinon dans la conversation.</li>
+      <li>Le dirigeant corrige d'un geste, et Relvo ne refait pas l'erreur.</li>
+      <li>Ignorer une conversation, c'est ne plus rien importer d'elle.</li>
+    </ol>
+  </section>
+
+  <section id="objets">
+    <h2><span class="no">1</span>Les objets et leurs liens</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 276" role="img" aria-label="Un contact relie plusieurs conversations, une par canal. Une conversation contient des messages. Chaque message appartient à un seul sujet, ou à aucun. Un sujet est rangé dans un dossier. Une tâche née d'un message suit le sujet de ce message.">
+          <defs>
+            <marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+          </defs>
+          <rect class="n" x="10" y="92" width="152" height="70" rx="10"/>
+          <text class="t" x="86" y="120">Contact</text>
+          <text class="s" x="86" y="140">relie les conversations</text>
+          <text class="s" x="86" y="155">d'une même personne</text>
+
+          <line class="a" x1="162" y1="127" x2="270" y2="127" marker-end="url(#f1)"/>
+          <text class="al" x="214" y="118" text-anchor="middle">une par canal</text>
+
+          <rect class="ia" x="272" y="92" width="170" height="70" rx="10"/>
+          <text class="t" x="357" y="120">Conversation</text>
+          <text class="s" x="357" y="140">interlocuteur + canal</text>
+          <text class="s" x="357" y="155">nature · actualité</text>
+
+          <line class="a" x1="442" y1="127" x2="524" y2="127" marker-end="url(#f1)"/>
+          <text class="al" x="482" y="118" text-anchor="middle">contient</text>
+
+          <rect class="n" x="526" y="92" width="160" height="70" rx="10"/>
+          <text class="t" x="606" y="120">Message</text>
+          <text class="s" x="606" y="140">reçu ou envoyé</text>
+          <text class="s" x="606" y="155">porte l'objet de l'e-mail</text>
+
+          <line class="a" x1="686" y1="127" x2="812" y2="127" marker-end="url(#f1)"/>
+          <text class="al" x="748" y="118" text-anchor="middle">un seul, ou aucun</text>
+
+          <rect class="res" x="814" y="92" width="174" height="70" rx="10"/>
+          <text class="t" x="901" y="120">Sujet</text>
+          <text class="s" x="901" y="140">titre · résumé</text>
+          <text class="s" x="901" y="155">ouvert, validé, fermé</text>
+
+          <rect class="n" x="814" y="14" width="174" height="40" rx="10"/>
+          <text class="t" x="901" y="39">Dossier</text>
+          <line class="a" x1="901" y1="92" x2="901" y2="56" marker-end="url(#f1)"/>
+          <text class="al" x="909" y="78">rangé dans</text>
+
+          <rect class="n" x="516" y="200" width="180" height="66" rx="10"/>
+          <text class="t" x="606" y="224">Tâche</text>
+          <text class="s" x="606" y="242">née d'un message,</text>
+          <text class="s" x="606" y="257">ou créée par vous</text>
+          <line class="a" x1="606" y1="200" x2="606" y2="164" marker-end="url(#f1)"/>
+          <text class="al" x="614" y="186">née de</text>
+          <polyline class="a dash" points="696,233 901,233 901,164" marker-end="url(#f1)"/>
+          <text class="al" x="798" y="225" text-anchor="middle">suit le sujet de son message</text>
+        </svg>
+      </div>
+      <figcaption>Le sujet ne tient plus une conversation entière : il tient des messages. Une conversation peut donc porter plusieurs sujets qui s'entrelacent, et un sujet peut traverser plusieurs conversations. Une tâche dont le message n'a pas de sujet reste portée par la conversation.</figcaption>
+    </figure>
+  </section>
+
+  <section id="conversation">
+    <h2><span class="no">2</span>La conversation</h2>
+    <p class="intro">Ce qui fait une conversation, c'est avec qui l'on parle et par où. La règle est la même par e-mail et sur WhatsApp. Toutes vos boîtes sont « vous » : une personne qui écrit à deux de vos adresses reste une seule conversation.</p>
+    <div class="grid">
+      <div class="card"><span class="kind">WhatsApp · tête-à-tête</span><span class="key">Le numéro de la personne</span><p class="foot">Inchangé.</p></div>
+      <div class="card"><span class="kind">WhatsApp · groupe</span><span class="key">Le groupe</span><p class="foot">Inchangé.</p></div>
+      <div class="card hi"><span class="kind">E-mail · tête-à-tête</span><span class="key">L'adresse de la personne</span><p class="foot">Tous objets confondus. Aujourd'hui : l'objet + l'adresse.</p></div>
+      <div class="card hi"><span class="kind">E-mail · à plusieurs</span><span class="key">Le fil, titré par son objet</span><p class="foot">Ses participants peuvent changer. Une réponse à une seule personne reste dans le fil.</p></div>
+    </div>
+    <p class="source">Un contact qui a deux adresses et un numéro a trois conversations, reliées par sa fiche. Elles peuvent avoir des natures différentes : professionnelle par e-mail, personnelle par WhatsApp. Avec une personne seule, l'objet descend sur le message : il coiffe chaque fil à l'écran et sert d'indice à la lecture. À plusieurs, l'objet est le nom de la conversation, comme le nom d'un groupe WhatsApp.</p>
+    <p class="source"><b>Le fil décide.</b> Dans un fil à plusieurs, répondre à l'expéditeur seul ne crée pas une seconde conversation : la réponse reste dans le fil, et le message dit à qui il est parti (« à Julie seulement »). À l'inverse, un échange commencé avec une personne devient un fil quand quelqu'un y ajoute des destinataires : les messages d'avant restent dans la conversation de la personne, et le sujet réunit les deux. Mesuré sur 30 jours : 37 des 831 fils à plusieurs contiennent des messages en tête-à-tête, et 147 fils sont aujourd'hui étalés sur plusieurs conversations.</p>
+
+    <h3>Sa fiche</h3>
+    <div class="fiche">
+      <div class="zone">
+        <div class="zone-h"><b>Ce qu'elle est</b><span>Posé à la réception, sans modèle. Ne change pas.</span></div>
+        <dl>
+          <dt>Interlocuteur</dt><dd>un contact | un groupe | les participants d'un fil d'e-mails</dd>
+          <dt>Canal</dt><dd>l'adresse e-mail ou le numéro WhatsApp par lequel il vous écrit</dd>
+          <dt>Messages [ ]</dt><dd>tous les messages échangés, reçus et envoyés, dans l'ordre du temps</dd>
+        </dl>
+      </div>
+      <div class="zone">
+        <div class="zone-h"><b>Ce qui dure</b><span>Posé par Relvo, changé seulement sur preuve.</span></div>
+        <dl>
+          <dt>Nature</dt><dd>professionnel | personnel | publicité | automatique | indésirable <small>Une nature que vous corrigez tient : Relvo ne la récrit plus.</small></dd>
+          <dt>État</dt><dd>active | ignorée <small>Ignorée : plus rien ne s'importe. Relvo n'ignore une adresse partagée qu'après une série.</small></dd>
+        </dl>
+      </div>
+      <div class="zone fresh">
+        <div class="zone-h"><b>Fraîcheur</b><span>Récrite à chaque lecture, y compris quand vous écrivez. Vide si la conversation n'a pas d'intérêt.</span></div>
+        <dl>
+          <dt>Action</dt><dd>à traiter | à ignorer | sans avis <small>Juge les derniers messages, pas toute la conversation.</small></dd>
+          <dt>Titre d'actualité</dt><dd>60 caractères au plus <small>Le dernier sujet abordé.</small></dd>
+          <dt>Actualité</dt><dd>200 caractères au plus <small>Son résumé. Se lit en tête du fil, à la place de la raison.</small></dd>
+          <dt>Actualisée le</dt><dd>date <small>Un message creux ne récrit rien. L'actualité s'efface avec les messages qu'elle résume.</small></dd>
+        </dl>
+      </div>
+      <div class="zone">
+        <div class="zone-h"><b>Ce qui se déduit</b><span>Calculé à partir des messages, jamais stocké.</span></div>
+        <dl><dt>Sujets [ ]</dt><dd>les sujets que portent ses messages</dd><dt>Tâches [ ]</dt><dd>les tâches nées de ses messages, avec ou sans sujet</dd><dt>À traiter</dt><dd>si elle porte une tâche ouverte ; sinon « à classer »</dd></dl>
+      </div>
+    </div>
+    <p class="source">Quittent la fiche : la confiance, remplacée par le score d'appartenance enregistré avec chaque rattachement ; la raison, remplacée par l'actualité (il ne reste que la note d'une conversation ignorée).</p>
+  </section>
+
+  <section id="chemin">
+    <h2><span class="no">3</span>La lecture d'un message : cinq questions</h2>
+    <p class="intro">À chaque nouveau message, cinq algorithmes jouent. Ils tiennent dans un seul appel au modèle ; le code applique ensuite leurs réponses. Les trois premiers décident où va le message, et chacun n'est posé que si le précédent a échoué. Les deux derniers valent pour tout message.</p>
+    <div class="grid algos">
+      <div class="card hi">
+        <span class="kind">1 · Continuité</span>
+        <span class="key">Continue-t-il l'actualité, ou un sujet précédent de la conversation&nbsp;?</span>
+        <p><b>Lit</b> l'actualité (C0), les deux sujets précédents (C1, C2), les faits établis.</p>
+        <p class="foot">Rend le niveau où la continuité est forte, avec le lien cité.</p>
+      </div>
+      <div class="card hi">
+        <span class="kind">2 · Liaison</span>
+        <span class="key">Sinon : parle-t-il de la même chose qu'un sujet ouvert ailleurs&nbsp;?</span>
+        <p><b>Lit</b> les sujets candidats que le code propose : même contact, participants, date, objet.</p>
+        <p class="foot">Rend le sujet relié et la force du lien, avec la chose commune nommée.</p>
+      </div>
+      <div class="card hi">
+        <span class="kind">3 · Ouverture</span>
+        <span class="key">Sinon : mérite-t-il un nouveau sujet&nbsp;?</span>
+        <p><b>Lit</b> le message, les sujets voisins, les dossiers et vos instructions.</p>
+        <p class="foot">Rend oui ou non ; si oui, le titre et le dossier du nouveau sujet.</p>
+      </div>
+      <div class="card">
+        <span class="kind">4 · Action</span>
+        <span class="key">Y a-t-il quelque chose à faire&nbsp;?</span>
+        <p><b>Lit</b> le message et les tâches déjà ouvertes, pour ne pas en recréer.</p>
+        <p class="foot">Rend les tâches à créer.</p>
+      </div>
+      <div class="card">
+        <span class="kind">5 · Résolution</span>
+        <span class="key">Règle-t-il une tâche, ou le sujet lui-même&nbsp;?</span>
+        <p><b>Lit</b> les tâches ouvertes de la conversation, puis celles du sujet qu'elle couvre.</p>
+        <p class="foot">Rend les tâches accomplies, celles devenues sans objet, et le sujet à valider.</p>
+      </div>
+    </div>
+
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1000 1090" role="img" aria-label="Un message arrive, le code trouve sa conversation ; si un appel est utile, une lecture répond aux cinq questions. Continuité forte et actualité portée par un sujet : le message entre dans ce sujet. Sinon, s'il reprend un sujet précédent de la conversation, il y entre. Sinon la liaison cherche un sujet ouvert ailleurs parmi les candidats du code : sur un lien fort, le message y entre. Sinon l'ouverture décide : si oui, un nouveau sujet s'ouvre ; si non, le message demeure sans sujet. Dans tous les cas, l'action crée des tâches qui suivent leur message, et la résolution coche des tâches ou propose de valider le sujet.">
+          <defs>
+            <marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+          </defs>
+
+          <rect class="n" x="400" y="14" width="200" height="40" rx="20"/>
+          <text class="t" x="500" y="39">Un message arrive</text>
+          <line class="a" x1="500" y1="54" x2="500" y2="88" marker-end="url(#f2)"/>
+
+          <rect class="n" x="320" y="90" width="360" height="54" rx="10"/>
+          <text class="t" x="500" y="113">Le code trouve la conversation</text>
+          <text class="s" x="500" y="131">Interlocuteur et canal. Reçu ou envoyé, même chemin.</text>
+          <line class="a" x1="500" y1="144" x2="500" y2="168" marker-end="url(#f2)"/>
+
+          <polygon class="d" points="500,170 610,208 500,246 390,208"/>
+          <text class="t" x="500" y="213">Un appel est-il utile ?</text>
+          <line class="a" x1="610" y1="208" x2="678" y2="208" marker-end="url(#f2)"/>
+          <text class="al" x="644" y="200" text-anchor="middle">non</text>
+          <rect class="off" x="680" y="158" width="304" height="100" rx="10"/>
+          <text class="t" x="832" y="180">Sans appel au modèle</text>
+          <text class="sl" x="696" y="202">Conversation ignorée : rien ne s'importe.</text>
+          <text class="sl" x="696" y="220">Expéditeur déjà jugé, filtre de bruit : sans sujet.</text>
+          <text class="sl" x="696" y="238">Message creux : il suit le sujet du précédent.</text>
+
+          <line class="a" x1="500" y1="246" x2="500" y2="288" marker-end="url(#f2)"/>
+          <text class="al" x="508" y="272">oui</text>
+
+          <rect class="ia" x="190" y="290" width="620" height="78" rx="10"/>
+          <text class="t" x="500" y="313">La lecture · un seul appel au modèle</text>
+          <text class="s" x="500" y="333">Répond aux cinq questions : continuité, liaison, ouverture, action, résolution</text>
+          <text class="s" x="500" y="351">et récrit l'actualité de la conversation si le message y change quelque chose</text>
+          <line class="a" x1="500" y1="368" x2="500" y2="400" marker-end="url(#f2)"/>
+
+          <text class="al" x="40" y="428">OÙ VA LE MESSAGE</text>
+
+          <polygon class="d" points="500,402 630,440 500,478 370,440"/>
+          <text class="t" x="500" y="445">1 · C0 · continue l'actualité ?</text>
+          <polyline class="a" points="370,440 250,440 250,488" marker-end="url(#f2)"/>
+          <text class="al" x="310" y="432" text-anchor="middle">oui</text>
+          <polyline class="a" points="630,440 750,440 750,488" marker-end="url(#f2)"/>
+          <text class="al" x="704" y="432" text-anchor="middle">non, ou pas d'actualité</text>
+
+          <polygon class="d" points="250,490 372,530 250,570 128,530"/>
+          <text class="t" x="250" y="535">L'actualité a un sujet ?</text>
+          <polygon class="d" points="750,490 882,530 750,570 618,530"/>
+          <text class="t" x="750" y="535">C1, C2 · un sujet précédent ?</text>
+
+          <polyline class="a" points="128,530 90,530 90,628" marker-end="url(#f2)"/>
+          <text class="al" x="96" y="600">oui</text>
+          <rect class="res" x="12" y="630" width="156" height="104" rx="10"/>
+          <text class="t" x="90" y="656">Le message entre</text>
+          <text class="t" x="90" y="673">dans ce sujet</text>
+          <text class="s" x="90" y="695">Validé, il se rouvre</text>
+          <text class="s" x="90" y="711">si une tâche naît.</text>
+
+          <polyline class="a" points="882,530 910,530 910,628" marker-end="url(#f2)"/>
+          <text class="al" x="916" y="600">oui</text>
+          <rect class="res" x="832" y="630" width="156" height="104" rx="10"/>
+          <text class="t" x="910" y="656">Il entre dans</text>
+          <text class="t" x="910" y="673">ce sujet</text>
+          <text class="s" x="910" y="695">Précédent, ou relié.</text>
+          <text class="s" x="910" y="711">Ouvert ou validé.</text>
+
+          <polyline class="a" points="250,570 250,596 500,596 500,616" marker-end="url(#f2)"/>
+          <text class="al" x="258" y="590">non</text>
+          <polyline class="a" points="750,570 750,596 500,596"/>
+          <text class="al" x="718" y="590">non</text>
+
+          <polygon class="d" points="500,618 640,663 500,708 360,663"/>
+          <text class="t" x="500" y="659">2 · Liaison</text>
+          <text class="s" x="500" y="677">Un sujet ouvert ailleurs ?</text>
+          <rect class="n" x="184" y="636" width="158" height="54" rx="10"/>
+          <text class="s" x="263" y="659">Le code propose</text>
+          <text class="s" x="263" y="676">les sujets candidats</text>
+          <line class="a dash" x1="342" y1="663" x2="358" y2="663" marker-end="url(#f2)"/>
+          <line class="a" x1="640" y1="663" x2="830" y2="663" marker-end="url(#f2)"/>
+          <text class="al" x="735" y="655" text-anchor="middle">lien fort</text>
+
+          <line class="a" x1="500" y1="708" x2="500" y2="746" marker-end="url(#f2)"/>
+          <text class="al" x="508" y="732">lien faible ou nul</text>
+          <polygon class="d" points="500,748 622,788 500,828 378,788"/>
+          <text class="t" x="500" y="793">3 · Mérite un sujet ?</text>
+
+          <polyline class="a" points="378,788 330,788 330,878" marker-end="url(#f2)"/>
+          <text class="al" x="336" y="854">oui</text>
+          <rect class="new" x="206" y="880" width="248" height="86" rx="10"/>
+          <text class="t" x="330" y="906">Un nouveau sujet s'ouvre</text>
+          <text class="s" x="330" y="927">Il emporte les messages de l'actualité</text>
+          <text class="s" x="330" y="943">qu'il continue. « Proche de… » si voisin.</text>
+
+          <polyline class="a" points="622,788 670,788 670,878" marker-end="url(#f2)"/>
+          <text class="al" x="676" y="854">non</text>
+          <rect class="res" x="546" y="880" width="248" height="86" rx="10"/>
+          <text class="t" x="670" y="906">Le message reste sans sujet</text>
+          <text class="s" x="670" y="927">S'il porte une tâche, elle vit</text>
+          <text class="s" x="670" y="943">dans la conversation.</text>
+
+          <text class="al" x="40" y="1002">DANS TOUS LES CAS</text>
+          <rect class="ia" x="40" y="1012" width="450" height="64" rx="10"/>
+          <text class="t" x="265" y="1038">4 · Action</text>
+          <text class="s" x="265" y="1058">Une tâche par action demandée. Elle suit son message.</text>
+          <rect class="ia" x="510" y="1012" width="450" height="64" rx="10"/>
+          <text class="t" x="735" y="1038">5 · Résolution</text>
+          <text class="s" x="735" y="1058">Tâches cochées ou retirées. Sujet proposé à la validation.</text>
+        </svg>
+      </div>
+      <ul class="legend">
+        <li><svg width="22" height="14" aria-hidden="true"><rect class="ia" x="1" y="1" width="20" height="12" rx="3"/></svg>réponses du modèle</li>
+        <li><svg width="22" height="14" aria-hidden="true"><polygon class="d" points="11,1 21,7 11,13 1,7"/></svg>décision du code</li>
+        <li><svg width="22" height="14" aria-hidden="true"><rect class="res" x="1.5" y="1.5" width="19" height="11" rx="3"/></svg>ce qui arrive au message</li>
+        <li><svg width="22" height="14" aria-hidden="true"><rect class="new" x="1.5" y="1.5" width="19" height="11" rx="3"/></svg>un sujet de plus</li>
+        <li><svg width="22" height="14" aria-hidden="true"><rect class="off" x="1" y="1" width="20" height="12" rx="3"/></svg>aucun jeton dépensé</li>
+      </ul>
+      <figcaption>Le rangement du message ne dépend plus de la présence d'une tâche. La décision d'ouvrir un sujet se prend dès le premier message, et se repose à chaque message tant qu'aucun sujet ne le prend. Quand la continuité échoue, ou que la conversation est neuve, la liaison cherche un sujet ouvert ailleurs avant toute ouverture. Un sujet fermé ne se rouvre jamais.</figcaption>
+    </figure>
+
+    <h3>1 · Continuité : C0, puis C1, puis C2</h3>
+    <p class="intro">Quand un message rompt avec l'actualité, Relvo ne se précipite pas sur l'ouverture. Il regarde d'abord s'il reprend le sujet précédent de la conversation, puis celui d'avant. Le premier niveau où la continuité est forte l'emporte.</p>
+    <div class="tablewrap">
+      <table class="left">
+        <thead><tr><th>Dans la conversation avec Karim</th><th>Ce que dit la continuité</th><th>Ce qui arrive</th></tr></thead>
+        <tbody>
+          <tr><td>09:40 « Autre chose : une palette de frites est bloquée à Narbonne… »</td><td>C0 nulle. Aucun sujet précédent.</td><td>Ouverture : oui. Le sujet Palette naît, avec sa tâche.</td></tr>
+          <tr><td>11:30 « Pour la sauce, je peux vous dépanner de 20 seaux… »</td><td>C0 nulle (l'actualité est la palette). C1 forte.</td><td>Il entre dans Retard livraison.</td></tr>
+          <tr><td>14:05 « Au fait, il me faudrait votre RIB à jour. »</td><td>C0, C1, C2 nulles.</td><td>Ouverture : non. Action : une tâche, sans sujet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Trois niveaux de continuité, définis par une preuve</h3>
+    <div class="grid wide">
+      <div class="card hi">
+        <span class="key">Forte</span>
+        <p>Le message répond à ce dont parle l'actualité, ou le prolonge, et Relvo cite le lien : la réponse à une question posée, la même commande, le même rendez-vous.</p>
+        <p class="foot">Seul niveau qui fait entrer le message dans le sujet de l'actualité.</p>
+      </div>
+      <div class="card">
+        <span class="key">Faible</span>
+        <p>Le thème est voisin, mais rien ne relie explicitement le message à l'actualité. Deux e-mails qui parlent du Canada.</p>
+        <p class="foot">S'il ouvre un sujet, celui-ci est marqué « proche de » l'autre.</p>
+      </div>
+      <div class="card">
+        <span class="key">Nulle</span>
+        <p>Le message parle d'autre chose.</p>
+        <p class="foot">S'il ouvre un sujet, celui-ci est sans lien.</p>
+      </div>
+    </div>
+    <p class="source">Pour l'e-mail, une réponse dans le même fil est un indice fort donné à la lecture, pas une entrée d'office. Quand la conversation n'a pas d'actualité, la question de continuité n'est pas posée : le code le sait et passe à la liaison.</p>
+
+    <h3>2 · Liaison : la même chose qu'un sujet ouvert ailleurs</h3>
+    <p class="intro">Un nouveau fil d'e-mails est une conversation neuve, pas forcément un sujet nouveau. La continuité regarde dans la conversation ; la liaison regarde dans les autres sujets ouverts du compte.</p>
+    <div class="grid deux">
+      <div class="card">
+        <span class="kind">Premier temps · sans modèle</span>
+        <span class="key">Le code propose les sujets candidats</span>
+        <ul>
+          <li><b>Même contact</b> : la personne a déjà des messages dans ce sujet, quel que soit le canal.</li>
+          <li><b>Mêmes participants, même société</b>.</li>
+          <li><b>Date</b> : plus le sujet a bougé récemment, plus il monte.</li>
+          <li><b>Objet</b> : celui de l'e-mail ressemble au titre du sujet, ou à l'objet d'un fil qui y est déjà.</li>
+        </ul>
+        <p class="foot">Sujets ouverts ou validés, jamais fermés. Chacun arrive avec son titre, son résumé, sa date et ses indices.</p>
+      </div>
+      <div class="card hi">
+        <span class="kind">Second temps · dans la lecture</span>
+        <span class="key">Relvo juge le lien</span>
+        <ul>
+          <li><b>Fort</b> : la même chose concrète, que Relvo nomme — la même commande, le même chantier, la même livraison. Le message entre dans le sujet.</li>
+          <li><b>Faible</b> : un thème voisin, sans chose commune. Si un sujet s'ouvre, il est marqué « proche de ».</li>
+          <li><b>Nul</b> : rien de commun.</li>
+        </ul>
+        <p class="foot">Un mot partagé ne suffit pas. La liaison ne demande pas une réponse, elle demande la même chose.</p>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="left">
+        <thead><tr><th>Sujet ouvert : « Palette bloquée à Narbonne » (Karim, WhatsApp)</th><th>Indices du code</th><th>Lien</th><th>Ce qui arrive</th></tr></thead>
+        <tbody>
+          <tr><td>Nouveau fil du transporteur, Karim en copie : « BL manquant, palette Narbonne »</td><td>Même contact, actif hier, objet proche</td><td>Fort : la même palette</td><td>Le fil entre dans le sujet.</td></tr>
+          <tr><td>E-mail de Karim : « Nos tarifs 2027 »</td><td>Même contact, actif hier</td><td>Nul</td><td>L'ouverture est posée.</td></tr>
+          <tr><td>E-mail d'une collègue de Karim : « Livraisons de décembre »</td><td>Même société, actif hier</td><td>Faible</td><td>Ouverture ; le sujet éventuel est « proche de » Palette.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">La question est posée chaque fois que la continuité échoue, pas seulement pour un fil neuf. Huit candidats au plus ; passé trente jours sans message, un sujet n'est proposé que pour le même contact.</p>
+
+    <h3>3 · Ouverture : oui ou non, croisée avec l'action</h3>
+    <p class="intro">La question n'est posée qu'à un message sans sujet à rejoindre, ni par la continuité ni par la liaison. Elle est séparée de l'action : deux réponses par oui ou non donnent quatre cas.</p>
+    <div class="grid deux">
+      <div class="card hi">
+        <span class="kind">Sujet : oui · Tâche : oui</span>
+        <span class="key">Un sujet s'ouvre, avec sa tâche</span>
+        <p>« Une palette de frites est bloquée à Narbonne. Vous pouvez m'envoyer le BL signé ? »</p>
+      </div>
+      <div class="card">
+        <span class="kind">Sujet : non · Tâche : oui</span>
+        <span class="key">Une tâche seule, sans sujet</span>
+        <p>« Au fait, il me faudrait votre RIB à jour. »</p>
+      </div>
+      <div class="card hi">
+        <span class="kind">Sujet : oui · Tâche : non</span>
+        <span class="key">Un sujet s'ouvre, sans tâche</span>
+        <p>« Ci-joint le contrat 2027, signé par nos soins. »</p>
+      </div>
+      <div class="card">
+        <span class="kind">Sujet : non · Tâche : non</span>
+        <span class="key">Ni sujet ni tâche</span>
+        <p>« Bonne année à toute l'équipe ! »</p>
+      </div>
+    </div>
+    <p class="source">Répond oui, un seul critère suffit : ce qui va se suivre (plusieurs échanges ou étapes attendus), ce qui engage (argent, contrat, délai), ce qui porte une pièce à garder. Dans le doute, non. Un message sans sujet peut en recevoir un depuis l'onglet Sujets de sa conversation, et la question est reposée au message suivant.</p>
+    <p class="source">Trois cas tranchés : une facture à régler, non, une tâche seule ; une demande d'offre d'un inconnu, oui ; une attestation reçue sans rien à faire, oui, pour qu'elle ne s'efface pas à trente jours. Vos instructions générales peuvent préciser ces critères (« chez moi, toute demande de devis est un sujet »).</p>
+  </section>
+
+  <section id="lecture">
+    <h2><span class="no">4</span>L'appel au modèle : ce qui part, ce qui revient</h2>
+    <div class="cols">
+      <div>
+        <h3>Partie fixe, relue en cache</h3>
+        <ul class="plain">
+          <li>Les consignes de Relvo, identiques pour tous les comptes.</li>
+          <li>Les dossiers du compte, leurs instructions, et le registre des étiquettes.</li>
+        </ul>
+        <h3>Partie variable, toujours à la fin</h3>
+        <ul class="plain">
+          <li>La conversation : interlocuteur, canal, nature tenue.</li>
+          <li>Son actualité et le sujet auquel elle se rattache.</li>
+          <li>Les deux sujets précédents de la conversation (C1, C2) : leur titre et où ils en sont.</li>
+          <li>Les sujets candidats de la liaison : ceux du même contact à chaque lecture ; ceux de la société, des participants ou de l'objet pour une conversation neuve ou un nouveau fil.</li>
+          <li>Les tâches ouvertes de la conversation et du sujet de l'actualité, une ligne chacune.</li>
+          <li>Les faits établis par le code : même fil, réponse à un message précis, même numéro de commande.</li>
+          <li>Le ou les nouveaux messages.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce que la lecture rend</h3>
+        <ul class="plain">
+          <li><b>Continuité</b> : le niveau où elle est forte (C0, C1, C2 ou aucun) et le lien cité.</li>
+          <li><b>Action</b> : les tâches à créer, avec la décision et les réponses suggérées s'il y en a ; l'urgence.</li>
+          <li><b>Résolution</b> : les tâches accomplies, celles devenues sans objet ; pour le sujet : en cours, en attente d'un tiers (de qui, de quoi), ou à valider.</li>
+          <li><b>Liaison</b> : le sujet relié, la force du lien, la chose commune nommée.</li>
+          <li><b>Ouverture</b> : oui ou non ; si oui, le titre, le dossier, le sujet « proche », et une fois pour toutes ses étiquettes, un dossier proposé si aucun ne convient, une question de Relvo si une information manque.</li>
+          <li><b>Mémoire</b> : la nature, la nouvelle actualité ou « inchangée », le résumé du sujet s'il change, la fiche du contact tant qu'elle n'est pas vérifiée.</li>
+          <li><b>Plus de second appel</b> à l'ouverture d'un sujet : la prochaine étape et l'échéance se lisent des tâches ouvertes, et le brouillon s'écrit à la demande.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Les six économies intégrées</h3>
+    <ol class="plain">
+      <li>Un expéditeur déjà jugé sans intérêt n'est plus relu : une conversation par adresse le permet.</li>
+      <li>Un message creux (un pouce, « merci ») suit le sujet du précédent sans appel.</li>
+      <li>Ce qui change sort de la partie mise en cache : elle ne contient plus que les consignes et les dossiers.</li>
+      <li>La lecture ne récrit que ce qui change : actualité et résumé du sujet peuvent rester « inchangés ».</li>
+      <li>Le code donne les faits qu'il connaît au lieu de les faire deviner.</li>
+      <li>Le contexte dépend de l'état de la conversation : les candidats larges de la liaison ne partent que pour une conversation neuve ou un nouveau fil.</li>
+    </ol>
+  </section>
+
+  <section id="gestes">
+    <h2><span class="no">5</span>Les gestes du dirigeant</h2>
+    <div class="grid wide">
+      <div class="card">
+        <span class="kind">Affecter</span>
+        <span class="key">Un seul endroit : l'onglet Sujets de la conversation</span>
+        <ul>
+          <li>Attacher : choisir des messages, puis un sujet existant ou nouveau. L'écran est celui qui existe déjà ; les messages sans sujet de l'actualité y sont cochés d'avance.</li>
+          <li>Délier : sortir d'un sujet les messages de cette conversation. Un toast annule.</li>
+          <li>Les pièces et les tâches suivent leurs messages.</li>
+          <li>Dans le fil et dans les tâches, l'étiquette d'un sujet mène à cet onglet : on n'affecte nulle part ailleurs.</li>
+          <li>Une conversation déliée d'un sujet n'y revient plus d'elle-même.</li>
+        </ul>
+        <p class="foot">Restent deux raccourcis vers la même fonction : glisser une conversation dans la fiche d'un sujet, et le demander à Relvo. L'usage dira s'il en faut d'autres.</p>
+      </div>
+      <div class="card">
+        <span class="kind">Tâches</span>
+        <span class="key">Une tâche suit son message</span>
+        <ul>
+          <li>Tâche née d'un message : son sujet est celui du message et ne se change pas dans sa feuille. Si le message n'a pas de sujet, la tâche vit dans la conversation.</li>
+          <li>Tâche que vous créez : son sujet reste libre.</li>
+          <li>Une tâche porte sa conversation, et un message qui porte une tâche ouverte ne s'efface pas à trente jours.</li>
+          <li>Une tâche sans date qui n'est pas faite se retire d'elle-même au bout de deux mois ; son message suit alors la règle des trente jours.</li>
+        </ul>
+        <p class="foot">Mesuré sur 30 jours : les 2 032 tâches créées par Relvo portent toutes leur message ; 797 des 1 824 conversations rangées dans un sujet embarquent des tâches ouvertes.</p>
+      </div>
+      <div class="card">
+        <span class="kind">Autres corrections</span>
+        <span class="key">Fusionner, ignorer, corriger la nature</span>
+        <ul>
+          <li>Deux sujets « proches » se fusionnent d'un geste.</li>
+          <li>Ignorer une conversation fait taire un interlocuteur sur un canal.</li>
+          <li>Corriger la nature d'une conversation la fixe.</li>
+        </ul>
+        <p class="foot">Chaque correction est journalisée : le taux de détachement et le taux de fusion servent à régler le score.</p>
+      </div>
+    </div>
+    
+  </section>
+
+  <section id="ecran">
+    <h2><span class="no">6</span>À l'écran : liste, conversation, tâche, calendrier, réponse par e-mail, sujets proches</h2>
+    <p class="intro">La page d'une conversation ressemble à la fiche d'un sujet, vue de l'autre côté : un fil, des tâches, des sujets. Dans le deuxième téléphone, les onglets, la décision dépliée sous un message et l'interrupteur des tâches terminées fonctionnent ; dans le quatrième, les trois indicateurs du calendrier ; dans le cinquième, le choix de l'objet d'une réponse.</p>
+    <div class="apps">
+      <div class="slot">
+        <span>1 · La liste des conversations</span>
+        <div class="phone">
+          <div class="ciel"><span class="t1">Conversations</span></div>
+          <div class="kpis">
+            <div class="on"><b>14</b>À traiter</div>
+            <div><b>96</b>À classer</div>
+            <div><b>231</b>Ignorées</div>
+          </div>
+          <div class="barre">
+            <span class="puce">Canal ▾</span>
+            <span class="puce">Nature ▾</span>
+          </div>
+          <div class="rang">
+            <div class="nom">Karim Benali <span>14:05</span></div>
+            <div class="pre">WhatsApp · Au fait, il me faudrait votre RIB à jour.</div>
+            <div class="puces"><span class="puce s1"><i></i>Retard livraison</span><span class="puce s2"><i></i>Palette Narbonne</span></div>
+          </div>
+          <div class="rang">
+            <div class="nom">Devis transport Montréal <span>11:02</span></div>
+            <div class="pre">E-mail · Julie Tremblay, Douanes Express, vous</div>
+            <div class="puces"><span class="puce s3"><i></i>Export Canada</span></div>
+          </div>
+          <div class="rang">
+            <div class="nom">Lucas Morel <span>10:20</span></div>
+            <div class="pre">WhatsApp · Tu peux me rappeler avant midi ?</div>
+          </div>
+          <p class="aide" style="padding-top:12px">Les trois compteurs donnent le total de chaque état et ne retombent pas à zéro après lecture. Une conversation sans sujet en cours n'affiche aucun badge.</p>
+        </div>
+
+        <span style="margin-top:14px">Un fil d'e-mails à plusieurs</span>
+        <div class="phone">
+          <div class="ciel">
+            <div class="qui">
+              <span class="av">3</span>
+              <div><span class="t1">Devis transport Montréal</span></div>
+            </div>
+            <details class="canal">
+              <summary><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 6l7 5 7-5"/></svg>3 participants ▾</summary>
+              <p>Julie Tremblay · Douanes Express · vous</p>
+            </details>
+          </div>
+          <div class="fil">
+            <div class="msg">Voici le devis du transporteur pour Montréal. Qu'en pensez-vous ?<small>Julie Tremblay · à tous · 11:02</small></div>
+            <div class="msg moi">Julie, entre nous, le prix me paraît haut.<small>à Julie seulement · 11:20</small></div>
+          </div>
+          <div class="repondre" style="display:flex;gap:8px;padding:10px 12px">
+            <button type="button" class="plein" style="flex:1">Répondre à tous</button>
+            <button type="button" class="autre2" style="flex:1">Répondre à Julie</button>
+          </div>
+        </div>
+        <span style="margin-top:14px">5 · Répondre par e-mail</span>
+        <div class="phone" id="mel">
+          <div class="ciel">
+            <div class="qui">
+              <span class="av">AP</span>
+              <div><span class="t1">Alexandre Petit</span><span class="t2">Maison Petit</span></div>
+            </div>
+            <div class="canal"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 6l7 5 7-5"/></svg>alexandre@maisonpetit.example</div>
+          </div>
+          <div class="fil">
+            <div class="objet">Objet · Devis sauces 2027</div>
+            <div class="msg">Voici notre devis pour l'an prochain. Vous me dites ?<small>hier</small></div>
+            <div class="objet">Objet · Facture de novembre</div>
+            <div class="msg">La facture de novembre est en pièce jointe.<small>10:12</small></div>
+          </div>
+          <details class="repondre" open>
+            <summary>Répondre</summary>
+            <div class="objets">
+              <span class="lbl">Dans quel objet ?</span>
+              <button type="button" class="puce on" data-objet="Re: Facture de novembre">Facture de novembre</button>
+              <button type="button" class="puce" data-objet="Re: Devis sauces 2027">Devis sauces 2027</button>
+              <button type="button" class="puce" data-objet="">+ Nouvel objet</button>
+            </div>
+            <input class="neuf" type="text" placeholder="Objet du nouvel e-mail" aria-label="Objet du nouvel e-mail" hidden>
+            <div class="composer"><span class="vers">Re: Facture de novembre…</span><b></b></div>
+          </details>
+        </div>
+      </div>
+
+      <div class="slot">
+        <span>2 · Une conversation</span>
+        <div class="phone" id="conv">
+          <div class="ciel">
+            <div class="qui">
+              <span class="av">KB</span>
+              <div><span class="t1">Karim Benali</span><span class="t2">Sauces du Sud</span></div>
+            </div>
+            <div class="canal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 0 0-6.4 11.4L2.5 17.5l3.7-1A7.5 7.5 0 1 0 10 2.5z"/></svg>+33 6 12 34 56 78</div>
+            <div class="lecture">
+              <div class="puces"><span class="puce">À traiter</span><span class="puce">Professionnel</span></div>
+              <b>Demande de RIB à jour</b>
+              <p>Karim demande votre RIB à jour. Il propose aussi 20 seaux de sauce dès demain et attend votre réponse.</p>
+            </div>
+          </div>
+          <div class="onglets" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-vue="fil">Fil</button>
+            <button type="button" role="tab" aria-selected="false" data-vue="taches">Tâches · 3</button>
+            <button type="button" role="tab" aria-selected="false" data-vue="sujets">Sujets · 2</button>
+          </div>
+
+          <div class="vue" data-vue="fil">
+            <div class="fil">
+              <div class="tete"><i class="i1"></i>Retard livraison sauce blanche</div>
+              <div class="msg">Bonjour, la sauce blanche prévue mardi aura deux jours de retard.<small>09:12</small></div>
+              <div class="msg moi">Jeudi au plus tard ? On est à sec à Montpellier.<small>09:15</small></div>
+              <div class="msg">Jeudi matin, c'est confirmé.<small>09:16</small></div>
+
+              <div class="tete"><i class="i2"></i>Palette bloquée à Narbonne</div>
+              <div class="msg">Autre chose : une palette de frites est bloquée à Narbonne. Vous pouvez m'envoyer le BL signé ?<small>09:40</small></div>
+              <div class="tl"><span class="rond"></span><span>Envoyer le BL signé à Karim</span><span class="puce">aujourd'hui</span></div>
+              <div class="msg moi">Je vous l'envoie dans l'heure.<small>10:02</small></div>
+
+              <div class="tete"><i class="i1"></i>Retard livraison sauce blanche</div>
+              <div class="msg">Pour la sauce, je peux vous dépanner de 20 seaux dès demain si besoin.<small>11:30</small></div>
+              <details class="tl" open>
+                <summary><span class="rond"></span><span>Répondre à la proposition de dépannage</span><span class="puce on">1 décision ▾</span></summary>
+                <div class="decision">
+                  <b>Acceptez-vous 20 seaux dès demain ?</b>
+                  <p>Livraison de la sauce confirmée pour jeudi matin.</p>
+                  <button type="button">Oui, 20 seaux demain</button>
+                  <button type="button">Non merci, on attend jeudi</button>
+                  <button type="button" class="autre">Autre…</button>
+                  <button type="button" class="plein">Rédiger la réponse</button>
+                </div>
+              </details>
+
+              <div class="tete sans"><i class="i0"></i>Sans sujet</div>
+              <div class="msg">Au fait, il me faudrait votre RIB à jour.<small>14:05</small></div>
+              <div class="tl"><span class="rond"></span><span>Renvoyer le RIB à Karim</span><span class="puce">à faire</span></div>
+            </div>
+            <div class="composer"><span>Répondre à Karim…</span><b></b></div>
+          </div>
+
+          <div class="vue" data-vue="taches" hidden>
+            <label class="bascule"><input type="checkbox" id="masquer"> Masquer les tâches terminées</label>
+            <div class="liste">
+              <div class="tache"><i></i><div><b>Renvoyer le RIB à Karim</b><div class="puces"><span class="puce">à faire</span></div></div></div>
+              <div class="tache"><i></i><div><b>Envoyer le BL signé à Karim</b><div class="puces"><span class="puce s2"><i></i>Palette Narbonne</span><span class="puce">aujourd'hui</span></div></div></div>
+              <div class="tache"><i></i><div><b>Répondre à la proposition de dépannage</b><div class="puces"><span class="puce s1"><i></i>Retard livraison</span><span class="puce">aujourd'hui</span><span class="puce on">Décider et répondre</span></div></div></div>
+              <div class="tache faite"><i></i><div><b>Confirmer la date de livraison</b><div class="puces"><span class="puce s1"><i></i>Retard livraison</span><span class="puce">faite</span></div></div></div>
+            </div>
+          </div>
+
+          <div class="vue" data-vue="sujets" hidden>
+            <div class="liste">
+              <div class="sujet"><div><b><i class="i1"></i>Retard livraison sauce blanche</b><small>Ouvert · 4 messages · 2 tâches</small></div><button type="button">Délier</button></div>
+              <div class="sujet"><div><b><i class="i2"></i>Palette bloquée à Narbonne</b><small>Ouvert · 2 messages · 1 tâche</small></div><button type="button">Délier</button></div>
+              <div class="sujet"><div><b><i class="i0"></i>Sans sujet</b><small>1 message · 1 tâche</small></div></div>
+            </div>
+            <button type="button" class="plein">Attacher des messages à un sujet</button>
+            <p class="aide">Choisir les messages, puis un sujet existant ou nouveau. C'est le seul endroit où l'on affecte.</p>
+          </div>
+        </div>
+
+        <span style="margin-top:14px">6 · Deux sujets proches</span>
+        <div class="phone">
+          <div class="ciel">
+            <div><span class="t1">Devis transport Toronto</span><span class="t2">Export</span></div>
+          </div>
+          <div class="proche">
+            <small>Proche de</small>
+            <div class="autre"><span class="puce s3"><i></i>Export Canada</span><span class="lien">Ouvrir ›</span></div>
+            <div class="gestes">
+              <button type="button" class="plein">Fusionner</button>
+              <button type="button" class="autre2">Ce n'est pas lié</button>
+            </div>
+          </div>
+          <div class="menu">
+            <span>Le crayon de la fiche</span>
+            <span>Renommer</span>
+            <span>Ranger dans…</span>
+            <span class="plus">Fusionner avec…</span>
+          </div>
+        </div>
+        <p class="source">Fusionner fait passer les messages, les tâches et les pièces du sujet le plus récent dans le plus ancien, qui garde son titre et son dossier. Un toast annule. Relvo ne fusionne jamais seul.</p>
+      </div>
+
+      <div class="slot">
+        <span>3 · La feuille d'une tâche</span>
+        <div class="phone voile">
+          <div class="feuille">
+            <div class="titre"><span class="rond"></span><b>Répondre à la proposition de dépannage</b><span class="crayon">Modifier</span></div>
+            <div class="quand"><span class="puce">Aujourd'hui</span><span class="puce">Ajouter une heure</span></div>
+            <dl class="faits">
+              <dt>Sujet</dt><dd><span class="puce s1"><i></i>Retard livraison</span></dd>
+              <dt>Conversation</dt><dd>Karim Benali · WhatsApp</dd>
+              <dt>Relvo</dt><dd>Karim propose 20 seaux dès demain pour couvrir le retard de la sauce.</dd>
+            </dl>
+            <span class="lien">Voir le message ›</span>
+            <button type="button" class="plein">Décider et répondre</button>
+            <span class="suppr">Supprimer la tâche</span>
+          </div>
+        </div>
+        <p class="source">Seuls le titre, la date et l'heure se modifient, et chaque changement s'enregistre aussitôt. Une tâche que vous créez vous-même garde en plus le choix de son sujet. Une tâche sans sujet n'a pas de ligne « Sujet ».</p>
+
+        <span style="margin-top:14px">4 · Le calendrier</span>
+        <div class="phone" id="cal">
+          <div class="ciel"><span class="t1">Calendrier</span></div>
+          <div class="kpis" role="tablist">
+            <button type="button" role="tab" aria-selected="false" data-vue="jour"><b>3</b>Aujourd'hui</button>
+            <button type="button" role="tab" aria-selected="true" data-vue="afaire"><b>63</b>À faire</button>
+            <button type="button" role="tab" aria-selected="false" data-vue="retard"><b>27</b>En retard</button>
+          </div>
+
+          <div class="vue" data-vue="jour" hidden>
+            <div class="rail"><span>lun<b>30</b></span><span class="on">mar<b>1</b></span><span>mer<b>2</b></span><span>jeu<b>3</b></span><span>ven<b>4</b></span><span>sam<b>5</b></span><span>dim<b>6</b></span></div>
+            <div class="liste">
+              <div class="tache"><i></i><div><b>Rendez-vous à la banque</b><div class="puces"><span class="puce on">10:30</span><span class="puce s3"><i></i>Export Canada</span></div></div></div>
+              <div class="tache"><i></i><div><b>Envoyer le BL signé à Karim</b><div class="puces"><span class="puce s2"><i></i>Palette Narbonne</span></div></div></div>
+              <div class="tache"><i></i><div><b>Répondre à la proposition de dépannage</b><div class="puces"><span class="puce s1"><i></i>Retard livraison</span><span class="puce on">Décider et répondre</span></div></div></div>
+            </div>
+          </div>
+
+          <div class="vue" data-vue="afaire">
+            <div class="liste">
+              <div class="tache" style="border-top:0"><i></i><div><b>Renvoyer le RIB à Karim</b><span class="de">Karim Benali · WhatsApp</span></div></div>
+              <div class="tache"><i></i><div><b>Rappeler Lucas</b><span class="de">Lucas Morel · WhatsApp</span></div></div>
+              <div class="tache"><i></i><div><b>Demander le certificat d'origine</b><div class="puces"><span class="puce s3"><i></i>Export Canada</span></div></div></div>
+              <div class="tache"><i></i><div><b>Relire le devis du transporteur</b><div class="puces"><span class="puce s3"><i></i>Export Canada</span><span class="puce on">Décider et répondre</span></div></div></div>
+              <div class="tache"><i></i><div><b>Vérifier le stock de frites</b><div class="puces"><span class="puce s2"><i></i>Palette Narbonne</span></div></div></div>
+              <div class="reste">58 autres tâches…</div>
+            </div>
+          </div>
+
+          <div class="vue" data-vue="retard" hidden>
+            <div class="liste">
+              <div class="tache" style="border-top:0"><i></i><div><b>Payer la facture du grossiste</b><span class="de">Maison Baudry · E-mail</span><div class="puces"><span class="puce retard">hier</span></div></div></div>
+              <div class="tache"><i></i><div><b>Renvoyer le contrat signé</b><div class="puces"><span class="puce retard">3 jours</span><span class="puce s3"><i></i>Export Canada</span></div></div></div>
+              <div class="reste">25 autres tâches…</div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Les compteurs de la maquette sont les médianes mesurées par compte aujourd'hui : 63 tâches ouvertes sans date, 27 en retard.</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h3>La liste</h3>
+        <ul class="plain">
+          <li><b>Un grand sélecteur à trois positions</b> : à traiter (la conversation porte une tâche ouverte), à classer (toutes les autres), ignorées.</li>
+          <li><b>Un sélecteur fin</b> croise le canal et la nature.</li>
+          <li><b>Des badges de couleur</b> nomment le ou les sujets en cours de la conversation. Sans sujet en cours, rien ne s'affiche.</li>
+          <li><b>Le titre</b> est le nom de la personne, le nom du groupe, ou l'objet d'un fil d'e-mails à plusieurs.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>La conversation</h3>
+        <ul class="plain">
+          <li><b>L'en-tête</b> : l'icône du contact (un appui ouvre sa fiche), son nom, son entreprise si elle existe, puis l'icône du canal et son identifiant. Pour un groupe, un sélecteur déplie les participants.</li>
+          <li><b>La zone de lecture rapide</b> est posée sur le ciel violet, et les onglets sur une bande violette : le corps blanc commence nettement dessous.</li>
+          <li><b>Le fil n'a plus de filtre par sujet</b> pour le moment : les étiquettes de sujet le découpent.</li>
+          <li><b>Le composer est toujours là</b>, sauf si la conversation est ignorée.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Les tâches</h3>
+        <ul class="plain">
+          <li><b>Une tâche se lit sous le message</b> qui l'a créée.</li>
+          <li><b>Si Relvo suggère une réponse</b>, la tâche se déplie sur place : la décision, ses réponses possibles, et « Rédiger la réponse ».</li>
+          <li><b>Une tâche sans sujet n'affiche rien de plus</b> : pas de badge, pas d'alerte. Hors de sa conversation, elle se situe par le nom de celle-ci.</li>
+          <li><b>Sa date se lit en un mot</b> : aujourd'hui, à faire (pas de date) ou en retard.</li>
+          <li><b>La feuille d'une tâche</b> ne modifie que le titre, la date et l'heure. Le reste se lit : son sujet, sa conversation, le résumé de Relvo, le lien vers le message, et l'action suggérée.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Le calendrier</h3>
+        <ul class="plain">
+          <li><b>Trois indicateurs</b> : aujourd'hui, à faire, en retard. « Rendez-vous » disparaît : un rendez-vous du jour se lit dans Aujourd'hui, à son heure.</li>
+          <li><b>À faire est une liste</b> : toutes les tâches ouvertes sans date, les plus récentes en tête. Poser une date dans la feuille fait sortir la tâche de la liste.</li>
+          <li><b>Une tâche sans date se garde deux mois</b> : passé ce délai sans être faite, elle se retire d'elle-même. Si la demande compte, l'interlocuteur aura relancé, et la relance crée sa tâche.</li>
+          <li><b>Aujourd'hui garde le rail des jours</b> et la vue Mois : c'est là que se lisent les jours à venir.</li>
+          <li><b>Mesuré aujourd'hui</b> : 958 des 1 398 tâches ouvertes n'ont pas de date, et le calendrier actuel n'en montre aucune. 246 ont plus de trente jours.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>La réponse par e-mail</h3>
+        <ul class="plain">
+          <li><b>Le composer devient un bouton « Répondre »</b> dans une conversation e-mail avec une personne, parce que plusieurs objets s'y enchaînent.</li>
+          <li><b>Il montre les objets en cours</b> (ceux des trente derniers jours, trois visibles), le dernier reçu en tête et choisi d'avance. En choisir un répond dans ce fil (« Re: … »).</li>
+          <li><b>« Nouvel objet »</b> ouvre un champ à taper : c'est un nouvel e-mail à cette personne, dans la même conversation.</li>
+          <li><b>Depuis une tâche</b>, « Rédiger la réponse » choisit d'avance l'objet du message qui a créé la tâche.</li>
+          <li><b>Dans un fil à plusieurs</b>, l'objet est celui du fil, et le composer propose « Répondre à tous » ou « Répondre à » l'expéditeur, comme une messagerie. Une réponse à une seule personne reste dans le fil et le dit. WhatsApp ne change pas.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Deux sujets proches</h3>
+        <ul class="plain">
+          <li><b>« Proche de » se lit sur la fiche du sujet</b>, en une ligne qui ouvre l'autre sujet. Rien dans les listes, aucune notification.</li>
+          <li><b>Deux gestes</b> : « Fusionner », et « Ce n'est pas lié », qui retire la ligne.</li>
+          <li><b>Fusionner</b> fait passer les messages, les tâches et les pièces du sujet le plus récent dans le plus ancien, qui garde son titre et son dossier. Le récent disparaît ; un toast annule.</li>
+          <li><b>« Fusionner avec… »</b>, au crayon de la fiche, fusionne deux sujets que Relvo n'a pas rapprochés, sur la même feuille que « Ranger dans… ».</li>
+          <li><b>Relvo ne fusionne jamais seul.</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var conv = document.getElementById("conv");
+      if (!conv) return;
+      var masquer = document.getElementById("masquer");
+      conv.querySelectorAll(".onglets button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var vue = b.getAttribute("data-vue");
+          conv.querySelectorAll(".onglets button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+          conv.querySelectorAll(".vue").forEach(function (v) { v.hidden = v.getAttribute("data-vue") !== vue; });
+        });
+      });
+      masquer.addEventListener("change", function () {
+        conv.querySelectorAll(".tache.faite").forEach(function (t) { t.hidden = masquer.checked; });
+      });
+      var mel = document.getElementById("mel");
+      if (mel) {
+        var neuf = mel.querySelector(".neuf"), vers = mel.querySelector(".vers");
+        mel.querySelectorAll(".objets button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            mel.querySelectorAll(".objets button").forEach(function (x) { x.classList.toggle("on", x === b); });
+            var o = b.getAttribute("data-objet");
+            neuf.hidden = o !== "";
+            vers.textContent = o ? o + "…" : "Votre message…";
+            if (!o) neuf.focus();
+          });
+        });
+      }
+      var cal = document.getElementById("cal");
+      if (cal) cal.querySelectorAll(".kpis button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var vue = b.getAttribute("data-vue");
+          cal.querySelectorAll(".kpis button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+          cal.querySelectorAll(".vue").forEach(function (v) { v.hidden = v.getAttribute("data-vue") !== vue; });
+        });
+      });
+    })();
+  </script>
+
+  <section id="simulation">
+    <h2><span class="no">7</span>La simulation sur sept jours</h2>
+    <p class="intro"><b>Cette simulation rejoue le modèle de cette page</b> : cinq questions en un appel, continuité, liaison avec ses candidats, ouverture sur critères, tâches ouvertes données à la lecture, e-mail à plusieurs rangé par fil. Elle porte sur le courrier réel des neuf comptes, du 24 novembre au 1ᵉʳ décembre : 5 033 messages hors groupes WhatsApp, soit 3 372 e-mails ou salves. Elle lit la base sans rien y écrire, part des sujets et des tâches ouvertes au 24 novembre, et déroule les messages dans l'ordre.</p>
+
+    <h3>Le coût</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Sur les mêmes messages</th><th>Aujourd'hui</th><th>Sans la liaison</th><th>Ce modèle</th></tr></thead>
+        <tbody>
+          <tr><td>Appels au modèle</td><td>2 814</td><td>2 736</td><td>2 723</td></tr>
+          <tr><td>Coût d'un appel</td><td>0,077 centime</td><td>0,046 centime</td><td class="hi">0,050 centime</td></tr>
+          <tr class="sum"><td>Coût des sept jours</td><td>2,15 €</td><td>1,26 €</td><td class="hi">1,36 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Aujourd'hui : tri, relecture et structuration, hors groupes. Projeté sur 30 jours, ce modèle donne 5,80 € pour les neuf comptes, 1,57 € pour le compte le plus actif, 0,32 € pour le compte médian. Un appel envoie 2 802 jetons en moyenne, dont 77 % relus en cache, et en reçoit 336. La liaison ajoute près de 400 jetons par appel, consigne et candidats compris.</p>
+
+    <h3>Ce que deviennent les messages</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Sur 3 372 e-mails ou salves</th><th>Nombre</th><th>Part</th></tr></thead>
+        <tbody>
+          <tr><td>Sans appel : expéditeur déjà jugé (324), filtre de bruit (213), message creux (112)</td><td>649</td><td>19 %</td></tr>
+          <tr><td>Lu, reste sans sujet</td><td>1 700</td><td>50 %</td></tr>
+          <tr><td>Continuité : entre dans le sujet de l'actualité (C0)</td><td>613</td><td>18 %</td></tr>
+          <tr><td>Continuité : entre dans un sujet précédent de la conversation (C1, C2)</td><td>44</td><td>1 %</td></tr>
+          <tr><td>Liaison : entre dans un sujet ouvert ailleurs</td><td class="hi">95</td><td class="hi">3 %</td></tr>
+          <tr class="sum"><td>Ouverture : un nouveau sujet</td><td class="hi">271</td><td class="hi">8 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Quand la conversation a une actualité écrite par la simulation : 51 % de continuités fortes, 13 % faibles, 36 % nulles. Une continuité forte cite son lien 940 fois sur 941.</p>
+
+    <h3>Les sujets : 271, contre 339 sans la liaison et 143 en production</h3>
+    <p class="intro">La première version, où toute tâche ouvrait un sujet, en ouvrait 466. Séparer l'ouverture de l'action en a retiré un quart, la liaison un cinquième de plus. Un seul compte en concentre 139 ; sur les huit autres, la simulation en ouvre 132 là où la production en a ouvert 74.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>D'où viennent les 271 sujets</th><th>Conversations lues</th><th>Qui ouvrent un sujet</th><th>Sujets</th></tr></thead>
+        <tbody>
+          <tr><td>Un fil d'e-mails à plusieurs</td><td>440</td><td class="hi">154, soit 35 %</td><td class="hi">154</td></tr>
+          <tr><td>Une conversation e-mail avec une personne</td><td>259</td><td>46, soit 18 %</td><td>52</td></tr>
+          <tr><td>Une conversation WhatsApp</td><td>282</td><td>50, soit 18 %</td><td>65</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="plain">
+      <li><b>L'éclatement recule sans disparaître, et il est voulu.</b> 26 sujets de production sont éclatés en deux sujets ou plus (37 sans la liaison). Le plus gros, 80 e-mails de 48 fils, devient 27 sujets au lieu de 37.</li>
+      <li><b>86 sujets s'ouvrent là où la production n'en avait ouvert aucun.</b></li>
+      <li><b>107 sujets s'ouvrent sans aucune tâche</b> : 59 parce que « cela va se suivre », 26 pour une pièce à garder, 22 pour un engagement.</li>
+      <li><b>135 sujets ne reçoivent aucun autre message de la semaine.</b> 44 sujets réunissent déjà plusieurs conversations.</li>
+    </ul>
+    <p class="source">Le compte aux 139 sujets a vu ses plus gros sujets de production créés le même jour, le 27 novembre, à l'intérieur de la fenêtre. Cela ressemble à la lecture du courrier d'une boîte qui vient d'être reliée, où la production range par lots ; ce point n'a pas été vérifié.</p>
+
+    <h3>La liaison</h3>
+    <div class="grid deux">
+      <div class="card hi">
+        <span class="key">95 rattachements, dont 81 sur des fils d'e-mails</span>
+        <p>Le code a proposé des candidats dans 858 appels, près de six par appel. Relvo a jugé le lien fort 95 fois, faible 84 fois, et n'a retenu aucun candidat 679 fois.</p>
+      </div>
+      <div class="card">
+        <span class="key">Les indices qui portent</span>
+        <p>Sur les 95 sujets rejoints : 91 avaient bougé dans les sept jours, 79 avaient un objet proche, 77 le même contact, 5 la même société.</p>
+      </div>
+      <div class="card">
+        <span class="key">Un recoupement avec la production</span>
+        <p>37 rattachements visent un sujet d'avant la fenêtre : dans 25 cas, c'est le sujet que la production avait choisi. Les 58 autres visent un sujet né dans la simulation.</p>
+      </div>
+      <div class="card">
+        <span class="key">Ce qui ouvre encore sur un fil</span>
+        <p>154 fils ouvrent un sujet : 94 où Relvo n'a vu aucun rapport avec les candidats, 51 sur un lien faible (marqués « proches de »), 9 sans candidat.</p>
+      </div>
+    </div>
+    <p class="source">20 messages en tête-à-tête sont restés dans leur fil à plusieurs, au lieu d'ouvrir une conversation à part.</p>
+
+    <h3>Les tâches</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Sur les sept jours</th><th>Production</th><th>Ce modèle</th></tr></thead>
+        <tbody>
+          <tr><td>Tâches créées</td><td>603</td><td>883</td></tr>
+          <tr><td>dont dans un sujet</td><td>603</td><td>634</td></tr>
+          <tr><td>dont sans sujet</td><td>0</td><td class="hi">249</td></tr>
+          <tr><td>Tâches terminées par Relvo (réglées ou devenues sans objet)</td><td>60</td><td>153</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">En production, les 194 tâches terminées de la semaine l'ont été 60 fois par Relvo et 134 fois par le dirigeant. Dans la simulation, 203 tâches sans sujet restent ouvertes en fin de semaine : ce sont elles qui rempliraient « À faire ». 21 sujets sont proposés à la validation, aucun sujet validé n'est rouvert.</p>
+
+    <h3>Là où la production rangeait dans un sujet existant</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Sur 1 202 e-mails ou salves lus</th><th>Part</th></tr></thead>
+        <tbody>
+          <tr><td>Le message reste sans sujet</td><td>60 %</td></tr>
+          <tr><td>Il entre dans le sujet de l'actualité</td><td>30 %</td></tr>
+          <tr><td>Il entre dans un autre sujet existant, par continuité ou par liaison</td><td>6 %</td></tr>
+          <tr><td>Il ouvre un nouveau sujet</td><td>4 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Les 727 e-mails ou salves laissés sans sujet sont à 92 % des salves WhatsApp, et la moitié sont jugés creux par Relvo. C'est l'effet recherché, la fin de l'écoute d'un fil entier, mais personne n'a relu ces décisions. Ce qu'aucun sujet ni aucune tâche ouverte ne porte s'efface à trente jours.</p>
+
+    <div class="cols">
+      <div>
+        <h3>Ce que la simulation ne dit pas</h3>
+        <ul class="plain">
+          <li>Qui a raison. Elle mesure des volumes et un coût, pas la justesse : un rattachement par liaison peut être un mélange, un sujet éclaté peut être un tri juste.</li>
+          <li>Le régime établi. Elle part à froid : 877 appels sur 2 723 portent sur une conversation sans actualité.</li>
+          <li>Les groupes WhatsApp, laissés de côté.</li>
+          <li>Les tâches du sujet venues d'autres conversations : seules celles de la conversation sont données à la lecture.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'elle montre à régler</h3>
+        <ul class="plain">
+          <li>Les 94 fils où Relvo ne voit aucun rapport avec ses candidats : sujets vraiment nouveaux, ou candidats mal choisis ? Seule une relecture le dira.</li>
+          <li>L'ouverture d'un sujet sans tâche sur le seul critère « cela va se suivre » : 59 sujets.</li>
+          <li>Une relecture à la main d'un échantillon sur votre propre compte, seule façon de mesurer la justesse.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="source">Quatre passes ont tourné sur les mêmes sept jours, pour 4,80 € au total. Les données extraites et les résultats détaillés sont effacés après chaque passe ; il ne reste que ces agrégats.</p>
+  </section>
+
+  <section id="suite">
+    <h2><span class="no">8</span>Ce qui change, ce qui reste ouvert</h2>
+    <div class="cols">
+      <div>
+        <h3>Ce qui tombe</h3>
+        <ul class="plain">
+          <li>La conversation e-mail par objet, quand on écrit à une seule personne.</li>
+          <li>Les mots « à trier » et « suivies », remplacés par « à traiter », « à classer », « ignorées », et les compteurs qui retombent à zéro après lecture.</li>
+          <li>La feuille de tâche où tout se modifie, sujet compris.</li>
+          <li>Le composer réservé aux conversations qu'un sujet porte.</li>
+          <li>L'écoute d'un fil WhatsApp et le geste « Arrêter l'écoute ».</li>
+          <li>« Un fil e-mail appartient à son sujet à vie ».</li>
+          <li>« Le rattachement prime », qui faisait entrer un fil dans un sujet sur un simple titre.</li>
+          <li>Le tri et la relecture comme deux appels distincts : il n'y a plus qu'une lecture.</li>
+          <li>La confiance déclarée par le modèle, et la raison.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qui reste</h3>
+        <ul class="plain">
+          <li>La garde de réception : ignorer, c'est ne plus importer.</li>
+          <li>Le filtre de bruit sans modèle et la salve sur WhatsApp.</li>
+          <li>Le nettoyage à trente jours de ce qu'aucun sujet ne porte.</li>
+          <li>Les groupes WhatsApp : jugés une fois, lus deux fois par jour ou sur mention.</li>
+          <li>Les dossiers, et le rangement d'un sujet.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Confirmé</h3>
+        <ul class="plain">
+          <li>Détacher ne crée un sujet que si la conversation a une actualité ou des tâches.</li>
+          <li>Le nouveau sujet naît dans le dossier de l'ancien, puis Relvo le corrige.</li>
+          <li>Une conversation sortie d'un sujet n'y revient jamais d'elle-même.</li>
+          <li>Dans la vue e-mail : l'ordre du temps plutôt qu'un bloc par objet ; le dernier e-mail et les non lus ouverts, le reste replié.</li>
+          <li>La validation d'un sujet : Relvo la propose, vous validez.</li>
+          <li>L'action « à traiter » de la fiche se déduit des tâches ouvertes, au lieu d'être jugée à part.</li>
+          <li>Au calendrier : « Rendez-vous » cède sa place à « À faire », et le rail des jours reste sous Aujourd'hui.</li>
+          <li>Une tâche sans date qui n'est pas faite se retire d'elle-même deux mois après sa création.</li>
+          <li>Les « objets en cours » du composer e-mail : ceux qui ont reçu un e-mail depuis trente jours, trois visibles, les autres derrière « Autres… ».</li>
+          <li>Dans un fil d'e-mails à plusieurs, pas de « Nouvel objet » : un nouvel e-mail s'écrit depuis la conversation de la personne.</li>
+          <li>Le fil d'e-mails décide : une réponse à une seule personne y reste, et le composer propose « Répondre à tous » ou « Répondre à ».</li>
+          <li>L'éclatement d'un sujet de production en plusieurs sujets est voulu.</li>
+          <li>Sans identifiant de fil chez le fournisseur (13 % des e-mails à plusieurs), l'objet tient lieu de fil.</li>
+          <li>Un e-mail qui répond dans un fil déjà rangé, dans une conversation sans actualité, part de ce sujet ; la continuité doit quand même être forte pour qu'il y entre.</li>
+          <li>La liaison s'ajoute entre la continuité et l'ouverture : lien fort sur la même chose concrète nommée ; posée chaque fois que la continuité échoue ; huit candidats au plus, et trente jours sans message seulement pour le même contact ; un lien faible marque « proche de » sans rattacher.</li>
+          <li>Le jour où un compte bascule, le passé n'est pas relu : la nouvelle lecture vaut pour les messages qui arrivent ensuite, et les sujets existants restent tels quels.</li>
+          <li>Les conversations e-mail d'une même adresse se regroupent : ignorée seulement si toutes l'étaient, et la nature de la plus récente.</li>
+          <li>Une conversation dont un sujet est ouvert reçoit pour actualité le titre et le résumé de ce sujet, sans appel au modèle ; les autres partent sans actualité.</li>
+          <li>Le brouillon de réponse n'est plus écrit d'avance : il s'écrit sur « Rédiger la réponse ».</li>
+          <li>Deux sujets proches : une ligne sur la fiche, « Fusionner » ou « Ce n'est pas lié » ; « Fusionner avec… » au crayon pour les autres.</li>
+          <li>Plus de second appel à l'ouverture d'un sujet : ce qu'il écrivait se répartit dans l'ouverture, l'action, la résolution et la mémoire. Le banc d'essai vérifie que la lecture n'y perd pas.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pas encore dessiné</h3>
+        <ul class="plain">
+          <li>Les groupes WhatsApp dans ce modèle. Ils restent lus deux fois par jour, et aussitôt sur mention, tant que la nouvelle lecture n'a pas tourné sur les conversations en tête-à-tête. Un sujet né d'un groupe est un candidat comme un autre pour la liaison.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>

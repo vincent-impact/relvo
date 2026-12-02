@@ -1,0 +1,62 @@
+---
+id: M31
+public: true
+ordre_public: 28
+titre_client: Relvo range message par message
+resume_client: >
+  Relvo ne range plus une conversation entière dans un sujet. Il lit chaque message : continue-t-il
+  ce dont vous parliez, concerne-t-il un sujet déjà ouvert ailleurs, en mérite-t-il un nouveau ?
+  Les sujets ne se mélangent plus, et une simple demande devient une tâche sans encombrer vos
+  sujets.
+statut: a-faire
+---
+
+# M31 — La lecture en cinq questions
+
+**Objectif** — qu'une seule lecture par message (ou par salve) remplace le tri, la structuration et la relecture,
+et range **message par message**. **Dépendances** : M30 (l'identité des conversations,
+l'actualité, la tâche portée par la conversation), M7 (le pipeline qu'elle remplace), M23 (les
+dossiers).
+
+**Pourquoi.** Aujourd'hui « le rattachement prime » fait entrer une conversation entière dans un
+sujet sur un simple titre, un fil WhatsApp s'écoute en bloc, et la confiance déclarée ne filtre
+rien. Décision et mesures : `ecarts`, « Un message se range seul : cinq questions en une
+lecture » et « Quatre simulations sur les mêmes sept jours ». Le chemin d'un message est
+dessiné dans [`etudes/conversations-et-sujets/`](../etudes/conversations-et-sujets/README.md).
+
+**Ce qui ne change pas.** La garde de réception. Le filtre de bruit sans modèle. La salve sur
+WhatsApp. Les groupes WhatsApp (M29) tant que M31.11 n'est pas dessiné. Un sujet fermé ne se
+rouvre jamais. Une conversation personnelle ou indésirable n'ouvre jamais de sujet.
+
+**Les cinq questions**, dans l'ordre du chemin : **continuité** (continue-t-il l'actualité, ou
+l'un des deux sujets précédents de la conversation ?), **liaison** (sinon, parle-t-il de la même
+chose qu'un sujet ouvert ailleurs ?), **ouverture** (sinon, mérite-t-il un nouveau sujet ?),
+puis, pour tout message, **action** (y a-t-il quelque chose à faire ?) et **résolution**
+(règle-t-il une tâche, ou le sujet ?).
+
+| #      | Item | État |
+| ------ | ---- | ---- |
+| M31.1  | **Le banc d'essai devient une commande.** Rejouer N jours d'un compte en lecture seule, sans rien écrire, et n'imprimer que des agrégats ; le détail seulement sur son propre compte. Un jeu de cas écrits (la palette, le dépannage, le RIB, la facture, l'attestation, le fil du transporteur) tient les réponses attendues. Part du script de l'étude | ⬜ |
+| M31.2  | **Une lecture, un appel.** Le schéma de sortie des cinq questions et de la mémoire ; les consignes ; la partie fixe (consignes, dossiers) en tête et en cache, la partie variable à la fin ; reçu ou envoyé, même chemin | ⬜ |
+| M31.3  | **Ce qui ne coûte aucun appel.** Un expéditeur déjà jugé sans intérêt n'est plus relu ; un message creux suit le sujet du précédent ; le code donne les faits qu'il connaît (même fil, réponse à un message précis) ; le contexte dépend de l'état de la conversation | ⬜ |
+| M31.4  | **Continuité.** L'actualité d'abord, puis les deux sujets précédents ; forte seulement sur un lien cité ; sans actualité la question n'est pas posée. Un e-mail qui répond dans un fil déjà rangé part de ce sujet, mais n'y entre que sur une continuité forte | ⬜ |
+| M31.5  | **Liaison.** Le code propose les candidats — même contact quel que soit le canal, mêmes participants ou même société, date, objet proche — huit au plus, et passé trente jours sans message seulement pour le même contact. Relvo juge : fort quand c'est la même chose concrète, qu'il nomme ; un lien faible ne rattache pas, il marque « proche de » | ⬜ |
+| M31.6  | **Ouverture.** Oui si cela va se suivre, si cela engage, ou s'il y a une pièce à garder ; dans le doute, non. Le nouveau sujet reçoit son titre et son dossier, et emporte les messages de l'actualité qu'il continue. Les instructions du dirigeant peuvent préciser les critères | ⬜ |
+| M31.7  | **Action.** Une tâche par action demandée au dirigeant, avec la décision et les réponses suggérées quand il y en a ; jamais une tâche déjà ouverte. Elle suit son message : dans son sujet, sinon dans la conversation. Le brouillon de réponse n'est plus écrit d'avance : il s'écrit quand le dirigeant le demande (M32.7) | ⬜ |
+| M31.8  | **Résolution.** La lecture reçoit les tâches ouvertes : elle coche celles que le message montre accomplies, retire celles qu'il rend sans objet, et propose de valider un sujet où plus rien n'est attendu. Relvo propose, le dirigeant valide. Un sujet validé se rouvre si une tâche y naît | ⬜ |
+| M31.9  | **Le code décide, et garde la preuve.** Une fonction pure applique les réponses, tenue par une table de cas. Chaque rattachement garde son chemin (continuité, précédent, liaison), son lien cité ou la chose commune nommée. L'actualité et le résumé du sujet ne sont récrits que s'ils changent | ⬜ |
+| M31.10 | **La bascule, compte par compte.** Le compte du dirigeant d'abord, puis les testeurs. Une fois tous passés : le tri, la structuration, la relecture à la salve, « le rattachement prime » et l'écoute d'un fil WhatsApp sont retirés, et `05-ia.md` décrit la lecture | ⬜ |
+| M31.11 | **Les groupes WhatsApp dans ce modèle.** Ils restent lus comme aujourd'hui (M29) tant que la lecture n'a pas tourné sur les conversations en tête-à-tête ; un sujet né d'un groupe est un candidat comme un autre pour la liaison. Leur actualité et leur lecture en cinq questions sont **à dessiner ensuite** | ⬜ |
+| M31.12 | **Plus de second appel à l'ouverture d'un sujet.** Ce que la structuration et la relecture écrivaient à part se répartit dans la lecture. À l'**ouverture**, une fois, à la naissance du sujet : ses étiquettes, le dossier proposé quand aucun ne convient, la question de Relvo quand une information manque. À l'**action** : l'urgence. À la **résolution** : trois réponses pour un sujet — en cours, en attente d'un tiers (de qui, de quoi), réglé. À la **mémoire** : le résumé du sujet, qui tient lieu de « où on en est », et la fiche du contact, complétée pour toute conversation dont la fiche n'est pas vérifiée, sujet ou non. **Sans modèle** : la prochaine étape et l'échéance d'un sujet se lisent de ses tâches ouvertes. Les instructions des dossiers et le registre des étiquettes entrent dans la partie fixe. Les sujets validés semblables ne sont plus lus à l'ouverture : ils servent au brouillon, à la demande. Le banc d'essai (M31.1) vérifie que la lecture n'y perd pas ; sinon le second appel revient, réduit à ce qui la gêne | ⬜ |
+| M31.13 | **Les corrections se comptent.** Le taux de détachement, le taux de fusion et la part des conversations réactivées se lisent au backoffice ; ils servent à régler la lecture (rejoint M17.16) | ⬜ |
+
+**Reprend** M12.11 (un envoi se lit comme un message reçu : même chemin, M31.2).
+
+**À mesurer en livrant** : le coût par compte contre le plafond d'inférence (sur la semaine
+simulée, 1,36 € pour neuf comptes contre 2,15 € en production ; projeté sur un mois, 1,57 € pour
+le compte le plus actif) ; le nombre de sujets ouverts par semaine (271 simulés contre 143 en production) ;
+la part des rattachements par liaison que le dirigeant délie.
+
+**Ce que la simulation n'a pas tranché** : la justesse. Deux points à regarder à l'usage — les
+fils où Relvo ne voit aucun rapport avec ses candidats (94 sur une semaine), et l'ouverture
+d'un sujet sans tâche sur le seul critère « cela va se suivre » (59).

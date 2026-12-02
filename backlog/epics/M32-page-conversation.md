@@ -1,0 +1,50 @@
+---
+id: M32
+public: true
+ordre_public: 29
+titre_client: La page d'une conversation
+resume_client: >
+  Chaque conversation a sa page : le fil, ses tâches et ses sujets. Vous voyez d'un coup d'œil de
+  quoi il est question, vous répondez d'où vous êtes, et vous corrigez le rangement d'un message
+  à un seul endroit. La liste dit ce qui attend une action de vous et ce qui reste à classer.
+statut: a-faire
+---
+
+# M32 — La page d'une conversation
+
+**Objectif** — que la page d'une conversation ressemble à la fiche d'un sujet vue de l'autre
+côté : un fil, des tâches, des sujets ; et que l'affectation se fasse à un seul endroit.
+**Dépendances** : M30 (l'actualité, les tâches portées par la conversation, délier et attacher),
+M31 (ce que la lecture pose), le design system et le registre de composants.
+
+**Pourquoi.** Décision : `ecarts`, « On affecte à un seul endroit, et l'écran dit ce qui
+attend ». Les maquettes sont dans
+[`etudes/conversations-et-sujets/schemas/modele.html`](../etudes/conversations-et-sujets/schemas/modele.html),
+section 6 : elles fixent des flux et des libellés, **pas un rendu**.
+
+**Ce qui ne change pas.** La page Conversations reste la seule surface d'affichage et de réponse
+d'un fil. Une conversation ignorée ne reçoit plus rien et n'a pas de composer. La fiche d'un
+sujet et ses gestes.
+
+| #     | Item | État |
+| ----- | ---- | ---- |
+| M32.1 | **La liste : trois positions.** À traiter (la conversation porte une tâche ouverte), À classer (toutes les autres), Ignorées. Les compteurs sont des totaux et ne retombent pas à zéro après lecture. Un sélecteur fin croise le canal et la nature. Le titre d'une ligne est la personne, le groupe, ou l'objet d'un fil d'e-mails à plusieurs | ⬜ |
+| M32.2 | **Les sujets en cours se lisent sur la ligne** : un badge de couleur par sujet ouvert de la conversation ; rien quand il n'y en a pas | ⬜ |
+| M32.3 | **L'en-tête de la page.** L'icône du contact (un appui ouvre sa fiche), son nom, son entreprise si elle existe, l'icône du canal et son identifiant. Pour un groupe ou un fil à plusieurs, un sélecteur déplie les participants | ⬜ |
+| M32.4 | **La zone de lecture rapide** : le rang et la nature, le titre et le résumé de l'actualité, posés sur le ciel et distincts du corps | ⬜ |
+| M32.5 | **Trois onglets** : Fil, Tâches, Sujets | ⬜ |
+| M32.6 | **Le fil.** Les étiquettes de sujet le découpent, sans filtre par sujet pour le moment. Les e-mails d'une personne se lisent dans l'ordre du temps, l'objet coiffe chaque e-mail ; le dernier et les non lus sont ouverts, le reste replié. Un e-mail qui n'est pas parti à tous le dit | ⬜ |
+| M32.7 | **Une tâche se lit sous le message qui l'a créée.** Quand Relvo suggère une réponse, elle se déplie sur place : la décision, ses réponses possibles, « Rédiger la réponse ». Sa date se lit en un mot : aujourd'hui, à faire, en retard | ⬜ |
+| M32.8 | **L'onglet Tâches** : les tâches de la conversation, avec un interrupteur pour masquer celles qui sont terminées | ⬜ |
+| M32.9 | **L'onglet Sujets, seul endroit où l'on affecte.** Les sujets ouverts et validés de la conversation, et ce qui n'a pas de sujet. Délier, avec un toast qui annule. Attacher des messages à un sujet existant ou nouveau, par l'écran d'attachement existant, les messages sans sujet de l'actualité cochés d'avance. Restent deux raccourcis vers la même fonction : glisser une conversation dans la fiche d'un sujet, et le demander à Relvo | ⬜ |
+| M32.10 | **Le composer est toujours là**, qu'un sujet porte la conversation ou non | ⬜ |
+| M32.11 | **Répondre par e-mail à une personne.** Un bouton « Répondre » montre les objets en cours — ceux qui ont reçu un e-mail depuis trente jours, trois visibles, le dernier reçu choisi d'avance — et « Nouvel objet », à taper. Depuis une tâche, l'objet du message qui l'a créée est choisi d'avance | ⬜ |
+| M32.12 | **Répondre dans un fil à plusieurs** : « Répondre à tous » ou « Répondre à » l'expéditeur, comme une messagerie. Pas de nouvel objet : un nouvel e-mail s'écrit depuis la conversation de la personne | ⬜ |
+| M32.13 | **Deux sujets « proches » se lisent sur la fiche du sujet** : une ligne « Proche de : *titre* », qui ouvre l'autre sujet, et deux gestes — « Fusionner », et « Ce n'est pas lié », qui retire la ligne. Rien dans les listes, aucune notification | ⬜ |
+| M32.14 | **Fusionner deux sujets.** Les messages, les tâches et les pièces du plus récent passent dans le plus ancien, qui garde son titre et son dossier ; le récent disparaît ; un toast annule ; le geste est journalisé. Il se fait aussi depuis le crayon de la fiche, « Fusionner avec… », sur la feuille de « Ranger dans… ». Relvo ne fusionne jamais seul | ⬜ |
+
+**Reprend** M12.12 (les filtres de la page Conversations), dont le sélecteur « conseil » devient
+le grand sélecteur à trois positions.
+
+**À juger à l'usage** : s'il faut d'autres accès à l'affectation que l'onglet Sujets, et si le
+filtre du fil par sujet manque.
