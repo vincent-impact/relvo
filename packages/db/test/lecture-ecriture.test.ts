@@ -8,6 +8,7 @@ import {
   createTask,
   deleteSubject,
   ecrireActualite,
+  etapeDesTaches,
   getLectureConversation,
   ingestInboundWhatsApp,
   listSubjectConversations,
@@ -675,6 +676,158 @@ describe("appliquerLecture", () => {
     expect(r3.noiseStreak).toBe(0);
   });
 
+  it("à la naissance du sujet : étiquettes du registre, dossier proposé, priorité, attente, et la fiche du contact", async () => {
+    const c = await compte("lecture-naissance@relvo.test");
+    await prisma.label.createMany({
+      data: [
+        {
+          accountId: c.account.id,
+          key: "livraison",
+          label: "Livraison",
+          origin: "relvo",
+        },
+      ],
+    });
+    const m1 = await recu(c, "Une palette est bloquée, je vous rappelle.", 5);
+    const r = await appliquerLecture(
+      c.db,
+      lecture(m1.conversationId, [m1.id], {
+        rattachement: {
+          vers: "nouveau",
+          title: "Palette bloquée",
+          folderName: "Inconnu",
+          critere: "urgence",
+          procheDeId: null,
+          emporteActualite: false,
+          labels: ["livraison", "hors-registre"],
+          proposedFolder: "Transporteurs",
+        },
+        resumeSujet: "Une palette est bloquée ; Karim rappelle.",
+        priority: "urgent",
+        attente: { enAttente: true, de: "Karim doit rappeler" },
+        contact: {
+          firstName: "Karim",
+          lastName: "Benali",
+          company: "So Good",
+          role: "supplier",
+          phone: null,
+          email: null,
+        },
+      }),
+    );
+    expect(r.labels).toEqual(["livraison"]);
+    expect(r.priorityChanged).toBe(true);
+    expect(r.attente).toBe("posee");
+    const sujet = await prisma.subject.findUniqueOrThrow({
+      where: { id: r.subject!.id },
+    });
+    expect(sujet).toMatchObject({
+      labels: ["livraison"],
+      folderId: null,
+      proposedFolder: "Transporteurs",
+      priority: "urgent",
+      waitingForReply: true,
+      situationWaitingFor: "Karim doit rappeler",
+      // Le résumé tient lieu de « où on en est ».
+      summary: "Une palette est bloquée ; Karim rappelle.",
+      situationWhere: "Une palette est bloquée ; Karim rappelle.",
+      // La prochaine étape et l'échéance ne s'écrivent plus.
+      situationNextStep: null,
+      situationDeadline: null,
+    });
+    // La fiche naît avec le sujet, et Relvo la complète.
+    expect(r.contact).toMatchObject({ created: true });
+    const fiche = await prisma.contact.findUniqueOrThrow({
+      where: { id: r.contact!.id },
+    });
+    expect(fiche).toMatchObject({
+      firstName: "Karim",
+      lastName: "Benali",
+      company: "So Good",
+      role: "supplier",
+      status: "auto",
+    });
+    expect(sujet.contactIds).toEqual([fiche.id]);
+    expect(
+      (
+        await prisma.conversation.findUniqueOrThrow({
+          where: { id: m1.conversationId },
+        })
+      ).contactId,
+    ).toBe(fiche.id);
+
+    // Le message suivant : le sujet n'attend plus personne, et n'est plus urgent.
+    const m2 = await recu(c, "C'est débloqué, livraison demain.", 2);
+    const r2 = await appliquerLecture(
+      c.db,
+      lecture(m1.conversationId, [m2.id], {
+        forte: true,
+        lienActualite: "la palette",
+        rattachement: {
+          vers: "sujet",
+          subjectId: sujet.id,
+          chemin: "continuite",
+          preuve: "la palette",
+          emporteActualite: false,
+          rouvre: false,
+          regle: false,
+        },
+        priority: "normal",
+        attente: { enAttente: false, de: null },
+      }),
+    );
+    expect([r2.priorityChanged, r2.attente]).toEqual([true, "levee"]);
+    expect(r2.contact).toBeNull();
+    expect(
+      await prisma.subject.findUniqueOrThrow({ where: { id: sujet.id } }),
+    ).toMatchObject({
+      priority: "normal",
+      waitingForReply: false,
+      situationWaitingFor: null,
+    });
+  });
+
+  it("sans sujet, aucune fiche ne naît ; une fiche vérifiée par le dirigeant n'est pas récrite", async () => {
+    const c = await compte("lecture-fiche@relvo.test");
+    const m1 = await recu(c, "Il me faudrait votre RIB.", 5);
+    const extrait = {
+      firstName: "Karim",
+      lastName: "Benali",
+      company: "So Good",
+      role: "supplier" as const,
+      phone: null,
+      email: null,
+    };
+    const r = await appliquerLecture(
+      c.db,
+      lecture(m1.conversationId, [m1.id], { contact: extrait }),
+    );
+    expect(r.contact).toBeNull();
+    expect(await prisma.contact.count()).toBe(0);
+
+    const fiche = await prisma.contact.create({
+      data: {
+        accountId: c.account.id,
+        firstName: "K.",
+        lastName: "Ben Ali",
+        status: "complete",
+        sourceActor: "user",
+      },
+    });
+    await prisma.conversation.update({
+      where: { id: m1.conversationId },
+      data: { contactId: fiche.id },
+    });
+    const m2 = await recu(c, "Merci pour le RIB.", 2);
+    await appliquerLecture(
+      c.db,
+      lecture(m1.conversationId, [m2.id], { contact: extrait }),
+    );
+    expect(
+      await prisma.contact.findUniqueOrThrow({ where: { id: fiche.id } }),
+    ).toMatchObject({ firstName: "K.", lastName: "Ben Ali", company: null });
+  });
+
   it("ne lit que les messages de la conversation, et d'un seul compte", async () => {
     const c = await compte("lecture-garde@relvo.test");
     const autre = await compte("lecture-garde-2@relvo.test");
@@ -756,5 +909,39 @@ describe("la preuve suit le sujet du message", () => {
       "liaison",
       "la commande 4512",
     ]);
+  });
+});
+
+describe("etapeDesTaches — la prochaine étape et l'échéance, sans modèle", () => {
+  const t = (
+    title: string,
+    status: string,
+    date: string | null,
+    cree: string,
+  ) => ({
+    title,
+    status,
+    startDate: date ? new Date(`${date}T00:00:00Z`) : null,
+    createdAt: new Date(cree),
+  });
+  it("la tâche datée la plus proche ; sinon la plus ancienne ; rien quand aucune n'est ouverte", () => {
+    expect(
+      etapeDesTaches([
+        t("Appeler le couvreur", "open", null, "2026-12-01"),
+        t("Envoyer le devis", "open", "2026-12-10", "2026-12-02"),
+        t("Signer le bon", "open", "2026-12-05", "2026-12-03"),
+        t("Déjà faite", "done", "2026-12-01", "2026-11-30"),
+      ]),
+    ).toEqual({ nextStep: "Signer le bon", deadline: "2026-12-05" });
+    expect(
+      etapeDesTaches([
+        t("Rappeler", "open", null, "2026-12-02"),
+        t("Écrire", "open", null, "2026-12-01"),
+      ]),
+    ).toEqual({ nextStep: "Écrire", deadline: null });
+    expect(etapeDesTaches([t("Faite", "done", null, "2026-12-01")])).toEqual({
+      nextStep: null,
+      deadline: null,
+    });
   });
 });

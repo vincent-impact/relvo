@@ -965,7 +965,7 @@ export function isPlaceholderName(c: {
   return n.includes("@") || /^\+?[\d\s().-]{6,}$/.test(n);
 }
 
-async function completeContactByRelvo(
+export async function completeContactByRelvo(
   db: TenantDb,
   contactId: string | null,
   extrait: {

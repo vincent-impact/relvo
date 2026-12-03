@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Hourglass } from "@/components/shared/picto";
 import {
   RETENTION_SANS_SUJET_JOURS,
+  etapeDesTaches,
   etatDePiece,
   getSubjectDetail,
   canauxPrioritairesDesContacts,
@@ -103,6 +104,7 @@ export default async function SujetPage({
       : {};
 
   const { subject, contacts, tasks, events, attachments } = detail;
+  const etape = etapeDesTaches(tasks);
   // Le fil dans lequel chaque tâche se répond d'un appui (M7.7).
   const [replyTargets, sources] = await Promise.all([
     resolveReplyTargets(db, tasks),
@@ -194,11 +196,16 @@ export default async function SujetPage({
                     summary: subject.summary,
                     situation: {
                       where: subject.situationWhere,
-                      nextStep: subject.situationNextStep,
+                      // Un sujet que la lecture a écrit ne porte ni prochaine
+                      // étape ni échéance : elles se lisent de ses tâches
+                      // ouvertes (M31.12).
+                      nextStep: subject.situationNextStep ?? etape.nextStep,
                       waitingFor: subject.situationWaitingFor,
                       deadline:
                         subject.situationDeadline?.toISOString().slice(0, 10) ??
-                        null,
+                        (subject.situationNextStep === null
+                          ? etape.deadline
+                          : null),
                     },
                   }
                 : null

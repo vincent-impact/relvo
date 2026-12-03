@@ -90,6 +90,9 @@
         "critere": "urgence",
         "titre_sujet": "Palette de frites bloquée à Narbonne",
         "dossier": "Fournisseurs › Sauces du Sud",
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Envoyer le BL signé à Karim",
@@ -103,15 +106,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Palette de frites bloquée à Narbonne",
           "resume": "Une palette de frites est bloquée à Narbonne. Karim demande le BL signé."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -182,6 +188,9 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Répondre à la proposition de dépannage",
@@ -195,15 +204,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Dépannage de 20 seaux de sauce",
           "resume": "Karim propose de dépanner de 20 seaux de sauce dès demain."
         },
-        "resume_sujet": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain."
+        "resume_sujet": "Livraison en retard d'une semaine ; Karim propose un dépannage de 20 seaux dès demain.",
+        "contact": null
       }
     },
     {
@@ -279,6 +291,9 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Renvoyer le RIB à Karim",
@@ -292,15 +307,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Demande de RIB à jour",
           "resume": "Karim demande le RIB à jour."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -350,6 +368,9 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Payer la facture de novembre du grossiste",
@@ -363,15 +384,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Facture de novembre",
           "resume": "Le grossiste envoie sa facture de novembre, à régler sous trente jours."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -422,17 +446,23 @@
         "critere": "piece",
         "titre_sujet": "Attestation d'assurance 2027",
         "dossier": "Administratif",
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [],
         "action": "a_considerer",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Attestation d'assurance 2027",
           "resume": "L'assureur envoie l'attestation de responsabilité civile professionnelle pour 2027."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -494,6 +524,9 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Transmettre le BL signé au transporteur",
@@ -507,15 +540,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "BL manquant pour la palette de Narbonne",
           "resume": "Le transporteur demande le BL signé pour libérer la palette bloquée à son quai de Narbonne."
         },
-        "resume_sujet": "La palette est bloquée au quai du transporteur à Narbonne, qui attend lui aussi le BL signé."
+        "resume_sujet": "La palette est bloquée au quai du transporteur à Narbonne, qui attend lui aussi le BL signé.",
+        "contact": null
       }
     },
     {
@@ -583,6 +619,9 @@
         "critere": "engagement",
         "titre_sujet": "Tarifs 2027 de Sauces du Sud",
         "dossier": "Fournisseurs › Sauces du Sud",
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Convenir d'un échange sur les tarifs 2027",
@@ -596,15 +635,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Tarifs 2027 de Sauces du Sud",
           "resume": "Karim envoie la grille tarifaire 2027, en hausse de 4 %, et propose d'en parler pour fixer les volumes et la remise."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -668,6 +710,9 @@
         "critere": "suivi",
         "titre_sujet": "Planning des livraisons de décembre",
         "dossier": "Fournisseurs › Sauces du Sud",
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Confirmer les volumes et la date du 22 à Sophie Martin",
@@ -681,15 +726,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Planning des livraisons de décembre",
           "resume": "Sophie Martin propose trois livraisons, les 8, 15 et 22 décembre, et demande les volumes et un accord sur le 22."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -760,17 +808,23 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [],
         "action": "a_considerer",
+        "urgent": false,
         "taches_reglees": ["T1"],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Palette libérée, livraison jeudi",
           "resume": "Karim a reçu le BL ; le transporteur libère la palette demain, livraison jeudi."
         },
-        "resume_sujet": "Le BL signé est reçu ; la palette est libérée demain et livrée jeudi."
+        "resume_sujet": "Le BL signé est reçu ; la palette est libérée demain et livrée jeudi.",
+        "contact": null
       }
     },
     {
@@ -828,6 +882,9 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Répondre à Karim sur les frites en plus pour décembre",
@@ -841,15 +898,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Frites en plus pour les fêtes",
           "resume": "Karim propose d'ajouter des frites à la commande de décembre et attend une réponse."
         },
-        "resume_sujet": null
+        "resume_sujet": null,
+        "contact": null
       }
     },
     {
@@ -919,17 +979,23 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [],
         "action": "a_considerer",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Attestation de vigilance reçue",
           "resume": "Le cabinet Lemoine envoie l'attestation de vigilance à jour, valable jusqu'au 30 juin."
         },
-        "resume_sujet": "L'attestation de vigilance à jour est reçue, valable jusqu'au 30 juin."
+        "resume_sujet": "L'attestation de vigilance à jour est reçue, valable jusqu'au 30 juin.",
+        "contact": null
       }
     },
     {
@@ -994,6 +1060,9 @@
         "critere": null,
         "titre_sujet": null,
         "dossier": null,
+        "dossier_propose": null,
+        "etiquettes": [],
+        "question": null,
         "taches": [
           {
             "titre": "Être présent pour la livraison de sauce",
@@ -1007,15 +1076,18 @@
           }
         ],
         "action": "a_traiter",
+        "urgent": false,
         "taches_reglees": [],
         "taches_sans_objet": [],
-        "sujet_regle": false,
+        "etat_sujet": "en_cours",
+        "attente": null,
         "nature": "professionnel",
         "actualite": {
           "titre": "Livraison de la sauce jeudi 8 h",
           "resume": "Karim livre jeudi à 8 h les 20 seaux de dépannage et le reste de la sauce blanche en retard."
         },
-        "resume_sujet": "Karim livre jeudi à 8 h les 20 seaux de dépannage et le reste de la sauce en retard."
+        "resume_sujet": "Karim livre jeudi à 8 h les 20 seaux de dépannage et le reste de la sauce en retard.",
+        "contact": null
       }
     }
   ]

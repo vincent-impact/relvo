@@ -3389,6 +3389,49 @@ l'écran des conversations ignorées montre aujourd'hui.
   reprise : la série d'ignorance en tient lieu.
 - *Aucun plafond de dépense* n'arrête la lecture (M14.5).
 
+### Plus de second appel
+
+**`tranché`** par délégation · Le 2026-12-03, en construisant M31.12.
+
+**La lecture n'y perd pas.** Les consignes passent de 2 889 à 3 379 jetons estimés. Sur les
+mêmes fenêtres qu'avant :
+
+| | Avant M31.12 | Après | Production |
+|---|---|---|---|
+| Compte du dirigeant, 7 jours — appels | 121 à 125 | 123, 123 | 146 |
+| — coût | 0,072 à 0,075 € | 0,087 €, 0,086 € | 0,127 € |
+| — sujets ouverts | 4 à 6 | 5, 5 | — |
+| — tâches créées | 21 à 27 | 18, 24 | 35 |
+| Compte du testeur nommé, 3 jours — appels | 240 | 241 | 313 |
+| — coût | 0,142 € | 0,166 € | 0,241 € |
+| — sujets ouverts | 21 | 22 | — |
+| — tâches créées | 44 | 48 | 72 |
+
+Les réponses aux cinq questions se répartissent comme avant, dans l'écart d'une passe à
+l'autre. La lecture coûte 15 % de plus, et reste un tiers sous la production : le second appel
+ne revient pas.
+
+**La question de Relvo reste au journal.** La structuration ne la matérialisait pas non plus :
+elle est gardée avec les réponses du modèle, rien ne s'affiche.
+
+**Le registre d'étiquettes est montré entier**, candidates comprises, comme la structuration
+le faisait ; soixante clés au plus. Une clé hors registre est écartée par le domaine.
+
+**La fiche du contact naît avec le sujet**, pas avec la conversation : une fiche par
+expéditeur de publicité encombrerait l'annuaire. Elle se complète ensuite à toute lecture, sujet
+ou non, tant que le dirigeant ne l'a pas vérifiée. Jamais dans un fil à plusieurs.
+
+**L'attente se lève quand la lecture dit le sujet en cours**, et ne se pose que si le tiers
+est nommé. La priorité suit l'urgence dans les deux sens. Ni l'une ni l'autre ne touche un
+sujet que le message portait déjà.
+
+**La prochaine étape et l'échéance ne s'écrivent plus.** La fiche d'un sujet les lit de ses
+tâches ouvertes quand aucune n'est écrite — la tâche datée la plus proche, sinon la plus
+ancienne. L'échange avec Relvo lit encore les colonnes : à reprendre avec M33.
+
+**Les sujets validés semblables** ne sont plus lus à l'ouverture : la lecture ne les a jamais
+reçus, rien à retirer.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

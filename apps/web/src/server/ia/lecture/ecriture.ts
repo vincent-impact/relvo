@@ -79,6 +79,8 @@ export function ecritureDeLecture<
       critere: d.ouvre.critere,
       procheDeId: d.ouvre.procheDe?.id ?? null,
       emporteActualite: d.emporteActualite,
+      labels: d.ouvre.etiquettes.map((e) => e.slice(0, 60)).slice(0, 10),
+      proposedFolder: d.ouvre.dossierPropose?.slice(0, 120) ?? null,
     };
   }
 
@@ -102,6 +104,25 @@ export function ecritureDeLecture<
       reason: t.raison,
       decisions: t.decisions,
     })),
+    priority:
+      rattachement && d.urgent !== null
+        ? d.urgent
+          ? "urgent"
+          : "normal"
+        : null,
+    attente: rattachement
+      ? d.attente && { ...d.attente, de: d.attente.de?.slice(0, 500) ?? null }
+      : null,
+    contact: d.contact
+      ? {
+          firstName: nonVide(d.contact.prenom)?.slice(0, 120) ?? null,
+          lastName: nonVide(d.contact.nom)?.slice(0, 120) ?? null,
+          company: nonVide(d.contact.entreprise)?.slice(0, 200) ?? null,
+          role: d.contact.role,
+          phone: nonVide(d.contact.telephone)?.slice(0, 60) ?? null,
+          email: nonVide(d.contact.email)?.slice(0, 320) ?? null,
+        }
+      : null,
     completedTaskIds: d.reglees.map((t) => t.id),
     obsoleteTaskIds: d.sansObjet.map((t) => t.id),
     rienASur: d.rienASur,

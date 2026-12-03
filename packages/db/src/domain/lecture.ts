@@ -55,14 +55,22 @@ export type LectureAccountProjection = {
    * suivi (M31.6).
    */
   instructionsGenerales: { titre: string; contenu: string }[];
+  /**
+   * Les instructions écrites pour UN dossier — les notes LUES des dossiers
+   * actifs, par chemin de dossier puis par nom. Elles valent pour ce qui s'y
+   * range (M31.12).
+   */
+  instructionsDossiers: { dossier: string; titre: string; contenu: string }[];
+  /** Le registre d'étiquettes du compte : ses clés, triées (M31.12). */
+  etiquettes: string[];
 };
 
-/** Le compte tel que la lecture le lit — quatre lectures, aucune écriture. */
+/** Le compte tel que la lecture le lit — cinq lectures, aucune écriture. */
 export async function getLectureAccount(
   db: TenantDb,
   accountId: string,
 ): Promise<LectureAccountProjection> {
-  const [account, folders, channels, instructions] = await Promise.all([
+  const [account, folders, channels, instructions, labels] = await Promise.all([
     db.account.findUnique({
       where: { id: accountId },
       select: { firstName: true, lastName: true, sectors: true },
@@ -94,27 +102,45 @@ export async function getLectureAccount(
       where: {
         kind: KnowledgeKind.note,
         absorptionStatus: AbsorptionStatus.read,
-        folder: { isDefault: true },
+        folder: { isActive: true },
       },
-      select: { name: true, content: true },
+      select: {
+        name: true,
+        content: true,
+        folderId: true,
+        folder: { select: { isDefault: true } },
+      },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
+    // Le registre entier, candidates comprises : une candidate reprise par
+    // un second sujet devient active (04 §10) — le modèle doit la voir.
+    db.label.findMany({ select: { key: true }, orderBy: { key: "asc" } }),
   ]);
   const compte = assertFound(account, "Compte");
   const description = new Map(folders.map((f) => [f.id, f.description]));
+  const arbre = arbreOrdonne(new Map(folders.map((f) => [f.id, f])));
   return {
     dirigeant: `${compte.firstName} ${compte.lastName}`.trim(),
     entreprise: null,
     messageries: channels.map((c) => c.identifier),
     secteurs: compte.sectors,
-    domaines: arbreOrdonne(new Map(folders.map((f) => [f.id, f]))).map((f) => ({
+    domaines: arbre.map((f) => ({
       nom: f.path,
       description: description.get(f.id) ?? null,
     })),
-    instructionsGenerales: instructions.map((i) => ({
-      titre: i.name,
-      contenu: i.content ?? "",
-    })),
+    instructionsGenerales: instructions
+      .filter((i) => i.folder?.isDefault)
+      .map((i) => ({ titre: i.name, contenu: i.content ?? "" })),
+    instructionsDossiers: arbre.flatMap((f) =>
+      instructions
+        .filter((i) => i.folderId === f.id && !i.folder?.isDefault)
+        .map((i) => ({
+          dossier: f.path,
+          titre: i.name,
+          contenu: i.content ?? "",
+        })),
+    ),
+    etiquettes: labels.map((l) => l.key),
   };
 }
 

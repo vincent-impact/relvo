@@ -85,14 +85,20 @@ function sortie(s: Partial<SortieLecture> = {}): SortieLecture {
     critere: null,
     titre_sujet: null,
     dossier: null,
+    dossier_propose: null,
+    etiquettes: [],
+    question: null,
     taches: [],
     action: "a_considerer",
+    urgent: false,
     taches_reglees: [],
     taches_sans_objet: [],
-    sujet_regle: false,
+    etat_sujet: "en_cours",
+    attente: null,
     nature: "professionnel",
     actualite: null,
     resume_sujet: null,
+    contact: null,
     ...s,
   };
 }
@@ -980,8 +986,39 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
         contenu:
           "Toujours ouvrir un sujet pour une demande de franchise. ".repeat(40),
       })),
+      instructionsDossiers: Array.from({ length: 12 }, (_, i) => ({
+        dossier: `Clients › Franchise numéro ${i}`,
+        titre: `Règle ${i}`,
+        contenu: "Une réclamation de ce point de vente se suit. ".repeat(40),
+      })),
+      etiquettes: Array.from({ length: 80 }, (_, i) => `etiquette-${i}`),
     });
     expect(estimerJetons(gros)).toBeLessThanOrEqual(BUDGET_LECTURE.compte);
+  });
+
+  it("le registre d'étiquettes et les instructions des dossiers entrent dans la partie fixe, triés et bornés", () => {
+    const bloc = blocCompteLecture({
+      ...compte,
+      etiquettes: ["litige", "devis", "livraison"],
+      instructionsDossiers: [
+        {
+          dossier: "Fournisseurs › Sauces du Sud",
+          titre: "Livraisons",
+          contenu: "Toute livraison en retard est un litige.",
+        },
+      ],
+    });
+    expect(bloc).toContain(
+      "Les seules clés permises dans « etiquettes » : devis, litige, livraison.",
+    );
+    expect(bloc).toContain("## Instructions des dossiers");
+    expect(bloc).toContain("### Fournisseurs › Sauces du Sud — Livraisons");
+    // Rien quand le compte n'en a pas : le bloc ne change pas.
+    expect(blocCompteLecture(compte)).not.toMatch(
+      /Registre d'étiquettes|Instructions des dossiers/,
+    );
+    expect(CONSIGNES_LECTURE).toContain("REGISTRE D'ÉTIQUETTES");
+    expect(CONSIGNES_LECTURE).toContain("etat_sujet");
   });
 
   it("les instructions du dirigeant ferment le compte, bornées, et rien quand il n'en a pas écrit", () => {
@@ -1617,7 +1654,7 @@ describe("de la décision à l'écriture", () => {
         liaison_commun: "la commande 4512",
         taches: [tache("Confirmer la livraison")],
         taches_reglees: ["T1"],
-        sujet_regle: true,
+        etat_sujet: "regle",
         resume_sujet: "  Commande 4512 expédiée. ",
         actualite: { titre: "Commande 4512", resume: "Elle part demain." },
       }),
@@ -1682,6 +1719,8 @@ describe("de la décision à l'écriture", () => {
       critere: "suivi",
       procheDeId: "s-2",
       emporteActualite: false,
+      labels: [],
+      proposedFolder: null,
     });
     // Sans titre du modèle : celui de l'actualité qu'il écrit, sinon la courante.
     const emporte = ecrire(
@@ -1729,6 +1768,99 @@ describe("de la décision à l'écriture", () => {
     expect(e.tasks).toEqual([]);
   });
 
+  it("à la naissance du sujet : ses étiquettes, le dossier proposé quand aucun ne convient, sa priorité et l'attente d'un tiers", () => {
+    const e = ecrire(
+      sortie({
+        merite_sujet: true,
+        critere: "urgence",
+        titre_sujet: "Palette bloquée à Narbonne",
+        dossier: null,
+        dossier_propose: " Transporteurs ",
+        etiquettes: ["livraison", "livraison", " litige "],
+        question: "Qui est ce transporteur ?",
+        urgent: true,
+        etat_sujet: "en_attente",
+        attente: "le transporteur doit rappeler",
+        resume_sujet: "Une palette est bloquée ; le transporteur rappelle.",
+        contact: {
+          prenom: "Léa",
+          nom: " Dumas ",
+          entreprise: "Transports Dumas",
+          role: "supplier",
+          telephone: null,
+          email: "",
+        },
+      }),
+    );
+    expect(e.rattachement).toMatchObject({
+      vers: "nouveau",
+      labels: ["livraison", "litige"],
+      proposedFolder: "Transporteurs",
+    });
+    expect(e.priority).toBe("urgent");
+    expect(e.attente).toEqual({
+      enAttente: true,
+      de: "le transporteur doit rappeler",
+    });
+    expect(e.resumeSujet).toBe(
+      "Une palette est bloquée ; le transporteur rappelle.",
+    );
+    expect(e.contact).toEqual({
+      firstName: "Léa",
+      lastName: "Dumas",
+      company: "Transports Dumas",
+      role: "supplier",
+      phone: null,
+      email: null,
+    });
+    // La question reste au journal, avec les réponses du modèle.
+    expect(e.proposal).toMatchObject({ question: "Qui est ce transporteur ?" });
+    // Un dossier du compte l'emporte sur un dossier proposé.
+    const range = ecrire(
+      sortie({
+        merite_sujet: true,
+        critere: "suivi",
+        dossier: "Fournisseurs",
+        dossier_propose: "Transporteurs",
+      }),
+    );
+    expect(range.rattachement).toMatchObject({ proposedFolder: null });
+  });
+
+  it("l'attente : posée seulement si un tiers est nommé, levée quand le sujet est en cours, laissée quand il est réglé ; rien sans sujet", () => {
+    const sur = (s: Partial<SortieLecture>) =>
+      ecrire(sortie({ continuite: "forte", lien: "la commande", ...s }), {
+        sujetActu: voisin,
+      });
+    expect(sur({ etat_sujet: "en_attente", attente: "  " }).attente).toBeNull();
+    expect(sur({ etat_sujet: "en_cours" }).attente).toEqual({
+      enAttente: false,
+      de: null,
+    });
+    expect(sur({ etat_sujet: "regle" }).attente).toBeNull();
+    expect(sur({ urgent: false }).priority).toBe("normal");
+    // Sans sujet : ni priorité, ni attente.
+    const seul = ecrire(
+      sortie({ urgent: true, etat_sujet: "en_attente", attente: "Karim" }),
+    );
+    expect([seul.priority, seul.attente]).toEqual([null, null]);
+    // Une conversation personnelle ne nourrit pas de fiche.
+    const perso = ecrire(
+      sortie({
+        contact: {
+          prenom: "Karim",
+          nom: null,
+          entreprise: null,
+          role: "other",
+          telephone: null,
+          email: null,
+        },
+      }),
+      { nature: "personnel" },
+    );
+    expect(perso.contact).toBeNull();
+  });
+
   it("un « rien à faire » de bruit allonge la série, et la nature posée part en base", () => {
     const e = ecrire(sortie({ action: "rien_a_faire", nature: "publicite" }), {
       nature: null,
@@ -1752,6 +1884,8 @@ describe("l'assemblage d'une lecture, depuis ce que le domaine donne", () => {
     secteurs: ["food" as const],
     domaines: [{ nom: "Fournisseurs", description: null }],
     instructionsGenerales: [],
+    instructionsDossiers: [],
+    etiquettes: [],
   };
   const sujetBase = (
     id: string,

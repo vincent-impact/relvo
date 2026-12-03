@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TacheProposee } from "../schemas";
+import { ROLES_CONTACT, TacheProposee } from "../schemas";
 
 // LA SORTIE DE LA LECTURE (M31.2) — ce que le modèle rend en UN appel : ses
 // réponses aux cinq questions, puis la mémoire. Le code décide ensuite
@@ -44,6 +44,12 @@ export const CRITERES_OUVERTURE = [
   "urgence",
 ] as const;
 
+/**
+ * Où en est un sujet après une lecture (M31.12) : en cours, en attente d'un
+ * tiers — de qui, de quoi —, ou réglé. Relvo propose, le dirigeant valide.
+ */
+export const ETATS_SUJET = ["en_cours", "en_attente", "regle"] as const;
+
 export const SortieLecture = z.object({
   /** Les nouveaux messages n'apportent rien : une politesse, un accusé, une réaction. */
   creux: z.boolean(),
@@ -64,16 +70,38 @@ export const SortieLecture = z.object({
   critere: z.enum(CRITERES_OUVERTURE).nullable(),
   titre_sujet: z.string().nullable(),
   dossier: z.string().nullable(),
+  /** À l'ouverture : un nom libre, quand aucun dossier du compte ne convient. */
+  dossier_propose: z.string().nullable(),
+  /** À l'ouverture : les clés du registre d'étiquettes du compte qui s'appliquent. */
+  etiquettes: z.array(z.string()),
+  /** À l'ouverture : ce qui manque à Relvo pour bien suivre ce sujet, en une question. */
+  question: z.string().nullable(),
   // 4 · Action
   taches: z.array(TacheLecture),
   action: z.enum(["a_traiter", "a_considerer", "rien_a_faire"]),
+  /** La chose presse — sur signal explicite seulement. */
+  urgent: z.boolean(),
   // 5 · Résolution
   taches_reglees: z.array(z.string()),
   taches_sans_objet: z.array(z.string()),
-  sujet_regle: z.boolean(),
+  /** Où en est le sujet que les messages rejoignent ou ouvrent. */
+  etat_sujet: z.enum(ETATS_SUJET),
+  /** De qui on attend quoi — seulement « en_attente ». */
+  attente: z.string().nullable(),
   // Mémoire
   nature: z.enum(NATURES_LECTURE),
   actualite: z.object({ titre: z.string(), resume: z.string() }).nullable(),
   resume_sujet: z.string().nullable(),
+  /** L'interlocuteur, tel que les messages le donnent à lire. */
+  contact: z
+    .object({
+      prenom: z.string().nullable(),
+      nom: z.string().nullable(),
+      entreprise: z.string().nullable(),
+      role: z.enum(ROLES_CONTACT),
+      telephone: z.string().nullable(),
+      email: z.string().nullable(),
+    })
+    .nullable(),
 });
 export type SortieLecture = z.infer<typeof SortieLecture>;

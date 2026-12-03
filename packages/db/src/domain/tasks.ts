@@ -130,6 +130,35 @@ export const updateTaskSchema = z
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 
+/**
+ * SANS MODÈLE (M31.12) — la prochaine étape et l'échéance d'un sujet se
+ * LISENT de ses tâches ouvertes, elles ne s'écrivent plus : la tâche datée la
+ * plus proche, sinon la plus ancienne ; l'échéance est la date la plus proche.
+ * Rien quand aucune tâche n'est ouverte.
+ */
+export function etapeDesTaches(
+  tasks: readonly {
+    title: string;
+    status: TaskStatus | string;
+    startDate: Date | null;
+    createdAt: Date;
+  }[],
+): { nextStep: string | null; deadline: string | null } {
+  const ouvertes = tasks
+    .filter((t) => t.status === TaskStatus.open)
+    .sort(
+      (a, b) =>
+        (a.startDate?.getTime() ?? Infinity) -
+          (b.startDate?.getTime() ?? Infinity) ||
+        a.createdAt.getTime() - b.createdAt.getTime(),
+    );
+  const premiere = ouvertes[0];
+  return {
+    nextStep: premiere?.title ?? null,
+    deadline: premiere?.startDate?.toISOString().slice(0, 10) ?? null,
+  };
+}
+
 export async function listTasks(
   db: TenantDb,
   opts: {

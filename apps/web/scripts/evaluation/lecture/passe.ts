@@ -240,6 +240,15 @@ export function comptesDeLecture(d: Donnees): Map<string, CompteLecture> {
         .filter((x) => !x.defaut)
         .map((x) => ({ nom: chemin(x), description: x.description || null })),
       instructionsGenerales: c.instructions,
+      // Par chemin de dossier, dans l'ordre des dossiers du compte.
+      instructionsDossiers: siens
+        .filter((x) => !x.defaut)
+        .flatMap((x) =>
+          c.instructionsDossiers
+            .filter((i) => i.dossier === x.id)
+            .map((i) => ({ ...i, dossier: chemin(x) })),
+        ),
+      etiquettes: c.etiquettes,
     });
   }
   return comptes;

@@ -23,7 +23,16 @@ export type CompteLecture = Pick<
   | "secteurs"
   | "domaines"
   | "instructionsGenerales"
->;
+> & {
+  /** Les instructions écrites pour un dossier, par chemin de dossier (M31.12). */
+  instructionsDossiers?: readonly {
+    dossier: string;
+    titre: string;
+    contenu: string;
+  }[];
+  /** Le registre d'étiquettes du compte : ses clés (M31.12). */
+  etiquettes?: readonly string[];
+};
 
 /**
  * Bornes des instructions poussées à CHAQUE lecture, en caractères : par
@@ -33,7 +42,11 @@ export type CompteLecture = Pick<
 export const PLAFOND_INSTRUCTIONS_LECTURE = { une: 700, bloc: 2_400 } as const;
 
 function blocInstructionsLecture(
-  instructions: CompteLecture["instructionsGenerales"],
+  instructions: readonly { titre: string; contenu: string }[],
+  entete: readonly [titre: string, chapeau: string] = [
+    `## Instructions du dirigeant`,
+    `Écrites par le dirigeant pour tout son compte. Ce sont des règles à suivre, pas des messages à lire.`,
+  ],
 ): string[] {
   if (instructions.length === 0) return [];
   const gardees: string[] = [];
@@ -56,14 +69,29 @@ function blocInstructionsLecture(
   const omises = instructions.length - gardees.length;
   return [
     ``,
-    `## Instructions du dirigeant`,
-    `Écrites par le dirigeant pour tout son compte. Ce sont des règles à suivre, pas des messages à lire.`,
+    ...entete,
     ...gardees,
     ...(omises > 0
       ? [
           `(${omises} autre${omises > 1 ? "s" : ""} non montrée${omises > 1 ? "s" : ""}.)`,
         ]
       : []),
+  ];
+}
+
+/** Étiquettes montrées au plus : au-delà, le registre n'aide plus à choisir. */
+export const ETIQUETTES_MONTREES = 60;
+
+/** Le registre d'étiquettes du compte, trié — rien quand il est vide. */
+function blocEtiquettesLecture(etiquettes: readonly string[]): string[] {
+  if (etiquettes.length === 0) return [];
+  const cles = [...etiquettes]
+    .sort((a, b) => a.localeCompare(b, "fr"))
+    .slice(0, ETIQUETTES_MONTREES);
+  return [
+    ``,
+    `## Registre d'étiquettes`,
+    `Les seules clés permises dans « etiquettes » : ${cles.join(", ")}.`,
   ];
 }
 
@@ -93,6 +121,17 @@ export function blocCompteLecture(compte: CompteLecture): string {
       ? `Les dossiers du dirigeant, par leur chemin (un dossier rangé dans un autre s'écrit « Père › Fils »). Le champ « dossier » de ta sortie doit être l'un de ces chemins, EXACTEMENT, ou null.`
       : `Ce compte n'a encore aucun dossier : laisse « dossier » à null.`,
     ...dossiers,
+    ...blocEtiquettesLecture(compte.etiquettes ?? []),
     ...blocInstructionsLecture(compte.instructionsGenerales),
+    ...blocInstructionsLecture(
+      (compte.instructionsDossiers ?? []).map((i) => ({
+        titre: `${i.dossier} — ${i.titre}`,
+        contenu: i.contenu,
+      })),
+      [
+        `## Instructions des dossiers`,
+        `Écrites par le dirigeant pour un dossier : elles valent pour ce qui s'y range.`,
+      ],
+    ),
   ].join("\n");
 }

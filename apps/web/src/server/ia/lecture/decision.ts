@@ -88,6 +88,12 @@ export type DecisionLecture<S, T> = {
     critere: SortieLecture["critere"];
     /** Le sujet dont il est « proche » — un lien faible, qui ne rattache pas. */
     procheDe: S | null;
+    /** Un nom libre, quand aucun dossier du compte ne convient. */
+    dossierPropose: string | null;
+    /** Les clés d'étiquettes rendues — le domaine ne garde que celles du registre. */
+    etiquettes: string[];
+    /** Ce qui manque à Relvo pour bien suivre ce sujet. */
+    question: string | null;
   } | null;
   /** La preuve gardée avec le rattachement : le lien cité, ou la chose commune nommée. */
   preuve: string | null;
@@ -107,6 +113,16 @@ export type DecisionLecture<S, T> = {
   rouvre: boolean;
   /** Le sujet rejoint est proposé à la validation : plus rien n'y est attendu. */
   sujetRegle: boolean;
+  /**
+   * Où en est le sujet rejoint ou ouvert (M31.12) : en cours, ou en attente
+   * d'un tiers NOMMÉ — une attente sans dire de qui n'est pas posée. Null sans
+   * sujet, pour un message creux, et quand le sujet est dit réglé.
+   */
+  attente: { enAttente: boolean; de: string | null } | null;
+  /** La chose presse : le sujet rejoint ou ouvert passe en priorité. Null sans sujet. */
+  urgent: boolean | null;
+  /** L'interlocuteur tel que les messages le donnent à lire, ou null. */
+  contact: SortieLecture["contact"];
   /** Le modèle dit que cela mérite un sujet, et rien ne s'y oppose. */
   merite: boolean;
   /** Un « rien à faire » de bruit, sans sujet ni tâche : il allonge la série d'ignorance. */
@@ -176,6 +192,11 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     dossier: s.dossier,
     critere: s.critere,
     procheDe,
+    dossierPropose: s.dossier?.trim()
+      ? null
+      : s.dossier_propose?.trim() || null,
+    etiquettes: [...new Set(s.etiquettes.map((e) => e.trim()))].filter(Boolean),
+    question: s.question?.trim() || null,
   });
 
   if (s.creux) {
@@ -270,7 +291,17 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     reglees,
     sansObjet,
     rouvre: !!sujet && sujet.etat === "validated" && taches.length > 0,
-    sujetRegle: s.sujet_regle && rejoint,
+    sujetRegle: s.etat_sujet === "regle" && rejoint,
+    attente:
+      !rejoint || s.creux || s.etat_sujet === "regle"
+        ? null
+        : s.etat_sujet !== "en_attente"
+          ? { enAttente: false, de: null }
+          : s.attente?.trim()
+            ? { enAttente: true, de: s.attente.trim() }
+            : null,
+    urgent: rejoint && !s.creux ? s.urgent : null,
+    contact: peutSuivre && !s.creux ? s.contact : null,
     merite,
     rienASur:
       s.action === "rien_a_faire" &&

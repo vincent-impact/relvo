@@ -3,7 +3,10 @@ import { Prisma } from "../generated/prisma/client";
 import {
   Actor,
   CompletionMode,
+  ContactRole,
+  ConversationType,
   MessageStatus,
+  Priority,
   RattachementChemin,
   SubjectStatus,
   TaskKind,
@@ -21,7 +24,14 @@ import {
 } from "./fiche-conversation";
 import { loadFolderTree, resoudreDossier } from "./folders";
 import type { TenantCreate } from "./helpers";
-import { createSubject, reopenSubject, suggestResolution } from "./subjects";
+import { createContact, splitFullName } from "./contacts";
+import { completeContactByRelvo } from "./structuration";
+import {
+  createSubject,
+  reopenSubject,
+  suggestResolution,
+  updateSubjectPriority,
+} from "./subjects";
 import {
   completeTask,
   createTask,
@@ -44,6 +54,13 @@ import {
 //     entière, jamais un message qu'un autre sujet porte déjà.
 //   · LA MÉMOIRE N'EST RÉCRITE QUE SI ELLE CHANGE : l'actualité de la
 //     conversation, le résumé du sujet.
+//
+// PLUS DE SECOND APPEL À L'OUVERTURE D'UN SUJET (M31.12) : ce que la
+// structuration et la relecture écrivaient à part s'écrit ici, de la même
+// lecture — les étiquettes et le dossier proposé à la naissance du sujet, sa
+// priorité, l'attente d'un tiers, son résumé qui tient lieu de « où on en
+// est », et la fiche du contact. La prochaine étape et l'échéance ne
+// s'écrivent plus : elles se lisent des tâches ouvertes.
 //
 // ⚠️ Elle n'écrit que pour un compte BASCULÉ (`Account.basculeAt`) : c'est la
 // lecture en production qui l'appelle, et aucun compte ne l'est.
@@ -112,6 +129,10 @@ export const appliquerLectureSchema = z.object({
         /** Le sujet voisin : un lien faible, qui ne rattache pas. */
         procheDeId: z.uuid().nullable(),
         emporteActualite: z.boolean(),
+        /** Clés du registre d'étiquettes ; ce qui n'y est pas est écarté ici. */
+        labels: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
+        /** Un nom libre quand aucun dossier ne convient — posé seulement sans dossier. */
+        proposedFolder: z.string().trim().max(120).nullable().optional(),
       }),
     ])
     .nullable(),
@@ -145,6 +166,31 @@ export const appliquerLectureSchema = z.object({
   completedTaskIds: z.array(z.uuid()).max(20),
   /** Celles qu'ils rendent sans objet — retirées si Relvo les avait proposées. */
   obsoleteTaskIds: z.array(z.uuid()).max(20),
+  /** La priorité du sujet rejoint ou ouvert ; null ou absente, on n'y touche pas. */
+  priority: z.enum(Priority).nullable().optional(),
+  /**
+   * Le sujet attend-il un tiers ? Vrai : « En attente » est posé, avec de qui
+   * et de quoi. Faux : l'attente est levée. Null ou absent : on n'y touche pas.
+   */
+  attente: z
+    .object({
+      enAttente: z.boolean(),
+      de: z.string().trim().max(500).nullable(),
+    })
+    .nullable()
+    .optional(),
+  /** L'interlocuteur tel que les messages le donnent à lire. */
+  contact: z
+    .object({
+      firstName: z.string().trim().max(120).nullable(),
+      lastName: z.string().trim().max(120).nullable(),
+      company: z.string().trim().max(200).nullable(),
+      role: z.enum(ContactRole),
+      phone: z.string().trim().max(60).nullable(),
+      email: z.string().trim().max(320).nullable(),
+    })
+    .nullable()
+    .optional(),
   /** Un « rien à faire » de bruit : il allonge la série d'ignorance. */
   rienASur: z.boolean(),
   /** Les réponses du modèle, intégrales, pour régler la lecture. */
@@ -169,6 +215,13 @@ export type AppliquerLectureResult = {
   resolutionSuggested: boolean;
   actualiteEcrite: boolean;
   resumeEcrit: boolean;
+  /** Les étiquettes posées à la naissance du sujet. */
+  labels: string[];
+  priorityChanged: boolean;
+  /** « En attente » posé, levé, ou laissé tel quel. */
+  attente: "posee" | "levee" | null;
+  /** La fiche du contact : créée, et les champs que Relvo y a écrits. */
+  contact: { id: string; created: boolean; fields: string[] } | null;
   /** La série de « rien à faire » après cette lecture. */
   noiseStreak: number;
 };
@@ -224,6 +277,8 @@ export async function appliquerLecture(
         id: true,
         channelId: true,
         contactId: true,
+        type: true,
+        participantsRaw: true,
         nature: true,
         noiseStreak: true,
         lectureUntil: true,
@@ -245,6 +300,9 @@ export async function appliquerLecture(
       id: true,
       subjectId: true,
       direction: true,
+      senderRaw: true,
+      senderName: true,
+      senderContactId: true,
       createdAt: true,
       receivedAt: true,
       sentAt: true,
@@ -297,10 +355,12 @@ export async function appliquerLecture(
     summary: string;
     status: SubjectStatus;
     contactIds: string[];
+    waitingForReply: boolean;
     opened: boolean;
   };
   let cible: Cible | null = null;
   let rattachementEcarte = false;
+  let labels: string[] = [];
   // UN MESSAGE DÉJÀ RANGÉ NE BOUGE PAS : une réponse envoyée depuis un sujet
   // porte ce sujet. La lecture n'y range rien — ses tâches y vont.
   const dejaRange = lus.every((m) => m.subjectId !== null)
@@ -316,6 +376,7 @@ export async function appliquerLecture(
           summary: true,
           status: true,
           contactIds: true,
+          waitingForReply: true,
         },
       })
     : null;
@@ -337,6 +398,7 @@ export async function appliquerLecture(
         summary: true,
         status: true,
         contactIds: true,
+        waitingForReply: true,
       },
     });
     if (existant) {
@@ -366,10 +428,29 @@ export async function appliquerLecture(
       sourceChannelId: conversation.channelId,
       createdByActor: Actor.ai,
     });
-    if (proche) {
+    // À la naissance du sujet, une fois : ses étiquettes — celles du registre,
+    // et rien d'autre —, le dossier proposé quand aucun ne convient, et son
+    // résumé, qui tient lieu de « où on en est ».
+    const registre = r.labels?.length
+      ? new Set(
+          (await db.label.findMany({ select: { key: true } })).map(
+            (l) => l.key,
+          ),
+        )
+      : new Set<string>();
+    labels = [...new Set((r.labels ?? []).filter((k) => registre.has(k)))];
+    const proposedFolder = !cree.folderId ? (r.proposedFolder ?? null) : null;
+    if (proche || labels.length || proposedFolder || summary) {
       await db.subject.updateMany({
         where: { id: cree.id },
-        data: { procheDeId: proche.id },
+        data: {
+          ...(proche ? { procheDeId: proche.id } : {}),
+          ...(labels.length ? { labels } : {}),
+          ...(proposedFolder ? { proposedFolder } : {}),
+          ...(summary
+            ? { situationWhere: summary, situationUpdatedAt: new Date() }
+            : {}),
+        },
       });
     }
     cible = {
@@ -379,6 +460,7 @@ export async function appliquerLecture(
       summary: summary ?? "",
       status: cree.status,
       contactIds: cree.contactIds,
+      waitingForReply: false,
       opened: true,
     };
   }
@@ -483,10 +565,129 @@ export async function appliquerLecture(
   ) {
     await db.subject.updateMany({
       where: { id: cible.id },
-      data: { summary: data.resumeSujet },
+      data: {
+        summary: data.resumeSujet,
+        situationWhere: data.resumeSujet,
+        situationUpdatedAt: new Date(),
+      },
     });
     cible.summary = data.resumeSujet;
     resumeEcrit = true;
+  }
+
+  // ── La priorité, et l'attente d'un tiers — sur le sujet que la lecture a
+  //    rangé elle-même, jamais sur celui qu'un message portait déjà ──
+  let priorityChanged = false;
+  let attente: AppliquerLectureResult["attente"] = null;
+  if (cible && r) {
+    if (data.priority) {
+      const avant = await db.subject.findFirst({
+        where: { id: cible.id },
+        select: { priority: true },
+      });
+      if (avant && avant.priority !== data.priority) {
+        await updateSubjectPriority(db, cible.id, data.priority, Actor.ai, {
+          messageId: dernier.id,
+        });
+        priorityChanged = true;
+      }
+    }
+    if (data.attente?.enAttente && data.attente.de) {
+      await db.subject.updateMany({
+        where: { id: cible.id },
+        data: {
+          waitingForReply: true,
+          situationWaitingFor: data.attente.de,
+        },
+      });
+      if (!cible.waitingForReply) {
+        await logEvent(db as Tx, {
+          entityType: "subject",
+          entityId: cible.id,
+          subjectId: cible.id,
+          messageId: dernier.id,
+          eventType: EVENT_TYPES.waitingForReplySet,
+          title: `En attente : ${data.attente.de}`,
+          actor: Actor.ai,
+        });
+        attente = "posee";
+      }
+    } else if (
+      data.attente &&
+      !data.attente.enAttente &&
+      cible.waitingForReply
+    ) {
+      await db.subject.updateMany({
+        where: { id: cible.id },
+        data: { waitingForReply: false, situationWaitingFor: null },
+      });
+      await logEvent(db as Tx, {
+        entityType: "subject",
+        entityId: cible.id,
+        subjectId: cible.id,
+        messageId: dernier.id,
+        eventType: EVENT_TYPES.waitingForReplyLifted,
+        title: "Plus rien à attendre d'un tiers",
+        actor: Actor.ai,
+      });
+      attente = "levee";
+    }
+  }
+
+  // ── La fiche du contact. Elle naît quand un sujet s'ouvre sur une
+  //    conversation avec UNE personne qui n'en a pas ; elle se complète tant
+  //    que le dirigeant ne l'a pas vérifiée — sujet ou non. ──
+  let contact: AppliquerLectureResult["contact"] = null;
+  const unePersonne =
+    conversation.type !== ConversationType.whatsapp_group &&
+    conversation.participantsRaw.length < 2;
+  if (unePersonne) {
+    let contactId = conversation.contactId;
+    let created = false;
+    const entrant = [...lus].reverse().find((m) => m.direction === "incoming");
+    if (!contactId && cible?.opened && entrant) {
+      if (entrant.senderContactId) {
+        contactId = entrant.senderContactId;
+      } else if (entrant.senderName || entrant.senderRaw) {
+        // Sans nom d'affichage, l'adresse tient lieu de nom, provisoire.
+        const brut = entrant.senderRaw?.trim() || null;
+        const nom = entrant.senderName?.trim() || brut || "";
+        const adresse = brut ?? (nom.includes("@") ? nom : null);
+        const estEmail = adresse?.includes("@") ?? false;
+        const cree = await createContact(db, {
+          ...splitFullName(nom),
+          email: estEmail ? adresse : null,
+          phone: adresse && !estEmail ? adresse : null,
+          sourceActor: Actor.ai,
+        });
+        contactId = cree.id;
+        created = true;
+        await db.message.updateMany({
+          where: { id: entrant.id, senderContactId: null },
+          data: { senderContactId: contactId },
+        });
+      }
+      if (contactId) {
+        await db.conversation.updateMany({
+          where: { id: conversation.id, contactId: null },
+          data: { contactId },
+        });
+        if (!cible.contactIds.includes(contactId)) {
+          await db.subject.updateMany({
+            where: { id: cible.id },
+            data: { contactIds: [...cible.contactIds, contactId] },
+          });
+        }
+      }
+    }
+    if (contactId) {
+      const complete = data.contact
+        ? await completeContactByRelvo(db, contactId, data.contact)
+        : null;
+      if (created || complete) {
+        contact = { id: contactId, created, fields: complete?.fields ?? [] };
+      }
+    }
   }
 
   // ── Un sujet validé se rouvre : une tâche y naît ──
@@ -697,6 +898,10 @@ export async function appliquerLecture(
       resolutionSuggested,
       actualiteEcrite,
       resumeEcrit,
+      labels,
+      priorityChanged,
+      attente,
+      contact,
       nature: data.nature,
       rienASur: data.rienASur,
       proposal: (data.proposal ?? null) as Prisma.InputJsonValue | null,
@@ -717,6 +922,10 @@ export async function appliquerLecture(
     resolutionSuggested,
     actualiteEcrite,
     resumeEcrit,
+    labels,
+    priorityChanged,
+    attente,
+    contact,
     noiseStreak,
   };
 }

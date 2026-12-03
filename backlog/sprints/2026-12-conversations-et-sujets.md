@@ -67,9 +67,12 @@
 > par l'écoute. Aucun compte n'est basculé : rien ne change pour personne. ⚠️ Le pipeline n'a
 > jamais tourné de bout en bout — il tournera pour la première fois sur le compte du dirigeant.
 >
-> **La suite** : M31.12 (ce que le second appel écrivait), puis la bascule du compte du
-> dirigeant — la reprise M30.7 réelle et le script qui la défait —, qui demande son mot et de
-> pousser. ⚠️ Deux
+> **Plus de second appel à l'ouverture d'un sujet** (douzième tranche, plus bas) : M31.12 — la
+> lecture rend et écrit ce que la structuration et la relecture écrivaient. Mesuré : mêmes
+> décisions, 15 % plus chère qu'avant, toujours un tiers sous la production.
+>
+> **La suite** : la bascule du compte du dirigeant — le passage réel de la reprise M30.7 et le
+> script qui le défait sont à construire, puis à exécuter sur son mot, après avoir poussé. ⚠️ Deux
 > versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
 > une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
 > dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
@@ -449,6 +452,30 @@ près, qui lit la bascule. Les groupes de messagerie, même sur un compte bascul
 l'assemblage, sur des projections écrites à la main ; toutes les suites. ⚠️ **Non vérifié** :
 `lireConversation` de bout en bout — comme le tri et la relecture, le pipeline n'a pas de test
 qui joigne la base et le modèle.
+
+## La douzième tranche — M31.12, plus de second appel (2026-12-03)
+
+**Ce qui est construit.**
+
+- **La sortie de la lecture** porte en plus : à l'ouverture, les étiquettes, le dossier proposé
+  et la question de Relvo ; à l'action, l'urgence ; à la résolution, l'état du sujet — en cours,
+  en attente d'un tiers nommé, réglé — à la place de « sujet réglé » ; à la mémoire, le contact.
+- **Le domaine les écrit** (`appliquerLecture`) : étiquettes du registre seulement, dossier
+  proposé seulement sans dossier, priorité, « En attente » posé ou levé, résumé qui tient lieu
+  de « où on en est », fiche du contact née avec le sujet et complétée tant qu'elle n'est pas
+  vérifiée.
+- **Sans modèle** : la prochaine étape et l'échéance se lisent des tâches ouvertes
+  (`etapeDesTaches`) sur la fiche d'un sujet que la lecture a écrit.
+- **La partie fixe** porte le registre d'étiquettes et les instructions des dossiers, bornés
+  (`getLectureAccount`, `blocCompteLecture`) ; ses budgets passent à 3 500 et 2 900 jetons.
+
+**Ce qui n'a pas bougé, exprès.** Rien pour un compte qui n'est pas basculé, à une exception
+près, invisible : la fiche d'un sujet sans prochaine étape écrite la lit de ses tâches.
+
+**Vérifié.** Les tables de cas ; les douze cas contre le modèle (douze justes) ; deux passes de
+la fenêtre de référence sur le compte du dirigeant, et une de trois jours sur le compte du
+testeur nommé, sans détail, en production et en lecture seule. Chiffres : `ecarts`, « Plus de
+second appel ».
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
