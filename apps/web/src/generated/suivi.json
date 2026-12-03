@@ -257,6 +257,10 @@
       "entrees": [
         {
           "type": "new",
+          "texte": "Quand vous répondez par e-mail, vous choisissez dans quel objet — ou vous en ouvrez un nouveau — et, dans un échange à plusieurs, si vous répondez à tous ou à une seule personne."
+        },
+        {
+          "type": "new",
           "texte": "Dans une conversation, chaque tâche se lit sous le message qui l'a fait naître, les sujets découpent le fil, et vos anciens e-mails se replient pour laisser voir le dernier."
         },
         {

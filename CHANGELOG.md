@@ -6,6 +6,7 @@
 
 ## 2026-12-03
 
+- **Nouveau** — Quand vous répondez par e-mail, vous choisissez dans quel objet — ou vous en ouvrez un nouveau — et, dans un échange à plusieurs, si vous répondez à tous ou à une seule personne.
 - **Nouveau** — Dans une conversation, chaque tâche se lit sous le message qui l'a fait naître, les sujets découpent le fil, et vos anciens e-mails se replient pour laisser voir le dernier.
 - **Nouveau** — La page d'une conversation se lit comme la fiche d'un sujet : le fil, ses tâches, ses sujets. Vous y répondez toujours, et vous corrigez le rangement d'un message à un seul endroit, l'onglet Sujets.
 - **Nouveau** — La liste de vos conversations dit maintenant ce qui attend une action de vous (« à traiter ») et ce qui reste à classer, et chaque ligne montre les sujets en cours.
