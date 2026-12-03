@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getAccountForAdmin, getAccountJournal } from "@relvo/db";
+import {
+  CORRECTIONS_JOURS,
+  getAccountCorrections,
+  getAccountForAdmin,
+  getAccountJournal,
+} from "@relvo/db";
 import { AccountGestes } from "@/components/admin/account-gestes";
 import { AccountJournal } from "@/components/admin/account-journal";
 import { Ligne } from "@/components/admin/ligne";
@@ -43,7 +48,13 @@ export default async function CompteAdminPage({
   const now = new Date();
   const compte = await getAccountForAdmin(id, { now });
   if (!compte) notFound();
-  const fiche = await getAccountJournal(compte.id, { now });
+  const [fiche, corrections] = await Promise.all([
+    getAccountJournal(compte.id, { now }),
+    getAccountCorrections(compte.id, now),
+  ]);
+  // Une part, dite avec ses deux nombres : « 2 sur 31 (6 %) ».
+  const part = (n: number, sur: number) =>
+    sur > 0 ? `${n} sur ${sur} (${Math.round((100 * n) / sur)} %)` : `${n}`;
   const enAttente = compte.activatedAt === null;
   const nom = `${compte.firstName} ${compte.lastName}`.trim() || compte.email;
   const soiMeme = compte.id === admin.id;
@@ -126,6 +137,29 @@ export default async function CompteAdminPage({
             </Ligne>
             <Ligne label="Appareils abonnés au push">
               {compte.pushDevices}
+            </Ligne>
+          </ListPanel>
+        </section>
+
+        {/* Les corrections (M31.13) : ce que le dirigeant défait de ce que
+            Relvo range — de quoi régler la lecture. */}
+        <section>
+          <ZoneHeading
+            label="Corrections"
+            hint={`${CORRECTIONS_JOURS} derniers jours`}
+          />
+          <ListPanel>
+            <Ligne label="Rattachements déliés">
+              {part(corrections.detachements, corrections.rattachements)}
+            </Ligne>
+            <Ligne label="Sujets fusionnés">
+              {part(corrections.fusions, corrections.sujetsOuverts)}
+            </Ligne>
+            <Ligne label="Conversations réactivées">
+              {part(corrections.reactivations, corrections.ignorees)}
+            </Ligne>
+            <Ligne label="« Proche de » écartés">
+              {corrections.prochesEcartes}
             </Ligne>
           </ListPanel>
         </section>

@@ -6,9 +6,11 @@ import {
   attacherMessages,
   createSubject,
   createTask,
+  delierConversation,
   ecarterProche,
   ecrireActualite,
   fusionnerSujets,
+  getAccountCorrections,
   getProcheDe,
   prisma,
   recevoirEmailEntrant,
@@ -286,5 +288,39 @@ describe("deux sujets proches", () => {
     ).toBe(recent.subjectId);
     // Une fusion annulée ne s'annule pas deux fois.
     await expect(annulerFusion(c.db, r.eventId)).rejects.toThrow(/déjà/);
+  });
+});
+
+describe("les corrections se comptent (M31.13)", () => {
+  it("détachements, fusions et « ce n'est pas lié » sur trente jours — une fusion annulée ne compte pas", async () => {
+    const c = await compte();
+    const { m1, ancien, recent } = await decor(c);
+    expect(await getAccountCorrections(c.account.id)).toMatchObject({
+      detachements: 0,
+      fusions: 0,
+      prochesEcartes: 0,
+    });
+
+    await ecarterProche(c.db, recent.subjectId);
+    const f = await fusionnerSujets(c.db, {
+      subjectId: ancien.subjectId,
+      autreId: recent.subjectId,
+    });
+    await annulerFusion(c.db, f.eventId);
+    await fusionnerSujets(c.db, {
+      subjectId: ancien.subjectId,
+      autreId: recent.subjectId,
+    });
+    await delierConversation(c.db, {
+      subjectId: ancien.subjectId,
+      conversationId: m1.conversationId,
+    });
+
+    expect(await getAccountCorrections(c.account.id)).toMatchObject({
+      detachements: 1,
+      fusions: 1,
+      prochesEcartes: 1,
+      reactivations: 0,
+    });
   });
 });

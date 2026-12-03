@@ -76,6 +76,12 @@
 > `reprise:defaire` le ramène au modèle d'avant d'après le journal. Répétée sur une copie locale
 > du squelette du compte du dirigeant : rien de perdu, annulation exacte.
 >
+> **Les écrans sont construits** (tranches quatorze à vingt-deux, plus bas) : M30.5 et M30.6,
+> M33 en entier (les tâches et le calendrier), M32 en entier (la liste, la page d'une
+> conversation, le fil, la réponse par e-mail, les sujets proches et la fusion), M31.13. Rien
+> n'est poussé : le dirigeant a tranché de tout construire d'abord. Ce qui reste ne se construit
+> pas ici — voir « Ce qui reste, et qui ne se construit pas ici ».
+>
 > **La suite** : la bascule du compte du dirigeant, **sur son mot** — pousser (ce qui publie les
 > quatre épiques et joue les migrations de M30 et M31 en production), puis
 > `reprise:basculer <son e-mail> --executer` sur la production. ⚠️ Deux versions de la lecture
@@ -659,6 +665,33 @@ sujet : la base l'efface dès que le sujet d'un message change.
 rendue en local.
 
 **M32 est construite en entier.**
+
+## La vingt-deuxième tranche — M31.13, les corrections se comptent (2026-12-03)
+
+**Ce qui est construit.** `getAccountCorrections` : sur trente jours, au journal, les
+rattachements déliés, les sujets fusionnés (une fusion annulée ne compte pas), les
+conversations réactivées, les « proche de » écartés — chacun rapporté à ce que Relvo a fait. La
+fiche d'un compte, au backoffice, les montre. M30.3 est close : le rang, le retrait de la
+confiance et de la raison de la page, les sujets précédents étaient livrés par les tranches
+d'avant.
+
+**Vérifié.** `fusion.test.ts`.
+
+## Ce qui reste, et qui ne se construit pas ici
+
+- **La bascule** : pousser — migrations de M30, M31 et M32, déploiement —, puis
+  `reprise:basculer <e-mail du dirigeant> --executer` sur la production (M30.7, M31.10). Les
+  items M30.1 et M30.2 restent ouverts jusque-là : ils ne valent que pour un compte basculé.
+- **Le retrait de l'ancien pipeline** (fin de M31.10) : une fois tous les comptes basculés. Avec
+  lui, les colonnes que plus rien ne lit (`accounts.followed_seen_at`, `ignored_seen_at`, l'avis
+  de tri) et l'ancien vocabulaire (« sans sujet », « suivies ») du compteur de la page Sujets,
+  de la suggestion de l'accueil et de l'échange.
+- **Les groupes WhatsApp dans ce modèle** (M31.11) : à dessiner après que la lecture a tourné.
+- **Le fait « réponse à un message précis »** (reste de M31.3) : la base ne garde pas le message
+  auquel un message répond — à trancher.
+- **Les états publiés des épiques** : M31, M32 et M33 sont construites mais restent « à faire »
+  dans leur en-tête, une seule épique publique pouvant être « en cours ». À régler au moment de
+  pousser, avec le dirigeant : c'est ce que la page de suivi du client affichera.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

@@ -390,6 +390,90 @@ export async function getAccountJournal(
   };
 }
 
+// ─────────────────────────────────────────────────────────────
+// Les corrections (M31.13) — ce que le dirigeant défait de ce que Relvo range
+// ─────────────────────────────────────────────────────────────
+
+/** La fenêtre sur laquelle les corrections se comptent. */
+export const CORRECTIONS_JOURS = 30;
+
+export type AdminCorrections = {
+  /** Conversations déliées d'un sujet, sur les rattachements que Relvo a faits. */
+  detachements: number;
+  rattachements: number;
+  /** Sujets fusionnés par le dirigeant, sur les sujets que Relvo a ouverts. */
+  fusions: number;
+  sujetsOuverts: number;
+  /** Conversations réactivées, sur celles que Relvo a fait taire. */
+  reactivations: number;
+  ignorees: number;
+  /** « Ce n'est pas lié » : les liens faibles que le dirigeant a écartés. */
+  prochesEcartes: number;
+};
+
+/**
+ * LES CORRECTIONS D'UN COMPTE sur trente jours — trois taux qui servent à
+ * régler la lecture : le taux de DÉTACHEMENT (un rattachement défait), le taux
+ * de FUSION (un sujet ouvert en trop), la part des conversations RÉACTIVÉES
+ * (une source tue à tort). Tout se compte au journal : une correction est un
+ * geste du dirigeant, ce qu'elle corrige un geste de Relvo. Une annulation de
+ * fusion retire sa fusion du compte.
+ */
+export async function getAccountCorrections(
+  accountId: string,
+  now: Date = new Date(),
+): Promise<AdminCorrections> {
+  const db = tenantDb(accountId);
+  const depuis = {
+    gte: new Date(now.getTime() - CORRECTIONS_JOURS * 86_400_000),
+  };
+  const compter = (eventType: string, actor?: Actor) =>
+    db.eventLog.count({
+      where: { eventType, createdAt: depuis, ...(actor ? { actor } : {}) },
+    });
+  const [
+    detachements,
+    rattachesParLeTri,
+    rattachesParLaLecture,
+    fusions,
+    fusionsAnnulees,
+    sujetsOuverts,
+    reactivations,
+    ignorees,
+    prochesEcartes,
+  ] = await Promise.all([
+    compter(EVENT_TYPES.conversationDetached, Actor.user),
+    compter(EVENT_TYPES.conversationAttached, Actor.ai),
+    // Une lecture qui a rangé ses messages dans un sujet qui existait.
+    db.eventLog.count({
+      where: {
+        eventType: EVENT_TYPES.lectureAppliquee,
+        createdAt: depuis,
+        OR: ["continuite", "precedent", "fil", "liaison"].map((chemin) => ({
+          metadata: { path: ["chemin"], equals: chemin },
+        })),
+      },
+    }),
+    compter(EVENT_TYPES.subjectsMerged),
+    compter(EVENT_TYPES.subjectsMergeUndone),
+    db.subject.count({
+      where: { createdByActor: Actor.ai, createdAt: depuis },
+    }),
+    compter(EVENT_TYPES.conversationReactivated),
+    compter(EVENT_TYPES.conversationIgnored, Actor.ai),
+    compter(EVENT_TYPES.proximiteEcartee),
+  ]);
+  return {
+    detachements,
+    rattachements: rattachesParLeTri + rattachesParLaLecture,
+    fusions: Math.max(0, fusions - fusionsAnnulees),
+    sujetsOuverts,
+    reactivations,
+    ignorees,
+    prochesEcartes,
+  };
+}
+
 /** Les échecs que la vue d'ensemble compte : ceux du pipeline et ceux de l'échange. */
 export const ADMIN_FAILURE_EVENT_TYPES = [
   EVENT_TYPES.triageFailed,
