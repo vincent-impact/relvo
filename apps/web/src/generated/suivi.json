@@ -257,6 +257,10 @@
       "entrees": [
         {
           "type": "new",
+          "texte": "La liste de vos conversations dit maintenant ce qui attend une action de vous (« à traiter ») et ce qui reste à classer, et chaque ligne montre les sujets en cours."
+        },
+        {
+          "type": "new",
           "texte": "Le calendrier montre enfin vos tâches sans date, dans « À faire », et la feuille d'une tâche va à l'essentiel : le titre, la date et l'heure se changent d'un geste, tout s'enregistre seul."
         },
         {
