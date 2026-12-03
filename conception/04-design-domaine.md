@@ -298,6 +298,13 @@ conversation depuis la fiche d'un sujet, ou le demander à Relvo, passent par la
 dans une conversation avec une personne, ils n'attachent que les derniers échanges restés sans
 sujet — jamais tout son courrier.
 
+**Le fil se lit dans l'ordre du temps.** Les étiquettes de sujet le découpent ; une tâche se
+lit sous le message qui l'a créée, avec sa date en un mot. Dans la conversation d'une personne,
+l'objet coiffe chaque e-mail, et seuls le dernier et les non lus s'ouvrent dépliés. Quand Relvo
+suggère une réponse, elle se déplie sous la tâche : la décision à prendre, puis « Rédiger la
+réponse » — le brouillon ne s'écrit qu'à la demande, à partir de la fiche du sujet, ou de
+l'actualité et des derniers messages de la conversation quand la tâche n'a pas de sujet.
+
 **On répond d'une conversation, qu'un sujet la porte ou non.** Un envoi parti sans sujet reste
 sans sujet ; pour un compte basculé, la lecture le range comme tout message. Une conversation
 ignorée ne reçoit ni n'envoie.

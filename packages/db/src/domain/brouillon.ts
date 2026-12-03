@@ -2,6 +2,7 @@ import {
   ActionStatus,
   ActionType,
   ChannelType,
+  ConversationStatus,
   TaskKind,
   TaskStatus,
 } from "../generated/prisma/enums";
@@ -10,6 +11,7 @@ import type { TaskProvenance } from "./tasks";
 import type { TenantDb } from "../tenant";
 import { assertFound, DomainError } from "./errors";
 import {
+  loadConversationSheet,
   loadSubjectSheet,
   projectTask,
   type StructurationTaskProjection,
@@ -55,10 +57,11 @@ export async function resolveReplyTargets(
   }[],
 ): Promise<Map<string, string>> {
   const targets = new Map<string, string>();
+  // Une tâche SANS SUJET se répond aussi (M32.7) : dans le fil de son message.
   const candidates = tasks.filter(
     (t) =>
       t.status === TaskStatus.open &&
-      t.subjectId &&
+      (t.subjectId || t.messageId) &&
       REPLYABLE_TASK_KINDS.includes(t.kind),
   );
   if (candidates.length === 0) return targets;
@@ -68,19 +71,29 @@ export async function resolveReplyTargets(
       candidates.map((t) => t.messageId).filter((id): id is string => !!id),
     ),
   ];
-  const subjectIds = [...new Set(candidates.map((t) => t.subjectId as string))];
+  const subjectIds = [
+    ...new Set(
+      candidates.map((t) => t.subjectId).filter((id): id is string => !!id),
+    ),
+  ];
   const [messages, listenings] = await Promise.all([
     messageIds.length
       ? db.message.findMany({
-          where: { id: { in: messageIds } },
+          where: {
+            id: { in: messageIds },
+            // On ne répond pas dans une conversation ignorée.
+            conversation: { is: { status: ConversationStatus.active } },
+          },
           select: { id: true, conversationId: true },
         })
       : Promise.resolve([]),
-    db.subjectConversation.findMany({
-      where: { subjectId: { in: subjectIds }, closingMessageId: null },
-      orderBy: { createdAt: "desc" },
-      select: { subjectId: true, conversationId: true },
-    }),
+    subjectIds.length
+      ? db.subjectConversation.findMany({
+          where: { subjectId: { in: subjectIds }, closingMessageId: null },
+          orderBy: { createdAt: "desc" },
+          select: { subjectId: true, conversationId: true },
+        })
+      : Promise.resolve([]),
   ]);
   const byMessage = new Map(messages.map((m) => [m.id, m.conversationId]));
   const bySubject = new Map<string, string>();
@@ -91,7 +104,7 @@ export async function resolveReplyTargets(
   for (const t of candidates) {
     const conversationId =
       (t.messageId ? byMessage.get(t.messageId) : undefined) ??
-      bySubject.get(t.subjectId as string);
+      (t.subjectId ? bySubject.get(t.subjectId) : undefined);
     if (conversationId) targets.set(t.id, conversationId);
   }
   return targets;
@@ -136,6 +149,7 @@ export async function getDraftProjection(
       where: { id: taskId },
       select: {
         id: true,
+        accountId: true,
         subjectId: true,
         messageId: true,
         title: true,
@@ -149,9 +163,6 @@ export async function getDraftProjection(
     }),
     "Tâche",
   );
-  if (!task.subjectId) {
-    throw new DomainError("VALIDATION", "Cette tâche n'a pas de sujet.");
-  }
   if (task.status !== TaskStatus.open) {
     throw new DomainError("INVALID_STATE", "Cette tâche n'est plus ouverte.");
   }
@@ -164,8 +175,14 @@ export async function getDraftProjection(
     );
   }
 
+  // Sans sujet, la fiche est celle de la conversation : son actualité, ses
+  // derniers messages (M32.7).
   const [sheet, conversation, brouillon] = await Promise.all([
-    loadSubjectSheet(db, task.subjectId, { messages: DRAFT_LAST_MESSAGES }),
+    task.subjectId
+      ? loadSubjectSheet(db, task.subjectId, { messages: DRAFT_LAST_MESSAGES })
+      : loadConversationSheet(db, task.accountId, conversationId, {
+          messages: DRAFT_LAST_MESSAGES,
+        }),
     db.conversation.findFirstOrThrow({
       where: { id: conversationId },
       select: {

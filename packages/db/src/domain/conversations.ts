@@ -1416,6 +1416,10 @@ export type ConversationMessageItem = {
   subjectLine: string | null;
   /** Nom lisible de l'expéditeur (contact > nom de profil > identifiant brut). */
   senderName: string;
+  /** L'adresse ou le numéro de l'expéditeur, et les destinataires gardés à la
+   *  réception — de quoi dire qu'un e-mail n'est pas parti à tous (M32.6). */
+  senderRaw: string | null;
+  recipients: string[];
   sentAt: Date;
   read: boolean;
   /** Sujet couvrant CE message ; null = message hors de toute fenêtre. */
@@ -1754,6 +1758,8 @@ export async function getConversationThread(
       senderName: m.senderContact
         ? contactDisplayName(m.senderContact)
         : (m.senderName ?? m.senderRaw ?? "Expéditeur inconnu"),
+      senderRaw: m.senderRaw,
+      recipients: m.recipientsRaw,
       sentAt: m.receivedAt ?? m.sentAt ?? m.createdAt,
       read: m.readAt != null,
       subject: m.subject

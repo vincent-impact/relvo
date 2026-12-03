@@ -368,6 +368,9 @@ lieu : le repère est alors la date du dernier avis. Sur un groupe, l'avis est c
 **groupe** : une lecture qui ne trouve rien à faire ne l'écrase pas, elle se note au journal
 (cf. `05 §1.2`).
 
+**Un brouillon de réponse n'exige pas de sujet** : l'action qui le garde porte le sujet de sa
+tâche quand elle en a un, et aucun sinon.
+
 **Le rang d'une conversation se déduit**, il n'est stocké nulle part : « à traiter » dès qu'une
 tâche ouverte tient à elle, « à classer » sinon, « ignorée » à part. La liste de Conversations
 compte chaque rang en totaux : regarder n'est pas traiter, un compteur ne tombe pas à la visite.

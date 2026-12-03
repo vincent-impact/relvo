@@ -201,6 +201,12 @@ export type ThreadMessageData = {
   /** Corps HTML d'un e-mail (rendu isolé), ou null → repli texte. */
   contentHtml: string | null;
   time: string;
+  /** L'objet de l'e-mail, sans ses « Re: » — il coiffe l'e-mail dans la conversation d'une personne. */
+  objet: string | null;
+  /** Reçu et pas encore lu à l'ouverture : il s'ouvre déplié. */
+  nonLu: boolean;
+  /** Dans un fil à plusieurs : « à Julie seulement », quand il n'est pas parti à tous. */
+  aQui: string | null;
   /** Sujet couvrant ce message — porte AUSSI la matière du cordon (domaine). */
   subject: {
     id: string;
@@ -231,6 +237,15 @@ export function toThreadMessageData(
     content: m.content ?? "",
     contentHtml: m.contentHtml,
     time: formatRelative(m.sentAt) ?? "",
+    objet:
+      m.subjectLine
+        ?.replace(
+          /^(\s*(re|ré|rep|rép|fw|fwd|tr|aw|rv)\s*(\[\d+\])?\s*[:：]\s*)+/i,
+          "",
+        )
+        .trim() || null,
+    nonLu: m.direction === "incoming" && !m.read,
+    aQui: null,
     subject: m.subject,
     // Toutes : la conversation est la seule surface où un message se lit, une
     // pièce qui n'y paraît pas n'existe nulle part pour le dirigeant.
@@ -295,4 +310,35 @@ export function parseNatureSlug(raw?: string | null): ConversationNatureSlug {
   return raw && raw in CONVERSATION_NATURE_SLUGS
     ? (raw as ConversationNatureSlug)
     : "toutes";
+}
+
+/**
+ * « À qui » est parti chaque e-mail d'un FIL À PLUSIEURS (M32.6) : rien quand
+ * il est parti à tous, « à Julie seulement » sinon. Un message dont les
+ * destinataires n'ont pas été gardés ne dit rien — on ne devine pas.
+ */
+export function avecDestinataires(
+  messages: ThreadMessageData[],
+  source: readonly ConversationMessageItem[],
+  participants: readonly string[],
+  nomDe: (adresse: string) => string,
+): ThreadMessageData[] {
+  if (participants.length < 2) return messages;
+  const tous = participants.map((p) => p.trim().toLowerCase());
+  return messages.map((m, i) => {
+    const s = source[i]!;
+    if (s.recipients.length === 0) return m;
+    const expediteur = s.senderRaw?.trim().toLowerCase() ?? null;
+    const vus = new Set(s.recipients.map((r) => r.trim().toLowerCase()));
+    const atteints = tous.filter((p) => vus.has(p));
+    const presents = tous.filter((p) => vus.has(p) || p === expediteur);
+    if (presents.length >= tous.length) return m;
+    return {
+      ...m,
+      aQui:
+        atteints.length === 0
+          ? "à vous seulement"
+          : `à ${atteints.map(nomDe).join(", ")} seulement`,
+    };
+  });
 }

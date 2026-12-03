@@ -13,6 +13,7 @@ import {
 } from "@/components/conversations/conversation-detail";
 import { MarkConversationRead } from "@/components/conversations/mark-conversation-read";
 import {
+  avecDestinataires,
   toIgnoreData,
   toTrouData,
   toThreadMessageData,
@@ -90,7 +91,19 @@ export default async function ConversationDetailPage({
     listDecisionTasksForConversation(db, id),
   ]);
 
-  const messages = thread.messages.map(toThreadMessageData);
+  // Dans un fil à plusieurs, un e-mail qui n'est pas parti à tous le dit.
+  const nomDe = (adresse: string) =>
+    thread.participants.find((p) => p.raw?.trim().toLowerCase() === adresse)
+      ?.name ?? adresse;
+  const messages =
+    fiche.genre === "fil"
+      ? avecDestinataires(
+          thread.messages.map(toThreadMessageData),
+          thread.messages,
+          thread.participantsRaw,
+          nomDe,
+        )
+      : thread.messages.map(toThreadMessageData);
   const taches = (await enrichTasks(db, fiche.taches)).map(toTaskItemData);
   // Retour : la page d'origine si fournie (ex. la fiche sujet `/sujets/[id]`),
   // sinon la surface de tri au bon filtre. Sanitisé (chemin interne uniquement).

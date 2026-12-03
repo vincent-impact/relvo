@@ -23,7 +23,8 @@ export const createActionSchema = z.object({
 
 /** Payload d'un brouillon de réponse send_message. */
 export const draftReplySchema = z.object({
-  subjectId: z.uuid(),
+  /** Le sujet de la tâche ; aucun quand elle n'en a pas (M32.7). */
+  subjectId: z.uuid().optional().nullable(),
   taskId: z.uuid().optional().nullable(),
   to: z.string().trim().min(1).max(320),
   channel: z.string().trim().max(40).optional(),
@@ -93,13 +94,15 @@ export async function createDraftReply(
 ) {
   const data = draftReplySchema.parse(input);
   return db.$transaction(async (tx) => {
-    assertFound(
-      await tx.subject.findFirst({ where: { id: data.subjectId } }),
-      "Sujet",
-    );
+    if (data.subjectId) {
+      assertFound(
+        await tx.subject.findFirst({ where: { id: data.subjectId } }),
+        "Sujet",
+      );
+    }
     const action = await tx.action.create({
       data: {
-        subjectId: data.subjectId,
+        subjectId: data.subjectId ?? null,
         taskId: data.taskId ?? null,
         type: ActionType.send_message,
         title: data.title ?? "Brouillon de réponse",
@@ -165,10 +168,12 @@ export async function markActionDone(
       await tx.action.findFirst({ where: { id } }),
       "Action",
     );
-    await tx.subject.updateMany({
-      where: { id: action.subjectId },
-      data: { lastActivityAt: new Date() },
-    });
+    if (action.subjectId) {
+      await tx.subject.updateMany({
+        where: { id: action.subjectId },
+        data: { lastActivityAt: new Date() },
+      });
+    }
     await logEvent(tx as Tx, {
       entityType: "action",
       entityId: action.id,

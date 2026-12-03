@@ -617,6 +617,22 @@ le fil pour les autres.
 **Vérifié.** `affectation.test.ts` (la fiche) ; l'écran rendu en local sur quatre conversations
 de démonstration.
 
+## La dix-neuvième tranche — M32.6 et M32.7, le fil (2026-12-03)
+
+**Ce qui est construit.** Le fil récrit (`conversation-thread.tsx`) : étiquettes de sujet,
+objet au-dessus de chaque e-mail d'une personne, e-mails repliés sauf le dernier et les non lus,
+« à … seulement » dans un fil à plusieurs, tâche sous son message avec sa date en un mot,
+décision et « Rédiger la réponse » sous la tâche. Le brouillon se rédige pour une tâche sans
+sujet (`loadConversationSheet`, `resolveReplyTargets`, `getDraftProjection`) ; une migration
+locale de plus rend facultatif le sujet d'une action (`actions.subject_id`).
+
+**Le compte de démonstration local est basculé** (`reprise:basculer … --executer` sur la base
+locale) : c'est la première exécution du passage par sa commande. Une retouche en est sortie :
+la conversation où il n'y a que le dirigeant ne reçoit la fiche d'aucun contact.
+
+**Vérifié.** Les suites ; le fil rendu en local sur une conversation e-mail regroupée et une
+conversation WhatsApp.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

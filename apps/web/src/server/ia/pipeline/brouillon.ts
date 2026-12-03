@@ -127,7 +127,7 @@ export async function preparerBrouillon(args: {
     });
     await logAiSolicitation(db, {
       ...mesure,
-      subjectId: projection.sujet.id,
+      subjectId: projection.sujet.id || null,
       conversationId: projection.cible.conversationId,
     });
 
@@ -151,7 +151,7 @@ export async function preparerBrouillon(args: {
 
     const contenu = nettoyerBrouillon(sortie.texte);
     const action = await createDraftReply(db, {
-      subjectId: projection.sujet.id,
+      subjectId: projection.sujet.id || null,
       taskId,
       to: projection.cible.destinataires.join(", ") || "—",
       channel: projection.cible.canal,
@@ -179,7 +179,7 @@ export async function preparerBrouillon(args: {
     if (echec?.mesure && projection) {
       await logAiSolicitation(db, {
         ...echec.mesure,
-        subjectId: projection.sujet.id,
+        subjectId: projection.sujet.id || null,
         conversationId: projection.cible.conversationId,
       }).catch((e) => console.error("[ia] échec non journalisé", e));
     }

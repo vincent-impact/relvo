@@ -135,10 +135,11 @@ export async function listDecisionTasksForConversation(
     select: { subjectId: true },
   });
   const subjectIds = [...new Set(listenings.map((l) => l.subjectId))];
-  if (subjectIds.length === 0) return [];
+  // Les tâches des sujets qui tiennent à ce fil, ET celles de la conversation
+  // elle-même, sujet ou non (M32.7).
   const tasks = await db.task.findMany({
     where: {
-      subjectId: { in: subjectIds },
+      OR: [{ subjectId: { in: subjectIds } }, { conversationId }],
       status: { in: [TaskStatus.open, TaskStatus.done] },
       kind: { in: [...REPLYABLE_TASK_KINDS] },
     },
@@ -171,7 +172,7 @@ export async function listDecisionTasksForConversation(
     .map((t) => ({
       id: t.id,
       title: t.title,
-      subjectId: t.subjectId as string,
+      subjectId: t.subjectId ?? "",
       messageId: t.messageId,
       status:
         t.status === TaskStatus.done ? ("done" as const) : ("open" as const),

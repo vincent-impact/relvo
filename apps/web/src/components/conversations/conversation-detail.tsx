@@ -447,32 +447,75 @@ export function ConversationDetail({
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }, [composerLa, composerHeight, messageDemande, onglet]);
 
-  // Ce que Relvo pose DANS le fil, sous le message qui l'a fait naître : le
-  // formulaire d'une tâche ouverte, ce qui a été décidé pour une tâche close.
-  const messageIds = new Set(messages.map((m) => m.id));
-  const relvoAfter: Record<string, React.ReactNode[]> = {};
+  // Ce que Relvo pose DANS le fil, sous la TÂCHE qu'il concerne (M32.7) : le
+  // formulaire d'une décision à prendre, ce qui a été décidé pour une tâche
+  // close, ou — pour une réponse sans décision — « Rédiger la réponse ».
+  function rediger(taskId: string) {
+    setDraftFor(taskId);
+    setDraft({ loading: true, text: null, actionId: null, sources: [] });
+    void prepareDraftAction(taskId).then((res) => {
+      if (res.ok) {
+        setDraft({
+          loading: false,
+          text: res.data.contenu,
+          actionId: res.data.actionId,
+          sources: res.data.sources,
+        });
+      } else {
+        setDraft({ loading: false, text: null, actionId: null, sources: [] });
+        setDraftFor(null);
+        toast.error(res.message);
+      }
+    });
+  }
+  const duFil = new Set(taches.map((t) => t.id));
+  const sous: Record<string, React.ReactNode> = {};
   const relvoTrailing: React.ReactNode[] = [];
   const relvoInset = isEmail ? "" : "mx-[18px] my-1";
   for (const t of decisionTasks) {
+    const dansLeFil = duFil.has(t.id);
     const node =
       t.status === "done" ? (
-        <DecisionRecord key={t.id} task={t} className={relvoInset} />
+        <DecisionRecord
+          key={t.id}
+          task={t}
+          className={dansLeFil ? "" : relvoInset}
+        />
       ) : (
         <DecisionSheet
           key={t.id}
           task={t}
-          className={relvoInset}
+          className={dansLeFil ? "" : relvoInset}
           onDraft={({ actionId, contenu, sources }) => {
             setDraftFor(t.id);
             setDraft({ loading: false, text: contenu, actionId, sources });
           }}
         />
       );
-    if (t.messageId && messageIds.has(t.messageId)) {
-      (relvoAfter[t.messageId] ??= []).push(node);
-    } else {
-      relvoTrailing.push(node);
+    if (dansLeFil) sous[t.id] = node;
+    else relvoTrailing.push(node);
+  }
+  for (const t of taches) {
+    // Une réponse attendue, sans décision à prendre : Relvo la rédige à la demande.
+    if (
+      sous[t.id] ||
+      ignoree ||
+      t.status === "done" ||
+      t.replyConversationId !== conversationId
+    ) {
+      continue;
     }
+    sous[t.id] = (
+      <button
+        key={t.id}
+        type="button"
+        onClick={() => rediger(t.id)}
+        disabled={draft.loading}
+        className="pressable inline-flex h-8 items-center self-start rounded-(--rayon-pilule) bg-relvo-pale px-3 text-[12px] font-medium text-relvo disabled:opacity-50"
+      >
+        Rédiger la réponse
+      </button>
+    );
   }
 
   // Un fil à plusieurs : ceux qui ont écrit, puis les destinataires qui n'ont
@@ -692,9 +735,12 @@ export function ConversationDetail({
             <ConversationThread
               messages={messages}
               channelType={channelType}
+              genre={fiche.genre}
+              taches={taches}
               selection={selection}
               onToggle={basculer}
-              after={relvoAfter}
+              onSujets={() => setOnglet("sujets")}
+              sous={sous}
               trailing={relvoTrailing}
             />
             <div ref={finDuFil} aria-hidden />

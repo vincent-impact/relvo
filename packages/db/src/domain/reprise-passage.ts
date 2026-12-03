@@ -488,9 +488,12 @@ async function reprendreUneConversation(
     lastExternalId: dernierNonImporte?.unimportedLastExternalId ?? null,
   };
   const personne = c.genre === "personne";
-  const contactId = personne
-    ? (anciennes.find((a) => a.contactId)?.contactId ?? null)
-    : null;
+  // La conversation où il n'y a que le dirigeant (ses boîtes entre elles) n'a
+  // pas d'interlocuteur : aucune fiche ne s'y attache.
+  const contactId =
+    personne && c.participants.length > 0
+      ? (anciennes.find((a) => a.contactId)?.contactId ?? null)
+      : null;
   const creeLe = anciennes.reduce(
     (d, a) => (a.createdAt < d ? a.createdAt : d),
     anciennes[0]!.createdAt,

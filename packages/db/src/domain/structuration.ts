@@ -748,6 +748,117 @@ export async function loadSubjectSheet(
   };
 }
 
+/**
+ * LA FICHE D'UNE CONVERSATION QUE NUL SUJET NE PORTE (M32.7) — de quoi rédiger
+ * une réponse à une tâche sans sujet. Elle a la forme de la fiche d'un sujet,
+ * pour que le brouillon la lise sans rien savoir de plus : son titre et son
+ * résumé sont l'ACTUALITÉ de la conversation, ses tâches celles de la
+ * conversation qui n'ont pas de sujet, ses messages les derniers du fil. Elle
+ * n'a ni référence, ni dossier, ni situation.
+ */
+export async function loadConversationSheet(
+  db: TenantDb,
+  accountId: string,
+  conversationId: string,
+  options: { messages?: number } = {},
+): Promise<SubjectSheetProjection & { accountId: string }> {
+  const conversation = assertFound(
+    await db.conversation.findFirst({
+      where: { id: conversationId },
+      select: {
+        id: true,
+        title: true,
+        createdAt: true,
+        actualiteTitle: true,
+        actualiteSummary: true,
+        contact: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            company: true,
+            role: true,
+          },
+        },
+      },
+    }),
+    "Conversation",
+  );
+  const [{ compte }, tasks, messages] = await Promise.all([
+    loadAccountProjection(db, accountId, null),
+    db.task.findMany({
+      where: {
+        conversationId,
+        subjectId: null,
+        status: { not: TaskStatus.deleted },
+      },
+      select: {
+        title: true,
+        kind: true,
+        startDate: true,
+        sourceActor: true,
+        status: true,
+        completedAt: true,
+        metadata: true,
+      },
+      orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
+    }),
+    db.message.findMany({
+      where: { conversationId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: options.messages ?? STRUCTURATION_LAST_MESSAGES,
+      include: SHEET_MESSAGE_INCLUDE,
+    }),
+  ]);
+  const premier = conversation.contact;
+  const contact = premier ? await loadContactProjection(db, premier.id) : null;
+  const interlocuteur = premier
+    ? contactDisplayName(premier)
+    : conversation.title;
+  const projectedMessages = await mentionsLisibles(
+    db,
+    [...messages].reverse().map((m) => projectSheetMessage(m, interlocuteur)),
+  );
+  return {
+    accountId,
+    compte,
+    domaine: null,
+    sujet: {
+      id: "",
+      reference: "",
+      titre: conversation.actualiteTitle ?? conversation.title,
+      domaine: null,
+      folderId: null,
+      proposedFolder: null,
+      etiquettes: [],
+      statut: "ouvert",
+      priorite: "normal",
+      enAttente: false,
+      resolutionSuggeree: false,
+      ouvertLe: conversation.createdAt.toISOString(),
+      situation: {
+        ouOnEnEst: null,
+        prochaineEtape: null,
+        attente: null,
+        echeance: null,
+      },
+      resume: conversation.actualiteSummary,
+      taches: tasks.map(projectTask),
+      contacts: premier
+        ? [
+            {
+              nom: contactDisplayName(premier),
+              entreprise: premier.company,
+              role: premier.role,
+            },
+          ]
+        : [],
+      messages: projectedMessages,
+    },
+    contact,
+  };
+}
+
 // ─────────────────────────────────────────────────────────────
 // L'écriture — ce que la structuration a le droit d'écrire
 // ─────────────────────────────────────────────────────────────
