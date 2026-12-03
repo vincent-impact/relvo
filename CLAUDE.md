@@ -86,7 +86,8 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   fournisseur appelle `recevoir…`, jamais `ingest…`** — tenu par `reception-garde.test.ts`.
 - **Le nettoyage efface, jamais un geste** (`04 §11`) : ce qu'aucun sujet ne porte expire à
   trente jours, un sujet fermé s'efface trente jours après, une conversation e-mail vidée
-  disparaît, un fil de messagerie reste. Les règles vivent dans `domain/nettoyage.ts` — le
+  disparaît, un fil de messagerie reste ; une tâche ouverte retient son message, et une tâche
+  sans date jamais faite se retire à deux mois (M30.6). Les règles vivent dans `domain/nettoyage.ts` — le
   passage réel et sa simulation lisent **les mêmes filtres** —, le cron du matin les passe
   (`server/nettoyage.ts`), et **un message de plus de trente jours ne s'importe plus**
   (`recevoir…`). ⚠️ **Armé** : `NETTOYAGE_ACTIF` (`lib/nettoyage.ts`) est vrai ; le
@@ -265,7 +266,7 @@ pnpm --filter web push:essai <e-mail>   # pose une question de test et la pousse
 pnpm --filter web admin:role <e-mail> admin|ceo   # donne ou retire le rôle admin, journalisé (M21.1) — effectif à la prochaine connexion
 pnpm --filter web boites:migrer <e-mail> [adresse]   # propose à un compte de passer une boîte de l'agrégateur au relais Gmail (M24.9) — question poussée, rien ne bascule avant son retour de Google
 pnpm --filter web pj:rattraper <e-mail> [--filtre kiloutou] [--tout] [--simuler]   # relit chez l'agrégateur les e-mails reçus sans pièce jointe et stocke celles qu'il porte
-pnpm --filter web nettoyage:simuler [<e-mail>]   # SIMULE le nettoyage (04 §11) : ce que le passage du matin retirerait — messages sans sujet de plus de trente jours, leurs pièces, conversations e-mail vidées, sujets fermés ; n'écrit jamais rien. Le passage réel est le cron du matin, armé par `NETTOYAGE_ACTIF` (`apps/web/src/lib/nettoyage.ts`)
+pnpm --filter web nettoyage:simuler [<e-mail>]   # SIMULE le nettoyage (04 §11) : ce que le passage du matin retirerait — messages sans sujet de plus de trente jours, leurs pièces, conversations e-mail vidées, sujets fermés, tâches sans date de plus de deux mois ; n'écrit jamais rien. Le passage réel est le cron du matin, armé par `NETTOYAGE_ACTIF` (`apps/web/src/lib/nettoyage.ts`)
 curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/drain-file-deletions   # vide la file de suppression du stockage sans attendre le matin (quatre minutes de drainage, PITFALLS #80)
 pnpm --filter web groupes:juger [<e-mail>] [--executer] [--titres] [--limite N]   # juge une fois les groupes WhatsApp jamais jugés (M29.3) : hors du champ professionnel et sans doute, ignorés — SIMULATION sans --executer ; --titres liste chaque groupe, à réserver à son propre compte
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" <app>/api/groupes/lecture   # lit tout de suite les groupes WhatsApp qui ont parlé depuis leur dernière lecture (M29.5), sans attendre l'un des deux crons — par passes enchaînées, au tarif différé

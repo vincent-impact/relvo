@@ -80,6 +80,8 @@ export const EVENT_TYPES = {
   taskDecisionAnswered: "task_decision_answered",
   /** Relvo a retiré une tâche devenue sans objet à la relecture (05 §4.2) — la tâche et la raison en métadonnée. */
   taskRetiredByAi: "task_retired_by_ai",
+  /** Une tâche sans date, jamais faite, retirée par le nettoyage deux mois après sa création (M30.6). */
+  taskExpired: "task_expired",
   // Attachments
   attachmentCreated: "attachment_created",
   attachmentLabeled: "attachment_labeled",

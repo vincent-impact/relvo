@@ -515,6 +515,20 @@ s'écrit, et se défait ».
 production, ni la lecture de bout en bout : les deux tourneront pour la première fois sur le
 compte du dirigeant.
 
+## La quatorzième tranche — M30.6, le nettoyage connaît les tâches (2026-12-03)
+
+**Ce qui est construit.** Deux règles de plus dans `domain/nettoyage.ts`, lues par le passage
+réel comme par sa simulation : un message qui porte une tâche ouverte n'expire pas ; une tâche
+sans date jamais faite se retire deux mois après sa création — statut « supprimée », une entrée
+de journal par tâche —, et son message expire alors au même passage. Une conversation e-mail à
+laquelle tient une tâche ouverte ne disparaît pas. Le bilan du passage compte les tâches
+retirées.
+
+**Ce qui change dès le déploiement, pour tous les comptes** : le cron du matin retirera les
+tâches sans date de plus de deux mois. Mesuré le 2026-12-01 : quatre tâches en tout.
+
+**Vérifié.** `nettoyage.test.ts`, trois cas de plus.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

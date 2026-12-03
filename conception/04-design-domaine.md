@@ -652,7 +652,7 @@ réception. Seules ses images **incorporées** au corps et légères — un logo
 pixel de suivi — ne sont pas des pièces, et ne sont jamais lues.
 
 **Aucun geste courant ne détruit de données sur le coup** — le vocabulaire de l'interface le
-reflète —, et c'est le **nettoyage**, lui, qui efface, selon quatre règles :
+reflète —, et c'est le **nettoyage**, lui, qui efface, selon cinq règles :
 
 | Règle | Ce qu'elle fait |
 |---|---|
@@ -660,6 +660,7 @@ reflète —, et c'est le **nettoyage**, lui, qui efface, selon quatre règles :
 | **L'expiration** | Un message qu'aucun sujet ne porte est effacé trente jours après sa date, texte et pièces, que sa conversation soit active ou ignorée. Ce qu'un sujet porte reste tant que le sujet existe |
 | **L'effacement des sujets fermés** | Un sujet fermé est effacé trente jours après sa fermeture, tâches et journal compris ; ses messages redeviennent ordinaires et expirent par la règle précédente. Un sujet validé ne s'efface jamais |
 | **L'ignorance** | N'efface rien : une conversation ignorée cesse d'accumuler (`05 §5.6`) |
+| **Les tâches** | Une tâche ouverte retient le message dont elle est née, sujet ou non : il n'expire pas tant qu'elle attend. Une tâche sans date que personne n'a faite se retire d'elle-même deux mois après sa création — elle quitte les listes, rien n'est effacé, le journal le dit — et son message suit alors la règle de l'expiration |
 
 Ce que les gestes font vraiment, en conséquence :
 

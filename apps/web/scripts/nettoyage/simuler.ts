@@ -22,7 +22,7 @@ import {
 import { octets } from "../../src/lib/stockage";
 
 const ligne = (b: BilanNettoyage) =>
-  `${b.messages} message(s), ${b.pieces} pièce(s) (${octets(b.octets)}), ${b.conversationsEmail} conversation(s) e-mail, ${b.sujetsFermes} sujet(s) fermé(s)`;
+  `${b.messages} message(s), ${b.pieces} pièce(s) (${octets(b.octets)}), ${b.conversationsEmail} conversation(s) e-mail, ${b.sujetsFermes} sujet(s) fermé(s), ${b.tachesRetirees} tâche(s) sans date retirée(s)`;
 
 async function main() {
   const email = process.argv[2]?.trim().toLowerCase();

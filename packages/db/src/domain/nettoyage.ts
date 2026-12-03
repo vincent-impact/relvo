@@ -4,6 +4,7 @@ import {
   ConversationStatus,
   ConversationType,
   SubjectStatus,
+  TaskStatus,
 } from "../generated/prisma/enums";
 import { prisma } from "../index";
 import type { TenantDb } from "../tenant";
@@ -40,6 +41,14 @@ import { EVENT_TYPES, logEvent } from "./events";
 //
 //   4. L'IGNORANCE n'efface rien : elle empêche d'accumuler (`./reception`).
 //
+//   5. LES TÂCHES (M30.6). Une tâche naît d'un message : tant qu'elle est
+//      OUVERTE, son message ne s'efface pas, sujet ou non — elle perdrait ce
+//      qui la justifie. Une tâche SANS DATE que personne n'a faite se retire
+//      d'elle-même deux mois après sa création : passé ce délai, on peut
+//      espérer que l'interlocuteur a relancé. Elle quitte les listes, rien
+//      n'est effacé en base, le journal le dit ; son message suit alors la
+//      règle 2.
+//
 // Les règles 2 et 3 tournent ensemble, une fois par jour, compte par compte
 // (`nettoyerLeCompte`), et disent d'abord ce qu'elles feraient
 // (`simulerLeNettoyage`) — les deux lisent LES MÊMES filtres, écrits une fois
@@ -69,6 +78,28 @@ export function estTropAncienPourEntrer(
   return !!date && date.getTime() < horizonDuNettoyage(now).getTime();
 }
 
+/** Une tâche sans date qui n'est pas faite se retire au bout de ce délai. */
+export const RETRAIT_TACHE_SANS_DATE_JOURS = 60;
+
+/** La date avant laquelle une tâche sans date, toujours ouverte, se retire. */
+export function horizonDesTaches(now: Date = new Date()): Date {
+  return new Date(now.getTime() - RETRAIT_TACHE_SANS_DATE_JOURS * 86_400_000);
+}
+
+/** Une tâche OUVERTE, sans date, créée avant l'horizon des tâches : elle se retire. */
+function tacheARetirer(horizonTaches: Date): Prisma.TaskWhereInput {
+  return {
+    status: TaskStatus.open,
+    startDate: null,
+    createdAt: { lt: horizonTaches },
+  };
+}
+
+/** Une tâche ouverte qui RESTE après le passage : elle retient son message. */
+function tacheQuiRetient(horizonTaches: Date): Prisma.TaskWhereInput {
+  return { status: TaskStatus.open, NOT: tacheARetirer(horizonTaches) };
+}
+
 /** Un sujet FERMÉ depuis plus longtemps que l'horizon : il s'efface. */
 function sujetAEffacer(horizon: Date): Prisma.SubjectWhereInput {
   return { status: SubjectStatus.closed, closedAt: { lt: horizon } };
@@ -77,9 +108,13 @@ function sujetAEffacer(horizon: Date): Prisma.SubjectWhereInput {
 /**
  * Un message EXPIRÉ : daté d'avant l'horizon, porté par aucun sujet — ou par
  * un sujet qui s'efface au même passage —, sans pièce rangée dans un sujet qui
- * reste, et qu'aucune écoute ne prend pour borne.
+ * reste, qu'aucune écoute ne prend pour borne, et qui ne porte aucune tâche
+ * ouverte — sauf celle qui se retire au même passage.
  */
-function messageExpire(horizon: Date): Prisma.MessageWhereInput {
+function messageExpire(
+  horizon: Date,
+  horizonTaches: Date,
+): Prisma.MessageWhereInput {
   const condamne = sujetAEffacer(horizon);
   return {
     AND: [
@@ -100,24 +135,30 @@ function messageExpire(horizon: Date): Prisma.MessageWhereInput {
       },
       { anchorFor: { none: { subject: { is: { NOT: condamne } } } } },
       { closingFor: { none: { subject: { is: { NOT: condamne } } } } },
+      { tasks: { none: tacheQuiRetient(horizonTaches) } },
     ],
   };
 }
 
 /**
  * Une conversation E-MAIL qui ne garde rien : tous ses messages expirent (ou
- * elle n'en a déjà plus), aucun sujet qui reste ne l'écoute, et — si elle est
- * ignorée — elle n'a refusé aucun courrier depuis l'horizon. Son dernier
+ * elle n'en a déjà plus), aucun sujet qui reste ne l'écoute, aucune tâche
+ * ouverte ne tient à elle, et — si elle est ignorée — elle n'a refusé aucun
+ * courrier depuis l'horizon. Son dernier
  * message date d'avant l'horizon ; une conversation qui n'en a jamais eu doit
  * elle-même avoir trente jours — jamais une conversation qui vient de naître
  * et attend son premier message.
  */
-function conversationEmailVide(horizon: Date): Prisma.ConversationWhereInput {
+function conversationEmailVide(
+  horizon: Date,
+  horizonTaches: Date,
+): Prisma.ConversationWhereInput {
   const condamne = sujetAEffacer(horizon);
   return {
     type: ConversationType.email_subject,
-    messages: { every: messageExpire(horizon) },
+    messages: { every: messageExpire(horizon, horizonTaches) },
     subjects: { every: { subject: { is: condamne } } },
+    tasks: { none: tacheQuiRetient(horizonTaches) },
     AND: [
       {
         OR: [
@@ -158,6 +199,8 @@ export type BilanNettoyage = {
   octets: number;
   /** Conversations e-mail qui ne gardaient plus rien, disparues avec leurs messages. */
   conversationsEmail: number;
+  /** Tâches sans date, jamais faites, retirées deux mois après leur création. */
+  tachesRetirees: number;
 };
 
 export function bilanVide(): BilanNettoyage {
@@ -167,6 +210,7 @@ export function bilanVide(): BilanNettoyage {
     pieces: 0,
     octets: 0,
     conversationsEmail: 0,
+    tachesRetirees: 0,
   };
 }
 
@@ -180,12 +224,15 @@ export function additionnerBilans(
     pieces: a.pieces + b.pieces,
     octets: a.octets + b.octets,
     conversationsEmail: a.conversationsEmail + b.conversationsEmail,
+    tachesRetirees: a.tachesRetirees + b.tachesRetirees,
   };
 }
 
 /** Un passage a-t-il quelque chose à retirer ? */
 export function bilanEstVide(b: BilanNettoyage): boolean {
-  return b.sujetsFermes + b.messages + b.conversationsEmail === 0;
+  return (
+    b.sujetsFermes + b.messages + b.conversationsEmail + b.tachesRetirees === 0
+  );
 }
 
 /**
@@ -197,8 +244,9 @@ export async function simulerLeNettoyage(
   now: Date = new Date(),
 ): Promise<BilanNettoyage> {
   const horizon = horizonDuNettoyage(now);
-  const expire = messageExpire(horizon);
-  const [sujetsFermes, messages, pieces, conversationsEmail] =
+  const horizonTaches = horizonDesTaches(now);
+  const expire = messageExpire(horizon, horizonTaches);
+  const [sujetsFermes, messages, pieces, conversationsEmail, tachesRetirees] =
     await Promise.all([
       db.subject.count({ where: sujetAEffacer(horizon) }),
       db.message.count({ where: expire }),
@@ -207,7 +255,16 @@ export async function simulerLeNettoyage(
         _count: { _all: true },
         _sum: { fileSize: true },
       }),
-      db.conversation.count({ where: conversationEmailVide(horizon) }),
+      db.conversation.count({
+        where: conversationEmailVide(horizon, horizonTaches),
+      }),
+      // Celles d'un sujet qui s'efface au même passage partent avec lui.
+      db.task.count({
+        where: {
+          ...tacheARetirer(horizonTaches),
+          NOT: { subject: { is: sujetAEffacer(horizon) } },
+        },
+      }),
     ]);
   return {
     sujetsFermes,
@@ -215,6 +272,7 @@ export async function simulerLeNettoyage(
     pieces: pieces._count._all,
     octets: pieces._sum.fileSize ?? 0,
     conversationsEmail,
+    tachesRetirees,
   };
 }
 
@@ -224,6 +282,8 @@ export async function simulerLeNettoyage(
  *
  *   a. les sujets fermés depuis plus de trente jours s'effacent — leurs
  *      messages redeviennent ordinaires ;
+ *   a'. les tâches sans date, jamais faites, de plus de deux mois se retirent,
+ *      une entrée de journal par tâche — leurs messages ne sont plus retenus ;
  *   b. les messages sans sujet de plus de trente jours s'effacent, pièces
  *      comprises (leurs clés partent en file de suppression) ;
  *   c. les conversations e-mail qui ne gardent plus rien disparaissent ;
@@ -246,7 +306,34 @@ export async function nettoyerLeCompte(
     where: sujetAEffacer(horizon),
   });
 
-  const expire = messageExpire(horizon);
+  const horizonTaches = horizonDesTaches(now);
+  const aRetirer = await db.task.findMany({
+    where: tacheARetirer(horizonTaches),
+    select: { id: true, title: true, subjectId: true, messageId: true },
+  });
+  let tachesRetirees = 0;
+  for (const t of aRetirer) {
+    await db.$transaction(async (tx) => {
+      const { count } = await tx.task.updateMany({
+        where: { id: t.id, status: TaskStatus.open },
+        data: { status: TaskStatus.deleted },
+      });
+      if (count === 0) return;
+      tachesRetirees += 1;
+      await logEvent(tx, {
+        entityType: "task",
+        entityId: t.id,
+        taskId: t.id,
+        subjectId: t.subjectId,
+        messageId: t.messageId,
+        eventType: EVENT_TYPES.taskExpired,
+        title: `Tâche retirée, sans date depuis deux mois : ${t.title}`,
+        actor: Actor.system,
+      });
+    });
+  }
+
+  const expire = messageExpire(horizon, horizonTaches);
   const pieces = await db.attachment.aggregate({
     where: { message: { is: expire }, ...PIECE_STOCKEE },
     _count: { _all: true },
@@ -255,7 +342,7 @@ export async function nettoyerLeCompte(
   const { count: messages } = await db.message.deleteMany({ where: expire });
 
   const { count: conversationsEmail } = await db.conversation.deleteMany({
-    where: conversationEmailVide(horizon),
+    where: conversationEmailVide(horizon, horizonTaches),
   });
 
   // Le dernier message de chaque conversation qui a perdu le sien.
@@ -290,6 +377,7 @@ export async function nettoyerLeCompte(
     pieces: pieces._count._all,
     octets: pieces._sum.fileSize ?? 0,
     conversationsEmail,
+    tachesRetirees,
   };
   if (!bilanEstVide(bilan)) {
     await db.$transaction((tx) =>
@@ -299,7 +387,11 @@ export async function nettoyerLeCompte(
         eventType: EVENT_TYPES.nettoyage,
         title: "Nettoyage : ce qu'aucun sujet ne porte, passé trente jours",
         actor: Actor.system,
-        metadata: { ...bilan, horizon: horizon.toISOString() },
+        metadata: {
+          ...bilan,
+          horizon: horizon.toISOString(),
+          horizonTaches: horizonTaches.toISOString(),
+        },
       }),
     );
   }

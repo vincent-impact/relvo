@@ -3,6 +3,7 @@ import {
   EVENT_TYPES,
   applyTriageMatter,
   closeSubject,
+  completeTask,
   createAttachment,
   createTask,
   ignoreConversation,
@@ -24,7 +25,9 @@ import {
 // part ; une conversation e-mail vidée disparaît, une conversation de
 // messagerie reste ; un sujet fermé s'efface trente jours après, jamais un
 // sujet validé ni rouvert ; la simulation annonce exactement ce que le passage
-// retire ; et un message trop vieux ne revient pas par la réception.
+// retire ; un message trop vieux ne revient pas par la réception ; et les
+// tâches (M30.6) : une tâche ouverte retient son message, une tâche sans date
+// jamais faite se retire deux mois après sa création.
 
 const JOUR = 86_400_000;
 const NOW = new Date("2026-11-25T08:00:00Z");
@@ -133,6 +136,7 @@ describe("l'expiration", () => {
       pieces: 1,
       octets: 1000,
       conversationsEmail: 1,
+      tachesRetirees: 0,
     });
     // La simulation n'a rien écrit.
     expect(await existe(vieux.id)).toBe(true);
@@ -265,6 +269,112 @@ describe("l'expiration", () => {
   });
 });
 
+describe("les tâches", () => {
+  /** Une tâche née d'un message, créée il y a `jours` jours. */
+  async function tache(
+    c: Compte,
+    messageId: string,
+    jours: number,
+    o: { date?: Date } = {},
+  ) {
+    const t = await createTask(c.db, {
+      title: `Tâche de ${jours} jours`,
+      messageId,
+      sourceActor: "ai",
+      ...(o.date ? { startDate: o.date } : {}),
+    });
+    await prisma.task.update({
+      where: { id: t.id },
+      data: { createdAt: ilYA(jours) },
+    });
+    return t;
+  }
+  const etat = async (id: string) =>
+    (await prisma.task.findUniqueOrThrow({ where: { id } })).status;
+
+  it("un message qui porte une tâche ouverte ne s'efface pas à trente jours ; la tâche faite, il expire", async () => {
+    const c = await compte();
+    const vieux = await courrier(c, "Attestation", 45);
+    const t = await tache(c, vieux.id, 45);
+
+    expect(await simulerLeNettoyage(c.db, NOW)).toMatchObject({
+      messages: 0,
+      conversationsEmail: 0,
+      tachesRetirees: 0,
+    });
+    await nettoyerLeCompte(c.db, c.accountId, NOW);
+    expect(await existe(vieux.id)).toBe(true);
+    expect(await etat(t.id)).toBe("open");
+
+    await completeTask(c.db, t.id);
+    expect(await nettoyerLeCompte(c.db, c.accountId, NOW)).toMatchObject({
+      messages: 1,
+      conversationsEmail: 1,
+      tachesRetirees: 0,
+    });
+    expect(await existe(vieux.id)).toBe(false);
+  });
+
+  it("une tâche sans date jamais faite se retire à deux mois, journalisée, et son message suit la règle des trente jours", async () => {
+    const c = await compte();
+    const oubli = await courrier(c, "Devis oublié", 70);
+    const retiree = await tache(c, oubli.id, 70);
+    // Datée, elle a un jour : elle reste, et son message avec elle.
+    const rendezVous = await courrier(c, "Visite", 70);
+    const datee = await tache(c, rendezVous.id, 70, {
+      date: new Date("2026-12-15"),
+    });
+    // Sans date mais de moins de deux mois : elle reste.
+    const recent = await courrier(c, "Relance", 50);
+    const jeune = await tache(c, recent.id, 50);
+
+    const annonce = await simulerLeNettoyage(c.db, NOW);
+    expect(annonce).toMatchObject({
+      tachesRetirees: 1,
+      messages: 1,
+      conversationsEmail: 1,
+    });
+    expect(await etat(retiree.id)).toBe("open");
+
+    expect(await nettoyerLeCompte(c.db, c.accountId, NOW)).toEqual(annonce);
+    expect(await etat(retiree.id)).toBe("deleted");
+    expect(await etat(datee.id)).toBe("open");
+    expect(await etat(jeune.id)).toBe("open");
+    expect(await existe(oubli.id)).toBe(false);
+    expect(await existe(rendezVous.id)).toBe(true);
+    expect(await existe(recent.id)).toBe(true);
+    const journal = await c.db.eventLog.findMany({
+      where: { eventType: EVENT_TYPES.taskExpired },
+      select: { taskId: true },
+    });
+    expect(journal).toEqual([{ taskId: retiree.id }]);
+
+    // Un second passage ne retire plus rien.
+    expect(await nettoyerLeCompte(c.db, c.accountId, NOW)).toMatchObject({
+      tachesRetirees: 0,
+      messages: 0,
+    });
+  });
+
+  it("dans un sujet aussi : la tâche se retire, le message que le sujet porte reste", async () => {
+    const c = await compte();
+    const porte = await courrier(c, "Chantier Dupont", 80);
+    await applyTriageMatter(c.db, {
+      conversationId: porte.conversationId,
+      messageId: porte.id,
+      title: "Chantier Dupont",
+    });
+    const t = await tache(c, porte.id, 80);
+
+    expect(await nettoyerLeCompte(c.db, c.accountId, NOW)).toMatchObject({
+      tachesRetirees: 1,
+      messages: 0,
+    });
+    expect(await etat(t.id)).toBe("deleted");
+    expect(await existe(porte.id)).toBe(true);
+  });
+});
+
 describe("l'effacement des sujets fermés", () => {
   async function sujetSur(c: Compte, objet: string, jours: number) {
     const m = await courrier(c, objet, jours);
@@ -296,6 +406,7 @@ describe("l'effacement des sujets fermés", () => {
       pieces: 1,
       octets: 3000,
       conversationsEmail: 1,
+      tachesRetirees: 0,
     });
     expect(await nettoyerLeCompte(c.db, c.accountId, NOW)).toEqual(annonce);
     expect(
@@ -344,6 +455,7 @@ describe("l'effacement des sujets fermés", () => {
       pieces: 0,
       octets: 0,
       conversationsEmail: 0,
+      tachesRetirees: 0,
     });
     expect(await c.db.subject.count()).toBe(3);
     for (const s of [recent, valide, rouvert]) {
