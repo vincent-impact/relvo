@@ -6,6 +6,7 @@
 
 ## 2026-12-03
 
+- **Nouveau** — Quand vous détachez une conversation d'un sujet, ses tâches la suivent, et Relvo ne l'y rangera plus de lui-même.
 - **Nouveau** — Un message qui porte une tâche encore à faire n'est plus effacé au bout de trente jours, et une tâche sans date que vous n'avez pas faite se retire d'elle-même au bout de deux mois.
 
 ## 2026-12-02
