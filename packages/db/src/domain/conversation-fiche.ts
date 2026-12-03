@@ -15,6 +15,7 @@ import {
   ChannelType,
   ConversationStatus,
   ConversationType,
+  MessageDirection,
   SubjectStatus,
   TaskStatus,
   type TriageNature,
@@ -22,6 +23,7 @@ import {
 import type { Task } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
 import { contactDisplayName } from "./contacts";
+import { normalizeSubjectLine, replySubjectLine } from "./conversations";
 import { assertFound } from "./errors";
 import { loadFolderTree, presentationDe } from "./folders";
 import { CLE_FIL } from "./identite-email";
@@ -59,7 +61,16 @@ export type ConversationFiche = {
   sansSujet: { messages: number; taches: number };
   /** Les tâches de la conversation, ouvertes et faites, de la plus récente à la plus ancienne. */
   taches: Task[];
+  /**
+   * LES OBJETS EN COURS (M32.11) — conversation e-mail avec une personne :
+   * ceux qui ont reçu un e-mail depuis trente jours, le dernier reçu en tête.
+   * C'est dans l'un d'eux que part une réponse.
+   */
+  objets: { cle: string; libelle: string }[];
 };
+
+/** Un objet reste « en cours » ce nombre de jours après son dernier e-mail reçu. */
+export const OBJET_EN_COURS_JOURS = 30;
 
 /** Un numéro de messagerie, lisible : « +33 6 12 34 56 78 » plutôt qu'un identifiant de fil. */
 function numeroLisible(raw: string): string {
@@ -74,44 +85,61 @@ export async function getConversationFiche(
   accountId: string,
   conversationId: string,
 ): Promise<ConversationFiche> {
-  const [conversation, compte, parSujet, taches, liens] = await Promise.all([
-    db.conversation.findFirst({
-      where: { id: conversationId },
-      select: {
-        id: true,
-        key: true,
-        type: true,
-        status: true,
-        nature: true,
-        triageNature: true,
-        actualiteTitle: true,
-        actualiteSummary: true,
-        interlocutorRaw: true,
-        participantsRaw: true,
-        channel: { select: { type: true } },
-        contact: {
-          select: { id: true, firstName: true, lastName: true, company: true },
+  const depuis = new Date(Date.now() - OBJET_EN_COURS_JOURS * 86_400_000);
+  const [conversation, compte, parSujet, taches, liens, recus] =
+    await Promise.all([
+      db.conversation.findFirst({
+        where: { id: conversationId },
+        select: {
+          id: true,
+          key: true,
+          type: true,
+          status: true,
+          nature: true,
+          triageNature: true,
+          actualiteTitle: true,
+          actualiteSummary: true,
+          interlocutorRaw: true,
+          participantsRaw: true,
+          channel: { select: { type: true } },
+          contact: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              company: true,
+            },
+          },
         },
-      },
-    }),
-    db.account.findFirst({
-      where: { id: accountId },
-      select: { basculeAt: true },
-    }),
-    db.message.groupBy({
-      by: ["subjectId"],
-      where: { conversationId },
-      _count: { _all: true },
-    }),
-    db.task.findMany({
-      where: { conversationId, status: { not: TaskStatus.deleted } },
-      orderBy: [{ createdAt: "desc" }],
-    }),
-    db.subjectConversation.findMany({
-      where: { conversationId },
-      select: { subjectId: true },
-    }),
-  ]);
+      }),
+      db.account.findFirst({
+        where: { id: accountId },
+        select: { basculeAt: true },
+      }),
+      db.message.groupBy({
+        by: ["subjectId"],
+        where: { conversationId },
+        _count: { _all: true },
+      }),
+      db.task.findMany({
+        where: { conversationId, status: { not: TaskStatus.deleted } },
+        orderBy: [{ createdAt: "desc" }],
+      }),
+      db.subjectConversation.findMany({
+        where: { conversationId },
+        select: { subjectId: true },
+      }),
+      db.message.findMany({
+        where: {
+          conversationId,
+          direction: MessageDirection.incoming,
+          subjectLine: { not: null },
+        },
+        orderBy: { receivedAt: "desc" },
+        take: 200,
+        select: { subjectLine: true, receivedAt: true },
+      }),
+    ]);
   const c = assertFound(conversation, "Conversation");
   const messagesDe = new Map(
     parSujet.map((g) => [g.subjectId ?? "", g._count._all]),
@@ -149,6 +177,19 @@ export async function getConversationFiche(
     : [[], null];
 
   const email = c.channel.type === ChannelType.email;
+  // Les objets en cours : ceux qui ont reçu un e-mail depuis trente jours. Si
+  // aucun n'est si récent, le dernier reçu — on doit toujours pouvoir répondre.
+  const objets = new Map<string, string>();
+  for (const m of recus) {
+    const recent = m.receivedAt !== null && m.receivedAt >= depuis;
+    if (!recent && objets.size > 0) break;
+    const cle = normalizeSubjectLine(m.subjectLine ?? "");
+    if (cle && !objets.has(cle)) {
+      // L'intitulé tel qu'il a été reçu, sans ses « Re: ».
+      objets.set(cle, replySubjectLine(m.subjectLine!).replace(/^Re:\s*/i, ""));
+    }
+    if (!recent) break;
+  }
   const genre =
     c.type === ConversationType.whatsapp_group
       ? "groupe"
@@ -201,5 +242,9 @@ export async function getConversationFiche(
       taches: tachesDe.get("") ?? 0,
     },
     taches,
+    objets:
+      email && genre === "personne"
+        ? [...objets].map(([cle, libelle]) => ({ cle, libelle }))
+        : [],
   };
 }

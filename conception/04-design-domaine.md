@@ -305,6 +305,12 @@ suggère une réponse, elle se déplie sous la tâche : la décision à prendre,
 réponse » — le brouillon ne s'écrit qu'à la demande, à partir de la fiche du sujet, ou de
 l'actualité et des derniers messages de la conversation quand la tâche n'a pas de sujet.
 
+**Répondre par e-mail, c'est dire dans quel objet.** Avec une personne, plusieurs objets
+s'enchaînent dans la conversation : la réponse part dans l'un des objets en cours — ceux qui ont
+reçu un e-mail récemment, le dernier reçu choisi d'avance — ou ouvre un nouvel objet, qui reste
+dans la même conversation. Dans un fil à plusieurs, l'objet est celui du fil : on choisit
+seulement de répondre à tous ou à celui qui vient d'écrire, et la réponse reste dans le fil.
+
 **On répond d'une conversation, qu'un sujet la porte ou non.** Un envoi parti sans sujet reste
 sans sujet ; pour un compte basculé, la lecture le range comme tout message. Une conversation
 ignorée ne reçoit ni n'envoie.

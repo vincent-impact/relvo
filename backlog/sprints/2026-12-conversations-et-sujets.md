@@ -633,6 +633,19 @@ la conversation où il n'y a que le dirigeant ne reçoit la fiche d'aucun contac
 **Vérifié.** Les suites ; le fil rendu en local sur une conversation e-mail regroupée et une
 conversation WhatsApp.
 
+## La vingtième tranche — M32.11 et M32.12, répondre par e-mail (2026-12-03)
+
+**Ce qui est construit.** Avec une personne : « Répondre », puis « Dans quel objet ? » — les
+objets en cours (`getConversationFiche`), « Autres… », « + Nouvel objet ». Dans un fil à
+plusieurs : « Répondre à tous » ou « Répondre à » celui qui a écrit en dernier.
+`sendEmailReply` reprend l'intitulé et le fil de l'objet choisi.
+
+**Corrigé au passage.** Pour un compte basculé, répondre depuis la conversation d'une personne
+aurait envoyé « Re: » suivi du nom de la personne : le titre de la conversation n'est plus un
+objet. La réponse part désormais dans un objet choisi.
+
+**Vérifié.** `affectation.test.ts` ; les deux écrans rendus en local.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

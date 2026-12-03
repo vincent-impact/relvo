@@ -99,7 +99,12 @@ export type FicheData = {
   bascule: boolean;
   sujets: SujetDeConversationData[];
   sansSujet: { messages: number; taches: number };
+  /** E-mail avec une personne : les objets en cours, le dernier reçu en tête (M32.11). */
+  objets: { cle: string; libelle: string }[];
 };
+
+/** Combien d'objets en cours se montrent d'emblée ; les autres sont derrière « Autres… ». */
+const OBJETS_VISIBLES = 3;
 
 const RANG: Record<FicheData["rang"], string> = {
   a_traiter: "À traiter",
@@ -131,6 +136,7 @@ export function ConversationDetail({
   draftTaskId = null,
   decisionTasks = [],
   ongletInitial = "fil",
+  dernierExpediteur = null,
 }: {
   conversationId: string;
   title: string;
@@ -163,6 +169,8 @@ export function ConversationDetail({
   /** Les tâches du fil qui portent des décisions (05 §3.1) : le formulaire sous le message qui les pose, ce qui a été décidé ensuite. */
   decisionTasks?: (SheetTask & { messageId: string | null })[];
   ongletInitial?: Onglet;
+  /** Fil à plusieurs : celui qui a écrit en dernier — « Répondre à … » (M32.12). */
+  dernierExpediteur?: { name: string; raw: string } | null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -257,11 +265,46 @@ export function ConversationDetail({
     if (id) void clearDraftAction(id);
   }
 
+  // ── Répondre par e-mail (M32.11, M32.12) ──
+  // Avec UNE PERSONNE, plusieurs objets s'enchaînent dans la conversation : le
+  // composer est d'abord un bouton « Répondre », qui fait choisir DANS QUEL
+  // OBJET — les objets en cours, le dernier reçu choisi d'avance, ou un nouvel
+  // objet à taper. Depuis une tâche, l'objet du message qui l'a créée est
+  // choisi d'avance. Dans un FIL À PLUSIEURS, l'objet est celui du fil : on
+  // choisit seulement « à tous » ou « à l'expéditeur ».
+  const emailPersonne = isEmail && fiche.genre === "personne";
+  const emailFil = isEmail && fiche.genre === "fil";
+  const objetDeLaTache = tacheDuBrouillon?.sourceMessageId
+    ? (messages.find((m) => m.id === tacheDuBrouillon.sourceMessageId)?.objet ??
+      null)
+    : null;
+  const [repondre, setRepondre] = useState(
+    Boolean(draftTaskId) || !(emailPersonne || emailFil),
+  );
+  const [objet, setObjet] = useState<string | "nouveau">(() => {
+    const cle = objetDeLaTache?.trim().toLowerCase();
+    return (
+      fiche.objets.find((o) => o.cle === cle)?.cle ??
+      fiche.objets[0]?.cle ??
+      "nouveau"
+    );
+  });
+  const [nouvelObjet, setNouvelObjet] = useState("");
+  const [tousLesObjets, setTousLesObjets] = useState(false);
+  const [aQui, setAQui] = useState<"tous" | "expediteur">("tous");
+  const objetChoisi = fiche.objets.find((o) => o.cle === objet) ?? null;
+
   const composerPlaceholder = isGroup
     ? "Répondre au groupe…"
-    : fiche.genre === "fil"
-      ? "Répondre à tous…"
-      : `Répondre à ${fiche.contact?.name ?? participants[0]?.name ?? title}…`;
+    : emailFil
+      ? aQui === "expediteur" && dernierExpediteur
+        ? `Répondre à ${dernierExpediteur.name}…`
+        : "Répondre à tous…"
+      : emailPersonne
+        ? objetChoisi
+          ? `Re: ${objetChoisi.libelle}…`
+          : "Votre message…"
+        : `Répondre à ${fiche.contact?.name ?? participants[0]?.name ?? title}…`;
 
   // ── L'interlocuteur ──
   function openCreateForParticipant(p: ConversationParticipant) {
@@ -294,24 +337,48 @@ export function ConversationDetail({
         participantsRaw.length > 0
           ? participantsRaw
           : participants.map((p) => p.raw).filter((r): r is string => !!r);
-      if (set.length === 0) {
+      // Dans un fil à plusieurs : à tous, ou à celui qui vient d'écrire — la
+      // réponse reste dans le fil, et le dit.
+      const aUnSeul = emailFil && aQui === "expediteur" && dernierExpediteur;
+      const destinataires = aUnSeul ? [dernierExpediteur.raw] : set;
+      if (destinataires.length === 0) {
         toast.error("Aucun destinataire pour répondre.");
         return false;
       }
+      const neuf = emailPersonne && objet === "nouveau";
+      if (neuf && !nouvelObjet.trim()) {
+        toast.error("Donnez un objet à cet e-mail.");
+        return false;
+      }
       // L'objet de la réponse vient du FIL (« Re: <objet> »), jamais du titre
-      // du sujet : la clé de conversation contient l'objet (PITFALLS.md #50).
+      // du sujet (PITFALLS.md #50) ; avec une personne, de l'objet choisi.
       const res = await sendEmailReplyAction({
         subjectId,
         channelId,
         conversationId,
-        to: set.map((identifier) => ({ identifier })),
+        to: destinataires.map((identifier) => ({ identifier })),
         body: text,
+        ...(neuf
+          ? { nouvelObjet: nouvelObjet.trim() }
+          : emailPersonne && objetChoisi
+            ? { objet: objetChoisi.cle }
+            : {}),
       });
       if (!res.ok) {
         toast.error(res.message);
         return false;
       }
-      toast.success(aPlusieurs ? "E-mail envoyé à tous" : "E-mail envoyé");
+      toast.success(
+        aUnSeul
+          ? `E-mail envoyé à ${dernierExpediteur.name} seulement`
+          : aPlusieurs
+            ? "E-mail envoyé à tous"
+            : "E-mail envoyé",
+      );
+      if (neuf) {
+        setNouvelObjet("");
+        setRepondre(false);
+      }
     } else {
       if (!externalThreadId) {
         toast.error("Fil de messagerie introuvable.");
@@ -792,8 +859,108 @@ export function ConversationDetail({
             </button>
           </div>
         </div>
+      ) : composerLa && !repondre ? (
+        // E-mail : on dit d'abord qu'on répond, et à qui — puis on écrit.
+        <div
+          ref={composerRef}
+          className="absolute inset-x-0 bottom-0 z-30 flex gap-2 bg-white px-4 pt-3 shadow-haut"
+          style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)" }}
+        >
+          {emailFil ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setAQui("tous");
+                  setRepondre(true);
+                }}
+                className="pressable h-11 flex-1 rounded-(--rayon-pilule) bg-relvo text-[14px] font-medium text-white"
+              >
+                Répondre à tous
+              </button>
+              {dernierExpediteur ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAQui("expediteur");
+                    setRepondre(true);
+                  }}
+                  className="pressable h-11 min-w-0 flex-1 truncate rounded-(--rayon-pilule) border border-relvo px-3 text-[14px] font-medium text-relvo"
+                >
+                  Répondre à {dernierExpediteur.name.split(" ")[0]}
+                </button>
+              ) : null}
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRepondre(true)}
+              className="pressable h-11 flex-1 rounded-(--rayon-pilule) bg-relvo-pale text-[14px] font-medium text-relvo"
+            >
+              Répondre
+            </button>
+          )}
+        </div>
       ) : composerLa ? (
         <div ref={composerRef} className="absolute inset-x-0 bottom-0 z-30">
+          {emailPersonne ? (
+            <div className="border-t border-(--filet) bg-white px-4 pt-2.5 pb-1">
+              <div className="text-[12px] text-gris">Dans quel objet ?</div>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {(tousLesObjets
+                  ? fiche.objets
+                  : fiche.objets.slice(0, OBJETS_VISIBLES)
+                ).map((o) => (
+                  <button
+                    key={o.cle}
+                    type="button"
+                    aria-pressed={objet === o.cle}
+                    onClick={() => setObjet(o.cle)}
+                    className={cn(
+                      "inline-flex h-8 max-w-full items-center rounded-(--rayon-pilule) border px-3 text-[12.5px]",
+                      objet === o.cle
+                        ? "border-relvo bg-relvo font-medium text-white"
+                        : "border-(--filet) bg-white text-relvo",
+                    )}
+                  >
+                    <span className="truncate">{o.libelle}</span>
+                  </button>
+                ))}
+                {!tousLesObjets && fiche.objets.length > OBJETS_VISIBLES ? (
+                  <button
+                    type="button"
+                    onClick={() => setTousLesObjets(true)}
+                    className="inline-flex h-8 items-center rounded-(--rayon-pilule) border border-dashed border-(--gris-clair) px-3 text-[12.5px] text-relvo"
+                  >
+                    Autres…
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  aria-pressed={objet === "nouveau"}
+                  onClick={() => setObjet("nouveau")}
+                  className={cn(
+                    "inline-flex h-8 items-center rounded-(--rayon-pilule) border px-3 text-[12.5px]",
+                    objet === "nouveau"
+                      ? "border-relvo bg-relvo font-medium text-white"
+                      : "border-(--filet) bg-white text-relvo",
+                  )}
+                >
+                  + Nouvel objet
+                </button>
+              </div>
+              {objet === "nouveau" ? (
+                <input
+                  value={nouvelObjet}
+                  onChange={(e) => setNouvelObjet(e.target.value)}
+                  placeholder="Objet du nouvel e-mail"
+                  aria-label="Objet du nouvel e-mail"
+                  maxLength={200}
+                  className="mt-2 w-full rounded-xl bg-(--fond-puce) px-3 py-2 text-[14px] outline-none"
+                />
+              ) : null}
+            </div>
+          ) : null}
           <RecipientComposer
             placeholder={composerPlaceholder}
             onSend={handleSend}

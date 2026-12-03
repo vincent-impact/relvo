@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ChannelType,
   EVENT_TYPES,
+  type OutboundEmail,
   annulerDeliaison,
   appliquerLecture,
   attachEmailConversationToSubject,
@@ -16,6 +17,7 @@ import {
   getLectureConversation,
   prisma,
   recevoirEmailEntrant,
+  sendEmailReply,
   tenantDb,
   validateSubject,
 } from "../src/index";
@@ -513,5 +515,60 @@ describe("la fiche d'une conversation (M30.3, M32)", () => {
       sansSujet: { messages: 1, taches: 1 },
     });
     expect(fiche.taches).toHaveLength(2);
+  });
+});
+
+describe("répondre par e-mail à une personne (M32.11)", () => {
+  it("les objets en cours, le dernier reçu en tête ; la réponse part dans l'objet choisi, un nouvel objet ne répond à rien", async () => {
+    const c = await compte({ bascule: true });
+    const devis = await mail(c, "Devis sauces 2027", 600);
+    await mail(c, "Facture de novembre", 60);
+    const fiche = await getConversationFiche(
+      c.db,
+      c.account.id,
+      devis.conversationId,
+    );
+    expect(fiche.objets).toEqual([
+      { cle: "facture de novembre", libelle: "Facture de novembre" },
+      { cle: "devis sauces 2027", libelle: "Devis sauces 2027" },
+    ]);
+
+    const envois: OutboundEmail[] = [];
+    const port = {
+      sendEmail: async (courrier: OutboundEmail) => {
+        envois.push(courrier);
+        return { emailId: `out-${envois.length}` };
+      },
+    };
+    // Sans sujet : la conversation n'en porte aucun.
+    const reponse = await sendEmailReply(c.db, port, {
+      channelId: c.boite.id,
+      conversationId: devis.conversationId,
+      to: [{ identifier: KARIM }],
+      objet: "devis sauces 2027",
+      body: "D'accord pour le devis.",
+    });
+    expect(envois[0]).toMatchObject({
+      subject: "Re: Devis sauces 2027",
+      enReponseA: { externalId: devis.externalId },
+    });
+    expect(reponse).toMatchObject({
+      conversationId: devis.conversationId,
+      subjectId: null,
+    });
+
+    const neuf = await sendEmailReply(c.db, port, {
+      channelId: c.boite.id,
+      conversationId: devis.conversationId,
+      to: [{ identifier: KARIM }],
+      nouvelObjet: "Commande de janvier",
+      body: "Bonjour Karim, voici ma commande.",
+    });
+    expect(envois[1]).toMatchObject({
+      subject: "Commande de janvier",
+      enReponseA: null,
+    });
+    // Un nouvel e-mail à la même personne reste dans sa conversation.
+    expect(neuf.conversationId).toBe(devis.conversationId);
   });
 });
