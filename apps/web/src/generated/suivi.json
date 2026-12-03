@@ -257,6 +257,10 @@
       "entrees": [
         {
           "type": "new",
+          "texte": "Dans une conversation, chaque tâche se lit sous le message qui l'a fait naître, les sujets découpent le fil, et vos anciens e-mails se replient pour laisser voir le dernier."
+        },
+        {
+          "type": "new",
           "texte": "La page d'une conversation se lit comme la fiche d'un sujet : le fil, ses tâches, ses sujets. Vous y répondez toujours, et vous corrigez le rangement d'un message à un seul endroit, l'onglet Sujets."
         },
         {
