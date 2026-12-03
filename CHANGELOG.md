@@ -6,6 +6,7 @@
 
 ## 2026-12-03
 
+- **Nouveau** — Tous vos échanges avec une même personne se regroupent d'eux-mêmes en une seule conversation, sans rien avoir à faire de votre côté.
 - **Nouveau** — Deux sujets qui parlent de la même chose se fusionnent d'un geste depuis la fiche, et Relvo vous signale ceux qui lui semblent proches.
 - **Nouveau** — Quand vous répondez par e-mail, vous choisissez dans quel objet — ou vous en ouvrez un nouveau — et, dans un échange à plusieurs, si vous répondez à tous ou à une seule personne.
 - **Nouveau** — Dans une conversation, chaque tâche se lit sous le message qui l'a fait naître, les sujets découpent le fil, et vos anciens e-mails se replient pour laisser voir le dernier.

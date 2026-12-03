@@ -257,6 +257,10 @@
       "entrees": [
         {
           "type": "new",
+          "texte": "Tous vos échanges avec une même personne se regroupent d'eux-mêmes en une seule conversation, sans rien avoir à faire de votre côté."
+        },
+        {
+          "type": "new",
           "texte": "Deux sujets qui parlent de la même chose se fusionnent d'un geste depuis la fiche, et Relvo vous signale ceux qui lui semblent proches."
         },
         {
