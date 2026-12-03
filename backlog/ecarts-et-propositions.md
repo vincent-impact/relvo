@@ -3304,6 +3304,52 @@ n'en crée pas une seconde.
 ami qui attend une réponse n'en fait pas naître. *Les tâches d'un sujet nées dans une autre
 conversation* ne sont pas montrées à la lecture : elle ne peut pas les cocher.
 
+### La lecture écrit, et garde la preuve
+
+**`tranché`** par délégation · Le 2026-12-03, en construisant M31.9. Rien n'est branché.
+
+**La preuve vit sur le message.** Deux colonnes — le chemin, et le lien cité ou la chose commune
+nommée — plutôt que le seul journal : le journal d'un sujet part avec lui, et le taux de
+rattachements déliés par chemin (M31.13) se compte sur les messages. Un rattachement à un sujet
+existant sans preuve est refusé par le domaine.
+
+**La base efface une preuve périmée.** Six fonctions écrivent déjà le sujet d'un message
+(délier, ranger à la main, balayer une écoute…), et M30.5 en ajoutera. Plutôt que de compter sur
+chacune, un trigger efface le chemin et la preuve dès que le sujet d'un message change sans
+qu'ils soient récrits — l'effacement du sujet compris. Tenu par un test.
+
+**La table de liaison reste, comme inventaire.** L'appartenance vit sur le message, mais la
+fiche d'un sujet liste ses conversations par la table de liaison : l'écriture y pose une ligne
+quand un sujet prend pour la première fois un message d'une conversation, ancrée à ce message.
+Elle ne range plus rien pour un compte basculé — c'est au branchement de le garantir.
+
+**Le début de l'actualité est une colonne.** « Le sujet emporte les messages de l'actualité
+qu'il continue » demande de savoir lesquels : ceux arrivés depuis son début, sans sujet, non
+ignorés. Leurs pièces et leurs tâches suivent.
+
+**Un message creux ne touche pas la mémoire.** Le banc d'essai ouvrait une nouvelle actualité à
+tout message sans continuité forte, creux compris : un « merci » coupait l'échange en deux. La
+règle du domaine, que le banc suit désormais, ne récrit rien pour un creux.
+
+**Le critère d'ouverture reste au journal**, avec les réponses du modèle : il sert à régler la
+lecture, pas à l'écran.
+
+**Une tâche suit le dernier message reçu de la salve lue** — le modèle ne dit pas lequel.
+
+**Relvo ne propose de valider que si plus rien n'est ouvert** dans le sujet, et jamais dans la
+lecture qui vient d'y créer une tâche.
+
+**Un sujet fermé entre la lecture et l'écriture** n'est pas une erreur : les messages restent
+sans sujet, la tâche vit dans la conversation, le résultat le dit.
+
+**Laissé au branchement (M31.10).** La réception d'un compte basculé range encore par l'écoute
+(`createMessage`) : à couper pour lui, sans quoi la ligne de liaison ferait entrer tout message
+suivant dans le sujet. Les pièces de messagerie d'un message rattaché sont à compléter
+(`server/medias.ts`). Une lecture qu'un fournisseur rejoue ne doit pas s'appliquer deux fois.
+Ce qu'un envoi coche et l'attente qu'un message reçu lève se jouent aujourd'hui à la création
+du message, quand il a déjà son sujet. **Laissé à M31.12** : la fiche du contact, que
+l'ouverture d'un sujet créait.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

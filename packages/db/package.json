@@ -19,6 +19,10 @@
     "./reprise": {
       "types": "./src/domain/reprise.ts",
       "default": "./src/domain/reprise.ts"
+    },
+    "./fiche-conversation": {
+      "types": "./src/domain/fiche-conversation.ts",
+      "default": "./src/domain/fiche-conversation.ts"
     }
   },
   "main": "./src/index.ts",

@@ -233,6 +233,24 @@ enum TriageHint {
 }
 
 /// Nature d'une tâche — non affichée par défaut, usage technique (automatisation/stats).
+/// LE CHEMIN D'UN RATTACHEMENT (M31.9) — par où la lecture a fait entrer un
+/// message dans son sujet. Nul sur un message sans sujet, et sur un message
+/// qu'un geste a rangé : un geste n'a pas de preuve à garder.
+enum RattachementChemin {
+  /// Il continue l'actualité de sa conversation, sur un lien cité.
+  continuite
+  /// Il reprend un sujet précédent de sa conversation.
+  precedent
+  /// Il rejoint le sujet où sont déjà les messages de son fil d'e-mails.
+  fil
+  /// Il parle de la même chose qu'un sujet ouvert ailleurs, nommée.
+  liaison
+  /// Il a fait ouvrir le sujet.
+  ouverture
+  /// Il était dans l'actualité sans sujet que le sujet a reprise.
+  actualite
+}
+
 enum TaskKind {
   decision
   reply
@@ -696,6 +714,10 @@ model Conversation {
   /// Un sujet effacé laisse l'actualité sans sujet : le titre et le résumé restent.
   actualiteSubjectId       String?            @map("actualite_subject_id") @db.Uuid
   actualiteAt              DateTime?          @map("actualite_at")
+  /// Depuis quand cette actualité court (M31.9) : la date d'arrivée du premier
+  /// message qui l'a ouverte. Un sujet qui reprend une actualité sans sujet
+  /// emporte les messages arrivés depuis.
+  actualiteSince           DateTime?          @map("actualite_since")
   /// Pilote le tri de la liste (plus récent en tête).
   lastMessageAt            DateTime?          @map("last_message_at")
   /// Dernier message reçu/envoyé — dénormalisé, et c'est délibéré : le KPI
@@ -817,6 +839,10 @@ model Subject {
   /// Nom libre posé quand aucun domaine existant ne convient ; c'est de
   /// l'accumulation de ces propositions que naît un domaine (04 §10).
   proposedFolder        String?                  @map("proposed_folder")
+  /// « PROCHE DE » (M31.9) — le sujet dont celui-ci est voisin : à son
+  /// ouverture, la lecture a trouvé un lien faible, qui ne rattache pas. Relvo
+  /// ne fusionne jamais seul ; le dirigeant fusionne, ou retire la ligne.
+  procheDeId            String?                  @map("proche_de_id") @db.Uuid
   /// Vecteur plein texte (français) sur titre + situation, tenu par un TRIGGER
   /// (`subjects_search_vector`) — sert à retrouver les précédents (05 §10.1),
   /// sans base vectorielle. Colonne non supportée par l'ORM : jamais écrite par le code.
@@ -828,6 +854,8 @@ model Subject {
   account              Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
   folder               Folder?               @relation(fields: [folderId], references: [id], onDelete: SetNull)
   sourceChannel        Channel?              @relation(fields: [sourceChannelId], references: [id], onDelete: SetNull)
+  procheDe             Subject?              @relation("SubjectProcheDe", fields: [procheDeId], references: [id], onDelete: SetNull)
+  prochesDeLui         Subject[]             @relation("SubjectProcheDe")
   conversations        SubjectConversation[]
   actualiteOf          Conversation[]        @relation("ConversationActualiteSubject")
   messages             Message[]
@@ -844,6 +872,7 @@ model Subject {
   @@index([accountId, status])
   @@index([accountId, priority])
   @@index([accountId, folderId])
+  @@index([procheDeId])
   @@index([searchVector], type: Gin)
   @@map("subjects")
 }
@@ -912,6 +941,14 @@ model Message {
   /// fil à plusieurs, c'est ce qui dit qu'une réponse n'est partie qu'à une
   /// personne. Vide pour la messagerie, et pour les e-mails d'avant la colonne.
   recipientsRaw      String[]                 @default([]) @map("recipients_raw")
+  /// LA PREUVE DU RATTACHEMENT (M31.9) — par quel chemin la lecture a fait
+  /// entrer ce message dans son sujet, et ce qui le justifie : le lien cité,
+  /// ou la chose commune nommée. Les deux suivent `subject_id` : dès que le
+  /// sujet du message change sans qu'ils soient récrits, un TRIGGER
+  /// (`messages_rattachement`) les efface — un message délié, rangé à la main
+  /// ou dont le sujet disparaît ne garde pas la preuve d'un autre rattachement.
+  rattachementChemin RattachementChemin?      @map("rattachement_chemin")
+  rattachementPreuve String?                  @map("rattachement_preuve") @db.Text
   status             MessageStatus            @default(received)
   triageHint         TriageHint?              @map("triage_hint")
   /// Vecteur plein texte (français, avec et sans accents) sur l'objet, le nom de

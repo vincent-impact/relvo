@@ -58,8 +58,12 @@
 > **L'action et la résolution sont relues et réglées** (neuvième tranche, plus bas) : M31.7,
 > M31.8.
 >
-> **La suite** : M31.9 — le code applique la décision et garde la preuve, dans le domaine —,
-> puis M31.12 et la bascule M31.10, qui demande le mot du dirigeant. ⚠️ Deux
+> **La lecture sait écrire, non branchée** (dixième tranche, plus bas) : M31.9 —
+> `appliquerLecture` écrit une décision en base, avec le chemin et la preuve de chaque
+> rattachement. Une migration locale de plus, qui ne fait qu'ajouter. Personne ne l'appelle.
+>
+> **La suite** : le branchement, éteint — la réception d'un compte basculé passe par la lecture
+> au lieu du tri —, puis M31.12 et la bascule M31.10, qui demande le mot du dirigeant. ⚠️ Deux
 > versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
 > une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
 > dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
@@ -374,6 +378,39 @@ passe du banc porte les tâches ouvertes montrées. La question 5 n'a pas bougé
 **Vérifié.** Les tables de cas ; les douze cas contre le modèle, deux fois (douze et onze
 justes) ; trois jours du compte du testeur nommé, deux fois, en lecture seule — 64 tâches
 deviennent 44, les vingt écartées relues une à une.
+
+## La dixième tranche — M31.9, la lecture écrit et garde la preuve (2026-12-03)
+
+**Ce qui est construit.**
+
+- **L'écriture** (`packages/db/src/domain/lecture-ecriture.ts`, `appliquerLecture`) : une
+  décision de la lecture s'écrit par les primitives du domaine — sujet ouvert ou rejoint,
+  messages rangés un à un, tâches créées, cochées, retirées, sujet rouvert ou proposé à la
+  validation, nature tenue, série de « rien à faire », actualité. Une entrée de journal par
+  lecture (`lecture_appliquee`).
+- **La preuve** : `Message.rattachement_chemin` et `rattachement_preuve`. Un trigger
+  (`messages_rattachement`) les efface dès que le sujet du message change sans eux.
+- **« Proche de »** (`Subject.proche_de_id`) et **le début de l'actualité**
+  (`Conversation.actualite_since`).
+- **De la décision à l'écriture** (`apps/web/src/server/ia/lecture/ecriture.ts`), pur : les
+  tâches passent par la retenue du pipeline (dates, décisions, plafond).
+- **La règle de l'actualité** (`actualiteApresLecture`, `domain/fiche-conversation.ts`), pure,
+  suivie par le domaine et par le banc d'essai.
+
+**Ce qui n'a pas bougé, exprès.** Aucun pipeline n'appelle l'écriture. La réception range
+toujours par l'écoute, pour tous les comptes.
+
+**À faire en poussant.** La migration `20261203090000_m31_ecriture_de_la_lecture` ajoute trois
+colonnes, un énuméré et un trigger ; elle ne touche aucune ligne.
+
+**Ce que la tranche laisse au branchement** (`ecarts`, « La lecture écrit, et garde la
+preuve ») : la réception d'un compte basculé ne doit plus ranger par l'écoute ; compléter les
+pièces d'un message rattaché ; ne pas appliquer deux fois une lecture qu'un fournisseur rejoue ;
+ce qu'un envoi coche et l'attente qu'un message reçu lève.
+
+**Vérifié.** Vingt tests d'intégration de l'écriture, la table de la règle de l'actualité, six
+tests de la mise en forme ; les douze cas contre le modèle (onze justes, comme d'une passe à
+l'autre). Aucune passe sur un compte réel : la tranche ne change pas ce que la lecture décide.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

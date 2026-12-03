@@ -25,6 +25,7 @@ import {
   blocCompteLecture,
   contexteLecture,
   deciderLecture,
+  ecritureDeLecture,
   estCreux,
   identifiantsDeTaches,
   messageCreux,
@@ -1562,5 +1563,176 @@ describe("la continuité : le fil déjà rangé, et ce qu'on montre d'un sujet p
     expect(CONSIGNES_LECTURE).toContain(
       "ou si elle est forte mais que l'actualité n'a PAS de sujet",
     );
+  });
+});
+
+// DE LA DÉCISION À L'ÉCRITURE (M31.9) — ce que le domaine écrira d'une
+// décision : le chemin et la preuve, le sujet à ouvrir, et rien pour un creux.
+describe("de la décision à l'écriture", () => {
+  type Sujet = { id: string; ref: string; etat: "open" | "validated" };
+  type Tache = { id: string };
+  const commande: Sujet = { id: "s-1", ref: "SUB-0200", etat: "validated" };
+  const voisin: Sujet = { id: "s-2", ref: "SUB-0201", etat: "open" };
+  const ecrire = (
+    s: SortieLecture,
+    o: {
+      sujetActu?: Sujet | null;
+      aActualite?: boolean;
+      candidats?: Sujet[];
+      taches?: Tache[];
+      nature?: "professionnel" | "personnel" | null;
+    } = {},
+  ) => {
+    const listes = new Map<string, Sujet>();
+    const origine = new Map<string, "precedent" | "fil" | "liaison">();
+    if (o.sujetActu) listes.set(o.sujetActu.ref, o.sujetActu);
+    for (const c of o.candidats ?? []) {
+      listes.set(c.ref, c);
+      origine.set(c.ref, "liaison");
+    }
+    const decision = deciderLecture<Sujet, Tache>({
+      natureTenue: o.nature === undefined ? "professionnel" : o.nature,
+      aActualite: o.aActualite ?? !!o.sujetActu,
+      sujetActu: o.sujetActu ?? null,
+      listes,
+      origine,
+      tacheDe: new Map((o.taches ?? []).map((t, i) => [`T${i + 1}`, t])),
+      sortie: s,
+    });
+    return ecritureDeLecture({
+      conversationId: "c-1",
+      messageIds: ["m-1", "m-2"],
+      titreActualite: "Échange en cours",
+      sortie: s,
+      decision,
+    });
+  };
+
+  it("une liaison forte garde son chemin et la chose commune ; un sujet validé où naît une tâche se rouvre", () => {
+    const e = ecrire(
+      sortie({
+        liaison_sujet: "SUB-0200",
+        liaison_force: "fort",
+        liaison_commun: "la commande 4512",
+        taches: [tache("Confirmer la livraison")],
+        taches_reglees: ["T1"],
+        sujet_regle: true,
+        resume_sujet: "  Commande 4512 expédiée. ",
+        actualite: { titre: "Commande 4512", resume: "Elle part demain." },
+      }),
+      { candidats: [commande], taches: [{ id: "t-9" }] },
+    );
+    expect(e.rattachement).toEqual({
+      vers: "sujet",
+      subjectId: "s-1",
+      chemin: "liaison",
+      preuve: "la commande 4512",
+      emporteActualite: false,
+      rouvre: true,
+      regle: true,
+    });
+    expect(e.nature).toBe("professional");
+    expect(e.completedTaskIds).toEqual(["t-9"]);
+    expect(e.resumeSujet).toBe("Commande 4512 expédiée.");
+    expect(e.actualite).toEqual({
+      title: "Commande 4512",
+      summary: "Elle part demain.",
+    });
+    expect(e.tasks.map((t) => [t.title, t.kind])).toEqual([
+      ["Confirmer la livraison", "reply"],
+    ]);
+    expect(e.proposal).toMatchObject({
+      chemin: "entre-liaison",
+      liaison_commun: "la commande 4512",
+    });
+  });
+
+  it("la continuité garde le lien cité", () => {
+    const e = ecrire(
+      sortie({ continuite: "forte", lien: "« elle » : la commande" }),
+      { sujetActu: voisin },
+    );
+    expect(e.forte).toBe(true);
+    expect(e.lienActualite).toBe("« elle » : la commande");
+    expect(e.rattachement).toMatchObject({
+      vers: "sujet",
+      subjectId: "s-2",
+      chemin: "continuite",
+      preuve: "« elle » : la commande",
+    });
+  });
+
+  it("un sujet à ouvrir prend son titre, son dossier, son critère et son voisin ; il emporte l'actualité qu'il continue", () => {
+    const proche = ecrire(
+      sortie({
+        merite_sujet: true,
+        critere: "suivi",
+        titre_sujet: "Tarifs 2027",
+        dossier: "Fournisseurs › Sauces",
+        liaison_sujet: "SUB-0201",
+        liaison_force: "faible",
+      }),
+      { candidats: [voisin] },
+    );
+    expect(proche.rattachement).toEqual({
+      vers: "nouveau",
+      title: "Tarifs 2027",
+      folderName: "Fournisseurs › Sauces",
+      critere: "suivi",
+      procheDeId: "s-2",
+      emporteActualite: false,
+    });
+    // Sans titre du modèle : celui de l'actualité qu'il écrit, sinon la courante.
+    const emporte = ecrire(
+      sortie({
+        continuite: "forte",
+        lien: "le RIB demandé",
+        merite_sujet: true,
+        critere: "engagement",
+      }),
+      { aActualite: true },
+    );
+    expect(emporte.rattachement).toMatchObject({
+      vers: "nouveau",
+      title: "Échange en cours",
+      emporteActualite: true,
+    });
+    expect(emporte.lienActualite).toBe("le RIB demandé");
+  });
+
+  it("sans sujet : la tâche part seule, rien à ranger", () => {
+    const e = ecrire(sortie({ taches: [tache("Envoyer le RIB")] }));
+    expect(e.rattachement).toBeNull();
+    expect(e.tasks).toHaveLength(1);
+    expect(e.resumeSujet).toBeNull();
+  });
+
+  it("un message creux n'écrit ni actualité, ni résumé, ni tâche", () => {
+    const e = ecrire(
+      sortie({
+        creux: true,
+        continuite: "forte",
+        lien: "« merci » : la commande",
+        taches: [tache("Répondre")],
+        actualite: { titre: "Merci", resume: "Il remercie." },
+        resume_sujet: "Il remercie.",
+      }),
+      { sujetActu: voisin },
+    );
+    expect(e.rattachement).toMatchObject({
+      vers: "sujet",
+      chemin: "continuite",
+    });
+    expect(e.actualite).toBeNull();
+    expect(e.resumeSujet).toBeNull();
+    expect(e.tasks).toEqual([]);
+  });
+
+  it("un « rien à faire » de bruit allonge la série, et la nature posée part en base", () => {
+    const e = ecrire(sortie({ action: "rien_a_faire", nature: "publicite" }), {
+      nature: null,
+    });
+    expect(e.rienASur).toBe(true);
+    expect(e.nature).toBe("advertising");
   });
 });

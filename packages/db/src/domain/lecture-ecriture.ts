@@ -1,0 +1,688 @@
+import { z } from "zod";
+import { Prisma } from "../generated/prisma/client";
+import {
+  Actor,
+  CompletionMode,
+  MessageStatus,
+  RattachementChemin,
+  SubjectStatus,
+  TaskKind,
+  TaskStatus,
+  TriageNature,
+} from "../generated/prisma/enums";
+import type { TenantDb, Tx } from "../tenant";
+import { assertFound } from "./errors";
+import { EVENT_TYPES, logEvent } from "./events";
+import {
+  actualiteApresLecture,
+  ecrireActualite,
+  tenirNature,
+  type ActualiteTenue,
+} from "./fiche-conversation";
+import { loadFolderTree, resoudreDossier } from "./folders";
+import type { TenantCreate } from "./helpers";
+import { createSubject, reopenSubject, suggestResolution } from "./subjects";
+import {
+  completeTask,
+  createTask,
+  retireTaskByAi,
+  taskDecisionSchema,
+  taskMetadataSchema,
+} from "./tasks";
+
+// L'ÉCRITURE DE LA LECTURE (M31.9) — le code décide, et garde la preuve.
+//
+// La lecture en cinq questions rend une décision (application, `deciderLecture`).
+// Ici, cette décision s'écrit : où vont les messages lus, les tâches, ce que
+// la conversation garde en tête. Trois règles ne vivent qu'ici :
+//
+//   · UN MESSAGE ENTRE DANS UN SUJET SUR PREUVE. Chaque message rattaché garde
+//     son chemin et ce qui le justifie — le lien cité, la chose commune nommée.
+//     Un rattachement à un sujet existant sans preuve est refusé.
+//   · UN MESSAGE SE RANGE SEUL. Seuls les messages lus entrent, et ceux de
+//     l'actualité sans sujet que le sujet reprend ; jamais la conversation
+//     entière, jamais un message qu'un autre sujet porte déjà.
+//   · LA MÉMOIRE N'EST RÉCRITE QUE SI ELLE CHANGE : l'actualité de la
+//     conversation, le résumé du sujet.
+//
+// ⚠️ Aucun pipeline ne l'appelle encore : la lecture n'est pas branchée.
+
+/** Deux actualités disent-elles la même chose, date comprise ? */
+function memeActualite(a: ActualiteTenue | null, b: ActualiteTenue | null) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.title === b.title &&
+    a.summary === b.summary &&
+    a.subjectId === b.subjectId &&
+    a.since.getTime() === b.since.getTime() &&
+    a.at.getTime() === b.at.getTime()
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// L'écriture
+// ─────────────────────────────────────────────────────────────
+
+const dateIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const heure = z.string().regex(/^\d{2}:\d{2}$/);
+const preuve = z.string().trim().max(500);
+
+/** Par où un message rejoint un sujet EXISTANT. */
+export const CHEMINS_VERS_UN_SUJET = [
+  RattachementChemin.continuite,
+  RattachementChemin.precedent,
+  RattachementChemin.fil,
+  RattachementChemin.liaison,
+] as const;
+
+export const appliquerLectureSchema = z.object({
+  conversationId: z.uuid(),
+  /** Les messages lus : un e-mail, ou une salve — tous de la conversation. */
+  messageIds: z.array(z.uuid()).min(1).max(200),
+  /** La nature que la lecture pose ; null, celle que la conversation tient reste. */
+  nature: z.enum(TriageNature).nullable(),
+  /** La continuité avec l'actualité est forte ; le lien cité l'accompagne. */
+  forte: z.boolean(),
+  lienActualite: preuve.nullable(),
+  /** Où vont les messages : un sujet existant, un sujet à ouvrir, ou nulle part. */
+  rattachement: z
+    .discriminatedUnion("vers", [
+      z.object({
+        vers: z.literal("sujet"),
+        subjectId: z.uuid(),
+        chemin: z.enum(CHEMINS_VERS_UN_SUJET),
+        /** Le lien cité, ou la chose commune nommée — jamais vide. */
+        preuve: preuve.min(1, "Un message entre dans un sujet sur preuve."),
+        /** Le sujet reprend l'actualité sans sujet : il emporte ses messages. */
+        emporteActualite: z.boolean(),
+        /** Un sujet validé se rouvre : une tâche y naît. */
+        rouvre: z.boolean(),
+        /** Plus rien n'y est attendu : Relvo propose de le valider. */
+        regle: z.boolean(),
+      }),
+      z.object({
+        vers: z.literal("nouveau"),
+        title: z.string().trim().min(1).max(200),
+        /** Le dossier par son chemin ou son nom ; ce qui ne se résout pas laisse le sujet sans dossier. */
+        folderName: z.string().trim().max(200).nullable(),
+        /** Ce qui lui fait mériter un sujet — gardé au journal. */
+        critere: z.string().trim().max(40).nullable(),
+        /** Le sujet voisin : un lien faible, qui ne rattache pas. */
+        procheDeId: z.uuid().nullable(),
+        emporteActualite: z.boolean(),
+      }),
+    ])
+    .nullable(),
+  /** L'actualité que la lecture a écrite — null pour un message creux. */
+  actualite: z
+    .object({
+      title: z.string().trim().min(1),
+      summary: z.string().trim().min(1),
+    })
+    .nullable(),
+  /** Le résumé du sujet, récrit par la lecture — écrit seulement s'il change. */
+  resumeSujet: z.string().trim().max(5000).nullable(),
+  tasks: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(300),
+        kind: z.enum(TaskKind),
+        startDate: dateIso.nullable(),
+        startTime: heure.nullable(),
+        endDate: dateIso.nullable(),
+        endTime: heure.nullable(),
+        reason: z.string().trim().max(1000),
+        decisions: z
+          .array(taskDecisionSchema.omit({ reponse: true, repondueLe: true }))
+          .max(3)
+          .optional(),
+      }),
+    )
+    .max(10),
+  /** Les tâches ouvertes que les messages montrent accomplies. */
+  completedTaskIds: z.array(z.uuid()).max(20),
+  /** Celles qu'ils rendent sans objet — retirées si Relvo les avait proposées. */
+  obsoleteTaskIds: z.array(z.uuid()).max(20),
+  /** Un « rien à faire » de bruit : il allonge la série d'ignorance. */
+  rienASur: z.boolean(),
+  /** Les réponses du modèle, intégrales, pour régler la lecture. */
+  proposal: z.record(z.string(), z.unknown()).nullable(),
+});
+
+export type AppliquerLectureInput = z.input<typeof appliquerLectureSchema>;
+
+export type AppliquerLectureResult = {
+  /** Le sujet que les messages ont rejoint ou ouvert, ou null. */
+  subject: { id: string; reference: string; opened: boolean } | null;
+  /** Le rattachement demandé n'a pas eu lieu : le sujet n'existe plus, ou il est fermé. */
+  rattachementEcarte: boolean;
+  /** Les messages lus qui sont entrés dans le sujet. */
+  attachedMessageIds: string[];
+  /** Les messages de l'actualité sans sujet que le sujet a emportés. */
+  carriedMessageIds: string[];
+  taskIds: string[];
+  completedTaskIds: string[];
+  retiredTaskIds: string[];
+  reopened: boolean;
+  resolutionSuggested: boolean;
+  actualiteEcrite: boolean;
+  resumeEcrit: boolean;
+  /** La série de « rien à faire » après cette lecture. */
+  noiseStreak: number;
+};
+
+/** Deux titres se valent à la casse, aux accents et à la ponctuation près. */
+function titreNorme(t: string): string {
+  return t
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function utcDate(d: string | null): Date | null {
+  return d ? new Date(`${d}T00:00:00.000Z`) : null;
+}
+function utcTime(d: string | null, t: string | null): Date | null {
+  return d && t ? new Date(`${d}T${t}:00.000Z`) : null;
+}
+
+const LIBELLE_DU_CHEMIN: Record<RattachementChemin, string> = {
+  continuite: "il continue l'échange en cours",
+  precedent: "il reprend un sujet de la conversation",
+  fil: "son fil d'e-mails y est déjà",
+  liaison: "il parle de la même chose",
+  ouverture: "il ouvre le sujet",
+  actualite: "il était dans l'échange que le sujet reprend",
+};
+
+/**
+ * Applique la décision d'une lecture. Rend ce qui a été écrit.
+ *
+ * Écrit en plusieurs requêtes, pas en une transaction : chaque primitive du
+ * domaine transige, et un échec au milieu laisse un état cohérent — le
+ * journal dit ce qui a été fait. Le rangement des messages, lui, est d'un
+ * seul tenant : pièces, messages et tâches emportées bougent ensemble.
+ *
+ * Un sujet désigné qui n'existe plus, ou qui a été fermé entre la lecture et
+ * l'écriture, n'est pas une erreur : les messages restent sans sujet, et le
+ * résultat le dit.
+ */
+export async function appliquerLecture(
+  db: TenantDb,
+  input: AppliquerLectureInput,
+): Promise<AppliquerLectureResult> {
+  const data = appliquerLectureSchema.parse(input);
+
+  const conversation = assertFound(
+    await db.conversation.findFirst({
+      where: { id: data.conversationId },
+      select: {
+        id: true,
+        channelId: true,
+        contactId: true,
+        nature: true,
+        noiseStreak: true,
+        actualiteTitle: true,
+        actualiteSummary: true,
+        actualiteSubjectId: true,
+        actualiteSince: true,
+        actualiteAt: true,
+      },
+    }),
+    "Conversation",
+  );
+  const lus = await db.message.findMany({
+    where: {
+      id: { in: data.messageIds },
+      conversationId: conversation.id,
+    },
+    select: {
+      id: true,
+      subjectId: true,
+      direction: true,
+      createdAt: true,
+      receivedAt: true,
+      sentAt: true,
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  if (lus.length !== new Set(data.messageIds).size) {
+    assertFound(null, "Message");
+  }
+  const premier = lus[0]!;
+  const dernier = lus[lus.length - 1]!;
+  const debut = premier.createdAt;
+  const at = new Date(
+    Math.max(
+      ...lus.map(
+        (m) =>
+          (m.receivedAt ?? m.sentAt ?? m.createdAt).getTime() ||
+          m.createdAt.getTime(),
+      ),
+    ),
+  );
+  // La tâche suit SON message : le dernier reçu de ce qui a été lu, sinon le dernier.
+  const messageDesTaches =
+    [...lus].reverse().find((m) => m.direction === "incoming") ?? dernier;
+
+  // La nature tenue : posée seulement si elle change.
+  if (data.nature && data.nature !== conversation.nature) {
+    await tenirNature(db, {
+      conversationId: conversation.id,
+      nature: data.nature,
+    });
+  }
+
+  const courante: ActualiteTenue | null =
+    conversation.actualiteTitle !== null && conversation.actualiteAt !== null
+      ? {
+          title: conversation.actualiteTitle,
+          summary: conversation.actualiteSummary ?? "",
+          subjectId: conversation.actualiteSubjectId,
+          since: conversation.actualiteSince ?? conversation.actualiteAt,
+          at: conversation.actualiteAt,
+        }
+      : null;
+
+  // ── Le sujet : celui qu'ils rejoignent, ou celui qui s'ouvre ──
+  type Cible = {
+    id: string;
+    reference: string;
+    title: string;
+    summary: string;
+    status: SubjectStatus;
+    contactIds: string[];
+    opened: boolean;
+  };
+  let cible: Cible | null = null;
+  let rattachementEcarte = false;
+  const r = data.rattachement;
+  if (r?.vers === "sujet") {
+    const existant = await db.subject.findFirst({
+      where: {
+        id: r.subjectId,
+        // Un sujet fermé ne se rouvre pas.
+        status: { in: [SubjectStatus.open, SubjectStatus.validated] },
+      },
+      select: {
+        id: true,
+        reference: true,
+        title: true,
+        summary: true,
+        status: true,
+        contactIds: true,
+      },
+    });
+    if (existant) {
+      cible = { ...existant, summary: existant.summary ?? "", opened: false };
+    } else rattachementEcarte = true;
+  } else if (r?.vers === "nouveau") {
+    const dossier = r.folderName
+      ? resoudreDossier(await loadFolderTree(db), r.folderName).dossier
+      : null;
+    const proche = r.procheDeId
+      ? await db.subject.findFirst({
+          where: {
+            id: r.procheDeId,
+            status: { in: [SubjectStatus.open, SubjectStatus.validated] },
+          },
+          select: { id: true },
+        })
+      : null;
+    const summary = data.resumeSujet || data.actualite?.summary || null;
+    const cree = await createSubject(db, {
+      title: r.title,
+      summary,
+      // « Général » ne range rien, un dossier retiré non plus.
+      folderId:
+        dossier && dossier.isActive && !dossier.isDefault ? dossier.id : null,
+      contactIds: conversation.contactId ? [conversation.contactId] : [],
+      sourceChannelId: conversation.channelId,
+      createdByActor: Actor.ai,
+    });
+    if (proche) {
+      await db.subject.updateMany({
+        where: { id: cree.id },
+        data: { procheDeId: proche.id },
+      });
+    }
+    cible = {
+      id: cree.id,
+      reference: cree.reference,
+      title: cree.title,
+      summary: summary ?? "",
+      status: cree.status,
+      contactIds: cree.contactIds,
+      opened: true,
+    };
+  }
+
+  // ── Le rangement : les messages lus, et l'actualité que le sujet reprend ──
+  let attachedMessageIds: string[] = [];
+  let carriedMessageIds: string[] = [];
+  if (cible && r) {
+    const sujetId = cible.id;
+    attachedMessageIds = lus.filter((m) => !m.subjectId).map((m) => m.id);
+    // L'actualité sans sujet que le sujet reprend : ses messages, arrivés
+    // depuis son début et avant ceux qu'on vient de lire.
+    if (
+      r.emporteActualite &&
+      data.forte &&
+      courante &&
+      courante.subjectId === null
+    ) {
+      const emportes = await db.message.findMany({
+        where: {
+          conversationId: conversation.id,
+          subjectId: null,
+          status: { not: MessageStatus.ignored },
+          id: { notIn: lus.map((m) => m.id) },
+          createdAt: { gte: courante.since, lte: dernier.createdAt },
+        },
+        select: { id: true },
+      });
+      carriedMessageIds = emportes.map((m) => m.id);
+    }
+    const chemin = r.vers === "sujet" ? r.chemin : RattachementChemin.ouverture;
+    const preuveDesLus = r.vers === "sujet" ? r.preuve : data.lienActualite;
+    const tous = [...attachedMessageIds, ...carriedMessageIds];
+    if (tous.length) {
+      // ⚠️ LES PIÈCES D'ABORD, puis les messages, puis les tâches des messages
+      // emportés : tout suit son message.
+      await db.$transaction([
+        db.attachment.updateMany({
+          where: { messageId: { in: tous } },
+          data: { subjectId: sujetId },
+        }),
+        db.message.updateMany({
+          where: { id: { in: attachedMessageIds }, subjectId: null },
+          data: {
+            subjectId: sujetId,
+            status: MessageStatus.linked,
+            rattachementChemin: chemin,
+            rattachementPreuve: preuveDesLus || null,
+          },
+        }),
+        db.message.updateMany({
+          where: { id: { in: carriedMessageIds }, subjectId: null },
+          data: {
+            subjectId: sujetId,
+            status: MessageStatus.linked,
+            rattachementChemin: RattachementChemin.actualite,
+            rattachementPreuve: data.lienActualite || null,
+          },
+        }),
+        db.task.updateMany({
+          where: { messageId: { in: carriedMessageIds }, subjectId: null },
+          data: { subjectId: sujetId },
+        }),
+      ]);
+      // Le sujet porte désormais cette conversation : la fiche la liste.
+      const lien = await db.subjectConversation.findFirst({
+        where: { subjectId: sujetId, conversationId: conversation.id },
+        select: { id: true },
+      });
+      if (!lien) {
+        await db.subjectConversation.create({
+          data: {
+            subjectId: sujetId,
+            conversationId: conversation.id,
+            anchorMessageId: tous.includes(premier.id) ? premier.id : tous[0]!,
+          } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
+        });
+      }
+    }
+    const contactIds =
+      conversation.contactId &&
+      !cible.contactIds.includes(conversation.contactId)
+        ? [...cible.contactIds, conversation.contactId]
+        : null;
+    await db.subject.updateMany({
+      where: { id: sujetId },
+      data: {
+        lastActivityAt: new Date(),
+        ...(contactIds ? { contactIds } : {}),
+      },
+    });
+  }
+
+  // ── Le résumé du sujet rejoint : récrit seulement s'il change ──
+  let resumeEcrit = false;
+  if (
+    cible &&
+    !cible.opened &&
+    data.resumeSujet &&
+    data.resumeSujet !== cible.summary
+  ) {
+    await db.subject.updateMany({
+      where: { id: cible.id },
+      data: { summary: data.resumeSujet },
+    });
+    cible.summary = data.resumeSujet;
+    resumeEcrit = true;
+  }
+
+  // ── Un sujet validé se rouvre : une tâche y naît ──
+  let reopened = false;
+  if (
+    cible &&
+    r?.vers === "sujet" &&
+    r.rouvre &&
+    cible.status === SubjectStatus.validated &&
+    data.tasks.length > 0
+  ) {
+    await reopenSubject(db, cible.id, Actor.ai);
+    cible.status = SubjectStatus.open;
+    reopened = true;
+  }
+
+  // ── Résolution, puis action. Les tâches ouvertes de la conversation et du
+  //    sujet : ce sont elles que la lecture a pu voir, et aucune autre. ──
+  const ouvertes = await db.task.findMany({
+    where: {
+      status: TaskStatus.open,
+      OR: [
+        { conversationId: conversation.id },
+        ...(cible ? [{ subjectId: cible.id }] : []),
+      ],
+    },
+    select: { id: true, title: true, sourceActor: true },
+  });
+  const parId = new Map(ouvertes.map((t) => [t.id, t]));
+  const completedTaskIds: string[] = [];
+  for (const id of new Set(data.completedTaskIds)) {
+    if (!parId.has(id)) continue;
+    await completeTask(db, id, Actor.ai, CompletionMode.message_match, {
+      reason: "Ce message dit qu'elle est faite.",
+      messageId: dernier.id,
+    });
+    completedTaskIds.push(id);
+  }
+  const retiredTaskIds: string[] = [];
+  for (const id of new Set(data.obsoleteTaskIds)) {
+    const t = parId.get(id);
+    // Une tâche du dirigeant n'est jamais retirée par le modèle ; une tâche
+    // dite à la fois accomplie et sans objet est cochée — le geste réversible.
+    if (!t || t.sourceActor !== Actor.ai || completedTaskIds.includes(id)) {
+      continue;
+    }
+    await retireTaskByAi(db, id, {
+      reason: "Ce message la rend sans objet.",
+      messageId: dernier.id,
+    });
+    retiredTaskIds.push(id);
+  }
+
+  // Jamais une tâche déjà ouverte : tenu ici une seconde fois, après la décision.
+  const dejaLa = new Set(
+    ouvertes
+      .filter(
+        (t) =>
+          !completedTaskIds.includes(t.id) && !retiredTaskIds.includes(t.id),
+      )
+      .map((t) => titreNorme(t.title)),
+  );
+  const taskIds: string[] = [];
+  for (const t of data.tasks) {
+    const cle = titreNorme(t.title);
+    if (!cle || dejaLa.has(cle)) continue;
+    dejaLa.add(cle);
+    const task = await createTask(db, {
+      subjectId: cible?.id ?? null,
+      messageId: messageDesTaches.id,
+      title: t.title,
+      sourceActor: Actor.ai,
+      kind: t.kind,
+      startDate: utcDate(t.startDate),
+      startTime: utcTime(t.startDate, t.startTime),
+      endDate: utcDate(t.endDate),
+      endTime: utcTime(t.endDate ?? t.startDate, t.endTime),
+      metadata: taskMetadataSchema.parse({
+        raison: t.reason,
+        provenance: null,
+        ...(t.decisions?.length
+          ? {
+              decisions: t.decisions.map((d) => ({
+                ...d,
+                reponse: null,
+                repondueLe: null,
+              })),
+            }
+          : {}),
+      }),
+    });
+    taskIds.push(task.id);
+  }
+
+  // ── Relvo propose, le dirigeant valide : seulement quand plus rien n'est ouvert ──
+  let resolutionSuggested = false;
+  if (
+    cible &&
+    r?.vers === "sujet" &&
+    r.regle &&
+    cible.status === SubjectStatus.open &&
+    taskIds.length === 0
+  ) {
+    const restantes = await db.task.count({
+      where: { subjectId: cible.id, status: TaskStatus.open },
+    });
+    if (restantes === 0) {
+      await suggestResolution(db, cible.id, {
+        messageId: dernier.id,
+        reason: "Plus rien n'est attendu sur ce sujet.",
+      });
+      resolutionSuggested = true;
+    }
+  }
+
+  // ── La mémoire courte : récrite seulement si elle change ──
+  const apres = actualiteApresLecture({
+    courante,
+    ecrite: data.actualite,
+    sujet: cible
+      ? { id: cible.id, title: cible.title, summary: cible.summary }
+      : null,
+    forte: data.forte,
+    debut,
+    at,
+  });
+  const actualiteEcrite = apres !== null && !memeActualite(courante, apres);
+  if (apres && actualiteEcrite) {
+    await ecrireActualite(db, {
+      conversationId: conversation.id,
+      title: apres.title,
+      summary: apres.summary || apres.title,
+      subjectId: apres.subjectId,
+      since: apres.since,
+      at: apres.at,
+    });
+  }
+
+  // ── La série de « rien à faire » ──
+  let noiseStreak = conversation.noiseStreak;
+  if (data.rienASur || noiseStreak !== 0) {
+    await db.conversation.updateMany({
+      where: { id: conversation.id },
+      data: { noiseStreak: data.rienASur ? { increment: 1 } : 0 },
+    });
+    noiseStreak = data.rienASur ? noiseStreak + 1 : 0;
+  }
+
+  // ── Le journal : une entrée par lecture, avec la preuve ──
+  const chemin = !cible
+    ? null
+    : r?.vers === "sujet"
+      ? r.chemin
+      : RattachementChemin.ouverture;
+  const preuveGardee =
+    cible && r?.vers === "sujet" ? r.preuve : (data.lienActualite ?? null);
+  const suites = [
+    taskIds.length
+      ? `${taskIds.length} tâche${taskIds.length > 1 ? "s" : ""}`
+      : null,
+    completedTaskIds.length
+      ? `${completedTaskIds.length} cochée${completedTaskIds.length > 1 ? "s" : ""}`
+      : null,
+    retiredTaskIds.length
+      ? `${retiredTaskIds.length} retirée${retiredTaskIds.length > 1 ? "s" : ""}`
+      : null,
+  ].filter(Boolean);
+  await logEvent(db as Tx, {
+    entityType: "message",
+    entityId: dernier.id,
+    messageId: dernier.id,
+    subjectId: cible?.id ?? null,
+    eventType: EVENT_TYPES.lectureAppliquee,
+    title: `${
+      !cible
+        ? "Lecture : sans sujet"
+        : cible.opened
+          ? `Lecture : ouvre ${cible.reference}`
+          : `Lecture : entre dans ${cible.reference} — ${LIBELLE_DU_CHEMIN[chemin!]}`
+    }${suites.length ? ` · ${suites.join(", ")}` : ""}`,
+    description: cible ? preuveGardee : null,
+    actor: Actor.ai,
+    metadata: {
+      conversationId: conversation.id,
+      messageIds: lus.map((m) => m.id),
+      chemin,
+      preuve: cible ? preuveGardee : null,
+      forte: data.forte,
+      critere: r?.vers === "nouveau" ? r.critere : null,
+      procheDeId: r?.vers === "nouveau" ? r.procheDeId : null,
+      rattachementEcarte,
+      attachedMessageIds,
+      carriedMessageIds,
+      taskIds,
+      completedTaskIds,
+      retiredTaskIds,
+      reopened,
+      resolutionSuggested,
+      actualiteEcrite,
+      resumeEcrit,
+      nature: data.nature,
+      rienASur: data.rienASur,
+      proposal: (data.proposal ?? null) as Prisma.InputJsonValue | null,
+    },
+  });
+
+  return {
+    subject: cible
+      ? { id: cible.id, reference: cible.reference, opened: cible.opened }
+      : null,
+    rattachementEcarte,
+    attachedMessageIds,
+    carriedMessageIds,
+    taskIds,
+    completedTaskIds,
+    retiredTaskIds,
+    reopened,
+    resolutionSuggested,
+    actualiteEcrite,
+    resumeEcrit,
+    noiseStreak,
+  };
+}

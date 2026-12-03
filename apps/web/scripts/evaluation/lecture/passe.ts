@@ -1,3 +1,5 @@
+// `@relvo/db/fiche-conversation` et non `@relvo/db` : la règle seule, sans le client de base.
+import { actualiteApresLecture } from "@relvo/db/fiche-conversation";
 import { estimerJetons } from "../../../src/server/ia/produit";
 import {
   avantLecture,
@@ -299,8 +301,34 @@ export function appliquer(
   }
   const emportes = d.emporteActualite ? f.actuMsgs : 0;
 
-  // L'actualité : une continuité forte la prolonge, sinon une autre commence.
-  if (!d.forte) {
+  // Mémoire : l'actualité d'après — la règle du domaine, celle qui écrira en
+  // base (`actualiteApresLecture`). Une autre actualité commence quand son
+  // début change ; un message creux ne récrit rien.
+  const tenue = f.actualite;
+  const ancien = tenue?.sujet ?? null;
+  const courante = tenue
+    ? {
+        title: tenue.titre,
+        summary: tenue.resume,
+        subjectId: tenue.sujet,
+        since: new Date(tenue.depuis ?? tenue.at),
+        at: new Date(tenue.at),
+      }
+    : null;
+  const ecrite = !!s.actualite && !s.creux;
+  const apres = actualiteApresLecture({
+    courante,
+    ecrite: ecrite
+      ? { title: s.actualite!.titre, summary: s.actualite!.resume }
+      : null,
+    sujet: sujet
+      ? { id: sujet.id, title: sujet.titre, summary: sujet.resume }
+      : null,
+    forte: d.forte,
+    debut: new Date(e.at),
+    at: new Date(e.at),
+  });
+  if (apres && apres.since.getTime() !== courante?.since.getTime()) {
     f.actuId++;
     f.actuMsgs = 0;
   }
@@ -353,25 +381,17 @@ export function appliquer(
     }
   } else if (!s.creux) f.actuMsgs += e.messages.length;
 
-  // Mémoire : l'actualité, et les sujets précédents (C1, C2).
-  const ancien = f.actualite?.sujet ?? null;
-  if (s.actualite && !s.creux) {
-    f.actualite = {
-      titre: s.actualite.titre.slice(0, 60),
-      resume: s.actualite.resume.slice(0, 200),
-      sujet: sujet?.id ?? (d.forte ? ancien : null),
-      at: e.at,
-      native: true,
+  // Les sujets précédents (C1, C2) suivent l'actualité.
+  if (apres !== courante) {
+    f.actualite = apres && {
+      titre: apres.title,
+      resume: apres.summary,
+      sujet: apres.subjectId,
+      at: apres.at.getTime(),
+      depuis: apres.since.getTime(),
+      native: ecrite ? true : tenue?.native,
     };
-  } else if (sujet && sujet.id !== ancien) {
-    f.actualite = {
-      titre: sujet.titre.slice(0, 60),
-      resume: sujet.resume.slice(0, 200),
-      sujet: sujet.id,
-      at: e.at,
-      native: f.actualite?.native,
-    };
-  } else if (f.actualite && sujet) f.actualite = { ...f.actualite, at: e.at };
+  }
   const nouveau = f.actualite?.sujet ?? null;
   if (ancien && ancien !== nouveau) {
     f.precedents = [ancien, ...f.precedents.filter((x) => x !== ancien)];

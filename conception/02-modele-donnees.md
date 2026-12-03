@@ -326,9 +326,14 @@ Chaque avis de tri qui porte une nature la tient à jour.
 **Son actualité**, sa mémoire courte : de quoi parlent ses derniers échanges. Elle porte un
 **titre** et un **résumé**, courts — leurs bornes sont tenues par le domaine
 (`fiche-conversation.ts`), qui coupe au mot entier plutôt que de refuser —, le **sujet** auquel
-elle se rattache quand il y en a un, et sa **date**. Une conversation peut n'avoir aucune
-actualité, et une actualité aucun sujet. Un sujet effacé laisse l'actualité sans sujet : le titre
-et le résumé restent.
+elle se rattache quand il y en a un, sa **date**, et son **début** — l'arrivée du premier
+message qui l'a ouverte. Une conversation peut n'avoir aucune actualité, et une actualité aucun
+sujet. Un sujet effacé laisse l'actualité sans sujet : le titre et le résumé restent.
+
+Le début sert à une chose : un sujet qui **reprend une actualité sans sujet** emporte les
+messages arrivés depuis. Ce que devient l'actualité après une lecture est une règle pure du
+domaine (`actualiteApresLecture`) : elle n'est récrite que si elle change, et un message creux
+ne la touche pas.
 
 ⚠️ **L'actualité vit sur la conversation, jamais sur la fiche du contact.** Un contact a une
 conversation par canal, chacune avec sa nature et son actualité.
@@ -402,6 +407,11 @@ Les **étiquettes** sont un tableau de clés du registre du compte (cf. `Label`)
 Relvo seul. Le **dossier proposé** est un nom libre, renseigné quand aucun dossier existant ne
 convient : c'est de l'accumulation de ces propositions que naît un dossier nouveau (cf. `04 §10`).
 
+**« Proche de »** désigne le sujet dont celui-ci est **voisin** : à son ouverture, la lecture a
+trouvé un lien faible avec lui — le thème est le même, rien ne dit que c'est la même chose. Un
+lien faible ne rattache pas : les deux sujets restent distincts, et Relvo ne les fusionne jamais
+seul. Le sujet voisin effacé, la mention disparaît.
+
 Elle porte enfin une série d'horodatages, chacun répondant à une question distincte :
 
 | Champ                     | Question à laquelle il répond                                        |
@@ -458,6 +468,15 @@ conversations s'en sert pour marquer un fil où l'on interpelle le dirigeant san
 **`recipients_raw`** garde, pour un e-mail, **à qui il est parti** : ses destinataires tels que
 le fournisseur les donne, en minuscules et sans doublon. Vide pour la messagerie, et pour les
 e-mails entrés avant la colonne — leur conversation porte l'ensemble de leurs destinataires.
+
+**`rattachement_chemin`** et **`rattachement_preuve`** gardent **la preuve du rattachement** :
+par quel chemin la lecture a fait entrer le message dans son sujet — il continue l'actualité, il
+reprend un sujet précédent de la conversation, son fil d'e-mails y est déjà, il parle de la même
+chose qu'un sujet ouvert ailleurs, il a fait ouvrir le sujet, ou il était dans l'actualité que
+le sujet a reprise — et ce qui le justifie : le lien cité, ou la chose commune nommée. Les deux
+sont nuls sur un message sans sujet, et sur un message qu'un geste a rangé. Ils **suivent le
+sujet du message** : dès que celui-ci change sans qu'ils soient récrits — message délié, rangé à
+la main, sujet effacé —, un trigger les efface.
 
 **`quoted_self_text`** dit qu'un message de groupe **répond au dirigeant** : c'est l'extrait du
 message du dirigeant qu'il cite — vide quand ce message n'avait pas de texte —, nul partout
@@ -772,6 +791,7 @@ que le test lit.
 | `knowledge_documents_enqueue_file_deletion` | `knowledge_documents` | trigger : même garantie pour les documents de connaissance |
 | `subjects_search_vector` | `subjects` | trigger : le vecteur plein texte (titre pondéré A, situation structurée pondérée B, dictionnaire français) est tenu à chaque écriture — le code ne l'écrit jamais |
 | `messages_search_vector` | `messages` | trigger : le vecteur plein texte d'un message (objet, nom de l'expéditeur, texte brut borné ; dictionnaire français, chaque texte indexé tel quel **et** sans accents) est tenu à chaque écriture — le code ne l'écrit jamais ; c'est lui que lit la recherche de l'échange |
+| `messages_rattachement` | `messages` | trigger : la preuve d'un rattachement (chemin, lien cité ou chose commune) suit le sujet du message — toute écriture qui change ce sujet sans la récrire l'efface, y compris l'effacement du sujet |
 | `relvo_questions_scope_target_check` | `relvo_questions` | vérification : une question a exactement une cible, celle de sa portée |
 | `folders_parent_requis` | `folders` | vérification : seul le dossier « Général » n'a pas de père — tout autre dossier est rangé dans l'arbre |
 | `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |

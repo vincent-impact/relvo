@@ -78,6 +78,8 @@ export type Actualite = {
   resume: string;
   sujet: string | null;
   at: number;
+  /** Depuis quand elle court ; à défaut, sa date. */
+  depuis?: number;
   /** Écrite par la lecture, et non héritée d'un sujet au départ. */
   native?: boolean;
 };

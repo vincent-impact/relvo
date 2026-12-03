@@ -15,8 +15,10 @@ import { ensureAffected } from "./helpers";
 //     le dirigeant ne la règle pas. Elle tient : un avis qui ne porte pas de
 //     nature ne l'efface pas.
 //
-// Ici ne vivent que les écritures et leurs règles. Ni l'une ni l'autre n'est
-// journalisée à part : c'est la lecture qui les décide qui se journalise.
+// Ici ne vivent que les écritures et leurs règles — dont celle, pure, qui dit
+// ce que devient l'actualité après une lecture (`actualiteApresLecture`). Ni
+// l'une ni l'autre n'est journalisée à part : c'est la lecture qui les décide
+// qui se journalise.
 
 /** Longueur du titre d'une actualité, au plus. */
 export const ACTUALITE_TITLE_MAX = 60;
@@ -46,6 +48,12 @@ export const ecrireActualiteSchema = z.object({
   subjectId: z.uuid().optional().nullable(),
   /** La date de l'actualité — celle du message qui la fait ; maintenant à défaut. */
   at: z.date().optional(),
+  /**
+   * Depuis quand elle court — l'arrivée du premier message qui l'a ouverte.
+   * Sans elle, le début déjà tenu reste ; une première actualité commence à
+   * sa date.
+   */
+  since: z.date().optional(),
 });
 
 export type EcrireActualiteInput = z.input<typeof ecrireActualiteSchema>;
@@ -90,11 +98,83 @@ export async function ecrireActualite(
         actualiteSummary: actualite.summary,
         actualiteSubjectId: actualite.subjectId,
         actualiteAt: actualite.at,
+        ...(data.since ? { actualiteSince: data.since } : {}),
       },
     });
     ensureAffected(count, "Conversation");
+    // Une première actualité écrite sans début commence à sa date.
+    if (!data.since) {
+      await tx.conversation.updateMany({
+        where: { id: data.conversationId, actualiteSince: null },
+        data: { actualiteSince: actualite.at },
+      });
+    }
   });
   return actualite;
+}
+
+// ─────────────────────────────────────────────────────────────
+// L'actualité après une lecture — la règle, pure
+// ─────────────────────────────────────────────────────────────
+
+/** L'actualité qu'une conversation tient. */
+export type ActualiteTenue = {
+  title: string;
+  summary: string;
+  subjectId: string | null;
+  /** Depuis quand elle court : l'arrivée du premier message qui l'a ouverte. */
+  since: Date;
+  at: Date;
+};
+
+/**
+ * L'actualité d'une conversation APRÈS une lecture. Rend l'actualité courante,
+ * telle quelle — la même référence —, quand rien n'est à récrire.
+ *
+ *   · la lecture a écrit une actualité : elle remplace la courante. Elle
+ *     garde son début si elle la continue (continuité forte), sinon elle
+ *     commence aux messages lus. Son sujet est celui que les messages
+ *     rejoignent ou ouvrent ; à défaut celui de l'actualité continuée ;
+ *   · elle n'en a pas écrit, mais les messages entrent dans un AUTRE sujet que
+ *     celui de l'actualité : l'actualité devient ce sujet ;
+ *   · ils entrent dans le sujet de l'actualité : seule sa date avance ;
+ *   · sinon — un message creux, sans sujet — rien ne bouge.
+ */
+export function actualiteApresLecture(a: {
+  courante: ActualiteTenue | null;
+  /** Ce que la lecture a écrit — null pour un message creux. */
+  ecrite: { title: string; summary: string } | null;
+  /** Le sujet que les messages rejoignent ou ouvrent. */
+  sujet: { id: string; title: string; summary: string } | null;
+  /** La continuité avec l'actualité courante est forte. */
+  forte: boolean;
+  /** L'arrivée du premier message lu, et la date du dernier. */
+  debut: Date;
+  at: Date;
+}): ActualiteTenue | null {
+  const continue_ = a.forte && a.courante !== null;
+  const since = continue_ ? a.courante!.since : a.debut;
+  if (a.ecrite) {
+    return {
+      title: bornerTexte(a.ecrite.title, ACTUALITE_TITLE_MAX),
+      summary: bornerTexte(a.ecrite.summary, ACTUALITE_SUMMARY_MAX),
+      subjectId:
+        a.sujet?.id ?? (continue_ ? (a.courante!.subjectId ?? null) : null),
+      since,
+      at: a.at,
+    };
+  }
+  if (a.sujet && a.sujet.id !== a.courante?.subjectId) {
+    return {
+      title: bornerTexte(a.sujet.title, ACTUALITE_TITLE_MAX),
+      summary: bornerTexte(a.sujet.summary, ACTUALITE_SUMMARY_MAX),
+      subjectId: a.sujet.id,
+      since,
+      at: a.at,
+    };
+  }
+  if (a.courante && a.sujet) return { ...a.courante, at: a.at };
+  return a.courante;
 }
 
 /**

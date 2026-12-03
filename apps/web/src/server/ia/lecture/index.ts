@@ -8,8 +8,9 @@
 //
 // Tout ce que ce fichier exporte est PUR — ni base, ni fournisseur : les
 // consignes, le schéma de sortie, ce qui ne coûte aucun appel, la proposition
-// des candidats, le compte et le contexte de l'appel, la décision. L'appel au
-// modèle lui-même est à part (`./appel`).
+// des candidats, le compte et le contexte de l'appel, la décision, et sa mise
+// dans la forme que le domaine écrira (`./ecriture`). L'appel au modèle
+// lui-même est à part (`./appel`).
 
 export * from "./candidats";
 export * from "./compte";
@@ -17,5 +18,6 @@ export * from "./consignes";
 export * from "./contexte";
 export * from "./creux";
 export * from "./decision";
+export * from "./ecriture";
 export * from "./sans-appel";
 export * from "./schema";

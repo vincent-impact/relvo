@@ -48,6 +48,7 @@ classDiagram
         +TriageNature nature       « tenue — posée par Relvo seul »
         +string actualite_title / summary « mémoire courte — jamais sur le contact »
         +uuid actualite_subject_id « le sujet de l'actualité, ou aucun »
+        +datetime actualite_since  « son début — ce qu'un sujet emporte en la reprenant »
     }
 
     class SubjectConversation {
@@ -67,11 +68,14 @@ classDiagram
         +string[] labels           « clés du registre, écrites par Relvo SEUL »
         +text situation / next_step / waiting_on / key_deadline « la mémoire que Relvo relit »
         +string proposed_folder    « fait émerger un domaine, jamais créé par Relvo »
+        +uuid proche_de_id         « le sujet voisin — lien faible, jamais une fusion »
     }
 
     class Message {
         <<immuable une fois reçu>>
         +uuid subject_id           « L'APPARTENANCE VIT ICI »
+        +RattachementChemin rattachement_chemin « par où il est entré dans son sujet »
+        +text rattachement_preuve  « le lien cité, ou la chose commune — suit subject_id »
         +MessageDirection direction
         +datetime read_at
     }
@@ -136,6 +140,7 @@ classDiagram
     Conversation "1" --> "*" Message : range à la réception
 
     Subject "1" --> "*" SubjectConversation
+    Subject "0..1" <-- "*" Subject : proche de
     Conversation "1" --> "*" SubjectConversation
     SubjectConversation "0..1" --> "1" Message : anchor
     SubjectConversation "0..1" --> "1" Message : closing
