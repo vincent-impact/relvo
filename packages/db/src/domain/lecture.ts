@@ -304,6 +304,8 @@ export type LectureConversationProjection = {
    * conversation — `limite` au plus.
    */
   precedents: LectureSubjectRef[];
+  /** Les sujets dont le dirigeant l'a déliée : elle n'y revient pas d'elle-même (M30.5). */
+  sujetsDelies: string[];
 };
 
 /** Sujets précédents rendus par défaut : les deux que la lecture montre. */
@@ -328,6 +330,7 @@ export async function getLectureConversation(
         actualiteSummary: true,
         actualiteSubjectId: true,
         actualiteAt: true,
+        sujetsDelies: true,
       },
     }),
     db.message.groupBy({
@@ -400,7 +403,10 @@ export async function getLectureConversation(
           at: c.actualiteAt,
         }
       : null;
-  const duActu = subjects.find((s) => s.id === c.actualiteSubjectId) ?? null;
+  const delies = new Set(c.sujetsDelies);
+  const duActu =
+    subjects.find((s) => s.id === c.actualiteSubjectId && !delies.has(s.id)) ??
+    null;
   return {
     id: c.id,
     nature: c.nature,
@@ -408,10 +414,11 @@ export async function getLectureConversation(
     actualite,
     sujetActualite: actualite && duActu ? montrer(duActu) : null,
     precedents: subjects
-      .filter((s) => s.id !== duActu?.id && ici.has(s.id))
+      .filter((s) => s.id !== duActu?.id && ici.has(s.id) && !delies.has(s.id))
       .sort((a, b) => (ici.get(b.id) ?? 0) - (ici.get(a.id) ?? 0))
       .slice(0, Math.max(0, limite))
       .map(montrer),
+    sujetsDelies: c.sujetsDelies,
   };
 }
 

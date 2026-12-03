@@ -351,6 +351,12 @@ que la lecture en cinq questions a lu. Sur la messagerie, c'est ce qui fait qu'u
 une fois — les messages entrés après sont ceux de la lecture suivante. Un compte qui n'est pas
 basculé ne l'écrit jamais.
 
+Elle retient enfin **les sujets dont le dirigeant l'a déliée** (`sujets_delies`) : elle n'y
+revient plus d'elle-même — la lecture ne les lui propose plus, et le domaine refuserait d'y
+ranger ses messages. Un sujet sort de cette liste quand le dirigeant y attache de nouveau des
+messages de la conversation. La liste n'a pas de clé étrangère : un sujet effacé y laisse un
+identifiant que plus rien ne désigne.
+
 ⚠️ **L'actualité vit sur la conversation, jamais sur la fiche du contact.** Un contact a une
 conversation par canal, chacune avec sa nature et son actualité.
 

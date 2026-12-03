@@ -266,20 +266,31 @@ sur un pari.
 
 ---
 
-## 7. Arrêter, détacher, ignorer — trois gestes distincts
+## 7. Arrêter, délier, ignorer — trois gestes distincts
 
 | Geste | Ce qui s'arrête | Borne de fin | Canal |
 |---|---|---|---|
 | **Fermer le sujet** | **toutes** ses écoutes ; la conversation ne référence plus ce sujet | posée | messagerie |
 | **Valider le sujet** | la conversation n'alimente plus le sujet | posée | messagerie |
 | **Arrêter l'écoute** (depuis le sujet) | cette conversation-là seulement | posée | messagerie |
-| **Détacher un fil e-mail** | la liaison est supprimée, `subject_id` retiré des messages du fil | **aucune** | e-mail |
+| **Délier une conversation** | ses messages sortent du sujet, pièces et tâches avec eux ; la liaison est supprimée | **aucune** | les deux |
 | **Ignorer la conversation** | ses messages ne sont plus importés : elle n'alimente plus **aucun** sujet | **aucune** | les deux |
 
-**Détacher un fil e-mail est un rattrapage d'erreur, pas un arrêt.** Sur un fil e-mail il n'y a
-pas d'écoute à arrêter : le détachement corrige un **rangement erroné**, il ne défait pas un
-envoi. C'est la seule façon de défaire un rattachement e-mail, et la marche arrière des trois
-cas de rattachement manuel — sans lui, une erreur serait irréversible.
+**Délier et attacher déplacent des messages** (`domain/affectation.ts`) : ce sont les deux
+gestes par lesquels le dirigeant corrige un **rangement erroné**, sur tout canal. L'appartenance
+vit sur le message ; pièces et tâches suivent le leur.
+
+- **Délier** sort d'un sujet les messages d'une conversation. Ce qui sort n'ouvre un sujet que
+  s'il est vivant — l'actualité de la conversation portait le sujet quitté, ou une tâche est
+  encore ouverte : le sujet naît alors dans le dossier de l'ancien, et la lecture le corrigera.
+  Sinon les messages restent sans sujet. **Une conversation déliée d'un sujet n'y revient plus
+  d'elle-même** : seul le dirigeant l'y ramène. Le geste se défait.
+- **Attacher** fait entrer des messages **choisis** dans un sujet, existant ou ouvert pour
+  l'occasion ; un message qui portait un autre sujet le quitte. Un sujet fermé ne reçoit rien ;
+  un sujet validé se rouvre si une tâche ouverte y entre. Attacher des messages choisis d'un fil
+  de messagerie n'y ouvre pas une écoute.
+
+Chaque geste est journalisé sur le sujet, avec le nombre de messages et de tâches déplacés.
 
 **Ignorer, c'est ne plus importer.** Tant qu'une conversation est ignorée, rien de ce qui y
 arrive n'entre dans Relvo ; elle en tient seulement le compte. Deux gestes la rendent au travail,
@@ -668,7 +679,7 @@ Ce que les gestes font vraiment, en conséquence :
 |---|---|
 | « Fermer » un sujet | pose un statut, réversible **trente jours** ; passé ce délai le sujet s'efface |
 | « Ignorer » une conversation | met la **source** en pause, réversible, sur les deux canaux — jamais « Supprimer » ; ce qu'elle portait sans sujet expire comme le reste |
-| « Détacher » un fil e-mail | supprime une **liaison**, pas des messages |
+| « Délier » une conversation d'un sujet | sort ses messages du sujet, réversible sur le coup ; rien n'est effacé |
 | Cocher une tâche | pose un état, réversible |
 
 **Une conversation e-mail vidée disparaît ; un fil de messagerie reste.** Un fil e-mail *est*

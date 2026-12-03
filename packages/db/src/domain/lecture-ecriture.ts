@@ -286,6 +286,7 @@ export async function appliquerLecture(
         actualiteSummary: true,
         actualiteSubjectId: true,
         actualiteSince: true,
+        sujetsDelies: true,
         actualiteAt: true,
       },
     }),
@@ -384,6 +385,13 @@ export async function appliquerLecture(
   const r = tousRanges ? null : data.rattachement;
   if (dejaRange) {
     cible = { ...dejaRange, summary: dejaRange.summary ?? "", opened: false };
+  } else if (
+    r?.vers === "sujet" &&
+    conversation.sujetsDelies.includes(r.subjectId)
+  ) {
+    // Le dirigeant a délié cette conversation de ce sujet : elle n'y revient
+    // pas d'elle-même (M30.5).
+    rattachementEcarte = true;
   } else if (r?.vers === "sujet") {
     const existant = await db.subject.findFirst({
       where: {

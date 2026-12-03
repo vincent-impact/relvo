@@ -50,6 +50,7 @@ classDiagram
         +uuid actualite_subject_id « le sujet de l'actualité, ou aucun »
         +datetime actualite_since  « son début — ce qu'un sujet emporte en la reprenant »
         +datetime lecture_until    « jusqu'où la lecture a lu — compte basculé seulement »
+        +uuid[] sujets_delies    « les sujets dont le dirigeant l'a déliée : elle n'y revient plus d'elle-même »
     }
 
     class SubjectConversation {

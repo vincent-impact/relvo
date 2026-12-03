@@ -723,6 +723,12 @@ model Conversation {
   /// arrivés après sont ceux de la prochaine lecture. Null tant qu'aucune
   /// lecture n'a eu lieu : un compte qui n'est pas basculé ne l'écrit jamais.
   lectureUntil             DateTime?          @map("lecture_until")
+  /// LES SUJETS DONT ELLE A ÉTÉ DÉLIÉE (M30.5) — le dirigeant en a sorti ses
+  /// messages : elle n'y revient plus d'elle-même, la lecture ne les lui
+  /// propose plus. Un sujet en sort quand le dirigeant y attache de nouveau
+  /// des messages de cette conversation. Sans clé étrangère : un sujet effacé
+  /// y laisse un identifiant que plus rien ne désigne.
+  sujetsDelies             String[]           @default([]) @map("sujets_delies") @db.Uuid
   /// Pilote le tri de la liste (plus récent en tête).
   lastMessageAt            DateTime?          @map("last_message_at")
   /// Dernier message reçu/envoyé — dénormalisé, et c'est délibéré : le KPI

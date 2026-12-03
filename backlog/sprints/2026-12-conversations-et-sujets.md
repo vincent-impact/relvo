@@ -529,6 +529,28 @@ tâches sans date de plus de deux mois. Mesuré le 2026-12-01 : quatre tâches e
 
 **Vérifié.** `nettoyage.test.ts`, trois cas de plus.
 
+## La quinzième tranche — M30.5, délier et attacher déplacent des messages (2026-12-03)
+
+**Ce qui est construit.** `domain/affectation.ts` : `delierConversation` (les messages d'une
+conversation sortent d'un sujet, pièces et tâches avec eux ; un sujet ne naît que si
+l'actualité portait le sujet quitté ou si une tâche est ouverte, dans le dossier de l'ancien),
+`annulerDeliaison` (le toast), `attacherMessages` (des messages choisis entrent dans un sujet
+existant ou neuf). Une colonne de plus, `Conversation.sujets_delies` : la lecture ne montre plus
+ces sujets à la conversation (`assemblerLecture`) et le domaine refuse d'y ranger
+(`appliquerLecture`). Une migration locale de plus, qui ne fait qu'ajouter.
+
+**Ce qui change pour tous les comptes** : « Détacher » un fil e-mail, sur l'écran d'aujourd'hui,
+passe par délier — les tâches suivent désormais leurs messages, et un sujet peut naître de ce
+qui sort vivant.
+
+**Décisions de détail** (par délégation). « A une actualité » se lit : l'actualité de la
+conversation portait le sujet quitté. Le sujet né de délier est posé par Relvo, titré par
+l'actualité, sinon par la tâche ouverte la plus récente. Seules les tâches nées des messages
+déplacés suivent ; une tâche posée à la main reste dans son sujet. Sur la messagerie, le lien
+posé par attacher est fermé d'emblée : il n'ouvre pas d'écoute.
+
+**Vérifié.** `affectation.test.ts`, neuf cas ; un cas de plus sur l'assemblage de la lecture.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

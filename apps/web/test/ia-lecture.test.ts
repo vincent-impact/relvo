@@ -1979,6 +1979,7 @@ describe("l'assemblage d'une lecture, depuis ce que le domaine donne", () => {
       actualite: { title: string; summary: string; at: Date } | null;
       sujetActualite: string | null;
       precedents: string[];
+      sujetsDelies: string[];
     }> = {},
   ) => {
     const ref = (id: string) => {
@@ -1992,8 +1993,25 @@ describe("l'assemblage d'une lecture, depuis ce que le domaine donne", () => {
       actualite: plus.actualite ?? null,
       sujetActualite: plus.sujetActualite ? ref(plus.sujetActualite) : null,
       precedents: (plus.precedents ?? []).map(ref),
+      sujetsDelies: plus.sujetsDelies ?? [],
     };
   };
+
+  it("une conversation déliée d'un sujet ne le voit plus : ni précédent, ni sujet du fil, ni candidat (M30.5)", () => {
+    const a = assemblerLecture({
+      compte,
+      evenement: evenement({ sujetDuFilId: "s-1" }),
+      conversation: conversation({
+        precedents: ["s-1", "s-2"],
+        sujetsDelies: ["s-1"],
+      }),
+      sujets: [livraison, devis, ailleurs],
+      large: true,
+    });
+    expect(a.sujetActu).toBeNull();
+    expect(a.ctx.prompt).not.toContain(livraison.reference);
+    expect(a.candidats.map((c) => c.sujet.id)).not.toContain("s-1");
+  });
 
   it("sans actualité, un e-mail d'un fil déjà rangé part de ce sujet ; dans un fil à plusieurs, le contact est l'expéditeur", () => {
     const a = assemblerLecture({

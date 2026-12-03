@@ -38,21 +38,27 @@ export function assemblerLecture(a: {
 }) {
   const { evenement: ev, conversation: conv } = a;
   const c = ev.conversation;
+  // Une conversation déliée d'un sujet n'y revient pas d'elle-même (M30.5) :
+  // il n'est ni son actualité, ni un précédent, ni le sujet du fil, ni un
+  // candidat — tous viennent de cette table.
+  const delies = new Set(conv.sujetsDelies);
   const sujets = new Map<string, SujetLu>(
-    a.sujets.map((s) => [
-      s.id,
-      {
-        id: s.id,
-        ref: s.reference,
-        titre: s.title,
-        resume: s.summary,
-        etat: s.status,
-        adresses: new Set(s.adresses),
-        contacts: new Set(s.contacts),
-        objets: new Set(s.objets),
-        at: s.dernierAt.getTime(),
-      },
-    ]),
+    a.sujets
+      .filter((s) => !delies.has(s.id))
+      .map((s) => [
+        s.id,
+        {
+          id: s.id,
+          ref: s.reference,
+          titre: s.title,
+          resume: s.summary,
+          etat: s.status,
+          adresses: new Set(s.adresses),
+          contacts: new Set(s.contacts),
+          objets: new Set(s.objets),
+          at: s.dernierAt.getTime(),
+        },
+      ]),
   );
   const dernier = ev.messages[ev.messages.length - 1];
   const at = (dernier?.at ?? ev.declencheur.at).getTime();

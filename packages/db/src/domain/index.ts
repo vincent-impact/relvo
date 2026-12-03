@@ -21,6 +21,7 @@ export * from "./channels";
 export * from "./conversations";
 export * from "./fiche-conversation";
 export * from "./identite-email";
+export * from "./affectation";
 export * from "./reprise";
 export * from "./reprise-passage";
 export * from "./subjects";

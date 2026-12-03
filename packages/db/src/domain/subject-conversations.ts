@@ -15,6 +15,7 @@ import {
   designerConversation,
   resolveConversation,
 } from "./conversations";
+import { delierConversation } from "./affectation";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import type { TenantCreate } from "./helpers";
@@ -413,45 +414,16 @@ export async function attachConversationToSubjectFromMessage(
   return { subjectId };
 }
 
+/**
+ * Détacher une conversation d'un sujet, c'est la DÉLIER (`./affectation`,
+ * M30.5) : ses messages en sortent, pièces et tâches avec eux.
+ */
 export async function detachConversationFromSubject(
   db: TenantDb,
   subjectId: string,
   conversationId: string,
 ) {
-  const link = assertFound(
-    await db.subjectConversation.findFirst({
-      where: { subjectId, conversationId },
-      include: { conversation: { select: { title: true } } },
-    }),
-    "Conversation du sujet",
-  );
-  return db.$transaction(async (tx) => {
-    await tx.subjectConversation.deleteMany({ where: { id: link.id } });
-    // M6quater : détacher un fil e-mail RETIRE aussi le subjectId de ses messages
-    // (rattrapage d'erreur — le fil ne fait plus partie du sujet, cf. n°13bis).
-    // L'« arrêter l'écoute » d'un fil de messagerie passe, lui, par une borne de
-    // fin (closing_message_id), pas par ce détachement.
-    // Les pièces suivent leur message — avant lui, tant qu'il désigne encore
-    // le sujet (même raison que dans `sweepConversationIntoSubject`).
-    await tx.attachment.updateMany({
-      where: { message: { is: { conversationId, subjectId } } },
-      data: { subjectId: null },
-    });
-    await tx.message.updateMany({
-      where: { conversationId, subjectId },
-      data: { subjectId: null },
-    });
-    await logEvent(tx as Tx, {
-      entityType: "subject",
-      entityId: subjectId,
-      subjectId,
-      eventType: EVENT_TYPES.conversationDetached,
-      title: `Conversation détachée — ${link.conversation.title}`,
-      actor: "user",
-      metadata: { conversationId },
-    });
-    return { id: link.id };
-  });
+  return delierConversation(db, { subjectId, conversationId });
 }
 
 /**
