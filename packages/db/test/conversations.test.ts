@@ -8,7 +8,9 @@ import {
   countUnsortedConversations,
   createSubject,
   createSubjectFromMessage,
+  createTask,
   detachMessage,
+  getConversationRangs,
   getConversationThread,
   ignoreConversation,
   ingestInboundEmail,
@@ -610,5 +612,86 @@ describe("liste et fil de la page /conversations", () => {
     expect(dedans.messages.map((m) => m.id)).toEqual(
       recents.messages.map((m) => m.id),
     );
+  });
+});
+
+describe("les trois rangs de la liste (M32.1, M32.2)", () => {
+  it("à traiter dès qu'une tâche est ouverte, à classer sinon, ignorées à part — et les totaux ne dépendent pas de la lecture", async () => {
+    const { emailChannel, waChannel, db } =
+      await makeAccountWithChannels("rangs@test.fr");
+    const wa = async (numero: string, texte: string) =>
+      (
+        await ingestInboundWhatsApp(db, {
+          channelId: waChannel.id,
+          externalId: `rg-${numero}`,
+          externalThreadId: `chat-${numero}`,
+          senderRaw: numero,
+          content: texte,
+          receivedAt: new Date(),
+        })
+      ).message;
+    const karim = await wa("+33611111111", "Il me faudrait votre RIB.");
+    const lucas = await wa("+33622222222", "Bonne journée !");
+    const pub = await wa("+33633333333", "Promo du mois");
+    await ignoreConversation(db, pub.conversationId, { reason: "advertising" });
+    const { message: mail } = await ingestInboundEmail(db, {
+      channelId: emailChannel.id,
+      externalId: "rg-mail",
+      senderRaw: "julie@douanes.fr",
+      recipients: ["rangs@test.fr"],
+      subjectLine: "Devis transport",
+      content: "Voici le devis.",
+      receivedAt: new Date(),
+    });
+    const tache = await createTask(db, {
+      title: "Renvoyer le RIB",
+      messageId: karim.id,
+      sourceActor: "ai",
+    });
+    // Un sujet ouvert porte le message de Karim : son badge se lit sur la ligne.
+    const sujet = await createSubject(db, { title: "RIB de Karim" });
+    await assignMessageToSubject(db, karim.id, sujet.id);
+    await prisma.subjectConversation.create({
+      data: {
+        accountId: karim.accountId,
+        subjectId: sujet.id,
+        conversationId: karim.conversationId,
+        anchorMessageId: karim.id,
+      },
+    });
+
+    expect(await getConversationRangs(db)).toEqual({
+      aTraiter: 1,
+      aClasser: 2,
+      ignorees: 1,
+    });
+    // Lire ne change rien aux totaux.
+    await markConversationRead(db, karim.conversationId);
+    expect((await getConversationRangs(db)).aTraiter).toBe(1);
+    // Le sélecteur fin borne les totaux comme la liste.
+    expect(
+      await getConversationRangs(db, { channelType: ChannelType.email }),
+    ).toEqual({ aTraiter: 0, aClasser: 1, ignorees: 0 });
+
+    const aTraiter = await listConversationItems(db, { filter: "a_traiter" });
+    expect(aTraiter.items.map((c) => c.id)).toEqual([karim.conversationId]);
+    expect(aTraiter.items[0]).toMatchObject({
+      genre: "personne",
+      sujets: [{ id: sujet.id, title: "RIB de Karim" }],
+    });
+    const aClasser = await listConversationItems(db, { filter: "a_classer" });
+    expect(aClasser.items.map((c) => c.id).sort()).toEqual(
+      [lucas.conversationId, mail.conversationId].sort(),
+    );
+
+    // La tâche faite, la conversation redescend dans « à classer ».
+    await prisma.task.update({
+      where: { id: tache.id },
+      data: { status: "done" },
+    });
+    expect(await getConversationRangs(db)).toMatchObject({
+      aTraiter: 0,
+      aClasser: 3,
+    });
   });
 });

@@ -1,84 +1,126 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type Picto, Envelope, WhatsappLogo } from "@/components/shared/picto";
-import type { ConversationBadges } from "@relvo/db";
+import { ChevronDown } from "lucide-react";
+import type { ConversationRangs } from "@relvo/db";
 import { IndicatorTabs } from "@/components/shared/indicator-tabs";
-import type {
-  ConversationChannelSlug,
-  ConversationFilterSlug,
+import {
+  CONVERSATION_NATURE_SLUGS,
+  NATURE_LABELS,
+  type ConversationChannelSlug,
+  type ConversationFilterSlug,
+  type ConversationNatureSlug,
 } from "@/lib/conversation-row";
 import { cn } from "@/lib/utils";
 
-// Filtres de /conversations. DEUX niveaux, tous deux portés par l'URL :
-//   1. « qu'est-ce que je regarde » — À trier / Suivies / Ignorées : la carte
+// Filtres de /conversations (M32.1). DEUX niveaux, tous deux portés par l'URL :
+//   1. LE GRAND SÉLECTEUR, à trois positions — À traiter (la conversation porte
+//      une tâche ouverte) / À classer (toutes les autres) / Ignorées : la carte
 //      d'INDICATEURS qui chevauche le ciel, l'actif cerclé (IndicatorTabs).
-//   2. le CANAL — Tous / E-mail / WhatsApp : une rangée de puces, l'active
-//      noire pleine, comme les domaines de Sujets.
+//   2. LE SÉLECTEUR FIN, qui croise le CANAL et la NATURE : deux puces qui
+//      ouvrent chacune un choix. Une puce qui filtre est noire pleine.
 //
-// Il n'y a PAS de troisième niveau : la nature d'une conversation se lit sur sa
-// ligne, en badge — une rangée de puces par nature ajoutait un tri sans usage.
+// LES COMPTEURS sont des TOTAUX : ce que chaque rang contient, sous le
+// sélecteur fin du moment. Ils ne retombent pas à zéro quand on a regardé —
+// regarder n'est pas traiter.
 //
 // L'URL est la source de vérité : la page reste linkable et c'est la base qui
-// filtre. Les deux contrôles se PRÉSERVENT l'un l'autre dans le lien construit.
-// Rendu HORS du <Suspense> de la liste → ils s'affichent immédiatement.
-//
-// LES COMPTEURS (M7, tranche 4) — « ce qui t'attend ici », une seule règle de
-// lecture pour trois chiffres de nature différente :
-//   · À trier : un STOCK, le résidu de Relvo — toutes les conversations à trier,
-//     lues ou non. Le chiffre ne tombe qu'en triant à la main.
-//   · Suivies, Ignorées : un FLUX — ce que Relvo y a rangé depuis le dernier
-//     passage. Le chiffre tombe quand l'onglet est vu ; sur l'onglet actif il
-//     n'est donc jamais affiché (la page marque le passage en rendant).
+// filtre. Rendu HORS du <Suspense> de la liste → il s'affiche immédiatement.
 
-const CHANNEL_OPTIONS: {
-  value: ConversationChannelSlug;
-  label: string;
-  icon: Picto | null;
-}[] = [
-  { value: "tous", label: "Tous", icon: null },
-  { value: "email", label: "E-mail", icon: Envelope },
-  { value: "whatsapp", label: "WhatsApp", icon: WhatsappLogo },
+const CANAUX: { value: ConversationChannelSlug; label: string }[] = [
+  { value: "tous", label: "Tous les canaux" },
+  { value: "email", label: "E-mail" },
+  { value: "whatsapp", label: "WhatsApp" },
 ];
 
-// La puce du système : 36 px de haut, 44 px de frappe par le pseudo-élément.
-const PUCE =
-  "pressable relative inline-flex h-9 flex-none items-center gap-1.5 rounded-(--rayon-pilule) border px-3 text-[12px] whitespace-nowrap transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']";
-const puce = (active: boolean) =>
-  cn(
-    PUCE,
-    active
-      ? "border-noir bg-noir font-medium text-white"
-      : "border-(--filet) bg-white font-normal text-noir",
+const NATURES: { value: ConversationNatureSlug; label: string }[] = (
+  Object.keys(CONVERSATION_NATURE_SLUGS) as ConversationNatureSlug[]
+).map((value) => {
+  const cle = CONVERSATION_NATURE_SLUGS[value];
+  return {
+    value,
+    label: !cle
+      ? "Toutes les natures"
+      : cle === "automatic"
+        ? "Automatique"
+        : NATURE_LABELS[cle],
+  };
+});
+
+/**
+ * Une puce qui ouvre un choix : le sélecteur du système d'exploitation, posé
+ * invisible sur la puce — au pouce, c'est la roue ou la feuille que le
+ * téléphone sait déjà montrer. Au repos elle dit ce qu'elle filtre (« Canal ») ;
+ * active, elle dit la valeur, en noir plein.
+ */
+function PuceChoix<V extends string>({
+  repos,
+  value,
+  neutre,
+  options,
+  onChange,
+}: {
+  repos: string;
+  value: V;
+  /** La valeur qui ne filtre rien. */
+  neutre: V;
+  options: { value: V; label: string }[];
+  onChange: (v: V) => void;
+}) {
+  const active = value !== neutre;
+  const courant = options.find((o) => o.value === value);
+  return (
+    <label
+      className={cn(
+        "pressable relative inline-flex h-9 flex-none items-center gap-1 rounded-(--rayon-pilule) border pr-2.5 pl-3 text-[12px] whitespace-nowrap transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
+        active
+          ? "border-noir bg-noir font-medium text-white"
+          : "border-(--filet) bg-white font-normal text-noir",
+      )}
+    >
+      {active ? courant?.label : repos}
+      <ChevronDown className="size-3.5 flex-none" strokeWidth={2} />
+      <select
+        aria-label={repos}
+        value={value}
+        onChange={(e) => onChange(e.target.value as V)}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
+}
 
 export function ConversationFilters({
   filter,
   channel,
-  badges,
+  nature,
+  rangs,
 }: {
   filter: ConversationFilterSlug;
   channel: ConversationChannelSlug;
-  badges: ConversationBadges;
+  nature: ConversationNatureSlug;
+  rangs: ConversationRangs;
 }) {
   const router = useRouter();
 
   function go(next: {
     filter?: ConversationFilterSlug;
     channel?: ConversationChannelSlug;
+    nature?: ConversationNatureSlug;
   }) {
-    const f = next.filter ?? filter;
+    const params = new URLSearchParams({ filtre: next.filter ?? filter });
     const c = next.channel ?? channel;
-    const params = new URLSearchParams({ filtre: f });
+    const n = next.nature ?? nature;
     if (c !== "tous") params.set("canal", c);
+    if (n !== "toutes") params.set("nature", n);
     router.push(`/conversations?${params.toString()}`);
   }
-
-  // Un flux déjà vu (onglet actif) est à zéro, et un indicateur à zéro écrit
-  // « 0 » (02-composants) — jamais une cellule vide, qui se lirait comme une
-  // donnée manquante. Le stock, lui, s'affiche toujours.
-  const flux = (slug: ConversationFilterSlug, n: number) =>
-    slug === filter ? 0 : n;
 
   return (
     <>
@@ -86,41 +128,31 @@ export function ConversationFilters({
         value={filter}
         onChange={(v) => go({ filter: v })}
         tabs={[
-          { key: "sans-sujet", label: "à trier", count: badges.unsorted },
-          {
-            key: "suivies",
-            label: "suivies",
-            count: flux("suivies", badges.followed),
-          },
-          {
-            key: "ignorees",
-            label: "ignorées",
-            count: flux("ignorees", badges.ignored),
-          },
+          { key: "a-traiter", label: "à traiter", count: rangs.aTraiter },
+          { key: "a-classer", label: "à classer", count: rangs.aClasser },
+          { key: "ignorees", label: "ignorées", count: rangs.ignorees },
         ]}
       />
 
       <div
         role="group"
-        aria-label="Canal"
+        aria-label="Affiner"
         className="flex gap-2 px-4 pt-3 pb-0.5"
       >
-        {CHANNEL_OPTIONS.map((opt) => {
-          const active = opt.value === channel;
-          const Icon = opt.icon;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => go({ channel: opt.value })}
-              aria-pressed={active}
-              className={puce(active)}
-            >
-              {Icon ? <Icon className="size-3.5 flex-none" /> : null}
-              {opt.label}
-            </button>
-          );
-        })}
+        <PuceChoix
+          repos="Canal"
+          value={channel}
+          neutre="tous"
+          options={CANAUX}
+          onChange={(v) => go({ channel: v })}
+        />
+        <PuceChoix
+          repos="Nature"
+          value={nature}
+          neutre="toutes"
+          options={NATURES}
+          onChange={(v) => go({ nature: v })}
+        />
       </div>
     </>
   );

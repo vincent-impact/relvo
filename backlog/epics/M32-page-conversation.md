@@ -28,8 +28,8 @@ sujet et ses gestes.
 
 | #     | Item | État |
 | ----- | ---- | ---- |
-| M32.1 | **La liste : trois positions.** À traiter (la conversation porte une tâche ouverte), À classer (toutes les autres), Ignorées. Les compteurs sont des totaux et ne retombent pas à zéro après lecture. Un sélecteur fin croise le canal et la nature. Le titre d'une ligne est la personne, le groupe, ou l'objet d'un fil d'e-mails à plusieurs | ⬜ |
-| M32.2 | **Les sujets en cours se lisent sur la ligne** : un badge de couleur par sujet ouvert de la conversation ; rien quand il n'y en a pas | ⬜ |
+| M32.1 | **La liste : trois positions.** À traiter (la conversation porte une tâche ouverte), À classer (toutes les autres), Ignorées. Les compteurs sont des totaux et ne retombent pas à zéro après lecture. Un sélecteur fin croise le canal et la nature. Le titre d'une ligne est la personne, le groupe, ou l'objet d'un fil d'e-mails à plusieurs. **Livré** : le rang se déduit des tâches ouvertes (`conversationFilterWhere`, `getConversationRangs`) ; le sélecteur fin borne la liste comme les totaux ; « à traiter » s'ouvre par défaut, les anciens liens mènent à « à classer » ; un fil à plusieurs montre ses participants à la place de l'aperçu ; glisser une ligne à droite ouvre la conversation sur son onglet Sujets. Les pastilles de passage disparaissent | ✅ |
+| M32.2 | **Les sujets en cours se lisent sur la ligne** : un badge de couleur par sujet ouvert de la conversation ; rien quand il n'y en a pas. **Livré** : trois badges au plus, puis « +N » ; dans « ignorées », la ligne dit à la place qui a ignoré, et la nature | ✅ |
 | M32.3 | **L'en-tête de la page.** L'icône du contact (un appui ouvre sa fiche), son nom, son entreprise si elle existe, l'icône du canal et son identifiant. Pour un groupe ou un fil à plusieurs, un sélecteur déplie les participants | ⬜ |
 | M32.4 | **La zone de lecture rapide** : le rang et la nature, le titre et le résumé de l'actualité, posés sur le ciel et distincts du corps | ⬜ |
 | M32.5 | **Trois onglets** : Fil, Tâches, Sujets | ⬜ |

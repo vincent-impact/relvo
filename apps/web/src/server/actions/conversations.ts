@@ -3,6 +3,7 @@
 import {
   type ChannelType,
   type ConversationFilter,
+  type TriageNature,
   createSubjectFromConversation,
   ignoreConversation,
   listConversationItems,
@@ -121,6 +122,7 @@ export async function loadConversationsAction(
   filter: ConversationFilter,
   channelType: ChannelType | undefined,
   cursor: string | null,
+  nature?: TriageNature,
 ): Promise<
   | {
       ok: true;
@@ -132,6 +134,7 @@ export async function loadConversationsAction(
     listConversationItems(db, {
       filter,
       channelType,
+      nature,
       cursor: cursor ?? undefined,
       limit: CONVERSATIONS_PAGE_SIZE,
     }),

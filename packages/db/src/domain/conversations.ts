@@ -8,6 +8,7 @@ import {
   IgnoreReason,
   MessageDirection,
   SubjectStatus,
+  TaskStatus,
   TriageConfidence,
   TriageNature,
   TriageVerdict,
@@ -25,6 +26,7 @@ import { assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import {
   ADRESSE_SOI,
+  CLE_FIL,
   type RangementEmail,
   cleDuFil,
   fournisseurDonneLeFil,
@@ -710,7 +712,19 @@ export async function getConversation(db: TenantDb, id: string) {
 }
 
 /** Les trois filtres de la surface de tri (cf. 02-modele-donnees §5bis). */
-export type ConversationFilter = "unsorted" | "followed" | "ignored";
+/**
+ * Les filtres de la liste. Les trois RANGS de la page Conversations (M32.1) :
+ * `a_traiter` — la conversation porte une tâche ouverte —, `a_classer` —
+ * toutes les autres conversations actives —, `ignored`. `unsorted` et
+ * `followed` sont les filtres d'avant : le compteur « sans sujet » et
+ * l'échange s'en servent encore.
+ */
+export type ConversationFilter =
+  | "a_traiter"
+  | "a_classer"
+  | "unsorted"
+  | "followed"
+  | "ignored";
 
 /**
  * Liste des conversations, plus récente en tête.
@@ -723,9 +737,27 @@ export type ConversationFilter = "unsorted" | "followed" | "ignored";
  * sans sujet par conception, et un `some` ferait rester ces conversations dans
  * le KPI pour toujours.
  */
-function conversationFilterWhere(filter: ConversationFilter) {
+function conversationFilterWhere(
+  filter: ConversationFilter,
+): Prisma.ConversationWhereInput {
   if (filter === "ignored") {
     return { status: ConversationStatus.ignored };
+  }
+  // LE RANG SE DÉDUIT (M30.3, M32.1) : « à traiter » dès qu'une tâche ouverte
+  // tient à la conversation, « à classer » sinon. Rien n'est jugé à part.
+  if (filter === "a_traiter") {
+    return {
+      status: ConversationStatus.active,
+      tasks: { some: { status: TaskStatus.open } },
+    };
+  }
+  if (filter === "a_classer") {
+    return {
+      status: ConversationStatus.active,
+      tasks: { none: { status: TaskStatus.open } },
+      // Un fil de messagerie vidé sort des listes jusqu'à son prochain message.
+      lastMessageId: { not: null },
+    };
   }
   // « Suivies » : conversations actives dont le dernier message EST couvert par
   // un sujet (le complément exact de « Sans sujet »).
@@ -802,6 +834,23 @@ export type ConversationListItem = {
    * plusieurs sujets ». Vide = pas de confirmation, on écarte directement.
    */
   listeningSubjects: { id: string; title: string }[];
+  /**
+   * Les sujets EN COURS de la conversation (M32.2) : ceux, ouverts, qui
+   * portent de ses messages — un badge de couleur chacun sur sa ligne. Vide,
+   * la ligne n'affiche rien.
+   */
+  sujets: {
+    id: string;
+    title: string;
+    folderSlug: string | null;
+    folderColor: string | null;
+  }[];
+  /** Ce qu'elle est : avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
+  genre: "personne" | "groupe" | "fil";
+  /** FIL à plusieurs : ses participants, par leur nom quand ils ont une fiche. */
+  participants: string[];
+  /** La nature tenue ; à défaut celle du dernier avis de tri. */
+  nature: TriageNature | null;
   /** Le dernier verdict de Relvo sur ce fil, ou null s'il ne l'a pas encore lu. */
   triage: ConversationTriage | null;
   /** Raison et acteur de l'ignorance (statut `ignored`), sinon null. */
@@ -834,8 +883,12 @@ const CONVERSATION_ITEM_INCLUDE = {
     select: { content: true, subjectLine: true, subjectId: true },
   },
   subjects: {
-    where: { closingMessageId: null },
-    select: { subject: { select: { id: true, title: true } } },
+    select: {
+      closingMessageId: true,
+      subject: {
+        select: { id: true, title: true, status: true, folderId: true },
+      },
+    },
   },
   // Un message reçu, non lu, qui mentionne le dirigeant (M29.2) : un seul suffit.
   messages: {
@@ -936,6 +989,43 @@ async function avecMentionsLisibles(
   return items.map((it, i) => ({ ...it, preview: textes[i] ?? it.preview }));
 }
 
+/**
+ * Ce qu'une ligne montre en plus (M32.1, M32.2) : la couleur de chaque sujet
+ * en cours — celle du premier niveau de son dossier —, et, pour un fil à
+ * plusieurs, ses participants par leur nom. Deux requêtes au plus pour la
+ * page, aucune quand rien ne le demande.
+ */
+async function avecSujetsEtNoms(
+  db: TenantDb,
+  items: ConversationListItem[],
+): Promise<ConversationListItem[]> {
+  if (items.some((it) => it.sujets.length > 0)) {
+    const tree = await loadFolderTree(db);
+    for (const it of items) {
+      it.sujets = it.sujets.map((s) => {
+        // `folderSlug` porte encore l'identifiant du dossier (`toConversationListItem`).
+        const p = presentationDe(tree, s.folderSlug);
+        return {
+          ...s,
+          folderSlug: p?.slug ?? null,
+          folderColor: p?.color ?? null,
+        };
+      });
+    }
+  }
+  const fils = items.filter((it) => it.genre === "fil");
+  if (fils.length > 0) {
+    const resolver = await buildContactResolver(db);
+    for (const it of fils) {
+      it.participants = it.participants.map((raw) => {
+        const c = resolver.match(raw, it.channelType);
+        return c ? contactDisplayName(c) : raw;
+      });
+    }
+  }
+  return items;
+}
+
 async function attachRegisteredContacts(
   db: TenantDb,
   items: ConversationListItem[],
@@ -984,10 +1074,26 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
     unreadCount: c._count.messages,
     mentioned: c.messages.length > 0,
     lastMessageSorted: c.lastMessage?.subjectId != null,
-    listeningSubjects: c.subjects.map((s) => ({
-      id: s.subject.id,
-      title: s.subject.title,
-    })),
+    listeningSubjects: c.subjects
+      .filter((s) => s.closingMessageId === null)
+      .map((s) => ({ id: s.subject.id, title: s.subject.title })),
+    // La couleur vient de l'arbre des dossiers : posée par `avecSujetsEtNoms`.
+    sujets: c.subjects
+      .filter((s) => s.subject.status === SubjectStatus.open)
+      .map((s) => ({
+        id: s.subject.id,
+        title: s.subject.title,
+        folderSlug: s.subject.folderId,
+        folderColor: null,
+      })),
+    genre:
+      c.type === ConversationType.whatsapp_group
+        ? "groupe"
+        : c.key.startsWith(CLE_FIL) || c.participantsRaw.length >= 2
+          ? "fil"
+          : "personne",
+    participants: c.participantsRaw,
+    nature: c.nature ?? c.triageNature,
     triage: triageOf(c),
     ignore: ignoreOf(c),
     unimported: unimportedOf(c),
@@ -1043,6 +1149,8 @@ export async function listConversationItems(
   opts: {
     filter?: ConversationFilter;
     channelType?: ChannelType;
+    /** La nature tenue ; à défaut celle du dernier avis (le sélecteur fin, M32.1). */
+    nature?: TriageNature;
     cursor?: string;
     limit?: number;
   } = {},
@@ -1052,20 +1160,61 @@ export async function listConversationItems(
   const rows = await db.conversation.findMany({
     ...args,
     where: {
-      ...conversationFilterWhere(opts.filter ?? "unsorted"),
-      ...(opts.channelType
-        ? { channel: { is: { type: opts.channelType } } }
-        : {}),
+      AND: [
+        conversationFilterWhere(opts.filter ?? "unsorted"),
+        opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
+        opts.nature ? deNature(opts.nature) : {},
+      ],
     },
     orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
     include: CONVERSATION_ITEM_INCLUDE,
   });
   const page = toPage(rows, limit);
-  const items = await attachRegisteredContacts(
+  const items = await avecSujetsEtNoms(
     db,
-    await avecMentionsLisibles(db, page.items.map(toConversationListItem)),
+    await attachRegisteredContacts(
+      db,
+      await avecMentionsLisibles(db, page.items.map(toConversationListItem)),
+    ),
   );
   return { items, nextCursor: page.nextCursor };
+}
+
+/** Une conversation de cette nature : la nature tenue, sinon celle du dernier avis. */
+function deNature(nature: TriageNature): Prisma.ConversationWhereInput {
+  return { OR: [{ nature }, { nature: null, triageNature: nature }] };
+}
+
+/** Les trois totaux du sélecteur de la page Conversations (M32.1). */
+export type ConversationRangs = {
+  aTraiter: number;
+  aClasser: number;
+  ignorees: number;
+};
+
+/**
+ * Combien de conversations dans chaque rang — des TOTAUX : ils ne retombent
+ * pas à zéro quand on a regardé. Le sélecteur fin (canal, nature) les borne
+ * comme il borne la liste.
+ */
+export async function getConversationRangs(
+  db: TenantDb,
+  opts: { channelType?: ChannelType; nature?: TriageNature } = {},
+): Promise<ConversationRangs> {
+  const borne: Prisma.ConversationWhereInput[] = [
+    opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
+    opts.nature ? deNature(opts.nature) : {},
+  ];
+  const compter = (filter: ConversationFilter) =>
+    db.conversation.count({
+      where: { AND: [conversationFilterWhere(filter), ...borne] },
+    });
+  const [aTraiter, aClasser, ignorees] = await Promise.all([
+    compter("a_traiter"),
+    compter("a_classer"),
+    compter("ignored"),
+  ]);
+  return { aTraiter, aClasser, ignorees };
 }
 
 /**
@@ -1084,9 +1233,12 @@ export async function listSubjectConversationRows(
     orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
     include: CONVERSATION_ITEM_INCLUDE,
   });
-  return attachRegisteredContacts(
+  return avecSujetsEtNoms(
     db,
-    await avecMentionsLisibles(db, rows.map(toConversationListItem)),
+    await attachRegisteredContacts(
+      db,
+      await avecMentionsLisibles(db, rows.map(toConversationListItem)),
+    ),
   );
 }
 

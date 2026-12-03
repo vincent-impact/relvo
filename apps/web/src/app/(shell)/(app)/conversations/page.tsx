@@ -1,11 +1,5 @@
 import { Suspense } from "react";
-import { after } from "next/server";
-import {
-  getConversationBadges,
-  listConversationItems,
-  markConversationFilterSeen,
-  type SeenConversationFilter,
-} from "@relvo/db";
+import { getConversationRangs, listConversationItems } from "@relvo/db";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { ConversationFilters } from "@/components/conversations/conversation-filters";
 import { ConversationList } from "@/components/conversations/conversation-list";
@@ -16,52 +10,46 @@ import {
   CONVERSATIONS_PAGE_SIZE,
   CONVERSATION_CHANNEL_SLUGS,
   CONVERSATION_FILTER_SLUGS,
+  CONVERSATION_NATURE_SLUGS,
   type ConversationChannelSlug,
   type ConversationFilterSlug,
+  type ConversationNatureSlug,
   parseChannelSlug,
   parseFilterSlug,
+  parseNatureSlug,
   toConversationRowData,
 } from "@/lib/conversation-row";
-import { getTenantDb, requireAccountId } from "@/server/auth-context";
+import { getTenantDb } from "@/server/auth-context";
 
-/** Les onglets qui se « voient » : leur pastille tombe une fois l'onglet ouvert. */
-const SEEN_FILTERS: Partial<
-  Record<ConversationFilterSlug, SeenConversationFilter>
-> = { suivies: "followed", ignorees: "ignored" };
-
-// Conversations (M6bis.8) — la surface de TRI, hors navigation : on y arrive par
-// le KPI « Sans sujet » de la page Sujets et par l'onglet du dock. Elle a
-// remplacé `/messages` (redirigée), qui raisonnait en MESSAGES orphelins alors
-// que le tri se décide par CONVERSATION (déterministe, calculé à la réception).
+// Conversations (M32.1) — la liste, par RANG : « à traiter » (la conversation
+// porte une tâche ouverte), « à classer » (toutes les autres), « ignorées ».
+// Le rang se déduit des tâches, il n'est jugé nulle part ; les trois compteurs
+// sont des totaux, ils ne retombent pas à zéro quand on a regardé.
 //
-// Le filtre vit dans l'URL (`?filtre=…`) : la page est linkable, et c'est la
-// BASE qui filtre — jamais un tri côté navigateur sur une liste tronquée par la
-// pagination. Le second filtre `?canal=` (email/WhatsApp) a été retiré le
-// 2026-07-20 : cf. `conversation-filters.tsx`.
+// Les filtres vivent dans l'URL (`?filtre=`, `?canal=`, `?nature=`) : la page
+// est linkable, et c'est la BASE qui filtre — jamais un tri côté navigateur
+// sur une liste tronquée par la pagination.
 //
-// PERF (M9.19) : le hero (compteur) s'affiche instantanément ; la liste stream
-// dans un <Suspense>.
-//
-// LES PASTILLES du sélecteur (M7, tranche 4) : « Sans sujet » est un stock,
-// « Suivies » et « Ignorées » un flux de ce que Relvo y a rangé depuis le
-// dernier passage. Ouvrir l'un de ces deux onglets MARQUE le passage — après la
-// réponse, pour ne pas la retarder — et seulement s'il y avait quelque chose à
-// voir : le rafraîchissement périodique ne réécrit pas le compte pour rien.
+// PERF (M9.19) : le hero s'affiche instantanément ; la liste stream dans un
+// <Suspense>.
 
 async function List({
   filter,
   channel,
+  nature,
 }: {
   filter: ConversationFilterSlug;
   channel: ConversationChannelSlug;
+  nature: ConversationNatureSlug;
 }) {
   const db = await getTenantDb();
   const page = await listConversationItems(db, {
     filter: CONVERSATION_FILTER_SLUGS[filter],
     channelType: CONVERSATION_CHANNEL_SLUGS[channel],
+    nature: CONVERSATION_NATURE_SLUGS[nature],
     limit: CONVERSATIONS_PAGE_SIZE,
   });
-  // « Rien à trier » (le travail est fait) n'est pas « aucune conversation »
+  // « Rien à traiter » (le travail est fait) n'est pas « aucune conversation »
   // (rien n'est encore arrivé : un compte neuf, sans boîte reliée). Le second
   // cas se guide, dans la voix de Relvo, vers Canaux.
   const noneAtAll =
@@ -71,9 +59,10 @@ async function List({
       <ConversationList
         // La clé force un remontage à chaque changement de filtre/canal : l'état
         // local (scroll infini, retraits optimistes) appartient à la vue affichée.
-        key={`${filter}:${channel}`}
+        key={`${filter}:${channel}:${nature}`}
         filter={filter}
         channel={channel}
+        nature={nature}
         initialItems={page.items.map(toConversationRowData)}
         initialCursor={page.nextCursor}
         noneAtAll={noneAtAll}
@@ -85,34 +74,35 @@ async function List({
 export default async function ConversationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filtre?: string; canal?: string }>;
+  searchParams: Promise<{ filtre?: string; canal?: string; nature?: string }>;
 }) {
-  const { filtre, canal } = await searchParams;
+  const { filtre, canal, nature: natureParam } = await searchParams;
   const filter = parseFilterSlug(filtre);
   const channel = parseChannelSlug(canal);
+  const nature = parseNatureSlug(natureParam);
 
-  const [accountId, db] = await Promise.all([
-    requireAccountId(),
-    getTenantDb(),
-  ]);
-  const badges = await getConversationBadges(db, accountId);
-
-  const seen = SEEN_FILTERS[filter];
-  if (seen && badges[seen] > 0) {
-    after(() => markConversationFilterSeen(db, accountId, seen));
-  }
+  const db = await getTenantDb();
+  const rangs = await getConversationRangs(db, {
+    channelType: CONVERSATION_CHANNEL_SLUGS[channel],
+    nature: CONVERSATION_NATURE_SLUGS[nature],
+  });
 
   return (
     <Screen>
       <PollRefresh />
-      {/* Pas de sous-titre : l'indicateur cerclé, juste dessous, dit déjà « 5 à
-          trier », et l'état vide de la liste dit « tout est couvert ». */}
+      {/* Pas de sous-titre : l'indicateur cerclé, juste dessous, dit déjà
+          « 14 à traiter », et l'état vide de la liste dit le reste. */}
       <RelvoHeader title="Conversations" className="pb-[46px]" />
 
-      <ConversationFilters filter={filter} channel={channel} badges={badges} />
+      <ConversationFilters
+        filter={filter}
+        channel={channel}
+        nature={nature}
+        rangs={rangs}
+      />
 
       <Suspense fallback={<RowsSkeleton count={5} />}>
-        <List filter={filter} channel={channel} />
+        <List filter={filter} channel={channel} nature={nature} />
       </Suspense>
     </Screen>
   );

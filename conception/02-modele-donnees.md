@@ -113,13 +113,7 @@ de chaque message et de chaque tâche : c'est ce qui permet de **défaire** la b
 conversations d'avant renaissent telles qu'elles étaient, et ce qui est arrivé depuis se range
 par l'objet et ses destinataires.
 
-Il porte enfin le **dernier passage** de l'utilisateur sur les onglets « Suivies » et
-« Ignorées » de Conversations. Ces deux horodatages servent aux **pastilles** du sélecteur :
-elles comptent ce que Relvo a rangé dans l'onglet depuis, et tombent quand l'onglet est vu.
-« Sans sujet » n'a pas d'horodatage : sa pastille est un stock, le résidu de Relvo, qui ne se
-vide qu'en triant. Une visite n'est pas une décision, elle n'est pas journalisée.
-
-Il porte de même le **dernier passage sur l'accueil**, qui borne « depuis votre dernière
+Il porte enfin le **dernier passage sur l'accueil**, qui borne « depuis votre dernière
 visite » dans les dernières nouvelles (`05 §11.12`) : le résumé compte ce que le journal a
 enregistré depuis, et l'horodatage avance quand l'accueil est vu.
 
@@ -373,6 +367,10 @@ Ce qui est arrivé après est à lire à la lecture suivante. Vide tant qu'aucun
 lieu : le repère est alors la date du dernier avis. Sur un groupe, l'avis est celui du
 **groupe** : une lecture qui ne trouve rien à faire ne l'écrase pas, elle se note au journal
 (cf. `05 §1.2`).
+
+**Le rang d'une conversation se déduit**, il n'est stocké nulle part : « à traiter » dès qu'une
+tâche ouverte tient à elle, « à classer » sinon, « ignorée » à part. La liste de Conversations
+compte chaque rang en totaux : regarder n'est pas traiter, un compteur ne tombe pas à la visite.
 
 Sur une conversation orpheline, Relvo dépose son **avis de tri** en deux parts — l'**action** :
 à traiter, à considérer, rien à faire ; la **nature**, toujours posée : professionnel, publicité,

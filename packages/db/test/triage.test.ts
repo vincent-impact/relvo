@@ -6,7 +6,6 @@ import {
   EVENT_TYPES,
   applyTriageMatter,
   createSubject,
-  getConversationBadges,
   getTriageProjection,
   hasAiSolicitationForMessage,
   ignoreConversation,
@@ -17,7 +16,6 @@ import {
   logAiSolicitation,
   logTriageFailure,
   openSubjectOnConversation,
-  markConversationFilterSeen,
   prisma,
   reactivateConversation,
   recordTriageVerdict,
@@ -925,7 +923,7 @@ describe("profil de l'expéditeur", () => {
   });
 });
 
-describe("faire taire une source, et les pastilles", () => {
+describe("faire taire une source", () => {
   it("Relvo ignore un fil avec sa catégorie pour raison ; réactiver efface la raison, pas le verdict", async () => {
     const { db, channel } = await makeAccount("m@test.fr");
     const { message } = await mail(db, channel.id, "e1", {
@@ -988,117 +986,5 @@ describe("faire taire une source, et les pastilles", () => {
     });
     expect(c.ignoredByActor).toBe(Actor.user);
     expect(c.ignoreReason).toBeNull();
-  });
-
-  it("les pastilles : « Sans sujet » est un stock, « Suivies » et « Ignorées » un flux depuis le dernier passage", async () => {
-    const { db, account, channel } = await makeAccount("o@test.fr");
-    const existant = await createSubject(db, { title: "Retard livraison" });
-
-    // 1. ignorée par Relvo
-    const a = await mail(db, channel.id, "a", { subjectLine: "Promo" });
-    await recordTriageVerdict(db, {
-      conversationId: a.message.conversationId,
-      messageId: a.message.id,
-      verdict: "noise",
-      nature: "advertising",
-      confidence: "high",
-      reason: "Promo.",
-      source: "model",
-    });
-    await ignoreConversation(db, a.message.conversationId, {
-      reason: "advertising",
-      actor: Actor.ai,
-    });
-    // 2. ouverte en sujet
-    const b = await mail(db, channel.id, "b", { subjectLine: "Rupture" });
-    await recordTriageVerdict(db, {
-      conversationId: b.message.conversationId,
-      messageId: b.message.id,
-      verdict: "matter",
-      confidence: "high",
-      reason: "Une validation attendue.",
-      source: "model",
-    });
-    await applyTriageMatter(db, {
-      conversationId: b.message.conversationId,
-      messageId: b.message.id,
-      title: "Rupture",
-    });
-    // 3. rattachée
-    const c = await mail(db, channel.id, "c", { subjectLine: "RE: palette" });
-    await recordTriageVerdict(db, {
-      conversationId: c.message.conversationId,
-      messageId: c.message.id,
-      verdict: "matter",
-      confidence: "high",
-      reason: "Prolonge le retard.",
-      source: "model",
-    });
-    await applyTriageMatter(db, {
-      conversationId: c.message.conversationId,
-      messageId: c.message.id,
-      existingSubjectReference: existant.reference,
-    });
-    // 4. laissée à trier (incertain)
-    const d = await mail(db, channel.id, "d", { subjectLine: "Question" });
-    await recordTriageVerdict(db, {
-      conversationId: d.message.conversationId,
-      messageId: d.message.id,
-      verdict: "uncertain",
-      confidence: "low",
-      reason: "Pas clair.",
-      source: "model",
-    });
-    // 5. jamais lue par Relvo
-    await mail(db, channel.id, "e", { subjectLine: "Non lue" });
-    // 6. ignorée par l'utilisateur, hors du compte de Relvo
-    const f = await mail(db, channel.id, "f", { subjectLine: "Perso" });
-    await ignoreConversation(db, f.message.conversationId);
-
-    // Jamais passé : tout ce que Relvo a rangé est nouveau. Le stock compte
-    // TOUTES les conversations sans sujet, lues ou non (d, e) ; le geste de
-    // l'utilisateur (f) ne compte pas dans « Ignorées ».
-    expect(await getConversationBadges(db, account.id)).toEqual({
-      unsorted: 2,
-      followed: 2,
-      ignored: 1,
-    });
-
-    // L'onglet « Suivies » vu : son flux tombe, le reste ne bouge pas.
-    await markConversationFilterSeen(db, account.id, "followed");
-    expect(await getConversationBadges(db, account.id)).toEqual({
-      unsorted: 2,
-      followed: 0,
-      ignored: 1,
-    });
-    await markConversationFilterSeen(db, account.id, "ignored");
-    expect(await getConversationBadges(db, account.id)).toMatchObject({
-      followed: 0,
-      ignored: 0,
-    });
-
-    // Relvo range un nouveau fil après le passage : le flux repart de 1. Trier
-    // à la main le stock ne touche pas les flux.
-    const g = await mail(db, channel.id, "g", { subjectLine: "Pub" });
-    await recordTriageVerdict(db, {
-      conversationId: g.message.conversationId,
-      messageId: g.message.id,
-      verdict: "noise",
-      nature: "advertising",
-      confidence: "high",
-      reason: "Promotion.",
-      source: "model",
-    });
-    await ignoreConversation(db, g.message.conversationId, {
-      reason: "advertising",
-      note: "Promotion.",
-      actor: "ai",
-    });
-    await ignoreConversation(db, d.message.conversationId);
-    expect(await getConversationBadges(db, account.id)).toEqual({
-      unsorted: 1,
-      followed: 0,
-      ignored: 1,
-    });
   });
 });

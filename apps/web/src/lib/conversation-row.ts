@@ -149,6 +149,17 @@ export type ConversationRowData = {
   ignored: boolean;
   /** Sujets écoutant encore ce fil — nomment la confirmation du swipe gauche. */
   listeningSubjects: { id: string; title: string }[];
+  /** Les sujets en cours de la conversation : un badge de couleur chacun (M32.2). */
+  sujets: {
+    id: string;
+    title: string;
+    folderSlug: string | null;
+    folderColor: string | null;
+  }[];
+  /** Avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
+  genre: "personne" | "groupe" | "fil";
+  /** Fil à plusieurs : ses participants, par leur nom. */
+  participants: string[];
   /** Le dernier verdict de Relvo, ou null s'il n'a pas encore lu ce fil. */
   relvo: RelvoVerdictData | null;
   /** Raison et auteur de l'ignorance (filtre « Ignorées »), sinon null. */
@@ -172,6 +183,9 @@ export function toConversationRowData(
     mentioned: item.mentioned,
     ignored: item.status === "ignored",
     listeningSubjects: item.listeningSubjects,
+    sujets: item.sujets,
+    genre: item.genre,
+    participants: item.participants,
     relvo: toRelvoVerdictData(item.triage),
     ignore: toIgnoreData(item.ignore, item.triage, item.unimported),
   };
@@ -225,27 +239,33 @@ export function toThreadMessageData(
 }
 
 // ── Filtres portés par l'URL ────────────────────────────────────────────────
-// L'URL est la source de vérité du filtre : la page reste LINKABLE (le KPI
-// « Sans sujet » pointe droit sur `?filtre=sans-sujet`), le retour arrière
+// L'URL est la source de vérité : la page reste LINKABLE, le retour arrière
 // retrouve le bon onglet, et c'est la base qui filtre — pas le navigateur.
+//
+// LE GRAND SÉLECTEUR (M32.1) a trois positions : À TRAITER (la conversation
+// porte une tâche ouverte), À CLASSER (toutes les autres), IGNORÉES. Les
+// anciens liens `?filtre=sans-sujet` et `?filtre=suivies` mènent à « à classer ».
 
 export const CONVERSATION_FILTER_SLUGS = {
-  "sans-sujet": "unsorted",
-  suivies: "followed",
+  "a-traiter": "a_traiter",
+  "a-classer": "a_classer",
   ignorees: "ignored",
 } as const satisfies Record<string, ConversationFilter>;
 
 export type ConversationFilterSlug = keyof typeof CONVERSATION_FILTER_SLUGS;
 
+const ANCIENS_FILTRES: Record<string, ConversationFilterSlug> = {
+  "sans-sujet": "a-classer",
+  suivies: "a-classer",
+};
+
 export function parseFilterSlug(raw?: string | null): ConversationFilterSlug {
-  return raw && raw in CONVERSATION_FILTER_SLUGS
-    ? (raw as ConversationFilterSlug)
-    : "sans-sujet";
+  if (raw && raw in CONVERSATION_FILTER_SLUGS)
+    return raw as ConversationFilterSlug;
+  return (raw && ANCIENS_FILTRES[raw]) || "a-traiter";
 }
 
-// Filtre CANAL (`?canal=`) — rétabli le 2026-07-24 à la demande produit : sur une
-// surface de tri, pouvoir isoler « seulement mes e-mails » ou « seulement
-// WhatsApp » aide quand un canal domine le flux. « tous » = pas de contrainte.
+// LE SÉLECTEUR FIN croise le canal (`?canal=`) et la nature (`?nature=`).
 export const CONVERSATION_CHANNEL_SLUGS = {
   tous: undefined,
   email: "email",
@@ -258,4 +278,21 @@ export function parseChannelSlug(raw?: string | null): ConversationChannelSlug {
   return raw && raw in CONVERSATION_CHANNEL_SLUGS
     ? (raw as ConversationChannelSlug)
     : "tous";
+}
+
+export const CONVERSATION_NATURE_SLUGS = {
+  toutes: undefined,
+  professionnel: "professional",
+  personnel: "personal",
+  publicite: "advertising",
+  automatique: "automatic",
+  indesirable: "unwanted",
+} as const satisfies Record<string, NatureCle | undefined>;
+
+export type ConversationNatureSlug = keyof typeof CONVERSATION_NATURE_SLUGS;
+
+export function parseNatureSlug(raw?: string | null): ConversationNatureSlug {
+  return raw && raw in CONVERSATION_NATURE_SLUGS
+    ? (raw as ConversationNatureSlug)
+    : "toutes";
 }

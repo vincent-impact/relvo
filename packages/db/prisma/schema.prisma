@@ -367,10 +367,10 @@ model Account {
   /// assistant. Réglage de l'utilisateur (Préférences) ; un administrateur
   /// peut le couper à tout moment depuis le backoffice.
   assistantEnabled      Boolean     @default(true) @map("assistant_enabled")
-  /// Dernier passage de l'utilisateur sur les onglets « Suivies » et « Ignorées »
-  /// de Conversations. Sert aux PASTILLES : ce que Relvo y a rangé depuis. Le
-  /// stock « Sans sujet » n'a pas d'horodatage — il se vide en triant, pas en
-  /// regardant. Null = jamais passé : tout ce que Relvo a rangé est nouveau.
+  /// PLUS LUES (M32.1) : la liste de Conversations montre des totaux, plus
+  /// des pastilles qui tombent à la visite. Les deux colonnes restent le temps
+  /// d'un déploiement — les retirer avec le code qui les lisait couperait les
+  /// lectures du compte pendant la bascule de version.
   followedSeenAt        DateTime?   @map("followed_seen_at")
   ignoredSeenAt         DateTime?   @map("ignored_seen_at")
   /// Dernier passage sur l'accueil : borne « depuis votre dernière visite » des

@@ -23,7 +23,6 @@ import {
   RelvoSentence,
 } from "@/components/shared/relvo-block";
 import { SwipeRow } from "@/components/shared/swipe-row";
-import { ConversationTriageDialog } from "@/components/conversations/conversation-triage-dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,10 +36,13 @@ import {
 import {
   CONVERSATION_CHANNEL_SLUGS,
   CONVERSATION_FILTER_SLUGS,
+  CONVERSATION_NATURE_SLUGS,
   type ConversationChannelSlug,
   type ConversationFilterSlug,
+  type ConversationNatureSlug,
   type ConversationRowData,
 } from "@/lib/conversation-row";
+import { folderVisual } from "@/lib/folders";
 import { initialsFor } from "@/lib/display";
 import { guessContactKind } from "@/lib/contact-avatar";
 import { ContactAvatarIcon } from "@/components/contacts/contact-avatar-icon";
@@ -49,17 +51,21 @@ import { ListPanel } from "@/components/shared/list-panel";
 import Link from "next/link";
 import { AvisBadges } from "@/components/conversations/avis-badges";
 
-// Liste /conversations (M6bis.8) — la surface de TRI, hors navigation, atteinte
-// par le KPI « Sans sujet » de la page Sujets.
+// Liste /conversations (M32.1, M32.2) — une ligne par conversation : son
+// titre (la personne, le groupe, ou l'objet d'un fil d'e-mails à plusieurs),
+// son canal et l'aperçu de son dernier message — ou ses participants, pour un
+// fil —, et un badge de couleur par SUJET EN COURS. Sans sujet en cours, rien
+// ne s'affiche : aucun badge « sans sujet ».
 //
 // Ne rend QUE les lignes : les filtres vivent dans l'URL et sont rendus par
 // `ConversationFilters`, hors du <Suspense> de la liste. Changer de filtre est
 // donc une NAVIGATION — la page remonte ce composant (clé), et l'état local
 // (scroll infini, retraits optimistes) repart proprement du filtre affiché.
 //
-// Swipe gauche = Ignorer (rouge) — on écarte la SOURCE, pas le message. Dans le
-// filtre « Ignorées », le même geste devient Réactiver (vert) : se dédire doit
-// coûter exactement le même effort que faire taire.
+// Swipe gauche = Ignorer — on écarte la SOURCE, pas le message. Dans le filtre
+// « Ignorées », le même geste devient Réactiver : se dédire doit coûter
+// exactement le même effort que faire taire. Swipe droite = Classer : il ouvre
+// la conversation sur son onglet Sujets, le seul endroit où l'on affecte.
 
 const CHANNEL: Record<string, { label: string; icon: Picto }> = {
   email: { label: "E-mail", icon: Envelope },
@@ -83,17 +89,17 @@ function ChannelTag({ type }: { type: string }) {
   );
 }
 
-// Vides HONNÊTES : « rien à trier » (le travail est fait) n'est pas « aucune
+// Vides HONNÊTES : « rien à traiter » (le travail est fait) n'est pas « aucune
 // conversation » (il n'y a rien du tout). Confondre les deux ferait croire à une
 // perte de données le jour où l'ingestion tombe en panne.
 const EMPTY: Record<ConversationFilterSlug, { title: string; hint: string }> = {
-  "sans-sujet": {
-    title: "Rien à trier",
-    hint: "Toutes vos conversations actives sont couvertes par un sujet.",
+  "a-traiter": {
+    title: "Rien à traiter",
+    hint: "Aucune conversation ne porte de tâche à faire.",
   },
-  suivies: {
-    title: "Aucune conversation suivie",
-    hint: "Les conversations couvertes par un sujet ouvert apparaîtront ici.",
+  "a-classer": {
+    title: "Rien à classer",
+    hint: "Les conversations sans tâche à faire apparaîtront ici.",
   },
   ignorees: {
     title: "Aucune conversation ignorée",
@@ -113,11 +119,9 @@ function ConversationRow({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [triageOpen, setTriageOpen] = useState(false);
   const unread = data.unreadCount > 0;
   // Dans « Ignorées », le geste rend la source au flux ; ailleurs il l'en sort.
   const reviving = filter === "ignorees";
-  const isEmail = data.channelType === "email";
   // Un fil ÉCOUTÉ par un ou des sujets ouverts : écarter n'est pas anodin, on
   // NOMME les sujets avant (invariant n°8). Jamais « un ou plusieurs sujets ».
   const listened = !reviving && data.listeningSubjects.length > 0;
@@ -167,18 +171,8 @@ function ConversationRow({
   // donnée supprimée. Réactivation (filtre Ignorées) : vert dans les deux cas.
   // Fil écouté → le geste ouvre d'abord la confirmation (la ligne revient en
   // place, `keepOnAct`) ; sinon il écarte directement.
-  // Swipe DROITE = classer (2026-09-07, retour bêta) — rétablit un geste retiré
-  // le 2026-07-23 au motif qu'on ne décide pas « à l'aveugle depuis la liste ».
-  // L'usage a tranché l'inverse : le tri se fait au pouce, en rafale. La pop-up
-  // ne tranche pourtant rien elle-même — elle NAVIGUE vers la conversation avec
-  // l'intention en paramètre. Deux bénéfices : on voit le fil avant de confirmer
-  // (l'objection de juillet est préservée), et surtout la MESSAGERIE peut y faire
-  // désigner le message d'ancrage, impossible depuis une ligne de liste
-  // (invariant n°13bis : pas de défaut d'ancre, l'utilisateur désigne toujours).
-  function triage(intent: "create" | "link") {
-    router.push(`/conversations/${data.id}?classer=${intent}`);
-  }
-
+  // Swipe DROITE = classer : on n'affecte qu'à un endroit, l'onglet Sujets
+  // de la conversation (M32.9) — le geste y mène, il ne tranche rien d'ici.
   const onLeft = listened ? () => setConfirmOpen(true) : swipeLeft;
   const leftAction = reviving
     ? {
@@ -207,7 +201,8 @@ function ConversationRow({
         reviving
           ? undefined
           : {
-              onAct: () => setTriageOpen(true),
+              onAct: () =>
+                router.push(`/conversations/${data.id}?onglet=sujets`),
               label: "Classer",
               icon: FolderOpen,
               tone: "brand" as const,
@@ -263,7 +258,9 @@ function ConversationRow({
           <div className="mt-0.5 flex items-center gap-2">
             <ChannelTag type={data.channelType} />
             <p className="line-clamp-1 min-w-0 flex-1 text-[12px] leading-4 font-normal text-gris">
-              {data.preview}
+              {data.genre === "fil" && data.participants.length > 0
+                ? [...data.participants, "vous"].join(", ")
+                : data.preview}
             </p>
             {/* Pastille de non-lus façon messagerie — le nombre, pas un point :
                 sur une SOURCE, savoir « 14 » plutôt que « des messages » change
@@ -287,29 +284,45 @@ function ConversationRow({
             ) : null}
           </div>
 
-          {/* L'avis de tri (M7.20), en badges : le conseil puis la nature
-              dans « à trier » — « Sans avis » si Relvo n'a pas lu ce fil —,
-              la nature dans « ignorées », précédée de « Ignorée par vous »
-              quand c'est le dirigeant. Rien si un sujet suit le fil :
-              l'avis a servi, la mémoire vivante est dans le sujet. */}
-          {data.listeningSubjects.length === 0 || data.ignored ? (
+          {/* Les sujets en cours (M32.2) : un badge de couleur chacun. Dans
+              « Ignorées », à la place : qui a ignoré, et la nature. */}
+          {data.ignored ? (
             <AvisBadges
-              relvo={data.relvo}
+              relvo={null}
               ignore={data.ignore}
               canal={data.channelType}
               className="mt-1.5"
             />
+          ) : data.sujets.length > 0 ? (
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {data.sujets.slice(0, 3).map((s) => {
+                const v = folderVisual({
+                  slug: s.folderSlug,
+                  color: s.folderColor,
+                });
+                return (
+                  <span
+                    key={s.id}
+                    className="inline-flex h-[22px] max-w-full items-center gap-1.5 rounded-(--rayon-pilule) bg-(--fond-puce) px-2 text-[11.5px] font-medium text-noir"
+                  >
+                    <i
+                      aria-hidden
+                      className="size-2 flex-none rounded-full"
+                      style={{ background: v.color }}
+                    />
+                    <span className="truncate">{s.title}</span>
+                  </span>
+                );
+              })}
+              {data.sujets.length > 3 ? (
+                <span className="inline-flex h-[22px] items-center text-[11.5px] text-gris">
+                  +{data.sujets.length - 3}
+                </span>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>
-
-      <ConversationTriageDialog
-        open={triageOpen}
-        onOpenChange={setTriageOpen}
-        isEmail={isEmail}
-        onCreate={() => triage("create")}
-        onLink={() => triage("link")}
-      />
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
@@ -361,13 +374,14 @@ function ConversationRow({
 export function ConversationList({
   filter,
   channel,
+  nature,
   initialItems,
   initialCursor,
   noneAtAll = false,
 }: {
   filter: ConversationFilterSlug;
   channel: ConversationChannelSlug;
-  /** Dans « Ignorées » : par qui, pourquoi (M25.11). */
+  nature: ConversationNatureSlug;
   initialItems: ConversationRowData[];
   initialCursor: string | null;
   /** Le compte n'a AUCUNE conversation : rien n'est encore arrivé (compte neuf). */
@@ -405,6 +419,7 @@ export function ConversationList({
       CONVERSATION_FILTER_SLUGS[filter],
       CONVERSATION_CHANNEL_SLUGS[channel],
       cursor,
+      CONVERSATION_NATURE_SLUGS[nature],
     );
     if (res.ok) {
       paged.current = true;
@@ -415,7 +430,7 @@ export function ConversationList({
     }
     setLoading(false);
     loadingRef.current = false;
-  }, [cursor, filter, channel]);
+  }, [cursor, filter, channel, nature]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -436,7 +451,7 @@ export function ConversationList({
     <div>
       {items.length === 0 && noneAtAll ? (
         // Rien n'est jamais arrivé : Relvo guide vers la première boîte, dans
-        // son bloc — « Rien à trier » laisserait croire que le travail est fait.
+        // son bloc — « Rien à traiter » laisserait croire que le travail est fait.
         <RelvoBlock className="mx-4 mt-3">
           <RelvoSentence>
             Je n’ai encore reçu aucun message. Reliez la boîte où arrivent vos

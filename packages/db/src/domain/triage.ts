@@ -15,10 +15,7 @@ import {
 } from "../generated/prisma/enums";
 import type { Prisma } from "../generated/prisma/client";
 import type { TenantDb, Tx } from "../tenant";
-import {
-  countUnsortedConversations,
-  findListeningSubjectForConversation,
-} from "./conversations";
+import { findListeningSubjectForConversation } from "./conversations";
 import { avecLaCitation, mentionsLisibles } from "./annuaire-messagerie";
 import { DomainError, assertFound } from "./errors";
 import {
@@ -1316,83 +1313,5 @@ export async function logTriageFailure(
       conversationId: input.conversationId,
       cause: input.cause ?? null,
     },
-  });
-}
-
-// ─────────────────────────────────────────────────────────────
-// Les pastilles — ce que Relvo a fait en l'absence de l'utilisateur
-// ─────────────────────────────────────────────────────────────
-
-/** Les deux onglets de Conversations qui se « voient » : un flux, pas un stock. */
-export type SeenConversationFilter = "followed" | "ignored";
-
-export type ConversationBadges = {
-  /** STOCK : toutes les conversations sans sujet — se vide en triant. */
-  unsorted: number;
-  /** FLUX : sujets ouverts ou rattachements par Relvo depuis le dernier passage. */
-  followed: number;
-  /** FLUX : conversations que Relvo a fait taire depuis le dernier passage. */
-  ignored: number;
-};
-
-/**
- * Les trois pastilles du sélecteur de Conversations. Une seule règle de
- * lecture : le chiffre dit CE QUI ATTEND l'utilisateur ici. Sur « Sans sujet »
- * c'est un travail, le résidu de Relvo — le chiffre ne tombe que quand le tri
- * est fait. Sur « Suivies » et « Ignorées » c'est un coup d'œil sur ce que
- * Relvo a rangé — le chiffre tombe quand l'onglet a été vu. Un geste de
- * l'utilisateur ne bouge jamais les deux flux : ils ne comptent que Relvo.
- */
-export async function getConversationBadges(
-  db: TenantDb,
-  accountId: string,
-): Promise<ConversationBadges> {
-  const seen = await db.account.findUnique({
-    where: { id: accountId },
-    select: { followedSeenAt: true, ignoredSeenAt: true },
-  });
-  const followedSince = seen?.followedSeenAt ?? undefined;
-  const ignoredSince = seen?.ignoredSeenAt ?? undefined;
-  const [unsorted, opened, attached, ignored] = await Promise.all([
-    countUnsortedConversations(db),
-    db.subject.count({
-      where: {
-        createdByActor: Actor.ai,
-        ...(followedSince ? { createdAt: { gt: followedSince } } : {}),
-      },
-    }),
-    db.eventLog.count({
-      where: {
-        eventType: EVENT_TYPES.conversationAttached,
-        actor: Actor.ai,
-        ...(followedSince ? { createdAt: { gt: followedSince } } : {}),
-      },
-    }),
-    db.conversation.count({
-      where: {
-        status: ConversationStatus.ignored,
-        ignoredByActor: Actor.ai,
-        ...(ignoredSince ? { triagedAt: { gt: ignoredSince } } : {}),
-      },
-    }),
-  ]);
-  return { unsorted, followed: opened + attached, ignored };
-}
-
-/**
- * L'utilisateur a vu l'onglet : la pastille tombe. Une visite n'est pas une
- * décision — rien n'est journalisé. `Account` n'est pas scopé par le client
- * tenant, d'où l'identifiant explicite.
- */
-export async function markConversationFilterSeen(
-  db: TenantDb,
-  accountId: string,
-  filter: SeenConversationFilter,
-  at: Date = new Date(),
-): Promise<void> {
-  await db.account.update({
-    where: { id: accountId },
-    data:
-      filter === "followed" ? { followedSeenAt: at } : { ignoredSeenAt: at },
   });
 }

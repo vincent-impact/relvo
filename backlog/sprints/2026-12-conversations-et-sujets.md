@@ -574,6 +574,24 @@ le brouillon se rédige aujourd'hui depuis la fiche d'un sujet.
 **Vérifié.** Les tests du brief ; les écrans rendus en local sur le compte de démonstration
 (liste « À faire », feuille avec et sans sujet, tâche posée à la main, accueil).
 
+## La dix-septième tranche — M32.1 et M32.2, la liste des conversations (2026-12-03)
+
+**Ce qui est construit.** La liste par rang — à traiter, à classer, ignorées —, en totaux
+(`getConversationRangs`) ; le sélecteur fin, canal et nature, deux puces qui ouvrent le choix
+du téléphone ; un badge de couleur par sujet en cours sur la ligne ; les participants d'un fil
+à plusieurs à la place de l'aperçu.
+
+**Ce qui est retiré.** Les pastilles « depuis votre dernier passage » et leurs deux fonctions.
+⚠️ Leurs deux colonnes (`accounts.followed_seen_at`, `ignored_seen_at`) restent en base : les
+retirer dans le déploiement qui retire leur lecture couperait les lectures du compte le temps de
+la bascule de version. **À retirer dans un déploiement suivant.**
+
+**Ce qui reste de l'ancien vocabulaire.** Le compteur « sans sujet » de la page Sujets, la
+suggestion de l'accueil et l'état des conversations dans l'échange lisent encore les filtres
+d'avant ; leurs liens mènent à « à classer ».
+
+**Vérifié.** `conversations.test.ts` (les trois rangs) ; la liste rendue en local.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé
