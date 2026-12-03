@@ -166,7 +166,9 @@ export function AwaitingPanel({
         hint={
           more
             ? `les ${MAX_AWAITING} plus pressants`
-            : `${shown.length} sujet${shown.length > 1 ? "s" : ""}`
+            : shown.some((s) => s.conversationId)
+              ? `${shown.length} en attente`
+              : `${shown.length} sujet${shown.length > 1 ? "s" : ""}`
         }
       />
       <div
@@ -185,7 +187,11 @@ export function AwaitingPanel({
           return (
             <Link
               key={s.id}
-              href={`/sujets/${s.id}?from=%2F`}
+              href={
+                s.conversationId
+                  ? `/conversations/${s.conversationId}?from=%2F`
+                  : `/sujets/${s.id}?from=%2F`
+              }
               className="flex w-[300px] flex-none snap-start overflow-hidden rounded-(--rayon-carte) border border-(--filet) bg-white shadow-carte active:bg-(--fond-enfonce)"
             >
               <span
@@ -196,7 +202,9 @@ export function AwaitingPanel({
               <div className="flex min-w-0 flex-1 flex-col px-3 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="domaine truncate" style={{ color: text }}>
-                    {s.folderName ?? "Sans dossier"}
+                    {s.conversationId
+                      ? "Conversation"
+                      : (s.folderName ?? "Sans dossier")}
                   </span>
                   <span
                     className={

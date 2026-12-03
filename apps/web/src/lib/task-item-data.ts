@@ -36,6 +36,13 @@ export type TaskItemData = {
   /** Le message d'où la tâche vient et son fil : « Voir le message » depuis la feuille (R16). */
   sourceMessageId?: string | null;
   sourceConversationId?: string | null;
+  /** La conversation que la tâche porte : c'est par elle qu'une tâche sans
+   *  sujet se situe (M33.4). */
+  conversationId?: string | null;
+  conversationTitle?: string | null;
+  conversationCanal?: "email" | "whatsapp" | null;
+  /** Posée à la main, sans message d'origine : elle garde le choix de son sujet (M33.1). */
+  manuelle?: boolean;
 };
 
 export type TaskDecisionInfo = { question: string; reponse: string | null };
@@ -99,5 +106,9 @@ export function toTaskItemData(e: EnrichedTask): TaskItemData {
     decisions: taskDecisionsInfo(e.task.metadata),
     sourceMessageId: e.sourceMessageId,
     sourceConversationId: e.sourceConversationId,
+    conversationId: e.conversationId,
+    conversationTitle: e.conversationTitle,
+    conversationCanal: e.conversationCanal,
+    manuelle: e.task.sourceActor === "user" && !e.task.messageId,
   };
 }

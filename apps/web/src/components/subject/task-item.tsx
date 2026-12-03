@@ -6,8 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { ArrowBendUpLeft } from "@/components/shared/picto";
 import { toast } from "sonner";
+import { libelleDuCanal } from "@/lib/canal";
 import { type TaskItemData } from "@/lib/task-item-data";
-import { TaskModal } from "@/components/subject/task-modal";
+import { TaskSheet } from "@/components/subject/task-sheet";
 import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
 import { cn } from "@/lib/utils";
 import { jourDecale, jourParis } from "@relvo/db/temps";
@@ -16,13 +17,14 @@ import { jourDecale, jourParis } from "@relvo/db/temps";
 // ronde (distingue une tâche d'un sujet). Pas de bande de domaine : le sujet
 // est écrit sous le titre, et une tâche n'en porte pas deux fois la couleur
 // (design-system/02-composants, « une bande par carte ou par ligne »). Centre : titre + sujet/interlocuteur (si « à
-// plat »). DROITE : colonne ~22 % réservée à l'HEURE (RDV) et, selon le contexte
+// plat ») — une tâche SANS SUJET se situe par sa conversation, son nom et son
+// canal (M33.4) : aucun badge « sans sujet », aucune alerte. DROITE : colonne ~22 % réservée à l'HEURE (RDV) et, selon le contexte
 // (`meta`), à la DATE — pour repérer un RDV / une échéance en un coup d'œil :
 //   meta="none"  → pas de colonne (ex. « À trier », sans date)
 //   meta="time"  → heure (ou « — »)            (ex. agenda « Aujourd'hui »)
 //   meta="date"  → date + heure                (ex. « En retard », liste d'un sujet)
 // Cocher = terminer / décocher = remettre « à faire » (état fait : barré + gris).
-// Tap sur la ligne = la feuille de la tâche, en lecture d'abord (R16). « Répondre » (M7.7) sur une tâche qui se
+// Tap sur la ligne = la feuille de la tâche (M33.1). « Répondre » (M7.7) sur une tâche qui se
 // règle par un message : ouvre le fil avec le brouillon de Relvo en rédaction.
 
 export type { TaskItemData };
@@ -83,6 +85,17 @@ export function TaskItem({
 
   const showSubjectLine =
     flat && Boolean(task.subjectTitle || task.contactName);
+  // Sans sujet, la tâche se situe par sa conversation.
+  const canal = libelleDuCanal(task.conversationCanal);
+  const conversationLine =
+    flat && !task.subjectTitle && task.conversationTitle
+      ? {
+          href: task.conversationId
+            ? `/conversations/${task.conversationId}?from=${encodeURIComponent(pathname)}`
+            : null,
+          titre: task.conversationTitle,
+        }
+      : null;
   // Le sujet (sous le titre) est CLIQUABLE → fiche du sujet. `from` = page
   // courante pour que le bouton « Retour » y ramène (ex. l'écran Actions).
   const subjectHref =
@@ -168,7 +181,22 @@ export function TaskItem({
             ) : null}
             {task.title}
           </div>
-          {showSubjectLine ? (
+          {conversationLine ? (
+            <p className="mt-0.5 truncate text-[12px] font-normal text-gris">
+              {conversationLine.href ? (
+                <Link
+                  href={conversationLine.href}
+                  onClick={(e) => e.stopPropagation()}
+                  className="underline decoration-(--gris-clair) underline-offset-2"
+                >
+                  {conversationLine.titre}
+                </Link>
+              ) : (
+                conversationLine.titre
+              )}
+              {canal ? ` · ${canal}` : ""}
+            </p>
+          ) : showSubjectLine ? (
             <p className="mt-0.5 truncate text-[12px] font-normal text-gris">
               {task.subjectTitle ? (
                 subjectHref ? (
@@ -249,23 +277,12 @@ export function TaskItem({
       </div>
 
       {open ? (
-        <TaskModal
+        <TaskSheet
           open
           onOpenChange={setOpen}
-          mode="edit"
-          taskId={task.id}
-          initial={{
-            title: task.title,
-            date: task.startDate,
-            time: task.startTime,
-            subjectId: task.subjectId,
-            subjectTitle: task.subjectTitle,
-            subjectFolderSlug: task.folderSlug,
-            sourceActor: task.sourceActor,
-            relvo: task.relvo ?? null,
-            sourceMessageId: task.sourceMessageId ?? null,
-            sourceConversationId: task.sourceConversationId ?? null,
-          }}
+          task={task}
+          done={done}
+          onToggle={toggle}
         />
       ) : null}
     </>

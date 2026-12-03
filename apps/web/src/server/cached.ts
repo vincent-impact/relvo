@@ -15,6 +15,7 @@ import {
   getBriefNews,
   getBriefSuggestions,
   getOverdueTasks,
+  getUntriagedTasks,
   getSubjectsAwaitingUser,
   getTaskKpis,
   tenantDb,
@@ -66,7 +67,7 @@ export const TENANT_DATA_TAG = "tenant-data";
 // rendez-vous du Calendrier, CachedFolderRow (+ instructions/documents/
 // openSubjects, − sub).
 // Suivant = "v14".
-const CACHE_V = "v18";
+const CACHE_V = "v19";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 
@@ -162,35 +163,25 @@ export const cachedTaskKpis = unstable_cache(
 
 export type CachedTaskFeed = {
   overdue: TaskItemData[];
-  /** Les rendez-vous (tâches à l'heure) d'aujourd'hui et des quatorze prochains jours. */
-  appointments: TaskItemData[];
+  /** « À faire » (M33.3) : toutes les tâches ouvertes sans date, les plus récentes en tête. */
+  aFaire: TaskItemData[];
 };
 
 export const cachedTaskFeed = unstable_cache(
   async (accountId: string, dayISO: string): Promise<CachedTaskFeed> => {
     const db = tenantDb(accountId);
     const now = new Date(dayISO);
-    const horizon = new Date(now);
-    horizon.setUTCDate(horizon.getUTCDate() + 14);
-    const [overdueTasks, rdvTasks] = await Promise.all([
+    const [overdueTasks, sansDate] = await Promise.all([
       getOverdueTasks(db, { now, limit: 50 }),
-      db.task.findMany({
-        where: {
-          status: "open",
-          startDate: { gte: now, lt: horizon },
-          startTime: { not: null },
-        },
-        orderBy: [{ startDate: "asc" }, { startTime: "asc" }],
-        take: 50,
-      }),
+      getUntriagedTasks(db),
     ]);
-    const [overdue, appointments] = await Promise.all([
+    const [overdue, aFaire] = await Promise.all([
       enrichTasks(db, overdueTasks, now),
-      enrichTasks(db, rdvTasks, now),
+      enrichTasks(db, sansDate, now),
     ]);
     return {
       overdue: overdue.map(toTaskItemData),
-      appointments: appointments.map(toTaskItemData),
+      aFaire: aFaire.map(toTaskItemData),
     };
   },
   ["task-feed", CACHE_V],
@@ -478,6 +469,8 @@ export type CachedAwaitingSubject = {
   folderName: string | null;
   folderSlug: string | null;
   folderColor: string | null;
+  /** Ce qui attend n'a pas de sujet : `id` est alors celui de sa conversation. */
+  conversationId: string | null;
 };
 
 export const cachedAwaitingSubjects = unstable_cache(

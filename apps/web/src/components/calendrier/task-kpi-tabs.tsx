@@ -4,15 +4,13 @@ import { IndicatorTabs } from "@/components/shared/indicator-tabs";
 
 // Les indicateurs du Calendrier — trois lentilles sur les tâches, chacune
 // affichant son compteur ET agissant comme onglet :
-//   • Aujourd'hui → nombre de tâches du jour (sans heure)
-//   • Rendez-vous → nombre de rendez-vous du jour (tâches à l'heure)
+//   • Aujourd'hui → les tâches du jour ; un rendez-vous s'y lit à son heure
+//   • À faire     → toutes les tâches ouvertes SANS DATE (M33.2, M33.3)
 //   • En retard   → nombre de tâches en retard, en ROUGE dès qu'il est > 0,
 //                   actif ou non : le retard se voit toujours.
-// « À trier » a quitté cette barre avec M18 : c'est un filtre de Sujets et de
-// Conversations, pas une lentille des tâches. La carte et son cerclage viennent
-// d'IndicatorTabs.
+// La carte et son cerclage viennent d'IndicatorTabs.
 
-export type TaskTab = "agenda" | "rdv" | "retard";
+export type TaskTab = "agenda" | "afaire" | "retard";
 
 export function TaskKpiTabs({
   active,
@@ -29,7 +27,7 @@ export function TaskKpiTabs({
       onChange={onChange}
       tabs={[
         { key: "agenda", label: "aujourd'hui", count: counts.agenda },
-        { key: "rdv", label: "rendez-vous", count: counts.rdv },
+        { key: "afaire", label: "à faire", count: counts.afaire },
         {
           key: "retard",
           label: "en retard",

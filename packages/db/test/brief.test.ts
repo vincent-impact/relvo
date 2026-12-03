@@ -226,6 +226,91 @@ describe("en attente de vous", () => {
   });
 });
 
+describe("ce qui attend sans sujet (M33.5)", () => {
+  it("une tâche de réponse sans sujet attend dans sa conversation — une par conversation active", async () => {
+    const { account, db } = await makeAccount("brief-sans-sujet@test.fr");
+    const canal = await prisma.channel.create({
+      data: {
+        accountId: account.id,
+        name: "WhatsApp",
+        type: "whatsapp",
+        identifier: "33600000000",
+      },
+    });
+    const conversation = async (titre: string, statut: "active" | "ignored") =>
+      prisma.conversation.create({
+        data: {
+          accountId: account.id,
+          channelId: canal.id,
+          type: "whatsapp_direct",
+          key: `wa-direct:${titre}`,
+          title: titre,
+          status: statut,
+        },
+      });
+    const karim = await conversation("Karim Benali", "active");
+    const pub = await conversation("Promo du mois", "ignored");
+    const sujet = await createSubject(db, { title: "Bail de Sète" });
+    await prisma.task.createMany({
+      data: [
+        {
+          accountId: account.id,
+          conversationId: karim.id,
+          title: "Renvoyer le RIB à Karim",
+          sourceActor: "ai",
+          kind: "reply",
+        },
+        {
+          accountId: account.id,
+          conversationId: karim.id,
+          title: "Confirmer la livraison",
+          sourceActor: "ai",
+          kind: "reply",
+        },
+        // Une conversation ignorée n'attend rien ; une vérification non plus.
+        {
+          accountId: account.id,
+          conversationId: pub.id,
+          title: "Répondre à la promo",
+          sourceActor: "ai",
+          kind: "reply",
+        },
+        {
+          accountId: account.id,
+          conversationId: karim.id,
+          title: "Vérifier le stock",
+          sourceActor: "ai",
+          kind: "check",
+        },
+        {
+          accountId: account.id,
+          subjectId: sujet.id,
+          title: "Signer ou non",
+          sourceActor: "ai",
+          kind: "decision",
+          startDate: new Date("2026-09-25T00:00:00Z"),
+        },
+      ],
+    });
+
+    const rows = await getSubjectsAwaitingUser(db);
+
+    // Ce qui a une échéance d'abord ; la conversation ensuite, une seule fois.
+    expect(rows.map((r) => r.title)).toEqual([
+      "Bail de Sète",
+      "Renvoyer le RIB à Karim",
+    ]);
+    expect(rows[1]).toMatchObject({
+      conversationId: karim.id,
+      id: karim.id,
+      contactName: "Karim Benali",
+      awaiting: "reply",
+      folderName: null,
+    });
+    expect(rows[0]!.conversationId).toBeNull();
+  });
+});
+
 describe("passage sur l'accueil", () => {
   it("n'avance la borne qu'après une vraie absence", async () => {
     const { account, db } = await makeAccount("brief-visite@test.fr");

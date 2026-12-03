@@ -3,6 +3,7 @@ import { debutDuJourParis } from "./temps";
 import { loadFolderTree, presentationDe } from "./folders";
 import {
   Actor,
+  ConversationStatus,
   QuestionStatus,
   SubjectStatus,
   TaskKind,
@@ -73,6 +74,12 @@ export type AwaitingSubject = {
   folderName: string | null;
   folderSlug: string | null;
   folderColor: string | null;
+  /**
+   * Ce qui attend n'a pas de sujet (M33.5) : c'est une CONVERSATION, et `id`
+   * est le sien. Le titre est alors celui de la tâche, l'interlocuteur le nom
+   * de la conversation.
+   */
+  conversationId: string | null;
 };
 
 /** Au plus deux suggestions sur l'accueil, la question en attente comprise. */
@@ -252,7 +259,8 @@ function dayStart(now: Date): { start: Date } {
  * « En attente de vous » : les sujets ouverts qui portent une tâche ouverte de
  * nature réponse ou décision — ce que seul l'utilisateur peut faire. Une tâche
  * par sujet (la plus pressante : échéance la plus proche, puis la plus
- * ancienne) ; les sujets urgents d'abord.
+ * ancienne) ; les sujets urgents d'abord. Une tâche SANS SUJET compte aussi
+ * (M33.5) : elle attend dans sa conversation, une par conversation active.
  */
 export async function getSubjectsAwaitingUser(
   db: TenantDb,
@@ -292,6 +300,32 @@ export async function getSubjectsAwaitingUser(
     if (t.subject && !bySubject.has(t.subject.id))
       bySubject.set(t.subject.id, t);
   }
+  // Ce qui attend sans sujet : la tâche la plus pressante de chaque conversation.
+  const sansSujet = await db.task.findMany({
+    where: {
+      status: TaskStatus.open,
+      kind: { in: [TaskKind.reply, TaskKind.decision] },
+      subjectId: null,
+      conversation: { is: { status: ConversationStatus.active } },
+    },
+    orderBy: [
+      { startDate: { sort: "asc", nulls: "last" } },
+      { createdAt: "asc" },
+    ],
+    select: {
+      title: true,
+      kind: true,
+      startDate: true,
+      createdAt: true,
+      conversation: { select: { id: true, title: true } },
+    },
+  });
+  const parConversation = new Map<string, (typeof sansSujet)[number]>();
+  for (const t of sansSujet) {
+    if (t.conversation && !parConversation.has(t.conversation.id))
+      parConversation.set(t.conversation.id, t);
+  }
+
   const picked = [...bySubject.values()]
     .sort((a, b) => {
       const ua = a.subject!.priority === "urgent" ? 0 : 1;
@@ -321,7 +355,8 @@ export async function getSubjectsAwaitingUser(
   );
   const companyOf = new Map(contacts.map((c) => [c.id, c.company ?? null]));
 
-  return picked.map((t) => ({
+  const duSujet: AwaitingSubject[] = picked.map((t) => ({
+    conversationId: null,
     id: t.subject!.id,
     reference: t.subject!.reference,
     title: t.subject!.title,
@@ -336,6 +371,34 @@ export async function getSubjectsAwaitingUser(
     folderSlug: presentationDe(tree, t.subject!.folderId)?.slug ?? null,
     folderColor: presentationDe(tree, t.subject!.folderId)?.color ?? null,
   }));
+  const deConversation: AwaitingSubject[] = [...parConversation.values()].map(
+    (t) => ({
+      conversationId: t.conversation!.id,
+      id: t.conversation!.id,
+      reference: "",
+      title: t.title,
+      urgent: false,
+      awaiting: t.kind === TaskKind.decision ? "decision" : "reply",
+      dueDate: t.startDate,
+      since: t.createdAt,
+      contactName: t.conversation!.title,
+      contactCompany: null,
+      folderName: null,
+      folderSlug: null,
+      folderColor: null,
+    }),
+  );
+  // Les urgents d'abord, puis ce qui a une échéance, puis ce qui attend depuis
+  // le plus longtemps — sujet ou non.
+  const rang = (a: AwaitingSubject) => (a.urgent ? 0 : a.dueDate ? 1 : 2);
+  return [...duSujet, ...deConversation]
+    .sort(
+      (a, b) =>
+        rang(a) - rang(b) ||
+        (a.dueDate?.getTime() ?? 0) - (b.dueDate?.getTime() ?? 0) ||
+        a.since.getTime() - b.since.getTime(),
+    )
+    .slice(0, limit);
 }
 
 /** Faut-il avancer la borne ? Oui si jamais posée, ou si la dernière visite date de plus de HOME_VISIT_GAP_MINUTES. */
@@ -413,9 +476,15 @@ export async function getMorningCounters(
         where: {
           ...open,
           kind: { in: [TaskKind.reply, TaskKind.decision] },
-          subject: { is: { status: SubjectStatus.open } },
+          OR: [
+            { subject: { is: { status: SubjectStatus.open } } },
+            {
+              subjectId: null,
+              conversation: { is: { status: ConversationStatus.active } },
+            },
+          ],
         },
-        select: { kind: true, subjectId: true },
+        select: { kind: true, subjectId: true, conversationId: true },
       }),
       db.subject.count({
         where: { status: SubjectStatus.open, priority: "urgent" },
@@ -428,13 +497,12 @@ export async function getMorningCounters(
     ]);
   const bySubject = new Map<string, "reply" | "decision">();
   for (const t of waiting) {
-    if (!t.subjectId) continue;
-    const current = bySubject.get(t.subjectId);
+    // Une attente par sujet ; sans sujet, une par conversation (M33.5).
+    const cle = t.subjectId ?? t.conversationId;
+    if (!cle) continue;
+    const current = bySubject.get(cle);
     if (t.kind === TaskKind.decision || !current)
-      bySubject.set(
-        t.subjectId,
-        t.kind === TaskKind.decision ? "decision" : "reply",
-      );
+      bySubject.set(cle, t.kind === TaskKind.decision ? "decision" : "reply");
   }
   let awaitingReplies = 0;
   let awaitingDecisions = 0;

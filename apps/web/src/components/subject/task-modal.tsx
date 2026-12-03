@@ -1,20 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ChevronRight, Search, X } from "lucide-react";
-import {
-  CalendarDots,
-  CheckSquare,
-  Clock,
-  PencilSimple,
-  Trash,
-} from "@/components/shared/picto";
+import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
+import { CalendarDots, Clock } from "@/components/shared/picto";
 import { toast } from "sonner";
-import type { Actor } from "@relvo/db";
-import { ActorPill } from "@/components/shared/actor-pill";
-import type { RelvoTaskInfo } from "@/lib/task-item-data";
 import {
   Dialog,
   DialogContent,
@@ -22,26 +12,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { listSubjectOptionsAction } from "@/server/actions/subjects";
-import {
-  createTaskAction,
-  deleteTaskAction,
-  updateTaskAction,
-} from "@/server/actions/tasks";
+import { createTaskAction } from "@/server/actions/tasks";
 import { folderVisual } from "@/lib/folders";
 import { cn } from "@/lib/utils";
 
-// Feuille d'une tâche — PARTAGÉE entre la ligne (TaskItem) et la création
-// (bouton + de l'Accueil). Un tap sur une ligne OUVRE LA TÂCHE (recette de
-// l'alpha, R16) : son titre en tête, à côté du pictogramme de tâche, un crayon
-// pour le récrire ; son sujet (affiché, (ré)assignable, ou détaché — une tâche
-// peut ne pas avoir de sujet) ; sa date et son heure, qui se changent d'un tap
-// sur elles ; pourquoi Relvo la propose et d'après quoi (M7.20) ; et le MESSAGE
-// d'où elle vient — « Voir le message d'origine » ouvre le fil sur lui,
-// surligné, parce que le résumé de Relvo ne suffit pas toujours à retrouver le
-// contexte. Pas de second tap pour « modifier » : tout se touche là où ça se
-// lit, et « Enregistrer » ne s'allume que si quelque chose a changé. Le
-// créateur (Relvo/Moi) est rappelé ici, retiré des lignes pour ne pas les
-// surcharger.
+// CRÉER UNE TÂCHE — la feuille du « + » du Calendrier et de l'onglet Tâches
+// d'un sujet : un intitulé, un sujet facultatif (une tâche posée à la main
+// peut n'en avoir aucun), une date et une heure. La feuille d'une tâche qui
+// existe est `task-sheet.tsx` (M33.1).
 
 type SubjectOption = {
   id: string;
@@ -53,14 +31,12 @@ type SubjectOption = {
 export function TaskModal({
   open,
   onOpenChange,
-  mode,
-  taskId,
   initial,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  mode: "edit" | "create";
-  taskId?: string;
+  /** Gardé pour les appelants : cette feuille ne fait que créer. */
+  mode?: "create";
   initial: {
     title?: string;
     date?: string | null;
@@ -68,19 +44,10 @@ export function TaskModal({
     subjectId?: string | null;
     subjectTitle?: string | null;
     subjectFolderSlug?: string | null;
-    sourceActor?: Actor;
-    /** Raison et provenance d'une tâche de Relvo, en clair (M7.20). */
-    relvo?: RelvoTaskInfo | null;
-    /** Le message d'où la tâche vient, et son fil (R16) — « Voir le message ». */
-    sourceMessageId?: string | null;
-    sourceConversationId?: string | null;
   };
 }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
-  // Le titre d'une tâche existante se lit en tête ; le crayon le récrit.
-  const [editingTitle, setEditingTitle] = useState(false);
 
   const [title, setTitle] = useState(initial.title ?? "");
   const [date, setDate] = useState(initial.date ?? "");
@@ -100,19 +67,8 @@ export function TaskModal({
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<SubjectOption[] | null>(null);
 
-  // « Enregistrer » n'est actif QUE si quelque chose a changé (édition) — incite à
-  // sauvegarder avant de quitter, et évite un écrit inutile. En création, toujours
-  // actif (la validation du titre se fait au clic).
-  const dirty =
-    mode === "create" ||
-    title !== (initial.title ?? "") ||
-    date !== (initial.date ?? "") ||
-    time !== (initial.time ?? "") ||
-    subjectId !== (initial.subjectId ?? null);
-
-  // La modale est montée à la demande (parent : `{open && <TaskModal/>}`) → l'état
-  // repart toujours de `initial` à l'ouverture, sans effet (création = champs
-  // vides ; annuler une édition = valeurs d'origine).
+  // La modale est montée à la demande (parent : `{open && <TaskModal/>}`) →
+  // l'état repart toujours de `initial` à l'ouverture, sans effet.
 
   function openPicker() {
     setPicking((p) => !p);
@@ -133,37 +89,15 @@ export function TaskModal({
     const startDate = date ? new Date(`${date}T00:00:00.000Z`) : null;
     const startTime = date && time ? new Date(`${date}T${time}:00.000Z`) : null;
     startTransition(async () => {
-      const res =
-        mode === "create"
-          ? await createTaskAction({
-              title: trimmed,
-              sourceActor: "user",
-              subjectId,
-              startDate,
-              startTime,
-            })
-          : await updateTaskAction(taskId!, {
-              title: trimmed,
-              subjectId,
-              startDate,
-              startTime,
-            });
+      const res = await createTaskAction({
+        title: trimmed,
+        sourceActor: "user",
+        subjectId,
+        startDate,
+        startTime,
+      });
       if (res.ok) {
-        toast.success(mode === "create" ? "Tâche créée" : "Tâche mise à jour");
-        onOpenChange(false);
-        router.refresh();
-      } else {
-        toast.error(res.message);
-      }
-    });
-  }
-
-  function remove() {
-    if (!taskId) return;
-    startTransition(async () => {
-      const res = await deleteTaskAction(taskId);
-      if (res.ok) {
-        toast.success("Tâche supprimée");
+        toast.success("Tâche créée");
         onOpenChange(false);
         router.refresh();
       } else {
@@ -181,111 +115,19 @@ export function TaskModal({
     );
   });
 
-  const messageHref = initial.sourceConversationId
-    ? `/conversations/${initial.sourceConversationId}?${new URLSearchParams({
-        ...(initial.sourceMessageId
-          ? { message: initial.sourceMessageId }
-          : {}),
-        from: pathname,
-      }).toString()}`
-    : null;
-
-  // Ce que Relvo dit de la tâche, et d'où elle vient — dans les deux états.
-  const relvoBlock =
-    mode === "edit" && initial.sourceActor ? (
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-2 text-[12.5px] text-(--text-tertiary)">
-          <ActorPill actor={initial.sourceActor} />
-          Créée par {initial.sourceActor === "ai" ? "Relvo" : "vous"}
-        </div>
-        {initial.sourceActor === "ai" && initial.relvo ? (
-          <div className="rounded-xl border border-(--purple-100) bg-relvo-bg px-3 py-2.5 text-[13px] leading-[1.45]">
-            {initial.relvo.raison ? (
-              <p className="text-brand-dark">{initial.relvo.raison}</p>
-            ) : null}
-            {initial.relvo.provenance ? (
-              <p
-                className={cn(
-                  "text-[12.5px] text-relvo",
-                  initial.relvo.raison && "mt-1",
-                )}
-              >
-                {initial.relvo.provenance}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        {messageHref ? (
-          <Link
-            href={messageHref}
-            className="flex items-center gap-2 rounded-xl border border-(--border) px-3 py-2.5 text-[14px] font-medium text-relvo active:bg-(--fond-puce)"
-          >
-            <span className="min-w-0 flex-1">Voir le message d’origine</span>
-            <ChevronRight
-              className="size-[18px] flex-none text-(--gris-clair)"
-              strokeWidth={2.2}
-            />
-          </Link>
-        ) : null}
-      </div>
-    ) : null;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-4 p-5">
-        {mode === "create" ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Nouvelle tâche</DialogTitle>
-            </DialogHeader>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Intitulé de la tâche"
-              autoFocus
-              className="w-full rounded-xl border border-(--border) px-3 py-2.5 text-[15px] font-semibold outline-none focus:border-relvo"
-            />
-          </>
-        ) : (
-          /* En tête : le pictogramme de tâche, le titre, le crayon — la croix
-             du dialog occupe le coin, d'où la marge droite. */
-          <DialogHeader className="pr-9">
-            <div className="flex items-start gap-2.5">
-              <CheckSquare className="mt-[3px] size-5 flex-none text-relvo" />
-              {editingTitle ? (
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  onBlur={() => {
-                    if (title.trim()) setEditingTitle(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && title.trim())
-                      setEditingTitle(false);
-                  }}
-                  placeholder="Intitulé de la tâche"
-                  autoFocus
-                  aria-label="Intitulé de la tâche"
-                  className="min-w-0 flex-1 border-b-2 border-relvo bg-transparent pb-0.5 text-[17px] leading-[22px] font-medium outline-none"
-                />
-              ) : (
-                <>
-                  <DialogTitle className="min-w-0 flex-1 text-[17px] leading-[22px] font-medium text-noir">
-                    {title}
-                  </DialogTitle>
-                  <button
-                    type="button"
-                    onClick={() => setEditingTitle(true)}
-                    aria-label="Récrire le titre"
-                    className="relative grid size-7 flex-none place-items-center rounded-full text-(--text-tertiary) before:absolute before:-inset-2 before:content-[''] active:bg-(--fond-puce)"
-                  >
-                    <PencilSimple className="size-[18px]" />
-                  </button>
-                </>
-              )}
-            </div>
-          </DialogHeader>
-        )}
+        <DialogHeader>
+          <DialogTitle>Nouvelle tâche</DialogTitle>
+        </DialogHeader>
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Intitulé de la tâche"
+          autoFocus
+          className="w-full rounded-xl border border-(--border) px-3 py-2.5 text-[15px] font-semibold outline-none focus:border-relvo"
+        />
         {/* Sujet rattaché — affiché + (ré)assignable / détachable. */}
         <div className="min-w-0">
           <div className="mb-1.5 text-[12px] font-bold tracking-[0.4px] text-(--text-tertiary) uppercase">
@@ -435,29 +277,14 @@ export function TaskModal({
           ) : null}
         </div>
 
-        {relvoBlock}
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={save}
-            disabled={pending || !dirty}
-            className="flex-1 rounded-xl bg-relvo py-2.5 text-[14px] font-bold text-white disabled:opacity-50"
-          >
-            {mode === "create" ? "Créer" : "Enregistrer"}
-          </button>
-          {mode === "edit" ? (
-            <button
-              type="button"
-              onClick={remove}
-              disabled={pending}
-              aria-label="Supprimer la tâche"
-              className="grid size-[42px] flex-none place-items-center rounded-xl border border-(--red-200) text-(--red-600) disabled:opacity-60"
-            >
-              <Trash className="size-[18px]" />
-            </button>
-          ) : null}
-        </div>
+        <button
+          type="button"
+          onClick={save}
+          disabled={pending}
+          className="rounded-xl bg-relvo py-2.5 text-[14px] font-bold text-white disabled:opacity-50"
+        >
+          Créer
+        </button>
       </DialogContent>
     </Dialog>
   );

@@ -457,6 +457,20 @@ n'en porte pas.
 datée** (date sans heure), **flottante** (sans date). Le marqueur **En retard** est dérivé —
 tâche ouverte à échéance passée, à la granularité du jour ; une flottante n'est jamais en retard.
 
+**Une tâche sans date a sa place.** Le Calendrier lit les tâches par trois lentilles —
+aujourd'hui, à faire, en retard. « À faire » liste toutes les tâches ouvertes sans date, les plus
+récentes d'abord ; poser une date en fait sortir la tâche. Un rendez-vous du jour se lit dans
+« aujourd'hui », à son heure.
+
+**Une tâche sans sujet se situe par sa conversation** : là où une tâche nomme son sujet, elle
+nomme sa conversation et son canal. Rien ne la signale comme incomplète. Le brief de l'accueil la
+compte comme les autres, et ce qui attend une réponse sans sujet attend dans sa conversation.
+
+**Sa feuille ne modifie que le titre, la date et l'heure**, et chaque changement s'enregistre
+aussitôt. Le reste se lit : son sujet, sa conversation, ce que Relvo en dit, le message d'où elle
+vient. Une tâche née d'un message ne change pas de sujet dans sa feuille — c'est l'affectation
+de ses messages qui la déplace (§7) ; une tâche posée à la main garde ce choix.
+
 La **source** (`Relvo` ou `Moi`) est un attribut historique permanent : elle reste lisible pour
 toute la vie de la tâche.
 

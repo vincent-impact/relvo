@@ -21,7 +21,7 @@ import { calendrierParis, jourDecale, jourParis } from "@relvo/db/temps";
 
 // Calendrier — LA page des tâches (invariant 34), sous un segmented Semaine /
 // Mois posé dans le header, sur la ligne du titre. La vue vit dans l'URL (`?vue=mois`, `?m=AAAA-MM`).
-//  • Semaine : la barre d'indicateurs des tâches (Aujourd'hui · Rendez-vous ·
+//  • Semaine : la barre d'indicateurs des tâches (Aujourd'hui · À faire ·
 //    En retard) et le semainier slidable avec drag-and-drop (ex-accueil).
 //  • Mois : la grille pleine largeur, tâches datées colorées par domaine,
 //    drag-and-drop d'un jour à l'autre (ex-/planning).
@@ -84,7 +84,7 @@ async function WeekTabs({ accountId }: { accountId: string }) {
       rangeDays={rangeDays}
       todayKey={todayKey}
       overdue={feed.overdue}
-      appointments={feed.appointments}
+      aFaire={feed.aFaire}
     />
   );
 }

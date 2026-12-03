@@ -551,6 +551,29 @@ posé par attacher est fermé d'emblée : il n'ouvre pas d'écoute.
 
 **Vérifié.** `affectation.test.ts`, neuf cas ; un cas de plus sur l'assemblage de la lecture.
 
+## La seizième tranche — M33, les tâches et le calendrier (2026-12-03)
+
+**Ce qui est construit.** Les cinq items.
+
+- **Le Calendrier** : trois indicateurs — aujourd'hui, à faire, en retard. « Rendez-vous »
+  disparaît. « À faire » liste toutes les tâches ouvertes sans date (`getUntriagedTasks`).
+- **La feuille d'une tâche** (`task-sheet.tsx`) : le titre, la date et l'heure se modifient et
+  s'enregistrent aussitôt ; le reste se lit. Une tâche posée à la main garde le choix de son
+  sujet.
+- **Une tâche sans sujet** se situe par sa conversation, sur la ligne et dans la feuille
+  (`enrichTasks` rend le nom et le canal de la conversation).
+- **Le brief** : « en attente de vous » et les compteurs du matin comptent ce qui attend sans
+  sujet, une fois par conversation active.
+
+**Ce qui vaut pour tous les comptes dès le déploiement** : ces écrans ne dépendent pas de la
+bascule.
+
+**Ce qui attend M32.7.** Une tâche de réponse sans sujet n'a pas encore de bouton « Répondre » :
+le brouillon se rédige aujourd'hui depuis la fiche d'un sujet.
+
+**Vérifié.** Les tests du brief ; les écrans rendus en local sur le compte de démonstration
+(liste « À faire », feuille avec et sans sujet, tâche posée à la main, accueil).
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

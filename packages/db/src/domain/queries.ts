@@ -7,7 +7,7 @@ import {
   Priority,
   TaskStatus,
 } from "../generated/prisma/enums";
-import { Actor, SubjectStatus } from "../generated/prisma/enums";
+import { Actor, ChannelType, SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { contactDisplayName } from "./contacts";
 import { PAS_UNE_TRACE, PIECE_DE_FIL_SELECT } from "./attachments";
@@ -278,7 +278,13 @@ export async function getOverdueTasks(
   });
 }
 
-/** Tâches « à trier » (ouvertes, sans date), les plus récentes d'abord. */
+/** Au-delà, la liste « À faire » s'arrête : le retrait à deux mois la tient bien en deçà. */
+export const A_FAIRE_MAX = 500;
+
+/**
+ * « À FAIRE » (M33.3) : toutes les tâches ouvertes SANS DATE, les plus récentes
+ * d'abord. Poser une date sur une tâche l'en fait sortir.
+ */
 export async function getUntriagedTasks(
   db: TenantDb,
   opts: { limit?: number } = {},
@@ -286,7 +292,7 @@ export async function getUntriagedTasks(
   return db.task.findMany({
     where: { status: TaskStatus.open, startDate: null },
     orderBy: [{ createdAt: "desc" }],
-    take: opts.limit ?? 50,
+    take: opts.limit ?? A_FAIRE_MAX,
   });
 }
 
@@ -314,6 +320,11 @@ export type EnrichedTask = {
    *  ouvre quand le résumé de Relvo ne suffit pas (recette, R16). */
   sourceMessageId: string | null;
   sourceConversationId: string | null;
+  /** La conversation que la tâche porte (M30.4) : c'est par elle qu'une tâche
+   *  sans sujet se situe (M33.4) — son nom, et son canal. */
+  conversationId: string | null;
+  conversationTitle: string | null;
+  conversationCanal: "email" | "whatsapp" | null;
 };
 
 /**
@@ -383,9 +394,26 @@ export async function enrichTasks(
     resolveReplyTargets(db, tasks),
     resolveSourceConversations(db, tasks),
   ]);
+  const conversationIds = [
+    ...new Set(
+      tasks
+        .map((t) => t.conversationId)
+        .filter((id): id is string => id != null),
+    ),
+  ];
+  const conversations = conversationIds.length
+    ? await db.conversation.findMany({
+        where: { id: { in: conversationIds } },
+        select: { id: true, title: true, channel: { select: { type: true } } },
+      })
+    : [];
+  const convById = new Map(conversations.map((c) => [c.id, c]));
 
   return tasks.map((task) => {
     const s = task.subjectId ? subById.get(task.subjectId) : undefined;
+    const conv = task.conversationId
+      ? convById.get(task.conversationId)
+      : undefined;
     const firstContactId = s?.contactIds[0];
     return {
       task,
@@ -402,6 +430,13 @@ export async function enrichTasks(
       replyConversationId: replyTargets.get(task.id) ?? null,
       sourceMessageId: sources.has(task.id) ? task.messageId : null,
       sourceConversationId: sources.get(task.id) ?? null,
+      conversationId: conv?.id ?? null,
+      conversationTitle: conv?.title ?? null,
+      conversationCanal: conv
+        ? conv.channel.type === ChannelType.email
+          ? "email"
+          : "whatsapp"
+        : null,
     };
   });
 }

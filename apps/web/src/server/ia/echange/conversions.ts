@@ -182,7 +182,7 @@ export function titreTaches(
     case "en_retard":
       return "Tâches en retard";
     case "sans_date":
-      return "Tâches sans date";
+      return "À faire";
     case "sujet":
       return "Tâches du sujet";
     default:
