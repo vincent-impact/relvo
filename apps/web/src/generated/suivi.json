@@ -253,6 +253,15 @@
   "en_cours": "Une conversation par personne",
   "journal": [
     {
+      "date": "2026-12-03",
+      "entrees": [
+        {
+          "type": "new",
+          "texte": "Un message qui porte une tâche encore à faire n'est plus effacé au bout de trente jours, et une tâche sans date que vous n'avez pas faite se retire d'elle-même au bout de deux mois."
+        }
+      ]
+    },
+    {
       "date": "2026-12-02",
       "entrees": [
         {

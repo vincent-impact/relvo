@@ -4,6 +4,10 @@
      Ne pas éditer à la main. Depuis la reprise, une entrée s'écrit dans le
      pied « Client: » du commit ; avant elle, dans backlog/journal-client.md. -->
 
+## 2026-12-03
+
+- **Nouveau** — Un message qui porte une tâche encore à faire n'est plus effacé au bout de trente jours, et une tâche sans date que vous n'avez pas faite se retire d'elle-même au bout de deux mois.
+
 ## 2026-12-02
 
 - **Nouveau** — Supprimer une boîte e-mail n'efface plus les messages qu'une autre de vos boîtes a reçus dans la même conversation.
