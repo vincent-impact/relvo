@@ -718,6 +718,11 @@ model Conversation {
   /// message qui l'a ouverte. Un sujet qui reprend une actualité sans sujet
   /// emporte les messages arrivés depuis.
   actualiteSince           DateTime?          @map("actualite_since")
+  /// JUSQU'OÙ LA LECTURE A LU (M31.10) — la date de création du dernier message
+  /// que la lecture en cinq questions a lu. Sur la messagerie, les messages
+  /// arrivés après sont ceux de la prochaine lecture. Null tant qu'aucune
+  /// lecture n'a eu lieu : un compte qui n'est pas basculé ne l'écrit jamais.
+  lectureUntil             DateTime?          @map("lecture_until")
   /// Pilote le tri de la liste (plus récent en tête).
   lastMessageAt            DateTime?          @map("last_message_at")
   /// Dernier message reçu/envoyé — dénormalisé, et c'est délibéré : le KPI

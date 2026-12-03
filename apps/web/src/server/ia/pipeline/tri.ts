@@ -2,6 +2,7 @@ import "server-only";
 import {
   IGNORE_REASON_OF_NATURE,
   applyTriageMatter,
+  compteEstBascule,
   getTriageProjection,
   hasAiSolicitationForMessage,
   ignoreConversation,
@@ -36,6 +37,7 @@ import {
 import { jugerGroupe } from "./groupe";
 import { estHistorique } from "./rattrapage-regles";
 import { notifierNouveauSujet } from "@/server/push/sujets";
+import { lireConversation, type IssueLecture } from "./lecture";
 import { relireSujet, type IssueRelecture } from "./relecture";
 import { structurerSujet, type IssueStructuration } from "./structuration";
 
@@ -123,6 +125,25 @@ export type ResultatTri = {
 
 const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** Ce qu'une lecture a donné, dit dans les mots du tri — pour ceux qui l'appellent. */
+const ISSUE_DE_LA_LECTURE: Record<IssueLecture, IssueTri> = {
+  desactive: "desactive",
+  "inference-indisponible": "inference-indisponible",
+  "non-bascule": "canal-non-couvert",
+  "canal-non-couvert": "canal-non-couvert",
+  "deja-lu": "deja-traite",
+  "non-importe": "non-orpheline",
+  historique: "historique",
+  "salve-en-cours": "salve-en-cours",
+  filtre: "bruit-deterministe",
+  creux: "avis-seul",
+  notice: "avis-seul",
+  "sans-sujet": "avis-seul",
+  rattache: "rattache",
+  ouvert: "ouvert",
+  echec: "echec",
+};
+
 export async function trierConversation(args: {
   accountId: string;
   conversationId: string;
@@ -174,6 +195,24 @@ export async function trierConversation(args: {
     // Les premiers messages se laissent arriver, comme une salve.
     await (args.attendre ?? dormir)(MESSAGERIE.attenteSalveMs);
     return jugerGroupe({ accountId, conversationId, lot });
+  }
+  // COMPTE BASCULÉ (M31.10) : hors groupe, plus de tri — la lecture en cinq
+  // questions lit le message, reçu ou envoyé, et décide seule du reste.
+  if (!groupe && (await compteEstBascule(db, accountId))) {
+    const lu = await lireConversation({
+      accountId,
+      conversationId,
+      messageId,
+      entetes: args.entetes,
+      lot,
+      attendre: args.attendre,
+    });
+    return {
+      issue: ISSUE_DE_LA_LECTURE[lu.issue],
+      detail: lu.detail,
+      taches: lu.taches,
+      coutEur: lu.coutEur,
+    };
   }
   if (!projection.orpheline) return { issue: "non-orpheline", coutEur: 0 };
   if (!projection.dernierEntrant)

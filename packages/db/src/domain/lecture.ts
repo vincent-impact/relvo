@@ -3,11 +3,16 @@ import {
   ChannelType,
   ConversationType,
   KnowledgeKind,
+  MessageStatus,
   SubjectStatus,
+  TaskStatus,
 } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
+import { normalizeSubjectLine } from "./conversations";
 import { assertFound } from "./errors";
+import { EVENT_TYPES } from "./events";
 import { arbreOrdonne } from "./folders";
+import { fournisseurDonneLeFil, genreDeLaCle } from "./identite-email";
 
 // LA LECTURE EN CINQ QUESTIONS (M31) — ce que le domaine en donne à lire.
 //
@@ -26,7 +31,12 @@ import { arbreOrdonne } from "./folders";
 //     cette actualité, et ses sujets précédents — ceux que ses messages
 //     portent, du plus récent au plus ancien.
 //
-// ⚠️ Aucun pipeline ne les appelle encore : la lecture n'est pas branchée.
+//   · L'ÉVÉNEMENT À LIRE (M31.10) : l'e-mail qui vient d'arriver, ou la salve
+//     de messagerie depuis la dernière lecture, avec ce que le code sait de
+//     sa conversation — qui parle, ses tâches ouvertes, le fil de l'e-mail.
+//
+// ⚠️ Elles ne servent que la lecture d'un compte BASCULÉ (`Account.basculeAt`),
+// et aucun ne l'est.
 
 /** Miroir structurel de `CompteLecture` (application). */
 export type LectureAccountProjection = {
@@ -377,4 +387,348 @@ export async function getLectureConversation(
       .slice(0, Math.max(0, limite))
       .map(montrer),
   };
+}
+
+// ─────────────────────────────────────────────────────────────
+// L'événement à lire (M31.10)
+// ─────────────────────────────────────────────────────────────
+
+/** Le compte est-il passé à la lecture en cinq questions ? */
+export async function compteEstBascule(
+  db: TenantDb,
+  accountId: string,
+): Promise<boolean> {
+  const account = await db.account.findUnique({
+    where: { id: accountId },
+    select: { basculeAt: true },
+  });
+  return !!account?.basculeAt;
+}
+
+/** Un message de l'événement, tel que la lecture le lit. */
+export type LectureMessageProjection = {
+  id: string;
+  sens: "incoming" | "outgoing";
+  /** L'adresse ou le numéro de l'expéditeur, en minuscules. */
+  expediteur: string | null;
+  nom: string | null;
+  objet: string | null;
+  texte: string;
+  pieces: { nom: string; etiquette: string | null }[];
+  /** Quand il a été reçu ou envoyé. */
+  at: Date;
+  /** Quand il est entré en base : l'ordre de lecture. */
+  createdAt: Date;
+};
+
+export type LectureEvenementProjection = {
+  conversation: {
+    id: string;
+    canal: "email" | "whatsapp";
+    /** Un groupe de messagerie : la lecture en cinq questions ne le lit pas. */
+    groupe: boolean;
+    /** Une personne sur la messagerie, une personne par e-mail, ou un fil d'e-mails à plusieurs. */
+    genre: "whatsapp" | "email-personne" | "email-fil";
+    ignoree: boolean;
+    titre: string;
+    /** Les autres — jamais le compte : toutes ses boîtes sont « vous ». */
+    adresses: string[];
+    contacts: string[];
+    /** La série de « rien à faire » en cours. */
+    serie: number;
+    lectureUntil: Date | null;
+    /** Depuis quand le canal est relié : avant, c'est de l'historique. */
+    connecteLe: Date | null;
+  };
+  /** Le message qui déclenche la lecture. */
+  declencheur: { id: string; createdAt: Date; at: Date; dejaLu: boolean };
+  /** Le dernier message de la conversation, tous sens confondus. */
+  dernierId: string | null;
+  /**
+   * Ce qui est à lire : l'e-mail déclencheur ; sur la messagerie, la salve —
+   * les messages entrés depuis la dernière lecture, dans la fenêtre donnée.
+   */
+  messages: LectureMessageProjection[];
+  /** Les tâches ouvertes de la conversation, de la plus ancienne à la plus récente. */
+  taches: {
+    id: string;
+    titre: string;
+    date: string | null;
+    sujetId: string | null;
+    sujetRef: string | null;
+    /** Quand elle a été créée. */
+    at: Date;
+  }[];
+  /** E-MAIL : il ouvre un fil que sa conversation n'a jamais vu. Faux sur la messagerie. */
+  nouveauFil: boolean;
+  /** E-MAIL : le sujet, ouvert ou validé, où sont les messages précédents de son fil. */
+  sujetDuFilId: string | null;
+};
+
+/** Messages lus au plus en une salve : le reste attend la lecture suivante. */
+export const LECTURE_SALVE_MAX = 30;
+
+/**
+ * L'événement à lire, d'après le message qui déclenche la lecture — six
+ * lectures, aucune écriture.
+ *
+ * « Déjà lu » : sur la messagerie, le message est entré avant le repère de la
+ * conversation (`lectureUntil`) ; par e-mail, chaque message se lit seul, et
+ * c'est le journal qui dit qu'il l'a été.
+ */
+export async function getLectureEvenement(
+  db: TenantDb,
+  input: {
+    conversationId: string;
+    messageId: string;
+    /** La fenêtre d'une salve de messagerie, en millisecondes. */
+    fenetreSalveMs: number;
+  },
+): Promise<LectureEvenementProjection> {
+  const [conversation, declencheur, account, channels, dernier] =
+    await Promise.all([
+      db.conversation.findFirst({
+        where: { id: input.conversationId },
+        select: {
+          id: true,
+          type: true,
+          key: true,
+          title: true,
+          status: true,
+          contactId: true,
+          contactIds: true,
+          interlocutorRaw: true,
+          participantsRaw: true,
+          noiseStreak: true,
+          lectureUntil: true,
+          channel: {
+            select: {
+              type: true,
+              config: { select: { provider: true, lastSyncAt: true } },
+            },
+          },
+        },
+      }),
+      db.message.findFirst({
+        where: { id: input.messageId, conversationId: input.conversationId },
+        select: {
+          id: true,
+          channelId: true,
+          createdAt: true,
+          receivedAt: true,
+          sentAt: true,
+          subjectLine: true,
+          externalThreadId: true,
+          channel: { select: { config: { select: { provider: true } } } },
+        },
+      }),
+      db.account.findFirst({ select: { email: true } }),
+      db.channel.findMany({ select: { identifier: true } }),
+      db.message.findFirst({
+        where: { conversationId: input.conversationId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: { id: true },
+      }),
+    ]);
+  const c = assertFound(conversation, "Conversation");
+  const d = assertFound(declencheur, "Message");
+  const email = c.type === ConversationType.email_subject;
+  const norme = (a: string) => a.trim().toLowerCase();
+  const vous = new Set(
+    [account?.email, ...channels.map((ch) => ch.identifier)]
+      .filter((a): a is string => !!a)
+      .map(norme),
+  );
+  const adresses = [
+    ...new Set(
+      [c.interlocutorRaw, ...c.participantsRaw]
+        .filter((a): a is string => !!a && !!norme(a))
+        .map(norme)
+        .filter((a) => !vous.has(a)),
+    ),
+  ].sort();
+
+  // Ce qui est à lire.
+  // La fenêtre d'une salve se mesure sur la DATE des messages — un historique
+  // importé d'un coup n'est pas une salve —, le repère sur leur entrée en base.
+  const at = d.receivedAt ?? d.sentAt ?? d.createdAt;
+  const borne = new Date(at.getTime() - input.fenetreSalveMs);
+  const [lus, taches, dejaJournalise] = await Promise.all([
+    db.message.findMany({
+      where: email
+        ? { id: d.id }
+        : {
+            conversationId: c.id,
+            status: { not: MessageStatus.ignored },
+            ...(c.lectureUntil ? { createdAt: { gt: c.lectureUntil } } : {}),
+            OR: [
+              { receivedAt: { gt: borne } },
+              { receivedAt: null, sentAt: { gt: borne } },
+              { receivedAt: null, sentAt: null, createdAt: { gt: borne } },
+            ],
+          },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: LECTURE_SALVE_MAX,
+      select: {
+        id: true,
+        direction: true,
+        senderRaw: true,
+        senderName: true,
+        subjectLine: true,
+        content: true,
+        receivedAt: true,
+        sentAt: true,
+        createdAt: true,
+        attachments: {
+          select: { name: true, aiLabel: true },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    }),
+    db.task.findMany({
+      where: { conversationId: c.id, status: TaskStatus.open },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        startDate: true,
+        subjectId: true,
+        createdAt: true,
+        subject: { select: { reference: true } },
+      },
+    }),
+    email
+      ? db.eventLog.findFirst({
+          where: {
+            messageId: d.id,
+            eventType: {
+              in: [EVENT_TYPES.lectureAppliquee, EVENT_TYPES.triageVerdict],
+            },
+          },
+          select: { id: true },
+        })
+      : null,
+  ]);
+
+  // LE FIL de l'e-mail : l'identifiant du fournisseur quand il en donne un —
+  // il vaut dans toute la boîte —, sinon l'objet normalisé, qui ne vaut que
+  // dans la conversation.
+  let nouveauFil = false;
+  let sujetDuFilId: string | null = null;
+  if (email) {
+    const thread =
+      fournisseurDonneLeFil(d.channel.config?.provider) &&
+      d.externalThreadId?.trim()
+        ? d.externalThreadId.trim()
+        : null;
+    const objet = d.subjectLine ? normalizeSubjectLine(d.subjectLine) : "";
+    const avant = thread
+      ? await db.message.findMany({
+          where: {
+            channelId: d.channelId,
+            externalThreadId: thread,
+            id: { not: d.id },
+            createdAt: { lte: d.createdAt },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 50,
+          select: {
+            conversationId: true,
+            subjectLine: true,
+            subject: { select: { id: true, status: true } },
+          },
+        })
+      : objet
+        ? (
+            await db.message.findMany({
+              where: {
+                conversationId: c.id,
+                id: { not: d.id },
+                createdAt: { lte: d.createdAt },
+                subjectLine: { not: null },
+              },
+              orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+              take: 200,
+              select: {
+                conversationId: true,
+                subjectLine: true,
+                subject: { select: { id: true, status: true } },
+              },
+            })
+          ).filter((m) => normalizeSubjectLine(m.subjectLine ?? "") === objet)
+        : [];
+    nouveauFil = !avant.some((m) => m.conversationId === c.id);
+    sujetDuFilId =
+      avant.find((m) => m.subject && m.subject.status !== SubjectStatus.closed)
+        ?.subject?.id ?? null;
+  }
+
+  return {
+    conversation: {
+      id: c.id,
+      canal: c.channel.type === ChannelType.email ? "email" : "whatsapp",
+      groupe: c.type === ConversationType.whatsapp_group,
+      genre: !email
+        ? "whatsapp"
+        : genreDeLaCle(c.key) === "fil" || c.participantsRaw.length >= 2
+          ? "email-fil"
+          : "email-personne",
+      ignoree: c.status === "ignored",
+      titre: c.title,
+      adresses,
+      contacts: [
+        ...new Set([...(c.contactId ? [c.contactId] : []), ...c.contactIds]),
+      ],
+      serie: c.noiseStreak,
+      lectureUntil: c.lectureUntil,
+      connecteLe: c.channel.config?.lastSyncAt ?? null,
+    },
+    declencheur: {
+      id: d.id,
+      createdAt: d.createdAt,
+      at,
+      dejaLu: email
+        ? dejaJournalise !== null
+        : !!c.lectureUntil && d.createdAt <= c.lectureUntil,
+    },
+    dernierId: dernier?.id ?? null,
+    messages: lus.reverse().map((m) => ({
+      id: m.id,
+      sens: m.direction === "outgoing" ? "outgoing" : "incoming",
+      expediteur: m.senderRaw ? norme(m.senderRaw) : null,
+      nom: m.senderName,
+      objet: m.subjectLine,
+      texte: m.content ?? "",
+      pieces: m.attachments.map((p) => ({ nom: p.name, etiquette: p.aiLabel })),
+      at: m.receivedAt ?? m.sentAt ?? m.createdAt,
+      createdAt: m.createdAt,
+    })),
+    taches: taches.map((t) => ({
+      id: t.id,
+      titre: t.title,
+      date: t.startDate?.toISOString().slice(0, 10) ?? null,
+      sujetId: t.subjectId,
+      sujetRef: t.subject?.reference ?? null,
+      at: t.createdAt,
+    })),
+    nouveauFil,
+    sujetDuFilId,
+  };
+}
+
+/**
+ * La lecture a vu ces messages sans rien avoir à écrire d'autre — le filtre
+ * de bruit les a écartés : le repère de la conversation avance, et c'est tout.
+ */
+export async function avancerLecture(
+  db: TenantDb,
+  input: { conversationId: string; jusqua: Date },
+): Promise<void> {
+  await db.conversation.updateMany({
+    where: {
+      id: input.conversationId,
+      OR: [{ lectureUntil: null }, { lectureUntil: { lt: input.jusqua } }],
+    },
+    data: { lectureUntil: input.jusqua },
+  });
 }

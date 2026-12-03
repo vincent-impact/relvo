@@ -1,0 +1,141 @@
+import type {
+  LectureAccountProjection,
+  LectureConversationProjection,
+  LectureEvenementProjection,
+  LectureSubjectProjection,
+} from "@relvo/db";
+import { NATURE_EN_BASE } from "../pipeline/decision";
+import { proposerCandidats, type SujetCandidat } from "./candidats";
+import {
+  contexteLecture,
+  partirDuFil,
+  type SujetMontre,
+  type TacheMontree,
+} from "./contexte";
+import type { NatureLecture } from "./schema";
+
+// L'ASSEMBLAGE D'UNE LECTURE (M31.10) — de ce que le domaine donne à lire
+// (le compte, l'événement, la conversation, les sujets où chercher) à l'appel
+// assemblé. PUR : aucune base, aucun fournisseur. C'est ici que la production
+// fait ce que le banc d'essai fait de son état en mémoire.
+
+/** Un sujet du compte, tel que la lecture le compare et le montre. */
+export type SujetLu = SujetCandidat & SujetMontre & { id: string };
+/** Une tâche ouverte de la conversation, montrée à la lecture. */
+export type TacheLue = TacheMontree & { id: string };
+
+const NATURE_LUE = Object.fromEntries(
+  Object.entries(NATURE_EN_BASE).map(([lue, base]) => [base, lue]),
+) as Record<string, NatureLecture>;
+
+export function assemblerLecture(a: {
+  compte: LectureAccountProjection;
+  evenement: LectureEvenementProjection;
+  conversation: LectureConversationProjection;
+  sujets: readonly LectureSubjectProjection[];
+  /** Les candidats larges partent (`avantLecture`). */
+  large: boolean;
+}) {
+  const { evenement: ev, conversation: conv } = a;
+  const c = ev.conversation;
+  const sujets = new Map<string, SujetLu>(
+    a.sujets.map((s) => [
+      s.id,
+      {
+        id: s.id,
+        ref: s.reference,
+        titre: s.title,
+        resume: s.summary,
+        etat: s.status,
+        adresses: new Set(s.adresses),
+        contacts: new Set(s.contacts),
+        objets: new Set(s.objets),
+        at: s.dernierAt.getTime(),
+      },
+    ]),
+  );
+  const dernier = ev.messages[ev.messages.length - 1];
+  const at = (dernier?.at ?? ev.declencheur.at).getTime();
+  const sFil = ev.sujetDuFilId ? (sujets.get(ev.sujetDuFilId) ?? null) : null;
+  // Un e-mail qui répond dans un fil déjà rangé PART de ce sujet.
+  const depart = partirDuFil({
+    actualite: conv.actualite
+      ? {
+          titre: conv.actualite.title,
+          resume: conv.actualite.summary,
+          at: conv.actualite.at.getTime(),
+        }
+      : null,
+    sujetActu: conv.sujetActualite
+      ? (sujets.get(conv.sujetActualite.id) ?? null)
+      : null,
+    sujetDuFil: sFil,
+    at,
+  });
+  const sujetActu = depart.sujetActu;
+  const precedents = conv.precedents
+    .map((p) => sujets.get(p.id))
+    .filter((s): s is SujetLu => !!s && s !== sujetActu)
+    .slice(0, 2);
+  // Dans un fil à plusieurs, le contact est l'expéditeur ; les autres sont
+  // les participants.
+  const expediteurs = new Set(
+    ev.messages
+      .filter((m) => m.sens === "incoming")
+      .map((m) => m.expediteur)
+      .filter((x): x is string => !!x),
+  );
+  const aPlusieurs = c.genre === "email-fil";
+  const candidats = proposerCandidats({
+    contact: aPlusieurs
+      ? c.adresses.filter((x) => expediteurs.has(x))
+      : c.adresses,
+    participants: aPlusieurs
+      ? c.adresses.filter((x) => !expediteurs.has(x))
+      : [],
+    contacts: c.contacts,
+    objets: ev.messages.map((m) => m.objet).filter((x): x is string => !!x),
+    at,
+    sujets: sujets.values(),
+    exclus: new Set([
+      ...(sujetActu ? [sujetActu] : []),
+      ...precedents,
+      ...(sFil ? [sFil] : []),
+    ]),
+    large: a.large,
+  });
+  const natureTenue = conv.nature ? (NATURE_LUE[conv.nature] ?? null) : null;
+  const taches: TacheLue[] = ev.taches.map((t) => ({
+    id: t.id,
+    titre: t.titre,
+    date: t.date,
+    sujetRef: t.sujetRef,
+    at: t.at.getTime(),
+  }));
+  const ctx = contexteLecture<SujetLu, TacheLue>({
+    compte: a.compte,
+    conversation: {
+      genre: c.genre,
+      nom: aPlusieurs ? c.adresses.join(", ") : c.titre,
+      objet: aPlusieurs ? c.titre.slice(0, 80) : null,
+      participants: c.adresses.length,
+      nature: natureTenue,
+    },
+    actualite: depart.actualite,
+    sujetActu,
+    precedents,
+    sujetDuFil: sFil,
+    candidats,
+    taches,
+    messages: ev.messages.map((m) => ({
+      sens: m.sens,
+      nom: m.nom ?? m.expediteur,
+      objet: m.objet,
+      texte: m.texte,
+      pieces: m.pieces,
+      at: m.at.toISOString(),
+    })),
+    at,
+  });
+  return { ctx, depart, sujetActu, natureTenue, taches, candidats };
+}

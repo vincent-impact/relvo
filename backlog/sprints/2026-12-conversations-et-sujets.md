@@ -62,8 +62,14 @@
 > `appliquerLecture` écrit une décision en base, avec le chemin et la preuve de chaque
 > rattachement. Une migration locale de plus, qui ne fait qu'ajouter. Personne ne l'appelle.
 >
-> **La suite** : le branchement, éteint — la réception d'un compte basculé passe par la lecture
-> au lieu du tri —, puis M31.12 et la bascule M31.10, qui demande le mot du dirigeant. ⚠️ Deux
+> **La lecture est branchée, éteinte** (onzième tranche, plus bas) : pour un compte basculé,
+> le tri et la relecture passent la main à `lireConversation`, et la réception ne range plus
+> par l'écoute. Aucun compte n'est basculé : rien ne change pour personne. ⚠️ Le pipeline n'a
+> jamais tourné de bout en bout — il tournera pour la première fois sur le compte du dirigeant.
+>
+> **La suite** : M31.12 (ce que le second appel écrivait), puis la bascule du compte du
+> dirigeant — la reprise M30.7 réelle et le script qui la défait —, qui demande son mot et de
+> pousser. ⚠️ Deux
 > versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
 > une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
 > dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
@@ -411,6 +417,38 @@ ce qu'un envoi coche et l'attente qu'un message reçu lève.
 **Vérifié.** Vingt tests d'intégration de l'écriture, la table de la règle de l'actualité, six
 tests de la mise en forme ; les douze cas contre le modèle (onze justes, comme d'une passe à
 l'autre). Aucune passe sur un compte réel : la tranche ne change pas ce que la lecture décide.
+
+## La onzième tranche — le branchement de la lecture, éteint (2026-12-03)
+
+**Ce qui est construit.**
+
+- **La lecture en production** (`apps/web/src/server/ia/pipeline/lecture.ts`,
+  `lireConversation`) : gardes (compte basculé, assistant, inférence), l'événement, l'attente
+  de la salve sur la messagerie, ce qui ne coûte aucun appel, l'appel consigné, la décision,
+  l'écriture, puis les pièces, la notification et la série. Un échec laisse les messages sans
+  sujet, journalisé (`lecture_echouee`).
+- **L'événement à lire** (`getLectureEvenement`, `domain/lecture.ts`) : l'e-mail déclencheur, ou
+  la salve depuis la dernière lecture ; les tâches ouvertes ; le fil de l'e-mail — nouveau ou
+  non, et le sujet où sont ses messages précédents.
+- **L'assemblage** (`assemblerLecture`, `server/ia/lecture/assemblage.ts`), pur : des
+  projections du domaine à l'appel.
+- **Le raccord** : `trierConversation`, `relireSujet` et `relireApresSalve` passent la main à la
+  lecture pour un compte basculé, hors groupe ; un envoi sans sujet se lit aussi
+  (`recevoirCourrier`). Les points d'appel n'ont pas bougé.
+- **La réception** : pour un compte basculé, `createMessage` ne range plus par l'écoute, sauf
+  dans un groupe.
+- **Un message déjà rangé ne bouge pas** (`appliquerLecture`) : une réponse envoyée depuis un
+  sujet garde ce sujet, ses tâches y vont.
+
+**Ce qui n'a pas bougé, exprès.** Tout, pour un compte qui n'est pas basculé — à une requête
+près, qui lit la bascule. Les groupes de messagerie, même sur un compte basculé.
+
+**À faire en poussant.** La migration `20261203120000_m31_lecture_jusqua` ajoute une colonne.
+
+**Vérifié.** Les tests d'intégration de l'événement et de la réception d'un compte basculé ;
+l'assemblage, sur des projections écrites à la main ; toutes les suites. ⚠️ **Non vérifié** :
+`lireConversation` de bout en bout — comme le tri et la relecture, le pipeline n'a pas de test
+qui joigne la base et le modèle.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

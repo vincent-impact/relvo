@@ -3350,6 +3350,45 @@ Ce qu'un envoi coche et l'attente qu'un message reçu lève se jouent aujourd'hu
 du message, quand il a déjà son sujet. **Laissé à M31.12** : la fiche du contact, que
 l'ouverture d'un sujet créait.
 
+### Le branchement, éteint
+
+**`tranché`** par délégation · Le 2026-12-03. Aucun compte n'est basculé : rien ne change pour
+personne tant que le dirigeant n'a pas dit de basculer le sien.
+
+**Les anciens pipelines passent la main, les points d'appel ne bougent pas.** Le tri et la
+relecture sont appelés d'une demi-douzaine d'endroits (réception, webhook de la messagerie,
+rattrapage, retour d'une conversation ignorée, envoi). Plutôt que de modifier chacun, c'est
+`trierConversation` et `relireSujet` qui, pour un compte basculé, appellent la lecture. Pour
+les autres comptes, le chemin est le même qu'avant, à une lecture de la bascule près.
+
+**Une salve se lit une fois.** La conversation garde jusqu'où la lecture a lu. Sur la
+messagerie, la lecture attend la fin de la salve comme le tri, puis lit ce qui est entré depuis
+ce repère, dans la fenêtre d'une salve mesurée sur la date des messages. Par e-mail, chaque
+message se lit seul, et c'est le journal qui dit qu'il l'a été.
+
+**Les groupes ne changent pas**, même sur un compte basculé : ils gardent leur écoute et leur
+lecture du jour (M31.11).
+
+**Un message déjà rangé ne bouge pas.** Une réponse envoyée depuis la fiche d'un sujet porte ce
+sujet ; la lecture la lit — elle coche, elle crée — sans la déplacer ni ouvrir un autre sujet.
+
+**Le filtre de bruit écrit encore l'avis de tri** (`recordTriageVerdict`) : c'est lui que
+l'écran des conversations ignorées montre aujourd'hui.
+
+**À surveiller à la bascule du compte du dirigeant.**
+
+- *Le pipeline n'a jamais tourné de bout en bout* : ses morceaux sont testés, pas leur
+  enchaînement avec la base et le modèle.
+- *Deux e-mails d'une même personne arrivés ensemble* se lisent en parallèle : chacun voit la
+  même actualité, et tous deux peuvent ouvrir un sujet.
+- *Ce qu'un envoi cochait et l'attente qu'un message reçu levait* se jouaient à la création du
+  message, quand il avait déjà son sujet : pour un compte basculé il n'en a plus à ce moment.
+  La lecture coche ce que le message montre accompli ; le marqueur « En attente » n'est plus
+  tenu (M31.12 le reprend).
+- *La règle « expéditeur déjà écarté »* du tri (une adresse ignorée plusieurs fois) n'est pas
+  reprise : la série d'ignorance en tient lieu.
+- *Aucun plafond de dépense* n'arrête la lecture (M14.5).
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

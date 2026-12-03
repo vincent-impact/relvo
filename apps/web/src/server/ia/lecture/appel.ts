@@ -14,8 +14,8 @@ import { SortieLecture } from "./schema";
 // décision ni journal — l'appelant consigne la mesure et applique la décision
 // (`./decision`).
 //
-// ⚠️ Seul le banc d'essai (`eval:lecture`) l'appelle : la lecture n'est
-// branchée dans aucun pipeline.
+// ⚠️ Deux appelants : le banc d'essai (`eval:lecture`), et la lecture en
+// production (`../pipeline/lecture`), qui ne tourne que pour un compte basculé.
 
 export async function lireMessages(args: {
   /** L'identifiant du compte : la clé de cache. */

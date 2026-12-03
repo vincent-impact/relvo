@@ -7,6 +7,7 @@ import {
 import { after } from "next/server";
 import { tenantDb } from "@/lib/tenant-db";
 import { expireTenantData } from "@/server/cached";
+import { lireConversation } from "@/server/ia/pipeline/lecture";
 import { estHistorique } from "@/server/ia/pipeline/rattrapage-regles";
 import { relireSujet } from "@/server/ia/pipeline/relecture";
 import { trierConversation } from "@/server/ia/pipeline/tri";
@@ -191,6 +192,24 @@ export async function recevoirCourrier(
           : "[ia] relecture",
         { accountId, messageId, ...resultat },
       );
+    });
+  } else if (courrier.nature === "envoye") {
+    // Un envoi sans sujet. Pour un compte BASCULÉ (M31.10), il se lit comme un
+    // message reçu — même chemin : c'est souvent lui qui règle une tâche. Pour
+    // les autres, la lecture s'efface d'elle-même et rien ne se trie.
+    after(async () => {
+      const resultat = await lireConversation({
+        accountId,
+        conversationId,
+        messageId,
+      });
+      if (resultat.issue !== "non-bascule") {
+        console.info("[ia] lecture après envoi", {
+          accountId,
+          messageId,
+          ...resultat,
+        });
+      }
     });
   }
   return bilan;

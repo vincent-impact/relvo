@@ -27,7 +27,15 @@ const il_y_a = (minutes: number) => new Date(Date.now() - minutes * MIN);
 
 async function compte(email: string) {
   const account = await prisma.account.create({
-    data: { email, firstName: "Sabrina", lastName: "Haddad" },
+    // Un compte BASCULÉ : la lecture n'écrit que pour lui, et sa réception ne
+    // range plus rien par l'écoute. La bascule se pose ici à la main — la
+    // méthode qui bascule un compte arrive avec la reprise (M30.7).
+    data: {
+      email,
+      firstName: "Sabrina",
+      lastName: "Haddad",
+      basculeAt: new Date(),
+    },
   });
   await prisma.folder.create({
     data: {
@@ -541,7 +549,8 @@ describe("appliquerLecture", () => {
     });
     expect(apres.actualiteAt).toEqual(avant.actualiteAt);
     expect(apres.actualiteSince).toEqual(avant.actualiteSince);
-    expect(apres.updatedAt).toEqual(avant.updatedAt);
+    // Seul le repère de lecture avance.
+    expect(apres.lectureUntil?.getTime()).toBe(m2.createdAt.getTime());
   });
 
   it("coche, retire, et propose de valider quand plus rien n'est ouvert ; jamais une tâche déjà ouverte", async () => {

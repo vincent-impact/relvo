@@ -1,6 +1,7 @@
 import "server-only";
 import {
   applyRelecture,
+  compteEstBascule,
   getRelectureProjection,
   hasAiSolicitationForMessage,
   isAssistantEnabled,
@@ -14,6 +15,7 @@ import { EchecSollicitation, extract } from "../client";
 import { inferenceDisponible, MESSAGERIE, NIVEAU_RETENU } from "../config";
 import { contexteRelecture, prefixeStable } from "../contexte";
 import { SortieRelecture } from "../schemas";
+import { lireConversation, type ResultatLecture } from "./lecture";
 import { retenirRelecture, type CadreRelecture } from "./proposition";
 import { entreesDuContexte } from "./structuration";
 
@@ -72,6 +74,48 @@ export type ResultatRelecture = {
 const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
+ * COMPTE BASCULÉ (M31.10) : plus de relecture — hors groupe, le message se lit
+ * par la lecture en cinq questions, comme tout message. Rend null quand la
+ * relecture garde la main.
+ */
+async function parLaLecture(args: {
+  accountId: string;
+  messageId: string;
+  lot?: boolean;
+  attendre?: (ms: number) => Promise<void>;
+}): Promise<ResultatRelecture | null> {
+  const db = tenantDb(args.accountId);
+  if (!(await compteEstBascule(db, args.accountId))) return null;
+  const message = await db.message.findFirst({
+    where: { id: args.messageId },
+    select: { conversationId: true, isGroup: true },
+  });
+  if (!message || message.isGroup) return null;
+  const lu: ResultatLecture = await lireConversation({
+    accountId: args.accountId,
+    conversationId: message.conversationId,
+    messageId: args.messageId,
+    lot: args.lot,
+    attendre: args.attendre,
+  });
+  return {
+    issue:
+      lu.issue === "echec"
+        ? "echec"
+        : lu.issue === "salve-en-cours"
+          ? "salve-en-cours"
+          : lu.issue === "desactive" || lu.issue === "inference-indisponible"
+            ? lu.issue
+            : lu.issue === "deja-lu"
+              ? "deja-relu"
+              : "relu",
+    detail: lu.detail ?? lu.issue,
+    taches: lu.taches,
+    coutEur: lu.coutEur,
+  };
+}
+
+/**
  * La relecture d'un fil de MESSAGERIE suivi (M7 tranche 11) — même discipline
  * de salve que le tri : un message capté par l'écoute, reçu ou envoyé depuis
  * le téléphone, attend la fin de la salve, puis ne relit que s'il est encore
@@ -92,6 +136,9 @@ export async function relireApresSalve(args: {
     return { issue: "inference-indisponible", coutEur: 0 };
   if (!(await isAssistantEnabled(db, args.accountId)))
     return { issue: "desactive", coutEur: 0 };
+  // La lecture attend elle-même la fin de la salve.
+  const lu = await parLaLecture(args);
+  if (lu) return lu;
   const dernier = async () =>
     (
       await db.conversation.findFirst({
@@ -144,6 +191,8 @@ export async function relireSujet(args: {
     return { issue: "inference-indisponible", coutEur: 0 };
   if (!(await isAssistantEnabled(db, accountId)))
     return { issue: "desactive", coutEur: 0 };
+  const lu = await parLaLecture(args);
+  if (lu) return lu;
   if (await hasAiSolicitationForMessage(db, messageId, "relecture")) {
     return { issue: "deja-relu", coutEur: 0 };
   }

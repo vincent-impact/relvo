@@ -21,6 +21,7 @@ import {
   PLAFOND_TEXTE,
   SERIE_AVANT_IGNORANCE,
   SortieLecture,
+  assemblerLecture,
   avantLecture,
   blocCompteLecture,
   contexteLecture,
@@ -1734,5 +1735,189 @@ describe("de la décision à l'écriture", () => {
     });
     expect(e.rienASur).toBe(true);
     expect(e.nature).toBe("advertising");
+  });
+});
+
+// L'ASSEMBLAGE D'UNE LECTURE (M31.10) — de ce que le domaine donne à lire à
+// l'appel : la production fait ici ce que le banc fait de son état en mémoire.
+describe("l'assemblage d'une lecture, depuis ce que le domaine donne", () => {
+  const JOUR = 86_400_000;
+  const MAINTENANT = new Date("2026-12-03T09:00:00Z");
+  const il_y_a = (jours: number) =>
+    new Date(MAINTENANT.getTime() - jours * JOUR);
+  const compte = {
+    dirigeant: "Sabrina Haddad",
+    entreprise: null,
+    messageries: ["sabrina@relvo.test"],
+    secteurs: ["food" as const],
+    domaines: [{ nom: "Fournisseurs", description: null }],
+    instructionsGenerales: [],
+  };
+  const sujetBase = (
+    id: string,
+    reference: string,
+    title: string,
+    plus: { adresses?: string[]; objets?: string[] } = {},
+  ) => ({
+    id,
+    reference,
+    title,
+    summary: `Résumé de ${title}.`,
+    status: "open" as const,
+    adresses: plus.adresses ?? [],
+    contacts: [],
+    objets: plus.objets ?? [],
+    dernierAt: il_y_a(2),
+  });
+  const livraison = sujetBase("s-1", "SUB-0300", "Livraison Narbonne", {
+    adresses: ["lea@transports-dumas.fr"],
+    objets: ["Livraison Narbonne"],
+  });
+  const devis = sujetBase("s-2", "SUB-0301", "Devis toiture", {
+    adresses: ["karim@sogood.fr"],
+  });
+  const ailleurs = sujetBase("s-3", "SUB-0302", "Contrat d'entretien", {
+    adresses: ["inconnu@ailleurs.fr"],
+  });
+  const message = (
+    plus: Partial<{
+      id: string;
+      sens: "incoming" | "outgoing";
+      expediteur: string | null;
+      objet: string | null;
+      texte: string;
+    }> = {},
+  ) => ({
+    id: "m-1",
+    sens: "incoming" as const,
+    expediteur: "lea@transports-dumas.fr",
+    nom: null,
+    objet: "RE: Livraison Narbonne",
+    texte: "La palette part demain matin.",
+    pieces: [{ nom: "bl.pdf", etiquette: "Bon de livraison" }],
+    at: MAINTENANT,
+    createdAt: MAINTENANT,
+    ...plus,
+  });
+  const evenement = (
+    plus: Partial<{
+      genre: "whatsapp" | "email-personne" | "email-fil";
+      adresses: string[];
+      sujetDuFilId: string | null;
+      taches: {
+        id: string;
+        titre: string;
+        date: string | null;
+        sujetId: string | null;
+        sujetRef: string | null;
+        at: Date;
+      }[];
+    }> = {},
+  ) => ({
+    conversation: {
+      id: "c-1",
+      canal: "email" as const,
+      groupe: false,
+      genre: plus.genre ?? ("email-fil" as const),
+      ignoree: false,
+      titre: "Livraison Narbonne",
+      adresses: plus.adresses ?? ["karim@sogood.fr", "lea@transports-dumas.fr"],
+      contacts: [],
+      serie: 0,
+      lectureUntil: null,
+      connecteLe: null,
+    },
+    declencheur: {
+      id: "m-1",
+      createdAt: MAINTENANT,
+      at: MAINTENANT,
+      dejaLu: false,
+    },
+    dernierId: "m-1",
+    messages: [message()],
+    taches: plus.taches ?? [],
+    nouveauFil: false,
+    sujetDuFilId: plus.sujetDuFilId ?? null,
+  });
+  const conversation = (
+    plus: Partial<{
+      nature: string | null;
+      actualite: { title: string; summary: string; at: Date } | null;
+      sujetActualite: string | null;
+      precedents: string[];
+    }> = {},
+  ) => {
+    const ref = (id: string) => {
+      const s = [livraison, devis, ailleurs].find((x) => x.id === id)!;
+      return { ...s, dernierAt: s.dernierAt };
+    };
+    return {
+      id: "c-1",
+      nature: plus.nature ?? null,
+      ignoree: false,
+      actualite: plus.actualite ?? null,
+      sujetActualite: plus.sujetActualite ? ref(plus.sujetActualite) : null,
+      precedents: (plus.precedents ?? []).map(ref),
+    };
+  };
+
+  it("sans actualité, un e-mail d'un fil déjà rangé part de ce sujet ; dans un fil à plusieurs, le contact est l'expéditeur", () => {
+    const a = assemblerLecture({
+      compte,
+      evenement: evenement({ sujetDuFilId: "s-1" }),
+      conversation: conversation(),
+      sujets: [livraison, devis, ailleurs],
+      large: true,
+    });
+    expect(a.depart.duFil).toBe(true);
+    expect(a.sujetActu?.ref).toBe("SUB-0300");
+    expect(a.depart.actualite?.titre).toBe("Livraison Narbonne");
+    // Le sujet du fil n'est pas un candidat ; celui de l'autre participant, si.
+    expect(a.candidats.map((k) => [k.sujet.ref, k.indices])).toEqual([
+      ["SUB-0301", expect.arrayContaining(["mêmes participants"])],
+    ]);
+    expect(a.ctx.prompt).toContain("La palette part demain matin.");
+    expect(a.ctx.prompt).toContain("bl.pdf");
+    expect(a.ctx.listes.get("SUB-0300")?.id).toBe("s-1");
+  });
+
+  it("avec une actualité : son sujet, les précédents sans lui, la nature tenue, et les tâches par leur identifiant", () => {
+    const a = assemblerLecture({
+      compte,
+      evenement: evenement({
+        genre: "email-personne",
+        adresses: ["karim@sogood.fr"],
+        taches: [
+          {
+            id: "t-1",
+            titre: "Envoyer le plan",
+            date: "2026-12-05",
+            sujetId: "s-2",
+            sujetRef: "SUB-0301",
+            at: il_y_a(1),
+          },
+        ],
+      }),
+      conversation: conversation({
+        nature: "professional",
+        actualite: {
+          title: "Devis toiture",
+          summary: "Il attend le plan.",
+          at: il_y_a(1),
+        },
+        sujetActualite: "s-2",
+        precedents: ["s-2", "s-1"],
+      }),
+      sujets: [livraison, devis, ailleurs],
+      large: false,
+    });
+    expect(a.depart.duFil).toBe(false);
+    expect(a.sujetActu?.id).toBe("s-2");
+    expect(a.natureTenue).toBe("professionnel");
+    expect(a.ctx.origine.get("SUB-0300")).toBe("precedent");
+    expect(a.ctx.origine.has("SUB-0301")).toBe(false);
+    expect(a.candidats).toEqual([]);
+    expect([...a.ctx.tacheDe.values()].map((t) => t.id)).toEqual(["t-1"]);
+    expect(a.ctx.prompt).toContain("Envoyer le plan");
   });
 });

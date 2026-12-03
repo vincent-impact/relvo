@@ -45,7 +45,8 @@ import {
 //   · LA MÉMOIRE N'EST RÉCRITE QUE SI ELLE CHANGE : l'actualité de la
 //     conversation, le résumé du sujet.
 //
-// ⚠️ Aucun pipeline ne l'appelle encore : la lecture n'est pas branchée.
+// ⚠️ Elle n'écrit que pour un compte BASCULÉ (`Account.basculeAt`) : c'est la
+// lecture en production qui l'appelle, et aucun compte ne l'est.
 
 /** Deux actualités disent-elles la même chose, date comprise ? */
 function memeActualite(a: ActualiteTenue | null, b: ActualiteTenue | null) {
@@ -225,6 +226,7 @@ export async function appliquerLecture(
         contactId: true,
         nature: true,
         noiseStreak: true,
+        lectureUntil: true,
         actualiteTitle: true,
         actualiteSummary: true,
         actualiteSubjectId: true,
@@ -299,8 +301,29 @@ export async function appliquerLecture(
   };
   let cible: Cible | null = null;
   let rattachementEcarte = false;
-  const r = data.rattachement;
-  if (r?.vers === "sujet") {
+  // UN MESSAGE DÉJÀ RANGÉ NE BOUGE PAS : une réponse envoyée depuis un sujet
+  // porte ce sujet. La lecture n'y range rien — ses tâches y vont.
+  const dejaRange = lus.every((m) => m.subjectId !== null)
+    ? await db.subject.findFirst({
+        where: {
+          id: dernier.subjectId!,
+          status: { in: [SubjectStatus.open, SubjectStatus.validated] },
+        },
+        select: {
+          id: true,
+          reference: true,
+          title: true,
+          summary: true,
+          status: true,
+          contactIds: true,
+        },
+      })
+    : null;
+  const tousRanges = lus.every((m) => m.subjectId !== null);
+  const r = tousRanges ? null : data.rattachement;
+  if (dejaRange) {
+    cible = { ...dejaRange, summary: dejaRange.summary ?? "", opened: false };
+  } else if (r?.vers === "sujet") {
     const existant = await db.subject.findFirst({
       where: {
         id: r.subjectId,
@@ -453,6 +476,7 @@ export async function appliquerLecture(
   let resumeEcrit = false;
   if (
     cible &&
+    r &&
     !cible.opened &&
     data.resumeSujet &&
     data.resumeSujet !== cible.summary
@@ -601,22 +625,30 @@ export async function appliquerLecture(
     });
   }
 
-  // ── La série de « rien à faire » ──
+  // ── La série de « rien à faire », et jusqu'où la lecture a lu ──
   let noiseStreak = conversation.noiseStreak;
-  if (data.rienASur || noiseStreak !== 0) {
+  const avance =
+    !conversation.lectureUntil || conversation.lectureUntil < dernier.createdAt;
+  if (data.rienASur || noiseStreak !== 0 || avance) {
     await db.conversation.updateMany({
       where: { id: conversation.id },
-      data: { noiseStreak: data.rienASur ? { increment: 1 } : 0 },
+      data: {
+        ...(data.rienASur || noiseStreak !== 0
+          ? { noiseStreak: data.rienASur ? { increment: 1 } : 0 }
+          : {}),
+        ...(avance ? { lectureUntil: dernier.createdAt } : {}),
+      },
     });
     noiseStreak = data.rienASur ? noiseStreak + 1 : 0;
   }
 
   // ── Le journal : une entrée par lecture, avec la preuve ──
-  const chemin = !cible
-    ? null
-    : r?.vers === "sujet"
-      ? r.chemin
-      : RattachementChemin.ouverture;
+  const chemin =
+    !cible || !r
+      ? null
+      : r.vers === "sujet"
+        ? r.chemin
+        : RattachementChemin.ouverture;
   const preuveGardee =
     cible && r?.vers === "sujet" ? r.preuve : (data.lienActualite ?? null);
   const suites = [
@@ -641,7 +673,9 @@ export async function appliquerLecture(
         ? "Lecture : sans sujet"
         : cible.opened
           ? `Lecture : ouvre ${cible.reference}`
-          : `Lecture : entre dans ${cible.reference} — ${LIBELLE_DU_CHEMIN[chemin!]}`
+          : chemin
+            ? `Lecture : entre dans ${cible.reference} — ${LIBELLE_DU_CHEMIN[chemin]}`
+            : `Lecture : déjà dans ${cible.reference}`
     }${suites.length ? ` · ${suites.join(", ")}` : ""}`,
     description: cible ? preuveGardee : null,
     actor: Actor.ai,
@@ -685,4 +719,35 @@ export async function appliquerLecture(
     resumeEcrit,
     noiseStreak,
   };
+}
+
+/**
+ * La lecture a échoué — modèle injoignable, sortie non conforme, erreur en
+ * base : les messages restent rangés dans leur conversation, sans sujet, et
+ * rien n'est inventé. Journalisé pour qu'on le voie ; le repère de lecture
+ * n'avance pas, la lecture suivante les reprendra.
+ */
+export async function logLectureFailure(
+  db: TenantDb,
+  input: {
+    conversationId: string;
+    messageId: string;
+    error: string;
+    /** Le motif quand l'échec est prévu — plafond de sortie, sortie non conforme. */
+    cause?: string | null;
+  },
+) {
+  return logEvent(db as Tx, {
+    entityType: "message",
+    entityId: input.messageId,
+    messageId: input.messageId,
+    eventType: EVENT_TYPES.lectureEchouee,
+    title: "Lecture interrompue — les messages restent sans sujet",
+    description: input.error.slice(0, 500),
+    actor: Actor.system,
+    metadata: {
+      conversationId: input.conversationId,
+      cause: input.cause ?? null,
+    },
+  });
 }

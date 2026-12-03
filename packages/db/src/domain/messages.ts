@@ -245,10 +245,18 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
   // une réponse) ; un sortant que l'agrégateur rejoue — téléphone, client
   // e-mail — ne le connaît pas et rejoint l'écoute de la même façon
   // (`joinListening`) : d'où qu'il parte, ce que le dirigeant envoie compte.
+  //
+  // COMPTE BASCULÉ (M31.10) : plus d'écoute. Un message se range seul — c'est
+  // la lecture en cinq questions qui dit où il va, sur preuve, après son
+  // arrivée. Il entre donc sans sujet, sauf celui que l'appelant impose. Un
+  // GROUPE de messagerie garde son écoute : il se lit comme avant (M31.11).
   let subjectId = data.subjectId ?? null;
   let reopenSubjectId: string | null = null;
   let inSetSubjectId: string | null = null;
-  if (!subjectId && (incoming || data.joinListening)) {
+  const parLEcoute =
+    !channel.account?.basculeAt ||
+    conversation.type === ConversationType.whatsapp_group;
+  if (!subjectId && parLEcoute && (incoming || data.joinListening)) {
     const routed = await findListeningSubjectForConversation(
       db,
       conversation.id,

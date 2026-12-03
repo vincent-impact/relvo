@@ -335,6 +335,11 @@ messages arrivés depuis. Ce que devient l'actualité après une lecture est une
 domaine (`actualiteApresLecture`) : elle n'est récrite que si elle change, et un message creux
 ne la touche pas.
 
+La conversation garde aussi **jusqu'où la lecture a lu** : la date d'entrée du dernier message
+que la lecture en cinq questions a lu. Sur la messagerie, c'est ce qui fait qu'une salve se lit
+une fois — les messages entrés après sont ceux de la lecture suivante. Un compte qui n'est pas
+basculé ne l'écrit jamais.
+
 ⚠️ **L'actualité vit sur la conversation, jamais sur la fiche du contact.** Un contact a une
 conversation par canal, chacune avec sa nature et son actualité.
 

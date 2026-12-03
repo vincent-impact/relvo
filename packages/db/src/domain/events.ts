@@ -99,6 +99,8 @@ export const EVENT_TYPES = {
   groupRead: "group_read",
   /** Une lecture en cinq questions appliquée (M31.9) : où vont les messages lus, par quel chemin et sur quelle preuve, les tâches créées, cochées, retirées — et les réponses du modèle en métadonnée. */
   lectureAppliquee: "lecture_appliquee",
+  /** La lecture a échoué : les messages restent où ils sont, sans sujet, rien n'est inventé. */
+  lectureEchouee: "lecture_echouee",
   /** Le tri a échoué : la conversation reste orpheline, rien n'est inventé (M7.15). */
   triageFailed: "triage_failed",
   /** Un sujet nouveau a reçu sa structuration — situation, résumé, tâches, contact (M7.6) ; la proposition intégrale est en métadonnée (05 §9.1). */
