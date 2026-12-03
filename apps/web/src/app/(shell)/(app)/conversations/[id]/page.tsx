@@ -1,26 +1,34 @@
 import { notFound } from "next/navigation";
 import {
+  enrichTasks,
+  getConversationFiche,
   getConversationThread,
   listDecisionTasksForConversation,
   listFolderOptions,
 } from "@relvo/db";
 import { completerAnnuaire } from "@/server/annuaire-messagerie";
-import { ConversationDetail } from "@/components/conversations/conversation-detail";
+import {
+  ConversationDetail,
+  type Onglet,
+} from "@/components/conversations/conversation-detail";
 import { MarkConversationRead } from "@/components/conversations/mark-conversation-read";
 import {
   toIgnoreData,
   toTrouData,
-  toRelvoVerdictData,
   toThreadMessageData,
 } from "@/lib/conversation-row";
-import { getTenantDb } from "@/server/auth-context";
+import { toTaskItemData } from "@/lib/task-item-data";
+import { getTenantDb, requireAccountId } from "@/server/auth-context";
 
-// Détail d'une conversation (M6ter, header enrichi 2026-07-23 v2) — TOUT le
-// contexte (interlocuteur, canal, domaine, résumé, sujets) vit dans le hero
-// violet, et deux boutons d'action « Ignorer » / « Ouvrir un sujet » remplacent
-// le dock en bas. Le corps (hero + fil + barre d'action) est rendu par le
-// composant client `ConversationDetail`, qui possède son propre <Screen>.
-// Ouvrir la page vaut LECTURE de ses messages entrants (MarkConversationRead).
+// La page d'une conversation (M32) — la fiche d'un sujet vue de l'autre côté :
+// un fil, des tâches, des sujets. Le serveur assemble ce que l'écran pose
+// autour du fil — le rang, la nature, l'actualité, l'interlocuteur, les tâches
+// et les sujets (`getConversationFiche`) ; le composant client
+// `ConversationDetail` rend l'en-tête, les trois onglets et le composer, et
+// possède son propre <Screen>. Ouvrir la page vaut LECTURE de ses messages
+// entrants (MarkConversationRead).
+
+const ONGLETS: readonly Onglet[] = ["fil", "taches", "sujets"];
 
 export default async function ConversationDetailPage({
   params,
@@ -32,12 +40,16 @@ export default async function ConversationDetailPage({
     from?: string;
     repondre?: string;
     message?: string;
+    onglet?: string;
   }>;
 }) {
   const { id } = await params;
-  const { filtre, from, repondre, message } = await searchParams;
+  const { filtre, from, repondre, message, onglet } = await searchParams;
 
-  const db = await getTenantDb();
+  const [db, accountId] = await Promise.all([
+    getTenantDb(),
+    requireAccountId(),
+  ]);
   // Un message visé (`?message=`) est chargé même s'il sort des récents.
   let thread = await getConversationThread(db, id, {
     autourDe: message,
@@ -63,8 +75,9 @@ export default async function ConversationDetailPage({
       )) ?? thread;
   }
 
-  // Domaines (dialog de création) + sujets ouverts (« Lier à un sujet existant »).
-  const [folders, subjectRows, decisionTasks] = await Promise.all([
+  // La fiche, les dossiers (ouvrir un sujet) et les sujets ouverts (y attacher).
+  const [fiche, folders, subjectRows, decisionTasks] = await Promise.all([
+    getConversationFiche(db, accountId, id),
     listFolderOptions(db),
     db.subject.findMany({
       where: { status: "open" },
@@ -78,12 +91,15 @@ export default async function ConversationDetailPage({
   ]);
 
   const messages = thread.messages.map(toThreadMessageData);
+  const taches = (await enrichTasks(db, fiche.taches)).map(toTaskItemData);
   // Retour : la page d'origine si fournie (ex. la fiche sujet `/sujets/[id]`),
   // sinon la surface de tri au bon filtre. Sanitisé (chemin interne uniquement).
   const backTo =
     from && from.startsWith("/") && !from.startsWith("//")
       ? from
-      : `/conversations?filtre=${filtre ?? "sans-sujet"}`;
+      : filtre
+        ? `/conversations?filtre=${filtre}`
+        : "/conversations";
   const isGroup = thread.type === "whatsapp_group";
 
   return (
@@ -100,7 +116,21 @@ export default async function ConversationDetailPage({
         externalThreadId={thread.externalThreadId}
         listenings={thread.listenings}
         messages={messages}
-        relvo={toRelvoVerdictData(thread.triage)}
+        fiche={{
+          rang: fiche.rang,
+          nature: fiche.nature,
+          actualite: fiche.actualite,
+          genre: fiche.genre,
+          contact: fiche.contact,
+          identifiant: fiche.identifiant,
+          bascule: fiche.bascule,
+          sujets: fiche.sujets,
+          sansSujet: fiche.sansSujet,
+        }}
+        taches={taches}
+        ongletInitial={
+          ONGLETS.includes(onglet as Onglet) ? (onglet as Onglet) : "fil"
+        }
         ignore={toIgnoreData(thread.ignore, thread.triage, thread.unimported)}
         // Active, et pourtant un compte : un trou qui n'a pas été relu (M25.10).
         gap={thread.ignore ? null : toTrouData(thread.unimported)}

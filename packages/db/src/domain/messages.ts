@@ -25,6 +25,7 @@ import {
   emailParticipants,
   findInSetEmailSubject,
   findListeningSubjectForConversation,
+  normalizeSubjectLine,
   replySubjectLine,
   resolveConversation,
   resolveWhatsAppChatIdentity,
@@ -843,7 +844,15 @@ export async function ingestOutboundEmail(
 
 export const sendEmailReplySchema = z
   .object({
-    subjectId: z.uuid(),
+    /** Le sujet que la réponse porte ; aucun quand elle part d'une conversation
+     *  que nul sujet ne porte — c'est la lecture qui la rangera (M32.10). */
+    subjectId: z.uuid().optional().nullable(),
+    /** DANS QUEL OBJET répondre (M32.11) : l'objet normalisé d'un échange de la
+     *  conversation. La réponse reprend son intitulé (« Re: … ») et son fil. */
+    objet: z.string().trim().max(500).optional().nullable(),
+    /** UN NOUVEL OBJET (M32.11) : un nouvel e-mail à cette personne, dans la
+     *  même conversation — il ne répond à aucun message. */
+    nouvelObjet: z.string().trim().min(1).max(500).optional().nullable(),
     channelId: z.uuid(),
     // SET de destinataires (M6quater) : une conversation e-mail groupe TOUT son set
     // (« reply-all »). Répondre à un seul romprait le groupe ET, surtout, ferait
@@ -922,10 +931,12 @@ export async function sendEmailReply(
 ) {
   const data = sendEmailReplySchema.parse(input);
 
-  assertFound(
-    await db.subject.findFirst({ where: { id: data.subjectId } }),
-    "Sujet",
-  );
+  if (data.subjectId) {
+    assertFound(
+      await db.subject.findFirst({ where: { id: data.subjectId } }),
+      "Sujet",
+    );
+  }
   const channel = assertFound(
     await db.channel.findFirst({
       where: { id: data.channelId },
@@ -958,16 +969,35 @@ export async function sendEmailReply(
       "Conversation",
     );
     subjectLine = replySubjectLine(conversation.title);
-    const dernierRecu = await db.message.findFirst({
-      where: {
-        conversationId: data.conversationId,
-        channelId: data.channelId,
-        direction: MessageDirection.incoming,
-        externalId: { not: null },
-      },
-      orderBy: { receivedAt: "desc" },
-      select: { externalId: true, externalThreadId: true },
-    });
+    // Avec une personne, plusieurs objets s'enchaînent dans la conversation :
+    // la réponse part dans celui qui est choisi — son dernier e-mail reçu
+    // donne l'intitulé et le fil. Un NOUVEL objet n'en reprend aucun.
+    const recus = data.nouvelObjet
+      ? []
+      : await db.message.findMany({
+          where: {
+            conversationId: data.conversationId,
+            channelId: data.channelId,
+            direction: MessageDirection.incoming,
+            externalId: { not: null },
+          },
+          orderBy: { receivedAt: "desc" },
+          take: data.objet ? 200 : 1,
+          select: {
+            externalId: true,
+            externalThreadId: true,
+            subjectLine: true,
+          },
+        });
+    const dernierRecu = data.objet
+      ? recus.find(
+          (m) => normalizeSubjectLine(m.subjectLine ?? "") === data.objet,
+        )
+      : recus[0];
+    if (data.nouvelObjet) subjectLine = data.nouvelObjet;
+    else if (data.objet && dernierRecu?.subjectLine)
+      subjectLine = replySubjectLine(dernierRecu.subjectLine);
+    else if (data.objet) subjectLine = replySubjectLine(data.objet);
     if (dernierRecu?.externalId) {
       enReponseA = {
         externalId: dernierRecu.externalId,
@@ -1011,7 +1041,7 @@ export async function sendEmailReply(
     return await createMessage(db, {
       channelId: data.channelId,
       direction: MessageDirection.outgoing,
-      subjectId: data.subjectId,
+      subjectId: data.subjectId ?? undefined,
       recipientContactId,
       // Le SET complet → `participantsRaw` recalculé = celui de la conversation
       // d'origine → le sortant retombe dans LA MÊME conversation e-mail.
@@ -1054,7 +1084,8 @@ export async function sendEmailReply(
 // ─────────────────────────────────────────────────────────────
 
 export const sendWhatsAppReplySchema = z.object({
-  subjectId: z.uuid(),
+  /** Le sujet que la réponse porte ; aucun quand nul sujet ne porte la conversation (M32.10). */
+  subjectId: z.uuid().optional().nullable(),
   channelId: z.uuid(),
   // Fil WhatsApp cible (chat_id Unipile), connu via un message entrant.
   chatId: z.string().trim().min(1).max(255),
@@ -1077,10 +1108,12 @@ export async function sendWhatsAppReply(
 ) {
   const data = sendWhatsAppReplySchema.parse(input);
 
-  assertFound(
-    await db.subject.findFirst({ where: { id: data.subjectId } }),
-    "Sujet",
-  );
+  if (data.subjectId) {
+    assertFound(
+      await db.subject.findFirst({ where: { id: data.subjectId } }),
+      "Sujet",
+    );
+  }
   const channel = assertFound(
     await db.channel.findFirst({
       where: { id: data.channelId },
@@ -1127,7 +1160,7 @@ export async function sendWhatsAppReply(
   return createMessage(db, {
     channelId: data.channelId,
     direction: MessageDirection.outgoing,
-    subjectId: data.subjectId,
+    subjectId: data.subjectId ?? undefined,
     recipientContactId: data.recipientContactId ?? fil?.contactId ?? null,
     interlocutorRaw: groupe ? null : (fil?.interlocutorRaw ?? null),
     isGroup: groupe,

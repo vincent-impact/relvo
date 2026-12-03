@@ -14,6 +14,7 @@ import { after } from "next/server";
 import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 import { getCurrentAccountId } from "@/server/auth-context";
+import { lireConversation } from "@/server/ia/pipeline/lecture";
 import { relireSujet } from "@/server/ia/pipeline/relecture";
 import { courrierEmailSender } from "@/server/courrier";
 import type { RetourConnexion } from "@/server/courrier/retour";
@@ -83,18 +84,38 @@ export async function sendEmailReplyAction(
     return { id: message.id };
   });
   if (result.ok) {
-    revalidatePath(`/sujets/${input.subjectId}`);
-    await relireApresEnvoi(input.subjectId, result.data.id);
+    if (input.subjectId) revalidatePath(`/sujets/${input.subjectId}`);
+    revalidatePath("/conversations/[id]", "page");
+    await relireApresEnvoi(
+      input.subjectId ?? null,
+      result.data.id,
+      input.conversationId ?? null,
+    );
   }
   return result;
 }
 
-/** Relecture du sujet après un envoi, hors du chemin de la réponse (le compte se lit AVANT le différé). */
-export async function relireApresEnvoi(subjectId: string, messageId: string) {
+/**
+ * Ce que Relvo relit après un envoi, hors du chemin de la réponse (le compte
+ * se lit AVANT le différé). Avec un sujet : sa relecture — qui passe la main à
+ * la lecture pour un compte basculé. Sans sujet (M32.10) : la lecture de la
+ * conversation, qui ne lit que pour un compte basculé ; ailleurs le message
+ * reste simplement sans sujet.
+ */
+export async function relireApresEnvoi(
+  subjectId: string | null,
+  messageId: string,
+  conversationId: string | null = null,
+) {
   const accountId = await getCurrentAccountId();
   if (!accountId) return;
   after(async () => {
-    const resultat = await relireSujet({ accountId, subjectId, messageId });
+    const resultat = subjectId
+      ? await relireSujet({ accountId, subjectId, messageId })
+      : conversationId
+        ? await lireConversation({ accountId, conversationId, messageId })
+        : null;
+    if (!resultat) return;
     console.info("[ia] relecture après envoi", {
       accountId,
       messageId,

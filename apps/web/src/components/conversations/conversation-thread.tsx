@@ -13,12 +13,11 @@ import type { ThreadMessageData } from "@/lib/conversation-row";
 //   • email    → PLEINE LARGEUR (EmailMessage), pas de bulle.
 //   • WhatsApp → BULLES conservées.
 //
-// ── Mode SÉLECTION (WhatsApp, 2026-07-23) ────────────────────────────────────
-// « Ouvrir/Lier un sujet » depuis le dock passe le fil en sélection : chaque
-// message reçoit une pastille. Dès qu'on en choisit un, un CORDON VIOLET relie ce
-// message jusqu'au DERNIER — l'utilisateur voit que toute la suite de la
-// conversation sera écoutée. Le dock demande alors de VALIDER. Le TAP hors
-// sélection reste réservé aux pièces jointes (aucune pop-up de message).
+// ── Mode SÉLECTION (M32.9) ───────────────────────────────────────────────────
+// « Attacher des messages à un sujet », depuis l'onglet Sujets, passe le fil
+// en sélection : chaque message reçoit une case, et l'on coche CEUX qui
+// entrent dans le sujet — pas « tout ce qui suit ». Le TAP hors sélection reste
+// réservé aux pièces jointes.
 
 function Bubble({
   m,
@@ -60,19 +59,16 @@ function follows(
 export function ConversationThread({
   messages,
   channelType,
-  selecting = false,
-  selectedMessageId = null,
-  onSelect,
+  selection = null,
+  onToggle,
   after = {},
   trailing = null,
 }: {
   messages: ThreadMessageData[];
   channelType: string;
-  /** Mode sélection d'un message de départ (WhatsApp). */
-  selecting?: boolean;
-  /** Message choisi comme départ de l'écoute (début du cordon). */
-  selectedMessageId?: string | null;
-  onSelect?: (messageId: string) => void;
+  /** Les messages cochés, quand le fil est en sélection ; `null` hors sélection. */
+  selection?: ReadonlySet<string> | null;
+  onToggle?: (messageId: string) => void;
   /** Ce que Relvo pose SOUS un message (formulaire de décisions, ce qui a été décidé), par id de message. */
   after?: Record<string, React.ReactNode>;
   /** Idem, sans message d'ancrage : en fin de fil. */
@@ -104,6 +100,50 @@ export function ConversationThread({
       </p>
     ) : null;
 
+  if (selection) {
+    return (
+      <div className="flex flex-col pt-1.5 pb-3">
+        {empty}
+        {messages.map((m) => {
+          const coche = selection.has(m.id);
+          return (
+            <button
+              key={m.id}
+              id={`message-${m.id}`}
+              type="button"
+              role="checkbox"
+              aria-checked={coche}
+              onClick={() => onToggle?.(m.id)}
+              className={cn(
+                "flex w-full items-start gap-2.5 px-3.5 py-[7px] text-left active:bg-(--fond-puce)",
+                coche && "bg-relvo-pale",
+              )}
+            >
+              <span
+                className={cn(
+                  "mt-2 grid size-[22px] flex-none place-items-center rounded-full border-2",
+                  coche
+                    ? "border-relvo bg-relvo text-white"
+                    : "border-(--gris-clair) bg-white text-transparent",
+                )}
+              >
+                <Check className="size-3.5" strokeWidth={3} />
+              </span>
+              <span className="pointer-events-none min-w-0 flex-1">
+                {isEmail ? <EmailMessage data={m} /> : <Bubble m={m} />}
+                {m.subject ? (
+                  <span className="mt-1 block truncate text-[11.5px] text-gris">
+                    Dans « {m.subject.title} »
+                  </span>
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   if (isEmail) {
     // La gouttière de l'application (16 px), comme toute carte.
     return (
@@ -123,80 +163,24 @@ export function ConversationThread({
     );
   }
 
-  if (!selecting) {
-    return (
-      <div className="flex flex-col pt-1.5 pb-3">
-        {empty}
-        {messages.map((m, i) => (
-          <div key={m.id} className="contents">
-            <div
-              id={`message-${m.id}`}
-              className={cn(
-                "flex flex-col px-[18px]",
-                follows(messages[i - 1], m) ? "pt-0.5 pb-[7px]" : "py-[7px]",
-              )}
-            >
-              <Bubble m={m} continued={follows(messages[i - 1], m)} />
-            </div>
-            {after[m.id] ?? null}
-          </div>
-        ))}
-        {trailing}
-      </div>
-    );
-  }
-
-  // Sélection WhatsApp : rail à pastilles + cordon violet du message choisi
-  // jusqu'au dernier (in-range = index ≥ index du message sélectionné).
-  const selectedIndex = selectedMessageId
-    ? messages.findIndex((m) => m.id === selectedMessageId)
-    : -1;
-  const lastIndex = messages.length - 1;
-
   return (
     <div className="flex flex-col pt-1.5 pb-3">
       {empty}
-      {messages.map((m, i) => {
-        const inRange = selectedIndex >= 0 && i >= selectedIndex;
-        const isSelected = i === selectedIndex;
-        const lineTop = inRange && i > selectedIndex;
-        const lineBottom = inRange && i < lastIndex;
-        return (
-          <button
-            key={m.id}
+      {messages.map((m, i) => (
+        <div key={m.id} className="contents">
+          <div
             id={`message-${m.id}`}
-            type="button"
-            onClick={() => onSelect?.(m.id)}
-            className="flex w-full items-stretch gap-2 px-3.5 py-[7px] text-left active:bg-(--surface-2)"
+            className={cn(
+              "flex flex-col px-[18px]",
+              follows(messages[i - 1], m) ? "pt-0.5 pb-[7px]" : "py-[7px]",
+            )}
           >
-            {/* Rail : cordon + pastille */}
-            <span className="relative flex w-6 flex-none items-center justify-center self-stretch">
-              {lineTop ? (
-                <span className="absolute top-0 left-1/2 h-1/2 w-[3px] -translate-x-1/2 bg-relvo" />
-              ) : null}
-              {lineBottom ? (
-                <span className="absolute bottom-0 left-1/2 h-1/2 w-[3px] -translate-x-1/2 bg-relvo" />
-              ) : null}
-              <span
-                className={cn(
-                  "relative z-10 grid size-[18px] place-items-center rounded-full",
-                  inRange
-                    ? "bg-relvo text-white ring-2 ring-white"
-                    : "border-2 border-(--text-tertiary) bg-white",
-                )}
-              >
-                {isSelected ? (
-                  <Check className="size-3" strokeWidth={3} />
-                ) : null}
-              </span>
-            </span>
-
-            <span className="pointer-events-none min-w-0 flex-1">
-              <Bubble m={m} />
-            </span>
-          </button>
-        );
-      })}
+            <Bubble m={m} continued={follows(messages[i - 1], m)} />
+          </div>
+          {after[m.id] ?? null}
+        </div>
+      ))}
+      {trailing}
     </div>
   );
 }

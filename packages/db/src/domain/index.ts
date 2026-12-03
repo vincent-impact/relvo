@@ -22,6 +22,7 @@ export * from "./conversations";
 export * from "./fiche-conversation";
 export * from "./identite-email";
 export * from "./affectation";
+export * from "./conversation-fiche";
 export * from "./reprise";
 export * from "./reprise-passage";
 export * from "./subjects";

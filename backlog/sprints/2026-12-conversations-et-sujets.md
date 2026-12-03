@@ -592,6 +592,31 @@ d'avant ; leurs liens mènent à « à classer ».
 
 **Vérifié.** `conversations.test.ts` (les trois rangs) ; la liste rendue en local.
 
+## La dix-huitième tranche — M32.3 à M32.5, M32.8 à M32.10, la page d'une conversation (2026-12-03)
+
+**Ce qui est construit.**
+
+- **La fiche** (`getConversationFiche`, `domain/conversation-fiche.ts`) : le rang déduit, la
+  nature, l'actualité, l'interlocuteur, les sujets que les messages portent avec leurs comptes,
+  ce qui n'a pas de sujet, les tâches.
+- **L'écran** (`conversation-detail.tsx`, récrit) : l'en-tête, la zone de lecture sur le ciel,
+  trois onglets (`onglets-conversation.tsx`), le composer toujours là.
+- **L'onglet Sujets** : « Délier » avec son toast, « Attacher des messages » qui passe le fil en
+  sélection de plusieurs messages.
+- **L'envoi sans sujet** : le sujet devient facultatif dans `sendEmailReply` et
+  `sendWhatsAppReply` ; après l'envoi, la lecture de la conversation remplace la relecture du
+  sujet quand il n'y en a pas.
+
+**Ce qui est retiré de cet écran.** L'avis de tri en tête du fil — sa confiance et sa raison —,
+les sujets « suivis dans », le choix d'un message d'ancrage, « Arrêter l'écoute ».
+
+**Décision de détail** (par délégation). D'où part une réponse : depuis une tâche, avec le
+sujet de la tâche ; sinon sans sujet pour un compte basculé, et avec le sujet qui écoute encore
+le fil pour les autres.
+
+**Vérifié.** `affectation.test.ts` (la fiche) ; l'écran rendu en local sur quatre conversations
+de démonstration.
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

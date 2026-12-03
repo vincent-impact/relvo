@@ -67,10 +67,14 @@ export async function sendWhatsAppReplyAction(
     return { id: message.id };
   });
   if (result.ok) {
-    revalidatePath(`/sujets/${input.subjectId}`);
-    // Comme l'e-mail : Relvo relit le sujet après l'envoi, hors du chemin de
-    // la réponse.
-    await relireApresEnvoi(input.subjectId, result.data.id);
+    if (input.subjectId) revalidatePath(`/sujets/${input.subjectId}`);
+    revalidatePath("/conversations/[id]", "page");
+    // Comme l'e-mail : Relvo relit après l'envoi, hors du chemin de la réponse.
+    await relireApresEnvoi(
+      input.subjectId ?? null,
+      result.data.id,
+      input.conversationId ?? null,
+    );
   }
   return result;
 }

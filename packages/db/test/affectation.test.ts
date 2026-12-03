@@ -12,6 +12,7 @@ import {
   createTask,
   delierConversation,
   ecrireActualite,
+  getConversationFiche,
   getLectureConversation,
   prisma,
   recevoirEmailEntrant,
@@ -451,5 +452,66 @@ describe("attacher", () => {
       (await c.db.subject.findFirstOrThrow({ where: { id: valide.id } }))
         .status,
     ).toBe("open");
+  });
+});
+
+describe("la fiche d'une conversation (M30.3, M32)", () => {
+  it("déduit le rang des tâches ouvertes, et compte ce que chaque sujet porte ici — et ce qui n'a pas de sujet", async () => {
+    const c = await compte({ bascule: true });
+    const m1 = await mail(c, "RIB à jour", 60);
+    const m2 = await mail(c, "Palette bloquée", 50);
+    const m3 = await mail(c, "Re: Palette bloquée", 40);
+    let fiche = await getConversationFiche(
+      c.db,
+      c.account.id,
+      m1.conversationId,
+    );
+    expect(fiche).toMatchObject({
+      rang: "a_classer",
+      genre: "personne",
+      canal: "email",
+      identifiant: KARIM,
+      bascule: true,
+      actualite: null,
+      sujets: [],
+      sansSujet: { messages: 3, taches: 0 },
+    });
+
+    const r = await attacherMessages(c.db, {
+      conversationId: m2.conversationId,
+      messageIds: [m2.id, m3.id],
+      nouveau: { title: "Palette bloquée à Narbonne" },
+    });
+    await createTask(c.db, {
+      title: "Débloquer la palette",
+      messageId: m3.id,
+      subjectId: r.subjectId,
+    });
+    await createTask(c.db, { title: "Renvoyer le RIB", messageId: m1.id });
+    await ecrireActualite(c.db, {
+      conversationId: m1.conversationId,
+      title: "Palette bloquée à Narbonne",
+      summary: "La palette est retenue au dépôt.",
+      subjectId: r.subjectId,
+    });
+
+    fiche = await getConversationFiche(c.db, c.account.id, m1.conversationId);
+    expect(fiche).toMatchObject({
+      rang: "a_traiter",
+      actualite: {
+        title: "Palette bloquée à Narbonne",
+        summary: "La palette est retenue au dépôt.",
+      },
+      sujets: [
+        {
+          id: r.subjectId,
+          status: "open",
+          messages: 2,
+          taches: 1,
+        },
+      ],
+      sansSujet: { messages: 1, taches: 1 },
+    });
+    expect(fiche.taches).toHaveLength(2);
   });
 });

@@ -1,24 +1,28 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, ChevronRight, X } from "lucide-react";
 import {
   type Picto,
   Envelope,
-  LinkBreak,
   Users,
   WhatsappLogo,
 } from "@/components/shared/picto";
 import { toast } from "sonner";
 import type { ConversationListening, ConversationParticipant } from "@relvo/db";
 import { ConversationThread } from "@/components/conversations/conversation-thread";
+import { ConversationTriageDialog } from "@/components/conversations/conversation-triage-dialog";
 import {
   DecisionRecord,
   DecisionSheet,
   type SheetTask,
 } from "@/components/conversations/decision-sheet";
+import {
+  OngletSujets,
+  OngletTaches,
+  type SujetDeConversationData,
+} from "@/components/conversations/onglets-conversation";
 import {
   SubjectCreateDialog,
   type FolderOption,
@@ -30,32 +34,18 @@ import {
 import { RelvoHeader, SkyTail } from "@/components/layout/relvo-header";
 import { Screen } from "@/components/layout/screen";
 import { RecipientComposer } from "@/components/shared/recipient-composer";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { SegTabs } from "@/components/shared/seg-tabs";
+import type { TaskItemData } from "@/components/subject/task-item";
 import {
   clearDraftAction,
   prepareDraftAction,
 } from "@/server/actions/brouillon";
-import { createSubjectFromConversationAction } from "@/server/actions/conversations";
-import { createSubjectFromMessageAction } from "@/server/actions/messages";
 import { sendEmailReplyAction } from "@/server/actions/email";
 import { sendWhatsAppReplyAction } from "@/server/actions/whatsapp";
 import {
-  attachConversationToSubjectAction,
-  attachConversationToSubjectFromMessageAction,
-  detachConversationFromSubjectAction,
+  attacherMessagesAction,
   ensureSubjectAnchorsAction,
-  stopListeningOnConversationAction,
 } from "@/server/actions/subject-conversations";
-import { folderVisual } from "@/lib/folders";
 import { initialsFor } from "@/lib/display";
 import { guessContactKind } from "@/lib/contact-avatar";
 import { ContactAvatarIcon } from "@/components/contacts/contact-avatar-icon";
@@ -63,39 +53,29 @@ import {
   ContactCreateDialog,
   type ContactPrefill,
 } from "@/components/contacts/contact-create-dialog";
-import type {
-  IgnoreData,
-  RelvoVerdictData,
-  ThreadMessageData,
+import {
+  type IgnoreData,
+  type NatureCle,
+  type ThreadMessageData,
+  libelleDeNature,
 } from "@/lib/conversation-row";
 import { AvisDuFil } from "@/components/conversations/avis-badges";
 import { TrouARelire } from "@/components/conversations/trou-a-relire";
 import type { TrouData } from "@/lib/trou";
 import { cn } from "@/lib/utils";
 
-// Détail d'une conversation (header enrichi 2026-07-23, v3). TOUT le contexte vit
-// dans le hero violet.
+// LA PAGE D'UNE CONVERSATION (M32.3 à M32.5, M32.8 à M32.10) — la fiche d'un
+// sujet vue de l'autre côté : un fil, des tâches, des sujets.
 //
-// AUCUN DOCK DE TRIAGE ICI (2026-09-07, retour bêta). Le bas de l'écran a porté
-// successivement trois boutons (Ignorer / Lier / Nouveau), puis un bouton unique
-// « Classer » — retiré à son tour, faute de fonctionner à l'essai. Le triage vit
-// désormais dans les SWIPES de la liste `/conversations` : ← écarter, → classer.
-// ⚠️ Conséquence assumée : une conversation orpheline ouverte par TAP n'offre
-// aucune action ; on revient à la liste pour la trier.
-//
-// Le dock ne réapparaît que pour CHOISIR LE MESSAGE D'ANCRAGE (messagerie),
-// étape que le swipe de la liste ne peut pas porter — il n'a pas de message à
-// désigner. C'est tout l'objet du relais `?classer=` ci-dessous.
-//
-//   • email    → Nouveau sujet / Lier agissent sur TOUT le fil (le sujet EST le
-//     fil) → le dialog s'ouvre d'emblée.
-//   • messagerie → on fait d'abord CHOISIR le message de départ (le dock passe en
-//     sélection) ; on VALIDE, puis le dialog (création) ou le sélecteur de sujet
-//     (lien) s'ouvre.
-//
-// `?classer=create|link` — intention transmise par le swipe droite de la LISTE.
-// C'est ce relais qui permet à la liste d'offrir le geste sans jamais avoir à
-// deviner une ancre en messagerie : elle délègue ici, où le fil est lisible.
+//   · L'EN-TÊTE dit à qui l'on parle : le contact (un appui ouvre sa fiche),
+//     son entreprise, le canal et son identifiant. Un groupe ou un fil à
+//     plusieurs déplie ses participants.
+//   · LA ZONE DE LECTURE RAPIDE, sur le ciel : le rang et la nature, puis
+//     l'actualité — de quoi parlent les derniers échanges.
+//   · TROIS ONGLETS : Fil, Tâches, Sujets. L'onglet Sujets est LE SEUL ENDROIT
+//     OÙ L'ON AFFECTE : « Attacher des messages » y passe le fil en sélection.
+//   · LE COMPOSER EST TOUJOURS LÀ, qu'un sujet porte la conversation ou non —
+//     sauf si elle est ignorée, qui ne reçoit ni n'envoie.
 
 const CHANNEL_ICON: Record<string, Picto> = {
   email: Envelope,
@@ -106,7 +86,29 @@ const CHANNEL_LABEL: Record<string, string> = {
   whatsapp: "WhatsApp",
 };
 
-type Intent = "create" | "link";
+export type Onglet = "fil" | "taches" | "sujets";
+
+export type FicheData = {
+  rang: "a_traiter" | "a_classer" | "ignoree";
+  nature: NatureCle | null;
+  actualite: { title: string; summary: string } | null;
+  genre: "personne" | "groupe" | "fil";
+  contact: { id: string; name: string; company: string | null } | null;
+  identifiant: string | null;
+  /** Le compte est passé à la lecture en cinq questions. */
+  bascule: boolean;
+  sujets: SujetDeConversationData[];
+  sansSujet: { messages: number; taches: number };
+};
+
+const RANG: Record<FicheData["rang"], string> = {
+  a_traiter: "À traiter",
+  a_classer: "À classer",
+  ignoree: "Ignorée",
+};
+
+const PUCE_CIEL =
+  "inline-flex h-6 items-center rounded-(--rayon-pilule) px-2.5 text-[12px] font-medium";
 
 export function ConversationDetail({
   conversationId,
@@ -122,11 +124,13 @@ export function ConversationDetail({
   backTo,
   folders,
   subjects,
-  relvo,
+  fiche,
+  taches,
   ignore,
   gap = null,
   draftTaskId = null,
   decisionTasks = [],
+  ongletInitial = "fil",
 }: {
   conversationId: string;
   title: string;
@@ -143,13 +147,14 @@ export function ConversationDetail({
   listenings: ConversationListening[];
   messages: ThreadMessageData[];
   backTo: string;
-  /** Domaines pour le dialog de création. */
+  /** Dossiers, pour ouvrir un sujet en attachant des messages. */
   folders: FolderOption[];
-  /** Sujets ouverts candidats au « Lier à un sujet existant ». */
+  /** Sujets ouverts où attacher des messages. */
   subjects: SubjectPickerOption[];
-  /** Le dernier verdict de Relvo sur ce fil, ou null s'il ne l'a pas lu (M7.20). */
-  relvo: RelvoVerdictData | null;
-  /** Raison et auteur de l'ignorance, si le fil est en sourdine. */
+  fiche: FicheData;
+  /** Les tâches de la conversation, ouvertes et faites. */
+  taches: (TaskItemData & { subjectId?: string | null })[];
+  /** Raison et auteur de l'ignorance, si la conversation est en sourdine. */
   ignore: IgnoreData | null;
   /** Conversation active dont le trou n'a pas été relu (M25.10), sinon null. */
   gap?: TrouData | null;
@@ -157,37 +162,12 @@ export function ConversationDetail({
   draftTaskId?: string | null;
   /** Les tâches du fil qui portent des décisions (05 §3.1) : le formulaire sous le message qui les pose, ce qui a été décidé ensuite. */
   decisionTasks?: (SheetTask & { messageId: string | null })[];
+  ongletInitial?: Onglet;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
-  // Intention transmise par le swipe droite de la LISTE (`?classer=create|link`).
-  // Elle est lue À L'INITIALISATION des états ci-dessous plutôt que rejouée dans
-  // un effet : l'écran s'ouvre directement dans le bon flux, en un seul rendu.
-  const rawIntent = searchParams.get("classer");
-  const initialIntent: Intent | null =
-    rawIntent === "create" || rawIntent === "link" ? rawIntent : null;
-  const startsEmail = channelType === "email";
-
-  // Sélection WhatsApp : intent (create/link) + message de départ choisi.
-  // Messagerie + intention héritée → on entre d'emblée en choix du message
-  // d'ancrage (invariant n°13bis : jamais d'ancre par défaut).
-  // Le sujet dont on s'apprête à détacher le fil (confirmation nommée).
-  const [unlinkTarget, setUnlinkTarget] =
-    useState<ConversationListening | null>(null);
-  const [selecting, setSelecting] = useState<Intent | null>(
-    !startsEmail ? initialIntent : null,
-  );
-  const [selectedMessageId, setSelectedMessageId] = useState<string | null>(
-    null,
-  );
-  // E-mail → le dialog s'ouvre tout de suite (le sujet EST le fil, rien à ancrer).
-  const [showCreate, setShowCreate] = useState(
-    startsEmail && initialIntent === "create",
-  );
-  const [showPicker, setShowPicker] = useState(
-    startsEmail && initialIntent === "link" && subjects.length > 0,
-  );
+  const [onglet, setOnglet] = useState<Onglet>(ongletInitial);
   const [contactPrefill, setContactPrefill] = useState<ContactPrefill | null>(
     null,
   );
@@ -195,26 +175,31 @@ export function ConversationDetail({
   const isEmail = channelType === "email";
   const ChannelIcon = CHANNEL_ICON[channelType] ?? Envelope;
   const channelLabel = CHANNEL_LABEL[channelType] ?? "Canal";
+  const ignoree = fiche.rang === "ignoree";
+  const aPlusieurs = fiche.genre !== "personne";
 
-  // Écoute ACTIVE = ce fil alimente en ce moment un sujet ouvert. On arrive alors
-  // le plus souvent depuis la fiche de ce sujet : le dock devient un COMPOSER de
-  // réponse (répondre est le geste par défaut), et le triage (Ignorer/Lier/
-  // Nouveau) s'efface. Détacher/arrêter l'écoute vit dans « Suivi dans ».
-  const activeListening = listenings.find((l) => l.active) ?? null;
-  const attached = activeListening != null;
+  // ── Le sujet que porte un envoi ──
+  // Depuis une tâche : le sien. Sinon, pour un compte basculé, AUCUN — la
+  // lecture range la réponse comme tout message. Avant la bascule, le sujet
+  // qui écoute encore le fil, s'il y en a un.
+  const tacheDuBrouillon = draftTaskId
+    ? (taches.find((t) => t.id === draftTaskId) ?? null)
+    : null;
+  const ecoute = listenings.find((l) => l.active) ?? null;
+  const sujetDEnvoi =
+    tacheDuBrouillon?.subjectId ??
+    (fiche.bascule ? null : (ecoute?.subjectId ?? null));
 
-  // Brouillon de Relvo (M7.7) — rédigé à l'ouverture quand on arrive d'une
-  // tâche, réutilisé s'il existe déjà, régénérable, effaçable. Jamais envoyé
-  // seul : il se pose dans le composer, l'envoi reste le geste de l'utilisateur.
+  // ── Le brouillon de Relvo (M7.7) ──
+  // Rédigé à l'ouverture quand on arrive d'une tâche, réutilisé s'il existe,
+  // régénérable, effaçable. Jamais envoyé seul : il se pose dans le composer.
   // Une tâche qui porte une décision sans réponse ne se rédige pas à
-  // l'ouverture : le FORMULAIRE la pose d'abord (05 §3.1), et c'est lui — et
-  // lui seul — qui demande le brouillon, sur « Rédiger la réponse ». Ce qui
-  // compte est l'état À L'ARRIVÉE sur la page : figé dans un état initialisé
-  // une seule fois, sinon la dernière réponse cochée (qui rafraîchit la page et
-  // ferme les décisions) déclencherait la rédaction avant l'appui du dirigeant.
+  // l'ouverture : son formulaire la pose d'abord, et lui seul demande le
+  // brouillon. L'état compte À L'ARRIVÉE : figé une fois.
   const [redigerALArrivee] = useState(
     () =>
-      Boolean(draftTaskId && attached) &&
+      Boolean(draftTaskId) &&
+      !ignoree &&
       !decisionTasks.some(
         (t) =>
           t.id === draftTaskId &&
@@ -229,8 +214,6 @@ export function ConversationDetail({
     /** « Basé sur : … » — les sources citées par Relvo (05 §10.4). */
     sources: string[];
   }>({ loading: redigerALArrivee, text: null, actionId: null, sources: [] });
-  // La tâche dont le brouillon est dans le composer — celle de l'URL, ou celle
-  // du formulaire qui vient de rédiger.
   const [draftFor, setDraftFor] = useState<string | null>(draftTaskId);
   const draftRequested = useRef(false);
   useEffect(() => {
@@ -246,6 +229,7 @@ export function ConversationDetail({
         });
       } else {
         setDraft({ loading: false, text: null, actionId: null, sources: [] });
+        setDraftFor(null);
         toast.error(res.message);
       }
     });
@@ -272,13 +256,14 @@ export function ConversationDetail({
     setDraft({ loading: false, text: null, actionId: null, sources: [] });
     if (id) void clearDraftAction(id);
   }
+
   const composerPlaceholder = isGroup
     ? "Répondre au groupe…"
-    : participants[0]?.name
-      ? `Répondre à ${participants[0].name}…`
-      : "Répondre…";
+    : fiche.genre === "fil"
+      ? "Répondre à tous…"
+      : `Répondre à ${fiche.contact?.name ?? participants[0]?.name ?? title}…`;
 
-  // Ouvre la pop-up de création de contact, pré-remplie depuis l'interlocuteur.
+  // ── L'interlocuteur ──
   function openCreateForParticipant(p: ConversationParticipant) {
     const raw = p.raw?.trim() ?? null;
     setContactPrefill({
@@ -287,46 +272,23 @@ export function ConversationDetail({
       phone: isEmail ? null : (raw?.split("@")[0] ?? null),
     });
   }
-
-  // Tap sur un interlocuteur : sa fiche s'il est connu, sinon la pop-up de
-  // création pré-remplie (même comportement que la liste /conversations).
+  // Un appui : sa fiche s'il est connu, sinon la création pré-remplie.
   function tapParticipant(p: ConversationParticipant) {
     if (p.contactId) {
-      // Retour depuis la fiche → cette conversation.
       const from = encodeURIComponent(`/conversations/${conversationId}`);
       router.push(`/contacts/${p.contactId}?from=${from}`);
       return;
     }
     openCreateForParticipant(p);
   }
+  const premier: ConversationParticipant | null = fiche.contact
+    ? { name: fiche.contact.name, contactId: fiche.contact.id, raw: null }
+    : (participants[0] ?? null);
 
-  // Retirer CETTE conversation d'un sujet (icône chaîne brisée, « Suivi dans ») —
-  // SELON LE CANAL : e-mail = détacher le fil (rattrapage d'erreur, le sujet EST le
-  // fil) ; messagerie = arrêter l'écoute (borne de fin, le passé reste rattaché).
-  function unlink(subjectId: string) {
-    startTransition(async () => {
-      const res = isEmail
-        ? await detachConversationFromSubjectAction({
-            subjectId,
-            conversationId,
-          })
-        : await stopListeningOnConversationAction({
-            subjectId,
-            conversationId,
-          });
-      if (res.ok) {
-        toast.success(isEmail ? "Fil détaché du sujet" : "Écoute arrêtée");
-        router.refresh();
-      } else {
-        toast.error(res.message);
-      }
-    });
-  }
-
-  // Réponse depuis la conversation (fil rattaché) — e-mail : reply-all sur le SET ;
-  // messagerie : dans le fil (chat_id). L'envoi s'inscrit dans le sujet écouté.
+  // ── L'envoi ──
+  // E-mail : à tous les destinataires du fil ; messagerie : dans le fil.
   async function handleSend(text: string) {
-    if (!activeListening) return false;
+    const subjectId = sujetDEnvoi;
     if (isEmail) {
       const set =
         participantsRaw.length > 0
@@ -339,7 +301,7 @@ export function ConversationDetail({
       // L'objet de la réponse vient du FIL (« Re: <objet> »), jamais du titre
       // du sujet : la clé de conversation contient l'objet (PITFALLS.md #50).
       const res = await sendEmailReplyAction({
-        subjectId: activeListening.subjectId,
+        subjectId,
         channelId,
         conversationId,
         to: set.map((identifier) => ({ identifier })),
@@ -349,14 +311,14 @@ export function ConversationDetail({
         toast.error(res.message);
         return false;
       }
-      toast.success(isGroup ? "E-mail envoyé au groupe" : "E-mail envoyé");
+      toast.success(aPlusieurs ? "E-mail envoyé à tous" : "E-mail envoyé");
     } else {
       if (!externalThreadId) {
         toast.error("Fil de messagerie introuvable.");
         return false;
       }
       const res = await sendWhatsAppReplyAction({
-        subjectId: activeListening.subjectId,
+        subjectId,
         channelId,
         chatId: externalThreadId,
         // La conversation ouverte reçoit la réponse — pas « la première du
@@ -370,100 +332,80 @@ export function ConversationDetail({
       }
       toast.success(isGroup ? "Message envoyé au groupe" : "Message envoyé");
     }
-    await ensureSubjectAnchorsAction(activeListening.subjectId);
+    if (subjectId) await ensureSubjectAnchorsAction(subjectId);
     router.refresh();
     return true;
   }
 
-  function resetSelection() {
-    setSelecting(null);
-    setSelectedMessageId(null);
+  // ── Attacher des messages (M32.9) ──
+  // Depuis l'onglet Sujets : le fil passe en sélection, les messages sans sujet
+  // des derniers échanges cochés d'avance ; puis un sujet existant, ou nouveau.
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [choisirLeSujet, setChoisirLeSujet] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
+  function commencerLAttache() {
+    // Ce que l'actualité n'a pas encore rangé : les messages sans sujet de la
+    // fin du fil, en remontant jusqu'au premier message qui en porte un.
+    const coches = new Set<string>();
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      if (messages[i]!.subject) break;
+      coches.add(messages[i]!.id);
+    }
+    setSelection(coches);
+    setOnglet("fil");
+  }
+  function basculer(id: string) {
+    setSelection((s) => {
+      if (!s) return s;
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
+  function attacher(
+    cible:
+      | { subjectId: string }
+      | { nouveau: { title: string; folderId: string | null } },
+  ) {
+    if (!selection || selection.size === 0) return;
+    startTransition(async () => {
+      const res = await attacherMessagesAction({
+        conversationId,
+        messageIds: [...selection],
+        ...cible,
+      });
+      if (!res.ok) {
+        toast.error(res.message);
+        return;
+      }
+      setShowCreate(false);
+      setShowPicker(false);
+      setSelection(null);
+      setOnglet("sujets");
+      toast.success(
+        res.data.cree
+          ? `Sujet ouvert — « ${res.data.title} »`
+          : `Attaché à « ${res.data.title} »`,
+      );
+      router.refresh();
+    });
   }
 
-  // ⚠️ Plus de `startCreate` / `startLink` / `ignore` ici : le triage a quitté cet
-  // écran. L'intention arrive déjà résolue de la liste (`?classer=`), lue à
-  // l'INITIALISATION des états ci-dessus — e-mail : le dialog s'ouvre d'emblée ;
-  // messagerie : on entre directement en choix du message d'ancrage. « Ignorer »
-  // est le swipe gauche de la liste.
-
-  // Nettoyage de l'URL une fois l'intention consommée (elle l'a été à l'INIT des
-  // états ci-dessus, pas ici : rejouer le flux depuis un effet déclencherait une
-  // cascade de rendus). L'effet ne fait donc que parler à des systèmes externes —
-  // l'historique, et un toast si « Lier » n'a nulle part où aller.
-  // Sans ce nettoyage, un rafraîchissement rouvrirait un dialog déjà fermé.
+  // L'onglet demandé par l'URL (`?onglet=sujets`, le glissé de la liste) est
+  // consommé une fois : un rafraîchissement ne le rejoue pas.
   const claimed = useRef(false);
   useEffect(() => {
-    if (claimed.current || !initialIntent) return;
+    if (claimed.current || !searchParams.get("onglet")) return;
     claimed.current = true;
     router.replace(`/conversations/${conversationId}`, { scroll: false });
-    if (initialIntent === "link" && subjects.length === 0) {
-      toast.info("Aucun sujet ouvert où rattacher cette conversation.");
-    }
-  }, [initialIntent, conversationId, router, subjects.length]);
+  }, [searchParams, conversationId, router]);
 
-  // Valider le message choisi (WhatsApp) → ouvre le dialog correspondant à l'intent.
-  function validateSelection() {
-    if (!selectedMessageId || !selecting) return;
-    const intent = selecting;
-    setSelecting(null);
-    if (intent === "create") setShowCreate(true);
-    else setShowPicker(true);
-  }
-
-  function goToSubject(id: string) {
-    router.push(`/sujets/${id}?from=/conversations`);
-  }
-
-  // Création confirmée (dialog) : email = tout le fil ; WhatsApp = depuis l'ancre.
-  function create(input: {
-    title: string;
-    description: string | null;
-    folderId: string | null;
-  }) {
-    startTransition(async () => {
-      const res =
-        !isEmail && selectedMessageId
-          ? await createSubjectFromMessageAction(selectedMessageId, input)
-          : await createSubjectFromConversationAction(conversationId, input);
-      if (res.ok) {
-        setShowCreate(false);
-        toast.success("Sujet créé");
-        goToSubject(res.data.id);
-      } else {
-        toast.error(res.message);
-      }
-    });
-  }
-
-  // Lien confirmé (sélecteur de sujet).
-  function link(subjectId: string) {
-    startTransition(async () => {
-      const res =
-        !isEmail && selectedMessageId
-          ? await attachConversationToSubjectFromMessageAction({
-              subjectId,
-              messageId: selectedMessageId,
-            })
-          : await attachConversationToSubjectAction({
-              subjectId,
-              conversationId,
-            });
-      if (res.ok) {
-        setShowPicker(false);
-        toast.success("Rattaché à le sujet");
-        goToSubject(res.data.subjectId);
-      } else {
-        toast.error(res.message);
-      }
-    });
-  }
-
-  const inSelection = selecting != null;
-
-  // Le composer est ancré PAR-DESSUS le fil et grandit avec le brouillon (barre,
-  // puces, texte long) : on mesure sa hauteur et le fil se réserve la place, pour
-  // que les messages précédents restent lisibles derrière — c'est le contexte
-  // dont on a besoin pour répondre (retour du second essai réel, 2026-09-16).
+  // ── Le composer, ancré par-dessus le fil ──
+  // Il grandit avec le brouillon : on mesure sa hauteur et le fil se réserve la
+  // place, pour que les messages restent lisibles derrière.
+  const composerLa = !ignoree && selection === null;
   const composerRef = useRef<HTMLDivElement>(null);
   const [composerHeight, setComposerHeight] = useState<number | null>(null);
   useEffect(() => {
@@ -477,26 +419,21 @@ export function ConversationDetail({
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [attached]);
+  }, [composerLa, selection]);
 
-  // Les membres d'un groupe sont REPLIÉS (retour du 2026-09-18) : un groupe
-  // de vingt personnes surchargeait le hero. Fermés par défaut, ils se
-  // déplient — avec « Enregistrer » — d'un appui sur la puce du canal, qui
-  // porte un chevron pour le dire.
+  // Les participants d'un groupe ou d'un fil à plusieurs sont REPLIÉS : vingt
+  // personnes surchargeraient le ciel. Un appui sur le sélecteur les déplie.
   const [membersOpen, setMembersOpen] = useState(false);
-  const participantsVisibles = isGroup && !membersOpen ? [] : participants;
 
-  // Le fil s'ouvre EN BAS, sur le dernier message (retour du 2026-09-18) : c'est
-  // ce qu'on vient lire. Une fois, quand la place du composer est connue.
-  // Sauf quand on vient d'une TÂCHE (« Voir le message », R16) : le fil
-  // s'ouvre sur le message qui l'a fait naître, et le surligne le temps de le
-  // trouver — c'est le contexte que le résumé de Relvo ne donne pas.
+  // Le fil s'ouvre EN BAS, sur le dernier message. Sauf quand on vient d'une
+  // TÂCHE (« Voir le message ») : il s'ouvre sur le message qui l'a fait
+  // naître, surligné le temps de le trouver.
   const messageDemande = searchParams.get("message");
   const finDuFil = useRef<HTMLDivElement>(null);
   const scrolled = useRef(false);
   useEffect(() => {
-    if (scrolled.current) return;
-    if (attached && composerHeight === null) return;
+    if (scrolled.current || onglet !== "fil") return;
+    if (composerLa && composerHeight === null) return;
     scrolled.current = true;
     const cible = messageDemande
       ? document.getElementById(`message-${messageDemande}`)
@@ -506,310 +443,310 @@ export function ConversationDetail({
       cible.classList.add("surligne");
       return;
     }
-    // Jusqu'au BOUT du conteneur (marge du composer comprise), pas jusqu'au
-    // repère : le repère se calerait sous le composer.
     const scroller = finDuFil.current?.closest("main");
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
-  }, [attached, composerHeight, messageDemande]);
+  }, [composerLa, composerHeight, messageDemande, onglet]);
 
   // Ce que Relvo pose DANS le fil, sous le message qui l'a fait naître : le
   // formulaire d'une tâche ouverte, ce qui a été décidé pour une tâche close.
-  // Sans message d'ancrage dans ce fil : en fin de fil.
   const messageIds = new Set(messages.map((m) => m.id));
   const relvoAfter: Record<string, React.ReactNode[]> = {};
   const relvoTrailing: React.ReactNode[] = [];
-  // Alignés sur les messages : dans un fil e-mail, le conteneur porte déjà la
-  // marge et l'espacement ; dans une messagerie, les bulles ont la leur.
   const relvoInset = isEmail ? "" : "mx-[18px] my-1";
-  if (attached) {
-    for (const t of decisionTasks) {
-      const node =
-        t.status === "done" ? (
-          <DecisionRecord key={t.id} task={t} className={relvoInset} />
-        ) : (
-          <DecisionSheet
-            key={t.id}
-            task={t}
-            className={relvoInset}
-            onDraft={({ actionId, contenu, sources }) => {
-              setDraftFor(t.id);
-              setDraft({ loading: false, text: contenu, actionId, sources });
-            }}
-          />
-        );
-      if (t.messageId && messageIds.has(t.messageId)) {
-        (relvoAfter[t.messageId] ??= []).push(node);
-      } else {
-        relvoTrailing.push(node);
-      }
+  for (const t of decisionTasks) {
+    const node =
+      t.status === "done" ? (
+        <DecisionRecord key={t.id} task={t} className={relvoInset} />
+      ) : (
+        <DecisionSheet
+          key={t.id}
+          task={t}
+          className={relvoInset}
+          onDraft={({ actionId, contenu, sources }) => {
+            setDraftFor(t.id);
+            setDraft({ loading: false, text: contenu, actionId, sources });
+          }}
+        />
+      );
+    if (t.messageId && messageIds.has(t.messageId)) {
+      (relvoAfter[t.messageId] ??= []).push(node);
+    } else {
+      relvoTrailing.push(node);
     }
   }
 
+  // Un fil à plusieurs : ceux qui ont écrit, puis les destinataires qui n'ont
+  // encore rien écrit.
+  const connus = new Set(
+    participants.map((p) => p.raw?.trim().toLowerCase()).filter(Boolean),
+  );
+  const tous: ConversationParticipant[] = isGroup
+    ? participants
+    : [
+        ...participants,
+        ...participantsRaw
+          .filter((r) => !connus.has(r.trim().toLowerCase()))
+          .map((r) => ({ name: r, contactId: null, raw: r })),
+      ];
+  const ouvertes = taches.filter((t) => t.status !== "done").length;
+  // La zone de lecture n'a de cadre que si elle a quelque chose à dire.
+  const aLire = ignoree || fiche.actualite !== null;
+  const kind = guessContactKind({
+    isGroup,
+    name: premier?.name ?? title,
+    raw: premier?.raw ?? null,
+  });
+
   return (
     <>
-      {/* Le hero reste VISIBLE : hors du défilement (retour du 2026-09-18), le
-          retour et les sujets suivis sont toujours à portée. */}
+      {/* Le ciel reste VISIBLE, hors du défilement : le retour, l'interlocuteur
+          et les onglets sont toujours à portée. */}
       <div className="relative z-20 flex-none">
         <RelvoHeader
           back={backTo}
           titleFull
           title={title}
-          // Le ciel est FIXE ici : sa queue se pose en tête du fil, qui défile.
           tail={false}
-          className="pb-4"
+          className="pb-[42px]"
         >
-          {/* Le hero d'une conversation tient sur PEU (retour du 2026-09-18 :
-              fixé, il couvrait un tiers de l'écran ; retour du 2026-10-15 : il
-              empilait encore quatre étages). La flèche partage la ligne du
-              titre ; le canal est une icône, les interlocuteurs des puces sur
-              la même ligne ; un sujet suivi tient sur UNE ligne. */}
-          <div className="space-y-1.5 pt-0.5">
-            {/* L'avis de tri de Relvo (M7.20) — la nature et le conseil en
-                badges, puis sa phrase en entier ; ou « Ignorée par… ».
-                SEULEMENT tant que le fil n'est pas suivi : c'est là qu'il sert
-                (confirmer ou contredire, réactiver). Un fil suivi par un sujet
-                a sa mémoire dans le sujet ; l'avis reste dans le journal. */}
-            {/* Le bloc n'existe que quand Relvo a quelque chose à dire : une
-                phrase qui dit « rien » prendrait la place d'un message. */}
-            {!activeListening && (relvo || ignore) ? (
-              <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2">
-                <AvisDuFil relvo={relvo} ignore={ignore} canal={channelType} />
+          <div className="space-y-2 pt-1">
+            {/* À qui l'on parle : le contact, son entreprise, le canal. */}
+            {aPlusieurs ? (
+              <button
+                type="button"
+                onClick={() => setMembersOpen((o) => !o)}
+                aria-expanded={membersOpen}
+                className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/12 px-2.5 text-[12.5px] font-medium text-white active:bg-white/25"
+              >
+                {isGroup ? (
+                  <Users className="size-[13px]" />
+                ) : (
+                  <ChannelIcon className="size-[13px]" />
+                )}
+                {isGroup
+                  ? `${participants.length} membre${participants.length > 1 ? "s" : ""}`
+                  : `${tous.length} participant${tous.length > 1 ? "s" : ""}`}
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 text-white/70 transition-transform",
+                    membersOpen && "rotate-180",
+                  )}
+                  strokeWidth={2.4}
+                  aria-hidden
+                />
+              </button>
+            ) : (
+              <div className="flex items-center gap-2.5">
+                {premier ? (
+                  <button
+                    type="button"
+                    onClick={() => tapParticipant(premier)}
+                    aria-label={
+                      premier.contactId
+                        ? "Voir le contact"
+                        : "Enregistrer ce contact"
+                    }
+                    className="chiffre relative grid size-9 flex-none place-items-center rounded-full bg-white text-[13px] text-relvo before:absolute before:-inset-1 before:content-[''] active:opacity-80"
+                  >
+                    {premier.contactId ? (
+                      (initialsFor(premier.name) ?? "?")
+                    ) : (
+                      <ContactAvatarIcon kind={kind} className="size-[17px]" />
+                    )}
+                  </button>
+                ) : null}
+                <div className="min-w-0 flex-1 text-[12.5px] leading-4 text-white/90">
+                  {fiche.contact?.company ? (
+                    <div className="truncate font-medium text-white">
+                      {fiche.contact.company}
+                    </div>
+                  ) : null}
+                  <div className="flex items-center gap-1.5">
+                    <ChannelIcon
+                      className="size-[13px] flex-none"
+                      aria-label={channelLabel}
+                    />
+                    <span className="truncate">
+                      {fiche.identifiant ?? channelLabel}
+                    </span>
+                  </div>
+                </div>
+                {premier && !premier.contactId ? (
+                  <button
+                    type="button"
+                    onClick={() => openCreateForParticipant(premier)}
+                    className="h-7 flex-none rounded-full border border-white/35 px-2.5 text-[12px] font-medium whitespace-nowrap text-white active:bg-white/10"
+                  >
+                    Enregistrer
+                  </button>
+                ) : null}
+              </div>
+            )}
+
+            {aPlusieurs && membersOpen ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {tous.map((p, i) => (
+                  <button
+                    key={`${p.contactId ?? p.raw ?? p.name}-${i}`}
+                    type="button"
+                    onClick={() => tapParticipant(p)}
+                    className="inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-white/12 pr-2 pl-1 text-[12.5px] font-medium text-white active:bg-white/20"
+                  >
+                    <span className="chiffre grid size-5 flex-none place-items-center rounded-full bg-white/25 text-[11px]">
+                      {p.contactId ? (
+                        (initialsFor(p.name) ?? "?")
+                      ) : (
+                        <ContactAvatarIcon
+                          kind={guessContactKind({ name: p.name, raw: p.raw })}
+                          className="size-[12px]"
+                        />
+                      )}
+                    </span>
+                    <span className="truncate">{p.name}</span>
+                    {p.contactId ? (
+                      <ChevronRight
+                        className="size-3.5 flex-none text-white/55"
+                        strokeWidth={2.2}
+                        aria-hidden
+                      />
+                    ) : null}
+                  </button>
+                ))}
               </div>
             ) : null}
 
-            {/* Le trou (M25.10) : la conversation a été rendue au travail, mais
-                ce qu'elle a reçu pendant qu'elle était ignorée n'a pas pu être
-                relu. On le dit, et on propose de recommencer. */}
+            {/* LA ZONE DE LECTURE RAPIDE : le rang et la nature, puis
+                l'actualité. Ignorée : qui l'a fait taire, et ce qu'elle
+                n'importe plus. */}
+            <div
+              className={cn(
+                aLire &&
+                  "rounded-xl border border-white/15 bg-white/10 px-3 py-2.5",
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={cn(
+                    PUCE_CIEL,
+                    fiche.rang === "a_traiter"
+                      ? "bg-white text-relvo"
+                      : "bg-white/20 text-white",
+                  )}
+                >
+                  {RANG[fiche.rang]}
+                </span>
+                {fiche.nature ? (
+                  <span className={cn(PUCE_CIEL, "bg-white/20 text-white")}>
+                    {libelleDeNature(fiche.nature, channelType)}
+                  </span>
+                ) : null}
+              </div>
+              {ignoree ? (
+                <div className="mt-2">
+                  <AvisDuFil relvo={null} ignore={ignore} canal={channelType} />
+                </div>
+              ) : fiche.actualite ? (
+                <>
+                  <div className="mt-2 text-[15px] leading-5 font-medium text-white">
+                    {fiche.actualite.title}
+                  </div>
+                  {fiche.actualite.summary ? (
+                    <p className="mt-1 text-[13px] leading-[18px] text-white/90">
+                      {fiche.actualite.summary}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+
+            {/* Le trou (M25.10) : rendue au travail, mais ce qu'elle a reçu
+                pendant qu'elle était ignorée n'a pas pu être relu. */}
             {gap ? (
               <TrouARelire conversationId={conversationId} trou={gap} />
             ) : null}
-
-            {/* Le canal, puis les interlocuteurs — en puces, sur une ligne
-                qui replie. Tap = fiche (enregistré) ou pop-up de création. */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {isGroup ? (
-                <button
-                  type="button"
-                  onClick={() => setMembersOpen((o) => !o)}
-                  aria-expanded={membersOpen}
-                  className={cn(
-                    "inline-flex h-7 flex-none items-center gap-1 rounded-full px-2 text-[12px] font-semibold text-white active:bg-white/25",
-                    membersOpen ? "bg-white/25" : "bg-white/12",
-                  )}
-                >
-                  <Users className="size-[13px]" />
-                  {`${channelLabel} · ${participants.length} membre${participants.length > 1 ? "s" : ""}`}
-                  <ChevronDown
-                    className={cn(
-                      "size-3.5 text-white/70 transition-transform",
-                      membersOpen && "rotate-180",
-                    )}
-                    strokeWidth={2.4}
-                    aria-hidden
-                  />
-                </button>
-              ) : (
-                // Le canal en icône seule, comme sur la liste : son mot n'ajoute
-                // rien au titre du fil.
-                <span
-                  role="img"
-                  aria-label={channelLabel}
-                  className="grid size-7 flex-none place-items-center rounded-full bg-white/12 text-white"
-                >
-                  <ChannelIcon className="size-[14px]" />
-                </span>
-              )}
-              {participants.length === 0 && !isGroup ? (
-                <span className="text-[12px] font-normal text-white/80">
-                  Aucun interlocuteur identifié.
-                </span>
-              ) : (
-                participantsVisibles.map((p, i) => {
-                  const pKind = guessContactKind({ name: p.name, raw: p.raw });
-                  return (
-                    <span
-                      key={`${p.contactId ?? p.raw ?? p.name}-${i}`}
-                      className="flex max-w-full min-w-0 items-center gap-1"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => tapParticipant(p)}
-                        aria-label={
-                          p.contactId
-                            ? "Voir le contact"
-                            : "Voir l’interlocuteur"
-                        }
-                        className="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full bg-white/12 pr-2 pl-1 text-[12.5px] font-semibold text-white active:bg-white/20"
-                      >
-                        <span className="chiffre grid size-5 flex-none place-items-center rounded-full bg-white/25 text-[11px]">
-                          {p.contactId ? (
-                            (initialsFor(p.name) ?? "?")
-                          ) : (
-                            <ContactAvatarIcon
-                              kind={pKind}
-                              className="size-[12px]"
-                            />
-                          )}
-                        </span>
-                        <span className="truncate">{p.name}</span>
-                        {p.contactId ? (
-                          <ChevronRight
-                            className="size-3.5 flex-none text-white/55"
-                            strokeWidth={2.2}
-                            aria-hidden
-                          />
-                        ) : null}
-                      </button>
-                      {/* Interlocuteur non rattaché : « Enregistrer », à côté. */}
-                      {p.contactId ? null : (
-                        <button
-                          type="button"
-                          onClick={() => openCreateForParticipant(p)}
-                          className="h-7 flex-none rounded-full border border-white/35 px-2 text-[12px] font-medium whitespace-nowrap text-white active:bg-white/10"
-                        >
-                          Enregistrer
-                        </button>
-                      )}
-                    </span>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Sujets suivis — la LIGNE DE SUJET du produit, posée sur le ciel,
-                sur UNE ligne : la bande de son domaine sur la tranche, le nom
-                du domaine en capitales condensées, le titre. Sur un fil e-mail,
-                le sujet porte souvent le même titre que le fil : la bande et le
-                nom disent « le sujet du même nom », pas un doublon. Chaîne
-                brisée = détacher, après confirmation nommée. */}
-            {listenings.length > 0 ? (
-              <div className="space-y-1">
-                {listenings.map((l) => {
-                  const color = folderVisual(l.folder ?? undefined).color;
-                  return (
-                    <div
-                      key={l.subjectId}
-                      className="flex h-9 items-center gap-2.5 overflow-hidden rounded-xl border border-white/15 bg-white/10 pr-1"
-                    >
-                      <span
-                        aria-hidden
-                        className="h-full w-1.5 flex-none"
-                        style={{ background: color }}
-                      />
-                      <Link
-                        href={`/sujets/${l.subjectId}?from=${encodeURIComponent(backTo)}`}
-                        className="flex h-full min-w-0 flex-1 items-center gap-2 active:opacity-80"
-                      >
-                        {l.folder ? (
-                          <span className="domaine max-w-[40%] flex-none truncate text-white/80">
-                            {l.folder.name}
-                          </span>
-                        ) : null}
-                        <span
-                          className={cn(
-                            "min-w-0 truncate text-[13px] leading-4 font-semibold text-white",
-                            !l.active && "line-through decoration-white/40",
-                          )}
-                        >
-                          {l.title}
-                        </span>
-                      </Link>
-                      {l.active ? (
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() => setUnlinkTarget(l)}
-                          aria-label={
-                            isEmail
-                              ? "Détacher ce fil du sujet"
-                              : "Arrêter l'écoute"
-                          }
-                          // 28 px de dessin, 44 px de frappe.
-                          className="relative grid size-7 flex-none place-items-center rounded-full text-white before:absolute before:-inset-2 before:content-[''] active:bg-white/15 disabled:opacity-50"
-                        >
-                          <LinkBreak className="size-[15px]" />
-                        </button>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
-
-            {/* Détacher nomme ce qu'il met en jeu (02-composants) : un geste
-                rare, un tap dans le ciel, sous le pouce — jamais sans confirmer. */}
-            <AlertDialog
-              open={unlinkTarget !== null}
-              onOpenChange={(o) => {
-                if (!o) setUnlinkTarget(null);
-              }}
-            >
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>
-                    {isEmail
-                      ? "Détacher ce fil du sujet ?"
-                      : "Arrêter l'écoute ?"}
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>
-                    {isEmail ? (
-                      <>
-                        Le sujet{" "}
-                        <span className="font-semibold text-(--text-primary)">
-                          « {unlinkTarget?.title} »
-                        </span>{" "}
-                        ne sera plus alimentée par ce fil. Aucun message n’est
-                        supprimé.
-                      </>
-                    ) : (
-                      <>
-                        Le sujet{" "}
-                        <span className="font-semibold text-(--text-primary)">
-                          « {unlinkTarget?.title} »
-                        </span>{" "}
-                        garde ce qu’elle a déjà lu ; la suite de ce fil ne la
-                        rejoindra plus.
-                      </>
-                    )}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Annuler</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => {
-                      const id = unlinkTarget?.subjectId;
-                      setUnlinkTarget(null);
-                      if (id) unlink(id);
-                    }}
-                  >
-                    {isEmail ? "Détacher" : "Arrêter l'écoute"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
           </div>
         </RelvoHeader>
+        <SegTabs
+          overlap
+          value={onglet}
+          onValueChange={(v) => {
+            setOnglet(v as Onglet);
+            if (v !== "fil") setSelection(null);
+          }}
+          options={[
+            { value: "fil", label: "Fil" },
+            { value: "taches", label: "Tâches", count: ouvertes || undefined },
+            {
+              value: "sujets",
+              label: "Sujets",
+              count: fiche.sujets.length || undefined,
+            },
+          ]}
+        />
       </div>
 
-      <Screen entree bottomInset={attached ? composerHeight : null}>
+      <Screen entree bottomInset={composerLa ? composerHeight : 64}>
         <SkyTail />
-        <ConversationThread
-          messages={messages}
-          channelType={channelType}
-          selecting={inSelection}
-          selectedMessageId={selectedMessageId}
-          onSelect={setSelectedMessageId}
-          after={relvoAfter}
-          trailing={relvoTrailing}
-        />
-        <div ref={finDuFil} aria-hidden />
+        {onglet === "fil" ? (
+          <>
+            <ConversationThread
+              messages={messages}
+              channelType={channelType}
+              selection={selection}
+              onToggle={basculer}
+              after={relvoAfter}
+              trailing={relvoTrailing}
+            />
+            <div ref={finDuFil} aria-hidden />
+          </>
+        ) : onglet === "taches" ? (
+          <OngletTaches taches={taches} />
+        ) : (
+          <OngletSujets
+            conversationId={conversationId}
+            sujets={fiche.sujets}
+            sansSujet={fiche.sansSujet}
+            ignoree={ignoree}
+            onAttacher={commencerLAttache}
+          />
+        )}
       </Screen>
 
-      {/* Rattachée → COMPOSER (répondre = geste par défaut). Sinon → RIEN, sauf
-          pendant le choix du message d'ancrage (messagerie), où le dock devient
-          la barre de sélection. Le détachement / l'arrêt d'écoute vivent, eux,
-          dans « Suivi dans » (hero). */}
-      {attached ? (
+      {/* En bas : le composer, toujours — ou la barre de sélection pendant
+          qu'on choisit les messages à attacher. Rien si la conversation est
+          ignorée. */}
+      {selection ? (
+        <div
+          className="absolute inset-x-0 bottom-0 z-30 bg-white px-4 pt-3 shadow-haut"
+          style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)" }}
+        >
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[13px] font-normal text-noir">
+              {selection.size === 0
+                ? "Cochez des messages"
+                : `${selection.size} choisi${selection.size > 1 ? "s" : ""}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelection(null)}
+              className="inline-flex items-center gap-1 rounded-(--rayon-pilule) border border-(--filet) px-3 py-2 text-[12.5px] font-medium text-noir active:bg-(--fond-puce)"
+            >
+              <X className="size-4" strokeWidth={2.4} />
+              Annuler
+            </button>
+            <button
+              type="button"
+              disabled={selection.size === 0 || pending}
+              onClick={() => setChoisirLeSujet(true)}
+              className="inline-flex items-center gap-1.5 rounded-(--rayon-pilule) px-4 py-2 text-[13px] font-medium text-white active:opacity-90 disabled:opacity-40"
+              style={{ background: "var(--degrade-relvo)" }}
+            >
+              <Check className="size-[17px]" strokeWidth={2.6} />
+              Choisir le sujet
+            </button>
+          </div>
+        </div>
+      ) : composerLa ? (
         <div ref={composerRef} className="absolute inset-x-0 bottom-0 z-30">
           <RecipientComposer
             placeholder={composerPlaceholder}
@@ -827,48 +764,37 @@ export function ConversationDetail({
             }
           />
         </div>
-      ) : inSelection ? (
-        <div
-          className="absolute inset-x-0 bottom-0 z-30 bg-white px-4 pt-3 shadow-haut"
-          style={{
-            paddingBottom: "max(env(safe-area-inset-bottom), 14px)",
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <span className="flex-1 text-[13px] font-normal text-noir">
-              {selectedMessageId
-                ? "Toute la suite sera écoutée."
-                : "Choisissez le message de départ"}
-            </span>
-            <button
-              type="button"
-              onClick={resetSelection}
-              className="inline-flex items-center gap-1 rounded-(--rayon-pilule) border border-(--filet) px-3 py-2 text-[12.5px] font-medium text-noir active:bg-(--fond-puce)"
-            >
-              <X className="size-4" strokeWidth={2.4} />
-              Annuler
-            </button>
-            <button
-              type="button"
-              disabled={!selectedMessageId || pending}
-              onClick={validateSelection}
-              className="inline-flex items-center gap-1.5 rounded-(--rayon-pilule) px-4 py-2 text-[13px] font-medium text-white active:opacity-90 disabled:opacity-40"
-              style={{ background: "var(--degrade-relvo)" }}
-            >
-              <Check className="size-[17px]" strokeWidth={2.6} />
-              Valider
-            </button>
-          </div>
-        </div>
       ) : null}
+
+      <ConversationTriageDialog
+        open={choisirLeSujet}
+        onOpenChange={setChoisirLeSujet}
+        isEmail={isEmail}
+        onCreate={() => {
+          setChoisirLeSujet(false);
+          setShowCreate(true);
+        }}
+        onLink={() => {
+          setChoisirLeSujet(false);
+          if (subjects.length === 0) {
+            toast.info("Aucun sujet ouvert où attacher ces messages.");
+            return;
+          }
+          setShowPicker(true);
+        }}
+      />
 
       <SubjectCreateDialog
         open={showCreate}
         onOpenChange={setShowCreate}
-        defaultTitle={title}
+        defaultTitle={fiche.actualite?.title ?? (aPlusieurs ? title : "")}
         folders={folders}
         pending={pending}
-        onCreate={create}
+        onCreate={(input) =>
+          attacher({
+            nouveau: { title: input.title, folderId: input.folderId },
+          })
+        }
       />
 
       <SubjectPickerDialog
@@ -876,7 +802,7 @@ export function ConversationDetail({
         onOpenChange={setShowPicker}
         subjects={subjects}
         pending={pending}
-        onSelect={link}
+        onSelect={(subjectId) => attacher({ subjectId })}
       />
 
       <ContactCreateDialog

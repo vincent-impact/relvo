@@ -47,13 +47,17 @@ export function TaskItem({
   task,
   flat = false,
   meta = "none",
+  dansSaConversation = false,
   onStatusChange,
 }: {
   task: TaskItemData;
   /** true : liste à plat (Accueil) → montre le sujet + l'interlocuteur. */
   flat?: boolean;
-  /** Colonne droite heure/date : none | time (heure seule) | date (date+heure). */
-  meta?: "none" | "time" | "date";
+  /** Colonne droite heure/date : none | time (heure seule) | date (date+heure) |
+   *  mot (la date en un mot : aujourd'hui, à faire, en retard — M32.7). */
+  meta?: "none" | "time" | "date" | "mot";
+  /** La ligne se lit DANS sa conversation : inutile de la nommer. */
+  dansSaConversation?: boolean;
   /** Notifie le parent du changement de statut (optimiste) — ex. l'agenda met
    *  à jour ses badges sans attendre le router.refresh. */
   onStatusChange?: (id: string, status: "open" | "done") => void;
@@ -88,7 +92,7 @@ export function TaskItem({
   // Sans sujet, la tâche se situe par sa conversation.
   const canal = libelleDuCanal(task.conversationCanal);
   const conversationLine =
-    flat && !task.subjectTitle && task.conversationTitle
+    flat && !dansSaConversation && !task.subjectTitle && task.conversationTitle
       ? {
           href: task.conversationId
             ? `/conversations/${task.conversationId}?from=${encodeURIComponent(pathname)}`
@@ -126,10 +130,23 @@ export function TaskItem({
       ? `Décidé : ${prises.join(" · ")}`
       : null;
 
-  const dateLine = meta === "date" ? dateShortLabel(task.startDate) : null;
-  const timeLine = meta !== "none" ? (task.startTime ?? null) : null;
-  const colEmpty = !dateLine && !timeLine;
   const late = task.overdue && !done;
+  // La date en un mot (M32.7) : faite, en retard, aujourd'hui, à faire — sinon le jour.
+  const mot =
+    meta !== "mot"
+      ? null
+      : done
+        ? "faite"
+        : late
+          ? "en retard"
+          : !task.startDate
+            ? "à faire"
+            : (dateShortLabel(task.startDate)?.toLowerCase() ?? null);
+  const dateLine =
+    meta === "date" ? dateShortLabel(task.startDate) : (mot ?? null);
+  const timeLine =
+    meta !== "none" && meta !== "mot" ? (task.startTime ?? null) : null;
+  const colEmpty = !dateLine && !timeLine;
 
   return (
     <>
@@ -250,9 +267,11 @@ export function TaskItem({
                   <span
                     className={cn(
                       "chiffre text-[13px]",
-                      late
-                        ? "text-urgent line-through decoration-2"
-                        : "text-gris",
+                      late && meta === "mot"
+                        ? "text-urgent"
+                        : late
+                          ? "text-urgent line-through decoration-2"
+                          : "text-gris",
                     )}
                   >
                     {dateLine}

@@ -15,9 +15,10 @@ import {
   designerConversation,
   resolveConversation,
 } from "./conversations";
-import { delierConversation } from "./affectation";
+import { attacherMessages, delierConversation } from "./affectation";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
+import { genreDeLaCle } from "./identite-email";
 import type { TenantCreate } from "./helpers";
 
 // Domaine SubjectConversation (M6bis.12) — la table de liaison qui dit « ce
@@ -366,6 +367,46 @@ export async function attachEmailConversationToSubject(
   conversationId: string,
   actor: Actor = Actor.user,
 ) {
+  // UNE CONVERSATION PAR PERSONNE (M30.1) n'est pas un sujet : elle porte tous
+  // les objets d'une personne. Y balayer « tout le fil » rangerait dans ce
+  // sujet des années de courrier sans rapport. On n'y attache que les derniers
+  // échanges restés sans sujet — ce que l'onglet Sujets coche d'avance (M32.9).
+  const conversation = await db.conversation.findFirst({
+    where: { id: conversationId },
+    select: { key: true },
+  });
+  const genre = conversation ? genreDeLaCle(conversation.key) : null;
+  if (genre === "personne" || genre === "fil") {
+    const derniers = await db.message.findMany({
+      where: { conversationId, status: { not: MessageStatus.ignored } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 200,
+      select: { id: true, subjectId: true },
+    });
+    const sansSujet: string[] = [];
+    for (const m of derniers) {
+      if (m.subjectId) break;
+      sansSujet.push(m.id);
+    }
+    if (sansSujet.length > 0) {
+      await attacherMessages(db, {
+        conversationId,
+        messageIds: sansSujet,
+        subjectId,
+      });
+    }
+    // Le lien : celui qu'attacher vient de poser, sinon un lien neuf.
+    return (
+      (await db.subjectConversation.findFirst({
+        where: { subjectId, conversationId },
+      })) ??
+      (await attachConversationToSubject(db, {
+        subjectId,
+        conversationId,
+        actor,
+      }))
+    );
+  }
   const link = await attachConversationToSubject(db, {
     subjectId,
     conversationId,

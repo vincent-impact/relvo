@@ -292,6 +292,16 @@ vit sur le message ; pièces et tâches suivent le leur.
 
 Chaque geste est journalisé sur le sujet, avec le nombre de messages et de tâches déplacés.
 
+**On affecte à un seul endroit** : l'onglet Sujets de la page d'une conversation. Il liste les
+sujets que ses messages portent, ce qui n'a pas de sujet, et porte les deux gestes. Rattacher une
+conversation depuis la fiche d'un sujet, ou le demander à Relvo, passent par la même fonction :
+dans une conversation avec une personne, ils n'attachent que les derniers échanges restés sans
+sujet — jamais tout son courrier.
+
+**On répond d'une conversation, qu'un sujet la porte ou non.** Un envoi parti sans sujet reste
+sans sujet ; pour un compte basculé, la lecture le range comme tout message. Une conversation
+ignorée ne reçoit ni n'envoie.
+
 **Ignorer, c'est ne plus importer.** Tant qu'une conversation est ignorée, rien de ce qui y
 arrive n'entre dans Relvo ; elle en tient seulement le compte. Deux gestes la rendent au travail,
 et eux seuls : la **réactiver**, ou la **rattacher à un sujet** — un sujet ne peut pas écouter un

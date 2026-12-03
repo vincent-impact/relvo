@@ -2,7 +2,10 @@
 
 import {
   type ChannelType,
+  annulerDeliaison,
+  attacherMessages,
   attachConversationToSubjectFromMessage,
+  delierConversation,
   attachEmailConversationToSubject,
   detachConversationFromSubject,
   ensureSubjectAnchors,
@@ -172,6 +175,56 @@ export async function stopListeningOnConversationAction(input: {
     revalidatePath("/conversations");
     revalidatePath("/fil");
     revalidateTenantData();
+  }
+  return result;
+}
+
+// ── L'affectation à la main (M30.5, M32.9) ──────────────────────────────────
+// L'onglet Sujets d'une conversation est le seul endroit où l'on affecte :
+// délier — avec un toast qui annule —, et attacher des messages choisis.
+
+function revaliderLAffectation(conversationId: string, subjectIds: string[]) {
+  for (const id of subjectIds) revalidatePath(`/sujets/${id}`);
+  revalidatePath(`/conversations/${conversationId}`);
+  revalidatePath("/conversations");
+  revalidatePath("/fil");
+  revalidatePath("/calendrier");
+  revalidateTenantData();
+}
+
+/** Délie une conversation d'un sujet ; rend de quoi l'annuler. */
+export async function delierConversationAction(input: {
+  subjectId: string;
+  conversationId: string;
+}) {
+  const result = await domainAction((db) => delierConversation(db, input));
+  if (result.ok) {
+    revaliderLAffectation(input.conversationId, [
+      input.subjectId,
+      ...(result.data.sujetCree ? [result.data.sujetCree.id] : []),
+    ]);
+  }
+  return result;
+}
+
+/** Le toast de « Délier » : tout revient où c'était. */
+export async function annulerDeliaisonAction(
+  input: Parameters<typeof annulerDeliaison>[1],
+) {
+  const result = await domainAction((db) => annulerDeliaison(db, input));
+  if (result.ok) {
+    revaliderLAffectation(input.conversationId, [input.subjectId]);
+  }
+  return result;
+}
+
+/** Attache des messages choisis à un sujet, existant ou ouvert pour l'occasion. */
+export async function attacherMessagesAction(
+  input: Parameters<typeof attacherMessages>[1],
+) {
+  const result = await domainAction((db) => attacherMessages(db, input));
+  if (result.ok) {
+    revaliderLAffectation(input.conversationId, [result.data.subjectId]);
   }
   return result;
 }
