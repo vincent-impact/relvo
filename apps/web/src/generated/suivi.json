@@ -257,6 +257,10 @@
       "entrees": [
         {
           "type": "new",
+          "texte": "La page d'une conversation se lit comme la fiche d'un sujet : le fil, ses tâches, ses sujets. Vous y répondez toujours, et vous corrigez le rangement d'un message à un seul endroit, l'onglet Sujets."
+        },
+        {
+          "type": "new",
           "texte": "La liste de vos conversations dit maintenant ce qui attend une action de vous (« à traiter ») et ce qui reste à classer, et chaque ligne montre les sujets en cours."
         },
         {
