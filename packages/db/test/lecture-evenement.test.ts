@@ -33,8 +33,8 @@ async function compte(opts: { bascule: boolean; fournisseur?: string }) {
       email,
       firstName: "Sabrina",
       lastName: "Haddad",
-      // La bascule se pose ici à la main : la méthode qui bascule un compte
-      // arrive avec la reprise (M30.7).
+      // La bascule se pose ici à la main : ce compte naît vide, il n'a rien
+      // à reprendre (`basculerLeCompte`, M30.7).
       basculeAt: opts.bascule ? new Date() : null,
     },
   });

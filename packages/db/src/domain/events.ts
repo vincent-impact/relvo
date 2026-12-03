@@ -50,6 +50,12 @@ export const EVENT_TYPES = {
   conversationDetached: "conversation_detached",
   /** Une conversation fantôme (un sortant rangé sous une clé de fil) fondue dans la vraie (PITFALLS #75). */
   conversationMerged: "conversation_merged",
+  /** Une conversation e-mail regroupée par la reprise (M30.7) : en métadonnée, la ligne entière de chaque conversation d'avant, ses liens aux sujets, et d'où venait chaque message et chaque tâche — de quoi la défaire. */
+  repriseConversation: "reprise_conversation",
+  /** Le compte est passé au modèle « une conversation par personne » (M30.7) : le bilan du passage en métadonnée. */
+  compteBascule: "compte_bascule",
+  /** La bascule d'un compte a été défaite : il est revenu au modèle d'avant, le bilan en métadonnée. */
+  repriseDefaite: "reprise_defaite",
   anchorMoved: "anchor_moved",
   // Écoute d'un sujet sur une conversation (M6ter) — début (ancre) et fin.
   listeningClosed: "listening_closed",

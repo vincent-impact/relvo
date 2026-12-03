@@ -29,8 +29,8 @@ const il_y_a = (minutes: number) => new Date(Date.now() - minutes * MIN);
 async function compte(email: string) {
   const account = await prisma.account.create({
     // Un compte BASCULÉ : la lecture n'écrit que pour lui, et sa réception ne
-    // range plus rien par l'écoute. La bascule se pose ici à la main — la
-    // méthode qui bascule un compte arrive avec la reprise (M30.7).
+    // range plus rien par l'écoute. La bascule se pose ici à la main — ce
+    // compte naît vide, il n'a rien à reprendre (`basculerLeCompte`, M30.7).
     data: {
       email,
       firstName: "Sabrina",

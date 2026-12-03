@@ -30,6 +30,8 @@
     "groupes:lire": "node --env-file=.env.local --import tsx scripts/ia/lire-groupes.ts",
     "nettoyage:simuler": "node --env-file=.env.local --import tsx scripts/nettoyage/simuler.ts",
     "reprise:simuler": "node --env-file=.env.local --import tsx scripts/reprise/simuler.ts",
+    "reprise:basculer": "node --env-file=.env.local --import tsx scripts/reprise/basculer.ts",
+    "reprise:defaire": "node --env-file=.env.local --import tsx scripts/reprise/defaire.ts",
     "boites:migrer": "node --env-file=.env.local --import tsx scripts/gmail/migrer.ts",
     "icons": "node scripts/generate-icons.mjs"
   },

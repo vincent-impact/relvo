@@ -3432,6 +3432,72 @@ ancienne. L'échange avec Relvo lit encore les colonnes : à reprendre avec M33.
 **Les sujets validés semblables** ne sont plus lus à l'ouverture : la lecture ne les a jamais
 reçus, rien à retirer.
 
+### La reprise s'écrit, et se défait
+
+**`tranché`** par délégation · Le 2026-12-03, en construisant le passage réel de M30.7. Rien
+n'est exécuté : aucun compte n'est basculé.
+
+**Des conversations neuves, pas des lignes réemployées.** Chaque conversation regroupée naît ;
+celles d'avant sont effacées une fois vides. Toutes les conversations e-mail d'un compte
+changent donc d'identifiant le jour de sa bascule : un lien gardé vers l'une d'elles ne mène
+plus nulle part. Réemployer une ligne n'en aurait sauvé qu'une par personne, au prix d'une
+annulation à deux régimes.
+
+**Une transaction par conversation regroupée**, pas une pour le compte : un passage interrompu
+laisse un compte cohérent et se reprend en le relançant — le plan sait partir de conversations
+qui existent déjà. **Le compte bascule après le gros du passage**, jamais avant : la lecture ne
+tourne pas sur un compte à moitié repris. Un tour de plus reprend ce qui est arrivé entre-temps.
+
+**Une conversation d'avant n'est effacée que vide.** Un e-mail arrivé pendant le passage la
+garde ; le tour suivant la reprend. C'est la seule garde contre une perte, et elle est dans
+l'instruction qui efface.
+
+**Le journal garde la ligne entière** de chaque conversation d'avant, ses liens aux sujets, et
+l'origine de chaque message et de chaque tâche. Défaire repart de là, et rend les mêmes lignes,
+identifiants compris — tenu par un test qui compare colonne pour colonne.
+
+**Les liens aux sujets** : un par sujet que la conversation regroupée porte, ancré à son premier
+message, comme la lecture les pose. Un lien d'avant dont le sujet ne porte aucun message suit
+la conversation où va le message le plus récent, sans ancre : c'est par lui que la fiche du
+sujet sait par où répondre.
+
+**Ce qui se fond.** Ce qui n'a pas été importé s'additionne, que la conversation regroupée soit
+ignorée ou non. Le dernier avis de tri est le plus récent. La série de « rien à faire » repart
+de zéro. Le titre d'une personne est sa fiche, sinon le nom sous lequel elle écrit, sinon son
+adresse — que la réception remplace au premier e-mail qui porte un nom.
+
+**La messagerie reçoit aussi son actualité de départ.** Une conversation WhatsApp en
+tête-à-tête ne change pas d'identité, mais la lecture y cherche la même mémoire : le sujet
+ouvert le plus récent, comme le banc d'essai le suppose depuis M31.3. Un groupe garde son
+écoute.
+
+**Défaire ne rend pas tout.** Les sujets et les tâches que la lecture a écrits depuis la
+bascule restent. L'actualité des conversations s'efface. Une conversation ignorée APRÈS la
+bascule ne le reste pas : celles d'avant reviennent avec leur état d'avant. Un e-mail arrivé
+depuis se range par l'objet et ses destinataires, relus du message.
+
+**Répété sur une copie.** Le squelette des conversations e-mail du compte du dirigeant — sans
+le contenu des messages —, copié de la production en lecture seule dans la base locale, puis
+effacé :
+
+| | |
+|---|---|
+| Conversations e-mail | 278 → 135 |
+| Messages déplacés, mal rangés, sujet changé | 375, 0, 0 |
+| Tâches qui suivent leur message | 88 sur 88 |
+| Ignorées, actualités de départ | 56, 59 — celles du plan |
+| Durée de la bascule, de l'annulation | moins de 5 s, moins de 7 s |
+| Journal | 135 entrées, 478 Ko |
+| Après annulation : conversations différentes, messages ou tâches ailleurs, liens perdus | 0, 0, 0 |
+
+Cinq personnes sur cinquante-six gardent leur adresse pour titre, faute de nom.
+
+**À surveiller à la bascule réelle.** La base de production n'a ni `tasks.conversation_id` ni
+`messages.recipients_raw` : la répétition a posé la première comme la migration de M30.4 le
+fera ; la seconde n'existe que pour les messages reçus après le déploiement. Les bornes du
+passage — vingt mille conversations, cent mille messages — arrêtent un compte plus gros au lieu
+de le tronquer.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

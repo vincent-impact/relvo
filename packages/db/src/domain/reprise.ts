@@ -17,6 +17,11 @@
 //   · Les tâches suivent leur message.
 //
 // Les conversations WhatsApp ne sont pas concernées.
+//
+// Le plan sait partir d'un compte DÉJÀ en partie repris (`dejaLa`) : un
+// passage interrompu se reprend, et le courrier arrivé pendant qu'il passait
+// se range dans les conversations qui existent déjà. Le passage réel, qui
+// écrit ce plan, vit dans `./reprise-passage`.
 
 import {
   ACTUALITE_SUMMARY_MAX,
@@ -27,6 +32,7 @@ import {
   type FilConnu,
   ADRESSE_SOI,
   type GenreEmail,
+  genreDeLaCle,
   rangerEmail,
 } from "./identite-email";
 
@@ -63,6 +69,16 @@ export type MessageAReprendre = {
   taches: number;
 };
 
+/** Une conversation DÉJÀ dans le modèle « une conversation par personne ». */
+export type ConversationDejaLa = {
+  key: string;
+  channelId: string;
+  thread: string | null;
+  objet: string | null;
+  participants: readonly string[];
+  dernierAt: Date;
+};
+
 export type DonneesReprise = {
   /** « VOUS » : toutes les boîtes e-mail du compte, et son e-mail de connexion. */
   vous: readonly string[];
@@ -77,6 +93,10 @@ export type DonneesReprise = {
     title: string;
     summary: string | null;
   }[];
+  /** Ce que le compte a déjà dans le nouveau modèle : un passage interrompu,
+   *  ou du courrier arrivé depuis sa bascule. Ce qui reste à reprendre s'y
+   *  range au lieu de le doubler. */
+  dejaLa?: readonly ConversationDejaLa[];
 };
 
 /** Une conversation telle que la reprise la laisserait. */
@@ -146,6 +166,10 @@ export type PlanReprise = {
   /** La clé où va chaque conversation d'avant restée SANS message (une
    *  conversation ignorée, le plus souvent). */
   parConversationVide: Map<string, string>;
+  /** La clé de la destination PRINCIPALE de chaque conversation d'avant : là
+   *  où va son message le plus récent — ou elle-même, si elle n'en a aucun. Ce
+   *  qui tenait à la conversation sans tenir à un message la suit. */
+  principale: Map<string, string>;
   agregats: AgregatsReprise;
 };
 
@@ -198,7 +222,48 @@ export function planifierReprise(d: DonneesReprise): PlanReprise {
   const filsParObjet = new Map<string, EnCours[]>();
   const parMessage = new Map<string, string>();
   const parConversationVide = new Map<string, string>();
+  const principale = new Map<string, string>();
   const destinations = new Map<string, Set<string>>();
+
+  // Ce que le compte a déjà dans le nouveau modèle : on s'y range.
+  for (const s of d.dejaLa ?? []) {
+    const genre = genreDeLaCle(s.key);
+    if ((genre !== "personne" && genre !== "fil") || parCle.has(s.key)) {
+      continue;
+    }
+    const thread = s.thread?.trim() || null;
+    const dejaLa: EnCours = {
+      key: s.key,
+      genre,
+      channelId: s.channelId,
+      title: "",
+      participants: [...s.participants],
+      thread,
+      objet: s.objet,
+      contactId: null,
+      messages: [],
+      anciennes: [],
+      ignoree: false,
+      nature: null,
+      actualite: null,
+      boites: [],
+      taches: 0,
+      dernierAt: s.dernierAt,
+      dernierRecu: null,
+      natureAt: null,
+      ignorees: new Set(),
+      parSujet: new Map(),
+    };
+    parCle.set(s.key, dejaLa);
+    if (genre === "fil") {
+      if (thread) filsParThread.set(`${s.channelId}|${thread}`, dejaLa);
+      if (s.objet) {
+        const liste = filsParObjet.get(`${s.channelId}|${s.objet}`) ?? [];
+        liste.push(dejaLa);
+        filsParObjet.set(`${s.channelId}|${s.objet}`, liste);
+      }
+    }
+  }
 
   let messagesAPlusieurs = 0;
   let messagesAPlusieursSansFil = 0;
@@ -319,6 +384,9 @@ export function planifierReprise(d: DonneesReprise): PlanReprise {
     if (at > cible.dernierAt) cible.dernierAt = at;
     if (!cible.boites.includes(channelId)) cible.boites.push(channelId);
 
+    // Les messages passent du plus ancien au plus récent : la dernière clé
+    // posée est celle du message le plus récent.
+    principale.set(ancienne.id, cible.key);
     if (!message) {
       parConversationVide.set(ancienne.id, cible.key);
       continue;
@@ -347,6 +415,8 @@ export function planifierReprise(d: DonneesReprise): PlanReprise {
   const conversations: ConversationReprise[] = [];
   let ignoreesRedevenuesActives = 0;
   for (const c of parCle.values()) {
+    // Une conversation déjà là que rien ne rejoint n'est pas du plan.
+    if (c.anciennes.length === 0) continue;
     const ignoree = c.ignorees.size === c.anciennes.length;
     if (!ignoree) ignoreesRedevenuesActives += c.ignorees.size;
     // L'actualité de départ : le sujet ouvert dont le message est le plus récent.
@@ -385,6 +455,7 @@ export function planifierReprise(d: DonneesReprise): PlanReprise {
     conversations,
     parMessage,
     parConversationVide,
+    principale,
     agregats: {
       avant: d.conversations.length,
       apres: conversations.length,

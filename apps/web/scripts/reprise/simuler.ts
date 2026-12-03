@@ -12,28 +12,20 @@
 // regroupées une à une — adresses et objets compris : réservé au compte d'un
 // administrateur.
 //
-// Elle lit par des sélections explicites, pour tourner sur une base qui n'a
-// pas encore les colonnes de M30 : la nature est celle du dernier avis de tri.
-// Le passage réel n'existe pas encore — il arrivera avec la bascule, et lira
-// ce même plan.
+// Elle lit par le chargeur du passage réel (`chargerReprise`) et calcule le
+// même plan : ce qu'elle annonce est ce que `reprise:basculer` écrirait. Sur
+// une base qui n'a pas encore les colonnes de M30, la nature est celle du
+// dernier avis de tri.
 import { writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import type {
-  AgregatsReprise,
-  ConversationAReprendre,
-  MessageAReprendre,
-} from "@relvo/db";
 import {
   RefusDuBanc,
   exigerDetailAutorise,
 } from "../evaluation/lecture/gardes";
 import { adresseDeProduction } from "../prod-lecture";
+import { porteLaNatureTenue, rapportDeLaReprise } from "./rapport";
 
 const DEPOT = resolve(import.meta.dirname, "../../../..");
-
-/** Bornes de lecture : au-delà, la commande s'arrête plutôt que de tronquer en silence. */
-const CONVERSATIONS_MAX = 20_000;
-const MESSAGES_MAX = 100_000;
 
 /** Les domaines que tout le monde partage : une adresse y est celle d'un tiers. */
 const DOMAINES_PUBLICS = new Set([
@@ -55,23 +47,6 @@ const DOMAINES_PUBLICS = new Set([
   "laposte.net",
   "bbox.fr",
 ]);
-
-const pct = (n: number, sur: number) =>
-  sur > 0 ? `${Math.round((100 * n) / sur)} %` : "—";
-
-function rapportDeLaReprise(a: AgregatsReprise): string[] {
-  return [
-    `Conversations e-mail : ${a.avant} → ${a.apres} (${a.avecUnePersonne} avec une personne, ${a.fils} fil(s) à plusieurs) · ${a.messages} message(s)`,
-    `Regroupées : ${a.regroupees} conversation(s) en réunissent plusieurs d'avant ; la plus grosse en réunit ${a.plusGrosRegroupement}`,
-    `Éclatées : ${a.eclatees} conversation(s) d'avant voient leurs messages répartis sur plusieurs`,
-    `À plusieurs : ${a.messagesAPlusieurs} message(s), dont ${a.messagesAPlusieursSansFil} sans identifiant de fil (${pct(a.messagesAPlusieursSansFil, a.messagesAPlusieurs)}) · ${a.filsParObjet} fil(s) tenu(s) par leur objet`,
-    `Le fil décide : ${a.reponsesResteesDansLeFil} message(s) échangé(s) avec une seule personne reste(nt) dans un fil`,
-    `Boîtes : ${a.traversentLesBoites} conversation(s) avec une personne traverse(nt) plusieurs boîtes`,
-    `Ignorées : ${a.ignoreesAvant} → ${a.ignoreesApres} ; ${a.ignoreesRedevenuesActives} conversation(s) ignorée(s) redeviendrai(en)t active(s), une autre de la même personne ne l'étant pas`,
-    `Actualité de départ : ${a.actualites} conversation(s) la reçoivent d'un sujet ouvert`,
-    `Tâches qui suivent leur message : ${a.taches}`,
-  ];
-}
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -105,13 +80,8 @@ async function main(): Promise<void> {
       throw new RefusDuBanc(e instanceof Error ? e.message : String(e));
     }
   }
-  const {
-    prisma,
-    tenantDb,
-    fournisseurDonneLeFil,
-    genreDeLaCle,
-    planifierReprise,
-  } = await import("@relvo/db");
+  const { DomainError, prisma, tenantDb, chargerReprise, planifierReprise } =
+    await import("@relvo/db");
   try {
     const compte = await prisma.account.findFirst({
       where: { email },
@@ -123,114 +93,22 @@ async function main(): Promise<void> {
     }
     const db = tenantDb(compte.id);
 
-    const [boites, conversations, messages, sujetsOuverts] = await Promise.all([
-      db.channel.findMany({
-        where: { type: "email" },
-        select: {
-          id: true,
-          identifier: true,
-          config: { select: { provider: true } },
-        },
-      }),
-      db.conversation.findMany({
-        where: { type: "email_subject" },
-        take: CONVERSATIONS_MAX + 1,
-        select: {
-          id: true,
-          key: true,
-          channelId: true,
-          title: true,
-          participantsRaw: true,
-          interlocutorRaw: true,
-          normalizedSubject: true,
-          externalThreadId: true,
-          status: true,
-          triageNature: true,
-          contactId: true,
-          lastMessageAt: true,
-          unimportedLastAt: true,
-          createdAt: true,
-        },
-      }),
-      db.message.findMany({
-        where: { conversation: { type: "email_subject" } },
-        take: MESSAGES_MAX + 1,
-        select: {
-          id: true,
-          conversationId: true,
-          channelId: true,
-          externalThreadId: true,
-          direction: true,
-          receivedAt: true,
-          sentAt: true,
-          createdAt: true,
-          subjectId: true,
-          _count: { select: { tasks: true } },
-        },
-      }),
-      db.subject.findMany({
-        where: { status: "open" },
-        select: { id: true, title: true, summary: true },
-      }),
-    ]);
-    if (
-      conversations.length > CONVERSATIONS_MAX ||
-      messages.length > MESSAGES_MAX
-    ) {
-      throw new RefusDuBanc(
-        "ce compte dépasse les bornes de la simulation : à découper avant de la lancer.",
-      );
-    }
-
-    // Seules les conversations d'AVANT la bascule se reprennent.
-    const aReprendre: ConversationAReprendre[] = conversations
-      .filter((c) => genreDeLaCle(c.key) === "ancien")
-      .map((c) => ({
-        id: c.id,
-        channelId: c.channelId,
-        title: c.title,
-        participants: c.participantsRaw,
-        interlocuteur: c.interlocutorRaw,
-        objet: c.normalizedSubject,
-        thread: c.externalThreadId,
-        ignoree: c.status === "ignored",
-        nature: c.triageNature,
-        contactId: c.contactId,
-        dernierAt: c.lastMessageAt ?? c.unimportedLastAt ?? c.createdAt,
-      }));
-    const connues = new Set(aReprendre.map((c) => c.id));
-    const aRanger: MessageAReprendre[] = messages
-      .filter((m) => connues.has(m.conversationId))
-      .map((m) => ({
-        id: m.id,
-        conversationId: m.conversationId,
-        channelId: m.channelId,
-        thread: m.externalThreadId,
-        at: m.receivedAt ?? m.sentAt ?? m.createdAt,
-        recu: m.direction === "incoming",
-        sujetId: m.subjectId,
-        taches: m._count.tasks,
-      }));
-
-    const vous = [
-      compte.email,
-      ...boites.map((b) => b.identifier).filter((a): a is string => !!a),
-    ].map((a) => a.trim().toLowerCase());
-    const plan = planifierReprise({
-      vous,
-      boitesAvecFil: boites
-        .filter((b) => fournisseurDonneLeFil(b.config?.provider))
-        .map((b) => b.id),
-      conversations: aReprendre,
-      messages: aRanger,
-      sujetsOuverts,
+    const charge = await chargerReprise(db, {
+      email: compte.email,
+      natureTenue: await porteLaNatureTenue(prisma),
+    }).catch((e) => {
+      throw e instanceof DomainError ? new RefusDuBanc(e.message) : e;
     });
+    const { donnees } = charge;
+    const aReprendre = donnees.conversations;
+    const vous = donnees.vous;
+    const plan = planifierReprise(donnees);
 
     console.log(
       `SIMULATION DE LA REPRISE — ${production ? "PRODUCTION, en lecture seule" : "base locale"}. Rien n'est écrit en base.`,
     );
     console.log(
-      `Un compte · ${boites.length} boîte(s) e-mail, ${boites.filter((b) => fournisseurDonneLeFil(b.config?.provider)).length} avec un identifiant de fil chez son fournisseur${fichierDetail ? " · détail écrit hors dépôt" : " · agrégats seuls"}\n`,
+      `Un compte · ${charge.boites} boîte(s) e-mail, ${charge.boitesAvecFil} avec un identifiant de fil chez son fournisseur${fichierDetail ? " · détail écrit hors dépôt" : " · agrégats seuls"}\n`,
     );
     console.log(rapportDeLaReprise(plan.agregats).join("\n"));
 

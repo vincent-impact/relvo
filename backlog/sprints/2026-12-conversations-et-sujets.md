@@ -71,12 +71,16 @@
 > lecture rend et écrit ce que la structuration et la relecture écrivaient. Mesuré : mêmes
 > décisions, 15 % plus chère qu'avant, toujours un tiers sous la production.
 >
-> **La suite** : la bascule du compte du dirigeant — le passage réel de la reprise M30.7 et le
-> script qui le défait sont à construire, puis à exécuter sur son mot, après avoir poussé. ⚠️ Deux
-> versions de la lecture se comparent sur **plusieurs** passes de la même fenêtre, jamais sur
-> une (`PITFALLS.md` #86). **L'identité et la lecture basculent ensemble**, le compte du
-> dirigeant d'abord : le passage réel de la reprise et le script qui le défait se construisent
-> à ce moment-là.
+> **La reprise s'écrit et se défait, non exécutée** (treizième tranche, plus bas) : M30.7 —
+> `reprise:basculer` regroupe les conversations e-mail d'un compte puis le bascule,
+> `reprise:defaire` le ramène au modèle d'avant d'après le journal. Répétée sur une copie locale
+> du squelette du compte du dirigeant : rien de perdu, annulation exacte.
+>
+> **La suite** : la bascule du compte du dirigeant, **sur son mot** — pousser (ce qui publie les
+> quatre épiques et joue les migrations de M30 et M31 en production), puis
+> `reprise:basculer <son e-mail> --executer` sur la production. ⚠️ Deux versions de la lecture
+> se comparent sur **plusieurs** passes de la même fenêtre, jamais sur une (`PITFALLS.md` #86).
+> **L'identité et la lecture basculent ensemble**, le compte du dirigeant d'abord.
 >
 > **À trancher** : garder ou non, à la réception, le message auquel un message répond — sans
 > quoi le fait « réponse à un message précis » ne peut pas être donné à la lecture ; et le seuil
@@ -476,6 +480,40 @@ près, invisible : la fiche d'un sujet sans prochaine étape écrite la lit de s
 la fenêtre de référence sur le compte du dirigeant, et une de trois jours sur le compte du
 testeur nommé, sans détail, en production et en lecture seule. Chiffres : `ecarts`, « Plus de
 second appel ».
+
+## La treizième tranche — M30.7, la reprise s'écrit et se défait (2026-12-03)
+
+**Ce qui est construit.**
+
+- **Le chargeur** (`chargerReprise`, `domain/reprise-passage.ts`) : la simulation et le passage
+  réel lisent par lui. Le plan (`planifierReprise`) sait partir de conversations déjà reprises,
+  et dit la destination principale de chaque conversation d'avant.
+- **Le passage** (`executerReprise`) : une transaction par conversation regroupée — elle naît
+  ou elle est rejointe, ses messages y passent, leurs tâches les suivent, ses liens aux sujets
+  sont posés, les conversations d'avant vidées sont effacées, le journal garde de quoi défaire
+  (`reprise_conversation`).
+- **La bascule** (`basculerLeCompte`) : le passage, puis `Account.basculeAt`, puis ce qui est
+  arrivé entre-temps, puis l'actualité de départ des conversations de messagerie en
+  tête-à-tête. C'est la seule méthode qui pose la bascule.
+- **L'annulation** (`defaireLaBascule`) : le compte quitte le modèle, chaque conversation
+  d'avant renaît de sa ligne gardée au journal, ce qui est arrivé depuis se range par la règle
+  d'avant.
+- **Trois commandes** : `reprise:simuler` (branchée sur le chargeur), `reprise:basculer` et
+  `reprise:defaire` — simulation sans `--executer`.
+
+**Ce qui n'a pas bougé, exprès.** Aucune migration. Aucun compte basculé : rien ne change pour
+personne. La règle de la reprise.
+
+**Vérifié.** `reprise-passage.test.ts` : le regroupement, l'ignorance, le fil, l'e-mail arrivé
+pendant le passage, la relance, l'actualité de la messagerie, l'annulation colonne pour
+colonne, le courrier arrivé depuis, le rejeu. La simulation sur le compte du dirigeant en
+production, en lecture seule ; et la répétition de la bascule et de son annulation sur une
+copie locale de son squelette, effacée ensuite. Chiffres et décisions : `ecarts`, « La reprise
+s'écrit, et se défait ».
+
+**Ce qui reste hors d'atteinte d'un test.** Le passage n'a jamais tourné contre la base de
+production, ni la lecture de bout en bout : les deux tourneront pour la première fois sur le
+compte du dirigeant.
 
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 

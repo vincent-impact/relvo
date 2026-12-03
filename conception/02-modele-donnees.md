@@ -99,8 +99,19 @@ Il porte la **bascule** : la date à laquelle le compte est passé au modèle «
 par personne ». Nulle, ses conversations e-mail gardent les clés décrites plus bas — l'objet et
 ses destinataires. Posée, ses e-mails se rangent par personne ou par fil
 (`domain/identite-email.ts`), et « vous » désigne toutes ses boîtes e-mail. Elle allume
-ensemble cette identité et la lecture des messages, jamais l'une sans l'autre : aucun compte
-n'est basculé tant que la lecture n'est pas livrée.
+ensemble cette identité et la lecture des messages, jamais l'une sans l'autre.
+
+Elle ne se pose que par la méthode du domaine qui **reprend d'abord l'existant**
+(`domain/reprise-passage.ts`) : les conversations e-mail d'une même personne, ou d'un même fil,
+n'en font plus qu'une. Leurs messages y passent sans changer de sujet, leurs tâches les
+suivent, et chaque sujet qu'elle porte y est lié à son premier message ; la conversation
+regroupée n'est ignorée que si toutes l'étaient, et reçoit pour actualité le sujet ouvert le
+plus récent — comme une conversation de messagerie en tête-à-tête. Le passé n'est pas relu.
+Une conversation d'avant n'est effacée que vide. Le journal du compte garde, pour chaque
+conversation regroupée, la ligne entière de celles d'avant, leurs liens aux sujets et l'origine
+de chaque message et de chaque tâche : c'est ce qui permet de **défaire** la bascule — les
+conversations d'avant renaissent telles qu'elles étaient, et ce qui est arrivé depuis se range
+par l'objet et ses destinataires.
 
 Il porte enfin le **dernier passage** de l'utilisateur sur les onglets « Suivies » et
 « Ignorées » de Conversations. Ces deux horodatages servent aux **pastilles** du sélecteur :
