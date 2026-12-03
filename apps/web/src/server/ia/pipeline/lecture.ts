@@ -4,7 +4,6 @@ import {
   IGNORE_REASON_OF_NATURE,
   appliquerLecture,
   avancerLecture,
-  compteEstBascule,
   getLectureAccount,
   getLectureConversation,
   getLectureEvenement,
@@ -31,6 +30,7 @@ import {
 } from "../lecture";
 import { lireMessages } from "../lecture/appel";
 import { detecterBruitDeterministe } from "./bruit";
+import { assurerLaBascule } from "@/server/bascule";
 import { NATURE_EN_BASE } from "./decision";
 import { estHistorique } from "./rattrapage-regles";
 
@@ -39,11 +39,13 @@ import { estHistorique } from "./rattrapage-regles";
 // personne. Reçu ou envoyé, même chemin. Elle remplace pour lui le tri, la
 // structuration et la relecture.
 //
-// ⚠️ ÉTEINTE : elle ne lit que pour un compte basculé (`Account.basculeAt`),
-// et aucun ne l'est. Un groupe de messagerie ne passe pas par ici (M31.11).
+// Elle lit pour TOUT compte : un compte d'avant bascule à son premier message
+// (`@/server/bascule`), avant d'être lu. Un groupe de messagerie ne passe pas
+// par ici (M31.11).
 //
 // Ordre, et ce que chaque étape garantit :
-//   1. Assistant actif, inférence joignable, compte basculé — sinon rien.
+//   1. Compte basculé — il l'est ici s'il ne l'était pas —, inférence
+//      joignable, assistant actif — sinon rien.
 //   2. L'événement, lu du domaine (`getLectureEvenement`) : déjà lu, il
 //      s'efface. Sur la messagerie, l'historique d'avant la connexion ne se
 //      lit pas, et la lecture attend la fin de la salve : elle ne se joue que
@@ -107,7 +109,7 @@ export async function lireConversation(args: {
   /** Tests uniquement : un modèle simulé. */
   modele?: LanguageModel;
 }): Promise<ResultatLecture> {
-  const { accountId, conversationId, messageId } = args;
+  const { accountId, messageId } = args;
   const lot = args.lot ?? false;
   const db = tenantDb(accountId);
   const rien = (issue: IssueLecture, detail?: string): ResultatLecture => ({
@@ -116,8 +118,18 @@ export async function lireConversation(args: {
     coutEur: 0,
   });
 
-  // La bascule d'abord : pour un compte qui ne l'est pas, une requête et rien d'autre.
-  if (!(await compteEstBascule(db, accountId))) return rien("non-bascule");
+  // La bascule d'abord : un compte d'avant bascule ICI, à son premier message
+  // (`@/server/bascule`). « non-bascule » ne reste que si ce passage a échoué.
+  if (!(await assurerLaBascule(accountId))) return rien("non-bascule");
+  // La conversation se relit du message : la bascule a pu, à l'instant, le
+  // faire passer dans la conversation de son interlocuteur.
+  const conversationId =
+    (
+      await db.message.findFirst({
+        where: { id: messageId },
+        select: { conversationId: true },
+      })
+    )?.conversationId ?? args.conversationId;
   if (!inferenceDisponible() && !args.modele)
     return rien("inference-indisponible");
   if (!(await isAssistantEnabled(db, accountId))) return rien("desactive");

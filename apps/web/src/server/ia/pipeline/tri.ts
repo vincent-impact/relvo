@@ -2,7 +2,6 @@ import "server-only";
 import {
   IGNORE_REASON_OF_NATURE,
   applyTriageMatter,
-  compteEstBascule,
   getTriageProjection,
   hasAiSolicitationForMessage,
   ignoreConversation,
@@ -14,6 +13,7 @@ import {
   type TenantDb,
   type TriageProjection,
 } from "@relvo/db";
+import { assurerLaBascule } from "@/server/bascule";
 import { expireTenantData } from "@/server/cached";
 import { EchecSollicitation, extract } from "../client";
 import { inferenceDisponible, MESSAGERIE, NIVEAU_RETENU } from "../config";
@@ -196,9 +196,11 @@ export async function trierConversation(args: {
     await (args.attendre ?? dormir)(MESSAGERIE.attenteSalveMs);
     return jugerGroupe({ accountId, conversationId, lot });
   }
-  // COMPTE BASCULÉ (M31.10) : hors groupe, plus de tri — la lecture en cinq
-  // questions lit le message, reçu ou envoyé, et décide seule du reste.
-  if (!groupe && (await compteEstBascule(db, accountId))) {
+  // HORS GROUPE, PLUS DE TRI (M31.10) : la lecture en cinq questions lit le
+  // message, reçu ou envoyé, et décide seule du reste. Un compte d'avant
+  // bascule ici, à son premier message ; la suite de cette fonction ne sert
+  // plus que si ce passage a échoué.
+  if (!groupe && (await assurerLaBascule(accountId))) {
     const lu = await lireConversation({
       accountId,
       conversationId,

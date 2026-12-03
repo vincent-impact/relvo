@@ -3,27 +3,29 @@ import {
   ChannelType,
   ConversationStatus,
   EVENT_TYPES,
+  BASCULE_VERROU_MS,
   attachEmailConversationToSubject,
   basculerLeCompte,
+  basculerSiBesoin,
   chargerReprise,
   cleDePersonne,
   cleDuFil,
   createSubject,
   createTask,
-  defaireLaBascule,
   etatDeLaReprise,
   executerReprise,
   genreDeLaCle,
   ignoreConversation,
   ingestInboundWhatsApp,
+  listComptesABasculer,
   planifierReprise,
   prisma,
   recevoirEmailEntrant,
   tenantDb,
 } from "../src/index";
 
-// M30.7 — LE PASSAGE DE LA REPRISE, et ce qui le défait. Ce que ce fichier
-// tient :
+// M30.7 — LE PASSAGE DE LA REPRISE, et la bascule qui se fait d'elle-même. Ce
+// que ce fichier tient :
 //   · les conversations e-mail d'une même personne n'en font plus qu'une, ses
 //     messages y passent, leurs tâches les suivent, les liens aux sujets sont
 //     posés, les conversations d'avant disparaissent ;
@@ -33,8 +35,8 @@ import {
 //     conversation, que le passage suivant reprend ;
 //   · le compte bascule, et ce qui arrive ensuite se range dans le nouveau
 //     modèle ; relancer la bascule ne refait rien ;
-//   · défaire ramène chaque conversation d'avant TELLE QU'ELLE ÉTAIT, et
-//     range par la règle d'avant ce qui est arrivé depuis.
+//   · un compte d'avant bascule DE LUI-MÊME (`basculerSiBesoin`), un seul
+//     passage à la fois ; un passage interrompu ne retient pas le compte.
 
 // Des dates relatives à maintenant : la réception refuse un message de plus de
 // trente jours (PITFALLS #81).
@@ -400,138 +402,116 @@ describe("le passage de la reprise", () => {
   });
 });
 
-describe("défaire la bascule", () => {
-  it("ramène chaque conversation d'avant telle qu'elle était, avec ses messages, ses tâches et ses liens", async () => {
-    const c = await compte();
-    const { sujet, tache, m1, m2 } = await decor(c);
-    const avant = { lignes: await lignes(c), places: await ou(c) };
-    const liensAvant = await c.db.subjectConversation.findMany({
-      select: { subjectId: true, conversationId: true, anchorMessageId: true },
-    });
-
-    await basculerLeCompte(c.db, c.qui);
-    const bilan = await defaireLaBascule(c.db, c.qui);
-
-    expect(bilan).toMatchObject({
-      restaurees: 3,
-      messages: 4,
-      taches: 1,
-      liens: 1,
-      arrivesDepuis: 0,
-      effacees: 2,
-      apres: { anciennes: 3, nouvelles: 0, messages: 4, messagesAvecSujet: 2 },
-    });
-    expect(
-      (await prisma.account.findUniqueOrThrow({ where: { id: c.account.id } }))
-        .basculeAt,
-    ).toBeNull();
-    // Les mêmes lignes, colonne pour colonne — identifiants compris.
-    expect(await lignes(c)).toEqual(avant.lignes);
-    expect(await ou(c)).toEqual(avant.places);
-    expect(
-      (await c.db.task.findFirstOrThrow({ where: { id: tache.id } }))
-        .conversationId,
-    ).toBe(m1.conversationId);
-    expect(
-      await c.db.subjectConversation.findMany({
-        select: {
-          subjectId: true,
-          conversationId: true,
-          anchorMessageId: true,
-        },
-      }),
-    ).toEqual(liensAvant);
-    expect(liensAvant).toEqual([
-      {
-        subjectId: sujet.id,
-        conversationId: m2.conversationId,
-        anchorMessageId: null,
-      },
-    ]);
-
-    // Le compte range de nouveau comme avant.
-    const suite = await mail(c, { objet: "Re: RIB à jour", minutes: 2 });
-    expect(suite.conversationId).toBe(m1.conversationId);
-  });
-
-  it("range par la règle d'avant ce qui est arrivé depuis la bascule", async () => {
-    const c = await compte();
-    const { m1, m2, sujet } = await decor(c);
-    await basculerLeCompte(c.db, c.qui);
-
-    // Deux e-mails arrivent dans la conversation de Karim : l'un sous un objet
-    // d'avant, l'autre sous un objet neuf, que la lecture a rangé dans le sujet.
-    const connu = await mail(c, { objet: "Re: RIB à jour", minutes: 3 });
-    const neuf = await mail(c, { objet: "Nouveau devis", minutes: 2 });
-    expect(connu.conversationId).toBe(neuf.conversationId);
-    await c.db.message.updateMany({
-      where: { id: neuf.id },
-      data: { subjectId: sujet.id },
-    });
-    const tache = await createTask(c.db, {
-      title: "Répondre au devis",
-      messageId: neuf.id,
-    });
-
-    const bilan = await defaireLaBascule(c.db, c.qui);
-
-    expect(bilan).toMatchObject({
-      restaurees: 3,
-      arrivesDepuis: 2,
-      apres: { anciennes: 4, nouvelles: 0, messages: 6 },
-    });
-    const places = await ou(c);
-    // L'objet d'avant retrouve sa conversation ; l'objet neuf en ouvre une.
-    expect(places.get(connu.id)).toBe(m1.conversationId);
-    const ouverte = await c.db.conversation.findFirstOrThrow({
-      where: { id: places.get(neuf.id)! },
-    });
-    expect(ouverte).toMatchObject({
-      key: `email:nouveau devis:${KARIM}`,
-      title: "Nouveau devis",
-      lastMessageId: neuf.id,
-    });
-    expect(
-      (
-        await c.db.conversation.findFirstOrThrow({
-          where: { id: m1.conversationId },
-        })
-      ).lastMessageId,
-    ).toBe(connu.id);
-    // Sa tâche le suit, et son sujet écoute son fil, comme dans le modèle d'avant.
-    expect(
-      (await c.db.task.findFirstOrThrow({ where: { id: tache.id } }))
-        .conversationId,
-    ).toBe(ouverte.id);
-    expect(
-      await c.db.subjectConversation.findMany({
-        where: { subjectId: sujet.id },
-        select: { conversationId: true, anchorMessageId: true },
-        orderBy: { createdAt: "asc" },
-      }),
-    ).toEqual([
-      { conversationId: m2.conversationId, anchorMessageId: null },
-      { conversationId: ouverte.id, anchorMessageId: null },
-    ]);
-  });
-
-  it("se rejoue : basculer, défaire, basculer, défaire — seule la dernière bascule se défait", async () => {
+describe("la bascule se fait d'elle-même", () => {
+  it("bascule un compte d'avant, une fois : le second appel n'a plus rien à faire", async () => {
     const c = await compte();
     await decor(c);
-    const avant = { lignes: await lignes(c), places: await ou(c) };
+    expect((await listComptesABasculer()).map((x) => x.id)).toContain(
+      c.account.id,
+    );
 
-    await basculerLeCompte(c.db, c.qui);
-    await defaireLaBascule(c.db, c.qui);
-    const seconde = await basculerLeCompte(c.db, c.qui);
-    expect(seconde).toMatchObject({ reprises: 2, messages: 4, effacees: 3 });
-    const bilan = await defaireLaBascule(c.db, c.qui);
+    expect(await basculerSiBesoin(c.db, c.account.id)).toBe("faite");
+    const apres = await prisma.account.findUniqueOrThrow({
+      where: { id: c.account.id },
+    });
+    expect(apres.basculeAt).not.toBeNull();
+    // Le verrou est rendu.
+    expect(apres.basculeStartedAt).toBeNull();
+    expect((await etatDeLaReprise(c.db)).anciennes).toBe(0);
+    expect(
+      await prisma.eventLog.count({
+        where: {
+          accountId: c.account.id,
+          eventType: EVENT_TYPES.compteBascule,
+        },
+      }),
+    ).toBe(1);
 
-    expect(bilan).toMatchObject({ restaurees: 3, messages: 4 });
-    expect(await lignes(c)).toEqual(avant.lignes);
-    expect(await ou(c)).toEqual(avant.places);
-    // Défaire un compte déjà défait ne touche à rien.
-    const rien = await defaireLaBascule(c.db, c.qui);
-    expect(rien).toMatchObject({ restaurees: 0, messages: 0, effacees: 0 });
-    expect(await lignes(c)).toEqual(avant.lignes);
+    expect(await basculerSiBesoin(c.db, c.account.id)).toBe("deja");
+    expect((await listComptesABasculer()).map((x) => x.id)).not.toContain(
+      c.account.id,
+    );
+  });
+
+  it("un compte sans rien à reprendre bascule aussi : il n'a plus de modèle d'avant", async () => {
+    const c = await compte();
+    expect(await basculerSiBesoin(c.db, c.account.id)).toBe("faite");
+    const apres = await prisma.account.findUniqueOrThrow({
+      where: { id: c.account.id },
+    });
+    expect(apres.basculeAt).not.toBeNull();
+  });
+
+  it("ne lance jamais deux passages à la fois, et un passage interrompu ne retient pas le compte", async () => {
+    const c = await compte();
+    await decor(c);
+    const maintenant = new Date();
+    // Un passage est en cours ailleurs.
+    await prisma.account.update({
+      where: { id: c.account.id },
+      data: { basculeStartedAt: new Date(maintenant.getTime() - 60_000) },
+    });
+    expect(
+      await basculerSiBesoin(c.db, c.account.id, { now: maintenant }),
+    ).toBe("en-cours");
+    expect((await etatDeLaReprise(c.db)).anciennes).toBeGreaterThan(0);
+
+    // Le même verrou, passé le délai : le passage d'avant a été interrompu.
+    await prisma.account.update({
+      where: { id: c.account.id },
+      data: {
+        basculeStartedAt: new Date(
+          maintenant.getTime() - BASCULE_VERROU_MS - 1_000,
+        ),
+      },
+    });
+    expect(
+      await basculerSiBesoin(c.db, c.account.id, { now: maintenant }),
+    ).toBe("faite");
+    expect((await etatDeLaReprise(c.db)).anciennes).toBe(0);
+  });
+
+  it("deux appels en même temps : un seul bascule, rien n'est perdu", async () => {
+    const c = await compte();
+    await decor(c);
+    const avant = await etatDeLaReprise(c.db);
+    const issues = await Promise.all([
+      basculerSiBesoin(c.db, c.account.id),
+      basculerSiBesoin(c.db, c.account.id),
+    ]);
+    expect(issues.filter((i) => i === "faite")).toHaveLength(1);
+    const apres = await etatDeLaReprise(c.db);
+    expect(apres.anciennes).toBe(0);
+    expect(apres.messages).toBe(avant.messages);
+    expect(apres.messagesAvecSujet).toBe(avant.messagesAvecSujet);
+    expect(apres.taches).toBe(avant.taches);
+  });
+
+  it("finit un compte déjà basculé où une conversation d'avant est restée", async () => {
+    const c = await compte();
+    await decor(c);
+    await basculerSiBesoin(c.db, c.account.id);
+    // Un e-mail rangé par la règle d'avant à l'instant du passage : sa
+    // conversation porte encore la clé d'avant.
+    const egare = await prisma.conversation.findFirstOrThrow({
+      where: {
+        accountId: c.account.id,
+        key: { startsWith: "email-personne:" },
+      },
+    });
+    await prisma.conversation.update({
+      where: { id: egare.id },
+      data: { key: "email:devis:paul@exemple.fr" },
+    });
+    expect(await listComptesABasculer()).toContainEqual({
+      id: c.account.id,
+      finir: true,
+    });
+    // Sans `finir`, un compte basculé n'est pas rouvert.
+    expect(await basculerSiBesoin(c.db, c.account.id)).toBe("deja");
+    expect(await basculerSiBesoin(c.db, c.account.id, { finir: true })).toBe(
+      "faite",
+    );
+    expect((await etatDeLaReprise(c.db)).anciennes).toBe(0);
   });
 });

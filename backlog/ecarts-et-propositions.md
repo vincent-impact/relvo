@@ -3498,6 +3498,38 @@ fera ; la seconde n'existe que pour les messages reçus après le déploiement. 
 passage — vingt mille conversations, cent mille messages — arrêtent un compte plus gros au lieu
 de le tronquer.
 
+### Tout le monde bascule à la mise en production
+
+**`tranché`** par le dirigeant · Le 2026-12-03, une fois les quatre épiques construites.
+
+**La décision.** Tous les testeurs passent au modèle « une conversation par personne » et à la
+lecture en cinq questions **à la même mise en production, d'eux-mêmes**. Pas de bascule compte
+par compte, pas d'accord demandé à chacun, pas deux systèmes côte à côte : les testeurs de la
+bêta participent aux évolutions, et ce sont leurs retours qui comptent. S'il fallait revenir à
+l'ancien, ce serait par une branche à part.
+
+**Ce que cela défait.** Le brief de la refonte voulait le compte du dirigeant d'abord, puis les
+testeurs un à un. C'est levé. La reprise reste simulée et répétée avant d'être exécutée ; elle
+ne l'est plus compte par compte en production.
+
+**Comment.** Aucune commande à lancer. Un compte d'avant bascule à la première de trois
+occasions : un message lui arrive, son dirigeant ouvre l'application, un cron passe. Un compte
+naît basculé. Le passage est sous verrou, se reprend s'il s'interrompt, et journalise un échec.
+
+**Ce qui n'est pas retenu.** La bascule pendant la construction du déploiement : l'ancienne
+version sert encore pendant ce temps et rangerait le courrier par l'ancienne règle dans un
+compte déjà repris. Une commande à lancer après le déploiement : ce n'est pas « d'eux-mêmes ».
+
+**Le retour.** `defaireLaBascule` et `reprise:defaire` sont retirées de `main` : avec la
+bascule automatique, un compte défait rebasculerait aussitôt. La branche `ancien-systeme`
+garde l'état d'avant — les deux modèles et la commande qui défait. Le journal de chaque
+passage (`reprise_conversation`) reste écrit.
+
+**L'ancien chemin** — l'identité par objet, le tri et la relecture d'une conversation avec une
+personne — ne sert plus que pour un compte dont le passage aurait échoué. Il se retire dès que
+la production montre tous les comptes basculés. Les groupes WhatsApp gardent leur lecture
+(M29) : ce n'est pas l'ancien système, c'est M31.11 qui reste à dessiner.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

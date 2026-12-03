@@ -322,7 +322,7 @@ dans la même conversation. Dans un fil à plusieurs, l'objet est celui du fil :
 seulement de répondre à tous ou à celui qui vient d'écrire, et la réponse reste dans le fil.
 
 **On répond d'une conversation, qu'un sujet la porte ou non.** Un envoi parti sans sujet reste
-sans sujet ; pour un compte basculé, la lecture le range comme tout message. Une conversation
+sans sujet ; la lecture le range comme tout message. Une conversation
 ignorée ne reçoit ni n'envoie.
 
 **Ignorer, c'est ne plus importer.** Tant qu'une conversation est ignorée, rien de ce qui y

@@ -1,5 +1,5 @@
 // LE PASSAGE DE LA REPRISE (M30.7) — ce qui ÉCRIT le plan que `./reprise`
-// calcule, et ce qui le DÉFAIT. Le jour où un compte bascule dans le modèle
+// calcule. Le jour où un compte bascule dans le modèle
 // « une conversation par personne », ses conversations e-mail se regroupent :
 // les messages changent de conversation, leurs tâches les suivent, les
 // conversations d'avant, vidées, disparaissent. Le passé n'est pas relu : aucun
@@ -13,14 +13,15 @@
 //     reprend en le relançant ;
 //   · `basculerLeCompte` enchaîne : la reprise, la bascule du compte
 //     (`Account.basculeAt`), puis ce qui est arrivé entre les deux ;
-//   · `defaireLaBascule` ramène le compte au modèle d'avant, d'après le journal.
+//   · `basculerSiBesoin` le fait DE LUI-MÊME pour un compte d'avant, un seul
+//     passage à la fois — c'est par elle que tout compte bascule.
 //
 // RIEN N'EST PERDU, et c'est tenu de deux façons. Une conversation d'avant
 // n'est effacée que VIDE : un e-mail arrivé pendant le passage la garde, et le
 // passage suivant le reprend. Et tout ce que le passage défait est gardé au
 // journal (`reprise_conversation`) : la ligne entière de chaque conversation
 // d'avant, ses liens aux sujets, et d'où venait chaque message et chaque
-// tâche — c'est de là que `defaireLaBascule` repart.
+// tâche — de quoi reconstituer ce qui était, s'il le fallait un jour.
 
 import { z } from "zod";
 import type { Prisma } from "../generated/prisma/client";
@@ -33,9 +34,9 @@ import {
   SubjectStatus,
   type TriageNature,
 } from "../generated/prisma/enums";
+import { prisma } from "../index";
 import type { TenantDb, Tx } from "../tenant";
 import { contactDisplayName } from "./contacts";
-import { conversationIdentity, emailParticipants } from "./conversations";
 import { DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import {
@@ -86,6 +87,12 @@ const dateDe = (m: Date3) => m.receivedAt ?? m.sentAt ?? m.createdAt;
 const NOUVEAU_MODELE = {
   type: ConversationType.email_subject,
   OR: [{ key: { startsWith: CLE_PERSONNE } }, { key: { startsWith: CLE_FIL } }],
+} satisfies Prisma.ConversationWhereInput;
+
+/** Les conversations e-mail d'avant : celles qu'un passage a encore à reprendre. */
+const D_AVANT = {
+  type: ConversationType.email_subject,
+  key: { startsWith: "email:" },
 } satisfies Prisma.ConversationWhereInput;
 
 // ─────────────────────────────────────────────────────────────
@@ -813,9 +820,7 @@ export async function etatDeLaReprise(db: TenantDb): Promise<EtatReprise> {
   const email = { type: ConversationType.email_subject };
   const [anciennes, nouvelles, messages, messagesAvecSujet, taches] =
     await Promise.all([
-      db.conversation.count({
-        where: { ...email, key: { startsWith: "email:" } },
-      }),
+      db.conversation.count({ where: D_AVANT }),
       db.conversation.count({ where: NOUVEAU_MODELE }),
       db.message.count({ where: { conversation: email } }),
       db.message.count({
@@ -967,468 +972,111 @@ export async function basculerLeCompte(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Défaire
+// La bascule se fait d'elle-même
 // ─────────────────────────────────────────────────────────────
 
-export type BilanDefaite = {
-  /** Conversations d'avant recréées telles qu'elles étaient. */
-  restaurees: number;
-  /** Messages et tâches remis dans leur conversation d'avant. */
-  messages: number;
-  taches: number;
-  liens: number;
-  /** E-mails arrivés depuis la bascule, rangés par la règle d'avant. */
-  arrivesDepuis: number;
-  /** Conversations du nouveau modèle effacées, une fois vides. */
-  effacees: number;
-  avant: EtatReprise;
-  apres: EtatReprise;
-};
+/** Passé ce délai, un passage commencé ne retient plus le compte : il a été interrompu. */
+export const BASCULE_VERROU_MS = 10 * 60_000;
 
 /**
- * Ramène un compte basculé au modèle d'avant. Le compte quitte d'abord le
- * nouveau modèle — ce qui arrive pendant le passage se range comme avant —,
- * puis chaque conversation reprise est défaite d'après le journal : les
- * conversations d'avant renaissent telles qu'elles étaient, leurs messages,
- * leurs tâches et leurs liens y retournent. Les e-mails arrivés DEPUIS la
- * bascule se rangent par la règle d'avant (objet et destinataires). Ce que la
- * lecture a écrit entre-temps — sujets, tâches — reste ; l'actualité des
- * conversations, que le modèle d'avant ne connaît pas, s'efface.
- *
- * Se relance sans dommage : ce qui est déjà défait est passé.
+ * Les comptes qu'il reste à basculer — et ceux, déjà basculés, où une
+ * conversation d'avant serait restée (`finir`). Lecture hors tenant, comme
+ * `listPushAccounts` : le cron ouvre ensuite un client tenant par compte.
  */
-export async function defaireLaBascule(
-  db: TenantDb,
-  compte: { id: string; email: string },
-  opts: { surProgres?: (faites: number, total: number) => void } = {},
-): Promise<BilanDefaite> {
-  const avant = await etatDeLaReprise(db);
-  await db.account.updateMany({
-    where: { id: compte.id },
-    data: { basculeAt: null },
-  });
-
-  // Les traces à défaire : celles d'après la dernière défaite menée à son terme.
-  const derniere = await db.eventLog.findFirst({
-    where: { eventType: EVENT_TYPES.repriseDefaite },
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
-  });
-  const traces = await db.eventLog.findMany({
+export async function listComptesABasculer(): Promise<
+  { id: string; finir: boolean }[]
+> {
+  const rows = await prisma.account.findMany({
     where: {
-      eventType: EVENT_TYPES.repriseConversation,
-      ...(derniere ? { createdAt: { gt: derniere.createdAt } } : {}),
+      OR: [{ basculeAt: null }, { conversations: { some: D_AVANT } }],
     },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true },
-  });
-
-  let restaurees = 0;
-  let messages = 0;
-  let taches = 0;
-  let liens = 0;
-  const touchees = new Set<string>();
-  /** Le dernier message que chaque conversation d'avant portait. */
-  const dernierDAvant = new Map<string, { id: string; at: Date | null }>();
-  let faites = 0;
-  for (const { id } of traces) {
-    const une = await db.$transaction(async (tx) => {
-      const evenement = await tx.eventLog.findFirst({
-        where: { id },
-        select: { metadata: true },
-      });
-      const trace = traceRepriseSchema.safeParse(evenement?.metadata);
-      return trace.success ? defaireUneTrace(tx as Tx, trace.data) : null;
-    }, DELAI_TRANSACTION);
-    if (une) {
-      restaurees += une.restaurees;
-      messages += une.messages;
-      taches += une.taches;
-      liens += une.liens;
-      for (const t of une.touchees) touchees.add(t);
-      for (const [id, dernier] of une.derniers) dernierDAvant.set(id, dernier);
-    }
-    faites += 1;
-    opts.surProgres?.(faites, traces.length);
-  }
-
-  // Ce qui reste dans le nouveau modèle est arrivé depuis la bascule.
-  const boites = new Map(
-    (
-      await db.channel.findMany({
-        where: { type: ChannelType.email },
-        select: { id: true, identifier: true },
-      })
-    ).map((b) => [b.id, b.identifier]),
-  );
-  const nouvelles = await db.conversation.findMany({
-    where: NOUVEAU_MODELE,
-    select: { id: true },
-  });
-  let arrivesDepuis = 0;
-  let effacees = 0;
-  const ontRecu = new Set<string>();
-  for (const n of nouvelles) {
-    const une = await db.$transaction(
-      (tx) => rangerCommeAvant(tx as Tx, n.id, compte.email, boites),
-      DELAI_TRANSACTION,
-    );
-    arrivesDepuis += une.messages;
-    effacees += une.effacee ? 1 : 0;
-    for (const t of une.touchees) {
-      touchees.add(t);
-      ontRecu.add(t);
-    }
-  }
-
-  // Le dernier message de chaque conversation revenue : celui qu'elle avait,
-  // tel quel, s'il est toujours le sien et que rien ne lui est arrivé depuis ;
-  // sinon le plus récent de ce qu'elle porte.
-  for (const lot of parLots([...touchees])) {
-    const encoreLa = await db.conversation.findMany({
-      where: { id: { in: lot } },
-      select: { id: true },
-    });
-    for (const c of encoreLa) {
-      await db.$transaction(async (tx) => {
-        const voulu = ontRecu.has(c.id) ? null : dernierDAvant.get(c.id);
-        const toujoursLa =
-          voulu &&
-          (await tx.message.findFirst({
-            where: { id: voulu.id, conversationId: c.id },
-            select: { id: true },
-          }));
-        if (voulu && toujoursLa) {
-          await tx.conversation.updateMany({
-            where: { id: c.id },
-            data: { lastMessageId: voulu.id, lastMessageAt: voulu.at },
-          });
-        } else {
-          await retrouverLeDernierMessage(tx as Tx, c.id);
-        }
-      }, DELAI_TRANSACTION);
-    }
-  }
-  // La mémoire courte et le repère de lecture ne valent que dans le nouveau
-  // modèle : une prochaine bascule repart de zéro.
-  await db.conversation.updateMany({
-    where: {
-      OR: [{ actualiteTitle: { not: null } }, { lectureUntil: { not: null } }],
-    },
-    data: {
-      actualiteTitle: null,
-      actualiteSummary: null,
-      actualiteSubjectId: null,
-      actualiteAt: null,
-      actualiteSince: null,
-      lectureUntil: null,
-    },
-  });
-
-  const apres = await etatDeLaReprise(db);
-  const bilan = {
-    restaurees,
-    messages,
-    taches,
-    liens,
-    arrivesDepuis,
-    effacees,
-    avant,
-    apres,
-  };
-  await logEvent(db as Tx, {
-    entityType: "system",
-    entityId: compte.id,
-    eventType: EVENT_TYPES.repriseDefaite,
-    title: "Bascule défaite — retour au modèle d'avant",
-    description: `${restaurees} conversation(s) restaurée(s), ${messages} message(s) remis.`,
-    actor: Actor.system,
-    metadata: bilan,
-  });
-  return bilan;
-}
-
-async function defaireUneTrace(tx: Tx, trace: TraceReprise) {
-  // Chaque conversation d'avant : elle existe encore, ou une de même clé est
-  // née depuis (du courrier arrivé pendant la défaite), ou elle renaît.
-  const retrouvee = new Map<string, string>();
-  const derniers = new Map<string, { id: string; at: Date | null }>();
-  let restaurees = 0;
-  for (const a of trace.anciennes) {
-    const laMeme =
-      (await tx.conversation.findFirst({
-        where: { id: a.id },
-        select: { id: true },
-      })) ??
-      (await tx.conversation.findFirst({
-        where: { key: a.key },
-        select: { id: true },
-      }));
-    if (laMeme) {
-      retrouvee.set(a.id, laMeme.id);
-      continue;
-    }
-    // Sa boîte a disparu : ses messages aussi, il n'y a rien à ramener.
-    const boite = await tx.channel.findFirst({
-      where: { id: a.channelId },
-      select: { id: true },
-    });
-    if (!boite) continue;
-    const contact = a.contactId
-      ? await tx.contact.findFirst({
-          where: { id: a.contactId },
-          select: { id: true },
-        })
-      : null;
-    const sujet = a.actualiteSubjectId
-      ? await tx.subject.findFirst({
-          where: { id: a.actualiteSubjectId },
-          select: { id: true },
-        })
-      : null;
-    const { accountId: _compte, ...ligne } = a as typeof a & {
-      accountId?: string;
-    };
-    await tx.conversation.create({
-      data: {
-        ...ligne,
-        contactId: contact?.id ?? null,
-        actualiteSubjectId: sujet?.id ?? null,
-        lastMessageId: null,
-      } as unknown as Prisma.ConversationUncheckedCreateInput,
-    });
-    retrouvee.set(a.id, a.id);
-    restaurees += 1;
-    if (a.lastMessageId) {
-      derniers.set(a.id, {
-        id: a.lastMessageId,
-        at: a.lastMessageAt ? new Date(a.lastMessageAt) : null,
-      });
-    }
-  }
-
-  let messages = 0;
-  for (const [ancienne, ids] of Object.entries(trace.messages)) {
-    const conversationId = retrouvee.get(ancienne);
-    if (!conversationId) continue;
-    for (const lot of parLots(ids)) {
-      const { count } = await tx.message.updateMany({
-        where: { id: { in: lot }, conversationId: { not: conversationId } },
-        data: { conversationId },
-      });
-      messages += count;
-    }
-  }
-  let taches = 0;
-  for (const [ancienne, ids] of Object.entries(trace.taches)) {
-    const conversationId =
-      ancienne === SANS_CONVERSATION ? null : retrouvee.get(ancienne);
-    if (conversationId === undefined) continue;
-    for (const lot of parLots(ids)) {
-      const { count } = await tx.task.updateMany({
-        where: { id: { in: lot } },
-        data: { conversationId },
-      });
-      taches += count;
-    }
-  }
-
-  let liens = 0;
-  for (const l of trace.liens) {
-    const conversationId = retrouvee.get(l.conversationId);
-    if (!conversationId) continue;
-    const [sujet, deja] = [
-      await tx.subject.findFirst({
-        where: { id: l.subjectId },
-        select: { id: true },
-      }),
-      await tx.subjectConversation.findFirst({
-        where: { subjectId: l.subjectId, conversationId },
-        select: { id: true },
-      }),
-    ];
-    if (!sujet || deja) continue;
-    const bornes = [l.anchorMessageId, l.closingMessageId].filter(
-      (id): id is string => !!id,
-    );
-    const presents = new Set(
-      bornes.length > 0
-        ? (
-            await tx.message.findMany({
-              where: { id: { in: bornes } },
-              select: { id: true },
-            })
-          ).map((m) => m.id)
-        : [],
-    );
-    await tx.subjectConversation.create({
-      data: {
-        subjectId: l.subjectId,
-        conversationId,
-        anchorMessageId:
-          l.anchorMessageId && presents.has(l.anchorMessageId)
-            ? l.anchorMessageId
-            : null,
-        closingMessageId:
-          l.closingMessageId && presents.has(l.closingMessageId)
-            ? l.closingMessageId
-            : null,
-        createdAt: new Date(l.createdAt),
-      } as Prisma.SubjectConversationUncheckedCreateInput,
-    });
-    liens += 1;
-  }
-
-  return {
-    restaurees,
-    messages,
-    taches,
-    liens,
-    touchees: [...new Set(retrouvee.values())],
-    derniers,
-  };
-}
-
-/**
- * Vide une conversation du nouveau modèle de ce qu'elle porte encore — des
- * e-mails arrivés depuis la bascule — en les rangeant par la règle d'avant :
- * objet et destinataires. Elle est effacée une fois vide.
- */
-async function rangerCommeAvant(
-  tx: Tx,
-  conversationId: string,
-  emailDuCompte: string,
-  boites: Map<string, string | null>,
-) {
-  const conversation = await tx.conversation.findFirst({
-    where: { id: conversationId },
-    select: { id: true, participantsRaw: true },
-  });
-  if (!conversation) return { messages: 0, effacee: false, touchees: [] };
-  const restants = await tx.message.findMany({
-    where: { conversationId },
+    select: { id: true, basculeAt: true },
     orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      channelId: true,
-      direction: true,
-      senderRaw: true,
-      senderName: true,
-      senderContactId: true,
-      recipientContactId: true,
-      recipientsRaw: true,
-      subjectLine: true,
-      externalThreadId: true,
-      subjectId: true,
-      receivedAt: true,
-      sentAt: true,
-      createdAt: true,
+  });
+  return rows.map((r) => ({ id: r.id, finir: r.basculeAt !== null }));
+}
+
+export type IssueBascule =
+  /** Le compte était déjà basculé : rien à faire. */
+  | "deja"
+  /** Ce passage a basculé le compte. */
+  | "faite"
+  /** Un autre passage est en cours sur ce compte. */
+  | "en-cours"
+  /** Le passage a échoué : journalisé, le compte reste cohérent et se reprendra. */
+  | "echec";
+
+/**
+ * BASCULE UN COMPTE D'AVANT, S'IL RESTE À BASCULER — ce que tout appelle sans
+ * se poser de question : la réception d'un message, l'ouverture de
+ * l'application, les crons. Un seul passage à la fois par compte, tenu par
+ * `Account.basculeStartedAt` ; un échec est journalisé et ne remonte pas — le
+ * passage est fait d'une transaction par conversation, le compte reste
+ * cohérent, et l'appel suivant reprend où il s'est arrêté.
+ *
+ * `finir` reprend aussi un compte DÉJÀ basculé où des conversations d'avant
+ * seraient restées (un e-mail rangé par l'ancienne règle à l'instant même du
+ * passage).
+ */
+export async function basculerSiBesoin(
+  db: TenantDb,
+  accountId: string,
+  opts: { now?: Date; finir?: boolean } = {},
+): Promise<IssueBascule> {
+  const compte = await db.account.findFirst({
+    where: { id: accountId },
+    select: { id: true, email: true, basculeAt: true },
+  });
+  if (!compte) return "deja";
+  if (compte.basculeAt && !opts.finir) return "deja";
+  if (compte.basculeAt) {
+    const reste = await db.conversation.count({ where: D_AVANT });
+    if (reste === 0) return "deja";
+  }
+
+  const now = opts.now ?? new Date();
+  const pris = await db.account.updateMany({
+    where: {
+      id: accountId,
+      ...(opts.finir ? {} : { basculeAt: null }),
+      OR: [
+        { basculeStartedAt: null },
+        {
+          basculeStartedAt: { lt: new Date(now.getTime() - BASCULE_VERROU_MS) },
+        },
+      ],
     },
+    data: { basculeStartedAt: now },
   });
-
-  // Chaque message désigne sa conversation d'avant ; elle existe, ou elle naît.
-  const parCle = new Map<string, string>();
-  const versOu = new Map<string, string[]>();
-  const sujetsDe = new Map<string, Set<string>>();
-  let derniere: string | null = null;
-  for (const m of restants) {
-    const recu = m.direction === MessageDirection.incoming;
-    const destinataires = emailParticipants({
-      selfAddresses: [boites.get(m.channelId), emailDuCompte],
-      interlocutorRaw: recu ? m.senderRaw : null,
-      recipients: m.recipientsRaw,
+  if (pris.count === 0) {
+    // Entre la lecture et le verrou, un autre passage a pu finir.
+    const relu = await db.account.findFirst({
+      where: { id: accountId },
+      select: { basculeAt: true },
     });
-    // Un envoi dont les destinataires n'ont pas été gardés : ceux de la
-    // conversation qu'il quitte.
-    const participants =
-      destinataires.length > 0 ? destinataires : conversation.participantsRaw;
-    const identite = conversationIdentity({
-      channelId: m.channelId,
-      channelType: ChannelType.email,
-      interlocutorRaw: recu ? m.senderRaw : (participants[0] ?? null),
-      interlocutorName: recu ? m.senderName : null,
-      participantsRaw: participants,
-      subjectLine: m.subjectLine,
-      externalThreadId: m.externalThreadId,
-    });
-    let cibleId = parCle.get(identite.key) ?? null;
-    if (!cibleId) {
-      const existante =
-        (await tx.conversation.findFirst({
-          where: { key: identite.key },
-          select: { id: true },
-        })) ??
-        (await tx.conversation.create({
-          data: {
-            channelId: m.channelId,
-            type: identite.type,
-            key: identite.key,
-            title: identite.title,
-            contactId:
-              (recu ? m.senderContactId : m.recipientContactId) ?? null,
-            interlocutorRaw: identite.interlocutorRaw,
-            participantsRaw: identite.participantsRaw,
-            externalThreadId: identite.externalThreadId,
-            normalizedSubject: identite.normalizedSubject,
-          } satisfies TenantCreate<Prisma.ConversationUncheckedCreateInput> as Prisma.ConversationUncheckedCreateInput,
-          select: { id: true },
-        }));
-      cibleId = existante.id;
-      parCle.set(identite.key, cibleId);
-    }
-    (versOu.get(cibleId) ?? versOu.set(cibleId, []).get(cibleId)!).push(m.id);
-    if (m.subjectId) {
-      (
-        sujetsDe.get(cibleId) ?? sujetsDe.set(cibleId, new Set()).get(cibleId)!
-      ).add(m.subjectId);
-    }
-    derniere = cibleId;
+    return relu?.basculeAt && !opts.finir ? "deja" : "en-cours";
   }
 
-  await tx.conversation.updateMany({
-    where: { id: conversationId },
-    data: { lastMessageId: null },
-  });
-  for (const [cibleId, ids] of versOu) {
-    for (const lot of parLots(ids)) {
-      await tx.message.updateMany({
-        where: { id: { in: lot } },
-        data: { conversationId: cibleId },
-      });
-      await tx.task.updateMany({
-        where: { messageId: { in: lot } },
-        data: { conversationId: cibleId },
-      });
-    }
-    // Dans le modèle d'avant, un sujet qui porte un e-mail écoute son fil.
-    for (const subjectId of sujetsDe.get(cibleId) ?? []) {
-      const deja = await tx.subjectConversation.findFirst({
-        where: { subjectId, conversationId: cibleId },
-        select: { id: true },
-      });
-      if (!deja) {
-        await tx.subjectConversation.create({
-          data: {
-            subjectId,
-            conversationId: cibleId,
-            anchorMessageId: null,
-          } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
-        });
-      }
-    }
+  try {
+    await basculerLeCompte(db, { id: compte.id, email: compte.email });
+    return "faite";
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await logEvent(db as Tx, {
+      entityType: "system",
+      entityId: compte.id,
+      eventType: EVENT_TYPES.compteBasculeEchec,
+      title: "La bascule du compte s'est interrompue",
+      description: message.slice(0, 500),
+      actor: Actor.system,
+    }).catch(() => {});
+    return "echec";
+  } finally {
+    await db.account
+      .updateMany({
+        where: { id: accountId, basculeStartedAt: now },
+        data: { basculeStartedAt: null },
+      })
+      .catch(() => {});
   }
-  // Une tâche sans message suit le dernier e-mail rangé ; à défaut elle ne
-  // tient plus à aucune conversation.
-  await tx.task.updateMany({
-    where: { conversationId },
-    data: { conversationId: derniere },
-  });
-  const { count } = await tx.conversation.deleteMany({
-    where: { id: conversationId, messages: { none: {} } },
-  });
-  return {
-    messages: restants.length,
-    effacee: count > 0,
-    touchees: [...versOu.keys()],
-  };
 }

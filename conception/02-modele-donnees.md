@@ -96,10 +96,17 @@ L'utilisateur le règle dans ses préférences ; un administrateur peut le coupe
 et l'état ne change jamais que par la méthode du domaine qui le journalise.
 
 Il porte la **bascule** : la date à laquelle le compte est passé au modèle « une conversation
-par personne ». Nulle, ses conversations e-mail gardent les clés décrites plus bas — l'objet et
-ses destinataires. Posée, ses e-mails se rangent par personne ou par fil
-(`domain/identite-email.ts`), et « vous » désigne toutes ses boîtes e-mail. Elle allume
-ensemble cette identité et la lecture des messages, jamais l'une sans l'autre.
+par personne ». Un compte **naît basculé**. Un compte né avant ce modèle bascule **de
+lui-même**, sans geste de personne : à son premier message, à sa première ouverture de
+l'application, ou au passage d'un cron. Tant qu'elle est nulle, ses conversations e-mail
+gardent les clés décrites plus bas — l'objet et ses destinataires. Posée, ses e-mails se
+rangent par personne ou par fil (`domain/identite-email.ts`), et « vous » désigne toutes ses
+boîtes e-mail. Elle allume ensemble cette identité et la lecture des messages, jamais l'une
+sans l'autre.
+
+Il porte aussi le **début du passage en cours** : il n'y a jamais deux passages à la fois sur
+un compte, et un passage interrompu ne le retient pas — passé un délai, le suivant reprend là
+où il s'est arrêté. Un passage qui échoue laisse une entrée au journal du compte.
 
 Elle ne se pose que par la méthode du domaine qui **reprend d'abord l'existant**
 (`domain/reprise-passage.ts`) : les conversations e-mail d'une même personne, ou d'un même fil,
@@ -109,9 +116,7 @@ regroupée n'est ignorée que si toutes l'étaient, et reçoit pour actualité l
 plus récent — comme une conversation de messagerie en tête-à-tête. Le passé n'est pas relu.
 Une conversation d'avant n'est effacée que vide. Le journal du compte garde, pour chaque
 conversation regroupée, la ligne entière de celles d'avant, leurs liens aux sujets et l'origine
-de chaque message et de chaque tâche : c'est ce qui permet de **défaire** la bascule — les
-conversations d'avant renaissent telles qu'elles étaient, et ce qui est arrivé depuis se range
-par l'objet et ses destinataires.
+de chaque message et de chaque tâche : de quoi reconstituer ce qui était, s'il le fallait.
 
 Il porte enfin le **dernier passage sur l'accueil**, qui borne « depuis votre dernière
 visite » dans les dernières nouvelles (`05 §11.12`) : le résumé compte ce que le journal a

@@ -1,7 +1,6 @@
 import "server-only";
 import {
   applyRelecture,
-  compteEstBascule,
   getRelectureProjection,
   hasAiSolicitationForMessage,
   isAssistantEnabled,
@@ -10,6 +9,7 @@ import {
   tenantDb,
   type RelectureProjection,
 } from "@relvo/db";
+import { assurerLaBascule } from "@/server/bascule";
 import { expireTenantData } from "@/server/cached";
 import { EchecSollicitation, extract } from "../client";
 import { inferenceDisponible, MESSAGERIE, NIVEAU_RETENU } from "../config";
@@ -74,9 +74,10 @@ export type ResultatRelecture = {
 const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * COMPTE BASCULÉ (M31.10) : plus de relecture — hors groupe, le message se lit
- * par la lecture en cinq questions, comme tout message. Rend null quand la
- * relecture garde la main.
+ * HORS GROUPE, PLUS DE RELECTURE (M31.10) : le message se lit par la lecture
+ * en cinq questions, comme tout message — un compte d'avant bascule ici
+ * (`@/server/bascule`). Rend null quand la relecture garde la main : un
+ * groupe, ou un compte dont la bascule a échoué.
  */
 async function parLaLecture(args: {
   accountId: string;
@@ -85,12 +86,18 @@ async function parLaLecture(args: {
   attendre?: (ms: number) => Promise<void>;
 }): Promise<ResultatRelecture | null> {
   const db = tenantDb(args.accountId);
-  if (!(await compteEstBascule(db, args.accountId))) return null;
+  const groupe = await db.message.findFirst({
+    where: { id: args.messageId },
+    select: { isGroup: true },
+  });
+  if (!groupe || groupe.isGroup) return null;
+  if (!(await assurerLaBascule(args.accountId))) return null;
+  // Relu APRÈS la bascule : elle a pu changer le message de conversation.
   const message = await db.message.findFirst({
     where: { id: args.messageId },
-    select: { conversationId: true, isGroup: true },
+    select: { conversationId: true },
   });
-  if (!message || message.isGroup) return null;
+  if (!message) return null;
   const lu: ResultatLecture = await lireConversation({
     accountId: args.accountId,
     conversationId: message.conversationId,

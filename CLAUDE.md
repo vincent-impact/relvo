@@ -84,6 +84,16 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   ni texte, ni pièce, e-mail ou messagerie, ignorée par le dirigeant ou par Relvo. La règle vit
   dans le domaine (`domain/reception.ts`, `recevoir…`) : **tout ce qui reçoit un message d'un
   fournisseur appelle `recevoir…`, jamais `ingest…`** — tenu par `reception-garde.test.ts`.
+- **Tout compte est dans le modèle « une conversation par personne »** (M30.7, M31.10) : un
+  compte NAÎT basculé (`server/account.ts`) ; un compte d'avant bascule **de lui-même**, sans
+  geste de personne — à son premier message (la lecture s'en assure avant de lire), à sa
+  première ouverture de l'application (`(app)/layout.tsx`), ou au passage de l'un des deux
+  crons. Le passage est celui du domaine (`basculerSiBesoin`, `domain/reprise-passage.ts`) :
+  il regroupe les conversations e-mail par personne et par fil, pose `Account.bascule_at`,
+  n'appelle aucun modèle ; un seul à la fois par compte (`bascule_started_at`), un échec est
+  journalisé et se reprend à l'occasion suivante. ⚠️ Il n'y a **pas de retour** sur `main` :
+  l'état d'avant — les deux modèles côte à côte, et la commande qui défait une bascule — vit
+  sur la branche `ancien-systeme`.
 - **Le nettoyage efface, jamais un geste** (`04 §11`) : ce qu'aucun sujet ne porte expire à
   trente jours, un sujet fermé s'efface trente jours après, une conversation e-mail vidée
   disparaît, un fil de messagerie reste ; une tâche ouverte retient son message, et une tâche
@@ -261,7 +271,7 @@ pnpm db:migrate      # nouvelle migration
 pnpm db:generate     # ⚠️ après TOUTE migration (#33)
 pnpm db:seed         # jeu de démonstration
 pnpm --filter web ia:journal   # le compteur de l'inférence relu : coût, cache, silencieux
-curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/matin   # le cron du matin à la main : le nettoyage (réel — `NETTOYAGE_ACTIF`), le filet de la déduplication (M25.8), drainage, brief, abonnements Gmail, le lundi le relevé de ce que Relvo a ignoré (M25.11), et la première lecture des groupes du jour (M29.5) — la seconde part du cron de la mi-journée, `/api/cron/catch-up`
+curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/matin   # le cron du matin à la main : le filet de la bascule (M30.7), le nettoyage (réel — `NETTOYAGE_ACTIF`), le filet de la déduplication (M25.8), drainage, brief, abonnements Gmail, le lundi le relevé de ce que Relvo a ignoré (M25.11), et la première lecture des groupes du jour (M29.5) — la seconde part du cron de la mi-journée, `/api/cron/catch-up`
 pnpm --filter web push:essai <e-mail>   # pose une question de test et la pousse (M12.9)
 pnpm --filter web admin:role <e-mail> admin|ceo   # donne ou retire le rôle admin, journalisé (M21.1) — effectif à la prochaine connexion
 pnpm --filter web boites:migrer <e-mail> [adresse]   # propose à un compte de passer une boîte de l'agrégateur au relais Gmail (M24.9) — question poussée, rien ne bascule avant son retour de Google
@@ -274,8 +284,7 @@ pnpm --filter web groupes:lire [<e-mail>] [--heures N] [--titres] [--limite N]  
 pnpm --filter web eval:lecture --cas [palette,rib]   # le banc d'essai de la lecture en cinq questions (M31.1) : rejoue les douze cas écrits contre le modèle — aucune base, aucune donnée de testeur
 pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--jusqua AAAA-MM-JJ|<instant ISO>] [--limite N] [--plafond <euros>] [--detail <fichier>] [--production]   # REJOUE N jours de courrier avec la lecture, sans rien écrire en base, et n'imprime que des agrégats ; sept jours au plus, refusé au-delà ; --production lit par le rôle en lecture seule ; --detail (hors dépôt) seulement sur le compte d'un administrateur — sur les comptes des testeurs, chaque passe demande l'accord du dirigeant ; ⚠️ deux versions de la lecture se comparent sur PLUSIEURS passes de la même fenêtre (`--jusqua <instant ISO>`), jamais sur une seule (`PITFALLS.md` #86)
 pnpm --filter web reprise:simuler <e-mail> [--production] [--detail <fichier>]   # SIMULE la reprise des conversations e-mail d'un compte (M30.7) : ce qui se regrouperait par personne et par fil le jour de sa bascule — n'écrit jamais rien, agrégats seuls ; --production lit par le rôle en lecture seule ; --detail (hors dépôt) seulement sur le compte d'un administrateur
-pnpm --filter web reprise:basculer <e-mail> [--executer]   # BASCULE un compte dans le modèle « une conversation par personne » (M30.7) : ses conversations e-mail se regroupent, puis `Account.basculeAt` est posée et la lecture en cinq questions prend son courrier — SIMULATION sans --executer ; une transaction par conversation, tout ce qui est défait gardé au journal, se relance sans dommage ; le passé n'est pas relu, aucun appel au modèle. ⚠️ Le compte du dirigeant d'abord ; un compte de testeur, avec son accord. Sur la base que `DATABASE_URL` désigne
-pnpm --filter web reprise:defaire <e-mail> [--executer]   # DÉFAIT la bascule d'un compte, d'après son journal : les conversations d'avant renaissent telles qu'elles étaient, messages, tâches et liens y retournent, ce qui est arrivé depuis se range par la règle d'avant ; ce que la lecture a écrit (sujets, tâches) reste — sans --executer, dit seulement ce qu'il y a à défaire
+pnpm --filter web reprise:basculer <e-mail> [--executer]   # BASCULE un compte à la main, avec son rapport (M30.7) — ⚠️ personne n'a à le lancer : tout compte d'avant bascule DE LUI-MÊME (`server/bascule.ts`), à son premier message, à sa première ouverture ou au cron. La commande sert à regarder ce qu'un passage ferait (SIMULATION sans --executer) ou à finir à la main un passage qui a échoué (`compte_bascule_echec` au journal du compte). Une transaction par conversation, tout ce qui est défait gardé au journal, se relance sans dommage ; le passé n'est pas relu, aucun appel au modèle. Sur la base que `DATABASE_URL` désigne
 pnpm --filter web wa:reparer <e-mail> [--simuler]   # fond les conversations WhatsApp fantômes d'un compte dans le fil (PITFALLS #75), journalisé
 pnpm --filter web eval:dictee --dossier <hors dépôt> [--compte <e-mail>]   # benchmark de la transcription, dictées HORS dépôt (M22.1)
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" -H 'content-type: application/json' -d '{"catchupId":"…"}' <app>/api/rattrapage/tranche   # relance une tranche de lecture du courrier (M7.19) ; le cron de la mi-journée (/api/cron/catch-up) n'est qu'un filet

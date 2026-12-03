@@ -45,6 +45,9 @@ export async function createAccount(
         emailVerified: input.emailVerified ?? null,
         role: input.role ?? AccountRole.ceo,
         activatedAt: input.activated ? new Date() : null,
+        // Un compte naît dans le modèle « une conversation par personne » : il
+        // n'a rien d'avant à reprendre (M30.7).
+        basculeAt: new Date(),
       },
     });
 

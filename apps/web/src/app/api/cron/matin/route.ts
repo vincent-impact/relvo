@@ -12,6 +12,7 @@ import {
   wasPushSentSince,
 } from "@relvo/db";
 import { getStorage } from "@relvo/storage";
+import { basculerCeQuiReste } from "@/server/bascule";
 import { renouvelerLesAbonnements } from "@/server/gmail/abonnement";
 import { passerLaDeduplication } from "@/server/deduplication";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
@@ -26,6 +27,10 @@ import { expireTenantData } from "@/server/cached";
 // Paris), déclenché par Vercel Cron (cf. vercel.json). Deux crons au plus sur le
 // plan : celui-ci regroupe ce qui se fait le matin.
 //
+//   Avant tout, le FILET de la bascule (M30.7, `server/bascule`) : un compte
+//      d'avant bascule de lui-même à son premier message ou à sa première
+//      ouverture ; celui que personne n'ouvre et qui ne reçoit rien bascule
+//      ici. Dans le cas normal, il ne reste personne.
 //   0. Le nettoyage (`server/nettoyage`) : les sujets fermés depuis trente
 //      jours s'effacent, ce qu'aucun sujet ne porte depuis trente jours expire.
 //      EN PREMIER : les fichiers qu'il lâche partent au drainage qui suit.
@@ -83,7 +88,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  // Le nettoyage d'abord, sous son budget : un compte non atteint attend
+  // Le filet de la bascule, avant tout ce qui lit les conversations.
+  const bascules = await basculerCeQuiReste({ budgetMs: 60_000 }).catch((e) => {
+    console.error("[cron] matin — bascule interrompue", e);
+    return null;
+  });
+  console.info("[cron] matin — bascule", bascules);
+
+  // Le nettoyage ensuite, sous son budget : un compte non atteint attend
   // demain. Une erreur ici ne prive personne de son brief.
   const nettoyage = await passerLeNettoyage({ budgetMs: 90_000 }).catch((e) => {
     console.error("[cron] matin — nettoyage interrompu", e);
@@ -159,6 +171,7 @@ export async function GET(request: Request) {
   console.info("[cron] matin — pièces complétées", pieces);
 
   return NextResponse.json({
+    bascules,
     nettoyage,
     deduplication,
     drainage: { ...drainage, remaining },

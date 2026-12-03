@@ -9,12 +9,14 @@
 // SANS `--executer`, c'est une simulation : le plan, en agrégats, rien d'écrit.
 // AVEC, le passage réel, par la fonction du domaine (`basculerLeCompte`) : une
 // transaction par conversation regroupée, tout ce qui est défait gardé au
-// journal du compte. Il se relance sans dommage s'il s'interrompt, et se
-// défait par `reprise:defaire`.
+// journal du compte. Il se relance sans dommage s'il s'interrompt.
+//
+// ⚠️ PERSONNE N'A À LA LANCER : tout compte d'avant bascule de lui-même
+// (`src/server/bascule.ts`). Elle sert à regarder ce qu'un passage ferait, ou
+// à finir à la main, avec son rapport, un passage qui a échoué.
 //
 // Tourne sur la base que `DATABASE_URL` désigne : la base locale par défaut,
-// la production en pointant la variable sur elle, le temps du geste. Le compte
-// du dirigeant passe en premier ; un compte de testeur, avec son accord.
+// la production en pointant la variable sur elle, le temps du geste.
 import {
   basculerLeCompte,
   chargerReprise,
@@ -71,7 +73,7 @@ async function main() {
   console.log(`Après : ${ligneDeLEtat(bilan.apres)}`);
   const intact = rienNEstPerdu(bilan.avant, bilan.apres);
   console.log(
-    `Rien n'est perdu : ${intact ? "oui" : "NON — comparer les deux lignes, et défaire (reprise:defaire)"} · reste à reprendre : ${bilan.apres.anciennes}`,
+    `Rien n'est perdu : ${intact ? "oui" : "NON — comparer les deux lignes ; le journal du compte garde la ligne de chaque conversation d'avant"} · reste à reprendre : ${bilan.apres.anciennes}`,
   );
   if (!intact || bilan.apres.anciennes > 0) process.exitCode = 1;
 }

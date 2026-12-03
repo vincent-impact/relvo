@@ -82,11 +82,17 @@
 > n'est poussé : le dirigeant a tranché de tout construire d'abord. Ce qui reste ne se construit
 > pas ici — voir « Ce qui reste, et qui ne se construit pas ici ».
 >
-> **La suite** : la bascule du compte du dirigeant, **sur son mot** — pousser (ce qui publie les
-> quatre épiques et joue les migrations de M30 et M31 en production), puis
-> `reprise:basculer <son e-mail> --executer` sur la production. ⚠️ Deux versions de la lecture
-> se comparent sur **plusieurs** passes de la même fenêtre, jamais sur une (`PITFALLS.md` #86).
-> **L'identité et la lecture basculent ensemble**, le compte du dirigeant d'abord.
+> **Tout le monde bascule à la mise en production** (vingt-troisième tranche, plus bas) : le
+> dirigeant a tranché — pas de bascule compte par compte, pas deux systèmes côte à côte. Un
+> compte d'avant bascule de lui-même, à son premier message, à sa première ouverture ou au cron ;
+> un compte naît basculé. `reprise:defaire` est retirée : l'état d'avant vit sur la branche
+> `ancien-systeme`.
+>
+> **La suite** : pousser, **sur le mot du dirigeant** — ce qui publie les quatre épiques, joue
+> les migrations en production et bascule tous les comptes. Puis vérifier, en lecture seule, que
+> plus aucun compte n'a `bascule_at` nulle ni d'entrée `compte_bascule_echec`, et retirer
+> l'ancien chemin. ⚠️ Deux versions de la lecture se comparent sur **plusieurs** passes de la
+> même fenêtre, jamais sur une (`PITFALLS.md` #86).
 >
 > **À trancher** : garder ou non, à la réception, le message auquel un message répond — sans
 > quoi le fait « réponse à un message précis » ne peut pas être donné à la lecture ; et le seuil
@@ -503,7 +509,8 @@ second appel ».
   tête-à-tête. C'est la seule méthode qui pose la bascule.
 - **L'annulation** (`defaireLaBascule`) : le compte quitte le modèle, chaque conversation
   d'avant renaît de sa ligne gardée au journal, ce qui est arrivé depuis se range par la règle
-  d'avant.
+  d'avant. Retirée de `main` à la vingt-troisième tranche ; elle vit sur la branche
+  `ancien-systeme`.
 - **Trois commandes** : `reprise:simuler` (branchée sur le chargeur), `reprise:basculer` et
   `reprise:defaire` — simulation sans `--executer`.
 
@@ -677,13 +684,36 @@ d'avant.
 
 **Vérifié.** `fusion.test.ts`.
 
+## Vingt-troisième tranche — tout le monde bascule à la mise en production
+
+Le dirigeant a tranché le 2026-12-03 : tous les testeurs passent au nouveau modèle à la même
+mise en production, d'eux-mêmes, et l'ancien ne reste pas à côté (`ecarts`, « Tout le monde
+bascule à la mise en production »).
+
+- **Le passage automatique** (`basculerSiBesoin`, `domain/reprise-passage.ts`) : la bascule
+  d'un compte, sous un verrou tenu par le compte (`Account.bascule_started_at`, une migration
+  qui ne fait qu'ajouter) — jamais deux passages à la fois, un passage interrompu ne retient pas
+  le compte, un échec laisse `compte_bascule_echec` au journal. `listComptesABasculer` dit ce
+  qui reste, y compris un compte basculé où une conversation d'avant serait restée.
+- **Trois occasions** (`server/bascule.ts`) : la lecture, le tri et la relecture s'en assurent
+  avant de lire un message — et relisent la conversation du message, que le passage a pu
+  changer — ; la coquille de l'application à l'ouverture, qui n'attend que quelques secondes ;
+  les deux crons, en filet.
+- **Un compte naît basculé** (`createAccount`).
+- **Retiré de `main`** : `defaireLaBascule`, `reprise:defaire`, leurs tests. La branche
+  `ancien-systeme` garde l'état d'avant cette tranche.
+- **Répété en local** : le compte de démonstration, remis dans le modèle d'avant, a basculé à
+  l'ouverture de l'application — vingt-deux conversations d'avant, sept après, une seconde.
+- **Mesuré en production, en lecture seule, sans nom** : quinze comptes, le plus gros porte
+  moins de mille conversations e-mail — très en dessous des bornes du passage.
+
 ## Ce qui reste, et qui ne se construit pas ici
 
-- **La bascule** : pousser — migrations de M30, M31 et M32, déploiement —, puis
-  `reprise:basculer <e-mail du dirigeant> --executer` sur la production (M30.7, M31.10). Les
-  items M30.1 et M30.2 restent ouverts jusque-là : ils ne valent que pour un compte basculé.
-- **Le retrait de l'ancien pipeline** (fin de M31.10) : une fois tous les comptes basculés. Avec
-  lui, les colonnes que plus rien ne lit (`accounts.followed_seen_at`, `ignored_seen_at`, l'avis
+- **La mise en production** : pousser — migrations de M30, M31 et M32, déploiement —, et tous
+  les comptes basculent d'eux-mêmes (M30.7, M31.10). Les items M30.1 et M30.2 restent ouverts
+  jusque-là.
+- **Le retrait de l'ancien chemin** (fin de M31.10) : dès que la production montre tous les
+  comptes basculés. Avec lui, les colonnes que plus rien ne lit (`accounts.followed_seen_at`, `ignored_seen_at`, l'avis
   de tri) et l'ancien vocabulaire (« sans sujet », « suivies ») du compteur de la page Sujets,
   de la suggestion de l'accueil et de l'échange.
 - **Les groupes WhatsApp dans ce modèle** (M31.11) : à dessiner après que la lecture a tourné.

@@ -396,7 +396,13 @@ model Account {
   /// e-mail est son objet et l'ensemble exact de ses destinataires. Posée : ses
   /// e-mails se rangent par personne ou par fil (`domain/identite-email.ts`).
   /// Elle allume ENSEMBLE l'identité et la lecture : jamais l'une sans l'autre.
+  /// Un compte NAÎT basculé ; un compte d'avant bascule de lui-même, à son
+  /// premier message, à sa première visite ou au cron (`basculerSiBesoin`).
   basculeAt             DateTime?   @map("bascule_at")
+  /// Un passage de la bascule a commencé à cette date : le VERROU qui empêche
+  /// deux passages à la fois sur le compte. Effacée quand le passage finit ;
+  /// passé un délai, elle ne retient plus rien (un passage interrompu).
+  basculeStartedAt      DateTime?   @map("bascule_started_at")
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 

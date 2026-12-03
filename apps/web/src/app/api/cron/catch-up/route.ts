@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { basculerCeQuiReste } from "@/server/bascule";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
 import { rattraperLesCanauxDus } from "@/server/ia/pipeline/rattrapage";
 import { completerLesPiecesPortees } from "@/server/medias";
@@ -8,6 +9,8 @@ import { completerLesPiecesPortees } from "@/server/medias";
 // plus sur le plan : celui-ci porte ce qui se fait une fois par jour sans
 // tenir au matin.
 //
+//   Avant tout, le FILET de la bascule (M30.7), comme au matin : un compte
+//      d'avant que rien n'a encore basculé bascule ici.
 //   1. La lecture des groupes (M29.5) — la seconde du jour, la première part
 //      du cron du matin : ce cron ne fait que la LANCER, elle tourne dans sa
 //      propre fonction (`/api/groupes/lecture`).
@@ -29,8 +32,11 @@ export const maxDuration = 300;
 
 /** Ce que le filet des pièces peut prendre, avant le rattrapage. */
 const BUDGET_PIECES_MS = 30_000;
+/** Ce que le filet de la bascule peut prendre, avant tout le reste. */
+const BUDGET_BASCULE_MS = 45_000;
 /** Marge sous la durée maximale de la fonction : le dernier appel au modèle doit finir. */
-const BUDGET_MS = (maxDuration - 40) * 1000 - BUDGET_PIECES_MS;
+const BUDGET_MS =
+  (maxDuration - 40) * 1000 - BUDGET_PIECES_MS - BUDGET_BASCULE_MS;
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -44,6 +50,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
+  const bascules = await basculerCeQuiReste({
+    budgetMs: BUDGET_BASCULE_MS,
+  }).catch((e) => {
+    console.error("[cron] mi-journée — bascule interrompue", e);
+    return null;
+  });
+  console.info("[cron] mi-journée — bascule", bascules);
+
   const groupes = await lancerLectureDesGroupes();
   console.info("[cron] mi-journée — lecture des groupes lancée", groupes);
 
@@ -56,5 +70,5 @@ export async function GET(request: Request) {
   // La sonde : un rattrapage qui finit en « erreur » plusieurs nuits de suite
   // ne se clôt jamais seul — c'est ce qu'il faut regarder ici.
   console.info("[cron] catch-up", bilans);
-  return NextResponse.json({ groupes, pieces, rattrapages: bilans });
+  return NextResponse.json({ bascules, groupes, pieces, rattrapages: bilans });
 }

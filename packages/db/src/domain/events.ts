@@ -60,8 +60,8 @@ export const EVENT_TYPES = {
   repriseConversation: "reprise_conversation",
   /** Le compte est passé au modèle « une conversation par personne » (M30.7) : le bilan du passage en métadonnée. */
   compteBascule: "compte_bascule",
-  /** La bascule d'un compte a été défaite : il est revenu au modèle d'avant, le bilan en métadonnée. */
-  repriseDefaite: "reprise_defaite",
+  /** La bascule d'un compte s'est interrompue : le motif en description, le compte se reprendra. */
+  compteBasculeEchec: "compte_bascule_echec",
   anchorMoved: "anchor_moved",
   // Écoute d'un sujet sur une conversation (M6ter) — début (ancre) et fin.
   listeningClosed: "listening_closed",
