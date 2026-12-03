@@ -27,12 +27,15 @@ export function SubjectPickerDialog({
   subjects,
   onSelect,
   pending = false,
+  titre = "Rattacher à un sujet",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   subjects: SubjectPickerOption[];
   onSelect: (subjectId: string) => void;
   pending?: boolean;
+  /** Le titre de la feuille : elle sert aussi à choisir un sujet où fusionner. */
+  titre?: string;
 }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
@@ -50,7 +53,7 @@ export function SubjectPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-4 p-5">
         <DialogHeader>
-          <DialogTitle>Rattacher à un sujet</DialogTitle>
+          <DialogTitle>{titre}</DialogTitle>
         </DialogHeader>
 
         <div className="flex items-center gap-2 rounded-xl border border-(--border-light) px-3.5 py-2.5">

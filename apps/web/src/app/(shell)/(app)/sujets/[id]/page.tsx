@@ -4,6 +4,7 @@ import {
   RETENTION_SANS_SUJET_JOURS,
   etapeDesTaches,
   etatDePiece,
+  getProcheDe,
   getSubjectDetail,
   canauxPrioritairesDesContacts,
   listChannels,
@@ -26,6 +27,7 @@ import { JournalPane } from "@/components/subject/journal-pane";
 import { SubjectBody } from "@/components/subject/subject-body";
 import { SubjectConversationsList } from "@/components/subject/subject-conversations-list";
 import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
+import { FusionnerAvec, ProcheDe } from "@/components/subject/sujets-proches";
 import { toConversationRowData } from "@/lib/conversation-row";
 import { contactFullName, formatRelative } from "@/lib/display";
 import { relvoTaskInfo, taskDecisionsInfo } from "@/lib/task-item-data";
@@ -53,31 +55,40 @@ export default async function SujetPage({
   const db = await getTenantDb();
   // folders + allContacts ne dépendent pas du sujet → on les charge dans la même
   // vague que getSubjectDetail (une seule attente DB au lieu de deux successives).
-  const [detail, folders, allContacts, conversationRows, channels, groups] =
-    await Promise.all([
-      getSubjectDetail(db, id),
-      // Les dossiers en ordre d'arbre, avec leur chemin et la bande de leur
-      // premier niveau (M23.4) ; Général n'en est pas (invariant 17).
-      listFolderOptions(db),
-      db.contact.findMany({
-        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          company: true,
-          email: true,
-          phone: true,
-        },
-      }),
-      // Conversations du sujet, projetées en lignes de liste (objet, aperçu,
-      // non-lus, canal). La fiche ne rend plus le fil : elle liste et renvoie vers
-      // l'écran conversation.
-      listSubjectConversationRows(db, id),
-      // Canaux connectés + groupes existants → dialog « Ajouter une conversation ».
-      listChannels(db),
-      listConversationGroups(db),
-    ]);
+  const [
+    detail,
+    proche,
+    folders,
+    allContacts,
+    conversationRows,
+    channels,
+    groups,
+  ] = await Promise.all([
+    getSubjectDetail(db, id),
+    // Le sujet dont celui-ci est marqué « proche » (M32.13), s'il y en a un.
+    getProcheDe(db, id).catch(() => null),
+    // Les dossiers en ordre d'arbre, avec leur chemin et la bande de leur
+    // premier niveau (M23.4) ; Général n'en est pas (invariant 17).
+    listFolderOptions(db),
+    db.contact.findMany({
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        company: true,
+        email: true,
+        phone: true,
+      },
+    }),
+    // Conversations du sujet, projetées en lignes de liste (objet, aperçu,
+    // non-lus, canal). La fiche ne rend plus le fil : elle liste et renvoie vers
+    // l'écran conversation.
+    listSubjectConversationRows(db, id),
+    // Canaux connectés + groupes existants → dialog « Ajouter une conversation ».
+    listChannels(db),
+    listConversationGroups(db),
+  ]);
   if (!detail) notFound();
 
   // Canaux CONNECTÉS uniquement (on ne propose pas d'écrire par un canal en
@@ -219,6 +230,23 @@ export default async function SujetPage({
             resolutionSuggested={
               subject.status === "open" && subject.resolutionSuggestedAt != null
             }
+            proche={
+              proche && subject.status !== "closed" ? (
+                <ProcheDe
+                  subjectId={subject.id}
+                  proche={{
+                    id: proche.id,
+                    title: proche.title,
+                    folderSlug:
+                      folders.find((f) => f.id === proche.folderId)?.slug ??
+                      null,
+                    folderColor:
+                      folders.find((f) => f.id === proche.folderId)?.color ??
+                      null,
+                  }}
+                />
+              ) : null
+            }
           />
         }
         conversationsPane={
@@ -237,6 +265,12 @@ export default async function SujetPage({
         header={
           <RelvoHeader
             back={backHref}
+            // « Fusionner avec… » : deux sujets que Relvo n'a pas rapprochés.
+            action={
+              subject.status === "closed" ? undefined : (
+                <FusionnerAvec subjectId={subject.id} />
+              )
+            }
             // Le domaine du sujet en tête, comme sur sa ligne : la bande et le
             // nom — et c'est là qu'il se change.
             eyebrow={

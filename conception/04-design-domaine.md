@@ -292,6 +292,16 @@ vit sur le message ; pièces et tâches suivent le leur.
 
 Chaque geste est journalisé sur le sujet, avec le nombre de messages et de tâches déplacés.
 
+**Deux sujets proches se fusionnent, sur un geste du dirigeant** (`domain/fusion.ts`). Quand la
+lecture trouve un lien faible entre un message et un sujet ouvert, elle ne rattache pas : elle
+ouvre un sujet et le marque « proche de » l'autre. La fiche le dit en une ligne, avec deux
+gestes : « ce n'est pas lié », qui retire la marque, et « fusionner ». Fusionner fait passer les
+messages, les tâches et les pièces du plus récent dans le plus ancien, qui garde son titre et son
+dossier ; le récent disparaît, et le journal garde de quoi le faire renaître — le geste se
+défait. Deux sujets que rien ne rapprochait se fusionnent de la même façon. Un sujet fermé ne se
+fusionne pas ; un sujet validé qui en absorbe un ouvert se rouvre. **Relvo ne fusionne jamais
+seul.**
+
 **On affecte à un seul endroit** : l'onglet Sujets de la page d'une conversation. Il liste les
 sujets que ses messages portent, ce qui n'a pas de sujet, et porte les deux gestes. Rattacher une
 conversation depuis la fiche d'un sujet, ou le demander à Relvo, passent par la même fonction :

@@ -646,6 +646,20 @@ objet. La réponse part désormais dans un objet choisi.
 
 **Vérifié.** `affectation.test.ts` ; les deux écrans rendus en local.
 
+## La vingt et unième tranche — M32.13 et M32.14, sujets proches et fusion (2026-12-03)
+
+**Ce qui est construit.** `domain/fusion.ts` : `fusionnerSujets`, `annulerFusion`,
+`ecarterProche`, `getProcheDe`. Sur la fiche d'un sujet : la carte « Proche de » et ses deux
+gestes, et le bouton « Fusionner avec… » dans le ciel.
+
+**Ce que la fusion ne garde pas.** La preuve du rattachement des messages qui changent de
+sujet : la base l'efface dès que le sujet d'un message change.
+
+**Vérifié.** `fusion.test.ts`, quatre cas — dont l'annulation, colonne pour colonne ; la carte
+rendue en local.
+
+**M32 est construite en entier.**
+
 ## Ce que le code porte aujourd'hui, et que la refonte touche
 
 - **L'identité d'une conversation e-mail** : `packages/db/src/domain/conversations.ts`, la clé

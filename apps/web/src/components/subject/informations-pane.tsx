@@ -107,6 +107,7 @@ export function InformationsPane({
   subjectTitle,
   reference,
   resolutionSuggested = false,
+  proche = null,
 }: {
   subjectId: string;
   description: string | null;
@@ -123,6 +124,8 @@ export function InformationsPane({
   reference: string;
   /** Relvo pense que le sujet est réglé → bandeau de résolution. */
   resolutionSuggested?: boolean;
+  /** « Proche de » un autre sujet (M32.13) — la ligne et ses deux gestes. */
+  proche?: React.ReactNode;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(description ?? "");
@@ -314,6 +317,9 @@ export function InformationsPane({
           </button>
         )}
       </section>
+
+      {/* 2 ter. Deux sujets proches : fusionner, ou dire que ce n'est pas lié. */}
+      {proche}
 
       {/* 2 bis. Ce que Relvo conclut — RARE, donc fort (cf. ResolutionBanner). */}
       {resolutionSuggested ? (

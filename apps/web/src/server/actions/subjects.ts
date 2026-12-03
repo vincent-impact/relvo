@@ -5,7 +5,10 @@ import {
   type Priority,
   type SubjectStatus,
   type UpdateSubjectInput,
+  annulerFusion,
   closeSubject,
+  ecarterProche,
+  fusionnerSujets,
   createSubject,
   listIgnorableConversations,
   deleteSubject,
@@ -164,6 +167,39 @@ export async function suggestResolutionAction(id: string) {
 
 export async function deleteSubjectAction(id: string) {
   const result = await domainAction((db) => deleteSubject(db, id));
+  if (result.ok) revalidateSubjects();
+  return result;
+}
+
+// ── Deux sujets proches, et leur fusion (M32.13, M32.14) ───────────────────
+
+function revaliderLaFusion() {
+  revalidateSubjects();
+  revalidatePath("/conversations");
+  revalidatePath("/conversations/[id]", "page");
+  revalidatePath("/calendrier");
+}
+
+/** Fusionne deux sujets : le plus récent passe dans le plus ancien. Rend de quoi annuler. */
+export async function fusionnerSujetsAction(input: {
+  subjectId: string;
+  autreId: string;
+}) {
+  const result = await domainAction((db) => fusionnerSujets(db, input));
+  if (result.ok) revaliderLaFusion();
+  return result;
+}
+
+/** Le toast de « Fusionner » : le sujet absorbé redevient un sujet. */
+export async function annulerFusionAction(eventId: string) {
+  const result = await domainAction((db) => annulerFusion(db, eventId));
+  if (result.ok) revaliderLaFusion();
+  return result;
+}
+
+/** « Ce n'est pas lié » : la ligne « Proche de » se retire. */
+export async function ecarterProcheAction(subjectId: string) {
+  const result = await domainAction((db) => ecarterProche(db, subjectId));
   if (result.ok) revalidateSubjects();
   return result;
 }

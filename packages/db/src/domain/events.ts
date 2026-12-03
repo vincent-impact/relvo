@@ -38,6 +38,12 @@ export const EVENT_TYPES = {
   subjectClosed: "subject_closed",
   subjectOpened: "subject_opened",
   resolutionSuggested: "resolution_suggested",
+  /** Deux sujets fusionnés (M32.14) : le plus récent a rejoint celui-ci — sa ligne entière et ce qui venait de lui en métadonnée, de quoi défaire. */
+  subjectsMerged: "subjects_merged",
+  /** Une fusion annulée : le sujet absorbé est redevenu un sujet. */
+  subjectsMergeUndone: "subjects_merge_undone",
+  /** « Ce n'est pas lié » (M32.13) : la marque « proche de » d'un sujet a été retirée par le dirigeant. */
+  proximiteEcartee: "proximite_ecartee",
   // Conversations (M6bis)
   conversationIgnored: "conversation_ignored",
   conversationReactivated: "conversation_reactivated",
