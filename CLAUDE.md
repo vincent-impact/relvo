@@ -269,7 +269,7 @@ pnpm build           # ⚠️ « ƒ Proxy (Middleware) » DOIT apparaître (#5b)
 pnpm db:start        # Postgres local
 pnpm db:migrate      # nouvelle migration
 pnpm db:generate     # ⚠️ après TOUTE migration (#33)
-pnpm db:seed         # jeu de démonstration
+pnpm db:seed         # jeu de démonstration — LOCAL seulement : il n'existe pas en production
 pnpm --filter web ia:journal   # le compteur de l'inférence relu : coût, cache, silencieux
 curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/matin   # le cron du matin à la main : le filet de la bascule (M30.7), le nettoyage (réel — `NETTOYAGE_ACTIF`), le filet de la déduplication (M25.8), drainage, brief, abonnements Gmail, le lundi le relevé de ce que Relvo a ignoré (M25.11), et la première lecture des groupes du jour (M29.5) — la seconde part du cron de la mi-journée, `/api/cron/catch-up`
 pnpm --filter web push:essai <e-mail>   # pose une question de test et la pousse (M12.9)

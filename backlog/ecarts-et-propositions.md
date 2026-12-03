@@ -3530,6 +3530,23 @@ personne — ne sert plus que pour un compte dont le passage aurait échoué. Il
 la production montre tous les comptes basculés. Les groupes WhatsApp gardent leur lecture
 (M29) : ce n'est pas l'ancien système, c'est M31.11 qui reste à dessiner.
 
+### Le compte de démonstration quitte la production
+
+**`tranché`** par le dirigeant · Le 2026-12-03. Posé au tout début pour montrer le produit, il
+n'a plus d'utilité : les testeurs ont leur propre compte.
+
+**Ce qui part.** Le compte lui-même, au déploiement suivant, par la méthode du domaine qui
+supprime un compte, tracé chez le plus ancien administrateur (`prisma/retirer-demo.ts`, dans
+`vercel-build`) — il n'avait aucune boîte reliée chez un fournisseur. Avec lui : sa création à
+chaque déploiement (`seed:ensure`), le bouton « Réinitialiser le compte démo » du Profil et son
+action, et le refus du backoffice de le supprimer.
+
+**Ce qui reste.** Le jeu de démonstration comme jeu **local** de développement
+(`pnpm db:seed`) : c'est la base de travail pour rendre un écran avant de le montrer.
+
+**À faire ensuite.** Retirer `demo:retirer` du build une fois passé en production : il n'y
+fait plus rien.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

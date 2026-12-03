@@ -707,6 +707,13 @@ bascule à la mise en production »).
 - **Mesuré en production, en lecture seule, sans nom** : quinze comptes, le plus gros porte
   moins de mille conversations e-mail — très en dessous des bornes du passage.
 
+**Le compte de démonstration quitte la production**, tranché le même jour (`ecarts`, « Le
+compte de démonstration quitte la production ») : le déploiement le supprime au lieu de le
+recréer, le Profil n'a plus son bouton de réinitialisation, le backoffice plus son refus. Le
+jeu reste local (`pnpm db:seed`). ⚠️ Ne pas pousser la branche `ancien-systeme` vers une base
+partagée avec la production : son build recréerait ce compte. À retirer du build une fois
+passé : `demo:retirer`.
+
 ## Ce qui reste, et qui ne se construit pas ici
 
 - **La mise en production** : pousser — migrations de M30, M31 et M32, déploiement —, et tous

@@ -230,7 +230,7 @@ export type DeleteAccountInput = {
  * Le journal du compte disparaît avec lui : la trace s'écrit donc sur le
  * compte de l'ADMINISTRATEUR (`adminDb`), dans la transaction de la
  * suppression — e-mail, identifiant, canaux et bilan de l'agrégateur en
- * métadonnée. Les refus (soi-même, le compte de démonstration, l'e-mail
+ * métadonnée. Les refus (soi-même, l'e-mail
  * retapé) sont des règles de l'écran, vérifiées avant d'arriver ici.
  */
 export async function deleteAccount(

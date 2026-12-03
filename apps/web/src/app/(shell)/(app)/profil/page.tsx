@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { DEMO_EMAIL } from "@relvo/db";
 import { RelvoHeader } from "@/components/layout/relvo-header";
 import { Screen } from "@/components/layout/screen";
 import { PasswordForm } from "@/components/settings/password-form";
 import { ProfileForm } from "@/components/settings/profile-form";
-import { ResetDemoButton } from "@/components/settings/reset-demo-button";
 import { requireAccount } from "@/server/auth-context";
 
 export const metadata: Metadata = { title: "Profil — Relvo" };
@@ -12,12 +10,7 @@ export const metadata: Metadata = { title: "Profil — Relvo" };
 // Profil — deux cartes à lignes, nommées par un libellé : le compte, le mot de
 // passe. Pas de description sous le titre (les champs le disent), pas de carte
 // « Session » : l'e-mail est dans le champ, et « Se déconnecter » vit au pied
-// du menu, son seul exemplaire. La réinitialisation du compte de démonstration
-// est une commande de démonstration : en pied de page, pas une carte du
-// produit.
-
-// La réinitialisation de la démo rejoue le seed complet (R2 compris).
-export const maxDuration = 300;
+// du menu, son seul exemplaire.
 
 const CARTE =
   "relative z-3 mx-4 rounded-(--rayon-carte) border border-(--filet) bg-white px-4 pt-3.5 pb-4 shadow-carte";
@@ -49,12 +42,6 @@ export default async function ProfilPage() {
           )}
           <PasswordForm hasPassword={Boolean(account.passwordHash)} />
         </section>
-
-        {account.email === DEMO_EMAIL ? (
-          <div className="px-4 pt-2">
-            <ResetDemoButton />
-          </div>
-        ) : null}
       </div>
     </Screen>
   );

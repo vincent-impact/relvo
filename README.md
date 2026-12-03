@@ -36,7 +36,8 @@ pnpm db:seed
 ```
 
 Le seed installe le compte de démonstration **Tasty Crousty** — données fictives mais cohérentes
-d'un écran à l'autre. Elles ne mesurent rien : ne jamais dimensionner sur elles.
+d'un écran à l'autre. Elles ne mesurent rien : ne jamais dimensionner sur elles. C'est un jeu
+**local** : ce compte n'existe pas en production.
 
 ## Lancement en local
 

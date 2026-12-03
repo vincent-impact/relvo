@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 import { refusSuppression } from "@/server/admin-regles";
 
 // LES REFUS DU BACKOFFICE (M21.4) — la seule opération irréversible du produit
-// a trois gardes, et chacune est un comportement livré.
+// a deux gardes, et chacune est un comportement livré.
 
 const base = {
   cibleId: "cible",
   cibleEmail: "test@relvo.fr",
   adminId: "admin",
-  demoId: "demo",
 };
 
 describe("refusSuppression", () => {
@@ -38,15 +37,5 @@ describe("refusSuppression", () => {
         emailSaisi: "test@relvo.fr",
       }),
     ).toBe("soi_meme");
-  });
-
-  it("refuse le compte de démonstration, recréé à chaque build", () => {
-    expect(
-      refusSuppression({
-        ...base,
-        cibleId: "demo",
-        emailSaisi: "test@relvo.fr",
-      }),
-    ).toBe("compte_demonstration");
   });
 });

@@ -1,13 +1,13 @@
 /**
  * Seed du jeu de démonstration « Tasty Crousty » — source unique.
  *
- * Exposé comme fonction réutilisable `seedDemoAccount()` : appelée par le script
- * CLI (`prisma/seed.ts`, via `pnpm db:seed`) ET par la Server Action de reset du
- * compte démo (bouton « Réinitialiser » des Réglages, pour les béta-testeurs).
+ * UN JEU LOCAL : il donne une base de travail au développement (`pnpm db:seed`,
+ * via `prisma/seed.ts`). Il n'existe plus en production — le déploiement ne le
+ * crée pas, et l'application n'a aucun geste pour lui.
  *
  * Idempotent : le compte démo est supprimé (cascade) puis recréé à chaque appel.
  * L'id du compte est FIXE (DEMO_ACCOUNT_ID) afin qu'une session ouverte survive
- * au reset (le JWT pointe toujours vers le même compte).
+ * à un nouveau semis (le JWT pointe toujours vers le même compte).
  *
  * Contexte métier : Mam's Diallo, co-fondateur de Tasty Crousty (chaîne de
  * fast-food — poulet, riz, sauces) et gérant du restaurant d'Épinay-sur-Seine.
@@ -62,22 +62,6 @@ function dayAt(days: number, hour = 9): { date: Date; time: Date } {
   const time = new Date(date);
   time.setUTCHours(hour, 0, 0, 0);
   return { date, time };
-}
-
-/**
- * Crée le compte démo UNIQUEMENT s'il n'existe pas déjà — non destructif.
- * Pensé pour le déploiement (vercel-build) : provisionne le démo au premier push
- * puis ne touche plus à rien (préserve la progression des béta-testeurs). Le
- * reset complet reste accessible via `seedDemoAccount()` (CLI + bouton Réglages).
- */
-export async function seedDemoIfMissing(): Promise<{ created: boolean }> {
-  const existing = await prisma.account.findFirst({
-    where: { OR: [{ id: DEMO_ACCOUNT_ID }, { email: DEMO_EMAIL }] },
-    select: { id: true },
-  });
-  if (existing) return { created: false };
-  await seedDemoAccount();
-  return { created: true };
 }
 
 /**

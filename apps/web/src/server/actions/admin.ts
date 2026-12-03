@@ -3,7 +3,6 @@
 import { revalidatePath, updateTag } from "next/cache";
 import {
   Actor,
-  DEMO_ACCOUNT_ID,
   type ActionResult,
   activateAccount,
   deleteAccount,
@@ -91,8 +90,8 @@ export async function adminActivateAction(
 }
 
 /**
- * Supprimer un compte — définitivement (M21.4). Les refus (soi-même, le compte
- * de démonstration, l'e-mail retapé) sont décidés par la règle pure AVANT tout
+ * Supprimer un compte — définitivement (M21.4). Les refus (soi-même, l'e-mail
+ * retapé) sont décidés par la règle pure AVANT tout
  * appel ; puis l'agrégateur est déconnecté canal par canal (best-effort, le
  * bilan est consigné) ; puis le domaine supprime et journalise chez l'admin.
  */
@@ -108,7 +107,6 @@ export async function adminDeleteAccountAction(
     cibleId: compte.id,
     cibleEmail: compte.email,
     adminId: admin.id,
-    demoId: DEMO_ACCOUNT_ID,
     emailSaisi,
   });
   if (refus) return err("VALIDATION", MESSAGES_REFUS[refus]);
