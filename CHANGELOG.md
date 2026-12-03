@@ -6,6 +6,7 @@
 
 ## 2026-12-03
 
+- **Nouveau** — Le calendrier montre enfin vos tâches sans date, dans « À faire », et la feuille d'une tâche va à l'essentiel : le titre, la date et l'heure se changent d'un geste, tout s'enregistre seul.
 - **Nouveau** — Quand vous détachez une conversation d'un sujet, ses tâches la suivent, et Relvo ne l'y rangera plus de lui-même.
 - **Nouveau** — Un message qui porte une tâche encore à faire n'est plus effacé au bout de trente jours, et une tâche sans date que vous n'avez pas faite se retire d'elle-même au bout de deux mois.
 
