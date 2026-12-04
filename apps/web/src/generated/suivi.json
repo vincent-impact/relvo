@@ -253,6 +253,15 @@
   "en_cours": "Une conversation par personne",
   "journal": [
     {
+      "date": "2026-12-04",
+      "entrees": [
+        {
+          "type": "new",
+          "texte": "Dans Conversations, vous filtrez aussi par sujet (avec ou sans), une ligne de couleur suit chaque sujet le long du fil, un e-mail déplié se replie, et la zone de réponse ne recouvre plus les messages. La fiche d'une tâche tient de nouveau dans l'écran."
+        }
+      ]
+    },
+    {
       "date": "2026-12-03",
       "entrees": [
         {

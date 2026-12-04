@@ -4,6 +4,10 @@
      Ne pas éditer à la main. Depuis la reprise, une entrée s'écrit dans le
      pied « Client: » du commit ; avant elle, dans backlog/journal-client.md. -->
 
+## 2026-12-04
+
+- **Nouveau** — Dans Conversations, vous filtrez aussi par sujet (avec ou sans), une ligne de couleur suit chaque sujet le long du fil, un e-mail déplié se replie, et la zone de réponse ne recouvre plus les messages. La fiche d'une tâche tient de nouveau dans l'écran.
+
 ## 2026-12-03
 
 - **Nouveau** — Tous vos échanges avec une même personne se regroupent d'eux-mêmes en une seule conversation, sans rien avoir à faire de votre côté.
