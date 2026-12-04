@@ -3573,6 +3573,25 @@ reprendre si l'usage dit autre chose.
 **La carte d'onglets plus portée ne vaut que pour la conversation** : la fiche d'un sujet et
 celle d'un dossier gardent la leur, validées telles quelles. À aligner si le dirigeant le veut.
 
+### La feuille d'une tâche, redessinée
+
+**`tranché`** par le dirigeant · Le 2026-12-04, sur un canevas de trois dessins. Son reproche :
+une feuille plate et verbeuse, un en-tête qui ne se détache pas, et une date qu'on ne pose qu'en
+lisant « Ajouter une date ».
+
+**Retenu : l'en-tête ciel et les deux tuiles.** Le sujet, le crayon et la croix sur le ciel, le
+titre en grand ; la date et l'heure en deux tuiles à pictogramme, sans mot quand elles sont
+vides ; plus aucun libellé « Sujet / Conversation / Relvo » ; une seule ligne pour la
+conversation, qui ouvre le message.
+
+**Écartés** : la feuille qui monte du bas avec les sept prochains jours à toucher et des heures
+proposées ; la date en feuillet de calendrier à gauche du titre, avec « C'est fait » en bas.
+
+**Choix d'écriture, à reprendre si l'usage dit autre chose.** La ligne de la conversation dit
+son canal et « voir le message », pas la date du message — la feuille ne la connaît pas. La
+provenance d'une tâche (« D'après… ») reste sous la phrase de Relvo quand elle existe. Une tâche
+en retard le dit sur sa tuile, à la place du jour.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

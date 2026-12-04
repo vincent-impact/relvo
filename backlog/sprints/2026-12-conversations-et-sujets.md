@@ -5,7 +5,8 @@
 > ▶ **En production depuis le 2026-12-04.** Les quatre épiques sont poussées, les migrations
 > passées, le compte de démonstration supprimé ; les comptes basculent d'eux-mêmes (premier
 > message, première ouverture, ou cron). Le dirigeant essaie sur son compte et rend ses
-> retouches : la première vague est plus bas, « Vingt-quatrième tranche ». **Les paragraphes qui
+> retouches : la première vague est plus bas, « Vingt-quatrième tranche », la feuille d'une tâche
+> redessinée dans « Vingt-cinquième tranche ». **Les paragraphes qui
 > suivent racontent la construction, tranche par tranche : là où ils disent « pas encore
 > poussé », c'est l'état du jour où ils ont été écrits.**
 >
@@ -749,6 +750,27 @@ première recette en production »). Aucune migration.
 
 **Rendu avant d'être montré** : la liste et ses puces, le fil e-mail et WhatsApp, les trois
 onglets, la feuille d'une tâche au titre et au sujet longs — sur le jeu local.
+
+## Vingt-cinquième tranche — la feuille d'une tâche, redessinée (2026-12-04)
+
+Le dirigeant jugeait la feuille plate et verbeuse. Trois dessins lui ont été proposés sur un
+canevas ; il a retenu le premier (`ecarts`, « La feuille d'une tâche, redessinée »). Aucune
+migration, aucune donnée nouvelle : `components/subject/task-sheet.tsx` seul.
+
+- **L'en-tête est un ciel** : la pastille du sujet (elle ouvre le sujet ; pour une tâche posée à
+  la main, elle ouvre le choix du sujet), le crayon et la croix en disques, puis la case et le
+  titre en grand. Les trois étoiles du signe n'y sont pas — elles tombaient entre deux mots.
+- **La date et l'heure sont deux tuiles** : vides, un pictogramme et un « + », rien à lire ;
+  posées, le mot du jour (« Aujourd'hui », « Demain », le jour de la semaine, ou « En retard »
+  en rouge) et la valeur en gros. Sans date, la tuile de l'heure attend, estompée.
+- **Plus aucun libellé** : « Sujet », « Conversation », « Relvo » ont disparu. Ce que Relvo dit
+  est dans son bloc (`RelvoBlock`) ; la conversation est une ligne à pictogramme qui ouvre le
+  message d'origine — elle remplace « Conversation », et « Voir le message ».
+- **« Supprimer »** garde son mot, avec la corbeille.
+
+**Rendu avant d'être montré** : sans date, en retard avec heure, posée à la main avec et sans
+sujet, le choix du sujet ouvert, le titre en édition — sur le jeu local. ⚠️ Pas vu sur un vrai
+iPhone : les deux tuiles recouvrent un champ natif de date et d'heure, comme les puces d'avant.
 
 ## Ce qui reste, et qui ne se construit pas ici
 

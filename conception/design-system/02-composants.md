@@ -148,6 +148,12 @@ liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le
 apparaît dans la liste à plat, la date disparaît quand le semainier la porte déjà). Deux rendus
 d'une même entité divergent en une semaine.
 
+**La feuille d'une tâche se lit sans libellé.** Son en-tête est un ciel : le sujet en pastille,
+le titre en grand, la case à cocher. La date et l'heure sont deux tuiles — vides, un pictogramme
+et un « + » ; posées, la valeur en gros sous le mot du jour. Ce que Relvo en dit est dans son
+bloc ; la conversation d'où elle vient est une ligne à pictogramme, qui ouvre le message. Un mot
+ne reste que là où le geste ne se devine pas : « Supprimer », « Répondre ».
+
 **Le geste dépend de la surface, jamais du canal.** C'est la contrepartie de la règle
 précédente : ce qui change d'un canal à l'autre est le **rendu** et le **geste**, jamais le
 domaine. Les gestes et ce qu'ils déclenchent font foi dans
