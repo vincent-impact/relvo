@@ -6,6 +6,7 @@
 
 ## 2026-12-04
 
+- **Nouveau** — La fiche d'une tâche est redessinée : un en-tête violet avec le titre en grand, et deux grandes tuiles pour poser la date et l'heure d'un seul geste.
 - **Nouveau** — Dans Conversations, vous filtrez aussi par sujet (avec ou sans), une ligne de couleur suit chaque sujet le long du fil, un e-mail déplié se replie, et la zone de réponse ne recouvre plus les messages. La fiche d'une tâche tient de nouveau dans l'écran.
 
 ## 2026-12-03
