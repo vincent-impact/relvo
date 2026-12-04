@@ -61,13 +61,17 @@ export async function listSubjectOptionsAction() {
       }),
       loadFolderTree(db),
     ]);
-    return subjects.map((s) => ({
-      id: s.id,
-      reference: s.reference,
-      title: s.title,
-      // La bande du premier niveau du dossier (M23.4).
-      folderSlug: presentationDe(tree, s.folderId)?.slug ?? null,
-    }));
+    return subjects.map((s) => {
+      // La couleur du premier niveau du dossier (M23.4).
+      const dossier = presentationDe(tree, s.folderId);
+      return {
+        id: s.id,
+        reference: s.reference,
+        title: s.title,
+        folderSlug: dossier?.slug ?? null,
+        folderColor: dossier?.color ?? null,
+      };
+    });
   });
 }
 

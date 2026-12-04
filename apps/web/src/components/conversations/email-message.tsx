@@ -1,3 +1,4 @@
+import { ChevronUp } from "lucide-react";
 import {
   AttachmentList,
   type AttachmentPreviewData,
@@ -27,10 +28,47 @@ export type EmailMessageData = {
   attachments?: AttachmentPreviewData[];
 };
 
-export function EmailMessage({ data }: { data: EmailMessageData }) {
+export function EmailMessage({
+  data,
+  onReplier,
+}: {
+  data: EmailMessageData;
+  /** Dans un fil : l'e-mail se replie d'un appui sur son en-tête. */
+  onReplier?: () => void;
+}) {
   const outgoing = data.direction === "outgoing";
   const senderName = outgoing ? "Moi" : (data.senderName ?? "Externe");
   const initials = outgoing ? "M" : (initialsFor(data.senderName) ?? "E");
+
+  const entete = (
+    <>
+      <span
+        className={cn(
+          "chiffre grid size-[26px] flex-none place-items-center rounded-full text-[11px]",
+          outgoing
+            ? "bg-actor-me text-white"
+            : "bg-actor-ext-fond text-actor-ext",
+        )}
+      >
+        {initials}
+      </span>
+      <span className="min-w-0 truncate text-[13px] font-medium text-noir">
+        {senderName}
+      </span>
+      {data.time ? (
+        <span className="ml-auto text-[12px] font-normal whitespace-nowrap text-gris">
+          {data.time}
+        </span>
+      ) : null}
+      {onReplier ? (
+        <ChevronUp
+          aria-hidden
+          className={cn("size-4 flex-none text-gris", !data.time && "ml-auto")}
+          strokeWidth={2}
+        />
+      ) : null}
+    </>
+  );
 
   return (
     <article
@@ -43,24 +81,22 @@ export function EmailMessage({ data }: { data: EmailMessageData }) {
         "rounded-(--rayon-carte) border border-(--filet) bg-white px-3 py-3 shadow-carte",
       )}
     >
-      <header className="mb-2 flex items-center gap-2">
-        <span
-          className={cn(
-            "chiffre grid size-[26px] flex-none place-items-center rounded-full text-[11px]",
-            outgoing
-              ? "bg-actor-me text-white"
-              : "bg-actor-ext-fond text-actor-ext",
-          )}
+      {/* Dans un fil, un e-mail ouvert se REPLIE comme il s'est déplié : son
+          en-tête entier est le geste, et le chevron à droite le dit — au même
+          endroit que celui qui dépliait. */}
+      {onReplier ? (
+        <button
+          type="button"
+          onClick={onReplier}
+          aria-expanded
+          aria-label={`Replier l'e-mail de ${senderName}`}
+          className="-mx-1.5 -mt-1.5 mb-1 flex w-[calc(100%+12px)] items-center gap-2 rounded-xl px-1.5 pt-1.5 pb-1 text-left active:bg-(--fond-puce)"
         >
-          {initials}
-        </span>
-        <span className="text-[13px] font-medium text-noir">{senderName}</span>
-        {data.time ? (
-          <span className="ml-auto text-[12px] font-normal whitespace-nowrap text-gris">
-            {data.time}
-          </span>
-        ) : null}
-      </header>
+          {entete}
+        </button>
+      ) : (
+        <header className="mb-2 flex items-center gap-2">{entete}</header>
+      )}
 
       {data.contentHtml ? (
         // Rendu fidèle du HTML d'origine, isolé dans un iframe.

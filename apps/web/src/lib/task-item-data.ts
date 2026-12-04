@@ -25,8 +25,10 @@ export type TaskItemData = {
   /** Contexte « à plat » (hors fiche sujet) : titre du sujet + interlocuteur. */
   subjectTitle?: string | null;
   contactName?: string | null;
-  /** Slug du domaine (Folder) hérité du sujet → rail de couleur. */
+  /** Le premier niveau du dossier du sujet : son slug et sa couleur choisie →
+   *  la pastille de la tâche. */
   folderSlug?: string | null;
+  folderColor?: string | null;
   /** Pourquoi Relvo propose cette tâche, et d'après quoi (M7.20) — null pour une tâche de l'utilisateur ou sans raison. */
   relvo?: RelvoTaskInfo | null;
   /** Le fil dans lequel la tâche se répond d'un appui (M7.7) — ouvre le composer avec le brouillon de Relvo. */
@@ -101,6 +103,7 @@ export function toTaskItemData(e: EnrichedTask): TaskItemData {
     subjectTitle: e.subjectTitle,
     contactName: e.contactName,
     folderSlug: e.folderSlug,
+    folderColor: e.folderColor,
     relvo: relvoTaskInfo(e.task.metadata),
     replyConversationId: e.replyConversationId,
     decisions: taskDecisionsInfo(e.task.metadata),

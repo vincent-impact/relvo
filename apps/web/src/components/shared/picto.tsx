@@ -138,6 +138,7 @@ export const Folder = plein(P.Folder, "Folder");
 // Les onglets d'un dossier (M27.3) : ses sujets (la corbeille à courrier),
 // ses instructions (la note), ses connaissances (le livre ouvert).
 export const Tray = plein(P.Tray, "Tray");
+export const Tag = plein(P.Tag, "Tag");
 export const Note = plein(P.Note, "Note");
 export const BookOpen = plein(P.BookOpen, "BookOpen");
 

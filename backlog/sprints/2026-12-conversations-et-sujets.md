@@ -2,6 +2,13 @@
 
 ## Démarrage à froid — à lire en premier
 
+> ▶ **En production depuis le 2026-12-04.** Les quatre épiques sont poussées, les migrations
+> passées, le compte de démonstration supprimé ; les comptes basculent d'eux-mêmes (premier
+> message, première ouverture, ou cron). Le dirigeant essaie sur son compte et rend ses
+> retouches : la première vague est plus bas, « Vingt-quatrième tranche ». **Les paragraphes qui
+> suivent racontent la construction, tranche par tranche : là où ils disent « pas encore
+> poussé », c'est l'état du jour où ils ont été écrits.**
+>
 > ▶ **Le socle sans risque est construit (2026-12-02), pas encore poussé** : M30.3 en partie
 > (l'actualité et la nature tenue sont posées sur la conversation, à côté de l'avis de tri),
 > M30.4 (la tâche porte sa conversation) et M31.1 (le banc d'essai de la lecture en commande,
@@ -714,11 +721,39 @@ jeu reste local (`pnpm db:seed`). ⚠️ Ne pas pousser la branche `ancien-syste
 partagée avec la production : son build recréerait ce compte. À retirer du build une fois
 passé : `demo:retirer`.
 
+## Vingt-quatrième tranche — les premières retouches après la mise en production (2026-12-04)
+
+Le dirigeant a essayé la production sur son compte et rendu treize retouches (`ecarts`, « La
+première recette en production »). Aucune migration.
+
+- **La liste** : un troisième critère au sélecteur fin, le sujet — avec ou sans sujet EN COURS,
+  la règle des badges de la ligne (`selonSujet`, `domain/conversations.ts`, `?sujet=`) ; il borne
+  la liste et les trois totaux. Chaque puce porte son pictogramme.
+- **La page d'une conversation** : les onglets ont un pictogramme, des mots plus grands et une
+  carte portée plus haut (`SegTabs`, mode `fort`) ; le corps est blanc sous les onglets — la
+  queue du ciel n'y reprend plus, la bande blanche qui la coupait a disparu ; le composer
+  n'existe que dans l'onglet Fil.
+- **Le composer ne recouvre plus le fil** : la place qu'il réserve se mesurait sans ses marges
+  intérieures — la barre « Répondre » y porte la réserve du bas de l'écran. Elle se mesure
+  maintenant sur sa boîte entière.
+- **Le fil** : une ligne de couleur longe à gauche les messages d'un même sujet, de la pastille
+  de son étiquette à son dernier message ; un sujet qui reprend plus bas dit « suite ». Un
+  e-mail déplié se replie par son en-tête. La mention des trente jours ne se lit plus que dans
+  un fil vide.
+- **Les tâches** : le sujet d'une tâche est précédé de la pastille de son dossier, partout où
+  une tâche se lit — la couleur choisie pour le dossier suit enfin la tâche (`folderColor`).
+- **L'onglet Sujets** : l'ajout est en tête, dans le dessin commun — « + Ajouter à un sujet ».
+- **La feuille d'une tâche** : elle sortait de l'écran dès qu'un texte ne revenait pas à la
+  ligne — la colonne d'un dialogue s'élargissait à son contenu. Corrigé dans le dialogue
+  lui-même (`ui/dialog.tsx`), donc pour toutes les feuilles.
+
+**Rendu avant d'être montré** : la liste et ses puces, le fil e-mail et WhatsApp, les trois
+onglets, la feuille d'une tâche au titre et au sujet longs — sur le jeu local.
+
 ## Ce qui reste, et qui ne se construit pas ici
 
-- **La mise en production** : pousser — migrations de M30, M31 et M32, déploiement —, et tous
-  les comptes basculent d'eux-mêmes (M30.7, M31.10). Les items M30.1 et M30.2 restent ouverts
-  jusque-là.
+- **La mise en production est faite** (2026-12-04). Reste à constater que tous les comptes ont
+  basculé, sans échec : c'est ce qui ferme M30.1, M30.2, M30.7 et M31.10.
 - **Le retrait de l'ancien chemin** (fin de M31.10) : dès que la production montre tous les
   comptes basculés. Avec lui, les colonnes que plus rien ne lit (`accounts.followed_seen_at`, `ignored_seen_at`, l'avis
   de tri) et l'ancien vocabulaire (« sans sujet », « suivies ») du compteur de la page Sujets,

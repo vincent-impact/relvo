@@ -4,6 +4,7 @@ import type {
   ConversationListItem,
   ConversationMessageItem,
   ConversationTriage,
+  PresenceDeSujet,
   UnimportedGap,
 } from "@relvo/db";
 import type { EtatPiece } from "@/lib/pieces";
@@ -280,7 +281,8 @@ export function parseFilterSlug(raw?: string | null): ConversationFilterSlug {
   return (raw && ANCIENS_FILTRES[raw]) || "a-traiter";
 }
 
-// LE SÉLECTEUR FIN croise le canal (`?canal=`) et la nature (`?nature=`).
+// LE SÉLECTEUR FIN croise le canal (`?canal=`), la nature (`?nature=`) et la
+// présence d'un sujet en cours (`?sujet=`).
 export const CONVERSATION_CHANNEL_SLUGS = {
   tous: undefined,
   email: "email",
@@ -310,6 +312,20 @@ export function parseNatureSlug(raw?: string | null): ConversationNatureSlug {
   return raw && raw in CONVERSATION_NATURE_SLUGS
     ? (raw as ConversationNatureSlug)
     : "toutes";
+}
+
+export const CONVERSATION_SUJET_SLUGS = {
+  tous: undefined,
+  avec: "avec",
+  sans: "sans",
+} as const satisfies Record<string, PresenceDeSujet | undefined>;
+
+export type ConversationSujetSlug = keyof typeof CONVERSATION_SUJET_SLUGS;
+
+export function parseSujetSlug(raw?: string | null): ConversationSujetSlug {
+  return raw && raw in CONVERSATION_SUJET_SLUGS
+    ? (raw as ConversationSujetSlug)
+    : "tous";
 }
 
 /**

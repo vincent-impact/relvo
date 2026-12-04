@@ -37,9 +37,11 @@ import {
   CONVERSATION_CHANNEL_SLUGS,
   CONVERSATION_FILTER_SLUGS,
   CONVERSATION_NATURE_SLUGS,
+  CONVERSATION_SUJET_SLUGS,
   type ConversationChannelSlug,
   type ConversationFilterSlug,
   type ConversationNatureSlug,
+  type ConversationSujetSlug,
   type ConversationRowData,
 } from "@/lib/conversation-row";
 import { folderVisual } from "@/lib/folders";
@@ -375,6 +377,7 @@ export function ConversationList({
   filter,
   channel,
   nature,
+  sujet,
   initialItems,
   initialCursor,
   noneAtAll = false,
@@ -382,6 +385,7 @@ export function ConversationList({
   filter: ConversationFilterSlug;
   channel: ConversationChannelSlug;
   nature: ConversationNatureSlug;
+  sujet: ConversationSujetSlug;
   initialItems: ConversationRowData[];
   initialCursor: string | null;
   /** Le compte n'a AUCUNE conversation : rien n'est encore arrivé (compte neuf). */
@@ -420,6 +424,7 @@ export function ConversationList({
       CONVERSATION_CHANNEL_SLUGS[channel],
       cursor,
       CONVERSATION_NATURE_SLUGS[nature],
+      CONVERSATION_SUJET_SLUGS[sujet],
     );
     if (res.ok) {
       paged.current = true;
@@ -430,7 +435,7 @@ export function ConversationList({
     }
     setLoading(false);
     loadingRef.current = false;
-  }, [cursor, filter, channel, nature]);
+  }, [cursor, filter, channel, nature, sujet]);
 
   useEffect(() => {
     const el = sentinelRef.current;

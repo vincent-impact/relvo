@@ -26,11 +26,14 @@ import { jourDecale, jourParis } from "@relvo/db/temps";
 //     tous le dit.
 //   • WhatsApp → BULLES.
 //
-// ── LES ÉTIQUETTES DE SUJET découpent le fil ─────────────────────────────────
+// ── LES ÉTIQUETTES DE SUJET découpent le fil, UNE LIGNE LE SUIT ──────────────
 // Chaque suite de messages d'un même sujet est coiffée de son étiquette, et ce
 // qui n'en a pas de « Sans sujet » — seulement quand le fil porte au moins un
-// sujet. L'étiquette mène à l'onglet Sujets : on n'affecte nulle part ailleurs.
-// Pas de filtre par sujet.
+// sujet. De l'étiquette part une LIGNE, sur le bord gauche, dans la couleur du
+// sujet : elle longe ses messages et leurs tâches jusqu'au dernier, et s'arrête
+// où un autre sujet commence. Un sujet qui reprend plus bas se reconnaît à sa
+// couleur, et son étiquette dit « suite ». L'étiquette mène à l'onglet Sujets :
+// on n'affecte nulle part ailleurs. Pas de filtre par sujet.
 //
 // ── UNE TÂCHE SE LIT SOUS LE MESSAGE QUI L'A CRÉÉE ───────────────────────────
 // Sa case, son titre, et sa date en un mot — aujourd'hui, à faire, en retard.
@@ -77,35 +80,50 @@ function follows(
   );
 }
 
-/** L'étiquette qui ouvre une suite de messages : son sujet, ou « Sans sujet ». */
+/** La couleur d'un sujet dans le fil : celle du premier niveau de son dossier. */
+function couleurDuSujet(sujet: NonNullable<ThreadMessageData["subject"]>) {
+  return folderVisual({
+    slug: sujet.folder?.slug ?? null,
+    color: sujet.folder?.color ?? null,
+  }).color;
+}
+
+/**
+ * L'étiquette qui ouvre une suite de messages : son sujet, ou « Sans sujet ».
+ * Sa pastille est posée SUR la ligne du sujet, dans la gouttière : c'est d'elle
+ * que la ligne part.
+ */
 function EtiquetteDeSujet({
   sujet,
+  reprise,
   onOuvrir,
 }: {
   sujet: ThreadMessageData["subject"];
+  /** Le sujet a déjà paru plus haut dans le fil. */
+  reprise: boolean;
   onOuvrir?: () => void;
 }) {
-  const couleur = sujet
-    ? folderVisual({
-        slug: sujet.folder?.slug ?? null,
-        color: sujet.folder?.color ?? null,
-      }).color
-    : "var(--gris-clair)";
   return (
     <button
       type="button"
       onClick={onOuvrir}
       className={cn(
-        "flex max-w-full items-center gap-1.5 self-start py-1 text-[12px] font-medium",
+        "relative flex h-6 max-w-full items-center gap-1.5 self-start text-[12px] font-medium",
         sujet ? "text-relvo" : "text-gris",
       )}
     >
       <i
         aria-hidden
-        className="size-2 flex-none rounded-full"
-        style={{ background: couleur }}
+        className={cn(
+          "absolute top-1/2 -left-[13px] size-[9px] -translate-y-1/2 rounded-full",
+          !sujet && "border-2 border-(--gris-clair) bg-white",
+        )}
+        style={sujet ? { background: couleurDuSujet(sujet) } : undefined}
       />
       <span className="truncate">{sujet ? sujet.title : "Sans sujet"}</span>
+      {reprise ? (
+        <span className="flex-none font-normal text-gris">· suite</span>
+      ) : null}
     </button>
   );
 }
@@ -280,13 +298,16 @@ export function ConversationThread({
   trailing?: React.ReactNode;
 }) {
   const isEmail = channelType === "email";
-  // Les e-mails que le dirigeant a dépliés lui-même.
-  const [deplies, setDeplies] = useState<ReadonlySet<string>>(new Set());
+  // Les e-mails que le dirigeant a dépliés ou repliés lui-même : son geste
+  // prime sur l'état de départ (le dernier et les non lus ouverts).
+  const [gestes, setGestes] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const poser = (id: string, ouvert: boolean) =>
+    setGestes((g) => new Map(g).set(id, ouvert));
 
-  // LA CONSERVATION, dite là où elle se voit : en tête du fil, avant le plus
-  // ancien message. Ce qu'aucun sujet ne porte n'est gardé que trente jours (le
-  // nettoyage, `@relvo/db`) — un fil qui commence au milieu d'une histoire
-  // n'est pas une panne, et l'original reste dans la boîte ou sur le téléphone.
+  // LA CONSERVATION ne se dit que dans un fil VIDE : ce qu'aucun sujet ne porte
+  // n'est gardé que trente jours (le nettoyage, `@relvo/db`), et l'original
+  // reste dans la boîte ou sur le téléphone. Un fil qui a des messages ne porte
+  // aucune mention : elle se répétait à chaque ouverture, pour rien.
   const empty =
     messages.length === 0 ? (
       <p className="px-6 py-10 text-center text-[14px] font-light text-gris">
@@ -299,10 +320,6 @@ export function ConversationThread({
         ) : (
           "Aucun message dans cette conversation."
         )}
-      </p>
-    ) : NETTOYAGE_ACTIF ? (
-      <p className="px-6 pt-1 pb-2 text-center text-[12px] leading-4 font-normal text-gris">
-        Relvo garde trente jours les messages qu’aucun sujet ne porte.
       </p>
     ) : null;
 
@@ -368,6 +385,34 @@ export function ConversationThread({
   const dernier = messages[messages.length - 1]?.id;
   const inset = isEmail ? "px-1" : "mx-[18px]";
 
+  // LES SUITES : les messages consécutifs d'un même sujet (ou sans sujet). Un
+  // fil qui ne porte aucun sujet n'en fait qu'une, sans étiquette ni ligne.
+  type Suite = {
+    sujet: ThreadMessageData["subject"];
+    reprise: boolean;
+    messages: ThreadMessageData[];
+  };
+  const suites: Suite[] = [];
+  const dejaVus = new Set<string>();
+  for (const m of messages) {
+    const courante = suites[suites.length - 1];
+    if (
+      courante &&
+      (!aDesSujets || (courante.sujet?.id ?? null) === (m.subject?.id ?? null))
+    ) {
+      courante.messages.push(m);
+      continue;
+    }
+    suites.push({
+      sujet: m.subject,
+      reprise: !!m.subject && dejaVus.has(m.subject.id),
+      messages: [m],
+    });
+    if (m.subject) dejaVus.add(m.subject.id);
+  }
+  // L'abscisse de la ligne : dans la gouttière, à gauche des cartes et des bulles.
+  const rail = isEmail ? "-left-[10px]" : "left-[8px]";
+
   return (
     <div
       className={cn(
@@ -376,63 +421,85 @@ export function ConversationThread({
       )}
     >
       {empty}
-      {messages.map((m, i) => {
-        const prev = messages[i - 1];
-        const nouvelleSuite =
-          aDesSujets && (i === 0 || prev?.subject?.id !== m.subject?.id);
-        const suite = !nouvelleSuite && follows(prev, m);
-        const ouvert = m.id === dernier || m.nonLu || deplies.has(m.id);
-        return (
-          <div key={m.id} className="contents">
-            {nouvelleSuite ? (
-              <div className={cn("flex", isEmail ? "" : "px-[18px] pt-2")}>
-                <EtiquetteDeSujet sujet={m.subject} onOuvrir={onSujets} />
-              </div>
-            ) : null}
-            {isEmail ? (
-              // L'ancre d'un message : une tâche y mène (« Voir le message »).
-              <div
-                id={`message-${m.id}`}
-                className="flex flex-col gap-1 rounded-(--rayon-carte)"
-              >
-                {genre === "personne" && m.objet ? (
-                  <div className="truncate px-1 text-[12px] font-medium text-gris">
-                    Objet · {m.objet}
+      {suites.map((suite) => (
+        <section
+          key={suite.messages[0]!.id}
+          className={cn(
+            "relative flex flex-col",
+            isEmail ? "gap-2" : aDesSujets && "mt-2",
+          )}
+        >
+          {aDesSujets && suite.sujet ? (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute top-3 bottom-0 w-[3px] rounded-full",
+                rail,
+              )}
+              style={{ background: couleurDuSujet(suite.sujet) }}
+            />
+          ) : null}
+          {aDesSujets ? (
+            <div className={cn("relative flex", isEmail ? "" : "px-[18px]")}>
+              <EtiquetteDeSujet
+                sujet={suite.sujet}
+                reprise={suite.reprise}
+                onOuvrir={onSujets}
+              />
+            </div>
+          ) : null}
+          {suite.messages.map((m, i) => {
+            const suit = follows(suite.messages[i - 1], m);
+            const ouvert =
+              gestes.get(m.id) ?? (m.id === dernier || Boolean(m.nonLu));
+            return (
+              <div key={m.id} className="contents">
+                {isEmail ? (
+                  // L'ancre d'un message : une tâche y mène (« Voir le message »).
+                  <div
+                    id={`message-${m.id}`}
+                    className="flex flex-col gap-1 rounded-(--rayon-carte)"
+                  >
+                    {genre === "personne" && m.objet ? (
+                      <div className="truncate px-1 text-[12px] font-medium text-gris">
+                        Objet · {m.objet}
+                      </div>
+                    ) : null}
+                    {ouvert ? (
+                      <EmailMessage
+                        data={m}
+                        onReplier={() => poser(m.id, false)}
+                      />
+                    ) : (
+                      <EmailReplie m={m} onOuvrir={() => poser(m.id, true)} />
+                    )}
+                    {m.aQui ? (
+                      <div className="px-1 text-right text-[11.5px] text-gris">
+                        {m.aQui}
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
-                {ouvert ? (
-                  <EmailMessage data={m} />
                 ) : (
-                  <EmailReplie
-                    m={m}
-                    onOuvrir={() => setDeplies((d) => new Set([...d, m.id]))}
-                  />
-                )}
-                {m.aQui ? (
-                  <div className="px-1 text-right text-[11.5px] text-gris">
-                    {m.aQui}
+                  <div
+                    id={`message-${m.id}`}
+                    className={cn(
+                      "flex flex-col px-[18px]",
+                      suit ? "pt-0.5 pb-[7px]" : "py-[7px]",
+                    )}
+                  >
+                    <Bubble m={m} continued={suit} />
                   </div>
-                ) : null}
-              </div>
-            ) : (
-              <div
-                id={`message-${m.id}`}
-                className={cn(
-                  "flex flex-col px-[18px]",
-                  suite ? "pt-0.5 pb-[7px]" : "py-[7px]",
                 )}
-              >
-                <Bubble m={m} continued={suite} />
+                {(tachesDe.get(m.id) ?? []).map((t) => (
+                  <TacheDuFil key={t.id} task={t} inset={inset}>
+                    {sous[t.id] ?? null}
+                  </TacheDuFil>
+                ))}
               </div>
-            )}
-            {(tachesDe.get(m.id) ?? []).map((t) => (
-              <TacheDuFil key={t.id} task={t} inset={inset}>
-                {sous[t.id] ?? null}
-              </TacheDuFil>
-            ))}
-          </div>
-        );
-      })}
+            );
+          })}
+        </section>
+      ))}
       {sansMessage.map((t) => (
         <TacheDuFil key={t.id} task={t} inset={inset}>
           {sous[t.id] ?? null}

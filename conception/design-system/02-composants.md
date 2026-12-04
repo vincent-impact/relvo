@@ -71,8 +71,12 @@ amorce le remplissage.
 de sujet, un sujet cité par Relvo, le bandeau « Suivi dans » d'une conversation portent sur leur
 tranche gauche la bande pleine de leur domaine et son nom en capitales condensées de la même
 couleur. Une seule bande par surface, sur la tranche : deux bandes sur un même objet, ou une
-bande sur une tâche qui a déjà son sujet écrit, font un camion de foire. Les icônes du dock, les
-pastilles d'état et les avatars ne portent jamais la couleur d'un domaine.
+bande sur une tâche qui a déjà son sujet écrit, font un camion de foire. Une tâche dit son
+domaine plus bas : une **pastille** de sa couleur devant le nom de son sujet, sous le titre —
+c'est elle qui dit d'un coup d'œil qu'un sujet porte la tâche. Dans le fil d'une conversation,
+le sujet se lit à une **ligne** de sa couleur, dans la gouttière gauche, qui part de la pastille
+de son étiquette et longe ses messages. Les icônes du dock, les pastilles d'état et les avatars
+ne portent jamais la couleur d'un domaine.
 
 **Les chiffres sont gros et condensés, le texte est fin.** Un indicateur, un horaire, un délai,
 un compte à droite d'une ligne sont en condensé gras ; un titre de ligne est en graisse normale,

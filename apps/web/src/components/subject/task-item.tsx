@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { ArrowBendUpLeft } from "@/components/shared/picto";
 import { toast } from "sonner";
 import { libelleDuCanal } from "@/lib/canal";
+import { folderVisual } from "@/lib/folders";
 import { type TaskItemData } from "@/lib/task-item-data";
 import { TaskSheet } from "@/components/subject/task-sheet";
 import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
@@ -15,7 +16,8 @@ import { jourDecale, jourParis } from "@relvo/db/temps";
 
 // TaskItem — présentation UNIQUE d'une tâche, partout. Gauche : CASE À COCHER
 // ronde (distingue une tâche d'un sujet). Pas de bande de domaine : le sujet
-// est écrit sous le titre, et une tâche n'en porte pas deux fois la couleur
+// est écrit sous le titre, précédé de la PASTILLE de son dossier — c'est elle
+// qui dit, d'un coup d'œil, qu'un sujet porte la tâche et lequel
 // (design-system/02-composants, « une bande par carte ou par ligne »). Centre : titre + sujet/interlocuteur (si « à
 // plat ») — une tâche SANS SUJET se situe par sa conversation, son nom et son
 // canal (M33.4) : aucun badge « sans sujet », aucune alerte. DROITE : colonne ~22 % réservée à l'HEURE (RDV) et, selon le contexte
@@ -215,6 +217,18 @@ export function TaskItem({
             </p>
           ) : showSubjectLine ? (
             <p className="mt-0.5 truncate text-[12px] font-normal text-gris">
+              {task.subjectTitle ? (
+                <span
+                  aria-hidden
+                  className="mr-1.5 inline-block size-2 rounded-full align-[0.5px]"
+                  style={{
+                    background: folderVisual({
+                      slug: task.folderSlug,
+                      color: task.folderColor,
+                    }).color,
+                  }}
+                />
+              ) : null}
               {task.subjectTitle ? (
                 subjectHref ? (
                   <Link

@@ -1151,6 +1151,8 @@ export async function listConversationItems(
     channelType?: ChannelType;
     /** La nature tenue ; à défaut celle du dernier avis (le sélecteur fin, M32.1). */
     nature?: TriageNature;
+    /** Avec ou sans sujet en cours (le sélecteur fin). */
+    sujet?: PresenceDeSujet;
     cursor?: string;
     limit?: number;
   } = {},
@@ -1164,6 +1166,7 @@ export async function listConversationItems(
         conversationFilterWhere(opts.filter ?? "unsorted"),
         opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
         opts.nature ? deNature(opts.nature) : {},
+        opts.sujet ? selonSujet(opts.sujet) : {},
       ],
     },
     orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
@@ -1185,6 +1188,20 @@ function deNature(nature: TriageNature): Prisma.ConversationWhereInput {
   return { OR: [{ nature }, { nature: null, triageNature: nature }] };
 }
 
+/** Avec ou sans sujet en cours — le troisième critère du sélecteur fin. */
+export type PresenceDeSujet = "avec" | "sans";
+
+/**
+ * Une conversation qui porte, ou non, un sujet EN COURS : la même règle que les
+ * badges de sujet de sa ligne — un sujet validé ou fermé n'est plus en cours.
+ */
+function selonSujet(sujet: PresenceDeSujet): Prisma.ConversationWhereInput {
+  const enCours = { subject: { is: { status: SubjectStatus.open } } };
+  return sujet === "avec"
+    ? { subjects: { some: enCours } }
+    : { subjects: { none: enCours } };
+}
+
 /** Les trois totaux du sélecteur de la page Conversations (M32.1). */
 export type ConversationRangs = {
   aTraiter: number;
@@ -1194,16 +1211,21 @@ export type ConversationRangs = {
 
 /**
  * Combien de conversations dans chaque rang — des TOTAUX : ils ne retombent
- * pas à zéro quand on a regardé. Le sélecteur fin (canal, nature) les borne
+ * pas à zéro quand on a regardé. Le sélecteur fin (canal, nature, sujet) les borne
  * comme il borne la liste.
  */
 export async function getConversationRangs(
   db: TenantDb,
-  opts: { channelType?: ChannelType; nature?: TriageNature } = {},
+  opts: {
+    channelType?: ChannelType;
+    nature?: TriageNature;
+    sujet?: PresenceDeSujet;
+  } = {},
 ): Promise<ConversationRangs> {
   const borne: Prisma.ConversationWhereInput[] = [
     opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
     opts.nature ? deNature(opts.nature) : {},
+    opts.sujet ? selonSujet(opts.sujet) : {},
   ];
   const compter = (filter: ConversationFilter) =>
     db.conversation.count({

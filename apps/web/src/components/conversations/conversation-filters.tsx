@@ -5,11 +5,20 @@ import { ChevronDown } from "lucide-react";
 import type { ConversationRangs } from "@relvo/db";
 import { IndicatorTabs } from "@/components/shared/indicator-tabs";
 import {
+  type Picto,
+  ChatsCircle,
+  Envelope,
+  Tag,
+  Tray,
+  WhatsappLogo,
+} from "@/components/shared/picto";
+import {
   CONVERSATION_NATURE_SLUGS,
   NATURE_LABELS,
   type ConversationChannelSlug,
   type ConversationFilterSlug,
   type ConversationNatureSlug,
+  type ConversationSujetSlug,
 } from "@/lib/conversation-row";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +26,10 @@ import { cn } from "@/lib/utils";
 //   1. LE GRAND SÉLECTEUR, à trois positions — À traiter (la conversation porte
 //      une tâche ouverte) / À classer (toutes les autres) / Ignorées : la carte
 //      d'INDICATEURS qui chevauche le ciel, l'actif cerclé (IndicatorTabs).
-//   2. LE SÉLECTEUR FIN, qui croise le CANAL et la NATURE : deux puces qui
-//      ouvrent chacune un choix. Une puce qui filtre est noire pleine.
+//   2. LE SÉLECTEUR FIN, qui croise le CANAL, la NATURE et le SUJET (avec ou
+//      sans sujet en cours) : trois puces qui ouvrent chacune un choix. Chacune
+//      porte son pictogramme, à gauche : on les distingue avant de les lire.
+//      Une puce qui filtre est noire pleine.
 //
 // LES COMPTEURS sont des TOTAUX : ce que chaque rang contient, sous le
 // sélecteur fin du moment. Ils ne retombent pas à zéro quand on a regardé —
@@ -31,6 +42,19 @@ const CANAUX: { value: ConversationChannelSlug; label: string }[] = [
   { value: "tous", label: "Tous les canaux" },
   { value: "email", label: "E-mail" },
   { value: "whatsapp", label: "WhatsApp" },
+];
+
+/** Le pictogramme de la puce « Canal » : celui du canal choisi, sinon le fil. */
+const PICTO_DU_CANAL: Record<ConversationChannelSlug, Picto> = {
+  tous: ChatsCircle,
+  email: Envelope,
+  whatsapp: WhatsappLogo,
+};
+
+const SUJETS: { value: ConversationSujetSlug; label: string }[] = [
+  { value: "tous", label: "Avec ou sans sujet" },
+  { value: "avec", label: "Avec sujet" },
+  { value: "sans", label: "Sans sujet" },
 ];
 
 const NATURES: { value: ConversationNatureSlug; label: string }[] = (
@@ -55,12 +79,14 @@ const NATURES: { value: ConversationNatureSlug; label: string }[] = (
  */
 function PuceChoix<V extends string>({
   repos,
+  icon: Icon,
   value,
   neutre,
   options,
   onChange,
 }: {
   repos: string;
+  icon: Picto;
   value: V;
   /** La valeur qui ne filtre rien. */
   neutre: V;
@@ -72,13 +98,20 @@ function PuceChoix<V extends string>({
   return (
     <label
       className={cn(
-        "pressable relative inline-flex h-9 flex-none items-center gap-1 rounded-(--rayon-pilule) border pr-2.5 pl-3 text-[12px] whitespace-nowrap transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
+        "pressable relative inline-flex h-9 min-w-0 items-center gap-1 rounded-(--rayon-pilule) border pr-2 pl-2.5 text-[12px] whitespace-nowrap transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
         active
           ? "border-noir bg-noir font-medium text-white"
           : "border-(--filet) bg-white font-normal text-noir",
       )}
     >
-      {active ? courant?.label : repos}
+      <Icon
+        aria-hidden
+        className={cn(
+          "mr-0.5 size-[15px] flex-none",
+          active ? "text-white" : "text-relvo",
+        )}
+      />
+      <span className="truncate">{active ? courant?.label : repos}</span>
       <ChevronDown className="size-3.5 flex-none" strokeWidth={2} />
       <select
         aria-label={repos}
@@ -100,11 +133,13 @@ export function ConversationFilters({
   filter,
   channel,
   nature,
+  sujet,
   rangs,
 }: {
   filter: ConversationFilterSlug;
   channel: ConversationChannelSlug;
   nature: ConversationNatureSlug;
+  sujet: ConversationSujetSlug;
   rangs: ConversationRangs;
 }) {
   const router = useRouter();
@@ -113,12 +148,15 @@ export function ConversationFilters({
     filter?: ConversationFilterSlug;
     channel?: ConversationChannelSlug;
     nature?: ConversationNatureSlug;
+    sujet?: ConversationSujetSlug;
   }) {
     const params = new URLSearchParams({ filtre: next.filter ?? filter });
     const c = next.channel ?? channel;
     const n = next.nature ?? nature;
+    const s = next.sujet ?? sujet;
     if (c !== "tous") params.set("canal", c);
     if (n !== "toutes") params.set("nature", n);
+    if (s !== "tous") params.set("sujet", s);
     router.push(`/conversations?${params.toString()}`);
   }
 
@@ -141,6 +179,7 @@ export function ConversationFilters({
       >
         <PuceChoix
           repos="Canal"
+          icon={PICTO_DU_CANAL[channel]}
           value={channel}
           neutre="tous"
           options={CANAUX}
@@ -148,10 +187,19 @@ export function ConversationFilters({
         />
         <PuceChoix
           repos="Nature"
+          icon={Tag}
           value={nature}
           neutre="toutes"
           options={NATURES}
           onChange={(v) => go({ nature: v })}
+        />
+        <PuceChoix
+          repos="Sujet"
+          icon={Tray}
+          value={sujet}
+          neutre="tous"
+          options={SUJETS}
+          onChange={(v) => go({ sujet: v })}
         />
       </div>
     </>

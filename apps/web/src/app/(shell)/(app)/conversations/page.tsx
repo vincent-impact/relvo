@@ -11,12 +11,15 @@ import {
   CONVERSATION_CHANNEL_SLUGS,
   CONVERSATION_FILTER_SLUGS,
   CONVERSATION_NATURE_SLUGS,
+  CONVERSATION_SUJET_SLUGS,
   type ConversationChannelSlug,
   type ConversationFilterSlug,
   type ConversationNatureSlug,
+  type ConversationSujetSlug,
   parseChannelSlug,
   parseFilterSlug,
   parseNatureSlug,
+  parseSujetSlug,
   toConversationRowData,
 } from "@/lib/conversation-row";
 import { getTenantDb } from "@/server/auth-context";
@@ -26,7 +29,7 @@ import { getTenantDb } from "@/server/auth-context";
 // Le rang se déduit des tâches, il n'est jugé nulle part ; les trois compteurs
 // sont des totaux, ils ne retombent pas à zéro quand on a regardé.
 //
-// Les filtres vivent dans l'URL (`?filtre=`, `?canal=`, `?nature=`) : la page
+// Les filtres vivent dans l'URL (`?filtre=`, `?canal=`, `?nature=`, `?sujet=`) : la page
 // est linkable, et c'est la BASE qui filtre — jamais un tri côté navigateur
 // sur une liste tronquée par la pagination.
 //
@@ -37,16 +40,19 @@ async function List({
   filter,
   channel,
   nature,
+  sujet,
 }: {
   filter: ConversationFilterSlug;
   channel: ConversationChannelSlug;
   nature: ConversationNatureSlug;
+  sujet: ConversationSujetSlug;
 }) {
   const db = await getTenantDb();
   const page = await listConversationItems(db, {
     filter: CONVERSATION_FILTER_SLUGS[filter],
     channelType: CONVERSATION_CHANNEL_SLUGS[channel],
     nature: CONVERSATION_NATURE_SLUGS[nature],
+    sujet: CONVERSATION_SUJET_SLUGS[sujet],
     limit: CONVERSATIONS_PAGE_SIZE,
   });
   // « Rien à traiter » (le travail est fait) n'est pas « aucune conversation »
@@ -59,10 +65,11 @@ async function List({
       <ConversationList
         // La clé force un remontage à chaque changement de filtre/canal : l'état
         // local (scroll infini, retraits optimistes) appartient à la vue affichée.
-        key={`${filter}:${channel}:${nature}`}
+        key={`${filter}:${channel}:${nature}:${sujet}`}
         filter={filter}
         channel={channel}
         nature={nature}
+        sujet={sujet}
         initialItems={page.items.map(toConversationRowData)}
         initialCursor={page.nextCursor}
         noneAtAll={noneAtAll}
@@ -74,17 +81,29 @@ async function List({
 export default async function ConversationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filtre?: string; canal?: string; nature?: string }>;
+  searchParams: Promise<{
+    filtre?: string;
+    canal?: string;
+    nature?: string;
+    sujet?: string;
+  }>;
 }) {
-  const { filtre, canal, nature: natureParam } = await searchParams;
+  const {
+    filtre,
+    canal,
+    nature: natureParam,
+    sujet: sujetParam,
+  } = await searchParams;
   const filter = parseFilterSlug(filtre);
   const channel = parseChannelSlug(canal);
   const nature = parseNatureSlug(natureParam);
+  const sujet = parseSujetSlug(sujetParam);
 
   const db = await getTenantDb();
   const rangs = await getConversationRangs(db, {
     channelType: CONVERSATION_CHANNEL_SLUGS[channel],
     nature: CONVERSATION_NATURE_SLUGS[nature],
+    sujet: CONVERSATION_SUJET_SLUGS[sujet],
   });
 
   return (
@@ -98,11 +117,12 @@ export default async function ConversationsPage({
         filter={filter}
         channel={channel}
         nature={nature}
+        sujet={sujet}
         rangs={rangs}
       />
 
       <Suspense fallback={<RowsSkeleton count={5} />}>
-        <List filter={filter} channel={channel} nature={nature} />
+        <List filter={filter} channel={channel} nature={nature} sujet={sujet} />
       </Suspense>
     </Screen>
   );

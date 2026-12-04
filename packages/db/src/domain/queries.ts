@@ -310,6 +310,8 @@ export type EnrichedTask = {
   /** Urgence héritée du sujet (le drapeau vit sur le Subject, pas la Task). */
   urgent: boolean;
   folderSlug: string | null;
+  /** La couleur choisie pour le premier niveau du dossier, ou null. */
+  folderColor: string | null;
   /** Premier contact rattaché au sujet, ou null. */
   contactName: string | null;
   /** Tâche datée dont l'échéance est passée (granularité jour). */
@@ -415,6 +417,7 @@ export async function enrichTasks(
       ? convById.get(task.conversationId)
       : undefined;
     const firstContactId = s?.contactIds[0];
+    const dossier = presentationDe(tree, s?.folderId);
     return {
       task,
       subjectId: task.subjectId,
@@ -422,7 +425,8 @@ export async function enrichTasks(
       subjectReference: s?.reference ?? "",
       urgent: s?.priority === Priority.urgent,
       // Le rail d'une tâche : la couleur du premier niveau du dossier (M23.4).
-      folderSlug: presentationDe(tree, s?.folderId)?.slug ?? null,
+      folderSlug: dossier?.slug ?? null,
+      folderColor: dossier?.color ?? null,
       contactName: firstContactId
         ? (nameById.get(firstContactId) ?? null)
         : null,

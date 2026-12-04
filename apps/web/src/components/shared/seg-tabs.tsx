@@ -14,6 +14,11 @@ import { cn } from "@/lib/utils";
 // son coin haut droit, comme sur un onglet de téléphone — à côté, il
 // élargissait l'onglet et sortait de la carte à « 50 » (retour du dirigeant,
 // 2026-10-15). Le point rouge du non-lu, lui, tient le coin haut gauche.
+//
+// Mode `fort` (la page d'une conversation) : trois onglets seulement, donc de
+// la place — l'icône À CÔTÉ du mot, le mot plus grand et toujours en graisse
+// moyenne, et la carte portée plus haut (l'ombre d'une feuille) : elle se
+// détache du ciel et du fil qui défile dessous.
 
 export type SegTabOption = {
   value: string;
@@ -32,7 +37,7 @@ export type SegTabOption = {
    * les autres onglets), le point dit QU'il y a du non-lu.
    */
   dot?: boolean;
-  /** Icône de l'onglet — requise en mode `iconOnly`. */
+  /** Icône de l'onglet — requise en mode `iconOnly`, posée à côté du mot sinon. */
   icon?: Picto;
 };
 
@@ -42,6 +47,7 @@ export function SegTabs({
   onValueChange,
   overlap = false,
   iconOnly = false,
+  fort = false,
   className,
 }: {
   options: SegTabOption[];
@@ -50,13 +56,16 @@ export function SegTabs({
   overlap?: boolean;
   /** N'affiche que les icônes (gain d'espace horizontal — fiche Sujet). */
   iconOnly?: boolean;
+  /** Les mots plus grands, la carte portée plus haut. */
+  fort?: boolean;
   className?: string;
 }) {
   return (
     <div
       role="tablist"
       className={cn(
-        "flex rounded-(--rayon-carte) border border-(--filet) bg-white px-1.5 py-1 shadow-carte",
+        "flex rounded-(--rayon-carte) border border-(--filet) bg-white px-1.5 py-1",
+        fort ? "shadow-feuille" : "shadow-carte",
         overlap && "relative z-3 mx-4 -mt-7.5",
         className,
       )}
@@ -74,9 +83,14 @@ export function SegTabs({
             title={iconOnly ? opt.label : undefined}
             onClick={() => onValueChange(opt.value)}
             className={cn(
-              "relative flex flex-1 items-center justify-center gap-1.5 text-[14px] whitespace-nowrap transition-colors",
-              iconOnly ? "px-1 py-2" : "px-2 py-2.5",
-              active ? "font-medium text-relvo" : "font-normal text-gris",
+              "relative flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap transition-colors",
+              iconOnly ? "px-1 py-2" : fort ? "px-1.5 py-3" : "px-2 py-2.5",
+              fort ? "text-[15px] font-medium" : "text-[14px]",
+              active
+                ? "font-medium text-relvo"
+                : fort
+                  ? "text-gris"
+                  : "font-normal text-gris",
               // L'onglet actif est SOULIGNÉ d'un trait violet, jamais rempli.
               active &&
                 "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-relvo after:content-['']",
@@ -109,7 +123,12 @@ export function SegTabs({
                 <span className="text-[11px] leading-none">{opt.label}</span>
               </span>
             ) : (
-              opt.label
+              <>
+                {Icon ? (
+                  <Icon aria-hidden className="size-[18px] flex-none" />
+                ) : null}
+                {opt.label}
+              </>
             )}
             {/* Un compteur à ZÉRO ne s'affiche pas : trois badges dont deux à
                 « 0 » n'informent de rien et encombrent une barre déjà dense. */}

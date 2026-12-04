@@ -3547,6 +3547,32 @@ action, et le refus du backoffice de le supprimer.
 **À faire ensuite.** Retirer `demo:retirer` du build une fois passé en production : il n'y
 fait plus rien.
 
+### La première recette en production
+
+**`tranché`** par le dirigeant · Le 2026-12-04, à l'essai de la mise en production sur son
+compte. Treize retouches, toutes sur la page Conversations et la feuille d'une tâche.
+
+**Ce qui change une décision.** Le composer n'est plus « toujours là » (M32.10) : il est celui
+du **fil**, et disparaît des onglets Tâches et Sujets. Le corps d'une conversation est blanc :
+la queue du ciel n'y reprend plus sous les onglets. La mention « Relvo garde trente jours… » ne
+se lit plus en tête d'un fil — seulement dans un fil vide.
+
+**Ce qui s'ajoute.** Un troisième critère au sélecteur fin de la liste — le sujet, avec ou sans
+— et un pictogramme par puce ; un pictogramme par onglet, une carte d'onglets plus portée et
+des mots plus grands ; une ligne de couleur qui suit un sujet le long du fil ; la pastille du
+dossier devant le sujet d'une tâche ; « + Ajouter à un sujet », dans le dessin de tous les
+ajouts.
+
+**Ce qui se corrige.** Un e-mail déplié ne se repliait plus ; le composer recouvrait la fin du
+fil et ce que Relvo y propose ; la feuille d'une tâche sortait de l'écran.
+
+**« Avec sujet » veut dire un sujet en cours** — ouvert : c'est la règle des badges de la
+ligne. Un sujet validé est fait, la conversation se compte « sans ». Choix d'écriture, à
+reprendre si l'usage dit autre chose.
+
+**La carte d'onglets plus portée ne vaut que pour la conversation** : la fiche d'un sujet et
+celle d'un dossier gardent la leur, validées telles quelles. À aligner si le dirigeant le veut.
+
 ### Le journal d'un sujet ne sert pas
 
 **`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un

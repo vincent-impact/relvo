@@ -684,6 +684,43 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
       [lucas.conversationId, mail.conversationId].sort(),
     );
 
+    // Le critère « sujet » : avec un sujet en cours, ou sans — il borne la
+    // liste et les totaux, comme le canal et la nature.
+    expect(await getConversationRangs(db, { sujet: "avec" })).toEqual({
+      aTraiter: 1,
+      aClasser: 0,
+      ignorees: 0,
+    });
+    expect(await getConversationRangs(db, { sujet: "sans" })).toEqual({
+      aTraiter: 0,
+      aClasser: 2,
+      ignorees: 1,
+    });
+    expect(
+      (
+        await listConversationItems(db, { filter: "a_traiter", sujet: "avec" })
+      ).items.map((c) => c.id),
+    ).toEqual([karim.conversationId]);
+    expect(
+      (await listConversationItems(db, { filter: "a_traiter", sujet: "sans" }))
+        .items,
+    ).toEqual([]);
+    // Un sujet validé n'est plus en cours : la conversation est « sans sujet ».
+    await prisma.subject.update({
+      where: { id: sujet.id },
+      data: { status: "validated" },
+    });
+    expect((await getConversationRangs(db, { sujet: "avec" })).aTraiter).toBe(
+      0,
+    );
+    expect((await getConversationRangs(db, { sujet: "sans" })).aTraiter).toBe(
+      1,
+    );
+    await prisma.subject.update({
+      where: { id: sujet.id },
+      data: { status: "open" },
+    });
+
     // La tâche faite, la conversation redescend dans « à classer ».
     await prisma.task.update({
       where: { id: tache.id },

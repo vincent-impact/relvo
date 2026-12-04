@@ -33,6 +33,7 @@ type SubjectOption = {
   reference: string;
   title: string;
   folderSlug: string | null;
+  folderColor: string | null;
 };
 
 /** « Aujourd'hui », « Demain », sinon « 12 déc. ». */
@@ -77,12 +78,14 @@ export function TaskSheet({
     id: string;
     title: string;
     folderSlug: string | null;
+    folderColor: string | null;
   } | null>(
     task.subjectId && task.subjectTitle
       ? {
           id: task.subjectId,
           title: task.subjectTitle,
           folderSlug: task.folderSlug ?? null,
+          folderColor: task.folderColor ?? null,
         }
       : null,
   );
@@ -142,7 +145,14 @@ export function TaskSheet({
   function choisirLeSujet(o: SubjectOption | null) {
     const avant = subject;
     setSubject(
-      o ? { id: o.id, title: o.title, folderSlug: o.folderSlug } : null,
+      o
+        ? {
+            id: o.id,
+            title: o.title,
+            folderSlug: o.folderSlug,
+            folderColor: o.folderColor,
+          }
+        : null,
     );
     setPicking(false);
     enregistrer({ subjectId: o?.id ?? null }, () => setSubject(avant));
@@ -202,7 +212,10 @@ export function TaskSheet({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-4 p-5">
+      {/* Une seule colonne, bornée à la largeur de la feuille : un titre de
+          sujet long se tronque, une phrase de Relvo revient à la ligne — rien
+          ne pousse la feuille hors de l'écran. Trop haute, elle défile. */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto p-5">
         {/* En tête : la case, le titre, « Modifier ». La croix du dialog
             occupe le coin, d'où la marge droite. */}
         <DialogHeader className="pr-9">
@@ -239,7 +252,7 @@ export function TaskSheet({
               <>
                 <DialogTitle
                   className={cn(
-                    "min-w-0 flex-1 text-left text-[17px] leading-[22px] font-medium text-noir",
+                    "min-w-0 flex-1 text-left text-[17px] leading-[22px] font-medium wrap-anywhere text-noir",
                     done && "text-gris line-through",
                   )}
                 >
@@ -311,8 +324,10 @@ export function TaskSheet({
                         aria-hidden
                         className="size-2 flex-none rounded-full"
                         style={{
-                          background: folderVisual({ slug: subject.folderSlug })
-                            .color,
+                          background: folderVisual({
+                            slug: subject.folderSlug,
+                            color: subject.folderColor,
+                          }).color,
                         }}
                       />
                       <span className="truncate">{subject.title}</span>
@@ -335,7 +350,7 @@ export function TaskSheet({
             {task.conversationTitle ? (
               <div className="flex items-start gap-3">
                 <dt className="w-[92px] flex-none text-gris">Conversation</dt>
-                <dd className="min-w-0 flex-1">
+                <dd className="min-w-0 flex-1 wrap-anywhere">
                   {conversationHref ? (
                     <Link
                       href={conversationHref}
@@ -353,7 +368,7 @@ export function TaskSheet({
             {task.sourceActor === "ai" && task.relvo ? (
               <div className="flex items-start gap-3">
                 <dt className="w-[92px] flex-none text-gris">Relvo</dt>
-                <dd className="min-w-0 flex-1 text-noir">
+                <dd className="min-w-0 flex-1 wrap-anywhere text-noir">
                   {task.relvo.raison}
                   {task.relvo.provenance ? (
                     <span
@@ -410,7 +425,10 @@ export function TaskSheet({
                       aria-hidden
                       className="size-2 flex-none rounded-full"
                       style={{
-                        background: folderVisual({ slug: o.folderSlug }).color,
+                        background: folderVisual({
+                          slug: o.folderSlug,
+                          color: o.folderColor,
+                        }).color,
                       }}
                     />
                     <span className="truncate font-medium">{o.title}</span>

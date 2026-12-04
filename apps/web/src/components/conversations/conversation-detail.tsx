@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, ChevronRight, X } from "lucide-react";
 import {
   type Picto,
+  ChatsCircle,
   Envelope,
+  ListChecks,
+  Tray,
   Users,
   WhatsappLogo,
 } from "@/components/shared/picto";
@@ -31,7 +34,7 @@ import {
   SubjectPickerDialog,
   type SubjectPickerOption,
 } from "@/components/messages/subject-picker-dialog";
-import { RelvoHeader, SkyTail } from "@/components/layout/relvo-header";
+import { RelvoHeader } from "@/components/layout/relvo-header";
 import { Screen } from "@/components/layout/screen";
 import { RecipientComposer } from "@/components/shared/recipient-composer";
 import { SegTabs } from "@/components/shared/seg-tabs";
@@ -72,10 +75,14 @@ import { cn } from "@/lib/utils";
 //     plusieurs déplie ses participants.
 //   · LA ZONE DE LECTURE RAPIDE, sur le ciel : le rang et la nature, puis
 //     l'actualité — de quoi parlent les derniers échanges.
-//   · TROIS ONGLETS : Fil, Tâches, Sujets. L'onglet Sujets est LE SEUL ENDROIT
-//     OÙ L'ON AFFECTE : « Attacher des messages » y passe le fil en sélection.
-//   · LE COMPOSER EST TOUJOURS LÀ, qu'un sujet porte la conversation ou non —
-//     sauf si elle est ignorée, qui ne reçoit ni n'envoie.
+//   · TROIS ONGLETS : Fil, Tâches, Sujets, chacun avec son pictogramme. L'onglet
+//     Sujets est LE SEUL ENDROIT OÙ L'ON AFFECTE : « Ajouter à un sujet » y
+//     passe le fil en sélection. Sous eux le corps est blanc : le ciel s'arrête
+//     au bord des onglets, il ne reprend pas dans ce qui défile.
+//   · LE COMPOSER EST CELUI DU FIL : il est là qu'un sujet porte la
+//     conversation ou non, et seulement dans l'onglet Fil — on ne répond pas
+//     depuis une liste de tâches ou de sujets. Une conversation ignorée n'en a
+//     pas : elle ne reçoit ni n'envoie.
 
 const CHANNEL_ICON: Record<string, Picto> = {
   email: Envelope,
@@ -472,21 +479,25 @@ export function ConversationDetail({
   // ── Le composer, ancré par-dessus le fil ──
   // Il grandit avec le brouillon : on mesure sa hauteur et le fil se réserve la
   // place, pour que les messages restent lisibles derrière.
-  const composerLa = !ignoree && selection === null;
+  // On mesure SA BOÎTE ENTIÈRE, marges intérieures comprises : la barre
+  // « Répondre » porte la réserve du bas de l'écran dans son padding, et la
+  // mesure du seul contenu laissait le composer recouvrir la fin du fil.
+  const composerLa = !ignoree && selection === null && onglet === "fil";
   const composerRef = useRef<HTMLDivElement>(null);
+  const barreRef = useRef<HTMLDivElement>(null);
   const [composerHeight, setComposerHeight] = useState<number | null>(null);
   useEffect(() => {
-    const el = composerRef.current;
+    const el = composerRef.current ?? barreRef.current;
     if (!el) {
       setComposerHeight(null);
       return;
     }
-    const ro = new ResizeObserver(([entry]) => {
-      setComposerHeight(Math.ceil(entry.contentRect.height));
-    });
+    const mesurer = () => setComposerHeight(Math.ceil(el.offsetHeight));
+    mesurer();
+    const ro = new ResizeObserver(mesurer);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [composerLa, selection]);
+  }, [composerLa, selection, repondre]);
 
   // Les participants d'un groupe ou d'un fil à plusieurs sont REPLIÉS : vingt
   // personnes surchargeraient le ciel. Un appui sur le sélecteur les déplie.
@@ -778,25 +789,36 @@ export function ConversationDetail({
         </RelvoHeader>
         <SegTabs
           overlap
+          fort
           value={onglet}
           onValueChange={(v) => {
             setOnglet(v as Onglet);
             if (v !== "fil") setSelection(null);
           }}
           options={[
-            { value: "fil", label: "Fil" },
-            { value: "taches", label: "Tâches", count: ouvertes || undefined },
+            { value: "fil", label: "Fil", icon: ChatsCircle },
+            {
+              value: "taches",
+              label: "Tâches",
+              icon: ListChecks,
+              count: ouvertes || undefined,
+            },
             {
               value: "sujets",
               label: "Sujets",
+              icon: Tray,
               count: fiche.sujets.length || undefined,
             },
           ]}
         />
       </div>
 
-      <Screen entree bottomInset={composerLa ? composerHeight : 64}>
-        <SkyTail />
+      <Screen
+        entree
+        bottomInset={
+          composerLa || selection ? composerHeight : onglet === "fil" ? 64 : 24
+        }
+      >
         {onglet === "fil" ? (
           <>
             <ConversationThread
@@ -825,11 +847,12 @@ export function ConversationDetail({
         )}
       </Screen>
 
-      {/* En bas : le composer, toujours — ou la barre de sélection pendant
-          qu'on choisit les messages à attacher. Rien si la conversation est
-          ignorée. */}
+      {/* En bas, dans le fil : le composer — ou la barre de sélection pendant
+          qu'on choisit les messages à attacher. Rien dans les onglets Tâches et
+          Sujets, rien si la conversation est ignorée. */}
       {selection ? (
         <div
+          ref={barreRef}
           className="absolute inset-x-0 bottom-0 z-30 bg-white px-4 pt-3 shadow-haut"
           style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)" }}
         >

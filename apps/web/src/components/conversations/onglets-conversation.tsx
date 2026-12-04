@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { TaskItem, type TaskItemData } from "@/components/subject/task-item";
 import { ListPanel } from "@/components/shared/list-panel";
@@ -19,8 +20,8 @@ import { folderVisual } from "@/lib/folders";
 //     interrupteur pour masquer ce qui est terminé.
 //   · SUJETS : LE SEUL ENDROIT OÙ L'ON AFFECTE. Les sujets ouverts et validés
 //     de la conversation, ce qui n'a pas de sujet, « Délier » — un toast
-//     annule — et « Attacher des messages à un sujet », qui fait choisir les
-//     messages dans le fil.
+//     annule — et, EN TÊTE comme tout ajout, « Ajouter à un sujet », qui fait
+//     choisir les messages dans le fil.
 
 export type SujetDeConversationData = {
   id: string;
@@ -129,6 +130,20 @@ export function OngletSujets({
   const rien = sansSujet.messages === 0 && sansSujet.taches === 0;
   return (
     <div className="space-y-2.5 px-4 pt-3">
+      {/* L'ajout, en tête et dans le dessin de tous les ajouts : le « + » dans
+          son disque, puis le mot. Il passe le fil en choix des messages. */}
+      {ignoree ? null : (
+        <button
+          type="button"
+          onClick={onAttacher}
+          className="flex w-full items-center gap-2.5 rounded-(--rayon-carte) border border-(--filet) bg-white px-3.5 py-3 text-left text-[14px] font-medium text-relvo shadow-carte active:bg-relvo-pale"
+        >
+          <span className="grid size-6 flex-none place-items-center rounded-full bg-relvo-pale">
+            <Plus className="size-[15px]" strokeWidth={2.4} />
+          </span>
+          Ajouter à un sujet
+        </button>
+      )}
       {sujets.map((s) => {
         const v = folderVisual({ slug: s.folderSlug, color: s.folderColor });
         return (
@@ -185,21 +200,6 @@ export function OngletSujets({
           Aucun sujet ne porte cette conversation.
         </p>
       ) : null}
-
-      {ignoree ? null : (
-        <>
-          <button
-            type="button"
-            onClick={onAttacher}
-            className="pressable flex h-11 w-full items-center justify-center rounded-(--rayon-pilule) bg-relvo-pale text-[14px] font-medium text-relvo"
-          >
-            Attacher des messages à un sujet
-          </button>
-          <p className="px-2 text-center text-[12px] leading-4 text-gris">
-            Choisissez les messages, puis un sujet existant ou nouveau.
-          </p>
-        </>
-      )}
     </div>
   );
 }
