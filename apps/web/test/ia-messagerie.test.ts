@@ -4,13 +4,9 @@ import {
   ancreDeLaSalve,
   assezDAvisPourIgnorer,
   autourDeLaMention,
-  estDernierDeLaSalve,
   passeSuivante,
-  peutFaireTaire,
 } from "@/server/ia/pipeline/messagerie-regles";
 import { estHistorique } from "@/server/ia/pipeline/rattrapage-regles";
-import { deciderTri } from "@/server/ia/pipeline/decision";
-import type { SortieTri } from "@/server/ia/schemas";
 
 // LE TRI DE LA MESSAGERIE DIRECTE EST TENU PAR UN TEST SUR SES RÈGLES PURES
 // (M7 tranche 11, A8) : la salve (le tri ne se joue que sur le dernier
@@ -19,22 +15,6 @@ import type { SortieTri } from "@/server/ia/schemas";
 // — et la décision du tri, inchangée sur l'e-mail.
 
 const T = (iso: string) => new Date(iso);
-
-describe("messagerie — la salve", () => {
-  it("le tri ne se joue que si le déclencheur est encore le dernier entrant ; sinon il s'efface", () => {
-    expect(
-      estDernierDeLaSalve({ declencheurId: "m3", dernierEntrantId: "m3" }),
-    ).toBe(true);
-    expect(
-      estDernierDeLaSalve({ declencheurId: "m1", dernierEntrantId: "m3" }),
-    ).toBe(false);
-    expect(
-      estDernierDeLaSalve({ declencheurId: "m1", dernierEntrantId: null }),
-    ).toBe(false);
-    // Quarante-cinq secondes : le temps qu'une salve WhatsApp arrive.
-    expect(MESSAGERIE.attenteSalveMs).toBe(60_000);
-  });
-});
 
 describe("messagerie — l'ancre de l'écoute", () => {
   const fenetre = 2 * 60 * 60 * 1000;
@@ -91,73 +71,6 @@ describe("messagerie — l'ancre de l'écoute", () => {
   });
 });
 
-describe("messagerie — ce qui fait taire, par canal", () => {
-  it("sur l'e-mail, un « rien à faire » sûr fait taire quelle que soit la nature", () => {
-    for (const nature of [
-      "professionnel",
-      "publicite",
-      "automatique",
-      "personnel",
-    ] as const) {
-      expect(
-        peutFaireTaire({ canal: "email", nature, confiance: "haute" }),
-      ).toBe(true);
-    }
-    expect(
-      peutFaireTaire({
-        canal: "email",
-        nature: "publicite",
-        confiance: "moyenne",
-      }),
-    ).toBe(false);
-  });
-
-  it("sur WhatsApp, seuls la publicité, l'automatique et l'indésirable mettent en sourdine ; un « merci » professionnel ou personnel laisse le fil vivant", () => {
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: "publicite",
-        confiance: "haute",
-      }),
-    ).toBe(true);
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: "automatique",
-        confiance: "haute",
-      }),
-    ).toBe(true);
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: "indesirable",
-        confiance: "haute",
-      }),
-    ).toBe(true);
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: "professionnel",
-        confiance: "haute",
-      }),
-    ).toBe(false);
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: "personnel",
-        confiance: "haute",
-      }),
-    ).toBe(false);
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: "publicite",
-        confiance: "basse",
-      }),
-    ).toBe(false);
-  });
-});
-
 describe("messagerie — l'historique par la date de connexion du canal", () => {
   it("un message daté d'avant la connexion du numéro est de l'historique rejoué ; daté d'après, c'est du courrier vivant", () => {
     const connecteLe = T("2026-10-20T10:00:00Z");
@@ -167,54 +80,16 @@ describe("messagerie — l'historique par la date de connexion du canal", () => 
   });
 });
 
-describe("messagerie — la décision du tri ne change pas sur l'e-mail", () => {
-  const rienAFaire: SortieTri = {
-    action: "rien_a_faire",
-    nature: "professionnel",
-    confiance: "haute",
-    raison: "Un remerciement, rien à faire.",
-    domaine: null,
-    domaine_propose: null,
-    sujet_existant: null,
-    titre: null,
-    priorite: "normal",
-  };
-
-  it("« rien à faire » professionnel en confiance haute reste une décision d'ignorer ; c'est le canal, après, qui dit si elle s'applique", () => {
-    const decision = deciderTri(rienAFaire);
-    expect(decision.type).toBe("ignorer");
-    expect(
-      peutFaireTaire({
-        canal: "email",
-        nature: rienAFaire.nature,
-        confiance: rienAFaire.confiance,
-      }),
-    ).toBe(true);
-    expect(
-      peutFaireTaire({
-        canal: "whatsapp",
-        nature: rienAFaire.nature,
-        confiance: rienAFaire.confiance,
-      }),
-    ).toBe(false);
-  });
-});
-
-describe("messagerie — il faut une série d'avis pour ignorer un interlocuteur (M25.11)", () => {
+describe("messagerie — il faut une série d'avis pour ignorer un groupe (M25.11)", () => {
   it("le seuil est de trois « rien à faire » sûrs d'affilée", () => {
     expect(MESSAGERIE.verdictsAvantIgnorance).toBe(3);
   });
 
-  it("sur WhatsApp, ni la première ni la deuxième salve n'ignorent ; la troisième, oui", () => {
-    expect(assezDAvisPourIgnorer({ canal: "whatsapp", serie: 1 })).toBe(false);
-    expect(assezDAvisPourIgnorer({ canal: "whatsapp", serie: 2 })).toBe(false);
-    expect(assezDAvisPourIgnorer({ canal: "whatsapp", serie: 3 })).toBe(true);
-    expect(assezDAvisPourIgnorer({ canal: "whatsapp", serie: 7 })).toBe(true);
-  });
-
-  it("sur l'e-mail, un seul avis sûr suffit : c'est un fil qu'on écarte, pas une personne", () => {
-    expect(assezDAvisPourIgnorer({ canal: "email", serie: 1 })).toBe(true);
-    expect(assezDAvisPourIgnorer({ canal: "email", serie: 0 })).toBe(true);
+  it("ni la première ni la deuxième lecture n'ignorent ; la troisième, oui", () => {
+    expect(assezDAvisPourIgnorer({ serie: 1 })).toBe(false);
+    expect(assezDAvisPourIgnorer({ serie: 2 })).toBe(false);
+    expect(assezDAvisPourIgnorer({ serie: 3 })).toBe(true);
+    expect(assezDAvisPourIgnorer({ serie: 7 })).toBe(true);
   });
 });
 

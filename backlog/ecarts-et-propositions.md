@@ -2346,6 +2346,32 @@ partiront avec les autres colonnes mortes, en un second déploiement.
 **Gardé aussi, sur le même comptage** : l'e-mail par l'agrégateur et la migration vers Gmail —
 six boîtes, toutes vivantes, passent encore par lui.
 
+### Le tri ne lit plus que la mention d'un groupe
+
+**`tranché`** par le dirigeant · Le 2026-12-15, suite du même allègement. Depuis que tout
+compte passe par la lecture, le tri n'était plus atteint que par un message qui interpelle le
+dirigeant dans un groupe ; tout ce qu'il portait pour l'e-mail et pour le fil avec une personne
+ne s'exécutait plus.
+
+**Retiré** : dans le tri, la branche e-mail, le filtre de bruit appliqué par lui, la décision
+par le profil de l'expéditeur — rattacher ou ignorer sans appel (`pipeline/expediteur.ts`) —,
+la mise en sourdine sur un avis sûr et ses règles par canal, le contrôle de fin de salve ; les
+signaux d'automate poussés au modèle comme indices. La réception d'un e-mail appelle la lecture
+directement, sans passer par le tri. `conception/05-ia.md` (§1, §1.2, §5.6, §9.2, §9.5) dit
+désormais ce qui range un e-mail et un fil direct, et ce qui fait taire une source : la série de
+la lecture, seule.
+
+**Gardé** : le tri d'une mention, le jugement d'un groupe, ses deux lectures du jour, la
+structuration et la relecture — la chaîne des groupes, dont le sort est une décision de
+produit. Le filtre de la publicité, que la lecture applique. Le profil de l'expéditeur dans le
+domaine, que la structuration lit encore, et la forme « hors groupe » du contexte du tri, que
+seul son banc d'essai emprunte : ils partiront avec ce qui les tient.
+
+**Ce qui reste dû** : `05-ia.md` décrit encore, hors de ces passages, l'avis et la frontière de
+confiance du tri comme s'ils valaient pour tout le courrier (§1.1, §2, §4, §5) ; il n'a pas de
+section qui pose la lecture en cinq questions pour elle-même. C'est une récriture, pas une
+retouche.
+
 ---
 
 ## Propositions

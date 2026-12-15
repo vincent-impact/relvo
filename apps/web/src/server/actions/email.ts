@@ -97,10 +97,9 @@ export async function sendEmailReplyAction(
 
 /**
  * Ce que Relvo relit après un envoi, hors du chemin de la réponse (le compte
- * se lit AVANT le différé). Avec un sujet : sa relecture — qui passe la main à
- * la lecture pour un compte basculé. Sans sujet (M32.10) : la lecture de la
- * conversation, qui ne lit que pour un compte basculé ; ailleurs le message
- * reste simplement sans sujet.
+ * se lit AVANT le différé). Avec un sujet : sa relecture, qui passe la main à
+ * la lecture hors d'un groupe. Sans sujet (M32.10) : la lecture de la
+ * conversation.
  */
 export async function relireApresEnvoi(
   subjectId: string | null,

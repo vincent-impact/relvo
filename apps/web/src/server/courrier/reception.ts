@@ -9,8 +9,6 @@ import { tenantDb } from "@/lib/tenant-db";
 import { expireTenantData } from "@/server/cached";
 import { lireConversation } from "@/server/ia/pipeline/lecture";
 import { estHistorique } from "@/server/ia/pipeline/rattrapage-regles";
-import { relireSujet } from "@/server/ia/pipeline/relecture";
-import { trierConversation } from "@/server/ia/pipeline/tri";
 import { stockerPiecesJointes } from "./pieces-jointes";
 import type { Boite, CourrierEntrant, FournisseurCourrier } from "./types";
 
@@ -163,51 +161,26 @@ export async function recevoirCourrier(
     return { ...bilan, historique: true };
   }
 
+  // LA LECTURE (M31.10) — APRÈS la réponse HTTP, une fois par message. Reçu
+  // ou envoyé depuis un client de messagerie, même chemin : un envoi est
+  // souvent ce qui règle une tâche. Elle revérifie tout et n'échoue jamais
+  // vers l'appelant.
   const { accountId } = boite;
-  const { messageId, conversationId, subjectId } = range;
-  if (courrier.nature === "recu" && !subjectId) {
-    // Tri automatique (M7, tranche 4) — APRÈS la réponse HTTP, une fois par
-    // message, et seulement si aucun sujet n'a capté le message au rangement.
-    // Le pipeline revérifie tout et n'échoue jamais vers l'appelant.
-    const entetes = courrier.entetes;
-    after(async () => {
-      const resultat = await trierConversation({
-        accountId,
-        conversationId,
-        messageId,
-        entetes,
-      });
-      console.info("[ia] tri", { accountId, messageId, ...resultat });
+  const { messageId, conversationId } = range;
+  const entetes = courrier.nature === "recu" ? courrier.entetes : undefined;
+  after(async () => {
+    const resultat = await lireConversation({
+      accountId,
+      conversationId,
+      messageId,
+      entetes,
     });
-  } else if (subjectId) {
-    // Capté par un sujet au rangement (écoute du fil, réouverture mécanique) :
-    // Relvo relit le sujet à sa lumière — reçu, ou envoyé d'ailleurs (05 §4.1).
-    // Un envoi sans sujet reste dans sa conversation : rien ne se trie sur un
-    // envoi seul.
-    after(async () => {
-      const resultat = await relireSujet({ accountId, subjectId, messageId });
-      console.info(
-        courrier.nature === "envoye"
-          ? "[ia] relecture après envoi"
-          : "[ia] relecture",
-        { accountId, messageId, ...resultat },
-      );
-    });
-  } else if (courrier.nature === "envoye") {
-    // Un envoi sans sujet (M31.10) : il se lit comme un message reçu — même
-    // chemin : c'est souvent lui qui règle une tâche.
-    after(async () => {
-      const resultat = await lireConversation({
-        accountId,
-        conversationId,
-        messageId,
-      });
-      console.info("[ia] lecture après envoi", {
-        accountId,
-        messageId,
-        ...resultat,
-      });
-    });
-  }
+    console.info(
+      courrier.nature === "envoye"
+        ? "[ia] lecture après envoi"
+        : "[ia] lecture",
+      { accountId, messageId, ...resultat },
+    );
+  });
   return bilan;
 }

@@ -18,16 +18,15 @@ import { lireConversation, type ResultatLecture } from "./lecture";
 import { retenirRelecture, type CadreRelecture } from "./proposition";
 import { entreesDuContexte } from "./structuration";
 
-// LA RELECTURE EN PRODUCTION (M7, tranche 6 — M7.9, M7.11) : « Relvo suit
-// le sujet ». UN SEUL appel quand un message ENTRANT arrive sur un sujet
-// suivi — capté au rangement par l'écoute du fil, rattaché par le tri, ou
-// arrivé sur un sujet validé que la mécanique vient de rouvrir — ET quand le
-// dirigeant ENVOIE une réponse depuis Relvo (retour du second essai réel,
-// 2026-09-16 : la tâche se cochait, la fiche disait encore « valider le
-// devis »). La correspondance tâche ↔ envoi et le marqueur « En attente »
-// restent mécaniques (05 §3.2, §5.3) ; l'appel ne sert qu'à réécrire la
-// situation. Le poste le plus fréquent du pipeline (05 §1) : son contexte est
-// le plus borné.
+// LA RELECTURE EN PRODUCTION (M7.9, M7.11, M31.11) : « Relvo suit le sujet »
+// d'un GROUPE de messagerie. UN SEUL appel quand un message arrive sur un
+// sujet qui écoute le groupe — capté au rangement par l'écoute, ou rattaché
+// par le tri d'une mention — et quand le dirigeant y répond. Hors groupe, il
+// n'y a pas de relecture : le message se lit par la lecture en cinq questions
+// (`parLaLecture`), y compris quand il porte déjà un sujet — une réponse
+// envoyée depuis une tâche. La correspondance tâche ↔ envoi et le marqueur
+// « En attente » restent mécaniques (05 §3.2, §5.3) ; l'appel ne sert qu'à
+// réécrire la situation.
 //
 // Ordre, et ce que chaque étape garantit :
 //   1. Assistant actif, inférence joignable, idempotence PAR MESSAGE — sinon
@@ -114,13 +113,12 @@ async function parLaLecture(args: {
 }
 
 /**
- * La relecture d'un fil de MESSAGERIE suivi (M7 tranche 11) — même discipline
- * de salve que le tri : un message capté par l'écoute, reçu ou envoyé depuis
- * le téléphone, attend la fin de la salve, puis ne relit que s'il est encore
- * le DERNIER message de la conversation ; sinon il s'efface, et c'est le
- * message suivant qui portera la relecture — une salve, un tour. Le modèle
- * voit la salve entière : la fiche garde les messages antérieurs, le dernier
- * est poussé à part.
+ * La relecture d'un GROUPE suivi, avec la discipline de la salve : un message
+ * capté par l'écoute, reçu ou envoyé depuis le téléphone, attend la fin de la
+ * salve, puis ne relit que s'il est encore le DERNIER message de la
+ * conversation ; sinon il s'efface, et c'est le message suivant qui portera
+ * la relecture — une salve, un tour. Le modèle voit la salve entière : la
+ * fiche garde les messages antérieurs, le dernier est poussé à part.
  */
 export async function relireApresSalve(args: {
   accountId: string;

@@ -245,11 +245,7 @@ export async function executerTranche(
         salve.tries += 1;
         salve.cout += r.coutEur;
         if (r.issue === "ouvert") salve.ouverts += 1;
-        if (
-          r.issue === "ignore" ||
-          r.issue === "bruit-deterministe" ||
-          r.issue === "source-ecartee"
-        ) {
+        if (r.issue === "ignore" || r.issue === "bruit-deterministe") {
           salve.ignores += 1;
         }
       };

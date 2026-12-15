@@ -2,20 +2,19 @@
 // dispositif) — AVANT tout appel au modèle, zéro jeton. Un en-tête de
 // désabonnement, un envoi marqué « bulk », un lien de désabonnement en fin de
 // message : ces fils ne sollicitent personne et ne prolongent aucun sujet. Ils
-// reçoivent un avis « rien à faire · publicité » avec sa règle, et la source
-// est mise en sourdine.
+// reçoivent un avis « rien à faire · publicité » avec sa règle, restent sans
+// sujet, et allongent la série qui fait ignorer la conversation
+// (`serieFaitIgnorer`, `../lecture/sans-appel`).
 //
 // Les signaux d'AUTOMATE — expéditeur sans réponse possible, en-tête
-// auto-submitted, objet d'accusé ou de réponse automatique — ne concluent
-// PLUS ici : une confirmation de commande ou un accusé de réception est
-// souvent le message qu'un sujet ouvert ATTENDAIT, et seul le modèle, qui voit
-// les sujets ouverts, peut le rattacher (`05 §1.2`). Ils sont relevés par
-// `signauxAutomatiques` et poussés au modèle comme indices : la nature
-// « automatique » lui coûte alors une ligne, et le rattachement reste possible.
+// auto-submitted, objet d'accusé ou de réponse automatique — ne concluent PAS
+// ici : une confirmation de commande ou un accusé de réception est souvent le
+// message qu'un sujet ouvert ATTENDAIT, et seul le modèle, qui voit les sujets
+// ouverts, peut le rattacher (`05 §1.2`).
 //
 // Module PUR, sans base ni fournisseur. Les règles sont volontairement
 // PRUDENTES : dans le doute, on laisse passer au modèle — un vrai message
-// mis en sourdine coûte plus cher qu'un appel de tri.
+// écarté coûte plus cher qu'une lecture.
 
 export type EntreeBruit = {
   /** Adresse brute de l'expéditeur. */
@@ -39,33 +38,6 @@ export type VerdictBruit = {
   raison: string;
 };
 
-/** Parties locales d'adresses qui ne lisent jamais de réponse. */
-const EXPEDITEUR_SANS_REPONSE: readonly RegExp[] = [
-  /^(no|ne)[-_.]?(t)?[-_.]?(reply|repondre|répondre)/i,
-  /^do[-_.]?not[-_.]?(reply|repondre|répondre)/i,
-  /^nepasrepondre/i,
-  /^(ne[-_.]?pas[-_.]?repondre|ne[-_.]?pas[-_.]?répondre)/i,
-  /^mailer[-_.]?daemon$/i,
-  /^postmaster$/i,
-  /^(bounce|bounces)(\W|$)/i,
-  /^(notification|notifications|notify|alert|alerts|alerte|alertes)(\W|$)/i,
-  /^(newsletter|newsletters|news|mailing|marketing|promo|promotions?)(\W|$)/i,
-  /^(auto|automated|automatique|robot|daemon|system)(\W|$)/i,
-];
-
-/** Objets d'accusés et de réponses automatiques, français et anglais. */
-const OBJET_AUTOMATIQUE: readonly RegExp[] = [
-  /^(re\s*:\s*)?(réponse|reponse) automatique/i,
-  /^(re\s*:\s*)?automatic reply/i,
-  /^(re\s*:\s*)?auto(matic)?[- ]?(reply|response)/i,
-  /^(re\s*:\s*)?out of (the )?office/i,
-  /^(re\s*:\s*)?absen(ce|t) du bureau/i,
-  /^(re\s*:\s*)?accusé de réception/i,
-  /^(re\s*:\s*)?(delivery status notification|undeliverable|undelivered mail|mail delivery (failed|failure))/i,
-  /^(re\s*:\s*)?(échec|echec) de (la )?(remise|livraison)/i,
-  /^(re\s*:\s*)?(notification de )?non[- ]remise/i,
-];
-
 /** Formules de désabonnement — cherchées en FIN de message, avec un lien. */
 const DESABONNEMENT: RegExp =
   /(se |vous )?d[ée]sabonner|d[ée]sinscri(re|ption)|unsubscribe|ne plus recevoir (ces|nos|les) (e-?mails|messages|communications)|g[ée]rer (vos|mes) (pr[ée]f[ée]rences|abonnements)|manage (your )?(preferences|subscription)/i;
@@ -77,12 +49,6 @@ function entete(entetes: EntreeBruit["entetes"], nom: string): string | null {
   const v = entetes[nom];
   if (v === undefined) return null;
   return Array.isArray(v) ? v.join(", ") : String(v);
-}
-
-function partieLocale(adresse: string | null): string {
-  const a = (adresse ?? "").trim().toLowerCase();
-  const at = a.indexOf("@");
-  return at > 0 ? a.slice(0, at) : a;
 }
 
 /**
@@ -126,27 +92,4 @@ export function detecterBruitDeterministe(e: EntreeBruit): VerdictBruit | null {
   }
 
   return null;
-}
-
-/**
- * Les indices d'AUTOMATE, en clair, pour le modèle — jamais une conclusion.
- * Vide quand rien ne le signale.
- */
-export function signauxAutomatiques(e: EntreeBruit): string[] {
-  const signaux: string[] = [];
-  const auto = entete(e.entetes, "auto-submitted");
-  if (auto && !/^no$/i.test(auto.trim())) {
-    signaux.push(
-      "l'e-mail est marqué « émis automatiquement » par son en-tête",
-    );
-  }
-  const locale = partieLocale(e.adresse);
-  if (locale && EXPEDITEUR_SANS_REPONSE.some((re) => re.test(locale))) {
-    signaux.push(`l'expéditeur ne lit pas les réponses (${locale}@…)`);
-  }
-  const objet = (e.objet ?? "").trim();
-  if (objet && OBJET_AUTOMATIQUE.some((re) => re.test(objet))) {
-    signaux.push("l'objet est celui d'un accusé ou d'une réponse automatique");
-  }
-  return signaux;
 }

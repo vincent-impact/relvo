@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  detecterBruitDeterministe,
-  signauxAutomatiques,
-} from "@/server/ia/pipeline/bruit";
+import { detecterBruitDeterministe } from "@/server/ia/pipeline/bruit";
 
 // LE FILTRE DÉTERMINISTE DE LA PUBLICITÉ (M7 tranche 4, 05 §9.5) : un envoi
 // en masse n'appelle pas le modèle. Les signaux d'AUTOMATE, eux, ne concluent
@@ -33,7 +30,7 @@ describe("filtre déterministe de la publicité", () => {
     ).toBeNull();
   });
 
-  it("un expéditeur sans réponse possible ne conclut plus : il est signalé au modèle", () => {
+  it("un expéditeur sans réponse possible ne conclut pas : c'est à la lecture de juger", () => {
     for (const adresse of [
       "noreply@banque.fr",
       "no-reply@uber.com",
@@ -48,23 +45,10 @@ describe("filtre déterministe de la publicité", () => {
         detecterBruitDeterministe({ ...base, adresse }),
         adresse,
       ).toBeNull();
-      expect(signauxAutomatiques({ ...base, adresse }), adresse).toHaveLength(
-        1,
-      );
     }
-    expect(signauxAutomatiques(base)).toEqual([]);
   });
 
-  it("ne confond pas « info@ » ou « contact@ » avec un automate", () => {
-    expect(
-      signauxAutomatiques({ ...base, adresse: "info@packplus.fr" }),
-    ).toEqual([]);
-    expect(
-      signauxAutomatiques({ ...base, adresse: "contact@climapro.fr" }),
-    ).toEqual([]);
-  });
-
-  it("un accusé ou une réponse automatique à l'objet est signalé, jamais conclu", () => {
+  it("un accusé ou une réponse automatique à l'objet n'est jamais conclu", () => {
     for (const objet of [
       "Réponse automatique : Rupture sauce blanche",
       "Automatic reply: Devis",
@@ -74,9 +58,6 @@ describe("filtre déterministe de la publicité", () => {
       "Échec de la remise",
     ]) {
       expect(detecterBruitDeterministe({ ...base, objet }), objet).toBeNull();
-      expect(signauxAutomatiques({ ...base, objet })[0], objet).toContain(
-        "accusé",
-      );
     }
   });
 
@@ -112,15 +93,6 @@ describe("filtre déterministe de la publicité", () => {
         entetes: { "auto-submitted": "auto-replied" },
       }),
     ).toBeNull();
-    expect(
-      signauxAutomatiques({
-        ...base,
-        entetes: { "auto-submitted": "auto-replied" },
-      }),
-    ).toHaveLength(1);
-    expect(
-      signauxAutomatiques({ ...base, entetes: { "auto-submitted": "no" } }),
-    ).toEqual([]);
     expect(
       detecterBruitDeterministe({ ...base, entetes: { precedence: "bulk" } }),
     ).toMatchObject({ nature: "publicite", regle: "en-tete-precedence" });

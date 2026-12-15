@@ -218,7 +218,7 @@ export async function lireLeGroupe(args: {
       return { issue: "avis-seul", detail: decision.motif, coutEur, lecture };
     }
     if (decision.type === "ignorer") {
-      if (!assezDAvisPourIgnorer({ canal: "whatsapp", serie: noiseStreak })) {
+      if (!assezDAvisPourIgnorer({ serie: noiseStreak })) {
         return {
           issue: "avis-seul",
           detail: "serie-trop-courte",

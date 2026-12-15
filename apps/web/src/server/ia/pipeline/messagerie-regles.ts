@@ -1,23 +1,11 @@
 import { LECTURE_GROUPES, MESSAGERIE } from "../config";
 
-// Les RÈGLES du tri de la messagerie directe (M7, tranche 11), pures et
-// testées sans base : la salve, l'ancre de l'écoute, ce qui fait taire par
-// canal. Le pipeline les applique ; il ne les redéfinit pas. La reconnaissance
+// Les RÈGLES de la messagerie, pures et testées sans base : l'ancre de
+// l'écoute, la fenêtre autour d'une mention, la série d'avis qui fait ignorer,
+// les passes de la lecture des groupes. Le pipeline les applique ; il ne les
+// redéfinit pas. La reconnaissance
 // d'un message d'historique est celle de l'e-mail (`estHistorique`,
 // `./rattrapage-regles`), appliquée à la date de connexion du canal.
-
-/**
- * Le tri d'un message ne se joue que si ce message est encore le DERNIER
- * ENTRANT de sa conversation après l'attente de la salve : sinon un message
- * plus récent l'a rejoint, et c'est son webhook qui portera le tri — une
- * salve, un tour.
- */
-export function estDernierDeLaSalve(args: {
-  declencheurId: string;
-  dernierEntrantId: string | null;
-}): boolean {
-  return args.dernierEntrantId === args.declencheurId;
-}
 
 export type MessageDeSalve = {
   id: string;
@@ -73,52 +61,18 @@ export function autourDeLaMention<T extends { id: string; recuLe: string }>(
   return tries.slice(Math.max(0, i - MENTION_AVANT), i + MENTION_APRES + 1);
 }
 
-export type Canal = "email" | "whatsapp";
-
 /**
- * Relvo a-t-il assez d'avis pour IGNORER la source (M25.11) ? Ignorer, c'est ne
- * plus importer : sur la messagerie, où l'on ignore une PERSONNE et non un fil,
- * il faut une série d'avis « rien à faire » sûrs — celui qui vient d'être posé
- * compris. Sur l'e-mail, un avis sûr suffit : c'est le fil qu'on écarte.
+ * Relvo a-t-il assez d'avis pour IGNORER un groupe (M25.11) ? Ignorer, c'est ne
+ * plus importer : il faut une série de lectures « rien à faire » sûres — celle
+ * qui vient d'être posée comprise. Hors groupe, la série est celle de la
+ * lecture (`serieFaitIgnorer`, `../lecture/sans-appel`).
  */
 export function assezDAvisPourIgnorer(args: {
-  canal: Canal;
   /** La série de « rien à faire » sûrs, avis courant compris. */
   serie: number;
   seuil?: number;
 }): boolean {
-  if (args.canal === "email") return true;
   return args.serie >= (args.seuil ?? MESSAGERIE.verdictsAvantIgnorance);
-}
-export type NatureAvis =
-  | "professionnel"
-  | "publicite"
-  | "automatique"
-  | "personnel"
-  | "indesirable";
-export type ConfianceAvis = "haute" | "moyenne" | "basse";
-
-/**
- * Un « rien à faire » sûr fait-il TAIRE la source ? Sur l'e-mail, la règle de
- * `05 §9.5` : oui en confiance haute, quelle que soit la nature — une
- * newsletter, un accusé, un fil personnel n'ont pas à rester à trier. Sur un
- * fil WhatsApp direct, un « merci, bonne journée » n'est pas une raison de ne
- * plus écouter un client : seuls la publicité, l'automatique et l'indésirable
- * mettent en sourdine ; le professionnel et le personnel n'écrivent que
- * l'avis, la conversation reste vivante.
- */
-export function peutFaireTaire(args: {
-  canal: Canal;
-  nature: NatureAvis;
-  confiance: ConfianceAvis;
-}): boolean {
-  if (args.confiance !== "haute") return false;
-  if (args.canal === "email") return true;
-  return (
-    args.nature === "publicite" ||
-    args.nature === "automatique" ||
-    args.nature === "indesirable"
-  );
 }
 
 /**
