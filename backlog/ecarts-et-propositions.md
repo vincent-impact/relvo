@@ -2372,6 +2372,27 @@ confiance du tri comme s'ils valaient pour tout le courrier (§1.1, §2, §4, §
 section qui pose la lecture en cinq questions pour elle-même. C'est une récriture, pas une
 retouche.
 
+### Quatre colonnes mortes du compte sont retirées
+
+**`tranché`** par le dirigeant · Le 2026-12-15, suite du même allègement. `followed_seen_at` et
+`ignored_seen_at` — les repères de visite des listes de conversations, d'avant les totaux — et
+`bascule_at`, `bascule_started_at` — le passage d'un compte au modèle « une conversation par
+personne » et son verrou — n'étaient plus lues ni écrites par rien.
+
+**En deux déploiements, dans cet ordre** : d'abord la version dont le schéma ne les nomme
+plus, ensuite la migration qui les retire. Le client de la version qui sert nomme chaque
+colonne du schéma dans toute lecture d'un compte ; retirer une colonne sous lui le casse le
+temps du build. La règle vaut pour tout retrait de colonne.
+
+**Ce qui n'est pas retiré, et pourquoi.** Des colonnes que rien ne lit ni n'écrit, mais que la
+conception décrit comme à venir : l'origine du contenu d'un message (`content_origin`, la
+transcription d'un vocal), le résumé et l'analyse d'une pièce jointe (`ai_summary`,
+`ai_analysis` et leurs dates), la copie d'inférence d'une connaissance (`provider_file_id`),
+la date des préférences observées. Et `triage_hint`, que `02` garde exprès « pour
+l'historique ». Les retirer, c'est renoncer à ces fonctions ou à cet historique : une décision
+de produit. Restent aussi les colonnes écrites sans être relues, les drapeaux `is_active`
+jamais modifiés et les valeurs d'énumérés que rien ne produit.
+
 ---
 
 ## Propositions

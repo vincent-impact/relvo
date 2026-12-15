@@ -34,9 +34,6 @@ import { fournisseurDonneLeFil, genreDeLaCle } from "./identite-email";
 //   · L'ÉVÉNEMENT À LIRE (M31.10) : l'e-mail qui vient d'arriver, ou la salve
 //     de messagerie depuis la dernière lecture, avec ce que le code sait de
 //     sa conversation — qui parle, ses tâches ouvertes, le fil de l'e-mail.
-//
-// ⚠️ Elles ne servent que la lecture d'un compte BASCULÉ (`Account.basculeAt`),
-// et aucun ne l'est.
 
 /** Miroir structurel de `CompteLecture` (application). */
 export type LectureAccountProjection = {

@@ -367,12 +367,6 @@ model Account {
   /// assistant. Réglage de l'utilisateur (Préférences) ; un administrateur
   /// peut le couper à tout moment depuis le backoffice.
   assistantEnabled      Boolean     @default(true) @map("assistant_enabled")
-  /// PLUS LUES (M32.1) : la liste de Conversations montre des totaux, plus
-  /// des pastilles qui tombent à la visite. Les deux colonnes restent le temps
-  /// d'un déploiement — les retirer avec le code qui les lisait couperait les
-  /// lectures du compte pendant la bascule de version.
-  followedSeenAt        DateTime?   @map("followed_seen_at")
-  ignoredSeenAt         DateTime?   @map("ignored_seen_at")
   /// Dernier passage sur l'accueil : borne « depuis votre dernière visite » des
   /// dernières nouvelles (05 §11.12). Avance quand l'accueil est vu ; une visite
   /// n'est pas une décision, elle n'est pas journalisée.
@@ -391,13 +385,6 @@ model Account {
   /// Compte de test, marqué depuis le backoffice (M21.4) pour le distinguer des
   /// vrais dans les listes et les coûts. Journalisé.
   isTest                Boolean     @default(false) @map("is_test")
-  /// Le jour où le compte est passé au modèle « une conversation par
-  /// personne » (M30, M31.10). ⚠️ Plus lue ni écrite : tout compte y est. La
-  /// colonne attend son retrait du schéma.
-  basculeAt             DateTime?   @map("bascule_at")
-  /// Le verrou du passage d'un compte. ⚠️ Plus lue ni écrite, comme
-  /// `bascule_at` : elle attend son retrait du schéma.
-  basculeStartedAt      DateTime?   @map("bascule_started_at")
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 

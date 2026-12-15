@@ -61,9 +61,6 @@ import {
 // priorité, l'attente d'un tiers, son résumé qui tient lieu de « où on en
 // est », et la fiche du contact. La prochaine étape et l'échéance ne
 // s'écrivent plus : elles se lisent des tâches ouvertes.
-//
-// ⚠️ Elle n'écrit que pour un compte BASCULÉ (`Account.basculeAt`) : c'est la
-// lecture en production qui l'appelle, et aucun compte ne l'est.
 
 /** Deux actualités disent-elles la même chose, date comprise ? */
 function memeActualite(a: ActualiteTenue | null, b: ActualiteTenue | null) {
