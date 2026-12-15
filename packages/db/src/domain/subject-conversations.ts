@@ -15,7 +15,7 @@ import {
   designerConversation,
   resolveConversation,
 } from "./conversations";
-import { attacherMessages, delierConversation } from "./affectation";
+import { attacherMessages } from "./affectation";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { genreDeLaCle } from "./identite-email";
@@ -453,76 +453,6 @@ export async function attachConversationToSubjectFromMessage(
     anchorMessageId: message.id,
   });
   return { subjectId };
-}
-
-/**
- * Détacher une conversation d'un sujet, c'est la DÉLIER (`./affectation`,
- * M30.5) : ses messages en sortent, pièces et tâches avec eux.
- */
-export async function detachConversationFromSubject(
-  db: TenantDb,
-  subjectId: string,
-  conversationId: string,
-) {
-  return delierConversation(db, { subjectId, conversationId });
-}
-
-/**
- * « Arrêter l'écoute » d'un fil de MESSAGERIE (onglet Messagerie de la fiche,
- * M6quater) — pose la BORNE DE FIN (`closingMessageId`) sur le dernier message
- * couvert : les messages postérieurs retomberont orphelins, mais le passé reste
- * rattaché et la liaison SUBSISTE (le « N sujets passés » de la conversation en
- * dépend). C'est le pendant MANUEL et par-conversation de
- * `closeListeningsForSubject` (déclenché, lui, par un changement de statut).
- *
- * ⚠️ Réservé à la messagerie : un fil e-mail EST le sujet, il n'a pas de borne de
- * fin — pour le retirer d'un sujet, c'est `detachConversationFromSubject`
- * (rattrapage d'erreur). Si l'écoute ne couvre encore AUCUN message (rattachée
- * mais rien reçu), il n'y a rien à borner : on retire simplement la liaison.
- */
-export async function stopListeningOnConversation(
-  db: TenantDb,
-  subjectId: string,
-  conversationId: string,
-) {
-  const link = assertFound(
-    await db.subjectConversation.findFirst({
-      where: {
-        subjectId,
-        conversationId,
-        conversation: {
-          is: { type: { not: ConversationType.email_subject } },
-        },
-      },
-      include: { conversation: { select: { title: true } } },
-    }),
-    "Écoute",
-  );
-  const last = await db.message.findFirst({
-    where: { subjectId, conversationId },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true },
-  });
-  return db.$transaction(async (tx) => {
-    if (last) {
-      await tx.subjectConversation.updateMany({
-        where: { id: link.id },
-        data: { closingMessageId: last.id },
-      });
-    } else {
-      await tx.subjectConversation.deleteMany({ where: { id: link.id } });
-    }
-    await logEvent(tx as Tx, {
-      entityType: "subject",
-      entityId: subjectId,
-      subjectId,
-      eventType: EVENT_TYPES.listeningClosed,
-      title: `Écoute arrêtée — ${link.conversation.title}`,
-      actor: "user",
-      metadata: { conversationId },
-    });
-    return { id: link.id };
-  });
 }
 
 /**

@@ -290,7 +290,6 @@ function ConversationRow({
               « Ignorées », à la place : qui a ignoré, et la nature. */}
           {data.ignored ? (
             <AvisBadges
-              relvo={null}
               ignore={data.ignore}
               canal={data.channelType}
               className="mt-1.5"

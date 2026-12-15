@@ -55,8 +55,6 @@ export function NavVisibilityProvider({
   );
 }
 
-export const useNavHidden = () => useContext(Ctx).hidden;
-
 export function useNavScroll() {
   const { onScroll, reset } = useContext(Ctx);
   return { onScroll, reset };

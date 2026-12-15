@@ -12,33 +12,11 @@ import type { TrouData } from "@/lib/trou";
 import { formatRelative } from "@/lib/display";
 
 // ── Ce que Relvo a conclu sur un fil (M7) ───────────────────────────────────
-// Deux informations, jamais mêlées — deux badges à l'écran (`avis-badges`) :
-//   · le CONSEIL : ce que Relvo en ferait. C'est lui qui guide d'un coup
-//     d'œil ; il n'a de sens que tant que la conversation est à trier — une
-//     conversation ignorée n'attend plus d'avis.
-//   · la NATURE : de quoi il s'agit (professionnel, publicité…). Elle se lit
-//     partout où l'avis s'affiche, « à trier » comme « ignorées ».
-// Les mots sont ceux de l'utilisateur, en un seul endroit, jamais ceux du
-// modèle ni de la base : « bruit » ne s'affiche nulle part.
-
-/** Ce que Relvo en ferait. Sans avis, il n'a pas lu la conversation. */
-export type Conseil = "traiter" | "ignorer";
-
-export const CONSEIL_LABELS: Record<Conseil, string> = {
-  traiter: "À traiter",
-  ignorer: "À ignorer",
-};
+// La NATURE : de quoi il s'agit (professionnel, publicité…). Les mots sont ceux
+// de l'utilisateur, en un seul endroit, jamais ceux du modèle ni de la base :
+// « bruit » ne s'affiche nulle part.
 
 export const SANS_AVIS = "Sans avis";
-
-// Un seul conseil pour « à traiter » et « à considérer » : dans les deux cas
-// Relvo dit au dirigeant de regarder. La nuance — sûr ou hésitant — est dans
-// sa phrase, en tête du fil.
-const CONSEIL_DE: Record<ConversationTriage["verdict"], Conseil> = {
-  matter: "traiter",
-  uncertain: "traiter",
-  noise: "ignorer",
-};
 
 /** La nature que Relvo pose sur une conversation — miroir de `TriageNature`. */
 export type NatureCle = NonNullable<ConversationTriage["nature"]>;
@@ -60,28 +38,6 @@ export const NATURE_LABELS: Record<NatureCle, string> = {
 export function libelleDeNature(nature: NatureCle, canal: string): string {
   if (nature === "automatic" && canal !== "email") return "Message automatique";
   return NATURE_LABELS[nature];
-}
-
-/** L'avis de Relvo, prêt à afficher — sérialisable (le temps est préformaté). */
-export type RelvoVerdictData = {
-  conseil: Conseil;
-  nature: NatureCle | null;
-  /** La phrase de Relvo — elle se lit en tête du fil, jamais dans la liste. */
-  reason: string;
-  /** « 35 min », « hier »… */
-  time: string;
-};
-
-export function toRelvoVerdictData(
-  t: ConversationTriage | null,
-): RelvoVerdictData | null {
-  if (!t) return null;
-  return {
-    conseil: CONSEIL_DE[t.verdict],
-    nature: t.nature,
-    reason: t.reason,
-    time: formatRelative(t.at) ?? "",
-  };
 }
 
 /**
@@ -161,8 +117,6 @@ export type ConversationRowData = {
   genre: "personne" | "groupe" | "fil";
   /** Fil à plusieurs : ses participants, par leur nom. */
   participants: string[];
-  /** Le dernier verdict de Relvo, ou null s'il n'a pas encore lu ce fil. */
-  relvo: RelvoVerdictData | null;
   /** Raison et auteur de l'ignorance (filtre « Ignorées »), sinon null. */
   ignore: IgnoreData | null;
 };
@@ -187,7 +141,6 @@ export function toConversationRowData(
     sujets: item.sujets,
     genre: item.genre,
     participants: item.participants,
-    relvo: toRelvoVerdictData(item.triage),
     ignore: toIgnoreData(item.ignore, item.triage, item.unimported),
   };
 }

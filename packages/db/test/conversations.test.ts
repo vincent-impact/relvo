@@ -3,13 +3,10 @@ import {
   ChannelType,
   ConversationStatus,
   ConversationType,
-  assignMessageToSubject,
   conversationIdentity,
   countUnsortedConversations,
   createSubject,
-  createSubjectFromMessage,
   createTask,
-  detachMessage,
   getConversationRangs,
   getConversationThread,
   ignoreConversation,
@@ -22,6 +19,7 @@ import {
   resolveConversation,
   tenantDb,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // Domaine Conversations (M6bis) — la couche de transport entre Message et
 // Subject. Deux choses se testent ici, et elles sont de nature différente :
@@ -322,7 +320,7 @@ describe("fenêtre de sujet sur une conversation (SubjectConversation)", () => {
     const m3 = await sendWa(db, waChannel.id, "wa-3", "Il m'en faut 40 bidons");
     expect(m1.message.conversationId).toBe(m3.message.conversationId);
 
-    const subject = await createSubjectFromMessage(db, m2.message.id);
+    const subject = await ouvrirSujetSurMessage(db, m2.message.id);
 
     const after = async (id: string) =>
       (await db.message.findFirst({ where: { id } }))?.subjectId ?? null;
@@ -336,81 +334,6 @@ describe("fenêtre de sujet sur une conversation (SubjectConversation)", () => {
       where: { subjectId: subject.id },
     });
     expect(window?.anchorMessageId).toBe(m2.message.id);
-  });
-
-  it("entrelacement : rattacher un message au sujet A ne déplace pas la fenêtre du sujet B", async () => {
-    const { waChannel, db } = await makeAccountWithChannels("win-mix@test.fr");
-
-    // Fil direct de Karim : on y ouvre le sujet B (« sauce blanche »).
-    const m1 = await sendWa(db, waChannel.id, "wa-b1", "La sauce blanche ?");
-    const subjectB = await createSubjectFromMessage(db, m1.message.id);
-
-    // Message suivant : capté par la fenêtre B (règle d'ancrage).
-    const m2 = await sendWa(
-      db,
-      waChannel.id,
-      "wa-b2",
-      "Et la facture emballages",
-    );
-    expect(m2.message.subjectId).toBe(subjectB.id);
-
-    // L'utilisateur corrige : ce message-là parlait d'un AUTRE sujet.
-    const subjectA = await createSubject(db, {
-      title: "Facture emballages",
-      contactIds: [],
-      createdByActor: "user",
-    });
-    await assignMessageToSubject(db, m2.message.id, subjectA.id);
-
-    const m2After = await db.message.findFirst({
-      where: { id: m2.message.id },
-    });
-    expect(m2After?.subjectId).toBe(subjectA.id);
-
-    // La fenêtre active reste celle de B : rattacher un message est une
-    // correction à la marge, pas une redirection du fil.
-    const windows = await db.subjectConversation.findMany({
-      where: { conversationId: m2.message.conversationId },
-    });
-    expect(windows).toHaveLength(1);
-    expect(windows[0]?.subjectId).toBe(subjectB.id);
-    expect(windows[0]?.anchorMessageId).toBe(m1.message.id);
-
-    // Et la suite du fil retourne bien en B.
-    const m3 = await sendWa(
-      db,
-      waChannel.id,
-      "wa-b3",
-      "Toujours pour la sauce",
-    );
-    expect(m3.message.subjectId).toBe(subjectB.id);
-  });
-
-  it("détacher l'ancre la fait glisser au message suivant ; détacher le dernier referme la fenêtre", async () => {
-    const { waChannel, db } =
-      await makeAccountWithChannels("win-anchor@test.fr");
-    const m1 = await sendWa(db, waChannel.id, "wa-a1", "Premier");
-    const subject = await createSubjectFromMessage(db, m1.message.id);
-    const m2 = await sendWa(db, waChannel.id, "wa-a2", "Deuxième");
-    expect(m2.message.subjectId).toBe(subject.id);
-
-    // L'ancre part → la fenêtre ne peut pas rester accrochée à un message qui
-    // n'appartient plus au sujet : elle glisse au suivant.
-    await detachMessage(db, m1.message.id);
-    const slid = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    expect(slid?.anchorMessageId).toBe(m2.message.id);
-
-    // Plus aucun message du sujet dans la conversation → la fenêtre disparaît,
-    // et le fil redevient libre.
-    await detachMessage(db, m2.message.id);
-    expect(
-      await db.subjectConversation.count({ where: { subjectId: subject.id } }),
-    ).toBe(0);
-
-    const m3 = await sendWa(db, waChannel.id, "wa-a3", "Troisième");
-    expect(m3.message.subjectId).toBeNull();
   });
 });
 
@@ -442,7 +365,7 @@ describe("countUnsortedConversations (KPI « Sans sujet »)", () => {
     // quel message d'un fil email balaie le fil ENTIER, amont compris. Le 1er
     // message rejoint donc le sujet lui aussi (fini le balayage partiel qui n'en
     // rattachait qu'un). Et la conversation sort du KPI « Sans sujet ».
-    const subject = await createSubjectFromMessage(db, second.message.id);
+    const subject = await ouvrirSujetSurMessage(db, second.message.id);
     expect(
       (await db.message.findFirst({ where: { id: first.message.id } }))
         ?.subjectId,
@@ -550,7 +473,7 @@ describe("liste et fil de la page /conversations", () => {
       content: "Où en est la sauce ?",
     });
 
-    await createSubjectFromMessage(db, m2.message.id);
+    await ouvrirSujetSurMessage(db, m2.message.id);
 
     const thread = await getConversationThread(db, m2.message.conversationId);
     // Chronologique (l'inverse de la pile /messages) : le plus ANCIEN d'abord.
@@ -650,7 +573,10 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
     });
     // Un sujet ouvert porte le message de Karim : son badge se lit sur la ligne.
     const sujet = await createSubject(db, { title: "RIB de Karim" });
-    await assignMessageToSubject(db, karim.id, sujet.id);
+    await db.message.updateMany({
+      where: { id: karim.id },
+      data: { subjectId: sujet.id, status: "linked" },
+    });
     await prisma.subjectConversation.create({
       data: {
         accountId: karim.accountId,

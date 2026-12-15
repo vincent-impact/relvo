@@ -3,10 +3,8 @@ import {
   MessageDirection,
   MessageStatus,
   SubjectStatus,
-  assignMessageToSubject,
   createMessage,
   createSubject,
-  createSubjectFromMessage,
   createTask,
   ingestInboundWhatsApp,
   ingestOutboundWhatsApp,
@@ -17,6 +15,7 @@ import {
   tenantDb,
   updateSubjectStatus,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // Ingestion WhatsApp entrante (M6/M6bis) — mêmes garanties que l'email, plus une
 // spécificité : WhatsApp n'a PAS d'objet, donc l'identité de la conversation
@@ -129,7 +128,7 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
       content: "Message initial",
     });
     expect(message.subjectId).toBeNull();
-    return { message, subject: await createSubjectFromMessage(db, message.id) };
+    return { message, subject: await ouvrirSujetSurMessage(db, message.id) };
   }
 
   it("la suite du fil tombe dans le sujet de la fenêtre ouverte", async () => {
@@ -195,47 +194,6 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
   });
 });
 
-// Le balayage des « frères orphelins » est SUPPRIMÉ (M6bis) : dans un fil
-// WhatsApp direct où l'on parle tour à tour de la sauce blanche et de la facture
-// emballages, rattacher un message emportait tout le fil. On teste le contraire.
-describe("assignMessageToSubject ne touche qu'un message (WhatsApp)", () => {
-  it("rattacher un message laisse les autres messages du fil intacts", async () => {
-    const { channel, db } = await makeAccountWithChannel("wa-sweep@test.fr");
-    const a = await ingestInboundWhatsApp(db, {
-      channelId: channel.id,
-      externalId: "wa-sweep-a",
-      externalThreadId: "chat-sweep",
-      senderRaw: "33600000010@s.whatsapp.net",
-      content: "Premier message du fil.",
-    });
-    const b = await ingestInboundWhatsApp(db, {
-      channelId: channel.id,
-      externalId: "wa-sweep-b",
-      externalThreadId: "chat-sweep",
-      senderRaw: "33600000010@s.whatsapp.net",
-      content: "Deuxième message, même fil.",
-    });
-    expect(a.message.conversationId).toBe(b.message.conversationId);
-    expect(a.message.subjectId).toBeNull();
-    expect(b.message.subjectId).toBeNull();
-
-    const subject = await createSubject(db, {
-      title: "Commande sauce",
-      contactIds: [],
-      createdByActor: "user",
-    });
-    await assignMessageToSubject(db, a.message.id, subject.id);
-
-    const aAfter = await db.message.findFirst({ where: { id: a.message.id } });
-    const bAfter = await db.message.findFirst({ where: { id: b.message.id } });
-    expect(aAfter?.subjectId).toBe(subject.id);
-    expect(aAfter?.status).toBe(MessageStatus.linked);
-    // Le voisin du même fil ne suit PAS, et aucune fenêtre n'est ouverte.
-    expect(bAfter?.subjectId).toBeNull();
-    expect(await db.subjectConversation.count()).toBe(0);
-  });
-});
-
 describe("sujet issu d'un groupe WhatsApp (1 groupe = 1 sujet, invariant n°12)", () => {
   it("un message de groupe → aucun contact enregistré, sujet sans interlocuteur", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-group@test.fr");
@@ -250,7 +208,7 @@ describe("sujet issu d'un groupe WhatsApp (1 groupe = 1 sujet, invariant n°12)"
     });
     expect(message.isGroup).toBe(true);
 
-    const subject = await createSubjectFromMessage(db, message.id);
+    const subject = await ouvrirSujetSurMessage(db, message.id);
 
     // Le groupe est l'interlocuteur → pas de contact matérialisé en masse.
     expect(subject.contactIds).toEqual([]);
@@ -273,7 +231,7 @@ describe("sujet issu d'un groupe WhatsApp (1 groupe = 1 sujet, invariant n°12)"
       content: "Bonjour",
     });
 
-    const subject = await createSubjectFromMessage(db, message.id);
+    const subject = await ouvrirSujetSurMessage(db, message.id);
 
     expect(subject.contactIds).toHaveLength(1);
     expect(await db.contact.count()).toBe(1);
@@ -296,7 +254,7 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
       senderName: "Ilies Cadeau",
       content: "On se voit vendredi ?",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     const tache = await createTask(db, {
       subjectId: subject.id,
       title: "Répondre à Ilies pour fixer l'échange",
@@ -383,7 +341,7 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
       isGroup: true,
       content: "Tu valides le devis de la dalle ?",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     const tache = await createTask(db, {
       subjectId: subject.id,
       title: "Répondre sur le devis de la dalle",
@@ -411,7 +369,7 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
       senderRaw: "+33611223344",
       content: "Bonjour",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     // Un envoi depuis Relvo : en base sous l'identifiant que l'agrégateur rend.
     await createMessage(db, {
       channelId: channel.id,
@@ -509,7 +467,7 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
       senderName: "Hamou",
       content: "Le devis est prêt ?",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
 
     const envoye = await sendWhatsAppReply(db, fauxEnvoyeur(), {
       subjectId: subject.id,
@@ -546,7 +504,7 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
       isGroup: true,
       content: "Qui ouvre demain ?",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     const envoye = await sendWhatsAppReply(db, fauxEnvoyeur(), {
       subjectId: subject.id,
       channelId: channel.id,
@@ -568,7 +526,7 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
       senderName: "Lila",
       content: "Bonjour",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     // Le fantôme, tel que l'ancien code le fabriquait : un sortant sans
     // interlocuteur, rangé sous la clé de fil.
     const fantome = await createMessage(db, {
@@ -638,7 +596,7 @@ async function filAvecFantome(email: string) {
     senderName: "Sami",
     content: "On se voit demain ?",
   });
-  const subject = await createSubjectFromMessage(db, entrant.id);
+  const subject = await ouvrirSujetSurMessage(db, entrant.id);
   const fantome = await createMessage(db, {
     channelId: channel.id,
     direction: MessageDirection.outgoing,

@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ConversationTriage } from "@relvo/db";
 import {
-  CONSEIL_LABELS,
   NATURE_LABELS,
   libelleDeNature,
   toIgnoreData,
-  toRelvoVerdictData,
 } from "@/lib/conversation-row";
 
-// L'AVIS DE TRI À L'ÉCRAN : deux informations, jamais mêlées — le conseil (ce
-// que Relvo en ferait) et la nature (de quoi il s'agit). Ce fichier tient la
-// traduction de l'avis stocké vers ces deux badges.
+// L'AVIS DE TRI À L'ÉCRAN : la nature (de quoi il s'agit), et ce qui se dit
+// d'une conversation ignorée. Ce fichier tient la traduction de l'avis stocké
+// vers ces badges.
 
 const avis = (
   verdict: ConversationTriage["verdict"],
@@ -23,30 +21,8 @@ const avis = (
   at: new Date(),
 });
 
-describe("le conseil de Relvo", () => {
-  it("« à traiter » et « à considérer » conseillent de traiter, « rien à faire » d'ignorer", () => {
-    expect(toRelvoVerdictData(avis("matter", "professional"))?.conseil).toBe(
-      "traiter",
-    );
-    expect(toRelvoVerdictData(avis("uncertain", "personal"))?.conseil).toBe(
-      "traiter",
-    );
-    expect(toRelvoVerdictData(avis("noise", "advertising"))?.conseil).toBe(
-      "ignorer",
-    );
-    expect(CONSEIL_LABELS).toEqual({
-      traiter: "À traiter",
-      ignorer: "À ignorer",
-    });
-  });
-
-  it("sans avis stocké, rien : la ligne dira « Sans avis »", () => {
-    expect(toRelvoVerdictData(null)).toBeNull();
-  });
-
-  it("la nature est portée à part, dans ses propres mots", () => {
-    const data = toRelvoVerdictData(avis("noise", "unwanted"));
-    expect(data?.nature).toBe("unwanted");
+describe("la nature d'une conversation", () => {
+  it("se dit dans ses propres mots", () => {
     expect(NATURE_LABELS).toEqual({
       professional: "Professionnel",
       personal: "Personnel",
@@ -54,7 +30,6 @@ describe("le conseil de Relvo", () => {
       automatic: "E-mail automatique",
       unwanted: "Indésirable",
     });
-    expect(toRelvoVerdictData(avis("noise", null))?.nature).toBeNull();
   });
 
   it("« automatique » se dit pour le canal, les autres natures pareil partout", () => {

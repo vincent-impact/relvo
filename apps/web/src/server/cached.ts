@@ -4,12 +4,9 @@ import {
   type BriefActivity,
   type BriefNews,
   type BriefSuggestion,
-  type Kpis,
   countUnsortedConversations,
   enrichSubjects,
   enrichTasks,
-  getKpis,
-  getOpenFeed,
   listSubjectsByStatus,
   getBriefActivity,
   getBriefNews,
@@ -17,7 +14,6 @@ import {
   getOverdueTasks,
   getUntriagedTasks,
   getSubjectsAwaitingUser,
-  getTaskKpis,
   tenantDb,
   getDefaultFolder,
   listFolderOptions,
@@ -100,25 +96,6 @@ export function expireTenantData() {
   revalidateTag(TENANT_DATA_TAG, "max");
 }
 
-// ── KPIs (Accueil) — uniquement des nombres ──────────────────────────────────
-export const cachedKpis = unstable_cache(
-  (accountId: string): Promise<Kpis> => getKpis(tenantDb(accountId)),
-  ["kpis", CACHE_V],
-  CACHE,
-);
-
-// ── Sujets prioritaires (Accueil) — SubjectRowData[] plat ────────────────────
-export const cachedPriorityRows = unstable_cache(
-  async (accountId: string): Promise<SubjectRowData[]> => {
-    const db = tenantDb(accountId);
-    const page = await getOpenFeed(db, { limit: 3 });
-    const enriched = await enrichSubjects(db, page.items);
-    return enriched.map(toSubjectRowData);
-  },
-  ["priority-rows", CACHE_V],
-  CACHE,
-);
-
 // ── Agenda semaine (Accueil) — TÂCHES par jour (TaskItemData plat) ───────────
 // Mêmes lignes que partout (TaskItem). weekStartISO/weekEndISO + dayISO dans la
 // clé (semaine + « aujourd'hui » pour le marqueur en retard).
@@ -154,13 +131,6 @@ export const cachedAgendaTasks = unstable_cache(
 // `dayISO` (jour UTC) entre dans la clé de cache : « aujourd'hui »/« en retard »
 // changent au passage de minuit, donc le cache doit se renouveler chaque jour.
 
-export const cachedTaskKpis = unstable_cache(
-  (accountId: string, dayISO: string) =>
-    getTaskKpis(tenantDb(accountId), new Date(dayISO)),
-  ["task-kpis", CACHE_V],
-  CACHE,
-);
-
 export type CachedTaskFeed = {
   overdue: TaskItemData[];
   /** « À faire » (M33.3) : toutes les tâches ouvertes sans date, les plus récentes en tête. */
@@ -185,16 +155,6 @@ export const cachedTaskFeed = unstable_cache(
     };
   },
   ["task-feed", CACHE_V],
-  CACHE,
-);
-
-// ── Compteur d'ouverts (en-tête Mon fil) — un nombre ─────────────────────────
-export const cachedOpenCount = unstable_cache(
-  (accountId: string): Promise<number> =>
-    tenantDb(accountId).subject.count({
-      where: { status: { notIn: ["validated", "closed"] } },
-    }),
-  ["open-count", CACHE_V],
   CACHE,
 );
 
@@ -372,12 +332,6 @@ export const cachedContacts = unstable_cache(
       },
     }),
   ["contacts", CACHE_V],
-  CACHE,
-);
-
-export const cachedContactCount = unstable_cache(
-  (accountId: string): Promise<number> => tenantDb(accountId).contact.count(),
-  ["contact-count", CACHE_V],
   CACHE,
 );
 

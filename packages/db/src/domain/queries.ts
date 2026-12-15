@@ -14,7 +14,6 @@ import { PAS_UNE_TRACE, PIECE_DE_FIL_SELECT } from "./attachments";
 import { loadFolderTree, presentationDe } from "./folders";
 import { resolveReplyTargets } from "./brouillon";
 import { countUnsortedConversations } from "./conversations";
-import { cursorArgs, paginationSchema, toPage } from "./pagination";
 
 // Requêtes d'agrégation (M3.13). Lectures seules : KPIs de l'Accueil, fil des
 // ouverts. Toutes scopées par le client tenant.
@@ -165,60 +164,6 @@ export async function getKpis(
 }
 
 /**
- * Tâches datées des `days` prochains jours (agenda de l'Accueil + Planning).
- * Renvoie la tâche + le sujet/dossier porteur (pour le code couleur par Dossier).
- */
-export async function getUpcomingTasks(
-  db: TenantDb,
-  opts: { now?: Date; days?: number } = {},
-) {
-  const now = opts.now ?? new Date();
-  const { start } = dayBounds(now);
-  const horizon = new Date(start);
-  horizon.setUTCDate(horizon.getUTCDate() + (opts.days ?? 3));
-
-  return db.task.findMany({
-    where: {
-      status: { not: TaskStatus.deleted },
-      startDate: { gte: start, lt: horizon },
-    },
-    orderBy: [{ startDate: "asc" }, { startTime: "asc" }],
-    select: {
-      id: true,
-      title: true,
-      startDate: true,
-      startTime: true,
-      subject: {
-        select: {
-          id: true,
-          reference: true,
-          folder: { select: { id: true, name: true, slug: true } },
-        },
-      },
-    },
-  });
-}
-
-/**
- * Fil des OUVERTS : tous les sujets non clos (`open`), **urgents en tête**
- * (priority desc) puis dernière activité. Sert l'onglet « Ouverts » du fil et le
- * brief Accueil (limit court → les plus prioritaires). Paginé par curseur.
- */
-export async function getOpenFeed(
-  db: TenantDb,
-  opts: { cursor?: string; limit?: number } = {},
-) {
-  const { limit } = paginationSchema.parse(opts);
-  const { _limit, ...args } = cursorArgs(opts);
-  const rows = await db.subject.findMany({
-    ...args,
-    where: { status: { notIn: CLOSED_STATUSES } },
-    orderBy: [{ priority: "desc" }, { lastActivityAt: "desc" }],
-  });
-  return toPage(rows, limit);
-}
-
-/**
  * TOUS les sujets d'un état, sans page (M28.1) : la page Sujets montre l'arbre
  * entier, et un dossier dont les sujets tomberaient après une coupe paraîtrait
  * vide. Les ouverts dans l'ordre du fil (l'urgent d'abord, puis le plus
@@ -240,27 +185,6 @@ export function listSubjectsByStatus(db: TenantDb, status: SubjectStatus) {
 //   today     = aujourd'hui SANS heure        (start_date = today, start_time = null)
 //   overdue   = échéance avant aujourd'hui    (start_date < today) — granularité JOUR
 //   untriaged = sans date (« à trier »)       (start_date = null)
-
-/** Les 4 compteurs de la barre KPI Tâches (Accueil). */
-export async function getTaskKpis(db: TenantDb, now: Date = new Date()) {
-  const { start, next } = dayBounds(now);
-  const open = { status: TaskStatus.open };
-  const [rdv, today, overdue, untriaged] = await Promise.all([
-    db.task.count({
-      where: {
-        ...open,
-        startDate: { gte: start, lt: next },
-        startTime: { not: null },
-      },
-    }),
-    db.task.count({
-      where: { ...open, startDate: { gte: start, lt: next }, startTime: null },
-    }),
-    db.task.count({ where: { ...open, startDate: { lt: start } } }),
-    db.task.count({ where: { ...open, startDate: null } }),
-  ]);
-  return { rdv, today, overdue, untriaged };
-}
 
 /** Tâches en retard (ouvertes, échéance avant aujourd'hui), plus anciennes d'abord. */
 export async function getOverdueTasks(

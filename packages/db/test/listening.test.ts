@@ -4,13 +4,10 @@ import {
   SubjectStatus,
   attachEmailConversationToSubject,
   createAttachment,
-  detachConversationFromSubject,
   enrichSubjects,
   getSubjectDetail,
   closeSubject,
   createSubject,
-  createSubjectFromConversation,
-  createSubjectFromMessage,
   ignoreConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
@@ -19,7 +16,9 @@ import {
   reopenSubject,
   tenantDb,
   validateSubject,
+  delierConversation,
 } from "../src/index";
+import { ouvrirSujetSurConversation, ouvrirSujetSurMessage } from "./gestes";
 
 // M6ter — l'ÉCOUTE d'un sujet sur une conversation, à deux bornes. Ce fichier
 // verrouille l'asymétrie centrale (invariant n°13bis) :
@@ -113,7 +112,7 @@ describe("les pièces jointes suivent leur message dans le sujet", () => {
 
   it("ouvrir un sujet sur le fil rattache aussi les pièces déjà stockées", async () => {
     const { db, message } = await filAvecPieces("pj-sweep@test.fr");
-    const subject = await createSubjectFromConversation(
+    const subject = await ouvrirSujetSurConversation(
       db,
       message.conversationId,
     );
@@ -132,7 +131,7 @@ describe("les pièces jointes suivent leur message dans le sujet", () => {
 
   it("l'onglet Documents lit le sujet du MESSAGE, même si la pièce a dérivé", async () => {
     const { db, message } = await filAvecPieces("pj-derive@test.fr");
-    const subject = await createSubjectFromConversation(
+    const subject = await ouvrirSujetSurConversation(
       db,
       message.conversationId,
     );
@@ -152,11 +151,14 @@ describe("les pièces jointes suivent leur message dans le sujet", () => {
 
   it("détacher le fil retire les pièces du sujet", async () => {
     const { db, message } = await filAvecPieces("pj-detache@test.fr");
-    const subject = await createSubjectFromConversation(
+    const subject = await ouvrirSujetSurConversation(
       db,
       message.conversationId,
     );
-    await detachConversationFromSubject(db, subject.id, message.conversationId);
+    await delierConversation(db, {
+      subjectId: subject.id,
+      conversationId: message.conversationId,
+    });
 
     const pieces = await db.attachment.findMany({
       where: { messageId: message.id },
@@ -184,7 +186,7 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
     }
     const conversationId = msgs[0]!.conversationId;
 
-    const subject = await createSubjectFromConversation(db, conversationId);
+    const subject = await ouvrirSujetSurConversation(db, conversationId);
 
     for (const m of msgs) {
       const after = await db.message.findFirst({ where: { id: m.id } });
@@ -210,7 +212,7 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
     );
 
     // Entrée par message, mais canal email → délègue au fil entier.
-    const subject = await createSubjectFromMessage(db, b.message.id);
+    const subject = await ouvrirSujetSurMessage(db, b.message.id);
 
     const aAfter = await db.message.findFirst({ where: { id: a.message.id } });
     expect(aAfter?.subjectId).toBe(subject.id);
@@ -247,7 +249,7 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
   it("ignorer un fil email le fait taire : un nouvel email ne ROUVRE plus", async () => {
     const { db, emailChannel } = await makeAccount("mail-ignore@test.fr");
     const first = await mailInto(db, emailChannel.id, "i1", "Bonjour");
-    const subject = await createSubjectFromConversation(
+    const subject = await ouvrirSujetSurConversation(
       db,
       first.message.conversationId,
     );
@@ -272,60 +274,12 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
 // WhatsApp — écoute bornée, remontée d'ancre
 // ─────────────────────────────────────────────────────────────
 
-describe("WhatsApp : remontée d'ancre par swipe droite sur un message plus ancien", () => {
-  it("un swipe sur un message AVANT l'ancre la fait remonter, sans créer de 2e sujet", async () => {
-    const { db, waChannel } = await makeAccount("wa-climb@test.fr");
-    const m1 = await waInto(db, waChannel.id, "c1", "Bonjour");
-    const m2 = await waInto(db, waChannel.id, "c2", "La sauce ?");
-    const m3 = await waInto(db, waChannel.id, "c3", "40 bidons");
-
-    // Ouverture ancrée sur m2 : m1 reste dehors.
-    const subject = await createSubjectFromMessage(db, m2.message.id);
-    expect(
-      (await db.message.findFirst({ where: { id: m1.message.id } }))?.subjectId,
-    ).toBeNull();
-
-    // Swipe droite sur m1 (plus ancien) → l'écoute REMONTE jusqu'à lui.
-    const same = await createSubjectFromMessage(db, m1.message.id);
-    expect(same.id).toBe(subject.id); // pas un second sujet
-
-    expect(
-      (await db.message.findFirst({ where: { id: m1.message.id } }))?.subjectId,
-    ).toBe(subject.id);
-    const link = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    expect(link?.anchorMessageId).toBe(m1.message.id);
-    // Un seul sujet, une seule écoute sur le fil.
-    expect(
-      await db.subjectConversation.count({
-        where: { conversationId: m3.message.conversationId },
-      }),
-    ).toBe(1);
-  });
-
-  it("un swipe sur un message DÉJÀ couvert est sans effet", async () => {
-    const { db, waChannel } = await makeAccount("wa-noop@test.fr");
-    const m1 = await waInto(db, waChannel.id, "n1", "Bonjour");
-    const m2 = await waInto(db, waChannel.id, "n2", "La suite");
-    const subject = await createSubjectFromMessage(db, m1.message.id);
-    // Ouvrir sur m1 (ancre nulle en amont) balaie m1 ET m2 : relire en base.
-    const m2Swept = await db.message.findFirst({
-      where: { id: m2.message.id },
-    });
-    expect(m2Swept?.subjectId).toBe(subject.id);
-
-    const same = await createSubjectFromMessage(db, m2.message.id);
-    expect(same.id).toBe(subject.id);
-  });
-});
-
 describe("WhatsApp : bornes de fin posées au statut", () => {
   it("valider POSE la borne (= dernier couvert) ; le message suivant retombe orphelin ; rouvrir REPREND", async () => {
     const { db, waChannel } = await makeAccount("wa-close@test.fr");
     const m1 = await waInto(db, waChannel.id, "k1", "Bonjour");
     const m2 = await waInto(db, waChannel.id, "k2", "Encore");
-    const subject = await createSubjectFromMessage(db, m1.message.id);
+    const subject = await ouvrirSujetSurMessage(db, m1.message.id);
     // m2 (ingéré avant le sujet) est balayé à l'ouverture : relire en base.
     const m2Swept = await db.message.findFirst({
       where: { id: m2.message.id },
@@ -356,7 +310,7 @@ describe("WhatsApp : bornes de fin posées au statut", () => {
   it("ignorer un fil WhatsApp est une PAUSE : orphelin sans borne, réactiver reprend", async () => {
     const { db, waChannel } = await makeAccount("wa-pause@test.fr");
     const m1 = await waInto(db, waChannel.id, "p1", "Bonjour");
-    const subject = await createSubjectFromMessage(db, m1.message.id);
+    const subject = await ouvrirSujetSurMessage(db, m1.message.id);
 
     await ignoreConversation(db, m1.message.conversationId);
     const m2 = await waInto(db, waChannel.id, "p2", "Pendant la sourdine");

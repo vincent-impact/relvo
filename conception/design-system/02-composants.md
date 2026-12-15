@@ -135,13 +135,11 @@ l'icône**, dans son coin haut droit, comme sur un téléphone ; à côté d'ell
 et sort de la carte à deux chiffres. Le point du non-lu tient l'autre coin. Un **indicateur**, lui, est une cellule fixe : à zéro, il écrit
 « 0 », en gris clair — un tiret ou un vide y laisserait croire à une donnée manquante.
 
-**L'avis de tri se lit en badges, jamais en phrase dans une liste.** Sur une ligne de
-conversation, deux informations, deux badges, chacun son pictogramme, le conseil d'abord. Le
-**conseil** de Relvo guide d'un coup d'œil, et c'est le seul badge qui porte une couleur de
-sens : vert et pouce levé pour « à traiter », rouge et pouce baissé pour « à ignorer » ; « sans
-avis » est cerclé de violet, neutre. La **nature** est toujours en violet plein : c'est son
-pictogramme qui la distingue, pas sa teinte. « Ignorée par vous » est bleu, la couleur de
-l'utilisateur. La phrase de Relvo se lit en tête du fil, sous les mêmes badges.
+**L'avis de tri se lit en badges, jamais en phrase dans une liste.** La **nature** d'une
+conversation est toujours en violet plein : c'est son pictogramme qui la distingue, pas sa
+teinte. « Ignorée par vous » est bleu, la couleur de l'utilisateur ; « sans avis » est cerclé
+de violet, neutre. La phrase qui dit pourquoi une conversation est ignorée se lit en tête du
+fil, sous les mêmes badges.
 
 **Une présentation unique par entité, partout.** Une tâche se rend de la même façon dans la
 liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le titre du sujet

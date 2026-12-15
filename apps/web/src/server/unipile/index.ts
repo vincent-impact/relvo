@@ -1,10 +1,6 @@
 import "server-only";
-import type {
-  EmailSenderPort,
-  WhatsAppChatDirectoryPort,
-  WhatsAppSenderPort,
-} from "@relvo/db";
-import { getChatIdentity, sendEmail, sendWhatsAppMessage } from "./client";
+import type { WhatsAppChatDirectoryPort, WhatsAppSenderPort } from "@relvo/db";
+import { getChatIdentity, sendWhatsAppMessage } from "./client";
 
 // Point d'entrée du module Unipile (M5/M6). Réexporte le client + les adaptateurs
 // qui satisfont les ports d'envoi du domaine (`EmailSenderPort`,
@@ -18,12 +14,6 @@ export * from "./signature";
 export * from "./status";
 export * from "./types";
 export { toInboundEmail, toInboundWhatsApp } from "./map";
-
-/** Adaptateur email : branche le port domaine sur le client Unipile concret. */
-export const unipileEmailSender: EmailSenderPort = {
-  sendEmail: ({ externalAccountId, to, subject, body }) =>
-    sendEmail({ accountId: externalAccountId, to, subject, body }),
-};
 
 /** Adaptateur WhatsApp : réponse dans un fil existant (chat_id). */
 export const unipileWhatsAppSender: WhatsAppSenderPort = {

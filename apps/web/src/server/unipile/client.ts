@@ -543,31 +543,6 @@ export async function getAccount(accountId: string): Promise<{
 }
 
 /**
- * Enregistre (idempotence côté Unipile non garantie — à lancer une fois) le
- * webhook email — reçus et envoyés —, avec notre header secret d'authentification. Utilitaire
- * de setup : peut être appelé depuis un script ou remplacé par la config manuelle
- * du dashboard Unipile. Retourne l'id du webhook créé, ou null si non configuré.
- */
-export async function registerInboundEmailWebhook(input: {
-  requestUrl: string;
-  secret: string;
-}): Promise<string | null> {
-  const ctx = getClient();
-  if (!ctx) return null;
-  const res = await ctx.client.webhook.create({
-    source: "email",
-    request_url: input.requestUrl,
-    format: "json",
-    // Reçus ET envoyés : un e-mail que le dirigeant envoie depuis son client de
-    // messagerie compte autant qu'un envoi depuis Relvo (05 §4.1).
-    events: ["mail_received", "mail_sent"],
-    headers: [{ key: "Unipile-Auth", value: input.secret }],
-    name: "relvo-inbound-email",
-  });
-  return (res as { webhook_id?: string }).webhook_id ?? null;
-}
-
-/**
  * Supprime le compte connecté chez Unipile (quand l'utilisateur supprime le
  * canal côté Relvo) : stoppe l'ingestion des webhooks et la facturation par
  * compte. Best-effort : on ne fait pas échouer la suppression du canal Relvo si
@@ -592,9 +567,4 @@ export async function deleteUnipileAccount(
     console.error("[unipile] suppression du compte échouée", accountId, err);
     return false;
   }
-}
-
-/** true si Unipile est configuré — utile à l'UI pour l'état « connectable ». */
-export function isUnipileConfigured(): boolean {
-  return loadConfig() != null;
 }

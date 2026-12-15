@@ -49,6 +49,3 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().optional().default(""),
   newPassword: passwordSchema,
 });
-
-export type SignupInput = z.infer<typeof signupSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;

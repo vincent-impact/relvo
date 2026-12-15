@@ -4,8 +4,6 @@ import {
   ConversationType,
   attachConversationToSubject,
   closeSubject,
-  createSubjectFromMessage,
-  detachConversationFromSubject,
   ensureSubjectAnchors,
   extendSubjectToConversation,
   ignoreConversation,
@@ -15,7 +13,9 @@ import {
   listSubjectConversations,
   prisma,
   tenantDb,
+  delierConversation,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // M6bis.12 — étendre un sujet à une SECONDE conversation (cas S), plus la
 // proposition d'ignorance enchaînée à une fermeture (cas Q, M6bis.11).
@@ -60,7 +60,7 @@ async function subjectFromWhatsApp(fixtureEmail: string) {
     senderRaw: "33600000010@s.whatsapp.net",
     content: "Retard sur la sauce blanche",
   });
-  const subject = await createSubjectFromMessage(ctx.db, first.message.id);
+  const subject = await ouvrirSujetSurMessage(ctx.db, first.message.id);
   return { ...ctx, subject, firstMessage: first.message };
 }
 
@@ -159,7 +159,7 @@ describe("extendSubjectToConversation (cas S)", () => {
       subjectLine: "Facture emballages",
       content: "Voir pièce jointe",
     });
-    const subjectB = await createSubjectFromMessage(db, second.message.id);
+    const subjectB = await ouvrirSujetSurMessage(db, second.message.id);
 
     const contact = await db.contact.create({
       data: {
@@ -220,7 +220,7 @@ describe("extendSubjectToConversation (cas S)", () => {
       subjectLine: "Autre sujet",
       content: "…",
     });
-    const subjectB = await createSubjectFromMessage(db, mail.message.id);
+    const subjectB = await ouvrirSujetSurMessage(db, mail.message.id);
 
     const res = await extendSubjectToConversation(db, {
       subjectId: subjectB.id,
@@ -282,7 +282,7 @@ describe("extendSubjectToConversation (cas S)", () => {
       subjectLine: "Nouveau",
       content: "…",
     });
-    const subject = await createSubjectFromMessage(db, mail.message.id);
+    const subject = await ouvrirSujetSurMessage(db, mail.message.id);
     const contact = await db.contact.create({
       data: {
         firstName: "Karim",
@@ -354,11 +354,10 @@ describe("attachConversationToSubject", () => {
     const { db, subject, firstMessage } = await subjectFromWhatsApp(
       "attach-detach@test.fr",
     );
-    await detachConversationFromSubject(
-      db,
-      subject.id,
-      firstMessage.conversationId,
-    );
+    await delierConversation(db, {
+      subjectId: subject.id,
+      conversationId: firstMessage.conversationId,
+    });
     expect(await listSubjectConversations(db, subject.id)).toHaveLength(0);
     expect(
       await db.conversation.count({

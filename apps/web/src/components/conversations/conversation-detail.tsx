@@ -764,7 +764,7 @@ export function ConversationDetail({
               </div>
               {ignoree ? (
                 <div className="mt-2">
-                  <AvisDuFil relvo={null} ignore={ignore} canal={channelType} />
+                  <AvisDuFil ignore={ignore} canal={channelType} />
                 </div>
               ) : fiche.actualite ? (
                 <>

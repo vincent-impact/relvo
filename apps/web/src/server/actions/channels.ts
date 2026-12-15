@@ -2,18 +2,12 @@
 
 import {
   type ActionResult,
-  type ChannelConfigInput,
-  type CreateChannelInput,
-  type UpdateChannelInput,
   DomainError,
-  createChannel,
   deleteChannel,
   err,
   isDomainError,
   isNeverConnected,
   ok,
-  updateChannel,
-  upsertChannelConfig,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { revalidateTenantData } from "@/server/cached";
@@ -36,21 +30,6 @@ function revalidateChannels() {
   revalidatePath("/canaux");
   // Les états vides lisent le nombre de boîtes depuis le cache tenant (M19.9).
   revalidateTenantData();
-}
-
-export async function createChannelAction(input: CreateChannelInput) {
-  const result = await domainAction((db) => createChannel(db, input));
-  if (result.ok) revalidateChannels();
-  return result;
-}
-
-export async function updateChannelAction(
-  id: string,
-  input: UpdateChannelInput,
-) {
-  const result = await domainAction((db) => updateChannel(db, id, input));
-  if (result.ok) revalidateChannels();
-  return result;
 }
 
 export async function deleteChannelAction(id: string) {
@@ -243,15 +222,4 @@ export async function migrerBoiteAction(
     if (isDomainError(error)) return err(error.code, error.message);
     return err("INVALID_STATE", "La migration de la boîte a échoué.");
   }
-}
-
-export async function upsertChannelConfigAction(
-  channelId: string,
-  input: ChannelConfigInput,
-) {
-  const result = await domainAction((db) =>
-    upsertChannelConfig(db, channelId, input),
-  );
-  if (result.ok) revalidateChannels();
-  return result;
 }

@@ -3,17 +3,14 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Plus, Search, X } from "lucide-react";
-import { Trash } from "@/components/shared/picto";
 import { toast } from "sonner";
 import type { Priority, SubjectStatus } from "@relvo/db";
 import {
   createSubjectAction,
-  deleteSubjectAction,
   setSubjectPriorityAction,
   setSubjectStatusAction,
   updateSubjectAction,
 } from "@/server/actions/subjects";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { folderVisual } from "@/lib/folders";
 
@@ -362,53 +359,6 @@ export function SubjectDetailForm({
           Créer le sujet
         </button>
       ) : null}
-    </div>
-  );
-}
-
-// Zone de suppression — placée en toute fin de l'onglet Détails (après PJ/Journal).
-// La confirmation passe par une modale centrale réutilisable (ConfirmDialog).
-// La suppression cascade tâches + journal (schéma DB).
-export function SubjectDangerZone({ subjectId }: { subjectId: string }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [open, setOpen] = useState(false);
-
-  function remove() {
-    startTransition(async () => {
-      const res = await deleteSubjectAction(subjectId);
-      if (res.ok) {
-        toast.success("Sujet supprimé");
-        router.push("/fil");
-      } else {
-        toast.error(res.message);
-        setOpen(false);
-      }
-    });
-  }
-
-  return (
-    <div className="mx-4 mt-6 border-t border-(--border-light) pt-5">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-(--red-200) py-3 text-[14px] font-semibold text-(--red-600)"
-      >
-        <Trash className="size-[18px]" />
-        Supprimer le sujet
-      </button>
-
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        tone="destructive"
-        icon={Trash}
-        title="Supprimer ce sujet ?"
-        description="Ses tâches et tout son journal seront définitivement effacés. Cette action est irréversible."
-        confirmLabel="Supprimer"
-        pending={pending}
-        onConfirm={remove}
-      />
     </div>
   );
 }

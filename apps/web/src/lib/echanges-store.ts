@@ -92,10 +92,6 @@ export function sauverEchange(e: EchangeStocke): Promise<void> {
   }, undefined);
 }
 
-export function supprimerEchange(id: string): Promise<void> {
-  return avec(async (db) => db.delete("echanges", id), undefined);
-}
-
 export function viderEchanges(): Promise<void> {
   return avec(async (db) => db.clear("echanges"), undefined);
 }

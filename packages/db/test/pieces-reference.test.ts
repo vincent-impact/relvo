@@ -3,8 +3,6 @@ import {
   EVENT_TYPES,
   createAttachment,
   createSubject,
-  createSubjectFromMessage,
-  deleteAttachment,
   etatDePiece,
   getConversationThread,
   getPieceARelire,
@@ -20,6 +18,7 @@ import {
   simulerLeNettoyage,
   tenantDb,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // UNE PIÈCE N'EST PAS TOUJOURS STOCKÉE (M25.3, M25.5). Ce que ce fichier
 // tient : une pièce entre comme fichier, comme RÉFÉRENCE ou comme TRACE ; une
@@ -212,8 +211,8 @@ describe("une pièce gardée en référence", () => {
       mimeType: "image/webp",
     });
     const avant = await prisma.pendingFileDeletion.count();
-    await deleteAttachment(c.db, ref.id);
-    await deleteAttachment(c.db, trace.id);
+    await c.db.attachment.deleteMany({ where: { id: ref.id } });
+    await c.db.attachment.deleteMany({ where: { id: trace.id } });
     expect(await prisma.pendingFileDeletion.count()).toBe(avant);
   });
 });
@@ -223,7 +222,7 @@ describe("ce que la complétion va chercher", () => {
     const c = await compte();
     const libre = await message(c, "libre");
     const porte = await message(c, "porte");
-    await createSubjectFromMessage(c.db, porte.id, { title: "Chantier" });
+    await ouvrirSujetSurMessage(c.db, porte.id, { title: "Chantier" });
 
     await createAttachment(c.db, {
       messageId: libre.id,
@@ -266,7 +265,7 @@ describe("ce que la complétion va chercher", () => {
   it("laisse ce qui dépasse le plafond de sa famille, et ce que la source ne sert plus", async () => {
     const c = await compte();
     const msg = await message(c);
-    await createSubjectFromMessage(c.db, msg.id, { title: "Sinistre" });
+    await ouvrirSujetSurMessage(c.db, msg.id, { title: "Sinistre" });
     const ref = (
       name: string,
       mimeType: string | null,
@@ -301,7 +300,7 @@ describe("ce que la complétion va chercher", () => {
     const deux = await compte();
     for (const c of [un, deux]) {
       const msg = await message(c);
-      await createSubjectFromMessage(c.db, msg.id, { title: "Sujet" });
+      await ouvrirSujetSurMessage(c.db, msg.id, { title: "Sujet" });
       await createAttachment(c.db, {
         messageId: msg.id,
         name: "photo",

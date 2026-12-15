@@ -18,13 +18,6 @@ export const createChannelSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const updateChannelSchema = z.object({
-  name: z.string().trim().min(1).max(120).optional(),
-  identifier: z.string().trim().min(1).max(255).optional(),
-  folderIds: z.array(z.uuid()).optional(),
-  isActive: z.boolean().optional(),
-});
-
 /**
  * Le FOURNISSEUR derrière un canal (M24.1) : qui lit la boîte et qui envoie.
  * `unipile`, l'agrégateur — WhatsApp et les boîtes qui ne sont pas Gmail ;
@@ -47,7 +40,6 @@ export const channelConfigSchema = z.object({
 });
 
 export type CreateChannelInput = z.input<typeof createChannelSchema>;
-export type UpdateChannelInput = z.infer<typeof updateChannelSchema>;
 export type ChannelConfigInput = z.infer<typeof channelConfigSchema>;
 
 export function listChannels(db: TenantDb) {
@@ -55,13 +47,6 @@ export function listChannels(db: TenantDb) {
     include: { config: true },
     orderBy: { createdAt: "asc" },
   });
-}
-
-export async function getChannel(db: TenantDb, id: string) {
-  return assertFound(
-    await db.channel.findFirst({ where: { id }, include: { config: true } }),
-    "Canal",
-  );
 }
 
 export async function createChannel(db: TenantDb, input: CreateChannelInput) {
@@ -271,40 +256,6 @@ export async function completeChannelConnection(
     }
     throw err;
   }
-}
-
-export async function updateChannel(
-  db: TenantDb,
-  id: string,
-  input: UpdateChannelInput,
-) {
-  const data = updateChannelSchema.parse(input);
-  return db.$transaction(async (tx) => {
-    const { count } = await tx.channel.updateMany({
-      where: { id },
-      data: {
-        ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.identifier !== undefined
-          ? { identifier: data.identifier }
-          : {}),
-        ...(data.folderIds !== undefined ? { folderIds: data.folderIds } : {}),
-        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
-      },
-    });
-    ensureAffected(count, "Canal");
-    const channel = assertFound(
-      await tx.channel.findFirst({ where: { id } }),
-      "Canal",
-    );
-    await logEvent(tx as Tx, {
-      entityType: "system",
-      entityId: channel.id,
-      eventType: EVENT_TYPES.channelUpdated,
-      title: `Canal « ${channel.name} » modifié`,
-      actor: "user",
-    });
-    return channel;
-  });
 }
 
 /**

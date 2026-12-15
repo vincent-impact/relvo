@@ -2297,6 +2297,33 @@ validait. Sans lui, c'était un inventaire tenu par la vigilance. L'état d'une 
 **Ce que le retrait laisse ouvert** : M13.6 (« Relvo dit ce qui a changé ») comptait lire le
 journal du client — sa source est à redéfinir avant de le construire.
 
+### Le code que plus rien n'appelle est retiré
+
+**`tranché`** par le dirigeant · Le 2026-12-15, suite du même allègement, après un relevé de ce
+que l'application n'atteint plus.
+
+**Retiré de l'application** : trois fichiers d'actions serveur sans appelant (message, pièce
+jointe, action), huit actions isolées, cinq composants et quatre primitives du registre jamais
+importées, les fonctions de cache et d'affichage restées sans lecteur. **Le conseil de Relvo**
+sur une conversation (« à traiter », « à ignorer ») : l'écran ne le montrait plus depuis la
+page d'une conversation (M32), il n'en restait que le code ; la nature, elle, s'affiche
+toujours.
+
+**Retiré du domaine** : ce que seules ces actions appelaient — les anciens gestes à la main sur
+un message (créer un sujet depuis un message, l'affecter, le détacher, l'ignorer, arrêter une
+écoute) et les lectures sans lecteur. L'affectation à la main est celle de l'onglet Sujets d'une
+conversation (`domain/affectation.ts`) ; `openSubjectOnConversation` reste la seule ouverture
+d'une écoute. Les tests qui éprouvaient ces gestes partent avec eux ; ceux qui s'en servaient
+pour poser un sujet passent par une aide de test (`packages/db/test/gestes.ts`).
+
+**Retiré du dépôt** : `demo:retirer` et son script, sortis du build maintenant que le compte de
+démonstration a quitté la production ; un script de vérification de l'agrégateur cité nulle
+part ; les images d'origine de l'installation et deux captures restées à la racine.
+
+**Ce qui n'est pas tranché ici** : les mécaniques de transition gardées en repli (la bascule,
+l'e-mail par l'agrégateur), l'ancienne chaîne de tri que seuls les groupes de messagerie
+empruntent encore, et les colonnes du schéma que plus rien ne lit.
+
 ---
 
 ## Propositions

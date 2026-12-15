@@ -79,7 +79,6 @@ export const Phone = plein(P.Phone, "Phone");
 export const WhatsappLogo = plein(P.WhatsappLogo, "WhatsappLogo");
 export const Buildings = plein(P.Buildings, "Buildings");
 export const LinkSimple = plein(P.LinkSimple, "LinkSimple");
-export const LinkBreak = plein(P.LinkBreak, "LinkBreak");
 export const ArrowsMerge = plein(P.ArrowsMerge, "ArrowsMerge");
 
 // La fiche, les tâches, les marqueurs
@@ -106,9 +105,7 @@ export const ClockCounterClockwise = plein(
   "ClockCounterClockwise",
 );
 export const Hourglass = plein(P.Hourglass, "Hourglass");
-export const Flag = plein(P.Flag, "Flag");
 export const Sparkle = plein(P.Sparkle, "Sparkle");
-export const CheckSquare = plein(P.CheckSquare, "CheckSquare");
 export const CalendarBlank = plein(P.CalendarBlank, "CalendarBlank");
 export const CalendarDots = plein(P.CalendarDots, "CalendarDots");
 export const Clock = plein(P.Clock, "Clock");
@@ -142,11 +139,8 @@ export const Tag = plein(P.Tag, "Tag");
 export const Note = plein(P.Note, "Note");
 export const BookOpen = plein(P.BookOpen, "BookOpen");
 
-// L'avis de tri sur une conversation : le CONSEIL (ce que Relvo en ferait) et
-// la NATURE (de quoi il s'agit) — deux badges, chacun son pictogramme
-// (`conversations/avis-badges.tsx`).
-export const ThumbsUp = plein(P.ThumbsUp, "ThumbsUp");
-export const ThumbsDown = plein(P.ThumbsDown, "ThumbsDown");
+// Ce qui se dit d'une conversation ignorée : « Sans avis », et la NATURE (de
+// quoi il s'agit), chacune son pictogramme (`conversations/avis-badges.tsx`).
 export const Question = plein(P.Question, "Question");
 export const Briefcase = plein(P.Briefcase, "Briefcase");
 export const Robot = plein(P.Robot, "Robot");

@@ -3,7 +3,7 @@ import {
   ChannelType,
   EVENT_TYPES,
   completeTask,
-  createAction,
+  createDraftReply,
   createSubject,
   createTask,
   defaireGeste,
@@ -170,9 +170,11 @@ describe("annuler la suppression d'une tâche lui rend son état exact", () => {
         ],
       },
     });
-    const action = await createAction(db, {
+    const action = await createDraftReply(db, {
       subjectId: sujet.id,
       taskId: creee.id,
+      to: "karim@sogood.fr",
+      content: "Bonjour Karim,",
       title: "Brouillon de réponse",
     });
     // Cochée par le dirigeant : c'est cet état-là qui doit revenir.

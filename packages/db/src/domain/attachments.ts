@@ -118,22 +118,6 @@ export const createAttachmentSchema = z.object({
 
 export type CreateAttachmentInput = z.infer<typeof createAttachmentSchema>;
 
-export function listAttachments(
-  db: TenantDb,
-  opts: { messageId?: string; subjectId?: string } = {},
-) {
-  return db.attachment.findMany({
-    where: {
-      ...(opts.messageId ? { messageId: opts.messageId } : {}),
-      // Les pièces d'un sujet sont celles de ses messages (par référence).
-      ...(opts.subjectId
-        ? { message: { is: { subjectId: opts.subjectId } } }
-        : {}),
-    },
-    orderBy: { createdAt: "asc" },
-  });
-}
-
 export async function getAttachment(db: TenantDb, id: string) {
   return assertFound(
     await db.attachment.findFirst({ where: { id } }),
@@ -406,45 +390,4 @@ export async function setAiLabel(db: TenantDb, id: string, label: string) {
     });
     return updated;
   });
-}
-
-export async function setAiSummary(db: TenantDb, id: string, summary: string) {
-  const current = await getAttachment(db, id);
-  if (current.aiSummaryAt) return current; // déjà résumé (cache)
-  const { count } = await db.attachment.updateMany({
-    where: { id },
-    data: { aiSummary: summary, aiSummaryAt: new Date() },
-  });
-  ensureAffected(count, "Pièce jointe");
-  return getAttachment(db, id);
-}
-
-export async function setAiAnalysis(
-  db: TenantDb,
-  id: string,
-  analysis: string,
-) {
-  const current = await getAttachment(db, id);
-  if (current.aiAnalysisAt) return current; // déjà analysé (cache)
-  const { count } = await db.attachment.updateMany({
-    where: { id },
-    data: { aiAnalysis: analysis, aiAnalysisAt: new Date() },
-  });
-  ensureAffected(count, "Pièce jointe");
-  return getAttachment(db, id);
-}
-
-/**
- * Supprime une pièce jointe. Le FICHIER est effacé par ailleurs (M4.6).
- *
- * Rien à faire ici : un trigger PostgreSQL met `storage_key` dans l'outbox
- * `pending_file_deletions`, dans cette transaction même, et un worker draine
- * hors transaction. Le domaine n'a donc aucune notion de stockage — c'est ce
- * qui rend l'oubli impossible, y compris pour les suppressions en CASCADE que
- * ce code ne voit jamais passer.
- */
-export async function deleteAttachment(db: TenantDb, id: string) {
-  const { count } = await db.attachment.deleteMany({ where: { id } });
-  ensureAffected(count, "Pièce jointe");
-  return { id };
 }

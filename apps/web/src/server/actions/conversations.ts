@@ -5,7 +5,6 @@ import {
   type ConversationFilter,
   type PresenceDeSujet,
   type TriageNature,
-  createSubjectFromConversation,
   ignoreConversation,
   listConversationItems,
   markConversationRead,
@@ -15,7 +14,6 @@ import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { requireAccountId } from "@/server/auth-context";
 import { revalidateTenantData } from "@/server/cached";
-import { completerApresLeGeste } from "@/server/medias";
 import { type BilanRetour, relireLeTrou } from "@/server/retour-conversation";
 import {
   CONVERSATIONS_PAGE_SIZE,
@@ -23,8 +21,8 @@ import {
   toConversationRowData,
 } from "@/lib/conversation-row";
 
-// Server Actions Conversations (M6bis.8) — la surface de tri. On n'ignore plus
-// un MESSAGE (cf. `messages.ts`) mais une SOURCE : c'est le remède au « groupe
+// Server Actions Conversations (M6bis.8) — la surface de tri. On n'ignore pas
+// un MESSAGE mais une SOURCE : c'est le remède au « groupe
 // WhatsApp bavard », et c'est réversible par le seul utilisateur.
 
 function revalidateConversations() {
@@ -65,37 +63,6 @@ export async function relireLeTrouAction(
   const retour = await relireLeTrou(await requireAccountId(), id);
   revalidateConversations();
   return { ok: true, data: { retour } };
-}
-
-/**
- * Ouvre un sujet SUR une conversation email — swipe droite sur la conversation
- * (invariant n°13bis). Le sujet EST le fil : ancre nulle, tout le fil est
- * balayé (amont compris). Renvoie l'id du sujet créé pour naviguer vers sa fiche.
- */
-export async function createSubjectFromConversationAction(
-  id: string,
-  overrides?: {
-    title?: string;
-    description?: string | null;
-    folderId?: string | null;
-  },
-) {
-  const result = await domainAction((db) =>
-    createSubjectFromConversation(db, id, overrides),
-  );
-  // Ouvrir un sujet sur une conversation ignorée la rend au travail : ce
-  // qu'elle n'avait pas importé se relit (M25.10).
-  if (result.ok) {
-    const accountId = await requireAccountId();
-    await relireLeTrou(accountId, id);
-    // Ce qu'un sujet porte se garde en plein format (M25.5).
-    completerApresLeGeste(accountId);
-  }
-  if (result.ok) {
-    revalidateConversations();
-    revalidatePath("/sujets/[id]", "page");
-  }
-  return result;
 }
 
 /**

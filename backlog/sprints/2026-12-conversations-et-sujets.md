@@ -719,8 +719,8 @@ bascule à la mise en production »).
 compte de démonstration quitte la production ») : le déploiement le supprime au lieu de le
 recréer, le Profil n'a plus son bouton de réinitialisation, le backoffice plus son refus. Le
 jeu reste local (`pnpm db:seed`). ⚠️ Ne pas pousser la branche `ancien-systeme` vers une base
-partagée avec la production : son build recréerait ce compte. À retirer du build une fois
-passé : `demo:retirer`.
+partagée avec la production : son build recréerait ce compte. `demo:retirer` a quitté le
+build le 2026-12-15, une fois passé.
 
 ## Vingt-quatrième tranche — les premières retouches après la mise en production (2026-12-04)
 
@@ -797,8 +797,8 @@ iPhone : les deux tuiles recouvrent un champ natif de date et d'heure, comme les
 - **La décision de tri** : `apps/web/src/server/ia/pipeline/decision.ts`, `deciderTri` — « le
   rattachement prime ». Le tri est dans `pipeline/tri.ts`, la relecture dans
   `pipeline/relecture.ts` et `domain/relecture.ts` (`applyRelecture`, qui crée les tâches).
-- **Délier** : `domain/subject-conversations.ts`, `detachConversationFromSubject` — retire la
-  liaison et vide `subjectId` sur les messages et les pièces, sans toucher aux tâches.
+- **Délier** : `domain/affectation.ts`, `delierConversation` — retire la liaison ; les
+  messages sortent du sujet, pièces et tâches avec eux.
 - **Les tâches** : `Task` porte `subjectId`, `messageId` et, depuis la première tranche,
   `conversationId`. Toutes celles que Relvo crée portent leur message.
 - **Le calendrier** : `server/cached.ts` (`cachedAgendaTasks`, `cachedTaskFeed`) ne lit que les

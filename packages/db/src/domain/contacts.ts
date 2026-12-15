@@ -10,7 +10,6 @@ import type { TenantDb, Tx } from "../tenant";
 import { assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
-import { cursorArgs, paginationSchema, toPage } from "./pagination";
 
 // Domaine Contacts (M3.5). Statut auto (créé par Relvo, partiel) → complete
 // (vérifié/complété par l'utilisateur). Un contact n'est jamais créé sans sujet
@@ -136,24 +135,6 @@ export const updateContactSchema = z.object({
 
 export type CreateContactInput = z.input<typeof createContactSchema>;
 export type UpdateContactInput = z.infer<typeof updateContactSchema>;
-
-export async function listContacts(
-  db: TenantDb,
-  opts: { status?: ContactStatus; cursor?: string; limit?: number } = {},
-) {
-  const { limit } = paginationSchema.parse(opts);
-  const { _limit, ...args } = cursorArgs(opts);
-  const rows = await db.contact.findMany({
-    ...args,
-    where: opts.status ? { status: opts.status } : undefined,
-    orderBy: { createdAt: "desc" },
-  });
-  return toPage(rows, limit);
-}
-
-export async function getContact(db: TenantDb, id: string) {
-  return assertFound(await db.contact.findFirst({ where: { id } }), "Contact");
-}
 
 export async function createContact(db: TenantDb, input: CreateContactInput) {
   const data = createContactSchema.parse(input);

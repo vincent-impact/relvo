@@ -181,10 +181,6 @@ export async function listTasks(
   return toPage(rows, limit);
 }
 
-export async function getTask(db: TenantDb, id: string) {
-  return assertFound(await db.task.findFirst({ where: { id } }), "Tâche");
-}
-
 export async function createTask(
   db: TenantDb,
   input: CreateTaskInput,

@@ -25,9 +25,6 @@ export const APP_URL = `https://${APP_HOST}`;
 /** Le chemin interne de la page d'accueil du site : `/` sur `relvo.net` y est réécrit. */
 export const SITE_ACCUEIL = "/site";
 
-/** Les pages du site, par leur chemin PUBLIC (sur `relvo.net`). */
-export const SITE_PAGES = ["/", "/confidentialite", "/conditions"] as const;
-
 type RequeteAvecHote = {
   headers?: { get(name: string): string | null };
   nextUrl?: { hostname?: string };

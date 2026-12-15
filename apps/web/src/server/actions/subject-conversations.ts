@@ -4,13 +4,10 @@ import {
   type ChannelType,
   annulerDeliaison,
   attacherMessages,
-  attachConversationToSubjectFromMessage,
   delierConversation,
   attachEmailConversationToSubject,
-  detachConversationFromSubject,
   ensureSubjectAnchors,
   extendSubjectToConversation,
-  stopListeningOnConversation,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
@@ -88,88 +85,6 @@ export async function attachConversationToSubjectAction(input: {
     await relireLeTrou(accountId, input.conversationId);
     completerApresLeGeste(accountId);
   }
-  if (result.ok) {
-    revalidatePath(`/sujets/${input.subjectId}`);
-    revalidatePath("/conversations");
-    revalidatePath("/fil");
-    revalidateTenantData();
-  }
-  return result;
-}
-
-/**
- * « Lier à un sujet existant » depuis une conversation WhatsApp (2026-07-23) —
- * l'écoute démarre au message choisi (anchre) et balaie l'aval. Le pendant
- * email passe par `attachConversationToSubjectAction` (fil entier, sans ancre).
- */
-export async function attachConversationToSubjectFromMessageAction(input: {
-  subjectId: string;
-  messageId: string;
-}) {
-  const result = await domainAction(async (db) => {
-    await attachConversationToSubjectFromMessage(
-      db,
-      input.subjectId,
-      input.messageId,
-    );
-    const message = await db.message.findFirst({
-      where: { id: input.messageId },
-      select: { conversationId: true },
-    });
-    return {
-      subjectId: input.subjectId,
-      conversationId: message?.conversationId ?? null,
-    };
-  });
-  if (result.ok && result.data.conversationId) {
-    await relireLeTrou(await requireAccountId(), result.data.conversationId);
-  }
-  if (result.ok) completerApresLeGeste(await requireAccountId());
-  if (result.ok) {
-    revalidatePath(`/sujets/${input.subjectId}`);
-    revalidatePath("/conversations");
-    revalidatePath("/fil");
-    revalidateTenantData();
-  }
-  return result;
-}
-
-/**
- * « Détacher » un fil E-MAIL (onglet E-mail de la fiche, M6quater) — retire la
- * conversation du sujet ET purge le `subjectId` de ses messages. C'est un
- * RATTRAPAGE D'ERREUR (« ce fil n'aurait pas dû être là »), le SEUL geste qui
- * détache un fil e-mail (invariant n°13bis). La conversation continue de vivre ;
- * elle redevient « Sans sujet » si aucun autre sujet ne la porte.
- */
-export async function detachConversationFromSubjectAction(input: {
-  subjectId: string;
-  conversationId: string;
-}) {
-  const result = await domainAction((db) =>
-    detachConversationFromSubject(db, input.subjectId, input.conversationId),
-  );
-  if (result.ok) {
-    revalidatePath(`/sujets/${input.subjectId}`);
-    revalidatePath("/conversations");
-    revalidatePath("/fil");
-    revalidateTenantData();
-  }
-  return result;
-}
-
-/**
- * « Arrêter l'écoute » d'un fil de MESSAGERIE (onglet Messagerie de la fiche,
- * M6quater) — pose la borne de fin (`closingMessageId`) : le passé reste
- * rattaché, les messages à venir retombent orphelins. Contrairement au détachement
- * e-mail, on NE purge PAS les messages déjà couverts (« on a assez entendu »).
- */
-export async function stopListeningOnConversationAction(input: {
-  subjectId: string;
-  conversationId: string;
-}) {
-  const result = await domainAction((db) =>
-    stopListeningOnConversation(db, input.subjectId, input.conversationId),
-  );
   if (result.ok) {
     revalidatePath(`/sujets/${input.subjectId}`);
     revalidatePath("/conversations");

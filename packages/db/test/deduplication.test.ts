@@ -4,9 +4,7 @@ import {
   createAttachment,
   createDocument,
   createFolder,
-  createSubjectFromMessage,
   dedoublonnerLeCompte,
-  deleteAttachment,
   drainFileDeletions,
   estUneEmpreinte,
   ingestInboundWhatsApp,
@@ -18,6 +16,7 @@ import {
   tenantDb,
   trouverCleDeMemeContenu,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // LA DÉDUPLICATION (M25.8). Ce que ce fichier tient : un même contenu n'a
 // qu'UN fichier par compte — jamais d'un compte à l'autre ; le filet du matin
@@ -321,11 +320,11 @@ describe("le filet : rapprocher ce qui s'est croisé à l'entrée", () => {
       select: { id: true },
     });
     effaces.length = 0;
-    await deleteAttachment(c.db, un!.id);
-    await deleteAttachment(c.db, deux!.id);
+    await c.db.attachment.deleteMany({ where: { id: un!.id } });
+    await c.db.attachment.deleteMany({ where: { id: deux!.id } });
     await drainFileDeletions(storage, { budgetMs: 5_000 });
     expect(effaces).not.toContain(cle(c, "devis-1"));
-    await deleteAttachment(c.db, trois!.id);
+    await c.db.attachment.deleteMany({ where: { id: trois!.id } });
     await drainFileDeletions(storage, { budgetMs: 5_000 });
     expect(effaces).toContain(cle(c, "devis-1"));
   });
@@ -336,7 +335,7 @@ describe("un fichier partagé ne pèse qu'une fois", () => {
     const c = await compte();
     const libre = await message(c, "libre");
     const porte = await message(c, "porte");
-    await createSubjectFromMessage(c.db, porte.id, { title: "Chantier" });
+    await ouvrirSujetSurMessage(c.db, porte.id, { title: "Chantier" });
     const partagee = cle(c, "commun");
     for (const messageId of [libre.id, porte.id, libre.id]) {
       await createAttachment(c.db, {

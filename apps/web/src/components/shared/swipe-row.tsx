@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // glissé dans ce sens ne fait rien (utile pour n'exposer qu'un geste selon le
 // canal). Un tap franc (sans glissé) déclenche `onTap`.
 //
-// Même discipline de scroll que `SwipeToRemove` : `onTap` uniquement sur un
+// Discipline de scroll : `onTap` uniquement sur un
 // pointerup sans déplacement ; un scroll vertical (pointercancel) n'ouvre rien.
 
 const THRESHOLD = 80;

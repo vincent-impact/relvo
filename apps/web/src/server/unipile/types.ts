@@ -178,14 +178,6 @@ export type UnipileAccountStatusWebhook = {
   message?: string | null;
 };
 
-/** Union tolérante de tout payload reçu sur notre endpoint webhook unique. */
-export type UnipileWebhookPayload =
-  | UnipileMailWebhook
-  | UnipileMessagingWebhook
-  | UnipileHostedAuthNotify
-  | UnipileAccountStatusWebhook
-  | Record<string, unknown>;
-
 export function isMailWebhook(p: unknown): p is UnipileMailWebhook {
   return (
     typeof p === "object" &&

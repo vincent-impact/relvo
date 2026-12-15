@@ -15,7 +15,6 @@ import {
   openSubject,
   reopenSubject,
   revokeResolutionSuggestion,
-  suggestResolution,
   updateSubject,
   updateSubjectPriority,
   updateSubjectStatus,
@@ -159,12 +158,6 @@ export async function dismissResolutionAction(id: string) {
   const result = await domainAction((db) =>
     revokeResolutionSuggestion(db, id, { by: "user" }),
   );
-  if (result.ok) revalidateSubjects();
-  return result;
-}
-
-export async function suggestResolutionAction(id: string) {
-  const result = await domainAction((db) => suggestResolution(db, id));
   if (result.ok) revalidateSubjects();
   return result;
 }

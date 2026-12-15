@@ -6,7 +6,6 @@ import { contactDisplayName } from "./contacts";
 import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
-import { cursorArgs, paginationSchema, toPage } from "./pagination";
 import { nextSubjectReference } from "./reference";
 import {
   closeListeningsForSubject,
@@ -199,30 +198,6 @@ async function assertFolderAssignable(db: Tx, folderId: string) {
       "Le dossier « Général » est documentaire : aucun sujet ne peut y être rangée.",
     );
   }
-}
-
-export async function listSubjects(
-  db: TenantDb,
-  opts: {
-    status?: SubjectStatus;
-    folderId?: string | null;
-    priority?: Priority;
-    cursor?: string;
-    limit?: number;
-  } = {},
-) {
-  const { limit } = paginationSchema.parse(opts);
-  const { _limit, ...args } = cursorArgs(opts);
-  const rows = await db.subject.findMany({
-    ...args,
-    where: {
-      ...(opts.status ? { status: opts.status } : {}),
-      ...(opts.folderId !== undefined ? { folderId: opts.folderId } : {}),
-      ...(opts.priority ? { priority: opts.priority } : {}),
-    },
-    orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
-  });
-  return toPage(rows, limit);
 }
 
 export async function getSubject(db: TenantDb, id: string) {

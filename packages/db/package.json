@@ -37,7 +37,6 @@
     "studio": "prisma studio",
     "format": "prisma format",
     "seed": "tsx prisma/seed.ts",
-    "demo:retirer": "tsx prisma/retirer-demo.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

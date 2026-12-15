@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   createMessage,
-  createSubjectFromMessage,
-  detachConversationFromSubject,
   ingestInboundEmail,
   ingestInboundWhatsApp,
   prisma,
   type OutboundEmail,
   sendEmailReply,
-  stopListeningOnConversation,
   tenantDb,
+  delierConversation,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // Faux port d'envoi e-mail : aucun credential, aucun réseau (cf. email-port.ts).
 // Il retient ce qu'on lui a demandé d'envoyer : la réponse dit dans quel fil.
@@ -112,7 +111,7 @@ describe("clé e-mail par SET de destinataires (M6quater)", () => {
       subjectLine: "Commande palettes",
       content: "Bonjour",
     });
-    const subject = await createSubjectFromMessage(db, group.message.id);
+    const subject = await ouvrirSujetSurMessage(db, group.message.id);
 
     // Sophie répond À NOUS SEULS (même objet) → set {sophie} ≠ {karim,sophie}.
     const solo = await ingestInboundEmail(db, {
@@ -148,7 +147,7 @@ describe("clé e-mail par SET de destinataires (M6quater)", () => {
       subjectLine: "Commande palettes",
       content: "Bonjour",
     });
-    await createSubjectFromMessage(db, group.message.id);
+    await ouvrirSujetSurMessage(db, group.message.id);
 
     // Un inconnu écrit sur le même objet → hors du set {karim,sophie}.
     const stranger = await ingestInboundEmail(db, {
@@ -181,7 +180,7 @@ describe("envoi e-mail — reply-all reste dans la MÊME conversation (M6quater)
       subjectLine: "Commande palettes",
       content: "Bonjour à tous",
     });
-    const subject = await createSubjectFromMessage(db, group.message.id);
+    const subject = await ouvrirSujetSurMessage(db, group.message.id);
 
     // Réponse au SET complet → clé recalculée identique → même conversation.
     const out = await sendEmailReply(db, FAKE_EMAIL_SENDER, {
@@ -200,50 +199,6 @@ describe("envoi e-mail — reply-all reste dans la MÊME conversation (M6quater)
     expect(out.subjectId).toBe(subject.id);
     // Aucun fil fantôme : toujours une seule conversation e-mail.
     expect(await db.conversation.count()).toBe(1);
-  });
-});
-
-describe("arrêter l'écoute d'un fil de messagerie (M6quater)", () => {
-  it("pose la borne de fin sur le dernier message, sans détruire la liaison", async () => {
-    const account = await prisma.account.create({
-      data: { email: "wa-stop@test.fr", firstName: "Test", lastName: "User" },
-    });
-    const wa = await prisma.channel.create({
-      data: {
-        accountId: account.id,
-        name: "WhatsApp",
-        type: "whatsapp",
-        identifier: "+33600000000",
-      },
-    });
-    const db = tenantDb(account.id);
-
-    const m1 = await ingestInboundWhatsApp(db, {
-      channelId: wa.id,
-      externalId: "w1",
-      externalThreadId: "chat-x",
-      senderRaw: "33600000010@s.whatsapp.net",
-      content: "Salut",
-    });
-    const subject = await createSubjectFromMessage(db, m1.message.id);
-    const conversationId = m1.message.conversationId;
-
-    await stopListeningOnConversation(db, subject.id, conversationId);
-
-    // La liaison SUBSISTE (le passé reste rattaché) ; seule la borne de fin est posée.
-    const link = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id, conversationId },
-    });
-    expect(link).not.toBeNull();
-    expect(link?.closingMessageId).toBe(m1.message.id);
-    // Un fil e-mail n'a PAS de borne de fin : arrêter l'écoute le refuse.
-    await expect(
-      stopListeningOnConversation(
-        db,
-        subject.id,
-        "00000000-0000-0000-0000-000000000000",
-      ),
-    ).rejects.toThrow();
   });
 });
 
@@ -313,7 +268,7 @@ describe("détachement d'un fil e-mail (M6quater)", () => {
       subjectLine: "Facture",
       content: "Voici la facture",
     });
-    const subject = await createSubjectFromMessage(db, first.message.id);
+    const subject = await ouvrirSujetSurMessage(db, first.message.id);
     const conversationId = first.message.conversationId;
 
     // Rattaché après ouverture (balayage du fil entier).
@@ -322,7 +277,10 @@ describe("détachement d'un fil e-mail (M6quater)", () => {
         .subjectId,
     ).toBe(subject.id);
 
-    await detachConversationFromSubject(db, subject.id, conversationId);
+    await delierConversation(db, {
+      subjectId: subject.id,
+      conversationId: conversationId,
+    });
 
     // Messages orphelins de nouveau ; conversation intacte ; plus aucun lien.
     expect(

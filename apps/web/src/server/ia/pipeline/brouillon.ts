@@ -39,14 +39,6 @@ import { entreesDuContexte } from "./structuration";
 // Un échec ne rédige rien (M7.15) : le composer reste libre d'écrire soi-même.
 // Un appel raté a coûté ses jetons : il est consigné comme les autres.
 
-export type IssueBrouillon =
-  | "desactive"
-  | "inference-indisponible"
-  | "decisions-en-attente"
-  | "reutilise"
-  | "redige"
-  | "echec";
-
 export type ResultatBrouillon =
   | {
       issue: "redige" | "reutilise";

@@ -3,10 +3,8 @@ import {
   MessageDirection,
   MessageStatus,
   SubjectStatus,
-  assignMessageToSubject,
   createMessage,
   createSubject,
-  createSubjectFromMessage,
   createTask,
   ingestInboundEmail,
   ingestOutboundEmail,
@@ -15,6 +13,7 @@ import {
   tenantDb,
   updateSubjectStatus,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // Ingestion email entrante (M5) — deux garanties qui portent tout le flux :
 //   1. un email reçu devient un Message ORPHELIN (« Sans sujet ») ;
@@ -124,7 +123,7 @@ describe("règle d'ancrage à la réception (email)", () => {
     });
     // Aucune fenêtre encore ouverte → le 1er message est bien sans sujet.
     expect(message.subjectId).toBeNull();
-    return { message, subject: await createSubjectFromMessage(db, message.id) };
+    return { message, subject: await ouvrirSujetSurMessage(db, message.id) };
   }
 
   it("la réponse tombe dans le sujet de la fenêtre ouverte (préfixe Re: et casse ignorés)", async () => {
@@ -215,49 +214,6 @@ describe("règle d'ancrage à la réception (email)", () => {
   });
 });
 
-// Le « balayage des frères orphelins » est SUPPRIMÉ avec M6bis : il emportait
-// tout un fil au premier rattachement, ce qui rendait impossibles les sujets
-// entrelacés. On teste donc explicitement le contraire.
-describe("assignMessageToSubject ne touche qu'un message (email)", () => {
-  it("rattacher un message laisse les autres messages de la conversation intacts", async () => {
-    const { channel, db } = await makeAccountWithChannel("sweep@test.fr");
-    const a = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "sweep-a",
-      senderRaw: "karim@sogood.fr",
-      subjectLine: "Livraison sauce blanche",
-      content: "Premier message.",
-    });
-    const b = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "sweep-b",
-      senderRaw: "Karim@SoGood.fr", // casse différente : MÊME conversation
-      subjectLine: "Re: Livraison sauce blanche",
-      content: "Relance, même objet.",
-    });
-    expect(a.message.conversationId).toBe(b.message.conversationId);
-    expect(a.message.subjectId).toBeNull();
-    expect(b.message.subjectId).toBeNull();
-
-    // `createSubject` (et non `createSubjectFromMessage`) : aucune fenêtre n'est
-    // ouverte ici, on ne teste que le rattachement d'un message isolé.
-    const subject = await createSubject(db, {
-      title: "Commande sauce",
-      contactIds: [],
-      createdByActor: "user",
-    });
-    await assignMessageToSubject(db, a.message.id, subject.id);
-
-    const aAfter = await db.message.findFirst({ where: { id: a.message.id } });
-    const bAfter = await db.message.findFirst({ where: { id: b.message.id } });
-    expect(aAfter?.subjectId).toBe(subject.id);
-    expect(aAfter?.status).toBe(MessageStatus.linked);
-    // Le voisin ne suit PAS — et aucune fenêtre n'a été ouverte au passage.
-    expect(bAfter?.subjectId).toBeNull();
-    expect(await db.subjectConversation.count()).toBe(0);
-  });
-});
-
 describe("normalizeSubjectLine", () => {
   it("retire les préfixes de réponse/transfert, même répétés et multilingues", () => {
     const base = "livraison sauce blanche";
@@ -288,7 +244,7 @@ describe("ingestOutboundEmail — l'e-mail envoyé depuis un client de messageri
       subjectLine: "Rupture sauce blanche",
       content: "On vous remplace la SB-200 par la SB-210 ?",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     const tache = await createTask(db, {
       subjectId: subject.id,
       title: "Répondre à Karim sur le remplacement",
@@ -326,7 +282,7 @@ describe("ingestOutboundEmail — l'e-mail envoyé depuis un client de messageri
       subjectLine: "Rupture sauce blanche",
       content: "Bonjour",
     });
-    const subject = await createSubjectFromMessage(db, entrant.id);
+    const subject = await ouvrirSujetSurMessage(db, entrant.id);
     // Un envoi depuis Relvo : en base sous la référence de suivi de l'agrégateur.
     await createMessage(db, {
       channelId: channel.id,
