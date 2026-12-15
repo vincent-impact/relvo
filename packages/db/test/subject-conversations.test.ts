@@ -4,7 +4,6 @@ import {
   ConversationType,
   attachConversationToSubject,
   closeSubject,
-  ensureSubjectAnchors,
   extendSubjectToConversation,
   ignoreConversation,
   ingestInboundEmail,
@@ -69,7 +68,7 @@ async function subjectFromWhatsApp(fixtureEmail: string) {
 // ─────────────────────────────────────────────────────────────
 
 describe("extendSubjectToConversation (cas S)", () => {
-  it("email : CRÉE une conversation, dont l'objet est le titre du sujet", async () => {
+  it("email : ouvre la conversation de la personne", async () => {
     const { db, subject } = await subjectFromWhatsApp("cas-s-mail@test.fr");
     const contact = await db.contact.create({
       data: {
@@ -88,11 +87,7 @@ describe("extendSubjectToConversation (cas S)", () => {
 
     expect(res.created).toBe(true);
     expect(res.conversation.type).toBe(ConversationType.email_subject);
-    // L'objet PRÉ-REMPLI par le titre du sujet est ce qui fera retomber la
-    // réponse (« Re: <titre> ») sur la même clé, donc dans ce sujet.
-    expect(res.conversation.key).toBe(
-      `email:${subject.title.toLowerCase()}:karim@sogood.fr`,
-    );
+    expect(res.conversation.key).toBe("email-personne:karim@sogood.fr");
 
     // Le sujet porte maintenant DEUX conversations : c'est à ce niveau que se
     // fait la réunification entre canaux.
@@ -108,7 +103,7 @@ describe("extendSubjectToConversation (cas S)", () => {
     expect(after?.contactIds).toContain(contact.id);
   });
 
-  it("la réponse du fournisseur retombe dans la conversation créée, donc dans le sujet", async () => {
+  it("la réponse du fournisseur retombe dans la conversation créée, sans sujet : la lecture la rangera", async () => {
     const { db, emailChannel, subject } = await subjectFromWhatsApp(
       "cas-s-reply@test.fr",
     );
@@ -135,9 +130,7 @@ describe("extendSubjectToConversation (cas S)", () => {
     });
 
     expect(reply.message.conversationId).toBe(res.conversation.id);
-    // Règle d'ancrage : la conversation porte une fenêtre ouverte → le message
-    // y revient tout seul, sans IA.
-    expect(reply.message.subjectId).toBe(subject.id);
+    expect(reply.message.subjectId).toBeNull();
   });
 
   it("WhatsApp direct : RATTACHE le fil existant au lieu d'en créer un second", async () => {
@@ -364,62 +357,6 @@ describe("attachConversationToSubject", () => {
         where: { id: firstMessage.conversationId },
       }),
     ).toBe(1);
-  });
-});
-
-// ─────────────────────────────────────────────────────────────
-// 3. L'ancre posée après coup
-// ─────────────────────────────────────────────────────────────
-
-describe("ensureSubjectAnchors", () => {
-  // ⚠️ M6ter — un lien EMAIL n'est JAMAIS ancré : le sujet EST le fil, ancre
-  // nulle = tout le fil. L'appartenance d'un email au sujet passe par le lien
-  // PERMANENT (règle d'ancrage à la réception), pas par une borne de début.
-  // `ensureSubjectAnchors` ne pose donc d'ancre que sur les écoutes WhatsApp.
-  it("ne pose AUCUNE ancre sur une conversation email étendue (le fil entier appartient au sujet)", async () => {
-    const { db, emailChannel, subject } = await subjectFromWhatsApp(
-      "anchor-late@test.fr",
-    );
-    const contact = await db.contact.create({
-      data: {
-        firstName: "Karim",
-        lastName: "Benali",
-        email: "karim@sogood.fr",
-        sourceActor: "user",
-      },
-    });
-    const res = await extendSubjectToConversation(db, {
-      subjectId: subject.id,
-      contactId: contact.id,
-      channelType: ChannelType.email,
-    });
-
-    // Au rattachement, ancre nulle (le premier message n'existe pas encore).
-    const links = await listSubjectConversations(db, subject.id);
-    expect(
-      links.find((l) => l.conversationId === res.conversation.id)
-        ?.anchorMessageId,
-    ).toBeNull();
-
-    const reply = await ingestInboundEmail(db, {
-      channelId: emailChannel.id,
-      externalId: "mail-anchor",
-      senderRaw: "karim@sogood.fr",
-      subjectLine: `Re: ${subject.title}`,
-      content: "Bien reçu",
-    });
-
-    // Le message rejoint bien le sujet — via le lien permanent, pas une ancre.
-    expect(reply.message.subjectId).toBe(subject.id);
-
-    // Et l'ancre du lien email RESTE nulle : rien à poser (email ≠ WhatsApp).
-    const { anchored } = await ensureSubjectAnchors(db, subject.id);
-    expect(anchored).toBe(0);
-    const after = await listSubjectConversations(db, subject.id);
-    expect(
-      after.find((l) => l.conversationId === res.conversation.id)
-        ?.anchorMessageId,
-    ).toBeNull();
   });
 });
 

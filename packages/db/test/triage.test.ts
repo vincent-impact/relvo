@@ -407,6 +407,7 @@ describe("ouvrir ou rattacher depuis le tri", () => {
     expect(subject.proposedFolder).toBe("Réglementaire");
 
     const { message: m2 } = await mail(db, channel.id, "e2", {
+      senderRaw: "lea@transports-dumas.fr",
       subjectLine: "Autre sujet",
     });
     const r2 = await applyTriageMatter(db, {
@@ -415,11 +416,6 @@ describe("ouvrir ou rattacher depuis le tri", () => {
       folderName: "Ancien", // inactif
     });
     expect(r2.folderId).toBeNull();
-    const s2 = await db.subject.findFirstOrThrow({
-      where: { id: r2.subjectId },
-    });
-    // Sans titre proposé, l'objet du fil est le titre (cas e-mail).
-    expect(s2.title).toBe("Autre sujet");
   });
 
   it("rattache au sujet ouvert que le fil prolonge, sinon ouvre", async () => {
@@ -444,16 +440,10 @@ describe("ouvrir ou rattacher depuis le tri", () => {
     expect(await db.subject.count()).toBe(2);
     const m = await db.message.findFirstOrThrow({ where: { id: message.id } });
     expect(m.subjectId).toBe(existant.id);
-    const ev = await db.eventLog.findFirstOrThrow({
-      where: {
-        eventType: EVENT_TYPES.conversationAttached,
-        subjectId: existant.id,
-      },
-    });
-    expect(ev.actor).toBe(Actor.ai);
 
     // Une référence fermée ou inconnue n'est pas une erreur : on ouvre.
     const { message: m2 } = await mail(db, channel.id, "e2", {
+      senderRaw: "lea@transports-dumas.fr",
       subjectLine: "Autre fil",
     });
     const r2 = await applyTriageMatter(db, {
@@ -464,6 +454,7 @@ describe("ouvrir ou rattacher depuis le tri", () => {
     expect(r2.action).toBe("opened");
     expect(r2.subjectId).not.toBe(valide.id);
     const { message: m3 } = await mail(db, channel.id, "e3", {
+      senderRaw: "nadia@froid-express.fr",
       subjectLine: "Encore un fil",
     });
     const r3 = await applyTriageMatter(db, {
@@ -639,18 +630,10 @@ describe("le fil WhatsApp direct, ancré", () => {
     expect(link.anchorMessageId).toBe(m1.id);
     expect(link.closingMessageId).toBeNull();
 
-    // Le fil n'est plus orphelin : un message suivant est capté par l'écoute.
+    // Le fil n'est plus orphelin.
     expect((await getTriageProjection(db, m3.conversationId)).orpheline).toBe(
       false,
     );
-    const { message: m4 } = await wa(
-      db,
-      canal.id,
-      "w4",
-      "et samedi sinon ?",
-      "2026-10-20T15:00:00Z",
-    );
-    expect(m4.subjectId).toBe(r.subjectId);
   });
 
   it("rattacher ouvre une écoute ancrée sur le sujet existant, par Relvo, et n'emporte que la salve", async () => {
@@ -827,99 +810,6 @@ describe("compteur et échec", () => {
     expect(await db.subject.count()).toBe(0);
     const p = await getTriageProjection(db, message.conversationId);
     expect(p.orpheline).toBe(true);
-  });
-});
-
-describe("profil de l'expéditeur", () => {
-  it("sait, sans appel, ce que ses fils ont produit, ce qu'on en a écarté, et ce qui l'attend", async () => {
-    const { db, channel, fournisseurs } = await makeAccount("p@test.fr");
-    const karim = await db.contact.create({
-      data: {
-        firstName: "Karim",
-        lastName: "Benali",
-        email: "karim@sogood.fr",
-        company: "SoGood",
-        role: "supplier",
-        sourceActor: Actor.user,
-      },
-    });
-    // Deux fils passés : un sujet validé, un sujet ouvert en attente de sa réponse.
-    const a = await mail(db, channel.id, "k1", { subjectLine: "Palettes" });
-    await openSubjectOnConversation(db, {
-      conversationId: a.message.conversationId,
-      title: "Palettes de juin",
-      folderId: fournisseurs.id,
-    });
-    const valide = await db.subject.findFirstOrThrow({
-      where: { title: "Palettes de juin" },
-    });
-    await db.subject.update({
-      where: { id: valide.id },
-      data: { status: "validated" },
-    });
-    const b = await mail(db, channel.id, "k2", { subjectLine: "Sauce" });
-    await openSubjectOnConversation(db, {
-      conversationId: b.message.conversationId,
-      title: "Rupture sauce blanche",
-      folderId: fournisseurs.id,
-    });
-    const ouvert = await db.subject.findFirstOrThrow({
-      where: { title: "Rupture sauce blanche" },
-    });
-    await db.subject.update({
-      where: { id: ouvert.id },
-      data: { waitingForReply: true, lastActivityAt: new Date() },
-    });
-    // Un fil ignoré, d'une autre adresse : il ne compte pas pour Karim.
-    const autre = await mail(db, channel.id, "x1", {
-      senderRaw: "promo@grossiste.fr",
-      senderName: null,
-    });
-    await ignoreConversation(db, autre.message.conversationId, {
-      reason: "advertising",
-    });
-
-    // Le fil à trier, de Karim.
-    const c = await mail(db, channel.id, "k3", { subjectLine: "RE: palette" });
-    const p = await getTriageProjection(db, c.message.conversationId);
-    expect(p.expediteur).toMatchObject({
-      connu: true,
-      nom: "Karim Benali",
-      entreprise: "SoGood",
-      role: "supplier",
-      sujetsParSesFils: 2,
-      sujetsValides: 1,
-      domaineHabituel: "Fournisseurs",
-      antecedentsTri: [],
-    });
-    expect(p.expediteur.sujetsEnCours).toEqual([
-      {
-        reference: ouvert.reference,
-        titre: "Rupture sauce blanche",
-        enAttente: true,
-        derniereActiviteLe: expect.any(String),
-      },
-    ]);
-    expect(karim.id).toBeTruthy();
-    // Les sujets poussés au tri : ceux de Karim d'abord, puis les autres ouverts.
-    expect(p.compte.sujetsOuverts[0]).toEqual({
-      reference: ouvert.reference,
-      titre: "Rupture sauce blanche",
-      enAttente: true,
-    });
-
-    // L'adresse inconnue, elle, porte son antécédent.
-    const d = await mail(db, channel.id, "x2", {
-      senderRaw: "promo@grossiste.fr",
-      senderName: null,
-      subjectLine: "Promo",
-    });
-    const q = await getTriageProjection(db, d.message.conversationId);
-    expect(q.expediteur).toMatchObject({
-      connu: false,
-      antecedentsTri: [{ raison: "advertising", nombre: 1 }],
-      sujetsEnCours: [],
-    });
   });
 });
 

@@ -2324,6 +2324,28 @@ part ; les images d'origine de l'installation et deux captures restées à la ra
 l'e-mail par l'agrégateur), l'ancienne chaîne de tri que seuls les groupes de messagerie
 empruntent encore, et les colonnes du schéma que plus rien ne lit.
 
+### La bascule est retirée
+
+**`tranché`** par le dirigeant · Le 2026-12-15, suite du même allègement, sur un comptage en
+production : dix-sept comptes, aucun qui ne soit passé au modèle « une conversation par
+personne », aucun passage en échec, aucune conversation e-mail à l'ancienne clé.
+
+**Retiré** : le passage d'un compte d'un modèle à l'autre (`domain/reprise-passage.ts`,
+`server/bascule.ts`), ses trois points d'appel — la lecture avant de lire, l'ouverture de
+l'application, les deux crons —, et les commandes `reprise:simuler` et `reprise:basculer`.
+**Dans le domaine, il n'y a plus qu'un rangement** : un e-mail va à la personne ou au fil, sans
+condition ; l'ancienne clé par objet et par destinataires, le rattachement automatique d'une
+réponse « à nous seuls » et l'écoute d'une conversation hors d'un groupe partent avec elle. Les
+tests qui les éprouvaient sont retirés ; ceux de l'écoute passent sur un groupe, où elle vit.
+
+**Gardé** : le plan de reprise (`domain/reprise.ts`), parce que le banc d'essai de la lecture
+s'en sert pour reconstituer en mémoire les conversations d'une fenêtre de courrier. Les deux
+colonnes du compte, `bascule_at` et `bascule_started_at`, ne sont plus lues ni écrites : elles
+partiront avec les autres colonnes mortes, en un second déploiement.
+
+**Gardé aussi, sur le même comptage** : l'e-mail par l'agrégateur et la migration vers Gmail —
+six boîtes, toutes vivantes, passent encore par lui.
+
 ---
 
 ## Propositions

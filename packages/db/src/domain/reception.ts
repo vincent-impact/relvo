@@ -7,7 +7,6 @@ import type { TenantDb, Tx } from "../tenant";
 import {
   cadreEmail,
   conversationDuFil,
-  conversationIdentity,
   designerConversation,
   emailParticipants,
 } from "./conversations";
@@ -136,7 +135,7 @@ export async function emailConversationKey(
     select: {
       type: true,
       identifier: true,
-      account: { select: { email: true, basculeAt: true } },
+      account: { select: { email: true } },
       config: { select: { provider: true } },
     },
   });
@@ -154,15 +153,13 @@ export async function emailConversationKey(
     }),
     subjectLine: args.subjectLine ?? null,
   };
-  if (!cadre.bascule) return conversationIdentity(designe).key;
-  // Compte basculé : la clé est celle de la personne, ou du fil que le message
-  // rejoindrait — lue en base, puisque « le fil décide » (M30.2).
+  // La clé est celle de la personne, ou du fil que le message rejoindrait —
+  // lue en base, puisque « le fil décide » (M30.2).
   const { key } = await designerConversation(db, {
     ...designe,
     externalThreadId: cadre.filDuFournisseur
       ? (args.externalThreadId ?? null)
       : null,
-    bascule: true,
   });
   return key;
 }

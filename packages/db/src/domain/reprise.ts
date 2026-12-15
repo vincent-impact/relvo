@@ -1,6 +1,7 @@
-// LA REPRISE DE L'EXISTANT (M30.7) — ce que deviennent les conversations e-mail
-// d'un compte le jour où il bascule dans le modèle « une conversation par
-// personne ». Module PUR : il CALCULE le plan, il n'écrit rien.
+// LE PLAN DE REPRISE (M30.7) — ce que deviennent des conversations e-mail
+// rangées, en mémoire, dans le modèle « une conversation par personne ». Module
+// PUR : il CALCULE le plan, il n'écrit rien. Le banc d'essai de la lecture
+// (`eval:lecture`) s'en sert pour reconstituer l'état de départ d'une passe.
 //
 // Le passé n'est pas relu : aucun appel au modèle, les sujets restent tels
 // quels, chaque message garde le sien. Seule l'identité des conversations
@@ -18,10 +19,8 @@
 //
 // Les conversations WhatsApp ne sont pas concernées.
 //
-// Le plan sait partir d'un compte DÉJÀ en partie repris (`dejaLa`) : un
-// passage interrompu se reprend, et le courrier arrivé pendant qu'il passait
-// se range dans les conversations qui existent déjà. Le passage réel, qui
-// écrit ce plan, vit dans `./reprise-passage`.
+// Le plan sait partir de conversations DÉJÀ dans le modèle (`dejaLa`) : ce
+// qui arrive ensuite s'y range.
 
 import {
   ACTUALITE_SUMMARY_MAX,

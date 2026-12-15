@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   appliquerLecture,
   avancerLecture,
-  compteEstBascule,
   createSubject,
   createTask,
   getLectureEvenement,
@@ -25,7 +24,7 @@ const KARIM = "karim@sogood.fr";
 const LEA = "lea@transports-dumas.fr";
 
 let n = 0;
-async function compte(opts: { bascule: boolean; fournisseur?: string }) {
+async function compte(opts: { fournisseur?: string } = {}) {
   n += 1;
   const email = `evenement-${n}-${Date.now()}@relvo.test`;
   const account = await prisma.account.create({
@@ -33,9 +32,6 @@ async function compte(opts: { bascule: boolean; fournisseur?: string }) {
       email,
       firstName: "Sabrina",
       lastName: "Haddad",
-      // La bascule se pose ici à la main : ce compte naît vide, il n'a rien
-      // à reprendre (`basculerLeCompte`, M30.7).
-      basculeAt: opts.bascule ? new Date() : null,
     },
   });
   const boite = await prisma.channel.create({
@@ -119,24 +115,21 @@ const lire = (c: Compte, m: { id: string; conversationId: string }) =>
     fenetreSalveMs: FENETRE,
   });
 
-describe("la bascule à la réception : plus d'écoute", () => {
-  it("un compte basculé ne range plus un message par l'écoute de sa conversation ; un autre, si", async () => {
-    for (const bascule of [false, true]) {
-      const c = await compte({ bascule });
-      expect(await compteEstBascule(c.db, c.account.id)).toBe(bascule);
-      const m1 = await wa(c, "Une palette est bloquée.", 30);
-      const sujet = await openSubjectOnConversation(c.db, {
-        conversationId: m1.conversationId,
-        anchorMessageId: m1.id,
-        title: "Palette",
-      });
-      const m2 = await wa(c, "Autre chose : le RIB.", 5);
-      expect(m2.subjectId).toBe(bascule ? null : sujet.id);
-    }
+describe("à la réception : plus d'écoute", () => {
+  it("un message ne se range plus par l'écoute de sa conversation", async () => {
+    const c = await compte();
+    const m1 = await wa(c, "Une palette est bloquée.", 30);
+    await openSubjectOnConversation(c.db, {
+      conversationId: m1.conversationId,
+      anchorMessageId: m1.id,
+      title: "Palette",
+    });
+    const m2 = await wa(c, "Autre chose : le RIB.", 5);
+    expect(m2.subjectId).toBeNull();
   });
 
-  it("un groupe de messagerie garde son écoute, même sur un compte basculé", async () => {
-    const c = await compte({ bascule: true });
+  it("un groupe de messagerie garde son écoute", async () => {
+    const c = await compte();
     const o = { groupe: true, fil: "chat-equipe" };
     const m1 = await wa(c, "Qui récupère la palette ?", 30, o);
     const sujet = await openSubjectOnConversation(c.db, {
@@ -152,7 +145,7 @@ describe("la bascule à la réception : plus d'écoute", () => {
 
 describe("getLectureEvenement — la messagerie", () => {
   it("la salve : les messages entrés depuis la dernière lecture, dans la fenêtre, avec les tâches ouvertes", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const vieux = await wa(c, "Bonne année !", 600);
     const m1 = await wa(c, "Une palette est bloquée.", 10);
     const m2 = await wa(c, "Vous pouvez m'envoyer le BL ?", 9);
@@ -209,7 +202,7 @@ describe("getLectureEvenement — la messagerie", () => {
   });
 
   it("le repère avance sans jamais reculer", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await wa(c, "Promo", 10);
     const m2 = await wa(c, "Promo encore", 5);
     await avancerLecture(c.db, {
@@ -229,7 +222,7 @@ describe("getLectureEvenement — la messagerie", () => {
 
 describe("getLectureEvenement — l'e-mail", () => {
   it("avec une personne : l'e-mail seul, les autres sans « vous », et le fil par son objet", async () => {
-    const c = await compte({ bascule: true, fournisseur: "unipile" });
+    const c = await compte({ fournisseur: "unipile" });
     const m1 = await mail(c, { objet: "Devis toiture", minutes: 60 });
     const premier = await lire(c, m1);
     expect(premier.conversation).toMatchObject({
@@ -289,7 +282,7 @@ describe("getLectureEvenement — l'e-mail", () => {
   });
 
   it("à plusieurs : un fil, reconnu par l'identifiant du fournisseur", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, {
       objet: "Livraison Narbonne",
       a: [c.moi, LEA],
@@ -318,7 +311,7 @@ describe("getLectureEvenement — l'e-mail", () => {
 
 describe("appliquerLecture — un message déjà rangé", () => {
   it("ne bouge pas : la tâche va dans le sujet qu'il porte, et aucun sujet ne s'ouvre", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const sujet = await createSubject(c.db, { title: "Devis toiture" });
     const autre = await createSubject(c.db, { title: "Autre" });
     const m1 = await wa(c, "Je vous envoie le devis demain.", 5);

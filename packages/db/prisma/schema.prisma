@@ -391,17 +391,12 @@ model Account {
   /// Compte de test, marqué depuis le backoffice (M21.4) pour le distinguer des
   /// vrais dans les listes et les coûts. Journalisé.
   isTest                Boolean     @default(false) @map("is_test")
-  /// LA BASCULE du compte dans le modèle « une conversation par personne »
-  /// (M30, M31.10). Nulle : le compte suit l'ancien modèle — une conversation
-  /// e-mail est son objet et l'ensemble exact de ses destinataires. Posée : ses
-  /// e-mails se rangent par personne ou par fil (`domain/identite-email.ts`).
-  /// Elle allume ENSEMBLE l'identité et la lecture : jamais l'une sans l'autre.
-  /// Un compte NAÎT basculé ; un compte d'avant bascule de lui-même, à son
-  /// premier message, à sa première visite ou au cron (`basculerSiBesoin`).
+  /// Le jour où le compte est passé au modèle « une conversation par
+  /// personne » (M30, M31.10). ⚠️ Plus lue ni écrite : tout compte y est. La
+  /// colonne attend son retrait du schéma.
   basculeAt             DateTime?   @map("bascule_at")
-  /// Un passage de la bascule a commencé à cette date : le VERROU qui empêche
-  /// deux passages à la fois sur le compte. Effacée quand le passage finit ;
-  /// passé un délai, elle ne retient plus rien (un passage interrompu).
+  /// Le verrou du passage d'un compte. ⚠️ Plus lue ni écrite, comme
+  /// `bascule_at` : elle attend son retrait du schéma.
   basculeStartedAt      DateTime?   @map("bascule_started_at")
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")

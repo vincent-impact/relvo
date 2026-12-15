@@ -66,7 +66,7 @@ async function makeAccountWithChannel(email: string) {
   return { account, channel, db: tenantDb(account.id) };
 }
 
-describe("clé e-mail par SET de destinataires (M6quater)", () => {
+describe("un fil e-mail à plusieurs (M6quater, M30.2)", () => {
   it("un reply-all retombe sur la MÊME conversation, quel que soit l'expéditeur", async () => {
     const { channel, db } = await makeAccountWithChannel(ME);
 
@@ -84,9 +84,8 @@ describe("clé e-mail par SET de destinataires (M6quater)", () => {
       where: { id: a.message.conversationId },
     });
     expect(conv.participantsRaw).toEqual([KARIM, SOPHIE]);
-    expect(conv.key).toBe(`email:commande palettes:${KARIM},${SOPHIE}`);
 
-    // Sophie répond à tous [nous, Karim] : set trié identique → même clé.
+    // Sophie répond à tous [nous, Karim] : le même fil.
     const b = await ingestInboundEmail(db, {
       channelId: channel.id,
       externalId: "m2",
@@ -97,43 +96,6 @@ describe("clé e-mail par SET de destinataires (M6quater)", () => {
     });
     expect(b.message.conversationId).toBe(a.message.conversationId);
     expect(await db.conversation.count()).toBe(1);
-  });
-
-  it("une réponse « à nous seuls » d'un destinataire connu → nouvelle conversation, rattachée au sujet (IN-SET)", async () => {
-    const { channel, db } = await makeAccountWithChannel(ME);
-
-    // Fil de groupe [Karim, Sophie], dont on fait un sujet.
-    const group = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "g1",
-      senderRaw: KARIM,
-      recipients: [ME, SOPHIE],
-      subjectLine: "Commande palettes",
-      content: "Bonjour",
-    });
-    const subject = await ouvrirSujetSurMessage(db, group.message.id);
-
-    // Sophie répond À NOUS SEULS (même objet) → set {sophie} ≠ {karim,sophie}.
-    const solo = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "s1",
-      senderRaw: SOPHIE,
-      recipients: [ME],
-      subjectLine: "Re: Commande palettes",
-      content: "Juste pour toi",
-    });
-
-    // Nouvelle conversation, MAIS rangée automatiquement dans le sujet.
-    expect(solo.message.conversationId).not.toBe(group.message.conversationId);
-    expect(solo.message.subjectId).toBe(subject.id);
-    // Le lien d'écoute existe → un prochain message de ce fil y retombe seul.
-    const link = await db.subjectConversation.findFirst({
-      where: {
-        subjectId: subject.id,
-        conversationId: solo.message.conversationId,
-      },
-    });
-    expect(link).not.toBeNull();
   });
 
   it("une adresse HORS du set reste ORPHELINE (Cas X, rattachement manuel)", async () => {

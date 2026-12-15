@@ -13,7 +13,6 @@ import {
   type TenantDb,
   type TriageProjection,
 } from "@relvo/db";
-import { assurerLaBascule } from "@/server/bascule";
 import { expireTenantData } from "@/server/cached";
 import { EchecSollicitation, extract } from "../client";
 import { inferenceDisponible, MESSAGERIE, NIVEAU_RETENU } from "../config";
@@ -129,7 +128,6 @@ const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const ISSUE_DE_LA_LECTURE: Record<IssueLecture, IssueTri> = {
   desactive: "desactive",
   "inference-indisponible": "inference-indisponible",
-  "non-bascule": "canal-non-couvert",
   "canal-non-couvert": "canal-non-couvert",
   "deja-lu": "deja-traite",
   "non-importe": "non-orpheline",
@@ -197,10 +195,9 @@ export async function trierConversation(args: {
     return jugerGroupe({ accountId, conversationId, lot });
   }
   // HORS GROUPE, PLUS DE TRI (M31.10) : la lecture en cinq questions lit le
-  // message, reçu ou envoyé, et décide seule du reste. Un compte d'avant
-  // bascule ici, à son premier message ; la suite de cette fonction ne sert
-  // plus que si ce passage a échoué.
-  if (!groupe && (await assurerLaBascule(accountId))) {
+  // message, reçu ou envoyé, et décide seule du reste. La suite de cette
+  // fonction ne sert qu'à un groupe où le dirigeant est interpellé.
+  if (!groupe) {
     const lu = await lireConversation({
       accountId,
       conversationId,

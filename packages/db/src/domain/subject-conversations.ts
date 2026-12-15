@@ -10,15 +10,10 @@ import {
 } from "../generated/prisma/enums";
 import { canalPrioritaireDuContact } from "./contacts";
 import type { TenantDb, Tx } from "../tenant";
-import {
-  cadreEmail,
-  designerConversation,
-  resolveConversation,
-} from "./conversations";
+import { designerConversation, resolveConversation } from "./conversations";
 import { attacherMessages } from "./affectation";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
-import { genreDeLaCle } from "./identite-email";
 import type { TenantCreate } from "./helpers";
 
 // Domaine SubjectConversation (M6bis.12) — la table de liaison qui dit « ce
@@ -356,10 +351,11 @@ export async function attachConversationToSubject(
 }
 
 /**
- * Rattache un fil EMAIL à un sujet EXISTANT (2e option du swipe droite email,
- * M6ter) — attache la conversation ET balaie tout le fil dans le sujet : le sujet
- * EST le fil, ancre nulle, amont compris. La garde V1 d'`attachConversationToSubject`
- * empêche de rattacher un fil déjà écouté par un sujet ouvert.
+ * Rattache une conversation E-MAIL à un sujet EXISTANT. Une conversation par
+ * personne (M30.1) n'est pas un sujet : elle porte tous les objets d'une
+ * personne. Y balayer « tout le fil » rangerait dans ce sujet des années de
+ * courrier sans rapport. On n'y attache que les derniers échanges restés sans
+ * sujet — ce que l'onglet Sujets coche d'avance (M32.9).
  */
 export async function attachEmailConversationToSubject(
   db: TenantDb,
@@ -367,57 +363,35 @@ export async function attachEmailConversationToSubject(
   conversationId: string,
   actor: Actor = Actor.user,
 ) {
-  // UNE CONVERSATION PAR PERSONNE (M30.1) n'est pas un sujet : elle porte tous
-  // les objets d'une personne. Y balayer « tout le fil » rangerait dans ce
-  // sujet des années de courrier sans rapport. On n'y attache que les derniers
-  // échanges restés sans sujet — ce que l'onglet Sujets coche d'avance (M32.9).
-  const conversation = await db.conversation.findFirst({
-    where: { id: conversationId },
-    select: { key: true },
+  const derniers = await db.message.findMany({
+    where: { conversationId, status: { not: MessageStatus.ignored } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 200,
+    select: { id: true, subjectId: true },
   });
-  const genre = conversation ? genreDeLaCle(conversation.key) : null;
-  if (genre === "personne" || genre === "fil") {
-    const derniers = await db.message.findMany({
-      where: { conversationId, status: { not: MessageStatus.ignored } },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: 200,
-      select: { id: true, subjectId: true },
-    });
-    const sansSujet: string[] = [];
-    for (const m of derniers) {
-      if (m.subjectId) break;
-      sansSujet.push(m.id);
-    }
-    if (sansSujet.length > 0) {
-      await attacherMessages(db, {
-        conversationId,
-        messageIds: sansSujet,
-        subjectId,
-      });
-    }
-    // Le lien : celui qu'attacher vient de poser, sinon un lien neuf.
-    return (
-      (await db.subjectConversation.findFirst({
-        where: { subjectId, conversationId },
-      })) ??
-      (await attachConversationToSubject(db, {
-        subjectId,
-        conversationId,
-        actor,
-      }))
-    );
+  const sansSujet: string[] = [];
+  for (const m of derniers) {
+    if (m.subjectId) break;
+    sansSujet.push(m.id);
   }
-  const link = await attachConversationToSubject(db, {
-    subjectId,
-    conversationId,
-    actor,
-  });
-  await sweepConversationIntoSubject(db, {
-    conversationId,
-    subjectId,
-    anchorMessageId: null,
-  });
-  return link;
+  if (sansSujet.length > 0) {
+    await attacherMessages(db, {
+      conversationId,
+      messageIds: sansSujet,
+      subjectId,
+    });
+  }
+  // Le lien : celui qu'attacher vient de poser, sinon un lien neuf.
+  return (
+    (await db.subjectConversation.findFirst({
+      where: { subjectId, conversationId },
+    })) ??
+    (await attachConversationToSubject(db, {
+      subjectId,
+      conversationId,
+      actor,
+    }))
+  );
 }
 
 /**
@@ -610,7 +584,7 @@ export async function extendSubjectToConversation(
         id: true,
         type: true,
         identifier: true,
-        account: { select: { email: true, basculeAt: true } },
+        account: { select: { email: true } },
       },
     }),
     "Canal",
@@ -654,17 +628,14 @@ export async function extendSubjectToConversation(
   // 2) Sinon : find-or-create par clé canonique. Pour l'email, l'objet donne la
   //    clé → objet neuf = vraie nouvelle conversation.
   if (!conversation) {
-    // Compte basculé (M30.1) : la conversation est celle de la PERSONNE, quel
-    // que soit l'objet — elle existe le plus souvent déjà.
+    // E-mail (M30.1) : la conversation est celle de la PERSONNE, quel que soit
+    // l'objet — elle existe le plus souvent déjà.
     const designe = {
       channelId: channel.id,
       channelType: channel.type,
       interlocutorRaw: identifier,
       contactId: contact.id,
       subjectLine: emailSubjectLine,
-      bascule:
-        channel.type === ChannelType.email &&
-        (await cadreEmail(db, channel)).bascule,
     };
     created = !(await designerConversation(db, designe)).existante;
     conversation = await resolveConversation(db as Tx, designe);

@@ -35,12 +35,13 @@ const KARIM = "karim@sogood.fr";
 const LEA = "lea@transports-dumas.fr";
 
 let n = 0;
-async function compte(opts: {
-  bascule: boolean;
-  boites?: number;
-  /** Le fournisseur des boîtes — le relais Gmail donne un fil, l'agrégateur non. */
-  fournisseur?: "gmail" | "unipile";
-}) {
+async function compte(
+  opts: {
+    boites?: number;
+    /** Le fournisseur des boîtes — le relais Gmail donne un fil, l'agrégateur non. */
+    fournisseur?: "gmail" | "unipile";
+  } = {},
+) {
   n += 1;
   const email = `identite-${n}-${Date.now()}@relvo.test`;
   const account = await prisma.account.create({
@@ -48,9 +49,6 @@ async function compte(opts: {
       email,
       firstName: "Mam's",
       lastName: "Crousty",
-      // La bascule se pose ici à la main : ce compte naît vide, il n'a rien
-      // à reprendre (`basculerLeCompte`, M30.7).
-      basculeAt: opts.bascule ? new Date() : null,
     },
   });
   const boites: { id: string; adresse: string }[] = [];
@@ -216,23 +214,9 @@ describe("ranger un e-mail — la règle pure", () => {
   });
 });
 
-describe("un compte non basculé", () => {
-  it("range comme avant : un objet, une conversation — et garde à qui le message est parti", async () => {
-    const { db, boites, moi } = await compte({ bascule: false });
-    const a = await recu(db, boites[0]!.id, { objet: "RIB à jour", a: [moi] });
-    const b = await recu(db, boites[0]!.id, { objet: "Palette bloquée" });
-    expect(a.conversationId).not.toBe(b.conversationId);
-    const conv = await db.conversation.findFirst({
-      where: { id: a.conversationId },
-    });
-    expect(genreDeLaCle(conv!.key)).toBe("ancien");
-    expect(a.recipientsRaw).toEqual([moi]);
-  });
-});
-
-describe("un compte basculé — avec une personne", () => {
+describe("avec une personne", () => {
   it("une seule conversation, tous objets confondus, titrée par son nom", async () => {
-    const { db, boites, moi } = await compte({ bascule: true });
+    const { db, boites, moi } = await compte();
     const a = await recu(db, boites[0]!.id, { objet: "RIB à jour", a: [moi] });
     const b = await recu(db, boites[0]!.id, {
       objet: "Palette bloquée",
@@ -255,7 +239,7 @@ describe("un compte basculé — avec une personne", () => {
   });
 
   it("toutes les boîtes du compte sont « vous » : la conversation les traverse, et porte la boîte du dernier reçu", async () => {
-    const { db, boites, moi } = await compte({ bascule: true, boites: 2 });
+    const { db, boites, moi } = await compte({ boites: 2 });
     const [a, b] = boites as [(typeof boites)[0], (typeof boites)[0]];
     // Karim écrit aux deux boîtes à la fois : l'autre boîte n'est pas un tiers.
     const premier = await recu(db, a.id, {
@@ -275,9 +259,9 @@ describe("un compte basculé — avec une personne", () => {
   });
 });
 
-describe("un compte basculé — à plusieurs", () => {
+describe("à plusieurs", () => {
   it("le fil du fournisseur fait la conversation, et une réponse à un seul y reste", async () => {
-    const { db, boites, moi } = await compte({ bascule: true });
+    const { db, boites, moi } = await compte();
     const boite = boites[0]!.id;
     const ouvre = await recu(db, boite, {
       objet: "Devis cuisine",
@@ -312,7 +296,7 @@ describe("un compte basculé — à plusieurs", () => {
   });
 
   it("un échange à deux devient un fil quand un destinataire s'ajoute — les messages d'avant restent chez la personne", async () => {
-    const { db, boites, moi } = await compte({ bascule: true });
+    const { db, boites, moi } = await compte();
     const boite = boites[0]!.id;
     const avant = await recu(db, boite, {
       objet: "Travaux de la réserve",
@@ -341,7 +325,7 @@ describe("un compte basculé — à plusieurs", () => {
   });
 
   it("sans identifiant de fil, l'objet en tient lieu, et les participants du fil peuvent changer", async () => {
-    const { db, boites, moi } = await compte({ bascule: true });
+    const { db, boites, moi } = await compte();
     const boite = boites[0]!.id;
     const ouvre = await recu(db, boite, {
       objet: "Inventaire de fin d'année",
@@ -373,7 +357,7 @@ describe("un compte basculé — à plusieurs", () => {
   });
 
   it("une réponse du dirigeant à une seule personne reste dans le fil", async () => {
-    const { db, boites, moi } = await compte({ bascule: true });
+    const { db, boites, moi } = await compte();
     const boite = boites[0]!.id;
     const ouvre = await recu(db, boite, {
       objet: "Devis cuisine",
@@ -407,10 +391,9 @@ describe("un compte basculé — à plusieurs", () => {
   });
 });
 
-describe("un compte basculé — une boîte dont le fournisseur ne donne pas de fil", () => {
+describe("une boîte dont le fournisseur ne donne pas de fil", () => {
   it("l'agrégateur envoie l'identifiant du message auquel on répond : il ne range pas, l'objet en tient lieu", async () => {
     const { db, boites, moi } = await compte({
-      bascule: true,
       fournisseur: "unipile",
     });
     const boite = boites[0]!.id;
@@ -453,9 +436,9 @@ describe("un compte basculé — une boîte dont le fournisseur ne donne pas de 
   });
 });
 
-describe("un compte basculé — ignorer, c'est ne plus importer", () => {
+describe("ignorer, c'est ne plus importer", () => {
   it("ignorer une personne écarte tous ses e-mails, quel que soit l'objet — pas ceux d'un fil", async () => {
-    const { db, boites, moi } = await compte({ bascule: true });
+    const { db, boites, moi } = await compte();
     const boite = boites[0]!.id;
     const premier = await recu(db, boite, {
       objet: "Promotions de la semaine",
@@ -517,7 +500,7 @@ describe("un compte basculé — ignorer, c'est ne plus importer", () => {
 
 describe("supprimer une boîte", () => {
   it("n'emporte que ses messages : la conversation qui traverse les boîtes reste, confiée à l'autre", async () => {
-    const { db, boites } = await compte({ bascule: true, boites: 2 });
+    const { db, boites } = await compte({ boites: 2 });
     const [a, b] = boites as [(typeof boites)[0], (typeof boites)[0]];
     const parB = await recu(db, b.id, {
       objet: "Commande de sauce",

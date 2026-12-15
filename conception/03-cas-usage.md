@@ -326,13 +326,12 @@ d'une écoute ne parle pas forcément de la même chose.
 
 Deux situations qui se ressemblent, et que l'utilisateur vit de façon opposée.
 
-**Sophie répond « à nous seuls »** sur un sujet envoyé à Karim et Sophie. Elle est déjà
-connue du sujet. Une nouvelle conversation apparaît — le cercle des destinataires a changé — et
-elle est **rangée automatiquement dans le même sujet**. L'utilisateur ne fait rien et ne remarque
-rien.
+**Sophie répond « à nous seuls »** dans un échange avec Karim et elle. Sa réponse **reste dans
+le fil** : l'utilisateur ne fait rien et ne remarque rien.
 
-**Karim répond depuis une adresse jamais vue.** La conversation tombe **orpheline**.
-L'utilisateur la rattache à la main, du geste du cas M.
+**Karim répond depuis une adresse jamais vue.** Sa réponse ouvre la conversation de cette
+adresse. Relvo la lit comme tout message et la range dans le sujet si elle le prolonge ; sinon
+l'utilisateur la rattache à la main, du geste du cas M.
 
 **Ce qui pourrait sembler incohérent, et ne l'est pas.** Dans le premier cas, tout est vérifiable
 sans deviner : l'objet est le même, et l'expéditeur est **déjà dans la liste**. Dans le second,

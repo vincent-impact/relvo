@@ -3,8 +3,9 @@
 ## Démarrage à froid — à lire en premier
 
 > ▶ **En production depuis le 2026-12-04.** Les quatre épiques sont poussées, les migrations
-> passées, le compte de démonstration supprimé ; les comptes basculent d'eux-mêmes (premier
-> message, première ouverture, ou cron). Le dirigeant essaie sur son compte et rend ses
+> passées, le compte de démonstration supprimé ; tous les comptes ont basculé, et **la bascule
+> a quitté le dépôt le 2026-12-15** — le passage, `reprise:simuler`, `reprise:basculer` et
+> l'ancien rangement des e-mails (`ecarts`, « La bascule est retirée »). Le dirigeant essaie sur son compte et rend ses
 > retouches : la première vague est plus bas, « Vingt-quatrième tranche », la feuille d'une tâche
 > redessinée dans « Vingt-cinquième tranche ». **Les paragraphes qui
 > suivent racontent la construction, tranche par tranche : là où ils disent « pas encore

@@ -13,7 +13,7 @@ import {
   WhatsappLogo,
 } from "@/components/shared/picto";
 import { toast } from "sonner";
-import type { ConversationListening, ConversationParticipant } from "@relvo/db";
+import type { ConversationParticipant } from "@relvo/db";
 import { ConversationThread } from "@/components/conversations/conversation-thread";
 import { ConversationTriageDialog } from "@/components/conversations/conversation-triage-dialog";
 import {
@@ -102,8 +102,6 @@ export type FicheData = {
   genre: "personne" | "groupe" | "fil";
   contact: { id: string; name: string; company: string | null } | null;
   identifiant: string | null;
-  /** Le compte est passé à la lecture en cinq questions. */
-  bascule: boolean;
   sujets: SujetDeConversationData[];
   sansSujet: { messages: number; taches: number };
   /** E-mail avec une personne : les objets en cours, le dernier reçu en tête (M32.11). */
@@ -131,7 +129,6 @@ export function ConversationDetail({
   participants,
   participantsRaw,
   externalThreadId,
-  listenings,
   messages,
   backTo,
   folders,
@@ -157,7 +154,6 @@ export function ConversationDetail({
   participantsRaw: string[];
   /** Fil WhatsApp (chat_id) — cible d'envoi en messagerie. */
   externalThreadId: string | null;
-  listenings: ConversationListening[];
   messages: ThreadMessageData[];
   backTo: string;
   /** Dossiers, pour ouvrir un sujet en attachant des messages. */
@@ -194,16 +190,12 @@ export function ConversationDetail({
   const aPlusieurs = fiche.genre !== "personne";
 
   // ── Le sujet que porte un envoi ──
-  // Depuis une tâche : le sien. Sinon, pour un compte basculé, AUCUN — la
-  // lecture range la réponse comme tout message. Avant la bascule, le sujet
-  // qui écoute encore le fil, s'il y en a un.
+  // Depuis une tâche : le sien. Sinon AUCUN — la lecture range la réponse
+  // comme tout message.
   const tacheDuBrouillon = draftTaskId
     ? (taches.find((t) => t.id === draftTaskId) ?? null)
     : null;
-  const ecoute = listenings.find((l) => l.active) ?? null;
-  const sujetDEnvoi =
-    tacheDuBrouillon?.subjectId ??
-    (fiche.bascule ? null : (ecoute?.subjectId ?? null));
+  const sujetDEnvoi = tacheDuBrouillon?.subjectId ?? null;
 
   // ── Le brouillon de Relvo (M7.7) ──
   // Rédigé à l'ouverture quand on arrive d'une tâche, réutilisé s'il existe,

@@ -12,10 +12,9 @@
 //     au premier message qui ajoute des destinataires — les messages d'avant
 //     restent dans la conversation de la personne.
 //
-// Cette identité ne vaut que pour un compte BASCULÉ (`Account.basculeAt`). Les
-// autres gardent `conversationIdentity` (`./conversations`). La réception et
-// la reprise de l'existant (`./reprise`) rangent par la même fonction,
-// `rangerEmail` : l'une lit ce qu'elle connaît en base, l'autre en mémoire.
+// La réception (`./conversations`, `designerEmail`) et le banc d'essai de la
+// lecture (`./reprise`) rangent par la même fonction, `rangerEmail` : l'une lit
+// ce qu'elle connaît en base, l'autre en mémoire.
 
 /** Préfixe de la clé d'une conversation avec UNE PERSONNE. */
 export const CLE_PERSONNE = "email-personne:";
@@ -40,14 +39,12 @@ export function fournisseurDonneLeFil(
 }
 
 /**
- * Le genre d'une conversation e-mail, lu de sa clé : `personne`, `fil`, ou
- * `ancien` — l'identité d'avant la bascule (objet + destinataires). `null`
- * pour toute autre conversation.
+ * Le genre d'une conversation e-mail, lu de sa clé : `personne` ou `fil`.
+ * `null` pour toute autre conversation.
  */
-export function genreDeLaCle(key: string): GenreEmail | "ancien" | null {
+export function genreDeLaCle(key: string): GenreEmail | null {
   if (key.startsWith(CLE_PERSONNE)) return "personne";
   if (key.startsWith(CLE_FIL)) return "fil";
-  if (key.startsWith("email:")) return "ancien";
   return null;
 }
 

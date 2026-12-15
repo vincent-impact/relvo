@@ -62,29 +62,6 @@ async function makeAccountWithChannels(email: string) {
 describe("conversationIdentity (clé canonique)", () => {
   const CHANNEL_ID = "00000000-0000-4000-8000-000000000001";
 
-  it("email : préfixe Re: et casse ignorés → même clé", () => {
-    const first = conversationIdentity({
-      channelId: CHANNEL_ID,
-      channelType: ChannelType.email,
-      interlocutorRaw: "karim@sogood.fr",
-      subjectLine: "Livraison sauce blanche",
-    });
-    const reply = conversationIdentity({
-      channelId: CHANNEL_ID,
-      channelType: ChannelType.email,
-      interlocutorRaw: "Karim@SoGood.fr",
-      subjectLine: "Re: Livraison  sauce blanche",
-    });
-
-    expect(first.type).toBe(ConversationType.email_subject);
-    // M6quater : la clé e-mail est `email:<objet normalisé>:<set trié de
-    // destinataires>` (le set forme la clé avec l'objet). Ici un seul destinataire.
-    expect(first.key).toBe("email:livraison sauce blanche:karim@sogood.fr");
-    // C'est TOUT l'enjeu : une réponse doit rejoindre le fil de son message de
-    // départ, quelles que soient la casse et les décorations du client mail.
-    expect(reply.key).toBe(first.key);
-  });
-
   it("groupe WhatsApp : la clé porte le chat_id, pas l'expéditeur", () => {
     const identity = conversationIdentity({
       channelId: CHANNEL_ID,

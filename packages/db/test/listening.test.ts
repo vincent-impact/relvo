@@ -83,6 +83,22 @@ function waInto(
   });
 }
 
+function groupeInto(
+  db: ReturnType<typeof tenantDb>,
+  channelId: string,
+  externalId: string,
+  content: string,
+) {
+  return ingestInboundWhatsApp(db, {
+    channelId,
+    externalId,
+    externalThreadId: "chantier@g.us",
+    senderRaw: "33600000010@s.whatsapp.net",
+    isGroup: true,
+    content,
+  });
+}
+
 // ─────────────────────────────────────────────────────────────
 // Email — le sujet EST le fil
 // ─────────────────────────────────────────────────────────────
@@ -271,14 +287,14 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// WhatsApp — écoute bornée, remontée d'ancre
+// Groupe WhatsApp — écoute bornée (l'écoute ne vit plus que là, M31.11)
 // ─────────────────────────────────────────────────────────────
 
-describe("WhatsApp : bornes de fin posées au statut", () => {
+describe("Groupe WhatsApp : bornes de fin posées au statut", () => {
   it("valider POSE la borne (= dernier couvert) ; le message suivant retombe orphelin ; rouvrir REPREND", async () => {
     const { db, waChannel } = await makeAccount("wa-close@test.fr");
-    const m1 = await waInto(db, waChannel.id, "k1", "Bonjour");
-    const m2 = await waInto(db, waChannel.id, "k2", "Encore");
+    const m1 = await groupeInto(db, waChannel.id, "k1", "Bonjour");
+    const m2 = await groupeInto(db, waChannel.id, "k2", "Encore");
     const subject = await ouvrirSujetSurMessage(db, m1.message.id);
     // m2 (ingéré avant le sujet) est balayé à l'ouverture : relire en base.
     const m2Swept = await db.message.findFirst({
@@ -294,7 +310,7 @@ describe("WhatsApp : bornes de fin posées au statut", () => {
     expect(link?.closingMessageId).toBe(m2.message.id);
 
     // Écoute arrêtée → le message suivant est orphelin.
-    const m3 = await waInto(db, waChannel.id, "k3", "Après coup");
+    const m3 = await groupeInto(db, waChannel.id, "k3", "Après coup");
     expect(m3.message.subjectId).toBeNull();
 
     // Rouvrir efface la borne → l'écoute reprend.
@@ -303,17 +319,17 @@ describe("WhatsApp : bornes de fin posées au statut", () => {
       where: { subjectId: subject.id },
     });
     expect(resumed?.closingMessageId).toBeNull();
-    const m4 = await waInto(db, waChannel.id, "k4", "Ça repart");
+    const m4 = await groupeInto(db, waChannel.id, "k4", "Ça repart");
     expect(m4.message.subjectId).toBe(subject.id);
   });
 
-  it("ignorer un fil WhatsApp est une PAUSE : orphelin sans borne, réactiver reprend", async () => {
+  it("ignorer un groupe WhatsApp est une PAUSE : orphelin sans borne, réactiver reprend", async () => {
     const { db, waChannel } = await makeAccount("wa-pause@test.fr");
-    const m1 = await waInto(db, waChannel.id, "p1", "Bonjour");
+    const m1 = await groupeInto(db, waChannel.id, "p1", "Bonjour");
     const subject = await ouvrirSujetSurMessage(db, m1.message.id);
 
     await ignoreConversation(db, m1.message.conversationId);
-    const m2 = await waInto(db, waChannel.id, "p2", "Pendant la sourdine");
+    const m2 = await groupeInto(db, waChannel.id, "p2", "Pendant la sourdine");
     expect(m2.message.subjectId).toBeNull();
     // PAUSE : aucune borne posée, le sujet reste ouvert.
     const link = await db.subjectConversation.findFirst({
@@ -324,7 +340,7 @@ describe("WhatsApp : bornes de fin posées au statut", () => {
     expect(stillOpen?.status).toBe(SubjectStatus.open);
 
     await reactivateConversation(db, m1.message.conversationId);
-    const m3 = await waInto(db, waChannel.id, "p3", "De retour");
+    const m3 = await groupeInto(db, waChannel.id, "p3", "De retour");
     expect(m3.message.subjectId).toBe(subject.id);
   });
 });

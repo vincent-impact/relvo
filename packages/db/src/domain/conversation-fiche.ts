@@ -55,8 +55,6 @@ export type ConversationFiche = {
   contact: { id: string; name: string; company: string | null } | null;
   /** Son adresse ou son numéro, tel qu'il se lit. */
   identifiant: string | null;
-  /** Le compte est passé à la lecture en cinq questions. */
-  bascule: boolean;
   sujets: SujetDeConversation[];
   sansSujet: { messages: number; taches: number };
   /** Les tâches de la conversation, ouvertes et faites, de la plus récente à la plus ancienne. */
@@ -82,64 +80,58 @@ function numeroLisible(raw: string): string {
 
 export async function getConversationFiche(
   db: TenantDb,
-  accountId: string,
   conversationId: string,
 ): Promise<ConversationFiche> {
   const depuis = new Date(Date.now() - OBJET_EN_COURS_JOURS * 86_400_000);
-  const [conversation, compte, parSujet, taches, liens, recus] =
-    await Promise.all([
-      db.conversation.findFirst({
-        where: { id: conversationId },
-        select: {
-          id: true,
-          key: true,
-          type: true,
-          status: true,
-          nature: true,
-          triageNature: true,
-          actualiteTitle: true,
-          actualiteSummary: true,
-          interlocutorRaw: true,
-          participantsRaw: true,
-          channel: { select: { type: true } },
-          contact: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              company: true,
-            },
+  const [conversation, parSujet, taches, liens, recus] = await Promise.all([
+    db.conversation.findFirst({
+      where: { id: conversationId },
+      select: {
+        id: true,
+        key: true,
+        type: true,
+        status: true,
+        nature: true,
+        triageNature: true,
+        actualiteTitle: true,
+        actualiteSummary: true,
+        interlocutorRaw: true,
+        participantsRaw: true,
+        channel: { select: { type: true } },
+        contact: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            company: true,
           },
         },
-      }),
-      db.account.findFirst({
-        where: { id: accountId },
-        select: { basculeAt: true },
-      }),
-      db.message.groupBy({
-        by: ["subjectId"],
-        where: { conversationId },
-        _count: { _all: true },
-      }),
-      db.task.findMany({
-        where: { conversationId, status: { not: TaskStatus.deleted } },
-        orderBy: [{ createdAt: "desc" }],
-      }),
-      db.subjectConversation.findMany({
-        where: { conversationId },
-        select: { subjectId: true },
-      }),
-      db.message.findMany({
-        where: {
-          conversationId,
-          direction: MessageDirection.incoming,
-          subjectLine: { not: null },
-        },
-        orderBy: { receivedAt: "desc" },
-        take: 200,
-        select: { subjectLine: true, receivedAt: true },
-      }),
-    ]);
+      },
+    }),
+    db.message.groupBy({
+      by: ["subjectId"],
+      where: { conversationId },
+      _count: { _all: true },
+    }),
+    db.task.findMany({
+      where: { conversationId, status: { not: TaskStatus.deleted } },
+      orderBy: [{ createdAt: "desc" }],
+    }),
+    db.subjectConversation.findMany({
+      where: { conversationId },
+      select: { subjectId: true },
+    }),
+    db.message.findMany({
+      where: {
+        conversationId,
+        direction: MessageDirection.incoming,
+        subjectLine: { not: null },
+      },
+      orderBy: { receivedAt: "desc" },
+      take: 200,
+      select: { subjectLine: true, receivedAt: true },
+    }),
+  ]);
   const c = assertFound(conversation, "Conversation");
   const messagesDe = new Map(
     parSujet.map((g) => [g.subjectId ?? "", g._count._all]),
@@ -223,7 +215,6 @@ export async function getConversationFiche(
         : email
           ? c.interlocutorRaw
           : numeroLisible(c.interlocutorRaw),
-    bascule: !!compte?.basculeAt,
     sujets: sujets.map((s) => {
       const p = tree ? presentationDe(tree, s.folderId) : null;
       return {

@@ -127,11 +127,6 @@ export const resolveConversationSchema = z.object({
   isGroup: z.boolean().optional().nullable(),
   /** Nom du groupe quand il est connu (Unipile `getChat`). */
   groupTitle: z.string().trim().max(200).optional().nullable(),
-  /** E-MAIL — le compte est BASCULÉ (M30.1) : la conversation est la personne
-   *  ou le fil (`./identite-email`), plus l'objet et ses destinataires.
-   *  `participantsRaw` porte alors les adresses qui ne sont aucune des boîtes
-   *  du compte (`cadreEmail`). */
-  bascule: z.boolean().optional().nullable(),
 });
 
 export type ResolveConversationInput = z.infer<
@@ -151,12 +146,14 @@ export type ConversationIdentity = {
 };
 
 /**
- * Calcule l'identité de la conversation d'un message — fonction PURE, cœur du
- * tri déterministe. Chaque type porte son propre discriminant :
+ * Calcule l'identité de la conversation d'un message de MESSAGERIE — fonction
+ * PURE. Chaque type porte son propre discriminant :
  *
- *   email    → `email:<interlocuteur>:<objet normalisé>`
  *   groupe   → `wa-group:<chat_id>`
  *   direct   → `wa-direct:<numéro>`
+ *
+ * Un e-mail ne passe pas par ici : il se range par personne ou par fil
+ * (`./identite-email`, `designerEmail`).
  *
  * Aucune entrée ne peut faire échouer le calcul : un interlocuteur inconnu
  * donne une chaîne vide, ce qui range le message dans un seau commun plutôt
@@ -169,69 +166,35 @@ export function conversationIdentity(
   const interlocutor = input.interlocutorRaw?.trim().toLowerCase() || "";
   const thread = input.externalThreadId?.trim() || "";
 
-  if (input.channelType === ChannelType.whatsapp) {
-    // Groupe : le fil EST l'identité. Sans `chat_id` on DÉGRADE en conversation
-    // directe plutôt que de fusionner des groupes distincts sous une clé
-    // commune — au pire le groupe se présente comme un fil direct, au mieux on
-    // n'a rien perdu.
-    if (input.isGroup && thread) {
-      return {
-        type: ConversationType.whatsapp_group,
-        key: `wa-group:${thread}`,
-        // Le nom de l'expéditeur ne fait JAMAIS le titre d'un groupe : il le
-        // ferait passer pour une conversation directe avec cette personne.
-        title: input.groupTitle?.trim() || WHATSAPP_GROUP_PLACEHOLDER,
-        interlocutorRaw: null,
-        participantsRaw: [],
-        externalThreadId: thread,
-        normalizedSubject: null,
-      };
-    }
-    // Direct : l'interlocuteur EST l'identité — d'où une SEULE conversation
-    // directe par contact, pour toujours (cf. asymétrie email/WhatsApp).
-    const directKey = interlocutor || (thread ? `thread:${thread}` : "");
+  // Groupe : le fil EST l'identité. Sans `chat_id` on DÉGRADE en conversation
+  // directe plutôt que de fusionner des groupes distincts sous une clé
+  // commune — au pire le groupe se présente comme un fil direct, au mieux on
+  // n'a rien perdu.
+  if (input.isGroup && thread) {
     return {
-      type: ConversationType.whatsapp_direct,
-      key: `wa-direct:${directKey}`,
-      title:
-        input.interlocutorName?.trim() ||
-        interlocutor ||
-        "Conversation WhatsApp",
-      interlocutorRaw: interlocutor || null,
+      type: ConversationType.whatsapp_group,
+      key: `wa-group:${thread}`,
+      // Le nom de l'expéditeur ne fait JAMAIS le titre d'un groupe : il le
+      // ferait passer pour une conversation directe avec cette personne.
+      title: input.groupTitle?.trim() || WHATSAPP_GROUP_PLACEHOLDER,
+      interlocutorRaw: null,
       participantsRaw: [],
-      externalThreadId: thread || null,
+      externalThreadId: thread,
       normalizedSubject: null,
     };
   }
-
-  const normalized = input.subjectLine
-    ? normalizeSubjectLine(input.subjectLine)
-    : "";
-  // Le SET de destinataires externes forme la clé avec l'objet (M6quater) :
-  // `email:<objet>:<set trié>`. Un reply-all de n'importe quel participant
-  // retombe ainsi sur la MÊME clé (le set trié est identique) ; une réponse « à
-  // nous seuls » (set réduit) crée une conversation distincte. Repli sur
-  // l'interlocuteur seul quand l'appelant ne fournit pas de set (tests, points
-  // d'entrée historiques).
-  const rawSet =
-    input.participantsRaw && input.participantsRaw.length > 0
-      ? input.participantsRaw
-      : interlocutor
-        ? [interlocutor]
-        : [];
-  const participantsRaw = Array.from(
-    new Set(rawSet.map((p) => p.trim().toLowerCase()).filter(Boolean)),
-  ).sort();
+  // Direct : l'interlocuteur EST l'identité — d'où une SEULE conversation
+  // directe par contact, pour toujours (cf. asymétrie email/WhatsApp).
+  const directKey = interlocutor || (thread ? `thread:${thread}` : "");
   return {
-    type: ConversationType.email_subject,
-    key: `email:${normalized}:${participantsRaw.join(",")}`,
-    title: input.subjectLine?.trim() || EMAIL_NO_SUBJECT_TITLE,
-    // Valeur d'affichage historique conservée : l'interlocuteur passé, sinon le
-    // premier du set. L'UI lira désormais le set (participantsRaw) — étape 4.
-    interlocutorRaw: interlocutor || participantsRaw[0] || null,
-    participantsRaw,
+    type: ConversationType.whatsapp_direct,
+    key: `wa-direct:${directKey}`,
+    title:
+      input.interlocutorName?.trim() || interlocutor || "Conversation WhatsApp",
+    interlocutorRaw: interlocutor || null,
+    participantsRaw: [],
     externalThreadId: thread || null,
-    normalizedSubject: normalized,
+    normalizedSubject: null,
   };
 }
 
@@ -249,8 +212,8 @@ export async function resolveConversation(
   input: ResolveConversationInput,
 ) {
   const data = resolveConversationSchema.parse(input);
-  if (data.channelType === ChannelType.email && data.bascule) {
-    return resoudreEmailBascule(db, data);
+  if (data.channelType === ChannelType.email) {
+    return resoudreEmail(db, data);
   }
   const identity = conversationIdentity(data);
 
@@ -306,31 +269,27 @@ export async function resolveConversation(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Une conversation par personne (M30.1, M30.2) — le compte BASCULÉ
+// Une conversation par personne (M30.1, M30.2)
 // ─────────────────────────────────────────────────────────────
 
 /** Ce qu'il faut savoir d'un compte pour ranger un e-mail. */
 export type CadreEmail = {
-  /** Le compte est basculé dans le modèle « une conversation par personne ». */
-  bascule: boolean;
   /** La boîte a un fournisseur qui donne un identifiant de fil
    *  (`fournisseurDonneLeFil`) ; sinon l'objet en tient lieu. */
   filDuFournisseur: boolean;
-  /** « VOUS » : les adresses à retirer des participants. Avant la bascule,
-   *  l'identifiant de la boîte et l'e-mail de connexion ; après, TOUTES les
-   *  boîtes e-mail du compte. */
+  /** « VOUS » : les adresses à retirer des participants — l'e-mail de
+   *  connexion et TOUTES les boîtes e-mail du compte. */
   vous: string[];
 };
 
 /**
- * Le cadre dans lequel un e-mail de cette boîte se range. Une requête de plus
- * pour un compte basculé seulement — les autres gardent leur chemin tel quel.
+ * Le cadre dans lequel un e-mail de cette boîte se range.
  */
 export async function cadreEmail(
   db: TenantDb | Tx,
   canal: {
     identifier: string | null;
-    account?: { email: string; basculeAt?: Date | null } | null;
+    account?: { email: string } | null;
     config?: { provider: string | null } | null;
   },
 ): Promise<CadreEmail> {
@@ -338,15 +297,11 @@ export async function cadreEmail(
   const propres = [canal.identifier, canal.account?.email].filter(
     (a): a is string => Boolean(a),
   );
-  if (!canal.account?.basculeAt) {
-    return { bascule: false, filDuFournisseur, vous: propres };
-  }
   const boites = await db.channel.findMany({
     where: { type: ChannelType.email },
     select: { identifier: true },
   });
   return {
-    bascule: true,
     filDuFournisseur,
     vous: [
       ...propres,
@@ -360,12 +315,12 @@ type ConversationRow = NonNullable<
 >;
 
 /**
- * Où un e-mail se range pour un compte basculé — LECTURE SEULE. Rend la
+ * Où un e-mail se range — LECTURE SEULE. Rend la
  * conversation qu'il rejoint si elle existe, et l'identité de celle qu'il
  * ouvrirait sinon. La réception, sa garde et la résolution passent toutes par
  * ici : elles ne peuvent pas ranger différemment.
  */
-async function designerEmailBascule(
+async function designerEmail(
   db: TenantDb | Tx,
   data: ResolveConversationInput,
 ): Promise<{
@@ -462,12 +417,9 @@ async function designerEmailBascule(
   };
 }
 
-/** Find-or-create de la conversation d'un e-mail, compte basculé. */
-async function resoudreEmailBascule(db: Tx, data: ResolveConversationInput) {
-  const { rangement, existante, identite } = await designerEmailBascule(
-    db,
-    data,
-  );
+/** Find-or-create de la conversation d'un e-mail. */
+async function resoudreEmail(db: Tx, data: ResolveConversationInput) {
+  const { rangement, existante, identite } = await designerEmail(db, data);
 
   if (!existante) {
     return db.conversation.create({
@@ -525,8 +477,8 @@ export async function designerConversation(
   input: ResolveConversationInput,
 ): Promise<{ key: string; existante: ConversationRow | null }> {
   const data = resolveConversationSchema.parse(input);
-  if (data.channelType === ChannelType.email && data.bascule) {
-    const { existante, identite } = await designerEmailBascule(db, data);
+  if (data.channelType === ChannelType.email) {
+    const { existante, identite } = await designerEmail(db, data);
     return { key: existante?.key ?? identite.key, existante };
   }
   const { key } = conversationIdentity(data);
@@ -620,21 +572,13 @@ export async function resolveWhatsAppChatIdentity(
 }
 
 /**
- * RÈGLE D'ANCRAGE (M6bis.4, révisée M6ter) — destination d'un message qui arrive.
- * On cherche l'ÉCOUTE encore ouverte sur la conversation : un lien
- * `SubjectConversation` dont la BORNE DE FIN n'est pas posée
- * (`closingMessageId == null`). Cette seule condition tient les DEUX régimes sans
- * jamais tester le canal (invariant n°13bis) :
+ * L'ÉCOUTE d'un GROUPE de messagerie (M6ter, M31.11) — le sujet qu'un message
+ * qui arrive rejoint de lui-même : celui dont le lien `SubjectConversation`
+ * n'a pas de BORNE DE FIN (`closingMessageId == null`). Valider ou fermer le
+ * sujet pose la borne : le message suivant retombe sans sujet. Hors groupe,
+ * rien ne s'écoute — la lecture range chaque message (`createMessage`).
  *
- *   • email    → le lien permanent n'a jamais de borne → toujours à l'écoute →
- *     le message rejoint le sujet, et s'il était validé/fermé il ROUVRE (n°7).
- *   • WhatsApp → après validation/fermeture la borne est posée → plus d'écoute →
- *     le message retombe orphelin (la conversation redevient « Sans sujet »).
- *
- * `needsReopen` distingue les deux sans que l'appelant ait à connaître le canal :
- * il vaut `true` quand l'écoute couvre le message mais que le sujet n'est plus
- * ouvert — cas qui, structurellement, ne survient que pour l'email (un lien
- * WhatsApp d'un sujet fermé porterait une borne, donc ne serait pas trouvé ici).
+ * `needsReopen` : l'écoute couvre le message mais le sujet n'est plus ouvert.
  *
  * ⚠️ Une conversation IGNORÉE ne capte rien : ses messages ne sont plus
  * importés du tout (`./reception`). La garde ci-dessous reste, pour ce qui
@@ -661,47 +605,6 @@ export async function findListeningSubjectForConversation(
     subjectId: link.subjectId,
     needsReopen: link.subject.status !== SubjectStatus.open,
   };
-}
-
-/**
- * Rattachement AUTOMATIQUE IN-SET (M6quater) — une réponse « à nous seuls » d'un
- * destinataire déjà connu du sujet crée une NOUVELLE conversation e-mail (set
- * réduit → clé différente), qu'on range automatiquement dans le sujet existant.
- *
- * DÉTERMINISTE, PAS de l'inférence : objet normalisé identique (comparaison
- * exacte d'une valeur calculée par fonction pure) + expéditeur ∈ set du sujet
- * (test d'appartenance exact sur `participantsRaw`). Hors-set (adresse inconnue)
- * → aucun résultat : la conversation reste orpheline et l'utilisateur la rattache
- * à la main (Cas X, manuel).
- *
- * Ne cible QUE les sujets OUVERTS : un reply-to-us-only ne rouvre pas un sujet
- * terminé — la réouverture e-mail automatique est réservée au MÊME fil (Cas W).
- */
-export async function findInSetEmailSubject(
-  db: Tx,
-  input: {
-    conversationId: string;
-    normalizedSubject: string | null;
-    senderRaw: string | null;
-  },
-): Promise<string | null> {
-  const sender = input.senderRaw?.trim().toLowerCase() || "";
-  if (!sender || !input.normalizedSubject) return null;
-  const link = await db.subjectConversation.findFirst({
-    where: {
-      subject: { status: SubjectStatus.open },
-      // On ne se rattache jamais à soi-même (la conversation qu'on vient de créer).
-      conversationId: { not: input.conversationId },
-      conversation: {
-        type: ConversationType.email_subject,
-        normalizedSubject: input.normalizedSubject,
-        participantsRaw: { has: sender },
-      },
-    },
-    select: { subjectId: true },
-    orderBy: { createdAt: "desc" },
-  });
-  return link?.subjectId ?? null;
 }
 
 export async function getConversation(db: TenantDb, id: string) {

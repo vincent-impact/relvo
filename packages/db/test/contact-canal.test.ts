@@ -84,8 +84,8 @@ describe("canalPrioritaireDuContact", () => {
       [karim.id]: mat.id,
     });
 
-    // Écrire le premier à Karim depuis un sujet : la boîte de Matignon, sauf
-    // si on en choisit une autre.
+    // Écrire à Karim depuis un sujet : sa conversation, qui porte la boîte de
+    // son dernier message reçu — Matignon.
     const sujet = await createSubject(db, { title: "Nouveau chantier" });
     const parDefaut = await extendSubjectToConversation(db, {
       subjectId: sujet.id,
@@ -94,13 +94,5 @@ describe("canalPrioritaireDuContact", () => {
       subjectLine: "Chantier",
     });
     expect(parDefaut.conversation.channelId).toBe(mat.id);
-    const choisie = await extendSubjectToConversation(db, {
-      subjectId: sujet.id,
-      contactId: karim.id,
-      channelType: "email",
-      subjectLine: "Chantier bis",
-      channelId: aub.id,
-    });
-    expect(choisie.conversation.channelId).toBe(aub.id);
   });
 });

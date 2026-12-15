@@ -259,6 +259,8 @@ describe("ce qui attend sans sujet (M33.5)", () => {
           title: "Renvoyer le RIB à Karim",
           sourceActor: "ai",
           kind: "reply",
+          // La plus ancienne des deux : c'est elle que la conversation montre.
+          createdAt: new Date(Date.now() - 60_000),
         },
         {
           accountId: account.id,

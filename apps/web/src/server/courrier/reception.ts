@@ -194,22 +194,19 @@ export async function recevoirCourrier(
       );
     });
   } else if (courrier.nature === "envoye") {
-    // Un envoi sans sujet. Pour un compte BASCULÉ (M31.10), il se lit comme un
-    // message reçu — même chemin : c'est souvent lui qui règle une tâche. Pour
-    // les autres, la lecture s'efface d'elle-même et rien ne se trie.
+    // Un envoi sans sujet (M31.10) : il se lit comme un message reçu — même
+    // chemin : c'est souvent lui qui règle une tâche.
     after(async () => {
       const resultat = await lireConversation({
         accountId,
         conversationId,
         messageId,
       });
-      if (resultat.issue !== "non-bascule") {
-        console.info("[ia] lecture après envoi", {
-          accountId,
-          messageId,
-          ...resultat,
-        });
-      }
+      console.info("[ia] lecture après envoi", {
+        accountId,
+        messageId,
+        ...resultat,
+      });
     });
   }
   return bilan;

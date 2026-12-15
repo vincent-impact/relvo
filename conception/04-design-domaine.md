@@ -356,24 +356,24 @@ sans lui dire lequel — une confirmation sans information se clique sans être 
 
 ---
 
-## 8. Rattachement automatique : la frontière IN-SET / HORS-SET
+## 8. Où se range un e-mail : la personne, ou le fil
 
-Deux situations voisines, traitées à l'opposé, selon un test **exact** : l'expéditeur est-il
-**déjà dans le set de destinataires** du sujet ?
+Un e-mail se range par ce qu'il **est**, d'après un test exact, jamais d'après ce qu'il semble
+dire (`02`, « Les clés ») :
 
-| | **IN-SET** — automatique | **HORS-SET** — manuel |
+| | **Avec une personne** | **À plusieurs** |
 |---|---|---|
-| Situation | un destinataire connu répond, à un sous-ensemble différent | un interlocuteur écrit depuis une adresse **jamais vue** |
-| Effet sur la clé | le set change → **nouvelle conversation** | la clé change → **conversation orpheline** |
-| Ce que fait Relvo | la **range automatiquement** dans le même sujet | rien : l'utilisateur rattache à la main |
+| Où va le message | dans la conversation de **cette personne**, quel que soit l'objet | dans **le fil** |
+| Une réponse à un seul des participants | — | **reste dans le fil** : le fil décide |
+| Une adresse jamais vue | ouvre **sa** conversation | rejoint le fil si le fournisseur l'y donne, sinon ouvre la sienne |
 
-**Le rattachement in-set n'est pas de l'inférence.** Objet normalisé = fonction pure ;
-appartenance au set = test exact. Le déterminisme tient.
+**Le rangement ne donne pas de sujet.** Un message entre sans sujet ; c'est la lecture qui dit,
+sur preuve, où il va (`05`). Seul un groupe de messagerie garde une écoute.
 
-**Pourquoi hors-set reste manuel.** Rapprocher « même objet, adresse **inconnue** » exigerait
-d'inférer à la réception. On y perdrait le déterminisme (une clé qui se devine peut se tromper)
-et la stabilité de l'identité (une fusion à tort ne se défait qu'en déplaçant des messages un à
-un).
+**Pourquoi rien ne se devine à la réception.** Rapprocher « même objet, adresse **inconnue** »
+exigerait d'inférer avant d'avoir lu. On y perdrait le déterminisme (une clé qui se devine peut
+se tromper) et la stabilité de l'identité (une fusion à tort ne se défait qu'en déplaçant des
+messages un à un).
 
 ---
 

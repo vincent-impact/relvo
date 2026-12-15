@@ -103,117 +103,6 @@ describe("ingestInboundEmail (M5)", () => {
   });
 });
 
-// Règle d'ancrage (M6bis) — remplace l'ancienne heuristique « même interlocuteur
-// ET même objet qu'un message du sujet ». Ce n'est plus le SUJET qu'on cherche à
-// la réception mais la CONVERSATION (email:<interlocuteur>:<objet normalisé>) :
-// si elle porte une fenêtre de sujet OUVERTE, le message y tombe tout seul.
-describe("règle d'ancrage à la réception (email)", () => {
-  /** Ingère un 1er email PUIS ouvre une fenêtre de sujet dessus. */
-  async function openWindowOn(
-    db: ReturnType<typeof tenantDb>,
-    channelId: string,
-    opts: { externalId: string; sender: string; subjectLine: string },
-  ) {
-    const { message } = await ingestInboundEmail(db, {
-      channelId,
-      externalId: opts.externalId,
-      senderRaw: opts.sender,
-      subjectLine: opts.subjectLine,
-      content: "Message initial",
-    });
-    // Aucune fenêtre encore ouverte → le 1er message est bien sans sujet.
-    expect(message.subjectId).toBeNull();
-    return { message, subject: await ouvrirSujetSurMessage(db, message.id) };
-  }
-
-  it("la réponse tombe dans le sujet de la fenêtre ouverte (préfixe Re: et casse ignorés)", async () => {
-    const { channel, db } = await makeAccountWithChannel("attach@test.fr");
-    const { subject } = await openWindowOn(db, channel.id, {
-      externalId: "anchor-mail",
-      sender: "karim@sogood.fr",
-      subjectLine: "Livraison sauce blanche",
-    });
-
-    const { message } = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "reply-attach",
-      senderRaw: "Karim@SoGood.fr", // casse différente : même clé de conversation
-      subjectLine: "Re: Livraison sauce blanche",
-      content: "Merci, bien reçu.",
-    });
-
-    expect(message.subjectId).toBe(subject.id);
-    expect(message.status).toBe(MessageStatus.linked);
-  });
-
-  it("reste sans sujet si l'objet diffère (autre conversation, même interlocuteur)", async () => {
-    const { channel, db } = await makeAccountWithChannel("obj@test.fr");
-    await openWindowOn(db, channel.id, {
-      externalId: "anchor-obj",
-      sender: "karim@sogood.fr",
-      subjectLine: "Livraison sauce blanche",
-    });
-
-    const { message } = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "other-object",
-      senderRaw: "karim@sogood.fr",
-      subjectLine: "Nouvelle commande emballages",
-      content: "Autre sujet.",
-    });
-
-    expect(message.subjectId).toBeNull();
-  });
-
-  it("reste sans sujet si l'interlocuteur diffère (autre conversation, même objet)", async () => {
-    const { channel, db } = await makeAccountWithChannel("who@test.fr");
-    await openWindowOn(db, channel.id, {
-      externalId: "anchor-who",
-      sender: "karim@sogood.fr",
-      subjectLine: "Livraison sauce blanche",
-    });
-
-    const { message } = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "other-sender",
-      senderRaw: "sophie@autre.fr",
-      subjectLine: "Re: Livraison sauce blanche",
-      content: "Je ne suis pas Karim.",
-    });
-
-    expect(message.subjectId).toBeNull();
-  });
-
-  // ⚠️ ASYMÉTRIE M6ter (invariant n°7) — un fil d'email EST un sujet : fermer ne
-  // pose AUCUNE borne de fin sur un lien email (contrairement à WhatsApp). Un
-  // nouvel email de même objet + même interlocuteur REJOINT le sujet et le
-  // ROUVRE. Le seul geste qui fait taire un fil email est `ignoreConversation`.
-  it("un email de même objet ROUVRE un sujet fermé et le rejoint", async () => {
-    const { channel, db } = await makeAccountWithChannel("closed@test.fr");
-    const { subject } = await openWindowOn(db, channel.id, {
-      externalId: "anchor-closed",
-      sender: "karim@sogood.fr",
-      subjectLine: "Livraison sauce blanche",
-    });
-    await updateSubjectStatus(db, subject.id, SubjectStatus.closed);
-
-    const { message } = await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "into-closed",
-      senderRaw: "karim@sogood.fr",
-      subjectLine: "Re: Livraison sauce blanche",
-      content: "Encore un message.",
-    });
-
-    // Le message rejoint le sujet…
-    expect(message.subjectId).toBe(subject.id);
-    // …et le sujet est repassé en OUVERT, sa date de clôture effacée.
-    const reopened = await db.subject.findFirst({ where: { id: subject.id } });
-    expect(reopened?.status).toBe(SubjectStatus.open);
-    expect(reopened?.closedAt).toBeNull();
-  });
-});
-
 describe("normalizeSubjectLine", () => {
   it("retire les préfixes de réponse/transfert, même répétés et multilingues", () => {
     const base = "livraison sauce blanche";
@@ -228,12 +117,12 @@ describe("normalizeSubjectLine", () => {
 });
 
 // Un e-mail envoyé DEPUIS UN CLIENT DE MESSAGERIE (M7, suite de la tranche 11) :
-// l'agrégateur le rejoue en `mail_sent`. Il entre comme un envoi — même
-// conversation, le sujet qui l'écoute, la tâche de réponse cochée — ; l'écho
+// l'agrégateur le rejoue en `mail_sent`. Il entre comme un envoi, dans la
+// même conversation, sans sujet : la lecture le rangera ; l'écho
 // d'un envoi depuis Relvo, en base sous sa référence de suivi, ne se duplique
 // jamais ; un e-mail que le dirigeant écrit le premier ouvre sa conversation.
 describe("ingestOutboundEmail — l'e-mail envoyé depuis un client de messagerie", () => {
-  it("rejoint la conversation du fil et le sujet qui l'écoute, et coche la tâche de réponse", async () => {
+  it("rejoint la conversation de son destinataire, sans sujet : la lecture le rangera", async () => {
     const { channel, db } = await makeAccountWithChannel("out@test.fr");
     const { message: entrant } = await ingestInboundEmail(db, {
       channelId: channel.id,
@@ -245,11 +134,6 @@ describe("ingestOutboundEmail — l'e-mail envoyé depuis un client de messageri
       content: "On vous remplace la SB-200 par la SB-210 ?",
     });
     const subject = await ouvrirSujetSurMessage(db, entrant.id);
-    const tache = await createTask(db, {
-      subjectId: subject.id,
-      title: "Répondre à Karim sur le remplacement",
-      kind: "reply",
-    });
 
     const { message, created } = await ingestOutboundEmail(db, {
       channelId: channel.id,
@@ -263,13 +147,9 @@ describe("ingestOutboundEmail — l'e-mail envoyé depuis un client de messageri
     expect(message?.direction).toBe(MessageDirection.outgoing);
     expect(message?.status).toBe(MessageStatus.sent);
     expect(message?.conversationId).toBe(entrant.conversationId);
-    expect(message?.subjectId).toBe(subject.id);
+    expect(message?.subjectId).toBeNull();
     expect(message?.recipientContactId).toBe(subject.contactIds[0]);
     expect(await db.conversation.count()).toBe(1);
-    const t = await db.task.findFirstOrThrow({ where: { id: tache.id } });
-    expect(t.status).toBe("done");
-    const s = await db.subject.findFirstOrThrow({ where: { id: subject.id } });
-    expect(s.waitingForReply).toBe(true);
   });
 
   it("ne duplique jamais l'écho d'un envoi fait depuis Relvo, ni un rejeu, ni un envoi de l'agrégateur inconnu", async () => {

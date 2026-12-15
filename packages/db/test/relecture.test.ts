@@ -69,6 +69,18 @@ function mail(
   });
 }
 
+/** Range un message dans le sujet, comme l'écoute d'un groupe le fait à la réception. */
+async function dansLeSujet(
+  db: ReturnType<typeof tenantDb>,
+  messageId: string,
+  subjectId: string,
+) {
+  await db.message.updateMany({
+    where: { id: messageId },
+    data: { subjectId, status: "linked" },
+  });
+}
+
 /** Un sujet ouvert et structuré par Relvo sur un fil e-mail, puis un second message qui arrive dessus. */
 async function sujetSuivi(db: ReturnType<typeof tenantDb>, channelId: string) {
   const { message: premier } = await mail(db, channelId, "e-1");
@@ -125,8 +137,8 @@ describe("projection de la relecture", () => {
       content: "C'est bon, on vous livre la SB-210 jeudi. Merci !",
       receivedAt: new Date("2026-09-10T10:00:00Z"),
     });
-    expect(deuxieme.subjectId).toBe(subjectId);
-    expect(troisieme.subjectId).toBe(subjectId);
+    await dansLeSujet(db, deuxieme.id, subjectId);
+    await dansLeSujet(db, troisieme.id, subjectId);
 
     const p = await getRelectureProjection(db, {
       subjectId,
@@ -159,26 +171,6 @@ describe("projection de la relecture", () => {
         (m) => m.recuLe === premier.receivedAt?.toISOString(),
       ),
     ).toBe(true);
-  });
-
-  it("constate la réouverture mécanique d'un sujet validé par le message qui arrive", async () => {
-    const { db, channel } = await makeAccount("b@test.fr");
-    const { subjectId } = await sujetSuivi(db, channel.id);
-    await validateSubject(db, subjectId);
-    const { message } = await mail(db, channel.id, "e-2", {
-      content: "Finalement la SB-210 est aussi en rupture, on fait quoi ?",
-      receivedAt: new Date("2026-09-12T08:00:00Z"),
-    });
-    expect(message.subjectId).toBe(subjectId);
-    const s = await db.subject.findFirstOrThrow({ where: { id: subjectId } });
-    expect(s.status).toBe("open");
-
-    const p = await getRelectureProjection(db, {
-      subjectId,
-      messageId: message.id,
-    });
-    expect(p.rouvert).toBe(true);
-    expect(p.sujet.statut).toBe("ouvert");
   });
 
   it("refuse un message qui n'appartient pas au sujet", async () => {
@@ -331,6 +323,7 @@ describe("écriture de la relecture", () => {
     const { message: m1 } = await mail(db, channel.id, "e-2", {
       content: "Reçu, merci, tout est réglé.",
     });
+    await dansLeSujet(db, m1.id, subjectId);
     const base = {
       subjectId,
       situation: {
@@ -362,8 +355,8 @@ describe("écriture de la relecture", () => {
     let s = await db.subject.findFirstOrThrow({ where: { id: subjectId } });
     expect(s.resolutionSuggestedAt).not.toBeNull();
     expect(s.priority).toBe("normal");
-    // L'entrant a levé l'attente mécaniquement ; la relecture ne l'a pas reposée.
-    expect(s.waitingForReply).toBe(false);
+    // La relecture n'a pas touché à l'attente.
+    expect(s.waitingForReply).toBe(true);
     // Le résumé d'avant survit à un résumé nul.
     expect(s.summary).toBe("Rupture annoncée, remplacement proposé.");
 

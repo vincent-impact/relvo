@@ -33,7 +33,6 @@ async function compte() {
       email,
       firstName: "Mam's",
       lastName: "Crousty",
-      basculeAt: new Date(),
     },
   });
   const boite = await prisma.channel.create({

@@ -113,8 +113,8 @@ describe("ingestInboundWhatsApp (M6)", () => {
   });
 });
 
-describe("règle d'ancrage à la réception (WhatsApp)", () => {
-  /** Ingère un 1er message d'un fil PUIS ouvre une fenêtre de sujet dessus. */
+describe("l'écoute d'un groupe à la réception (WhatsApp)", () => {
+  /** Ingère un 1er message d'un GROUPE PUIS ouvre une fenêtre de sujet dessus. */
   async function openWindowOnChat(
     db: ReturnType<typeof tenantDb>,
     channelId: string,
@@ -125,6 +125,7 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
       externalId: opts.externalId,
       externalThreadId: opts.chatId,
       senderRaw: opts.sender,
+      isGroup: true,
       content: "Message initial",
     });
     expect(message.subjectId).toBeNull();
@@ -135,15 +136,16 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
     const { channel, db } = await makeAccountWithChannel("wa-attach@test.fr");
     const { subject } = await openWindowOnChat(db, channel.id, {
       externalId: "wa-anchor",
-      chatId: "chat-karim",
+      chatId: "karim@g.us",
       sender: "33600000001@s.whatsapp.net",
     });
 
     const { message } = await ingestInboundWhatsApp(db, {
       channelId: channel.id,
       externalId: "wa-reply-attach",
-      externalThreadId: "chat-karim",
+      externalThreadId: "karim@g.us",
       senderRaw: "33600000001@s.whatsapp.net",
+      isGroup: true,
       content: "Merci, bien reçu.",
     });
 
@@ -155,15 +157,16 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
     const { channel, db } = await makeAccountWithChannel("wa-new@test.fr");
     await openWindowOnChat(db, channel.id, {
       externalId: "wa-anchor-2",
-      chatId: "chat-karim",
+      chatId: "karim@g.us",
       sender: "33600000001@s.whatsapp.net",
     });
 
     const { message } = await ingestInboundWhatsApp(db, {
       channelId: channel.id,
       externalId: "wa-other-chat",
-      externalThreadId: "chat-nouveau",
+      externalThreadId: "nouveau@g.us",
       senderRaw: "33600000009@s.whatsapp.net",
+      isGroup: true,
       content: "Nouvelle discussion.",
     });
 
@@ -177,7 +180,7 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
     const { channel, db } = await makeAccountWithChannel("wa-closed@test.fr");
     const { subject } = await openWindowOnChat(db, channel.id, {
       externalId: "wa-anchor-closed",
-      chatId: "chat-bavard",
+      chatId: "bavard@g.us",
       sender: "33600000002@s.whatsapp.net",
     });
     await updateSubjectStatus(db, subject.id, SubjectStatus.closed);
@@ -185,8 +188,9 @@ describe("règle d'ancrage à la réception (WhatsApp)", () => {
     const { message } = await ingestInboundWhatsApp(db, {
       channelId: channel.id,
       externalId: "wa-into-closed",
-      externalThreadId: "chat-bavard",
+      externalThreadId: "bavard@g.us",
       senderRaw: "33600000002@s.whatsapp.net",
+      isGroup: true,
       content: "Encore un message.",
     });
 
@@ -239,12 +243,12 @@ describe("sujet issu d'un groupe WhatsApp (1 groupe = 1 sujet, invariant n°12)"
 });
 
 // M7 tranche 11 — une réponse envoyée DEPUIS LE TÉLÉPHONE du dirigeant entre
-// dans Relvo comme un envoi : même conversation directe, rattachée à le sujet
-// qui l'écoute, la tâche de réponse cochée par correspondance ; nos propres
+// dans Relvo comme un envoi : même conversation directe, sans sujet — la
+// lecture le rangera ; dans un groupe écouté, il rejoint le sujet ; nos propres
 // envois (déjà en base sous le même identifiant) ne sont jamais dupliqués ;
 // un fil inconnu n'est pas inventé.
 describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone", () => {
-  it("rejoint la conversation directe et le sujet qui l'écoute, et coche la tâche de réponse", async () => {
+  it("rejoint la conversation directe, sans sujet : la lecture le rangera", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-out@test.fr");
     const { message: entrant } = await ingestInboundWhatsApp(db, {
       channelId: channel.id,
@@ -255,11 +259,6 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
       content: "On se voit vendredi ?",
     });
     const subject = await ouvrirSujetSurMessage(db, entrant.id);
-    const tache = await createTask(db, {
-      subjectId: subject.id,
-      title: "Répondre à Ilies pour fixer l'échange",
-      kind: "reply",
-    });
 
     const { message, created } = await ingestOutboundWhatsApp(db, {
       channelId: channel.id,
@@ -270,16 +269,10 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
     expect(created).toBe(true);
     expect(message?.direction).toBe(MessageDirection.outgoing);
     expect(message?.conversationId).toBe(entrant.conversationId);
-    expect(message?.subjectId).toBe(subject.id);
+    expect(message?.subjectId).toBeNull();
     expect(message?.recipientContactId).toBe(subject.contactIds[0]);
     // Une seule conversation directe, pas une seconde « où l'on se parle tout seul ».
     expect(await db.conversation.count()).toBe(1);
-    // La tâche de réponse est cochée par correspondance (05 §4.1), et
-    // le sujet attend la réponse.
-    const t = await db.task.findFirstOrThrow({ where: { id: tache.id } });
-    expect(t.status).toBe("done");
-    const s = await db.subject.findFirstOrThrow({ where: { id: subject.id } });
-    expect(s.waitingForReply).toBe(true);
   });
 
   it("entre aussi dans un GROUPE : ce que le dirigeant y écrit est la moitié de l'échange", async () => {

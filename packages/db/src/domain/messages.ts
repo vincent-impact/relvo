@@ -22,7 +22,6 @@ import {
   conversationDuFil,
   cadreEmail,
   emailParticipants,
-  findInSetEmailSubject,
   findListeningSubjectForConversation,
   normalizeSubjectLine,
   replySubjectLine,
@@ -39,10 +38,7 @@ import type {
 import { DomainError, assertFound, isDomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { type TenantCreate } from "./helpers";
-import {
-  attachConversationToSubject,
-  sweepConversationIntoSubject,
-} from "./subject-conversations";
+import { sweepConversationIntoSubject } from "./subject-conversations";
 import { applyIncomingMatch, applyOutgoingMatch } from "./reply-match";
 import { createSubject, getSubject, reopenSubject } from "./subjects";
 
@@ -138,7 +134,7 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
         id: true,
         type: true,
         identifier: true,
-        account: { select: { email: true, basculeAt: true } },
+        account: { select: { email: true } },
         config: { select: { provider: true } },
       },
     }),
@@ -169,19 +165,16 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
   // en crée une nouvelle. Hors e-mail, pas de set (la messagerie garde un
   // contact unique + interlocutorRaw).
   let participantsRaw: string[] | undefined;
-  let bascule = false;
-  // Compte basculé sur une boîte dont le fournisseur ne donne pas de fil : ce
-  // qu'il envoie à la place ne range pas (`fournisseurDonneLeFil`). Le message
-  // le garde, la conversation ne s'en sert pas.
+  // Une boîte dont le fournisseur ne donne pas de fil : ce qu'il envoie à la
+  // place ne range pas (`fournisseurDonneLeFil`). Le message le garde, la
+  // conversation ne s'en sert pas.
   let filIgnore = false;
   if (channel.type === ChannelType.email) {
-    // « Nous » = l'identifiant du canal ET l'e-mail de connexion du compte.
-    // Symétrise entrant/sortant : mes adresses n'apparaissent JAMAIS dans le set.
-    // Compte BASCULÉ (M30.1) : « nous », ce sont toutes ses boîtes, et la
-    // conversation est la personne ou le fil (`./identite-email`).
+    // « Nous » = l'e-mail de connexion du compte et toutes ses boîtes (M30.1) :
+    // mes adresses n'apparaissent JAMAIS dans le set, entrant comme sortant.
+    // La conversation est la personne ou le fil (`./identite-email`).
     const cadre = await cadreEmail(db, channel);
-    bascule = cadre.bascule;
-    filIgnore = cadre.bascule && !cadre.filDuFournisseur;
+    filIgnore = !cadre.filDuFournisseur;
     participantsRaw = emailParticipants({
       selfAddresses: cadre.vous,
       interlocutorRaw,
@@ -201,26 +194,17 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
     externalThreadId: filIgnore ? null : (data.externalThreadId ?? null),
     isGroup: data.isGroup ?? false,
     groupTitle: data.groupTitle ?? null,
-    bascule,
   });
 
-  // Règle d'ancrage (M6ter) : à défaut de sujet imposé par l'appelant, un message
-  // ENTRANT rejoint l'écoute encore ouverte sur sa conversation, s'il y en a une.
-  // Un sortant envoyé DEPUIS Relvo porte toujours son sujet explicitement (c'est
-  // une réponse) ; un sortant que l'agrégateur rejoue — téléphone, client
-  // e-mail — ne le connaît pas et rejoint l'écoute de la même façon
-  // (`joinListening`) : d'où qu'il parte, ce que le dirigeant envoie compte.
-  //
-  // COMPTE BASCULÉ (M31.10) : plus d'écoute. Un message se range seul — c'est
-  // la lecture en cinq questions qui dit où il va, sur preuve, après son
-  // arrivée. Il entre donc sans sujet, sauf celui que l'appelant impose. Un
-  // GROUPE de messagerie garde son écoute : il se lit comme avant (M31.11).
+  // UN MESSAGE ENTRE SANS SUJET (M31.10), sauf celui que l'appelant impose :
+  // c'est la lecture en cinq questions qui dit où il va, sur preuve, après son
+  // arrivée. Seul un GROUPE de messagerie garde son ÉCOUTE (M6ter, M31.11) : un
+  // message ENTRANT y rejoint le sujet qui écoute encore la conversation, et
+  // un sortant que l'agrégateur rejoue depuis le téléphone de même
+  // (`joinListening`) — d'où qu'il parte, ce que le dirigeant envoie compte.
   let subjectId = data.subjectId ?? null;
   let reopenSubjectId: string | null = null;
-  let inSetSubjectId: string | null = null;
-  const parLEcoute =
-    !channel.account?.basculeAt ||
-    conversation.type === ConversationType.whatsapp_group;
+  const parLEcoute = conversation.type === ConversationType.whatsapp_group;
   if (!subjectId && parLEcoute && (incoming || data.joinListening)) {
     const routed = await findListeningSubjectForConversation(
       db,
@@ -228,24 +212,9 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
     );
     if (routed) {
       subjectId = routed.subjectId;
-      // Écoute permanente d'un sujet email non-ouvert → il ROUVRE (invariant n°7).
-      // Un envoi du dirigeant sur un sujet terminé la fait repartir aussi :
-      // c'est lui qui relance l'échange.
+      // Une écoute restée ouverte sur un sujet qui ne l'est plus : il ROUVRE
+      // (invariant n°7).
       if (routed.needsReopen) reopenSubjectId = routed.subjectId;
-    } else if (
-      incoming &&
-      channel.type === ChannelType.email &&
-      conversation.normalizedSubject
-    ) {
-      // Aucune écoute sur CETTE conversation, mais une réponse « à nous seuls »
-      // d'un destinataire déjà connu d'un sujet OUVERT (même objet) s'y range
-      // automatiquement (M6quater, in-set). Déterministe, pas d'inférence.
-      inSetSubjectId = await findInSetEmailSubject(db, {
-        conversationId: conversation.id,
-        normalizedSubject: conversation.normalizedSubject,
-        senderRaw: interlocutorRaw,
-      });
-      if (inSetSubjectId) subjectId = inSetSubjectId;
     }
   }
 
@@ -297,10 +266,12 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
       data: {
         lastMessageId: message.id,
         lastMessageAt: occurredAt,
-        // Compte basculé : la conversation d'une personne traverse les boîtes.
-        // Elle porte celle de son dernier message REÇU — c'est de là qu'on
-        // répond (M30.1).
-        ...(bascule && incoming && conversation.channelId !== data.channelId
+        // La conversation e-mail d'une personne traverse les boîtes. Elle
+        // porte celle de son dernier message REÇU — c'est de là qu'on répond
+        // (M30.1).
+        ...(channel.type === ChannelType.email &&
+        incoming &&
+        conversation.channelId !== data.channelId
           ? { channelId: data.channelId }
           : {}),
       },
@@ -337,16 +308,6 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
   // transaction (statut + journal + reprise des écoutes). Le message est déjà
   // rattaché ; rouvrir ne fait que redonner de la vie au sujet côté fil.
   if (reopenSubjectId) await reopenSubject(db, reopenSubjectId);
-
-  // Rattachement in-set (M6quater) : le message porte déjà son subjectId ; on
-  // crée le LIEN d'écoute pour que les prochains messages de cette nouvelle
-  // conversation retombent d'eux-mêmes sur le sujet (via findListening…).
-  if (inSetSubjectId) {
-    await attachConversationToSubject(db, {
-      subjectId: inSetSubjectId,
-      conversationId: conversation.id,
-    });
-  }
 
   return message;
 }
@@ -904,7 +865,7 @@ export async function sendEmailReply(
   const channel = assertFound(
     await db.channel.findFirst({
       where: { id: data.channelId },
-      include: { config: true, account: { select: { basculeAt: true } } },
+      include: { config: true },
     }),
     "Canal",
   );
@@ -1011,10 +972,10 @@ export async function sendEmailReply(
       // d'origine → le sortant retombe dans LA MÊME conversation e-mail.
       recipients: identifiers,
       externalId: emailId,
-      // Compte basculé : la réponse garde le fil du message auquel elle
-      // répond — c'est lui qui la laisse dans le fil même quand elle ne part
-      // qu'à une personne (M30.2, « le fil décide »).
-      ...(channel.account?.basculeAt && enReponseA?.externalThreadId
+      // La réponse garde le fil du message auquel elle répond — c'est lui
+      // qui la laisse dans le fil même quand elle ne part qu'à une personne
+      // (M30.2, « le fil décide »).
+      ...(enReponseA?.externalThreadId
         ? { externalThreadId: enReponseA.externalThreadId }
         : {}),
       subjectLine,

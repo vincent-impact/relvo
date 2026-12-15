@@ -19,7 +19,7 @@ import {
   toThreadMessageData,
 } from "@/lib/conversation-row";
 import { toTaskItemData } from "@/lib/task-item-data";
-import { getTenantDb, requireAccountId } from "@/server/auth-context";
+import { getTenantDb } from "@/server/auth-context";
 
 // La page d'une conversation (M32) — la fiche d'un sujet vue de l'autre côté :
 // un fil, des tâches, des sujets. Le serveur assemble ce que l'écran pose
@@ -47,10 +47,7 @@ export default async function ConversationDetailPage({
   const { id } = await params;
   const { filtre, from, repondre, message, onglet } = await searchParams;
 
-  const [db, accountId] = await Promise.all([
-    getTenantDb(),
-    requireAccountId(),
-  ]);
+  const db = await getTenantDb();
   // Un message visé (`?message=`) est chargé même s'il sort des récents.
   let thread = await getConversationThread(db, id, {
     autourDe: message,
@@ -78,7 +75,7 @@ export default async function ConversationDetailPage({
 
   // La fiche, les dossiers (ouvrir un sujet) et les sujets ouverts (y attacher).
   const [fiche, folders, subjectRows, decisionTasks] = await Promise.all([
-    getConversationFiche(db, accountId, id),
+    getConversationFiche(db, id),
     listFolderOptions(db),
     db.subject.findMany({
       where: { status: "open" },
@@ -134,7 +131,6 @@ export default async function ConversationDetailPage({
         participants={thread.participants}
         participantsRaw={thread.participantsRaw}
         externalThreadId={thread.externalThreadId}
-        listenings={thread.listenings}
         messages={messages}
         fiche={{
           rang: fiche.rang,
@@ -143,7 +139,6 @@ export default async function ConversationDetailPage({
           genre: fiche.genre,
           contact: fiche.contact,
           identifiant: fiche.identifiant,
-          bascule: fiche.bascule,
           sujets: fiche.sujets,
           sansSujet: fiche.sansSujet,
           objets: fiche.objets,

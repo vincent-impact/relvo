@@ -124,27 +124,6 @@ describe("recevoir un e-mail", () => {
     expect(c.lastMessageId).toBe(premier.message.id);
   });
 
-  it("un autre objet du même expéditeur est un fil nouveau : il entre, le temps d'être jugé", async () => {
-    const { db, channelId, email } = await compte("email");
-    const premier = await recevoirEmailEntrant(db, {
-      channelId,
-      externalId: "m1",
-      senderRaw: "promo@enseigne.fr",
-      recipients: [email],
-      subjectLine: "Offre de la semaine",
-    });
-    if (premier.ecartee) throw new Error("devait entrer");
-    await ignoreConversation(db, premier.message.conversationId);
-    const autre = await recevoirEmailEntrant(db, {
-      channelId,
-      externalId: "m2",
-      senderRaw: "promo@enseigne.fr",
-      recipients: [email],
-      subjectLine: "Votre facture",
-    });
-    expect(autre.ecartee).toBe(false);
-  });
-
   it("un message déjà importé avant l'ignorance ne se compte pas : l'idempotence répond", async () => {
     const { db, channelId, email } = await compte("email");
     const entree = {
@@ -328,7 +307,7 @@ describe("recevoir un message de messagerie", () => {
 });
 
 describe("rattacher une conversation ignorée à un sujet", () => {
-  it("la réactive : le fil se remet à recevoir, et le sujet l'écoute", async () => {
+  it("la réactive : le fil se remet à recevoir", async () => {
     const { db, channelId } = await compte("whatsapp");
     const premier = await recevoirWhatsAppEntrant(db, {
       channelId,
@@ -366,8 +345,6 @@ describe("rattacher une conversation ignorée à un sujet", () => {
       content: "Je relance.",
     });
     expect(suite.ecartee).toBe(false);
-    if (suite.ecartee) return;
-    expect(suite.message.subjectId).toBe(sujet.id);
   });
 });
 
@@ -397,7 +374,7 @@ describe("ce qu'une conversation ignorée laisse passer se lit", () => {
         channelId,
         interlocutorRaw: "karim@fournisseur.fr",
         recipients: [email],
-        subjectLine: "Devis sauce",
+        subjectLine: "Tout autre chose",
       }),
     ).not.toBe(c.key);
     expect(await db.conversation.count()).toBe(avant);

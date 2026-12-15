@@ -254,7 +254,7 @@ describe("la recherche de messages de l'échange", () => {
       "Relance livraison",
       "Première livraison décalée",
     ]);
-    expect(trouves[0]!.conversation).toContain("Livraison sauce blanche");
+    expect(trouves[0]!.conversation).toContain("Karim Benali");
     expect(trouves[0]!.expediteur).toBe("Karim Benali");
     expect(
       await searchMessages(db, { accountId: account.id, recherche: "karim" }),

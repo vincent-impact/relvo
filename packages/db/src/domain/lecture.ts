@@ -426,18 +426,6 @@ export async function getLectureConversation(
 // L'événement à lire (M31.10)
 // ─────────────────────────────────────────────────────────────
 
-/** Le compte est-il passé à la lecture en cinq questions ? */
-export async function compteEstBascule(
-  db: TenantDb,
-  accountId: string,
-): Promise<boolean> {
-  const account = await db.account.findUnique({
-    where: { id: accountId },
-    select: { basculeAt: true },
-  });
-  return !!account?.basculeAt;
-}
-
 /** Un message de l'événement, tel que la lecture le lit. */
 export type LectureMessageProjection = {
   id: string;

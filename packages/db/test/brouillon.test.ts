@@ -200,7 +200,7 @@ describe("projection du brouillon", () => {
 });
 
 describe("correspondance à l'envoi", () => {
-  it("un envoi coche la tâche du brouillon et les tâches de réponse, exécute le brouillon, pose l'attente ; un entrant la lève", async () => {
+  it("un envoi coche la tâche du brouillon et les tâches de réponse, exécute le brouillon, pose l'attente", async () => {
     const { db, channel } = await makeAccount("c@test.fr");
     const { message, subjectId, repondre, decider, verifier } =
       await sujetAvecTaches(db, channel.id);
@@ -278,24 +278,11 @@ describe("correspondance à l'envoi", () => {
     });
     s = await db.subject.findFirstOrThrow({ where: { id: subjectId } });
     expect(s.waitingForReply).toBe(true);
-
-    // La réponse du fournisseur arrive dans le fil : l'attente est levée.
-    await ingestInboundEmail(db, {
-      channelId: channel.id,
-      externalId: "e-reponse",
-      senderRaw: "laurent@froid.fr",
-      senderName: "Laurent Mercier",
-      subjectLine: "Re: Devis chambre froide",
-      content: "Parfait, je vous confirme mardi 10h.",
-      receivedAt: new Date("2026-09-16T08:00:00Z"),
-    });
-    s = await db.subject.findFirstOrThrow({ where: { id: subjectId } });
-    expect(s.waitingForReply).toBe(false);
   });
 });
 
 describe("l'objet de la réponse", () => {
-  it("vient du FIL de départ, pas du titre du sujet : la réponse reste dans la même conversation", async () => {
+  it("vient de l'objet choisi dans la conversation, pas du titre du sujet : la réponse y reste", async () => {
     const { db, channel } = await makeAccount("d@test.fr");
     // Le sujet s'intitule autrement que l'e-mail : « Remplacement de la chambre
     // froide » pour un objet « Devis chambre froide ».
@@ -306,6 +293,7 @@ describe("l'objet de la réponse", () => {
       channelId: channel.id,
       conversationId: message.conversationId,
       to: [{ identifier: "laurent@froid.fr" }],
+      objet: "devis chambre froide",
       body: "Nous partons sur le 12 m³.",
     });
     expect(out.subjectLine).toBe("Re: Devis chambre froide");

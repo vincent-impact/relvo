@@ -34,7 +34,7 @@ const ilYA = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 const KARIM = "karim@sogood.fr";
 
 let n = 0;
-async function compte(opts: { bascule?: boolean } = {}) {
+async function compte() {
   n += 1;
   const email = `affectation-${n}-${Date.now()}@relvo.test`;
   const account = await prisma.account.create({
@@ -42,7 +42,6 @@ async function compte(opts: { bascule?: boolean } = {}) {
       email,
       firstName: "Mam's",
       lastName: "Crousty",
-      basculeAt: opts.bascule ? new Date() : null,
     },
   });
   const boite = await prisma.channel.create({
@@ -123,7 +122,7 @@ describe("délier", () => {
     expect(r).toMatchObject({
       sujetCree: null,
       actualiteReprise: false,
-      lien: { anchorMessageId: null, closingMessageId: null },
+      lien: { closingMessageId: null },
     });
     expect(r.messageIds.sort()).toEqual([m1.id, m2.id].sort());
     expect(await sujetDe(c, m1.id)).toBeNull();
@@ -188,7 +187,7 @@ describe("délier", () => {
   });
 
   it("crée un sujet quand l'actualité de la conversation portait le sujet quitté, et l'actualité le suit", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "Palette bloquée", 60);
     const sujet = await createSubject(c.db, {
       title: "Mauvais sujet",
@@ -226,7 +225,7 @@ describe("délier", () => {
   });
 
   it("une conversation déliée d'un sujet n'y revient plus d'elle-même : la lecture ne le lui montre plus, et refuse d'y ranger", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "Palette bloquée", 60);
     const sujet = await createSubject(c.db, {
       title: "Livraison de décembre",
@@ -322,7 +321,9 @@ describe("délier", () => {
       await c.db.subjectConversation.findMany({
         select: { subjectId: true, anchorMessageId: true },
       }),
-    ).toEqual([{ subjectId: sujet.id, anchorMessageId: null }]);
+    ).toEqual([
+      { subjectId: sujet.id, anchorMessageId: r.lien.anchorMessageId },
+    ]);
     expect(
       (
         await c.db.conversation.findFirstOrThrow({
@@ -335,7 +336,7 @@ describe("délier", () => {
 
 describe("attacher", () => {
   it("fait entrer les messages choisis, et eux seuls, dans un sujet neuf — leurs tâches avec eux", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "RIB à jour", 60);
     const m2 = await mail(c, "Palette bloquée", 50);
     expect(m1.conversationId).toBe(m2.conversationId);
@@ -362,7 +363,7 @@ describe("attacher", () => {
   });
 
   it("sort un message du sujet qu'il portait, et délie ce sujet de la conversation s'il n'y porte plus rien", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "RIB à jour", 60);
     const a = await attacherMessages(c.db, {
       conversationId: m1.conversationId,
@@ -400,7 +401,7 @@ describe("attacher", () => {
   });
 
   it("l'actualité sans sujet prend le sujet quand le dernier message y entre", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "Palette bloquée", 60);
     await ecrireActualite(c.db, {
       conversationId: m1.conversationId,
@@ -424,7 +425,7 @@ describe("attacher", () => {
   });
 
   it("un sujet fermé ne reçoit rien ; un sujet validé se rouvre quand une tâche ouverte y entre", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "Palette bloquée", 60);
     await createTask(c.db, { title: "Débloquer la palette", messageId: m1.id });
     const ferme = await createSubject(c.db, {
@@ -459,21 +460,16 @@ describe("attacher", () => {
 
 describe("la fiche d'une conversation (M30.3, M32)", () => {
   it("déduit le rang des tâches ouvertes, et compte ce que chaque sujet porte ici — et ce qui n'a pas de sujet", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const m1 = await mail(c, "RIB à jour", 60);
     const m2 = await mail(c, "Palette bloquée", 50);
     const m3 = await mail(c, "Re: Palette bloquée", 40);
-    let fiche = await getConversationFiche(
-      c.db,
-      c.account.id,
-      m1.conversationId,
-    );
+    let fiche = await getConversationFiche(c.db, m1.conversationId);
     expect(fiche).toMatchObject({
       rang: "a_classer",
       genre: "personne",
       canal: "email",
       identifiant: KARIM,
-      bascule: true,
       actualite: null,
       sujets: [],
       sansSujet: { messages: 3, taches: 0 },
@@ -497,7 +493,7 @@ describe("la fiche d'une conversation (M30.3, M32)", () => {
       subjectId: r.subjectId,
     });
 
-    fiche = await getConversationFiche(c.db, c.account.id, m1.conversationId);
+    fiche = await getConversationFiche(c.db, m1.conversationId);
     expect(fiche).toMatchObject({
       rang: "a_traiter",
       actualite: {
@@ -520,14 +516,10 @@ describe("la fiche d'une conversation (M30.3, M32)", () => {
 
 describe("répondre par e-mail à une personne (M32.11)", () => {
   it("les objets en cours, le dernier reçu en tête ; la réponse part dans l'objet choisi, un nouvel objet ne répond à rien", async () => {
-    const c = await compte({ bascule: true });
+    const c = await compte();
     const devis = await mail(c, "Devis sauces 2027", 600);
     await mail(c, "Facture de novembre", 60);
-    const fiche = await getConversationFiche(
-      c.db,
-      c.account.id,
-      devis.conversationId,
-    );
+    const fiche = await getConversationFiche(c.db, devis.conversationId);
     expect(fiche.objets).toEqual([
       { cle: "facture de novembre", libelle: "Facture de novembre" },
       { cle: "devis sauces 2027", libelle: "Devis sauces 2027" },

@@ -25,7 +25,6 @@ export * from "./affectation";
 export * from "./fusion";
 export * from "./conversation-fiche";
 export * from "./reprise";
-export * from "./reprise-passage";
 export * from "./subjects";
 export * from "./subject-conversations";
 export * from "./messages";

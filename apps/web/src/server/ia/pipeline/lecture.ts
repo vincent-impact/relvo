@@ -30,22 +30,16 @@ import {
 } from "../lecture";
 import { lireMessages } from "../lecture/appel";
 import { detecterBruitDeterministe } from "./bruit";
-import { assurerLaBascule } from "@/server/bascule";
 import { NATURE_EN_BASE } from "./decision";
 import { estHistorique } from "./rattrapage-regles";
 
-// LA LECTURE EN PRODUCTION (M31.10) — pour un compte BASCULÉ, ce qui suit
-// l'arrivée d'un message : un e-mail, ou une salve de messagerie avec une
-// personne. Reçu ou envoyé, même chemin. Elle remplace pour lui le tri, la
-// structuration et la relecture.
-//
-// Elle lit pour TOUT compte : un compte d'avant bascule à son premier message
-// (`@/server/bascule`), avant d'être lu. Un groupe de messagerie ne passe pas
-// par ici (M31.11).
+// LA LECTURE EN PRODUCTION (M31.10) — ce qui suit l'arrivée d'un message : un
+// e-mail, ou une salve de messagerie avec une personne. Reçu ou envoyé, même
+// chemin, pour tout compte. Un groupe de messagerie ne passe pas par ici
+// (M31.11) : lui seul garde le tri, la structuration et la relecture.
 //
 // Ordre, et ce que chaque étape garantit :
-//   1. Compte basculé — il l'est ici s'il ne l'était pas —, inférence
-//      joignable, assistant actif — sinon rien.
+//   1. Inférence joignable, assistant actif — sinon rien.
 //   2. L'événement, lu du domaine (`getLectureEvenement`) : déjà lu, il
 //      s'efface. Sur la messagerie, l'historique d'avant la connexion ne se
 //      lit pas, et la lecture attend la fin de la salve : elle ne se joue que
@@ -66,7 +60,6 @@ import { estHistorique } from "./rattrapage-regles";
 export type IssueLecture =
   | "desactive"
   | "inference-indisponible"
-  | "non-bascule"
   | "canal-non-couvert"
   | "deja-lu"
   | "non-importe"
@@ -118,11 +111,7 @@ export async function lireConversation(args: {
     coutEur: 0,
   });
 
-  // La bascule d'abord : un compte d'avant bascule ICI, à son premier message
-  // (`@/server/bascule`). « non-bascule » ne reste que si ce passage a échoué.
-  if (!(await assurerLaBascule(accountId))) return rien("non-bascule");
-  // La conversation se relit du message : la bascule a pu, à l'instant, le
-  // faire passer dans la conversation de son interlocuteur.
+  // La conversation se relit du message : il fait foi sur celle où il est.
   const conversationId =
     (
       await db.message.findFirst({

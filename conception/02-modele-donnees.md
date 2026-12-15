@@ -95,29 +95,6 @@ administrateur le rallume : personne n'a d'interrupteur à trouver pour que Relv
 L'utilisateur le règle dans ses préférences ; un administrateur peut le couper à tout moment,
 et l'état ne change jamais que par la méthode du domaine qui le journalise.
 
-Il porte la **bascule** : la date à laquelle le compte est passé au modèle « une conversation
-par personne ». Un compte **naît basculé**. Un compte né avant ce modèle bascule **de
-lui-même**, sans geste de personne : à son premier message, à sa première ouverture de
-l'application, ou au passage d'un cron. Tant qu'elle est nulle, ses conversations e-mail
-gardent les clés décrites plus bas — l'objet et ses destinataires. Posée, ses e-mails se
-rangent par personne ou par fil (`domain/identite-email.ts`), et « vous » désigne toutes ses
-boîtes e-mail. Elle allume ensemble cette identité et la lecture des messages, jamais l'une
-sans l'autre.
-
-Il porte aussi le **début du passage en cours** : il n'y a jamais deux passages à la fois sur
-un compte, et un passage interrompu ne le retient pas — passé un délai, le suivant reprend là
-où il s'est arrêté. Un passage qui échoue laisse une entrée au journal du compte.
-
-Elle ne se pose que par la méthode du domaine qui **reprend d'abord l'existant**
-(`domain/reprise-passage.ts`) : les conversations e-mail d'une même personne, ou d'un même fil,
-n'en font plus qu'une. Leurs messages y passent sans changer de sujet, leurs tâches les
-suivent, et chaque sujet qu'elle porte y est lié à son premier message ; la conversation
-regroupée n'est ignorée que si toutes l'étaient, et reçoit pour actualité le sujet ouvert le
-plus récent — comme une conversation de messagerie en tête-à-tête. Le passé n'est pas relu.
-Une conversation d'avant n'est effacée que vide. Le journal du compte garde, pour chaque
-conversation regroupée, la ligne entière de celles d'avant, leurs liens aux sujets et l'origine
-de chaque message et de chaque tâche : de quoi reconstituer ce qui était, s'il le fallait.
-
 Il porte enfin le **dernier passage sur l'accueil**, qui borne « depuis votre dernière
 visite » dans les dernières nouvelles (`05 §11.12`) : le résumé compte ce que le journal a
 enregistré depuis, et l'horodatage avance quand l'accueil est vu.
@@ -275,24 +252,28 @@ dans `04`.
 
 ### Les clés
 
-| Sous-type / forme   | Discriminant                                    | Clé                             |
-| ------------------- | ----------------------------------------------- | ------------------------------- |
-| e-mail / direct     | objet normalisé + **le** destinataire           | `email:<objet>:<destinataire>`  |
-| e-mail / groupe     | objet normalisé + **set trié** de destinataires | `email:<objet>:<set trié>`      |
-| messagerie / direct | l'interlocuteur                                 | `wa-direct:<numéro>`            |
-| messagerie / groupe | le fil de groupe                                | `wa-group:<identifiant de fil>` |
+| Sous-type / forme      | Discriminant                                                             | Clé                                    |
+| ---------------------- | ------------------------------------------------------------------------ | -------------------------------------- |
+| e-mail / une personne  | **son adresse**, tous objets confondus, toutes les boîtes du compte      | `email-personne:<adresse>`             |
+| e-mail / à plusieurs   | **le fil** que le fournisseur identifie, dans sa boîte                   | `email-fil:<boîte>:fil:<identifiant>`  |
+| e-mail / à plusieurs   | sans identifiant de fil : l'objet normalisé et les premiers participants | `email-fil:<boîte>:objet:<objet>:<…>`  |
+| messagerie / direct    | l'interlocuteur                                                          | `wa-direct:<numéro>`                   |
+| messagerie / groupe    | le fil de groupe                                                         | `wa-group:<identifiant de fil>`        |
 
 La clé est calculée à la réception : on cherche la conversation correspondante, sinon on la crée.
-**C'est tout l'algorithme de rangement** — déterministe, et il ne peut pas échouer.
+**C'est tout l'algorithme de rangement** — déterministe, et il ne peut pas échouer
+(`domain/identite-email.ts` pour l'e-mail).
 
-⚠️ **La clé e-mail inclut le SET de destinataires**, trié et normalisé, pas un interlocuteur
-unique. C'est ce qui fait qu'une réponse adressée à un sous-ensemble différent produit une
-**nouvelle** conversation. La conséquence métier — elle est rangée automatiquement dans la même
-sujet — fait foi dans `04`.
+⚠️ **Avec une personne, la conversation n'est pas un fil** : elle porte tout ce qui s'échange
+avec elle, quel que soit l'objet, et « vous » désigne toutes les boîtes e-mail du compte — elle
+porte la boîte de son dernier message reçu, celle d'où l'on répond. **À plusieurs, le fil
+décide** : une réponse à une seule personne reste dans le fil ; un échange commencé avec une
+personne devient un fil au premier message qui ajoute des destinataires, et les messages d'avant
+restent dans la conversation de la personne. Les participants d'un fil peuvent changer ; sa clé,
+non. Une boîte reliée par l'agrégateur ne donne pas d'identifiant de fil : l'objet en tient lieu.
 
 L'**objet normalisé** retire les préfixes de réponse et de transfert répétés et multilingues,
-écrase les espaces et passe en minuscules, afin qu'une réponse rejoigne la conversation de
-départ.
+écrase les espaces et passe en minuscules, afin qu'une réponse rejoigne le fil de départ.
 
 ⚠️ **Les clés ne fusionnent jamais.** Ce qui réunit deux conversations est l'**sujet**, jamais
 la clé.
@@ -312,8 +293,8 @@ le fournisseur. Il ne s'efface que lorsqu'il a été relu, et le journal garde a
 attendu et ce qui a été retrouvé. Une conversation active qui porte un compte est donc une
 conversation dont le fil n'est pas encore complet — et l'écran le dit.
 
-Un fil **nouveau** s'importe toujours, même venu d'un expéditeur déjà écarté : il faut le lire
-une fois pour le juger.
+Ignorer la conversation d'une personne écarte tout ce qu'elle écrit au seul dirigeant ; un
+**fil à plusieurs** où elle écrit est une autre conversation, et s'importe.
 
 L'ignorance porte une **raison** — publicité, prospection, notification automatique, personnel,
 indésirable, pas mon rôle, déjà traité ailleurs, autre —, une note libre optionnelle, et l'**acteur** qui l'a posée :
@@ -347,8 +328,7 @@ ne la touche pas.
 
 La conversation garde aussi **jusqu'où la lecture a lu** : la date d'entrée du dernier message
 que la lecture en cinq questions a lu. Sur la messagerie, c'est ce qui fait qu'une salve se lit
-une fois — les messages entrés après sont ceux de la lecture suivante. Un compte qui n'est pas
-basculé ne l'écrit jamais.
+une fois — les messages entrés après sont ceux de la lecture suivante.
 
 Elle retient enfin **les sujets dont le dirigeant l'a déliée** (`sujets_delies`) : elle n'y
 revient plus d'elle-même — la lecture ne les lui propose plus, et le domaine refuserait d'y
