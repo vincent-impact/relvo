@@ -2509,6 +2509,51 @@ peu de groupes, et dix-huit messages ne font ni un coût, ni un nombre de sujets
 justesse. La mesure qui compte est celle des comptes des testeurs — sur l'accord du dirigeant,
 en agrégats seuls, et sur plusieurs passes de la même fenêtre (`PITFALLS.md` #86).
 
+### Dans un groupe, un sujet ne s'ouvre que si le dirigeant est concerné
+
+**`tranché`** · Par le dirigeant, le 2026-12-15, à la lecture de la première passe du banc sur
+les comptes des testeurs. Il a donné son accord pour la mesure et l'a ramenée de sept jours à
+trois, pour en limiter le coût.
+
+**Ce que la mesure a montré.** Trois jours (12 → 15 décembre), dix-sept comptes, 214 groupes
+qui ont parlé, 1 346 messages, la même fenêtre à chaque passe, agrégats seuls.
+
+| | Passe 1 | Passe 2 | Passe 3 — la règle | L'ancien chemin |
+|---|---|---|---|---|
+| Appels | 543 | 545 | 529 | 584 |
+| Coût | 0,32 € | 0,31 € | 0,30 € | 0,38 € |
+| **Sujets ouverts** | **82** | **72** | **21** | **6** |
+| Messages rangés dans un sujet | 580 | 571 | 361 | 675 |
+| Tâches créées | 40 | 41 | 50 | 112 |
+| Groupes ignorés | 3 | 3 | 2 | 10 |
+
+- **Le coût tient** : la lecture coûte un peu moins que l'ancien chemin, et le compte le plus
+  lourd projette moins de trois euros par mois pour ses groupes. La lecture à la salve en fait
+  les quatre cinquièmes.
+- **Les sujets ne tenaient pas** : douze à quatorze fois plus que l'ancien chemin. Le défaut
+  était général — 53 groupes en ouvraient un, un seul chacun pour la plupart —, la moitié des
+  sujets ne recevait que sa lecture de naissance, et la moitié morcelait ce que l'écoute tenait
+  dans un sujet. La cause : ce qui fait mériter un sujet était la règle d'une conversation avec
+  une personne (« cela va se suivre », « il y a une pièce à garder »), et dans un groupe ce qui
+  se dit entre les autres membres la remplit presque toujours.
+
+**Tranché** : la rigueur des tâches vaut pour les sujets. Dans un groupe, un nouveau sujet ne
+s'ouvre que si le dirigeant est concerné — mentionné, nommé, on répond à l'un de ses messages,
+il écrit lui-même dans l'échange, ou la chose ne peut revenir qu'à lui. Ce qui se règle entre
+d'autres membres reste l'actualité du groupe. Rejoindre un sujet qui existe ne demande pas
+cette condition. La règle vit dans la consigne du groupe (`CONSIGNE_GROUPE`).
+
+**Ce que la règle donne**, sur la même fenêtre : 21 sujets, dans 19 groupes. Quinze naissent
+de messages que l'écoute avait rangés dans un sujet déjà ouvert, six de messages que l'ancien
+chemin laissait sans sujet. Le garde-fou n'a rien eu à retenir.
+
+**Ce qui reste ouvert.** Une seule passe porte la règle. Vingt et un contre six : l'écart qui
+reste tient surtout à ce que l'écoute versait d'office dans un sujet — rien ne dit, en
+agrégats, si ces quinze sujets sont justes ou s'ils auraient dû rejoindre le sujet du groupe.
+La justesse des messages désignés ne se lit que sur le détail, donc sur le compte d'un
+administrateur. La lecture range deux fois moins de messages que l'écoute et crée deux fois
+moins de tâches : c'est attendu — l'écoute rangeait tout —, pas encore jugé.
+
 ---
 
 ## Propositions

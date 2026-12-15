@@ -146,6 +146,13 @@ export function rapportDesGroupes(
   const nes = r.sujetsSimules;
   const parCompteNes = compter(nes, (s) => s.compte).map(([, n]) => n);
   const gardes = A.filter((l) => l.garde);
+  // D'où viennent les naissances : d'un message seul ou d'un échange, d'un
+  // groupe qui en ouvre un ou plusieurs, de messages que la production tenait
+  // déjà dans un sujet — et ce que le sujet né reçoit ensuite.
+  const naissances = A.filter(
+    (l) => l.simule && l.chemin.startsWith("nouveau"),
+  );
+  const nesParGroupe = compter(naissances, (l) => l.cle).map(([, n]) => n);
   v.push(
     "",
     "== SUJETS ==",
@@ -158,6 +165,13 @@ export function rapportDesGroupes(
         (l) => l.chemin,
       ),
     )})`,
+    `groupes qui font naître un sujet : ${nesParGroupe.length} | par groupe : médiane ${mediane(nesParGroupe)}, max ${nesParGroupe[0] ?? 0} | groupes qui en ouvrent trois ou plus : ${nesParGroupe.filter((n) => n >= 3).length} (${somme(
+      nesParGroupe.filter((n) => n >= 3),
+      (n) => n,
+    )} sujets)`,
+    `nés d'un seul message lu : ${naissances.filter((l) => l.lus === 1).length} | de deux à cinq : ${naissances.filter((l) => l.lus >= 2 && l.lus <= 5).length} | de plus de cinq : ${naissances.filter((l) => l.lus > 5).length}`,
+    `nés de messages que la production tenait déjà dans un sujet : ${naissances.filter((l) => l.prodRanges > 0).length} | de messages qu'elle avait laissés sans sujet : ${naissances.filter((l) => l.prodRanges === 0).length}`,
+    `ce que devient un sujet né : une seule lecture ${nes.filter((s) => s.lectures <= 1).length} | relu ensuite ${nes.filter((s) => s.lectures > 1).length} (médiane ${mediane(nes.filter((s) => s.lectures > 1).map((s) => s.lectures))} lectures)`,
     `garde-fou — ouvertures retenues : ${gardes.length} | le modèle voulait un sujet : ${A.filter((l) => l.meriteBrut).length} lectures`,
     `PRODUCTION : ${ouvertsProd.length} sujets ouverts depuis un groupe sur la fenêtre | ${sujetsProd.size - ouvertsProd.length} sujets d'avant la fenêtre ont reçu des messages de groupe`,
   );

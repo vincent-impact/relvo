@@ -225,7 +225,7 @@ export const BUDGET_LECTURE = {
   consignes: 3_500,
   compte: 2_900,
   /** La consigne d'un groupe, ajoutée aux cinq questions pour lui seul. */
-  groupe: 700,
+  groupe: 850,
 } as const;
 
 export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(

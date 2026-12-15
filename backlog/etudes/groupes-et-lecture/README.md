@@ -91,6 +91,12 @@ Ces règles découlent des points tranchés ; elles ne demandaient pas d'autre d
 - **Une tâche pour le dirigeant, pas pour le groupe.** Ce qui est demandé à quelqu'un d'autre ou
   à tout le groupe n'est pas une tâche ; une mention, une réponse à l'un de ses messages, son
   nom, en sont le signe.
+- **Un sujet pour le dirigeant, pas pour le groupe.** La même rigueur, tranchée à la première
+  mesure : un nouveau sujet ne s'ouvre que si le dirigeant est concerné — mentionné, nommé, on
+  répond à l'un de ses messages, il écrit lui-même dans l'échange, ou la chose ne peut revenir
+  qu'à lui. Ce qui se règle entre d'autres membres reste l'actualité du groupe ; rejoindre un
+  sujet qui existe ne demande pas cette condition (`ecarts`, « Dans un groupe, un sujet ne
+  s'ouvre que si le dirigeant est concerné »).
 - **Dans le doute, professionnel.** La nature d'un groupe se juge sur son titre, sa taille et ce
   qui s'y dit ; ignorer un groupe sur sa première lecture demande que ce soit évident.
 - **Un groupe se lit comme un fil à plusieurs** : pas de fiche contact complétée, et « le même
@@ -131,5 +137,14 @@ Trois inconnues, que le banc d'essai doit lever avant le passage :
 
 Le banc existe (`pnpm --filter web eval:lecture --groupes`). Deux passes ont rejoué sept jours
 du compte du dirigeant le 2026-12-15 : la mécanique tient de bout en bout, mais quatre groupes
-y ont parlé, dix-huit messages en tout — trop peu pour répondre à l'une des trois. La mesure
-qui compte est celle des comptes des testeurs (`ecarts`, « Le banc d'essai lit les groupes »).
+y ont parlé, dix-huit messages en tout — trop peu pour répondre à l'une des trois
+(`ecarts`, « Le banc d'essai lit les groupes »).
+
+Trois passes ont ensuite rejoué trois jours des comptes des testeurs, en agrégats seuls
+(`ecarts`, « Dans un groupe, un sujet ne s'ouvre que si le dirigeant est concerné ») :
+
+- **le coût tient** — un peu moins que l'ancien chemin ;
+- **le nombre de sujets ne tenait pas** — douze à quatorze fois celui de l'ancien chemin ; la
+  règle « le dirigeant est concerné » le ramène à trois ou quatre fois, sur une seule passe ;
+- **la justesse des messages désignés reste à lire** — elle ne se juge que sur le détail, donc
+  sur le compte d'un administrateur.

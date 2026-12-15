@@ -100,6 +100,8 @@ UNE CHOSE PAR LECTURE. Tes réponses aux questions 1, 2 et 3 portent sur UNE seu
 messages_du_sujet — les numéros des nouveaux messages qui parlent de cette chose, et d'elle seule : eux seuls entreront dans le sujet rejoint ou ouvert. Jamais un message qui parle d'autre chose. Liste vide si les messages ne rejoignent ni n'ouvrent aucun sujet.
 creux — vrai seulement si AUCUN des nouveaux messages n'apporte quoi que ce soit.
 
+NOUVEAU SUJET — seulement si le dirigeant est CONCERNÉ par cette chose : il est mentionné (« @vous »), on répond à l'un de ses messages, on le nomme, il y écrit lui-même, ou elle ne peut revenir qu'à lui. Ce qui se règle entre d'autres membres, ou s'adresse à tout le groupe, n'ouvre JAMAIS de sujet — même si cela va se suivre, engage, porte une pièce ou presse : merite_sujet est false, et actualite le retient. S'il est concerné, les critères de la question 3 s'appliquent, inchangés. Rejoindre un sujet qui existe déjà ne demande pas cette condition.
+
 TÂCHES — une tâche seulement pour ce qui est demandé AU DIRIGEANT : il est mentionné (« @vous »), on répond à l'un de ses messages, on le nomme, ou la demande ne peut s'adresser qu'à lui. Ce qui est demandé à un autre membre ou à tout le groupe n'est pas une tâche. Chaque tâche porte dans message le numéro du message qui la demande, qu'il soit ou non dans messages_du_sujet : une tâche née d'un autre échange vivra sans sujet, et c'est voulu.
 action — a_traiter seulement si quelque chose est demandé au dirigeant.
 

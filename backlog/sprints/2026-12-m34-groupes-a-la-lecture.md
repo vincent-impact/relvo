@@ -2,7 +2,7 @@
 
 ## Démarrage à froid — à lire en premier
 
-> ▶ **Tranché le 2026-12-15, banc d'essai construit le même jour, rien n'est poussé.** Le
+> ▶ **Tranché le 2026-12-15, banc d'essai construit et poussé le même jour.** Le
 > dirigeant a dit oui aux huit points du cadrage (`ecarts`, « Les groupes de messagerie passent
 > à la lecture : huit points » ; l'étude est dans `etudes/groupes-et-lecture/`).
 >
@@ -12,11 +12,16 @@
 > **À la réception, rien n'a changé** : un groupe garde le tri, la structuration, la relecture
 > et l'écoute.
 >
-> **Où on en est de la mesure (M34.3)** : deux passes sur le compte du dirigeant, sept jours.
-> La mécanique tient ; l'échantillon ne répond à rien — quatre groupes, dix-huit messages
-> (`ecarts`, « Le banc d'essai lit les groupes »). ⚠️ **La suite demande l'accord du
-> dirigeant** : une passe sur les comptes des testeurs, sept jours au plus, agrégats seuls — et
-> plusieurs passes de la même fenêtre avant de comparer (`PITFALLS.md` #86).
+> **Où on en est de la mesure (M34.3)** : deux passes sur le compte du dirigeant (sept jours,
+> trop peu de groupes pour répondre), puis trois passes de trois jours sur les comptes des
+> testeurs, la même fenêtre (`--jusqua 2026-12-15T19:18:25.000Z --jours 3`). Le coût tient. Les
+> sujets ne tenaient pas — 72 à 82 contre 6 pour l'ancien chemin — et le dirigeant a tranché :
+> **dans un groupe, un sujet ne s'ouvre que si le dirigeant est concerné** (`CONSIGNE_GROUPE`).
+> La règle les ramène à 21, sur une seule passe (`ecarts`, « Dans un groupe, un sujet ne
+> s'ouvre que si le dirigeant est concerné »). ⚠️ **Reste au dirigeant** : dire si 21 contre 6
+> convient ; la justesse des messages désignés ne se lit que sur le détail, donc sur son compte.
+> ⚠️ Toute nouvelle passe sur les comptes des testeurs redemande son accord — trois jours,
+> agrégats seuls.
 >
 > **Ensuite, dans l'ordre** : M34.4 (la lecture des groupes en production : l'événement lu du
 > domaine, l'écriture des messages désignés et de la tâche sur son message, les deux crons et
