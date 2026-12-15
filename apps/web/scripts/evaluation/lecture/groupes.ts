@@ -5,6 +5,7 @@ import {
   contexteLecture,
   deciderLecture,
   proposerCandidats,
+  raisonDeLireAussitot,
   sansOuverture,
   tacheDansLeSujet,
   type CheminLecture,
@@ -327,14 +328,6 @@ export function lecturesDuJour(debut: Date, fin: Date): number[] {
   return ticks;
 }
 
-/** Le groupe porte-t-il un sujet en cours ou une tâche ouverte ? C'est ce qui le fait lire à la salve. */
-export function porteUnSuivi(f: Fil, etat: Etat): boolean {
-  return (
-    f.taches.length > 0 ||
-    [...f.suivis].some((id) => etat.sujets.get(id)?.etat === "open")
-  );
-}
-
 /** Joue les groupes sur l'état donné. Les comptes avancent de front ; dans un compte, le temps est suivi. */
 export async function jouerGroupes(
   d: Donnees,
@@ -632,10 +625,15 @@ export async function jouerGroupes(
         historique += sv.messages.length - vivants.length;
         if (!vivants.length) continue;
         f.nonLus.push(...vivants);
-        const mention = vivants.some((m) => m.mention);
-        if (mention) await lireLeGroupe(f, "mention", sv.at, toujours);
-        else if (porteUnSuivi(f, etat))
-          await lireLeGroupe(f, "salve", sv.at, toujours);
+        // La même règle qu'à la réception (`raisonDeLireAussitot`).
+        const raison = raisonDeLireAussitot({
+          mentions: f.nonLus.filter((m) => m.mention).length,
+          sujetsEnCours: [...f.suivis].filter(
+            (id) => etat.sujets.get(id)?.etat === "open",
+          ).length,
+          tachesOuvertes: f.taches.length,
+        });
+        if (raison) await lireLeGroupe(f, raison, sv.at, toujours);
       }
     };
     for (const t of ticks) {

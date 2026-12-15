@@ -35,8 +35,8 @@ import { estHistorique } from "./rattrapage-regles";
 
 // LA LECTURE EN PRODUCTION (M31.10) — ce qui suit l'arrivée d'un message : un
 // e-mail, ou une salve de messagerie avec une personne. Reçu ou envoyé, même
-// chemin, pour tout compte. Un groupe de messagerie ne passe pas par ici
-// (M31.11) : lui seul garde le tri, la structuration et la relecture.
+// chemin, pour tout compte. Un groupe de messagerie passe par la même lecture,
+// à son rythme et avec ses règles (`./lecture-groupe`, M34.4).
 //
 // Ordre, et ce que chaque étape garantit :
 //   1. Inférence joignable, assistant actif — sinon rien.

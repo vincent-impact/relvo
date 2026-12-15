@@ -52,6 +52,10 @@ import {
 //   · UN MESSAGE SE RANGE SEUL. Seuls les messages lus entrent, et ceux de
 //     l'actualité sans sujet que le sujet reprend ; jamais la conversation
 //     entière, jamais un message qu'un autre sujet porte déjà.
+//   · DANS UN GROUPE, RELVO DÉSIGNE (M34.4). Parmi les messages lus, seuls
+//     ceux qu'il désigne entrent dans le sujet ; les autres restent sans
+//     sujet. Chaque tâche suit SON message : elle vit dans le sujet si ce
+//     message y est entré, sinon elle est portée par la conversation.
 //   · LA MÉMOIRE N'EST RÉCRITE QUE SI ELLE CHANGE : l'actualité de la
 //     conversation, le résumé du sujet.
 //
@@ -95,6 +99,12 @@ export const appliquerLectureSchema = z.object({
   conversationId: z.uuid(),
   /** Les messages lus : un e-mail, ou une salve — tous de la conversation. */
   messageIds: z.array(z.uuid()).min(1).max(200),
+  /**
+   * GROUPE : parmi les messages lus, ceux que Relvo désigne — eux seuls
+   * entrent dans le sujet rejoint ou ouvert. Absent ou null : tous les
+   * messages lus entrent.
+   */
+  designatedMessageIds: z.array(z.uuid()).max(200).nullable().optional(),
   /** La nature que la lecture pose ; null, celle que la conversation tient reste. */
   nature: z.enum(TriageNature).nullable(),
   /** La continuité avec l'actualité est forte ; le lien cité l'accompagne. */
@@ -154,6 +164,11 @@ export const appliquerLectureSchema = z.object({
           .array(taskDecisionSchema.omit({ reponse: true, repondueLe: true }))
           .max(3)
           .optional(),
+        /**
+         * GROUPE : le message qui la demande, parmi les messages lus. Absent
+         * ou null : le dernier message reçu de ce qui a été lu.
+         */
+        messageId: z.uuid().nullable().optional(),
       }),
     )
     .max(10),
@@ -374,7 +389,17 @@ export async function appliquerLecture(
       })
     : null;
   const tousRanges = lus.every((m) => m.subjectId !== null);
-  const r = tousRanges ? null : data.rattachement;
+  // DANS UN GROUPE, seuls les messages désignés entrent ; si aucun d'eux n'est
+  // à ranger — rien de désigné, ou tous déjà portés par un sujet —, aucun
+  // sujet n'est rejoint ni ouvert : pas de message désigné, pas de rattachement.
+  const designes = data.designatedMessageIds
+    ? new Set(data.designatedMessageIds)
+    : null;
+  const aRanger = lus.filter(
+    (m) => !m.subjectId && (!designes || designes.has(m.id)),
+  );
+  const r =
+    tousRanges || (designes && aRanger.length === 0) ? null : data.rattachement;
   if (dejaRange) {
     cible = { ...dejaRange, summary: dejaRange.summary ?? "", opened: false };
   } else if (
@@ -460,7 +485,7 @@ export async function appliquerLecture(
   let carriedMessageIds: string[] = [];
   if (cible && r) {
     const sujetId = cible.id;
-    attachedMessageIds = lus.filter((m) => !m.subjectId).map((m) => m.id);
+    attachedMessageIds = aRanger.map((m) => m.id);
     // L'actualité sans sujet que le sujet reprend : ses messages, arrivés
     // depuis son début et avant ceux qu'on vient de lire.
     if (
@@ -741,13 +766,27 @@ export async function appliquerLecture(
       .map((t) => titreNorme(t.title)),
   );
   const taskIds: string[] = [];
+  /** Les tâches nées DANS le sujet — celles qui comptent pour dire qu'il reste à faire. */
+  let tachesDuSujet = 0;
+  const parMessage = new Map(lus.map((m) => [m.id, m]));
   for (const t of data.tasks) {
     const cle = titreNorme(t.title);
     if (!cle || dejaLa.has(cle)) continue;
     dejaLa.add(cle);
+    // Le message de la tâche : celui qu'elle désigne parmi les messages lus,
+    // sinon le dernier reçu. Dans un groupe, c'est lui qui dit si elle vit
+    // dans le sujet — il y est entré, ou ce sujet le portait déjà.
+    const sien = t.messageId ? (parMessage.get(t.messageId) ?? null) : null;
+    const dansLeSujet =
+      !!cible &&
+      (!designes ||
+        (!!sien &&
+          (attachedMessageIds.includes(sien.id) ||
+            sien.subjectId === cible.id)));
+    if (dansLeSujet) tachesDuSujet += 1;
     const task = await createTask(db, {
-      subjectId: cible?.id ?? null,
-      messageId: messageDesTaches.id,
+      subjectId: dansLeSujet ? cible!.id : null,
+      messageId: (sien ?? messageDesTaches).id,
       title: t.title,
       sourceActor: Actor.ai,
       kind: t.kind,
@@ -779,7 +818,7 @@ export async function appliquerLecture(
     r?.vers === "sujet" &&
     r.regle &&
     cible.status === SubjectStatus.open &&
-    taskIds.length === 0
+    tachesDuSujet === 0
   ) {
     const restantes = await db.task.count({
       where: { subjectId: cible.id, status: TaskStatus.open },
@@ -873,6 +912,7 @@ export async function appliquerLecture(
     metadata: {
       conversationId: conversation.id,
       messageIds: lus.map((m) => m.id),
+      designatedMessageIds: designes ? [...designes] : null,
       chemin,
       preuve: cible ? preuveGardee : null,
       forte: data.forte,

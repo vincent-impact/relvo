@@ -291,7 +291,7 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
 // ─────────────────────────────────────────────────────────────
 
 describe("Groupe WhatsApp : bornes de fin posées au statut", () => {
-  it("valider POSE la borne (= dernier couvert) ; le message suivant retombe orphelin ; rouvrir REPREND", async () => {
+  it("valider POSE la borne (= dernier couvert) ; rouvrir l'efface ; plus rien n'entre d'office (M34.5)", async () => {
     const { db, waChannel } = await makeAccount("wa-close@test.fr");
     const m1 = await groupeInto(db, waChannel.id, "k1", "Bonjour");
     const m2 = await groupeInto(db, waChannel.id, "k2", "Encore");
@@ -313,17 +313,18 @@ describe("Groupe WhatsApp : bornes de fin posées au statut", () => {
     const m3 = await groupeInto(db, waChannel.id, "k3", "Après coup");
     expect(m3.message.subjectId).toBeNull();
 
-    // Rouvrir efface la borne → l'écoute reprend.
+    // Rouvrir efface la borne — mais un message de groupe entre sans sujet :
+    // c'est la lecture qui dira s'il rejoint celui-ci.
     await reopenSubject(db, subject.id);
     const resumed = await db.subjectConversation.findFirst({
       where: { subjectId: subject.id },
     });
     expect(resumed?.closingMessageId).toBeNull();
     const m4 = await groupeInto(db, waChannel.id, "k4", "Ça repart");
-    expect(m4.message.subjectId).toBe(subject.id);
+    expect(m4.message.subjectId).toBeNull();
   });
 
-  it("ignorer un groupe WhatsApp est une PAUSE : orphelin sans borne, réactiver reprend", async () => {
+  it("ignorer un groupe WhatsApp ne pose aucune borne ; réactivé, ses messages entrent sans sujet (M34.5)", async () => {
     const { db, waChannel } = await makeAccount("wa-pause@test.fr");
     const m1 = await groupeInto(db, waChannel.id, "p1", "Bonjour");
     const subject = await ouvrirSujetSurMessage(db, m1.message.id);
@@ -341,6 +342,6 @@ describe("Groupe WhatsApp : bornes de fin posées au statut", () => {
 
     await reactivateConversation(db, m1.message.conversationId);
     const m3 = await groupeInto(db, waChannel.id, "p3", "De retour");
-    expect(m3.message.subjectId).toBe(subject.id);
+    expect(m3.message.subjectId).toBeNull();
   });
 });

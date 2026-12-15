@@ -20,6 +20,10 @@ import { jugerGroupe } from "./groupe";
 import { estHistorique } from "./rattrapage-regles";
 import { notifierNouveauSujet } from "@/server/push/sujets";
 import { lireConversation, type IssueLecture } from "./lecture";
+import {
+  lireGroupeALaReception,
+  type IssueLectureGroupe,
+} from "./lecture-groupe";
 import { relireSujet, type IssueRelecture } from "./relecture";
 import { structurerSujet, type IssueStructuration } from "./structuration";
 
@@ -30,11 +34,14 @@ import { structurerSujet, type IssueStructuration } from "./structuration";
 //   · HORS GROUPE — un e-mail, un tête-à-tête de messagerie : la LECTURE en
 //     cinq questions (`./lecture`, M31.10). Le tri ne fait que lui passer la
 //     main, et dit son issue dans ses propres mots à ceux qui l'appellent.
-//   · UN GROUPE, sans mention du dirigeant : il ne se lit pas au fil de l'eau.
-//     Il se JUGE une fois, au premier message vivant (`./groupe`, M29.3), puis
-//     se lit deux fois par jour, par lot (`./groupes-du-jour`, M29.5).
-//   · UN GROUPE où le dirigeant est MENTIONNÉ (M29.4) : il se lit tout de
-//     suite, ici — c'est le seul tri qui reste.
+//   · UN GROUPE de messagerie : la même lecture, à son rythme
+//     (`./lecture-groupe`, M34.4) — aussitôt sur une mention, à la salve s'il
+//     porte un sujet en cours ou une tâche ouverte, sinon le matin et à la
+//     mi-journée. Là aussi le tri ne fait que passer la main.
+//
+// ⚠️ CE QUI SUIT DANS CE FICHIER NE TOURNE PLUS (M34.4) : le tri d'un groupe
+// sur mention, avec son jugement, sa structuration et sa relecture, est le
+// chemin d'avant. Il reste le temps que le retrait le sorte du dépôt (M34.6).
 //
 // La mention, dans l'ordre :
 //   1. Assistant actif, inférence joignable, idempotence — sinon rien.
@@ -106,6 +113,25 @@ const ISSUE_DE_LA_LECTURE: Record<IssueLecture, IssueTri> = {
   echec: "echec",
 };
 
+/** Ce que la lecture d'un groupe a donné, dans les mots du tri. */
+const ISSUE_DU_GROUPE: Record<IssueLectureGroupe, IssueTri> = {
+  desactive: "desactive",
+  "inference-indisponible": "inference-indisponible",
+  "deja-lu": "deja-traite",
+  "deja-traite": "deja-traite",
+  "non-importe": "non-orpheline",
+  historique: "historique",
+  "salve-en-cours": "salve-en-cours",
+  // Rien ne le fait lire aussitôt : la lecture du matin ou de la mi-journée le prendra.
+  "attend-le-jour": "canal-non-couvert",
+  creux: "avis-seul",
+  notice: "avis-seul",
+  "sans-sujet": "avis-seul",
+  rattache: "rattache",
+  ouvert: "ouvert",
+  echec: "echec",
+};
+
 export async function trierConversation(args: {
   accountId: string;
   conversationId: string;
@@ -139,6 +165,23 @@ export async function trierConversation(args: {
   // Un groupe ne se trie pas au fil de l'eau : seulement quand le dirigeant y
   // est interpellé (M29.4).
   const groupe = projection.type === "whatsapp_group";
+  // UN GROUPE PASSE À LA LECTURE (M34.4) : elle décide seule de son moment. En
+  // lot (le rattrapage), rien ne presse — la lecture du matin le prendra.
+  if (groupe) {
+    if (lot) return { issue: "canal-non-couvert", coutEur: 0 };
+    const lu = await lireGroupeALaReception({
+      accountId,
+      conversationId,
+      messageId,
+      attendre: args.attendre,
+    });
+    return {
+      issue: ISSUE_DU_GROUPE[lu.issue],
+      detail: lu.detail ?? lu.raison,
+      taches: lu.taches,
+      coutEur: lu.coutEur,
+    };
+  }
   if (groupe && !args.mention) {
     // Hors mention, un groupe ne se lit pas — mais il se JUGE, une fois, au
     // premier message vivant qu'on en voit (M29.3) : de quoi relève-t-il ?

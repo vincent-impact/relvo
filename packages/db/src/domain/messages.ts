@@ -22,7 +22,6 @@ import {
   conversationDuFil,
   cadreEmail,
   emailParticipants,
-  findListeningSubjectForConversation,
   normalizeSubjectLine,
   replySubjectLine,
   resolveConversation,
@@ -40,7 +39,7 @@ import { EVENT_TYPES, logEvent } from "./events";
 import { type TenantCreate } from "./helpers";
 import { sweepConversationIntoSubject } from "./subject-conversations";
 import { applyIncomingMatch, applyOutgoingMatch } from "./reply-match";
-import { createSubject, getSubject, reopenSubject } from "./subjects";
+import { createSubject, getSubject } from "./subjects";
 
 // Domaine Messages (M3.8). Un message reste « Sans sujet » tant que subject_id
 // est null. Tri humain : cas M (rattachement), N (ignore), O (réaffectation /
@@ -196,27 +195,12 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
     groupTitle: data.groupTitle ?? null,
   });
 
-  // UN MESSAGE ENTRE SANS SUJET (M31.10), sauf celui que l'appelant impose :
-  // c'est la lecture en cinq questions qui dit où il va, sur preuve, après son
-  // arrivée. Seul un GROUPE de messagerie garde son ÉCOUTE (M6ter, M31.11) : un
-  // message ENTRANT y rejoint le sujet qui écoute encore la conversation, et
-  // un sortant que l'agrégateur rejoue depuis le téléphone de même
-  // (`joinListening`) — d'où qu'il parte, ce que le dirigeant envoie compte.
-  let subjectId = data.subjectId ?? null;
-  let reopenSubjectId: string | null = null;
-  const parLEcoute = conversation.type === ConversationType.whatsapp_group;
-  if (!subjectId && parLEcoute && (incoming || data.joinListening)) {
-    const routed = await findListeningSubjectForConversation(
-      db,
-      conversation.id,
-    );
-    if (routed) {
-      subjectId = routed.subjectId;
-      // Une écoute restée ouverte sur un sujet qui ne l'est plus : il ROUVRE
-      // (invariant n°7).
-      if (routed.needsReopen) reopenSubjectId = routed.subjectId;
-    }
-  }
+  // UN MESSAGE ENTRE SANS SUJET (M31.10, M34.5), sauf celui que l'appelant
+  // impose : c'est la lecture en cinq questions qui dit où il va, sur preuve,
+  // après son arrivée — un groupe de messagerie comme le reste. Plus rien
+  // n'entre d'office dans un sujet : un sujet qui écoutait un groupe garde ses
+  // messages, et n'en reçoit plus que ceux que Relvo désigne.
+  const subjectId = data.subjectId ?? null;
 
   const occurredAt = (incoming ? data.receivedAt : data.sentAt) ?? new Date();
 
@@ -303,11 +287,6 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
     }
     return message;
   });
-
-  // Réouverture HORS transaction de création : `reopenSubject` porte sa propre
-  // transaction (statut + journal + reprise des écoutes). Le message est déjà
-  // rattaché ; rouvrir ne fait que redonner de la vie au sujet côté fil.
-  if (reopenSubjectId) await reopenSubject(db, reopenSubjectId);
 
   return message;
 }

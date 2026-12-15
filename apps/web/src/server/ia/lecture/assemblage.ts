@@ -18,6 +18,11 @@ import type { NatureLecture } from "./schema";
 // (le compte, l'événement, la conversation, les sujets où chercher) à l'appel
 // assemblé. PUR : aucune base, aucun fournisseur. C'est ici que la production
 // fait ce que le banc d'essai fait de son état en mémoire.
+//
+// UN GROUPE (M34.4) s'assemble comme un fil à plusieurs, à deux choses près :
+// « le même contact », pour la liaison, est l'auteur d'un message — un groupe
+// n'est pas un contact — ; et un groupe sans actualité qui porte un sujet en
+// cours PART de ce sujet, comme un e-mail part du sujet de son fil.
 
 /** Un sujet du compte, tel que la lecture le compare et le montre. */
 export type SujetLu = SujetCandidat & SujetMontre & { id: string };
@@ -35,9 +40,12 @@ export function assemblerLecture(a: {
   sujets: readonly LectureSubjectProjection[];
   /** Les candidats larges partent (`avantLecture`). */
   large: boolean;
+  /** GROUPE : combien de membres il compte, quand on le sait. */
+  membres?: number | null;
 }) {
   const { evenement: ev, conversation: conv } = a;
   const c = ev.conversation;
+  const groupe = c.genre === "whatsapp-groupe";
   // Une conversation déliée d'un sujet n'y revient pas d'elle-même (M30.5) :
   // il n'est ni son actualité, ni un précédent, ni le sujet du fil, ni un
   // candidat — tous viennent de cette table.
@@ -63,6 +71,14 @@ export function assemblerLecture(a: {
   const dernier = ev.messages[ev.messages.length - 1];
   const at = (dernier?.at ?? ev.declencheur.at).getTime();
   const sFil = ev.sujetDuFilId ? (sujets.get(ev.sujetDuFilId) ?? null) : null;
+  // Un groupe que rien n'a encore lu et qui porte un sujet en cours : ce sujet
+  // — le plus récent — fait son actualité de départ.
+  const sDepart =
+    groupe && !conv.actualite
+      ? (conv.precedents
+          .map((p) => sujets.get(p.id))
+          .find((s) => s?.etat === "open") ?? null)
+      : null;
   // Un e-mail qui répond dans un fil déjà rangé PART de ce sujet.
   const depart = partirDuFil({
     actualite: conv.actualite
@@ -75,7 +91,7 @@ export function assemblerLecture(a: {
     sujetActu: conv.sujetActualite
       ? (sujets.get(conv.sujetActualite.id) ?? null)
       : null,
-    sujetDuFil: sFil,
+    sujetDuFil: sFil ?? sDepart,
     at,
   });
   const sujetActu = depart.sujetActu;
@@ -93,9 +109,11 @@ export function assemblerLecture(a: {
   );
   const aPlusieurs = c.genre === "email-fil";
   const candidats = proposerCandidats({
-    contact: aPlusieurs
-      ? c.adresses.filter((x) => expediteurs.has(x))
-      : c.adresses,
+    contact: groupe
+      ? [...expediteurs]
+      : aPlusieurs
+        ? c.adresses.filter((x) => expediteurs.has(x))
+        : c.adresses,
     participants: aPlusieurs
       ? c.adresses.filter((x) => !expediteurs.has(x))
       : [],
@@ -125,6 +143,7 @@ export function assemblerLecture(a: {
       nom: aPlusieurs ? c.adresses.join(", ") : c.titre,
       objet: aPlusieurs ? c.titre.slice(0, 80) : null,
       participants: c.adresses.length,
+      ...(groupe ? { membres: a.membres ?? null } : {}),
       nature: natureTenue,
     },
     actualite: depart.actualite,

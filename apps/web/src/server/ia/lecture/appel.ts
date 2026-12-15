@@ -50,8 +50,9 @@ export async function lireMessages(args: {
  * les messages désignés, et le message de chaque tâche. Le contexte porte déjà
  * la consigne du groupe (`contexteLecture`).
  *
- * ⚠️ Un seul appelant : le banc d'essai (`eval:lecture --groupes`). Rien ne
- * lit encore un groupe à la réception.
+ * Deux appelants : la lecture d'un groupe en production
+ * (`../pipeline/lecture-groupe`, M34.4), et le banc d'essai
+ * (`eval:lecture --groupes`).
  */
 export async function lireGroupe(args: {
   compteId: string;

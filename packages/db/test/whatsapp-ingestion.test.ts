@@ -113,7 +113,7 @@ describe("ingestInboundWhatsApp (M6)", () => {
   });
 });
 
-describe("l'écoute d'un groupe à la réception (WhatsApp)", () => {
+describe("un groupe à la réception (WhatsApp) — plus d'écoute (M34.5)", () => {
   /** Ingère un 1er message d'un GROUPE PUIS ouvre une fenêtre de sujet dessus. */
   async function openWindowOnChat(
     db: ReturnType<typeof tenantDb>,
@@ -132,7 +132,7 @@ describe("l'écoute d'un groupe à la réception (WhatsApp)", () => {
     return { message, subject: await ouvrirSujetSurMessage(db, message.id) };
   }
 
-  it("la suite du fil tombe dans le sujet de la fenêtre ouverte", async () => {
+  it("la suite du fil entre sans sujet, même quand un sujet porte déjà le groupe", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-attach@test.fr");
     const { subject } = await openWindowOnChat(db, channel.id, {
       externalId: "wa-anchor",
@@ -149,8 +149,10 @@ describe("l'écoute d'un groupe à la réception (WhatsApp)", () => {
       content: "Merci, bien reçu.",
     });
 
-    expect(message.subjectId).toBe(subject.id);
-    expect(message.status).toBe(MessageStatus.linked);
+    // Le sujet garde ce qu'il portait ; la lecture dira où va ce message.
+    expect(subject.id).toBeTruthy();
+    expect(message.subjectId).toBeNull();
+    expect(message.status).toBe(MessageStatus.received);
   });
 
   it("laisse sans sujet le premier message d'un fil inconnu", async () => {
@@ -321,7 +323,7 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
     expect(inconnu).toEqual({ message: null, created: false });
   });
 
-  it("dans un groupe qu'un sujet écoute, rejoint le sujet et coche la tâche de réponse", async () => {
+  it("dans un groupe qu'un sujet porte, entre sans sujet : la lecture dira où il va, et ce qu'il règle", async () => {
     const { channel, db } = await makeAccountWithChannel(
       "wa-out-groupe-sujet@test.fr",
     );
@@ -348,9 +350,9 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
       content: "Validé, vous pouvez commander",
     });
     expect(message?.conversationId).toBe(entrant.conversationId);
-    expect(message?.subjectId).toBe(subject.id);
+    expect(message?.subjectId).toBeNull();
     const t = await db.task.findFirstOrThrow({ where: { id: tache.id } });
-    expect(t.status).toBe("done");
+    expect(t.status).toBe("open");
   });
 
   it("ne duplique jamais l'écho d'un envoi fait depuis Relvo, ni un rejeu", async () => {

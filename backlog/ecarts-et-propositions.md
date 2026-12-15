@@ -2554,6 +2554,40 @@ La justesse des messages désignés ne se lit que sur le détail, donc sur le co
 administrateur. La lecture range deux fois moins de messages que l'écoute et crée deux fois
 moins de tâches : c'est attendu — l'écoute rangeait tout —, pas encore jugé.
 
+### La lecture des groupes et la fin de l'entrée d'office partent ensemble
+
+**`tranché`** · En construisant M34.4, le 2026-12-15. Le dirigeant a lu les vingt et un sujets
+de la troisième passe et a dit de poursuivre.
+
+**Le constat.** L'épique séparait la lecture des groupes en production (M34.4) du passage
+(M34.5 : plus rien n'entre d'office dans un sujet). Les deux ne se séparent pas. Un sujet né de
+la lecture tient ses messages par une ligne sans borne de fin — et c'est exactement ce que
+l'ancien modèle appelait « écouter » : à la réception, tout message suivant du groupe y serait
+entré d'office, sans avoir été lu. La lecture aurait désigné trois messages, et l'écoute aurait
+versé les trente suivants.
+
+**Tranché.** Les deux partent dans le même déploiement, pour tous les comptes à la fois
+(`ecarts`, « huit points », point 8 ; pas de compte par compte).
+
+- **À la réception, un message de groupe entre sans sujet** — celui du dirigeant comme celui
+  des autres (`createMessage`). La lecture le range, ou le laisse.
+- **Un groupe se lit depuis sa dernière lecture.** Le repère est celui de la lecture ; un
+  groupe qui ne l'a jamais reçu part de son ancien repère (la lecture du jour d'avant, puis le
+  jugement). Aucun script de reprise : le repère se pose à la première lecture.
+- **La première lecture d'un groupe ne relit pas ce qu'un sujet porte déjà** : ce que l'écoute
+  avait rangé reste rangé. Le sujet en cours du groupe lui sert d'actualité de départ — son
+  titre, son résumé —, et Relvo dit s'il continue ou si c'est autre chose.
+- **Les groupes dus au matin et à la mi-journée sont bornés à sept jours** : un groupe qui n'a
+  rien dit depuis ne se lit pas.
+- **Une tâche suit son message, un par un**, et ne vit dans le sujet que si son message y est.
+
+**Ce qui reste faux jusqu'au retrait (M34.6).** L'écoute n'agit plus, mais elle se lit encore :
+le geste « ouvrir un sujet à partir de ce message » d'un groupe, la mention « écoute encore ce
+fil », les bornes d'un sujet sur une conversation, les sections de `04` sur l'écoute et ses
+deux bornes, le cas d'usage correspondant de `03`. Le code de l'ancien tri sur mention, du
+jugement à part, de la structuration et de la relecture est encore là, sans appelant ; les
+commandes `groupes:juger` et `groupes:lire` décrivent un chemin qui ne tourne plus.
+
 ---
 
 ## Propositions

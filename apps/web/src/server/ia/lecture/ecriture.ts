@@ -15,7 +15,9 @@ import type { SortieLecture } from "./schema";
 //   · les tâches passent par la retenue du pipeline (`retenirTaches`) : les
 //     règles de date, les décisions qui se répondent, le plafond — les mêmes
 //     que pour toute tâche que Relvo propose ;
-//   · un message creux n'écrit ni actualité ni résumé de sujet.
+//   · un message creux n'écrit ni actualité ni résumé de sujet ;
+//   · dans un GROUPE (M34.4), les numéros que Relvo donne deviennent des
+//     messages : ceux qu'il désigne pour le sujet, et celui de chaque tâche.
 
 /** Le chemin gardé avec un rattachement à un sujet EXISTANT. */
 const CHEMIN_EN_BASE = {
@@ -36,11 +38,27 @@ export function ecritureDeLecture<
   messageIds: string[];
   /** Le titre de l'actualité courante : celui d'un sujet à ouvrir, quand le modèle n'en donne aucun. */
   titreActualite: string | null;
+  /**
+   * GROUPE : les messages MONTRÉS au modèle, dans l'ordre de leur numéro — le
+   * message n° k est `montres[k - 1]`. Absent hors d'un groupe.
+   */
+  montres?: readonly string[];
   sortie: SortieLecture;
   decision: DecisionLecture<S, T>;
 }): AppliquerLectureInput {
   const { sortie: s, decision: d } = a;
   const ecarts: string[] = [];
+  const messageDuNumero = (n: number | null | undefined) =>
+    typeof n === "number" ? (a.montres?.[n - 1] ?? null) : null;
+  // La retenue peut écarter une tâche : chacune retrouve son message par son
+  // titre, la première du nom — celle que la retenue garde.
+  const messageDeLaTache = new Map<string, string | null>();
+  for (const t of d.taches) {
+    const titre = nonVide(t.titre)?.slice(0, 300);
+    if (titre && !messageDeLaTache.has(titre)) {
+      messageDeLaTache.set(titre, messageDuNumero(t.message));
+    }
+  }
   const taches = retenirTaches(
     d.taches.map((t) => ({ ...t, provenance: null })),
     { precedents: [], instructions: [], documents: [] },
@@ -86,6 +104,11 @@ export function ecritureDeLecture<
   return {
     conversationId: a.conversationId,
     messageIds: a.messageIds,
+    designatedMessageIds: d.designes
+      ? d.designes
+          .map((n) => messageDuNumero(n))
+          .filter((id): id is string => !!id)
+      : null,
     nature: NATURE_EN_BASE[d.nature],
     forte: d.forte,
     lienActualite: d.forte ? (nonVide(s.lien)?.slice(0, 500) ?? null) : null,
@@ -102,6 +125,9 @@ export function ecritureDeLecture<
       endTime: t.heureFin,
       reason: t.raison,
       decisions: t.decisions,
+      ...(d.designes
+        ? { messageId: messageDeLaTache.get(t.titre) ?? null }
+        : {}),
     })),
     priority:
       rattachement && d.urgent !== null

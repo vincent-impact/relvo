@@ -8,6 +8,12 @@ import {
   TaskStatus,
 } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
+import {
+  annuaireDesMentions,
+  avecLaCitation,
+  ecrireMentions,
+  idsDesMentions,
+} from "./annuaire-messagerie";
 import { normalizeSubjectLine } from "./conversations";
 import { assertFound } from "./errors";
 import { EVENT_TYPES } from "./events";
@@ -34,6 +40,8 @@ import { fournisseurDonneLeFil, genreDeLaCle } from "./identite-email";
 //   · L'ÉVÉNEMENT À LIRE (M31.10) : l'e-mail qui vient d'arriver, ou la salve
 //     de messagerie depuis la dernière lecture, avec ce que le code sait de
 //     sa conversation — qui parle, ses tâches ouvertes, le fil de l'e-mail.
+//     Un GROUPE de messagerie a le sien (M34.4, `getLectureGroupe`) : tout ce
+//     qui s'y est dit depuis sa dernière lecture, mentions lisibles.
 
 /** Miroir structurel de `CompteLecture` (application). */
 export type LectureAccountProjection = {
@@ -431,16 +439,18 @@ export type LectureMessageProjection = {
   at: Date;
   /** Quand il est entré en base : l'ordre de lecture. */
   createdAt: Date;
+  /** GROUPE : il mentionne le dirigeant, ou répond à l'un de ses messages. */
+  mention?: boolean;
 };
 
 export type LectureEvenementProjection = {
   conversation: {
     id: string;
     canal: "email" | "whatsapp";
-    /** Un groupe de messagerie : la lecture en cinq questions ne le lit pas. */
+    /** Un groupe de messagerie : il a son événement à lui (`getLectureGroupe`). */
     groupe: boolean;
-    /** Une personne sur la messagerie, une personne par e-mail, ou un fil d'e-mails à plusieurs. */
-    genre: "whatsapp" | "email-personne" | "email-fil";
+    /** Une personne ou un groupe sur la messagerie, une personne par e-mail, ou un fil d'e-mails à plusieurs. */
+    genre: "whatsapp" | "whatsapp-groupe" | "email-personne" | "email-fil";
     ignoree: boolean;
     titre: string;
     /** Les autres — jamais le compte : toutes ses boîtes sont « vous ». */
@@ -726,6 +736,188 @@ export async function getLectureEvenement(
     nouveauFil,
     sujetDuFilId,
   };
+}
+
+// ─────────────────────────────────────────────────────────────
+// L'événement d'un groupe (M34.4)
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * Messages d'un groupe pris en une lecture, les derniers : ce qui s'est dit
+ * avant eux ne sera pas lu. La lecture en montre moins encore au modèle.
+ */
+export const LECTURE_GROUPE_MAX = 200;
+
+/**
+ * UN GROUPE SE LIT DEPUIS SA DERNIÈRE LECTURE (M34.4) — pas par salve : tout
+ * ce qui s'y est dit depuis le repère (`lectureUntil`), reçu ou envoyé, les
+ * `LECTURE_GROUPE_MAX` derniers messages au plus. Chaque message est rendu tel
+ * que Relvo le lit : mentions résolues par l'annuaire (« @vous » pour le
+ * dirigeant), et la réponse à l'un de ses messages rappelée en tête.
+ *
+ * Rend null quand il n'y a rien à lire : ce n'est pas un groupe, il est
+ * ignoré, ou rien ne s'y est dit depuis la dernière lecture.
+ *
+ * LA PREMIÈRE LECTURE d'un groupe (son repère est vide) part de ce que le
+ * chemin d'avant avait déjà vu — sa dernière lecture du jour, sinon son
+ * jugement — et laisse ce qu'un sujet porte déjà : ces messages-là ont été
+ * rangés, ils ne se relisent pas.
+ */
+export async function getLectureGroupe(
+  db: TenantDb,
+  input: { conversationId: string },
+): Promise<LectureEvenementProjection | null> {
+  const c = await db.conversation.findFirst({
+    where: {
+      id: input.conversationId,
+      type: ConversationType.whatsapp_group,
+    },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      noiseStreak: true,
+      lectureUntil: true,
+      groupReadUntil: true,
+      triagedAt: true,
+      channel: { select: { config: { select: { lastSyncAt: true } } } },
+    },
+  });
+  if (!c || c.status === "ignored") return null;
+  const premiere = c.lectureUntil === null;
+  const depuis = c.lectureUntil ?? c.groupReadUntil ?? c.triagedAt ?? null;
+  const [lus, taches, dernier] = await Promise.all([
+    db.message.findMany({
+      where: {
+        conversationId: c.id,
+        status: { not: MessageStatus.ignored },
+        ...(depuis ? { createdAt: { gt: depuis } } : {}),
+        ...(premiere ? { subjectId: null } : {}),
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: LECTURE_GROUPE_MAX,
+      select: {
+        id: true,
+        direction: true,
+        senderRaw: true,
+        senderName: true,
+        content: true,
+        quotedSelfText: true,
+        mentionsSelf: true,
+        receivedAt: true,
+        sentAt: true,
+        createdAt: true,
+        attachments: {
+          select: { name: true, aiLabel: true },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    }),
+    db.task.findMany({
+      where: { conversationId: c.id, status: TaskStatus.open },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        startDate: true,
+        subjectId: true,
+        createdAt: true,
+        subject: { select: { reference: true } },
+      },
+    }),
+    db.message.findFirst({
+      where: { conversationId: c.id },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { id: true },
+    }),
+  ]);
+  if (lus.length === 0) return null;
+  lus.reverse();
+  const annuaire = await annuaireDesMentions(db, [
+    ...new Set(lus.flatMap((m) => idsDesMentions(m.content))),
+  ]);
+  const norme = (a: string) => a.trim().toLowerCase();
+  const fin = lus[lus.length - 1]!;
+  return {
+    conversation: {
+      id: c.id,
+      canal: "whatsapp",
+      groupe: true,
+      genre: "whatsapp-groupe",
+      ignoree: false,
+      titre: c.title,
+      // Un groupe n'est pas un contact : « le même contact », pour la liaison,
+      // est l'auteur d'un message.
+      adresses: [],
+      contacts: [],
+      serie: c.noiseStreak,
+      lectureUntil: c.lectureUntil,
+      connecteLe: c.channel.config?.lastSyncAt ?? null,
+    },
+    declencheur: {
+      id: fin.id,
+      createdAt: fin.createdAt,
+      at: fin.receivedAt ?? fin.sentAt ?? fin.createdAt,
+      dejaLu: false,
+    },
+    dernierId: dernier?.id ?? null,
+    messages: lus.map((m) => ({
+      id: m.id,
+      sens: m.direction === "outgoing" ? "outgoing" : "incoming",
+      expediteur: m.senderRaw ? norme(m.senderRaw) : null,
+      nom: m.senderName,
+      objet: null,
+      texte: ecrireMentions(
+        avecLaCitation(m.content, m.quotedSelfText),
+        annuaire,
+      ),
+      pieces: m.attachments.map((p) => ({ nom: p.name, etiquette: p.aiLabel })),
+      at: m.receivedAt ?? m.sentAt ?? m.createdAt,
+      createdAt: m.createdAt,
+      mention: m.direction !== "outgoing" && m.mentionsSelf,
+    })),
+    taches: taches.map((t) => ({
+      id: t.id,
+      titre: t.title,
+      date: t.startDate?.toISOString().slice(0, 10) ?? null,
+      sujetId: t.subjectId,
+      sujetRef: t.subject?.reference ?? null,
+      at: t.createdAt,
+    })),
+    nouveauFil: false,
+    sujetDuFilId: null,
+  };
+}
+
+/**
+ * RÉSERVE la lecture d'un groupe : avance son repère de `de` à `a`, seulement
+ * s'il vaut encore `de`. Une lecture du matin et une lecture à la salve lancées
+ * en même temps ne lisent pas deux fois les mêmes messages — la seconde trouve
+ * le repère déjà avancé et s'efface. Rend `true` quand la réservation est prise.
+ */
+export async function reserverLecture(
+  db: TenantDb,
+  args: { conversationId: string; de: Date | null; a: Date },
+): Promise<boolean> {
+  const { count } = await db.conversation.updateMany({
+    where: { id: args.conversationId, lectureUntil: args.de },
+    data: { lectureUntil: args.a },
+  });
+  return count === 1;
+}
+
+/**
+ * REND une réservation : la lecture a échoué, ses messages restent à lire. Le
+ * repère ne recule que s'il est encore celui que cette lecture avait posé.
+ */
+export async function rendreLecture(
+  db: TenantDb,
+  args: { conversationId: string; de: Date | null; a: Date },
+): Promise<void> {
+  await db.conversation.updateMany({
+    where: { id: args.conversationId, lectureUntil: args.a },
+    data: { lectureUntil: args.de },
+  });
 }
 
 /**

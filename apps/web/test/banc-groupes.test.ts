@@ -21,8 +21,11 @@ import {
   CONSIGNE_GROUPE,
   GROUPE_MONTRE,
   SortieLectureGroupe,
+  assemblerLecture,
   contexteLecture,
   deciderLecture,
+  ecritureDeLecture,
+  raisonDeLireAussitot,
   sansOuverture,
   serieFaitIgnorer,
   tacheDansLeSujet,
@@ -30,10 +33,11 @@ import {
 } from "../src/server/ia/lecture";
 import { estimerJetons } from "../src/server/ia/produit";
 
-// LES GROUPES À LA LECTURE (M34.1, M34.2), sans base ni modèle : ce que la
-// décision fait des messages désignés, ce que le contexte montre d'un groupe,
-// et une passe du banc jouée avec un faux modèle — quand un groupe se lit, le
-// garde-fou, le silence —, dont le rapport ne porte que des agrégats.
+// LES GROUPES À LA LECTURE (M34.1, M34.2, M34.4), sans base ni modèle : ce que
+// la décision fait des messages désignés, ce que le contexte montre d'un
+// groupe, ce que la production en assemble et en écrit, et une passe du banc
+// jouée avec un faux modèle — quand un groupe se lit, le garde-fou, le
+// silence —, dont le rapport ne porte que des agrégats.
 
 const NEUTRE: SortieLectureGroupe = {
   creux: false,
@@ -865,6 +869,214 @@ describe("le garde-fou et le silence", () => {
       parallele: 1,
     });
     expect(r2.lignes.map((l) => l.issue)).toEqual(["appel", "echec"]);
+  });
+});
+
+describe("en production : quand un groupe se lit, ce qu'on en assemble, ce qu'on en écrit (M34.4)", () => {
+  it("un groupe se lit sans attendre sur une mention, sinon s'il porte un sujet en cours ou une tâche ouverte", () => {
+    const rien = { mentions: 0, sujetsEnCours: 0, tachesOuvertes: 0 };
+    expect(raisonDeLireAussitot(rien)).toBeNull();
+    expect(raisonDeLireAussitot({ ...rien, sujetsEnCours: 1 })).toBe("salve");
+    expect(raisonDeLireAussitot({ ...rien, tachesOuvertes: 2 })).toBe("salve");
+    // La mention prime : c'est elle que le rapport et le journal nomment.
+    expect(
+      raisonDeLireAussitot({
+        mentions: 1,
+        sujetsEnCours: 1,
+        tachesOuvertes: 1,
+      }),
+    ).toBe("mention");
+  });
+
+  const MAINTENANT = new Date("2026-12-15T09:00:00Z");
+  const sujetDuCompte = (
+    id: string,
+    reference: string,
+    title: string,
+    adresses: string[] = [],
+  ) => ({
+    id,
+    reference,
+    title,
+    summary: `Résumé de ${title}.`,
+    status: "open" as const,
+    adresses,
+    contacts: [],
+    objets: [],
+    dernierAt: new Date(MAINTENANT.getTime() - 86_400_000),
+  });
+  const chantier = sujetDuCompte("s-1", "SUB-0400", "Chantier Dupont");
+  const devis = sujetDuCompte("s-2", "SUB-0401", "Devis toiture", [
+    "33600000002@s.whatsapp.net",
+  ]);
+  const messageDe = (id: string, expediteur: string, texte: string) => ({
+    id,
+    sens: "incoming" as const,
+    expediteur,
+    nom: expediteur === KARIM ? "Karim Benali" : "Sophie Martin",
+    objet: null,
+    texte,
+    pieces: [],
+    at: MAINTENANT,
+    createdAt: MAINTENANT,
+    mention: false,
+  });
+  const evenement = () => ({
+    conversation: {
+      id: "c-1",
+      canal: "whatsapp" as const,
+      groupe: true,
+      genre: "whatsapp-groupe" as const,
+      ignoree: false,
+      titre: "Équipe chantier",
+      adresses: [],
+      contacts: [],
+      serie: 0,
+      lectureUntil: null,
+      connecteLe: new Date("2026-10-01T00:00:00Z"),
+    },
+    declencheur: {
+      id: "m-2",
+      createdAt: MAINTENANT,
+      at: MAINTENANT,
+      dejaLu: false,
+    },
+    dernierId: "m-2",
+    messages: [
+      messageDe("m-1", KARIM, "La dalle est coulée."),
+      messageDe("m-2", SOPHIE, "Le devis de la toiture arrive demain."),
+    ],
+    taches: [],
+    nouveauFil: false,
+    sujetDuFilId: null,
+  });
+  const conversation = (precedents: (typeof chantier)[] = []) => ({
+    id: "c-1",
+    nature: null,
+    ignoree: false,
+    actualite: null,
+    sujetActualite: null,
+    precedents,
+    sujetsDelies: [],
+  });
+  const assembler = (precedents: (typeof chantier)[] = []) =>
+    assemblerLecture({
+      compte: {
+        dirigeant: "Sabrina Haddad",
+        entreprise: null,
+        messageries: ["33600000000"],
+        secteurs: ["construction" as const],
+        domaines: [],
+        instructionsGenerales: [],
+        instructionsDossiers: [],
+      },
+      evenement: evenement(),
+      conversation: conversation(precedents),
+      sujets: [chantier, devis],
+      large: true,
+      membres: 12,
+    });
+
+  it("l'assemblage d'un groupe : son titre et sa taille, la consigne du groupe, et l'auteur d'un message comme « même contact »", () => {
+    const a = assembler();
+    expect(a.ctx.contexte.system).toContain(CONSIGNE_GROUPE);
+    expect(a.ctx.prompt).toContain("groupe « Équipe chantier » (12 membres)");
+    expect(a.ctx.prompt).toContain("c'est ta première lecture de ce groupe");
+    expect(a.ctx.messagesMontres).toBe(2);
+    // Sophie écrit dans le groupe : le sujet qui la connaît est candidat.
+    expect(a.candidats.map((k) => k.sujet.ref)).toEqual(["SUB-0401"]);
+    expect(a.depart.actualite).toBeNull();
+  });
+
+  it("un groupe sans actualité qui porte un sujet en cours part de ce sujet (M34.5) — sans se dire « e-mail d'un fil »", () => {
+    const a = assembler([chantier]);
+    expect(a.sujetActu?.ref).toBe("SUB-0400");
+    expect(a.depart.actualite).toMatchObject({ titre: "Chantier Dupont" });
+    expect(a.ctx.prompt).toContain("SUB-0400");
+    expect(a.ctx.prompt).not.toContain("Cet e-mail répond dans un fil");
+    expect(a.ctx.faitFil).toBe(false);
+  });
+
+  const ecrire = (
+    sortie: Partial<SortieLectureGroupe>,
+    montres = ["m-3", "m-4", "m-5"],
+  ) => {
+    const s = { ...NEUTRE, ...sortie };
+    return ecritureDeLecture({
+      conversationId: "c-1",
+      messageIds: ["m-1", "m-2", "m-3", "m-4", "m-5"],
+      titreActualite: null,
+      montres,
+      sortie: s,
+      decision: deciderLecture<S & { id: string }, { id: string }>({
+        natureTenue: "professionnel",
+        aActualite: false,
+        sujetActu: null,
+        listes: new Map(),
+        origine: new Map(),
+        tacheDe: new Map(),
+        groupe: { montres: montres.length },
+        sortie: s,
+      }),
+    });
+  };
+
+  it("l'écriture : les numéros deviennent des messages — ceux du sujet, et celui de chaque tâche", () => {
+    // Cinq messages lus, les trois derniers montrés : le n° 1 est « m-3 ».
+    const e = ecrire({
+      merite_sujet: true,
+      critere: "suivi",
+      titre_sujet: "Camion de béton bloqué",
+      messages_du_sujet: [1, 3],
+      taches: [tache("Appeler la centrale", 3), tache("Signer le PV", 2)],
+      action: "a_traiter",
+    });
+    expect(e.rattachement).toMatchObject({
+      vers: "nouveau",
+      title: "Camion de béton bloqué",
+      emporteActualite: false,
+    });
+    expect(e.messageIds).toEqual(["m-1", "m-2", "m-3", "m-4", "m-5"]);
+    expect(e.designatedMessageIds).toEqual(["m-3", "m-5"]);
+    expect(e.tasks.map((t) => [t.title, t.messageId])).toEqual([
+      ["Appeler la centrale", "m-5"],
+      ["Signer le PV", "m-4"],
+    ]);
+    // Un groupe n'a pas de fiche contact.
+    expect(e.contact).toBeNull();
+  });
+
+  it("l'écriture : sans sujet, rien n'est désigné ; la tâche garde son message", () => {
+    const e = ecrire({
+      taches: [tache("Rappeler le notaire", 2)],
+      action: "a_traiter",
+    });
+    expect(e.rattachement).toBeNull();
+    expect(e.designatedMessageIds).toEqual([]);
+    expect(e.tasks.map((t) => [t.title, t.messageId])).toEqual([
+      ["Rappeler le notaire", "m-4"],
+    ]);
+  });
+
+  it("l'écriture, hors d'un groupe, ne désigne rien : tous les messages lus entrent", () => {
+    const s = { ...NEUTRE, merite_sujet: true, critere: "suivi" as const };
+    const e = ecritureDeLecture({
+      conversationId: "c-1",
+      messageIds: ["m-1"],
+      titreActualite: "Palette bloquée",
+      sortie: s,
+      decision: deciderLecture<S & { id: string }, { id: string }>({
+        natureTenue: "professionnel",
+        aActualite: false,
+        sujetActu: null,
+        listes: new Map(),
+        origine: new Map(),
+        tacheDe: new Map(),
+        sortie: s,
+      }),
+    });
+    expect(e.designatedMessageIds).toBeNull();
+    expect(e.rattachement?.vers).toBe("nouveau");
   });
 });
 

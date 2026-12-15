@@ -128,7 +128,7 @@ describe("à la réception : plus d'écoute", () => {
     expect(m2.subjectId).toBeNull();
   });
 
-  it("un groupe de messagerie garde son écoute", async () => {
+  it("un groupe de messagerie n'a plus d'écoute non plus (M34.5) : son message entre sans sujet", async () => {
     const c = await compte();
     const o = { groupe: true, fil: "chat-equipe" };
     const m1 = await wa(c, "Qui récupère la palette ?", 30, o);
@@ -138,7 +138,10 @@ describe("à la réception : plus d'écoute", () => {
       title: "Palette",
     });
     const m2 = await wa(c, "Moi, à 14 h.", 5, o);
-    expect(m2.subjectId).toBe(sujet.id);
+    // Le sujet garde le message sur lequel il s'est ouvert ; le suivant attend la lecture.
+    const ancre = await c.db.message.findFirstOrThrow({ where: { id: m1.id } });
+    expect(ancre.subjectId).toBe(sujet.id);
+    expect(m2.subjectId).toBeNull();
     expect((await lire(c, m2)).conversation.groupe).toBe(true);
   });
 });

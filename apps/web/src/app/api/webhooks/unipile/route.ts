@@ -14,6 +14,7 @@ import { completerLesPiecesPortees, recevoirLesPieces } from "@/server/medias";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 import { fenetreDeRattrapage } from "@/server/ia/pipeline/rattrapage-regles";
 import { relireApresSalve } from "@/server/ia/pipeline/relecture";
+import { lireGroupeALaReception } from "@/server/ia/pipeline/lecture-groupe";
 import { trierConversation } from "@/server/ia/pipeline/tri";
 import { courrierDepuisUnipile } from "@/server/unipile/courrier";
 import { fournisseurUnipile } from "@/server/unipile/fournisseur";
@@ -332,7 +333,24 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
       return ok({ ok: true, ignored: "own_message", created: false });
     }
     expireTenantData();
-    if (message.subjectId) {
+    if (message.isGroup) {
+      // Ce que le dirigeant envoie dans un groupe se lit comme le reste
+      // (M34.5) : à la fin de la salve si le groupe porte un sujet en cours ou
+      // une tâche ouverte, sinon le matin ou à la mi-journée.
+      const { accountId } = config;
+      after(async () => {
+        const resultat = await lireGroupeALaReception({
+          accountId,
+          conversationId: message.conversationId,
+          messageId: message.id,
+        });
+        console.info("[ia] lecture du groupe", {
+          accountId,
+          messageId: message.id,
+          ...resultat,
+        });
+      });
+    } else if (message.subjectId) {
       relireLeFil({
         accountId: config.accountId,
         subjectId: message.subjectId,
@@ -418,14 +436,14 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
     });
   }
 
-  // Tri automatique d'un fil DIRECT (M7, tranche 11 — A8) : APRÈS la réponse
-  // HTTP, une fois par message (`created`), et seulement si aucun sujet n'a
-  // capté le message au rangement (une écoute l'aurait pris). Le pipeline
-  // décide seul du reste — un groupe n'est trié que sur une mention du
-  // dirigeant (M29.4), un message daté d'avant
-  // la connexion du numéro est de l'historique, la salve se laisse arriver et
-  // seul son dernier message porte le tri — et n'échoue jamais vers
-  // l'appelant : un échec laisse la conversation orpheline, journalisé. La
+  // LA LECTURE (M31.10, M34.4) : APRÈS la réponse HTTP, une fois par message
+  // (`created`) — un message entre sans sujet, d'une personne comme d'un
+  // groupe. Le pipeline décide seul du reste : un message daté d'avant la
+  // connexion du numéro est de l'historique, la salve se laisse arriver et
+  // seul son dernier message porte la lecture ; un groupe ne se lit aussitôt
+  // que sur une mention, ou s'il porte un sujet en cours ou une tâche ouverte
+  // — sinon il attend le matin ou la mi-journée. Rien n'échoue vers
+  // l'appelant : un échec laisse les messages sans sujet, journalisé. La
   // réception des e-mails garde son chemin, rien ici ne la touche.
   if (created && !message.subjectId) {
     after(async () => {
@@ -433,7 +451,6 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
         accountId: config.accountId,
         conversationId: message.conversationId,
         messageId: message.id,
-        // Un groupe ne se trie que si le dirigeant y est interpellé (M29.4).
         mention: mentionsSelf,
       });
       console.info("[ia] tri", {

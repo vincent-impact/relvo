@@ -2,7 +2,7 @@ import "server-only";
 import {
   compterSujetsNesDesGroupes,
   listAssistantAccounts,
-  listGroupesALire,
+  listGroupesDus,
   tenantDb,
 } from "@relvo/db";
 import { expireTenantData } from "@/server/cached";
@@ -12,29 +12,26 @@ import {
   type SujetANotifier,
 } from "@/server/push/sujets";
 import { inferenceDisponible, LECTURE_GROUPES } from "../config";
-import { lireLeGroupe } from "./groupe-lecture";
+import { lireGroupeDuJour } from "./lecture-groupe";
 import { urlApplication } from "./rattrapage";
-import { relireSujet } from "./relecture";
-import { structurerSujet } from "./structuration";
 
-// LES GROUPES DU JOUR (M29.5) — la passe que les deux crons lancent : pour
-// chaque compte dont l'assistant est actif, lire les groupes qui ont parlé
-// depuis leur dernière lecture (`./groupe-lecture`), puis enchaîner ce que la
-// lecture a ouvert :
+// LES GROUPES DU JOUR (M29.5, M34.4) — la passe que les deux crons lancent :
+// pour chaque compte dont l'assistant est actif, lire les groupes où quelque
+// chose s'est dit depuis leur dernière lecture. C'est la lecture en cinq
+// questions (`./lecture-groupe`), au tarif différé : un appel par groupe, qui
+// range les messages désignés et pose les tâches — rien ne s'enchaîne après.
 //
-//   · un sujet OUVERT est structuré (tâches, date), comme après le tri ;
-//   · un groupe RATTACHÉ fait relire le sujet qu'il rejoint ;
 //   · le dirigeant reçoit UNE notification par compte et par passe, qui dit le
 //     sujet né — ou leur nombre : jamais une pile de bannières à midi.
 //
 // UN GARDE-FOU borne les sujets nés des groupes par compte et par lecture
-// (`LECTURE_GROUPES.sujetsParLecture`) : au-delà, la lecture écrit son avis
-// sur le groupe sans ouvrir — compté dans `plafonnes`.
+// (`LECTURE_GROUPES.sujetsParLecture`) : au-delà, la lecture laisse les
+// messages sans sujet et pose quand même les tâches — compté dans `plafonnes`.
 //
-// Tout part au tarif différé. La passe tient sous la durée de sa fonction :
-// quand le temps manque, elle s'arrête de lancer des lectures et dit ce qui
-// reste ; la route en relance une autre (`lancerLectureDesGroupes`). Ce qui
-// n'a pas été lu reste dû — le repère d'un groupe ne bouge qu'à sa lecture.
+// La passe tient sous la durée de sa fonction : quand le temps manque, elle
+// s'arrête de lancer des lectures et dit ce qui reste ; la route en relance
+// une autre (`lancerLectureDesGroupes`). Ce qui n'a pas été lu reste dû — le
+// repère d'un groupe ne bouge qu'à sa lecture.
 
 export type BilanLecture = {
   comptes: number;
@@ -45,7 +42,7 @@ export type BilanLecture = {
   ouverts: number;
   rattaches: number;
   ignores: number;
-  /** Lectures qui auraient ouvert un sujet, retenues par le garde-fou : l'avis est écrit. */
+  /** Lectures qui auraient ouvert un sujet, retenues par le garde-fou : les messages restent sans sujet. */
   plafonnes: number;
   echecs: number;
   /** Groupes que le budget de temps a laissés à la passe suivante. */
@@ -94,7 +91,7 @@ export async function lireLesGroupesDus(chrono: Chrono): Promise<BilanLecture> {
     await listAssistantAccounts(),
     LECTURE_GROUPES.comptesDeFront,
     async (accountId) => {
-      const dus = await listGroupesALire(accountId, LECTURE_GROUPES.parCompte);
+      const dus = await listGroupesDus(accountId, LECTURE_GROUPES.parCompte);
       if (dus.length === 0) return;
       bilan.comptes += 1;
       bilan.dus += dus.length;
@@ -112,56 +109,42 @@ export async function lireLesGroupesDus(chrono: Chrono): Promise<BilanLecture> {
         return true;
       };
 
-      await deFront(dus, LECTURE_GROUPES.groupesDeFront, async (groupe) => {
-        if (!aLeTemps()) {
-          bilan.restants += 1;
-          return;
-        }
-        try {
-          const r = await lireLeGroupe({
-            accountId,
-            ...groupe,
-            prendreUnSujet,
-          });
-          if (r.detail === "plafond-de-sujets") bilan.plafonnes += 1;
-          bilan.coutEur += r.coutEur;
-          if (r.lecture) bilan.lus += 1;
-          if (r.issue === "echec") bilan.echecs += 1;
-          if (r.issue === "ignore") bilan.ignores += 1;
-          if (r.lecture) ecrit = true;
-          if (!r.sujet) return;
-
-          if (!r.sujet.ouvert) {
-            bilan.rattaches += 1;
-            const relecture = await relireSujet({
-              accountId,
-              subjectId: r.sujet.id,
-              messageId: r.sujet.messageId,
-              lot: true,
-            });
-            bilan.coutEur += relecture.coutEur;
+      await deFront(
+        dus,
+        LECTURE_GROUPES.groupesDeFront,
+        async (conversationId) => {
+          if (!aLeTemps()) {
+            bilan.restants += 1;
             return;
           }
-          bilan.ouverts += 1;
-          const structuration = await structurerSujet({
-            accountId,
-            subjectId: r.sujet.id,
-            messageId: r.sujet.messageId,
-            lot: true,
-          });
-          bilan.coutEur += structuration.coutEur;
-          // Le titre se relit après la structuration, qui a pu le préciser.
-          const ne = await tenantDb(accountId).subject.findFirst({
-            where: { id: r.sujet.id },
-            select: { id: true, title: true },
-          });
-          if (ne) nes.push({ id: ne.id, titre: ne.title });
-        } catch (e) {
-          // Un groupe en erreur ne prive pas les autres de leur lecture.
-          bilan.echecs += 1;
-          console.error("[ia] groupe non lu", groupe.conversationId, e);
-        }
-      });
+          try {
+            const r = await lireGroupeDuJour({
+              accountId,
+              conversationId,
+              prendreUnSujet,
+            });
+            bilan.coutEur += r.coutEur;
+            if (r.retenu) bilan.plafonnes += 1;
+            if (r.issue === "echec") bilan.echecs += 1;
+            if (r.ignore) bilan.ignores += 1;
+            if (
+              r.issue === "sans-sujet" ||
+              r.issue === "ouvert" ||
+              r.issue === "rattache"
+            ) {
+              bilan.lus += 1;
+              ecrit = true;
+            }
+            if (r.issue === "rattache") bilan.rattaches += 1;
+            if (r.issue === "ouvert") bilan.ouverts += 1;
+            if (r.sujetNe) nes.push(r.sujetNe);
+          } catch (e) {
+            // Un groupe en erreur ne prive pas les autres de leur lecture.
+            bilan.echecs += 1;
+            console.error("[ia] groupe non lu", conversationId, e);
+          }
+        },
+      );
 
       if (nes.length > 0) {
         await envoyerNotification(

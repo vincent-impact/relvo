@@ -139,9 +139,9 @@ describe("lecture des groupes — quels groupes sont à lire", () => {
       await compterSujetsNesDesGroupes(db, new Date(Date.now() + 1000)),
     ).toBe(0);
 
-    // Validé : le groupe est rendu aux lectures du jour, pour ce qui suit.
+    // Validé : le groupe est rendu aux lectures du jour — avec ce qui s'y est
+    // dit entre-temps, qui n'est plus entré d'office dans le sujet (M34.5).
     await validateSubject(db, ouvert.subjectId);
-    expect(await listGroupesALire(accountId)).toEqual([]);
     await dire("chat-chantier", "Autre chose : la benne est pleine");
     expect(
       (await listGroupesALire(accountId)).map((g) => g.conversationId),

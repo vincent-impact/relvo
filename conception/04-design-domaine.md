@@ -110,12 +110,12 @@ du dirigeant pour y répondre s'adresse à lui, même sans « @ » : il vaut men
 qu'une mention déclenche suit. Le fil le dit en tête de la bulle — « En réponse à @vous », et
 ce qui est cité. Citer quelqu'un d'autre ne déclenche rien.
 
-**Un groupe a trois rythmes de lecture, selon ce qu'il porte.** Sans sujet ouvert, Relvo le lit
-**deux fois par jour**, d'un coup, depuis son repère de lecture — et **aussitôt** quand le
-dirigeant y est mentionné. Dès qu'un sujet l'écoute, il se suit **en direct**, comme un fil :
-chaque message rejoint le sujet, qui se relit. La validation ou la fermeture du sujet libère le
-groupe, qui revient aux deux lectures du jour pour ce qui suit. Un groupe ignoré n'est ni
-importé ni lu, mention ou pas (`05 §1.2`).
+**Un groupe se lit à son rythme, selon ce qu'il porte.** Relvo le lit **le matin et à la
+mi-journée**, d'un coup, depuis son repère de lecture ; et **à la fin de la salve** quand le
+dirigeant y est mentionné, ou quand le groupe porte un sujet en cours ou une tâche ouverte. Un
+message de groupe entre **sans sujet**, comme les autres : seuls ceux que Relvo désigne
+rejoignent un sujet, et chaque tâche suit son message. Un groupe ignoré n'est ni importé ni lu,
+mention ou pas (`05 §1.2`).
 
 ### ⚠️ L'énoncé est DIRECTIONNEL
 
@@ -368,7 +368,7 @@ dire (`02`, « Les clés ») :
 | Une adresse jamais vue | ouvre **sa** conversation | rejoint le fil si le fournisseur l'y donne, sinon ouvre la sienne |
 
 **Le rangement ne donne pas de sujet.** Un message entre sans sujet ; c'est la lecture qui dit,
-sur preuve, où il va (`05`). Seul un groupe de messagerie garde une écoute.
+sur preuve, où il va (`05`) — par e-mail, avec une personne sur la messagerie, dans un groupe.
 
 **Pourquoi rien ne se devine à la réception.** Rapprocher « même objet, adresse **inconnue** »
 exigerait d'inférer avant d'avoir lu. On y perdrait le déterminisme (une clé qui se devine peut

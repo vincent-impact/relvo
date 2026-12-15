@@ -155,3 +155,21 @@ export function serieFaitIgnorer(c: {
       : SERIE_AVANT_IGNORANCE.email)
   );
 }
+
+/**
+ * QUAND UN GROUPE SE LIT SANS ATTENDRE LE MATIN (M34) — à la fin de la salve :
+ * une mention du dirigeant (ou une réponse à l'un de ses messages) parmi ce
+ * qui attend d'être lu, sinon un sujet en cours ou une tâche ouverte que le
+ * groupe porte. Rien de tout cela : il attend la lecture du matin ou de la
+ * mi-journée, au tarif différé.
+ */
+export function raisonDeLireAussitot(g: {
+  /** Messages en attente qui mentionnent le dirigeant. */
+  mentions: number;
+  /** Sujets OUVERTS que le groupe porte — un sujet validé ne presse pas. */
+  sujetsEnCours: number;
+  tachesOuvertes: number;
+}): "mention" | "salve" | null {
+  if (g.mentions > 0) return "mention";
+  return g.sujetsEnCours > 0 || g.tachesOuvertes > 0 ? "salve" : null;
+}

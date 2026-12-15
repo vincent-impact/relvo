@@ -84,8 +84,11 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
 - **Un e-mail se range par personne ou par fil** (M30, M31.10) : avec une personne, la
   conversation est son adresse, tous objets confondus, toutes boîtes du compte ; à plusieurs,
   c'est le fil, et le fil décide (`domain/identite-email.ts`, `rangerEmail`). Un message entre
-  **sans sujet** : la lecture en cinq questions le range ; seul un groupe de messagerie garde
-  une écoute, et l'ancienne chaîne — tri, structuration, relecture. Il n'y a qu'un modèle : celui
+  **sans sujet** : la lecture en cinq questions le range — un **groupe de messagerie** comme
+  le reste (M34), à son rythme : à la fin de la salve sur une mention ou quand il porte un sujet
+  en cours ou une tâche ouverte, sinon le matin et à la mi-journée (`pipeline/lecture-groupe.ts`) ;
+  Relvo y **désigne** les messages qui rejoignent le sujet, et chaque tâche suit son message.
+  Plus rien n'entre d'office dans un sujet. Il n'y a qu'un modèle : celui
   d'avant, et le passage de l'un à l'autre, vivent sur la branche `ancien-systeme`.
 - **Le nettoyage efface, jamais un geste** (`04 §11`) : ce qu'aucun sujet ne porte expire à
   trente jours, un sujet fermé s'efface trente jours après, une conversation e-mail vidée
@@ -260,7 +263,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" <app>/api/groupes/lecture  
 pnpm --filter web groupes:lire [<e-mail>] [--heures N] [--titres] [--limite N]   # SIMULE la lecture des groupes sur les dernières heures : ce que Relvo ouvrirait, à quel coût — n'écrit jamais rien ; --titres à réserver à son propre compte
 pnpm --filter web eval:lecture --cas [palette,rib]   # le banc d'essai de la lecture en cinq questions (M31.1) : rejoue les douze cas écrits contre le modèle — aucune base, aucune donnée de testeur
 pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--jusqua AAAA-MM-JJ|<instant ISO>] [--limite N] [--plafond <euros>] [--detail <fichier>] [--production]   # REJOUE N jours de courrier avec la lecture, sans rien écrire en base, et n'imprime que des agrégats ; sept jours au plus, refusé au-delà ; --production lit par le rôle en lecture seule ; --detail (hors dépôt) seulement sur le compte d'un administrateur — sur les comptes des testeurs, chaque passe demande l'accord du dirigeant ; ⚠️ deux versions de la lecture se comparent sur PLUSIEURS passes de la même fenêtre (`--jusqua <instant ISO>`), jamais sur une seule (`PITFALLS.md` #86)
-pnpm --filter web eval:lecture --groupes [--compte <e-mail>] [--jours N] [--jusqua …] [--plafond <euros>] [--detail <fichier>] [--production]   # REJOUE les groupes WhatsApp, et eux seuls, avec la lecture (M34.2) — quand chacun se lirait (mention, salve d'un groupe qui porte un sujet en cours ou une tâche ouverte, matin et mi-journée), ce que Relvo désigne, le garde-fou, le silence ; mêmes gardes que la commande du dessus : sept jours au plus, agrégats seuls, accord du dirigeant pour chaque passe sur les comptes des testeurs. ⚠️ À la réception, un groupe garde l'ancienne chaîne : cette lecture ne tourne que sur le banc
+pnpm --filter web eval:lecture --groupes [--compte <e-mail>] [--jours N] [--jusqua …] [--plafond <euros>] [--detail <fichier>] [--production]   # REJOUE les groupes WhatsApp, et eux seuls, avec la lecture (M34.2) — quand chacun se lirait (mention, salve d'un groupe qui porte un sujet en cours ou une tâche ouverte, matin et mi-journée), ce que Relvo désigne, le garde-fou, le silence ; mêmes gardes que la commande du dessus : sept jours au plus, agrégats seuls, accord du dirigeant pour chaque passe sur les comptes des testeurs. c'est la lecture qui tourne à la réception (M34.4)
 pnpm --filter web wa:reparer <e-mail> [--simuler]   # fond les conversations WhatsApp fantômes d'un compte dans le fil (PITFALLS #75), journalisé
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" -H 'content-type: application/json' -d '{"catchupId":"…"}' <app>/api/rattrapage/tranche   # relance une tranche de lecture du courrier (M7.19) ; le cron de la mi-journée (/api/cron/catch-up) n'est qu'un filet
 ```

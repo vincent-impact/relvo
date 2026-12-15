@@ -2,10 +2,9 @@
 // continuité, liaison, ouverture, action, résolution, puis la mémoire.
 //
 // Elle tourne à la réception pour un e-mail et pour une personne sur la
-// messagerie (`../pipeline/lecture`). ⚠️ Un GROUPE de messagerie (M34) n'est
-// lu par elle que sur le banc d'essai (`pnpm --filter web eval:lecture
-// --groupes`) : à la réception, il garde le tri, la structuration et la
-// relecture.
+// messagerie (`../pipeline/lecture`), et pour un GROUPE de messagerie, à son
+// rythme (`../pipeline/lecture-groupe`, M34.4). Le banc d'essai rejoue les
+// mêmes fonctions (`pnpm --filter web eval:lecture`, `--groupes`).
 //
 // Tout ce que ce fichier exporte est PUR — ni base, ni fournisseur : les
 // consignes, le schéma de sortie, ce qui ne coûte aucun appel, la proposition
