@@ -2393,6 +2393,40 @@ l'historique ». Les retirer, c'est renoncer à ces fonctions ou à cet historiq
 de produit. Restent aussi les colonnes écrites sans être relues, les drapeaux `is_active`
 jamais modifiés et les valeurs d'énumérés que rien ne produit.
 
+### Ce qui ne sert pas encore, ou plus, sort de l'application
+
+**`tranché`** par le dirigeant · Le 2026-12-15, suite du même allègement : huit choix, pris un
+par un.
+
+**Retiré** :
+
+- **La maquette HTML** (`conception/mockup/`). Elle précédait toutes les refontes d'écran et
+  restait déclarée référence des flux et des libellés. `00-sources.md` n'a plus de rang 4 :
+  l'application fait foi sur ce qu'un écran permet, le design system sur le rendu.
+- **L'essai de dictée** : la page du backoffice (`/admin/dictee`) et la commande `eval:dictee`.
+  La dictée est en production ; ils avaient servi à la choisir.
+- **L'onglet Journal** de la fiche d'un sujet. Le journal reste en base et nourrit l'accueil et
+  le backoffice ; `01 §7` dit qu'il n'a pas d'écran à lui.
+- **Le Bilan et la carte du plafond de l'Usage**, qui affichaient des chiffres de
+  démonstration. `/bilan` retombe sur l'accueil ; l'Usage garde l'Espace, réel. Ils reviendront
+  reliés au journal et au compteur d'inférence — les invariants 37 et 38 les attendent.
+- **Quatre bancs d'essai** de l'ancienne chaîne (`eval:tri`, `eval:structuration`,
+  `eval:relecture`, `eval:extraire`), qui mesuraient le tri d'un e-mail ; avec eux, ce que le
+  contexte du tri ne portait plus que pour eux — le profil de l'expéditeur, les signaux
+  d'automate.
+- **Les étiquettes de sujet** : rien n'écrivait leur registre, donc la liste donnée au modèle
+  était vide et toute étiquette proposée, écartée. La table, la colonne du sujet, le champ de la
+  lecture, sa consigne et ceux de l'ancienne chaîne partent — en deux déploiements, comme toute
+  colonne. Le dossier reste la seule façon de classer un sujet ; les précédents se cherchent
+  par dossier.
+
+**Gardé** : le jeu de démonstration local. Le banc de l'échange avec Relvo (`eval:echange`)
+tourne sur lui ; sans lui, l'assistant et ses outils n'ont plus de mesure hors d'un vrai compte.
+
+**À construire, à part** : les groupes de messagerie passent à la lecture en cinq questions, et
+l'ancienne chaîne — tri sur mention, jugement, lectures du jour, structuration, relecture,
+écoute — part avec ce passage. C'est un chantier à cadrer, pas un retrait.
+
 ---
 
 ## Propositions

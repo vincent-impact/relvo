@@ -193,7 +193,7 @@ function ligneCandidat(k: {
 /**
  * Budgets en jetons (estimés) de la PARTIE FIXE — dépassement = test rouge.
  * Les consignes sont payées par tous les comptes à chaque lecture ; le compte
- * porte ses dossiers, chemin et description, son registre d'étiquettes, et
+ * porte ses dossiers, chemin et description, et
  * les instructions du dirigeant — pour tout le compte, puis par dossier —,
  * bornées (M31.12).
  */

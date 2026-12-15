@@ -21,7 +21,6 @@ vaut pour tous les documents du dépôt, `CLAUDE.md` compris — il renvoie, il 
 | **1** | [`04-design-domaine.md`](04-design-domaine.md) + [`uml.mermaid`](uml.mermaid) | Le **comportement** : agrégats, cycles de vie, règles métier, périmètre |
 | 2 | Les **fichiers du client** — [`sources/`](sources/) | Les **données réelles** : volumes, champs, cas pratiqués |
 | 3 | Le **design system** — [`design-system/`](design-system/) | Le **rendu** : l'intention et le registre de langue (le brief), les tokens, les règles de composition et de disposition |
-| 4 | La **maquette** — [`mockup/`](mockup/) | Les **flux et les libellés** — jamais le rendu, **jamais ses données** |
 
 ### Le rang 1 ne se départage pas
 
@@ -62,7 +61,7 @@ sujet, combien d'interlocuteurs distincts, quelle longueur de fil — est **le c
 premier utilisateur**, et personne ne l'a encore mesurée.
 
 Tant qu'elle manque, tout dimensionnement s'appuie sur le jeu de démonstration, qui n'a jamais
-été calibré sur autre chose que la lisibilité d'une maquette.
+été calibré sur autre chose que la lisibilité d'un écran.
 
 > ⚠️ **Reprendre des données réelles fait entrer des données personnelles** dans la base, dans
 > l'historique git si un fichier source y est commité, et dans toute branche de preview.
@@ -77,27 +76,21 @@ disposition. Ce rang n'est pas tenu par la vigilance : les tokens vivent dans `g
 un test tient leur inventaire et le cliquet des valeurs en dur. `DESIGN.md`, à la racine, est un
 relevé écrit depuis le code pour les outils de revue ; il pointe ici et ne tranche rien.
 
-### Rang 4 — la maquette, et le piège de ses données
+### Les données de démonstration ne mesurent rien
 
-`mockup/` fait foi sur les **flux et les libellés** : ce qu'un écran permet, dans quel ordre,
-avec quels mots. Elle ne fait **pas** foi sur le rendu — couleurs, typographie, densité,
-matière — qui vit au rang 3 : l'application a été habillée après elle, et la maquette n'est
-jamais rebuildée. Là où les deux divergent sur l'apparence, c'est le design system qui a raison.
+Le jeu « Tasty Crousty » que le seed de démonstration installe est **fictif mais réaliste**,
+construit pour peupler des écrans et pour donner sa matière au banc d'essai de l'échange, pas
+pour décrire une charge. Ses noms et ses références `SUB-xxxx` existent pour rester cohérents
+d'un écran à l'autre ; ils ne mesurent rien.
 
-**Elle ne fait foi sur aucune donnée.** Le jeu « Tasty Crousty » qu'elle affiche — et que le
-seed de démonstration reproduit — est **fictif mais réaliste**, construit pour peupler des
-écrans, pas pour décrire une charge. Les noms (Karim Benali, Sophie Blanchard, ClimaPro…) et
-les références `SUB-xxxx` existent pour rester cohérents d'un écran à l'autre ; ils ne
-mesurent rien.
+> ⚠️ **Ne jamais dimensionner sur le seed.** Six sujets et huit messages sont une quantité
+> choisie pour qu'une liste tienne dans un écran.
 
-> ⚠️ **Ne jamais dimensionner sur la maquette ni sur le seed.** Six sujets et huit messages sont
-> une quantité choisie pour qu'une liste tienne dans un écran.
+### Les flux et les libellés
 
-### Ce que la maquette ne couvre pas
-
-La maquette précède plusieurs refontes du modèle de conversation. Là où elle montre un écran
-qui n'existe plus, c'est `04-design-domaine.md` qui a raison — la maquette a raison sur les
-**libellés**, jamais sur la **structure du domaine**.
+Aucun document n'en tient l'inventaire : **l'application fait foi sur ce qu'un écran permet et
+sur ses mots**, le design system sur la façon de les composer, `04-design-domaine.md` sur ce
+que le domaine autorise. Là où un écran et `04` divergent, c'est `04` qui a raison.
 
 ---
 

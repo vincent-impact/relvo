@@ -23,8 +23,10 @@ import { AcknowledgeOnOpen } from "@/components/subject/acknowledge-on-open";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { DocumentRow } from "@/components/subject/document-row";
 import { InformationsPane } from "@/components/subject/informations-pane";
-import { JournalPane } from "@/components/subject/journal-pane";
-import { SubjectBody } from "@/components/subject/subject-body";
+import {
+  SubjectBody,
+  type SubjectTab,
+} from "@/components/subject/subject-body";
 import { SubjectConversationsList } from "@/components/subject/subject-conversations-list";
 import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
 import { FusionnerAvec, ProcheDe } from "@/components/subject/sujets-proches";
@@ -33,9 +35,9 @@ import { contactFullName, formatRelative } from "@/lib/display";
 import { relvoTaskInfo, taskDecisionsInfo } from "@/lib/task-item-data";
 import { getTenantDb } from "@/server/auth-context";
 
-// Fiche Sujet (2026-09-15) — hero violet (titre éditable + progression), 4
-// onglets Informations (domaine, résumé, TÂCHES) / Conversations / Documents /
-// Journal. Les conversations sont une LISTE : on clique une ligne pour ouvrir la
+// Fiche Sujet — hero violet (titre éditable + progression), trois onglets
+// Informations (dossier, résumé, TÂCHES) / Conversations / Documents. Les
+// conversations sont une LISTE : on clique une ligne pour ouvrir la
 // conversation dans son écran dédié (`/conversations/[id]`), seule surface
 // d'affichage — on répond là-bas.
 
@@ -114,7 +116,7 @@ export default async function SujetPage({
         )
       : {};
 
-  const { subject, contacts, tasks, events, attachments } = detail;
+  const { subject, contacts, tasks, attachments } = detail;
   const etape = etapeDesTaches(tasks);
   // Le fil dans lequel chaque tâche se répond d'un appui (M7.7).
   const [replyTargets, sources] = await Promise.all([
@@ -147,20 +149,10 @@ export default async function SujetPage({
 
       <SubjectBody
         defaultTab={
-          (
-            ["informations", "conversations", "documents", "journal"] as const
-          ).includes(
-            (tab ?? "") as
-              | "informations"
-              | "conversations"
-              | "documents"
-              | "journal",
+          (["informations", "conversations", "documents"] as const).includes(
+            (tab ?? "") as SubjectTab,
           )
-            ? (tab as
-                | "informations"
-                | "conversations"
-                | "documents"
-                | "journal")
+            ? (tab as SubjectTab)
             : "informations"
         }
         tasksCount={tasks.filter((t) => t.status !== "done").length}
@@ -360,8 +352,6 @@ export default async function SujetPage({
             </div>
           )
         }
-        journalCount={events.length}
-        journalPane={<JournalPane events={events} />}
       />
     </>
   );

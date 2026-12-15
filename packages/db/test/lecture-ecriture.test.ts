@@ -672,18 +672,8 @@ describe("appliquerLecture", () => {
     expect(r3.noiseStreak).toBe(0);
   });
 
-  it("à la naissance du sujet : étiquettes du registre, dossier proposé, priorité, attente, et la fiche du contact", async () => {
+  it("à la naissance du sujet : dossier proposé, priorité, attente, et la fiche du contact", async () => {
     const c = await compte("lecture-naissance@relvo.test");
-    await prisma.label.createMany({
-      data: [
-        {
-          accountId: c.account.id,
-          key: "livraison",
-          label: "Livraison",
-          origin: "relvo",
-        },
-      ],
-    });
     const m1 = await recu(c, "Une palette est bloquée, je vous rappelle.", 5);
     const r = await appliquerLecture(
       c.db,
@@ -695,7 +685,6 @@ describe("appliquerLecture", () => {
           critere: "urgence",
           procheDeId: null,
           emporteActualite: false,
-          labels: ["livraison", "hors-registre"],
           proposedFolder: "Transporteurs",
         },
         resumeSujet: "Une palette est bloquée ; Karim rappelle.",
@@ -711,14 +700,12 @@ describe("appliquerLecture", () => {
         },
       }),
     );
-    expect(r.labels).toEqual(["livraison"]);
     expect(r.priorityChanged).toBe(true);
     expect(r.attente).toBe("posee");
     const sujet = await prisma.subject.findUniqueOrThrow({
       where: { id: r.subject!.id },
     });
     expect(sujet).toMatchObject({
-      labels: ["livraison"],
       folderId: null,
       proposedFolder: "Transporteurs",
       priority: "urgent",

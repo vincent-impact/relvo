@@ -21,8 +21,6 @@ export type CompteContexte = {
   domaines: readonly DomaineResume[];
   /** Instructions de « Général » — transversales, chargées pour tous les sujets. */
   instructionsGenerales: readonly InstructionContexte[];
-  /** Registre des étiquettes actives (clés). */
-  etiquettes: readonly string[];
   /** Préférences observées, recalculées depuis le journal (`02`, Account). */
   preferencesObservees: string | null;
   /** Titres des sujets ouverts récents, tous contacts confondus (`05 §1.2`). */
@@ -81,35 +79,9 @@ export type MessageContexte = {
   piecesJointes?: readonly { nom: string; etiquette: string | null }[];
 };
 
-/**
- * Le PROFIL DE L'EXPÉDITEUR d'un fil à trier — calculé par le domaine, sans
- * appel (`05 §9.5`). Miroir structurel de `TriageSenderProfile` (paquet db).
- */
-export type ExpediteurContexte = {
-  adresse: string | null;
-  connu: boolean;
-  nom: string | null;
-  entreprise: string | null;
-  role: string | null;
-  sujetsParSesFils: number;
-  sujetsValides: number;
-  domaineHabituel: string | null;
-  antecedentsTri: readonly { raison: string; nombre: number }[];
-  sujetsEnCours: readonly {
-    reference: string;
-    titre: string;
-    enAttente: boolean;
-    derniereActiviteLe: string | null;
-  }[];
-};
-
 export type ConversationContexte = {
   canal: "email" | "whatsapp";
   messages: readonly MessageContexte[];
-  /** Ce que la base sait de l'expéditeur — pèse dans l'avis sans qu'on écrive de règle. */
-  expediteur?: ExpediteurContexte;
-  /** Indices techniques d'automate relevés sans appel (`pipeline/bruit`), en clair — jamais une conclusion. */
-  signaux?: readonly string[];
   /**
    * Un GROUPE lu sur une mention du dirigeant (M29.4) : les messages donnés
    * sont déjà la fenêtre autour de la mention, à montrer en entier — pas le
@@ -158,7 +130,6 @@ export type SujetContexte = {
   reference: string;
   titre: string;
   domaine: string | null;
-  etiquettes: readonly string[];
   statut: "ouvert" | "validé" | "fermé";
   priorite: "normal" | "urgent";
   enAttente: boolean;
@@ -216,7 +187,6 @@ export type SujetClos = {
   reference: string;
   titre: string;
   domaine: string | null;
-  etiquettes: readonly string[];
   /** ISO 8601. */
   ouvertLe: string;
   /** ISO 8601. */

@@ -13,13 +13,12 @@ import {
 } from "@/server/ia/pipeline/proposition";
 import type { SortieStructuration } from "@/server/ia/schemas";
 
-// LA RETENUE DE LA PROPOSITION (M7 tranche 5, 05 §2, §9.3, §10.4) : ce que
+// LA RETENUE DE LA PROPOSITION (M7 tranche 5, 05 §2, §10.4) : ce que
 // la structuration écrit est borné, conforme aux dates du modèle de données,
-// résolu contre ce que le modèle a lu, et pris dans le registre. Tout le
+// résolu contre ce que le modèle a lu. Tout le
 // reste est écarté — et dit.
 
 const cadre: CadreRetenue = {
-  registre: ["retard-livraison", "contrat"],
   precedents: [
     { reference: "SUB-0042", titre: "Ouverture magasin Béziers" },
     { reference: "SUB-0050", titre: "Rupture sauce blanche — avoir" },
@@ -82,8 +81,6 @@ const sortie: SortieStructuration = {
     telephone: null,
     email: null,
   },
-  etiquettes: ["Retard livraison", "urgent"],
-  etiquette_nouvelle: "remplacement",
   questions: [
     { portee: "contact", texte: "SoGood est-il le fournisseur principal ?" },
   ],
@@ -211,7 +208,7 @@ describe("la retenue", () => {
     expect(r.ecarts).toContain("Appeler le magasin : heure ou fin sans date");
   });
 
-  it("complète le contact, prend les étiquettes dans le registre, garde le reste pour le journal", () => {
+  it("complète le contact, garde les questions pour le journal", () => {
     expect(r.contact).toEqual({
       prenom: "Karim",
       nom: "Benali",
@@ -220,9 +217,6 @@ describe("la retenue", () => {
       telephone: null,
       email: null,
     });
-    expect(r.etiquettes).toEqual(["retard-livraison"]);
-    expect(r.ecarts).toContain("étiquette hors registre : urgent");
-    expect(r.etiquetteNouvelle).toBe("remplacement");
     expect(r.questions).toHaveLength(1);
     expect(r.domainePropose).toBe("Approvisionnement");
   });
@@ -354,15 +348,6 @@ describe("la retenue", () => {
       domaineProposeExistant: "Achats",
     });
     expect(dejaPropose.domainePropose).toBeNull();
-  });
-
-  it("une étiquette « nouvelle » déjà au registre est une étiquette du registre", () => {
-    const r2 = retenirProposition(
-      { ...sortie, etiquettes: [], etiquette_nouvelle: "Contrat" },
-      cadre,
-    );
-    expect(r2.etiquettes).toEqual(["contrat"]);
-    expect(r2.etiquetteNouvelle).toBeNull();
   });
 
   it("un message informatif ne produit aucune tâche, et c'est une sortie valide", () => {

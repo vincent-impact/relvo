@@ -114,7 +114,6 @@ async function sujetSuivi(db: ReturnType<typeof tenantDb>, channelId: string) {
       },
     ],
     contact: null,
-    labels: [],
     proposedFolder: null,
     proposal: null,
   });
@@ -188,29 +187,9 @@ describe("projection de la relecture", () => {
 });
 
 describe("écriture de la relecture", () => {
-  it("réécrit la situation et le résumé, ajoute les tâches et les étiquettes sans rien écraser, recalibre la priorité, pose « En attente », journalise la proposition", async () => {
+  it("réécrit la situation et le résumé, ajoute les tâches sans rien écraser, recalibre la priorité, pose « En attente », journalise la proposition", async () => {
     const { db, channel } = await makeAccount("d@test.fr");
-    await db.label.createMany({
-      data: [
-        {
-          key: "retard-livraison",
-          label: "Retard",
-          origin: "sector",
-          status: "active",
-        },
-        {
-          key: "contrat",
-          label: "Contrat",
-          origin: "sector",
-          status: "active",
-        },
-      ],
-    });
     const { subjectId } = await sujetSuivi(db, channel.id);
-    await db.subject.updateMany({
-      where: { id: subjectId },
-      data: { labels: ["contrat"] },
-    });
     const { message } = await mail(db, channel.id, "e-2", {
       content: "URGENT : la SB-210 part demain matin, livraison jeudi 8 h.",
     });
@@ -238,7 +217,6 @@ describe("écriture de la relecture", () => {
           provenance: null,
         },
       ],
-      labels: ["retard-livraison", "inconnue"],
       priority: "urgent",
       waitingForReply: true,
       resolution: "keep",
@@ -249,7 +227,6 @@ describe("écriture de la relecture", () => {
       taskIds: [expect.any(String)],
       completedTaskIds: [],
       retiredTaskIds: [],
-      labels: ["contrat", "retard-livraison"],
       priorityChanged: true,
       waitingForReplySet: true,
       resolution: "kept",
@@ -262,7 +239,6 @@ describe("écriture de la relecture", () => {
     expect(s.summary).toBe(
       "Rupture de sauce blanche, remplacée par la SB-210.",
     );
-    expect(s.labels).toEqual(["contrat", "retard-livraison"]);
     expect(s.priority).toBe("urgent");
     expect(s.waitingForReply).toBe(true);
     expect(s.resolutionSuggestedAt).toBeNull();
@@ -334,7 +310,6 @@ describe("écriture de la relecture", () => {
       },
       summary: null,
       tasks: [],
-      labels: [],
       priority: null,
       waitingForReply: null,
       reason: null,
@@ -427,7 +402,6 @@ describe("écriture de la relecture", () => {
         { title: "Prévenir l'équipe de cuisine", reason: "Plus utile." },
         { title: "Tâche inconnue", reason: "N'existe pas." },
       ],
-      labels: [],
       priority: null,
       waitingForReply: null,
       resolution: "keep",
@@ -492,7 +466,6 @@ describe("écriture de la relecture", () => {
       obsoleteTasks: [
         { title: "Réceptionner la friteuse neuve", reason: "Déjà cochée." },
       ],
-      labels: [],
       priority: null,
       waitingForReply: null,
       resolution: "suggest",
@@ -544,7 +517,6 @@ describe("écriture de la relecture", () => {
         },
         summary: null,
         tasks: [],
-        labels: [],
         priority: null,
         waitingForReply: null,
         resolution: "keep",

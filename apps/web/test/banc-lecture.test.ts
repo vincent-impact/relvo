@@ -224,7 +224,6 @@ function monde(): Donnees {
         messageries: ["moi@relvo.test", "+33600000000"],
         instructions: [],
         instructionsDossiers: [],
-        etiquettes: [],
       },
     ],
     conversations: [
@@ -348,7 +347,6 @@ const NEUTRE: SortieLecture = {
   etat_sujet: "en_cours",
   attente: null,
   dossier_propose: null,
-  etiquettes: [],
   question: null,
   urgent: false,
   contact: null,

@@ -629,13 +629,6 @@ nouveau, ni allumé.
 « Général », que toute la chaîne hérite ; elles se lisent et s'écrivent depuis l'échange, à
 côté de l'historique. « Général » ne se montre pas dans l'arbre : il ne range aucun sujet.
 
-### Label
-
-Une étiquette naît **candidate** quand Relvo la propose sur un sujet, devient **active** dès
-qu'un second sujet la porte, et n'est jamais supprimée : une étiquette sans sujet est simplement
-inutilisée. Relvo choisit dans le registre actif et ne propose au plus qu'une étiquette nouvelle
-par sujet. L'utilisateur ne la saisit jamais ; il filtre dessus.
-
 ### RelvoQuestion
 
 Une question naît **ouverte** à la structuration d'un sujet, ou à une étape de la prise en

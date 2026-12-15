@@ -68,7 +68,6 @@ async function brouillonner(
       reference: cas.verite.reference ?? "SUB-NOUVEAU",
       titre: cas.verite.titre ?? premier.objet ?? "Sujet",
       domaine: cas.verite.domaine,
-      etiquettes: [],
       statut: "ouvert",
       priorite: cas.verite.priorite ?? "normal",
       enAttente: false,

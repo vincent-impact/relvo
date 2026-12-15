@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 // HeaderSwitch — le petit segmented posé DANS le ciel, sur la rangée des
-// boutons, blanc translucide, pilule : Semaine / Mois du Calendrier, Mois / Tout du Bilan.
+// boutons, blanc translucide, pilule : Semaine / Mois du Calendrier, Sujets / Dossiers de la page Sujets.
 // Deux ou trois liens : le choix vit dans l'URL, la page est linkable et le
 // retour arrière retombe sur la bonne vue. Compact pour tenir à côté du titre
 // et d'un bouton de page sur un téléphone étroit.

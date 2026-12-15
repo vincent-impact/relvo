@@ -66,7 +66,6 @@ const compte: CompteContexte = {
         3,
       ),
   })),
-  etiquettes: ["retard-livraison", "contrat", "recrutement"],
   preferencesObservees:
     "Garde les tâches de réponse, écarte les tâches de vérification.",
   sujetsOuverts: Array.from({ length: 40 }, (_, i) => ({
@@ -97,7 +96,6 @@ const sujet: SujetContexte = {
   reference: "SUB-0142",
   titre: "Rupture sauce blanche",
   domaine: "Fournisseurs",
-  etiquettes: ["retard-livraison"],
   statut: "ouvert",
   priorite: "urgent",
   enAttente: true,
@@ -140,7 +138,6 @@ const precedents = Array.from({ length: 10 }, (_, i) => ({
     reference: `SUB-00${String(i).padStart(2, "0")}`,
     titre: `Précédent ${i}`,
     domaine: "Fournisseurs",
-    etiquettes: ["retard-livraison"],
     ouvertLe: "2026-06-01T00:00:00Z",
     valideLe: "2026-06-11T00:00:00Z",
     situationFinale: {
@@ -403,10 +400,9 @@ describe("profils et budgets", () => {
     expect(contextes.brouillon.prompt).not.toContain("a DÉCIDÉ");
   });
 
-  it("la structuration charge les instructions et le registre, mais pas la liste des sujets ouverts", () => {
+  it("la structuration charge les instructions, mais pas la liste des sujets ouverts", () => {
     const c = contextes.structuration.couches.compte;
     expect(c).toContain("## Instructions générales");
-    expect(c).toContain("## Étiquettes du compte");
     expect(c).not.toContain("## Sujets ouverts");
     expect(c).not.toContain("sujet_existant");
     expect(contextes.tri.couches.compte).toContain("## Sujets ouverts");

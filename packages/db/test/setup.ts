@@ -8,7 +8,6 @@ import { prisma } from "../src/index";
 const TABLES = [
   "event_logs",
   "relvo_questions",
-  "labels",
   "actions",
   "tasks",
   "attachments",

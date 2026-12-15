@@ -144,24 +144,6 @@ describe("projection de la structuration", () => {
     });
     await createNote(db, { folderId: rh.id, name: "Plannings", content: "…" });
 
-    // Registre d'étiquettes : une active, une candidate — les deux sont poussées.
-    await db.label.createMany({
-      data: [
-        {
-          key: "retard-livraison",
-          label: "Retard de livraison",
-          origin: "sector",
-          status: "active",
-        },
-        {
-          key: "contrat",
-          label: "Contrat",
-          origin: "relvo",
-          status: "candidate",
-        },
-      ],
-    });
-
     // Précédents : deux validés dans le domaine (un proche par le titre, un
     // non), un validé ailleurs, un ouvert dans le domaine.
     const proche = await createSubject(db, {
@@ -221,7 +203,6 @@ describe("projection de la structuration", () => {
         contenu: "Tutoyer les fournisseurs habituels.",
       },
     ]);
-    expect(p.compte.etiquettes).toEqual(["contrat", "retard-livraison"]);
     expect(p.compte.sujetsOuverts).toEqual([]);
 
     // Le domaine : ses instructions et ses documents, rien des autres domaines.
@@ -324,14 +305,6 @@ describe("projection de la structuration", () => {
 describe("écriture de la structuration", () => {
   it("écrit la situation, le résumé, les tâches avec raison et provenance, complète le contact automatique, journalise la proposition", async () => {
     const { db, channel } = await makeAccount("c@test.fr");
-    await db.label.create({
-      data: {
-        key: "retard-livraison",
-        label: "Retard de livraison",
-        origin: "sector",
-        status: "active",
-      },
-    });
     const { message, subjectId } = await sujetOuvertParRelvo(db, channel.id);
 
     const proposal = { situation: { ou_on_en_est: "…" }, taches: [] };
@@ -377,13 +350,11 @@ describe("écriture de la structuration", () => {
         company: "SoGood Distribution",
         role: "supplier",
       },
-      labels: ["retard-livraison", "inconnue"],
       proposedFolder: "Approvisionnement",
       proposal,
     });
 
     expect(r.taskIds).toHaveLength(2);
-    expect(r.labels).toEqual(["retard-livraison"]);
     expect(r.contact).toEqual({
       id: expect.any(String),
       fields: ["company", "role"],
@@ -402,7 +373,6 @@ describe("écriture de la structuration", () => {
     expect(s.summary).toBe(
       "Rupture annoncée, remplacement proposé, retour avant jeudi.",
     );
-    expect(s.labels).toEqual(["retard-livraison"]);
     expect(s.proposedFolder).toBeNull();
 
     const tasks = await db.task.findMany({
@@ -463,7 +433,6 @@ describe("écriture de la structuration", () => {
     expect(structure.messageId).toBe(message.id);
     expect(structure.metadata).toMatchObject({
       proposal,
-      labels: ["retard-livraison"],
       contact: { fields: ["company", "role"] },
     });
     const complete = await db.eventLog.findFirstOrThrow({
@@ -486,7 +455,6 @@ describe("écriture de la structuration", () => {
       summary: null,
       tasks: [],
       contact: null,
-      labels: [],
       proposedFolder: "Banque",
       proposal: null,
     });
@@ -519,7 +487,6 @@ describe("écriture de la structuration", () => {
       summary: null,
       tasks: [],
       contact: null,
-      labels: [],
       proposedFolder: "Banque",
       proposal: null,
     });
@@ -552,7 +519,6 @@ describe("écriture de la structuration", () => {
         company: "Autre société",
         role: "supplier",
       },
-      labels: [],
       proposedFolder: null,
       proposal: null,
     });
@@ -585,7 +551,6 @@ describe("écriture de la structuration", () => {
         company: null,
         role: "customer",
       },
-      labels: [],
       proposedFolder: null,
       proposal: null,
     });
@@ -611,7 +576,6 @@ describe("écriture de la structuration", () => {
         summary: null,
         tasks: [],
         contact: null,
-        labels: [],
         proposedFolder: null,
         proposal: null,
       }),
@@ -712,7 +676,6 @@ describe("un contact au nom provisoire (05 §1.3)", () => {
         phone: "06 12 34 56 78",
         email: null,
       },
-      labels: [],
       proposedFolder: null,
       proposal: null,
     });

@@ -100,7 +100,6 @@ export async function getRelectureProjection(
       accountId: sheet.accountId,
       subjectId: sheet.sujet.id,
       folderId: sheet.sujet.folderId,
-      labels: sheet.sujet.etiquettes,
       titre: sheet.sujet.titre,
     }),
     // La réouverture mécanique est journalisée par `updateSubjectStatus`
@@ -185,8 +184,6 @@ export const applyRelectureSchema = z.object({
     )
     .max(5)
     .optional(),
-  /** Clés du registre, AJOUTÉES à celles du sujet ; ce qui n'y est pas est écarté ici, une seconde fois. */
-  labels: z.array(z.string().trim().min(1).max(60)).max(10),
   /** La priorité recalibrée (05 §5.4) ; null pour ne pas y toucher. */
   priority: z.enum(Priority).nullable(),
   /** Vrai : Relvo pose « En attente » — un tiers est attendu sans qu'un envoi l'ait dit (05 §5.3). Faux ou null : il n'y touche pas. */
@@ -207,7 +204,6 @@ export type ApplyRelectureResult = {
   retiredTaskIds: string[];
   /** Tâches cochées comme accomplies par ce message. */
   completedTaskIds: string[];
-  labels: string[];
   priorityChanged: boolean;
   waitingForReplySet: boolean;
   resolution: "suggested" | "revoked" | "kept";
@@ -253,7 +249,6 @@ export async function applyRelecture(
         id: true,
         reference: true,
         status: true,
-        labels: true,
         priority: true,
         waitingForReply: true,
         resolutionSuggestedAt: true,
@@ -268,12 +263,6 @@ export async function applyRelecture(
     );
   }
 
-  const registre = await db.label.findMany({ select: { key: true } });
-  const cles = new Set(registre.map((l) => l.key));
-  const labels = [
-    ...new Set([...subject.labels, ...data.labels.filter((k) => cles.has(k))]),
-  ];
-
   const now = new Date();
   await db.subject.updateMany({
     where: { id: subject.id },
@@ -284,7 +273,6 @@ export async function applyRelecture(
       situationDeadline: utcDate(data.situation.deadline),
       situationUpdatedAt: now,
       ...(data.summary ? { summary: data.summary } : {}),
-      labels,
       lastActivityAt: now,
     },
   });
@@ -440,7 +428,6 @@ export async function applyRelecture(
       taskIds,
       completedTaskIds,
       retiredTaskIds,
-      labels,
       priorityChanged,
       waitingForReplySet,
       resolution,
@@ -451,7 +438,6 @@ export async function applyRelecture(
     taskIds,
     completedTaskIds,
     retiredTaskIds,
-    labels,
     priorityChanged,
     waitingForReplySet,
     resolution,

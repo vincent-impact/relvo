@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import {
   type Picto,
-  ChartBar,
   Gauge,
   MagnifyingGlass,
   Plug,
@@ -27,7 +26,7 @@ import { logoutAction } from "@/server/actions/auth";
 import { cn } from "@/lib/utils";
 
 // Le menu latéral — ce qu'on ouvre moins d'une fois par jour (01 §11,
-// invariant 35) : Bilan · Mémoire · Contacts, puis Canaux · Profil ·
+// invariant 35) : Contacts, puis Canaux · Profil ·
 // Préférences · Usage, et Rechercher en dernier, comme une action ; la
 // déconnexion en pied. Un écran de configuration n'a pas sa place dans une
 // barre qu'on regarde trente fois par jour.
@@ -80,10 +79,7 @@ export function MenuButton({
 
 type Entry = { href: string; label: string; icon: Picto };
 
-const MAIN: Entry[] = [
-  { href: "/bilan", label: "Bilan", icon: ChartBar },
-  { href: "/contacts", label: "Contacts", icon: Users },
-];
+const MAIN: Entry[] = [{ href: "/contacts", label: "Contacts", icon: Users }];
 
 const SETTINGS: Entry[] = [
   { href: "/canaux", label: "Canaux", icon: Plug },

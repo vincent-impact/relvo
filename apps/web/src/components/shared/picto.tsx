@@ -56,7 +56,6 @@ export const FileTextTrait = auTrait(P.FileText, "FileText");
 
 // Le chrome et le menu
 export const Brain = plein(P.Brain, "Brain");
-export const ChartBar = plein(P.ChartBar, "ChartBar");
 export const Users = plein(P.Users, "Users");
 export const User = plein(P.User, "User");
 export const Plug = plein(P.Plug, "Plug");

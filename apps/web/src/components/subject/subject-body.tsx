@@ -2,19 +2,13 @@
 
 import { EcranTransition } from "@/components/layout/ecran-transition";
 import { useState } from "react";
-import {
-  ChatsCircle,
-  ClockCounterClockwise,
-  FileText,
-  ListChecks,
-} from "@/components/shared/picto";
+import { ChatsCircle, FileText, ListChecks } from "@/components/shared/picto";
 import { SegTabs, type SegTabOption } from "@/components/shared/seg-tabs";
 
-// Orchestrateur de la fiche Sujet (corps interactif). QUATRE onglets
-// (2026-09-15) : Informations · Conversations · Documents · Journal. La page
-// principale porte le domaine, le résumé ET LES TÂCHES : le sujet, c'est ce
-// qu'il reste à faire, on n'a pas à changer d'onglet pour le voir. Le journal,
-// qu'on n'ouvre que pour comprendre ce que Relvo a fait, passe en dernier.
+// Orchestrateur de la fiche Sujet (corps interactif). TROIS onglets :
+// Informations · Conversations · Documents. La page principale porte le
+// dossier, le résumé ET LES TÂCHES : le sujet, c'est ce qu'il reste à faire,
+// on n'a pas à changer d'onglet pour le voir.
 // L'icône de l'onglet principal est une liste cochée, pas un « i » : ce qu'on y
 // trouve, c'est la fiche et ce qu'il reste à faire, et son compteur compte les
 // tâches ouvertes.
@@ -34,11 +28,7 @@ import { SegTabs, type SegTabOption } from "@/components/shared/seg-tabs";
 // évite l'aller-retour qui consistait à revenir sur la liste pour swiper un
 // sujet qu'on vient de lire. Un dock est permanent ; celui-là est rare.
 
-export type SubjectTab =
-  | "informations"
-  | "conversations"
-  | "documents"
-  | "journal";
+export type SubjectTab = "informations" | "conversations" | "documents";
 
 export function SubjectBody({
   header,
@@ -50,8 +40,6 @@ export function SubjectBody({
   conversationsPane,
   documentsPane,
   documentsCount,
-  journalPane,
-  journalCount,
 }: {
   header: React.ReactNode;
   defaultTab?: SubjectTab;
@@ -65,8 +53,6 @@ export function SubjectBody({
   conversationsPane: React.ReactNode;
   documentsPane: React.ReactNode;
   documentsCount: number;
-  journalPane: React.ReactNode;
-  journalCount: number;
 }) {
   const [tab, setTab] = useState<SubjectTab>(defaultTab);
 
@@ -91,12 +77,6 @@ export function SubjectBody({
       icon: FileText,
       count: documentsCount,
     },
-    {
-      value: "journal",
-      label: "Journal",
-      icon: ClockCounterClockwise,
-      count: journalCount,
-    },
   ];
 
   return (
@@ -115,7 +95,6 @@ export function SubjectBody({
           {tab === "informations" ? informationsPane : null}
           {tab === "conversations" ? conversationsPane : null}
           {tab === "documents" ? documentsPane : null}
-          {tab === "journal" ? journalPane : null}
         </main>
       </EcranTransition>
     </>

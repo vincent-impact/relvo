@@ -84,6 +84,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/planning", destination: "/calendrier", permanent: true },
+      // Le Bilan est retiré tant qu'il n'a pas de vrais chiffres : un lien
+      // gardé retombe sur l'accueil, qui porte l'activité. Temporaire, exprès.
+      { source: "/bilan", destination: "/", permanent: false },
       { source: "/messages", destination: "/conversations", permanent: true },
       {
         source: "/messages/:id",

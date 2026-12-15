@@ -20,9 +20,7 @@ import type {
 //      document — et devient lisible : « d'après SUB-0042 · Ouverture Béziers ».
 //      Ce qui ne se résout pas reste une source libre, jamais inventée en
 //      référence.
-//   4. Les étiquettes viennent du registre et de nulle part ailleurs (05 §9.3) ;
-//      l'étiquette nouvelle et les questions sont conservées pour le journal
-//      seulement — les matérialiser est M17 (registre, questions).
+//   4. Les questions sont conservées pour le journal seulement.
 //   5. Le contact n'est complété que s'il existe et selon son statut ; le
 //      domaine proposé n'est posé que sur un sujet sans domaine ni proposition.
 
@@ -141,9 +139,6 @@ export type PropositionRetenue = {
   resume: string | null;
   taches: TacheRetenue[];
   contact: ContactRetenu | null;
-  etiquettes: string[];
-  /** Journal seulement (M17.4). */
-  etiquetteNouvelle: string | null;
   /** Journal seulement (M17.6). */
   questions: SortieStructuration["questions"];
   domainePropose: string | null;
@@ -153,7 +148,6 @@ export type PropositionRetenue = {
 
 /** Ce que le modèle avait sous les yeux, et l'état du sujet — de quoi résoudre et filtrer. */
 export type CadreRetenue = {
-  registre: readonly string[];
   precedents: readonly { reference: string; titre: string }[];
   instructions: readonly string[];
   documents: readonly string[];
@@ -337,24 +331,6 @@ export function retenirTaches(
   return taches;
 }
 
-/** Les étiquettes retenues : celles du registre, insensibles à la casse et aux accents, et rien d'autre (05 §9.3). */
-function retenirEtiquettes(
-  proposees: readonly string[],
-  registre: Map<string, string>,
-  ecarts: string[],
-): string[] {
-  const etiquettes: string[] = [];
-  for (const e of proposees) {
-    const r = registre.get(cle(e));
-    if (!r) {
-      ecarts.push(`étiquette hors registre : ${e}`);
-      continue;
-    }
-    if (!etiquettes.includes(r)) etiquettes.push(r);
-  }
-  return etiquettes;
-}
-
 /** Ce que la structuration écrira — rien d'autre n'est jamais écrit. */
 export function retenirProposition(
   sortie: SortieStructuration,
@@ -389,16 +365,6 @@ export function retenirProposition(
     }
   }
 
-  // Étiquettes : du registre, et rien d'autre.
-  const registre = new Map(cadre.registre.map((r) => [cle(r), r]));
-  const etiquettes = retenirEtiquettes(sortie.etiquettes, registre, ecarts);
-  const etiquetteNouvelle = nonVide(sortie.etiquette_nouvelle);
-  if (etiquetteNouvelle && registre.has(cle(etiquetteNouvelle))) {
-    // « Nouvelle » mais déjà connue : c'est une étiquette du registre.
-    const r = registre.get(cle(etiquetteNouvelle))!;
-    if (!etiquettes.includes(r)) etiquettes.push(r);
-  }
-
   // Domaine proposé : un sujet classé n'en a pas besoin ; une proposition
   // déjà posée par le tri n'est pas remplacée.
   const domainePropose =
@@ -419,11 +385,6 @@ export function retenirProposition(
     resume: nonVide(sortie.resume),
     taches,
     contact,
-    etiquettes,
-    etiquetteNouvelle:
-      etiquetteNouvelle && !registre.has(cle(etiquetteNouvelle))
-        ? etiquetteNouvelle
-        : null,
     questions: sortie.questions.slice(0, PLAFOND_QUESTIONS),
     domainePropose,
     ecarts,
@@ -437,7 +398,7 @@ export function retenirProposition(
 /** Ce que la relecture avait sous les yeux, et l'état du sujet avant l'appel. */
 export type CadreRelecture = Pick<
   CadreRetenue,
-  "registre" | "precedents" | "instructions" | "documents"
+  "precedents" | "instructions" | "documents"
 > & {
   /** Titres des tâches encore ouvertes : une tâche proposée qui les répète est écartée. */
   tachesOuvertes: readonly string[];
@@ -449,7 +410,6 @@ export type RelectureRetenue = {
   situation: PropositionRetenue["situation"];
   resume: string | null;
   taches: TacheRetenue[];
-  etiquettes: string[];
   priorite: SortieRelecture["priorite"];
   /** Vrai : poser « En attente ». Null : ne pas y toucher — la mécanique a déjà fait le sien (04 §9). */
   enAttente: true | null;
@@ -557,8 +517,6 @@ export function retenirRelecture(
     { plafond: PLAFOND_TACHES_RELECTURE, dejaOuvertes: cadre.tachesOuvertes },
     ecarts,
   );
-  const registre = new Map(cadre.registre.map((r) => [cle(r), r]));
-  const etiquettes = retenirEtiquettes(sortie.etiquettes, registre, ecarts);
 
   const attente = nonVide(sortie.situation.attente);
   let enAttente: true | null = null;
@@ -607,7 +565,6 @@ export function retenirRelecture(
     },
     resume: nonVide(sortie.resume),
     taches,
-    etiquettes,
     priorite: sortie.priorite,
     enAttente,
     resolution,

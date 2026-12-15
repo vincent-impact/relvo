@@ -129,7 +129,7 @@ export const TacheProposee = z.object({
 export type TacheProposee = z.infer<typeof TacheProposee>;
 
 /**
- * Sortie de la STRUCTURATION (`05 §1.3`–§1.6, §2, §9.3, §9.4) — second appel,
+ * Sortie de la STRUCTURATION (`05 §1.3`–§1.6, §2, §9.4) — second appel,
  * quand un sujet vient d'être ouvert et que son domaine est connu.
  */
 export const SortieStructuration = z.object({
@@ -171,10 +171,6 @@ export const SortieStructuration = z.object({
     .describe(
       "Identité et rôle de l'interlocuteur, déduits de la signature ou du message. Null seulement si sa fiche est vérifiée ou s'il s'agit d'un groupe.",
     ),
-  /** Clés du registre du compte, uniquement. */
-  etiquettes: z.array(z.string()),
-  /** Au plus une étiquette hors registre par sujet (`05 §9.3`). */
-  etiquette_nouvelle: z.string().nullable(),
   questions: z.array(
     z.object({
       portee: z.enum(["contact", "domaine", "sujet"]),
@@ -197,8 +193,6 @@ export const SortieRelecture = z.object({
   resume: SortieStructuration.shape.resume,
   /** Seulement les tâches NOUVELLES ; celles déjà ouvertes sont dans la fiche. Vide si le message est informatif. */
   taches: z.array(TacheProposee),
-  /** Clés du registre à AJOUTER au sujet, uniquement. */
-  etiquettes: z.array(z.string()),
   priorite: z.enum(PRIORITES),
   /** Le sujet attend un tiers — livraison promise, devis annoncé, retour attendu — sans action du dirigeant (`05 §5.3`). */
   en_attente: z.boolean(),

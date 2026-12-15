@@ -68,7 +68,6 @@ export type TriageAccountProjection = {
   secteurs: ("food" | "construction" | "other")[];
   domaines: { nom: string; description: string | null }[];
   instructionsGenerales: { titre: string; contenu: string }[];
-  etiquettes: string[];
   preferencesObservees: string | null;
   /** Sujets ouverts récents, avec le marqueur « en attente d'une réponse » : c'est ce qui fait reconnaître un accusé. */
   sujetsOuverts: { reference: string; titre: string; enAttente: boolean }[];
@@ -572,7 +571,6 @@ export async function getTriageProjection(
         }),
       ),
       instructionsGenerales: [],
-      etiquettes: [],
       preferencesObservees: account.observedPreferences,
       sujetsOuverts: [...sujetsOuverts.values()],
     },

@@ -248,7 +248,6 @@ export function comptesDeLecture(d: Donnees): Map<string, CompteLecture> {
             .filter((i) => i.dossier === x.id)
             .map((i) => ({ ...i, dossier: chemin(x) })),
         ),
-      etiquettes: c.etiquettes,
     });
   }
   return comptes;

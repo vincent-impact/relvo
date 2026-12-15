@@ -112,8 +112,9 @@ change d'état. Chaque événement est identifié par **son type** et **son acte
 Moi / Relvo / Externe structure la lecture de l'activité dans toute la plateforme.
 
 Le journal n'est pas un mécanisme technique de traçabilité : c'est ce qui permet à l'utilisateur
-de **comprendre d'un coup d'œil qui agit dans son système**, et de garder une trace des décisions
-prises sur un sujet.
+de **comprendre d'un coup d'œil qui agit dans son système**. Il n'a pas d'écran à lui : il
+nourrit ce qui se lit ailleurs — les dernières nouvelles de l'accueil, ce qui a bougé dans un
+sujet, la source d'une tâche — et garde la trace des décisions prises sur un sujet.
 
 ## 8. Les Dossiers sont la mémoire de Relvo
 
@@ -218,7 +219,7 @@ atteinte depuis ce bouton, présent au même endroit sur toutes les pages, et qu
 contexte de la page d'origine. Quand Relvo attend une réponse, le bouton porte un badge.
 
 Tout ce qu'on ouvre moins d'une fois par jour vit dans un **menu latéral**, ouvert depuis la
-gauche du header : le Bilan, les Dossiers, les Contacts, puis les Canaux, le Profil, les
+gauche du header : les Contacts, puis les Canaux, le Profil, les
 Préférences, l'Usage, et la Recherche en dernier, comme une action. Un écran de configuration n'a
 pas sa place dans une barre qu'on regarde trente fois par jour.
 

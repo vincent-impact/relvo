@@ -21,7 +21,7 @@ const SUJET_FERME = NETTOYAGE_ACTIF
   ? "Sujet fermé — il sera effacé dans trente jours"
   : "Sujet fermé";
 
-// Carte-sujet swipable (approche retenue, cf. mockup/mobile/fil.html) :
+// Carte-sujet swipable :
 //  - glisser → DROITE = Valider (fond vert, libellé à gauche)
 //  - glisser ← GAUCHE = Fermer (fond rouge, libellé à droite ; off si non fermable)
 //  - tap (sans glissé) = ouvrir la fiche du sujet

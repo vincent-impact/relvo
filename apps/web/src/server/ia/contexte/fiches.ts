@@ -73,10 +73,6 @@ export function ficheSujet(
     `# Sujet ${s.reference} · ${s.titre}`,
     [
       ligne("Dossier", s.domaine ?? "sans dossier"),
-      ligne(
-        "Étiquettes",
-        s.etiquettes.length ? [...s.etiquettes].sort().join(", ") : null,
-      ),
       ligne("Statut", s.statut),
       ligne("Marqueurs", marqueurs || null),
       ligne("Ouvert le", s.ouvertLe.slice(0, 10)),
@@ -193,10 +189,6 @@ export function ficheCloture(s: SujetClos): string {
     `# Précédent ${s.reference} · ${s.titre}`,
     [
       ligne("Dossier", s.domaine ?? "sans dossier"),
-      ligne(
-        "Étiquettes",
-        s.etiquettes.length ? [...s.etiquettes].sort().join(", ") : null,
-      ),
       `Durée : ${jours} jour${jours > 1 ? "s" : ""} (du ${s.ouvertLe.slice(0, 10)} au ${s.valideLe.slice(0, 10)})`,
       ligne("Ce que c'était", s.situationFinale.ouOnEnEst ?? s.resume),
     ]

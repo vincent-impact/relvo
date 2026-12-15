@@ -90,8 +90,6 @@ export type DecisionLecture<S, T> = {
     procheDe: S | null;
     /** Un nom libre, quand aucun dossier du compte ne convient. */
     dossierPropose: string | null;
-    /** Les clés d'étiquettes rendues — le domaine ne garde que celles du registre. */
-    etiquettes: string[];
     /** Ce qui manque à Relvo pour bien suivre ce sujet. */
     question: string | null;
   } | null;
@@ -195,7 +193,6 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     dossierPropose: s.dossier?.trim()
       ? null
       : s.dossier_propose?.trim() || null,
-    etiquettes: [...new Set(s.etiquettes.map((e) => e.trim()))].filter(Boolean),
     question: s.question?.trim() || null,
   });
 

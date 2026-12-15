@@ -126,8 +126,6 @@ export const appliquerLectureSchema = z.object({
         /** Le sujet voisin : un lien faible, qui ne rattache pas. */
         procheDeId: z.uuid().nullable(),
         emporteActualite: z.boolean(),
-        /** Clés du registre d'étiquettes ; ce qui n'y est pas est écarté ici. */
-        labels: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
         /** Un nom libre quand aucun dossier ne convient — posé seulement sans dossier. */
         proposedFolder: z.string().trim().max(120).nullable().optional(),
       }),
@@ -212,8 +210,6 @@ export type AppliquerLectureResult = {
   resolutionSuggested: boolean;
   actualiteEcrite: boolean;
   resumeEcrit: boolean;
-  /** Les étiquettes posées à la naissance du sujet. */
-  labels: string[];
   priorityChanged: boolean;
   /** « En attente » posé, levé, ou laissé tel quel. */
   attente: "posee" | "levee" | null;
@@ -358,7 +354,6 @@ export async function appliquerLecture(
   };
   let cible: Cible | null = null;
   let rattachementEcarte = false;
-  let labels: string[] = [];
   // UN MESSAGE DÉJÀ RANGÉ NE BOUGE PAS : une réponse envoyée depuis un sujet
   // porte ce sujet. La lecture n'y range rien — ses tâches y vont.
   const dejaRange = lus.every((m) => m.subjectId !== null)
@@ -433,24 +428,14 @@ export async function appliquerLecture(
       sourceChannelId: conversation.channelId,
       createdByActor: Actor.ai,
     });
-    // À la naissance du sujet, une fois : ses étiquettes — celles du registre,
-    // et rien d'autre —, le dossier proposé quand aucun ne convient, et son
-    // résumé, qui tient lieu de « où on en est ».
-    const registre = r.labels?.length
-      ? new Set(
-          (await db.label.findMany({ select: { key: true } })).map(
-            (l) => l.key,
-          ),
-        )
-      : new Set<string>();
-    labels = [...new Set((r.labels ?? []).filter((k) => registre.has(k)))];
+    // À la naissance du sujet, une fois : le dossier proposé quand aucun ne
+    // convient, et son résumé, qui tient lieu de « où on en est ».
     const proposedFolder = !cree.folderId ? (r.proposedFolder ?? null) : null;
-    if (proche || labels.length || proposedFolder || summary) {
+    if (proche || proposedFolder || summary) {
       await db.subject.updateMany({
         where: { id: cree.id },
         data: {
           ...(proche ? { procheDeId: proche.id } : {}),
-          ...(labels.length ? { labels } : {}),
           ...(proposedFolder ? { proposedFolder } : {}),
           ...(summary
             ? { situationWhere: summary, situationUpdatedAt: new Date() }
@@ -903,7 +888,6 @@ export async function appliquerLecture(
       resolutionSuggested,
       actualiteEcrite,
       resumeEcrit,
-      labels,
       priorityChanged,
       attente,
       contact,
@@ -927,7 +911,6 @@ export async function appliquerLecture(
     resolutionSuggested,
     actualiteEcrite,
     resumeEcrit,
-    labels,
     priorityChanged,
     attente,
     contact,

@@ -300,19 +300,6 @@ enum KnowledgeKind {
   note
 }
 
-/// Origine d'une étiquette : amorcée par un socle de secteur, ou proposée par Relvo.
-enum LabelOrigin {
-  sector
-  relvo
-}
-
-/// Statut d'une étiquette : candidate tant qu'un seul sujet la porte, active dès
-/// qu'un second la reprend. Jamais supprimée (04 §10).
-enum LabelStatus {
-  candidate
-  active
-}
-
 /// Portée d'une question de Relvo : la fiche où on y répond (04 §10).
 enum QuestionScope {
   contact
@@ -389,7 +376,6 @@ model Account {
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
   folders              Folder[]
-  labels               Label[]
   relvoQuestions       RelvoQuestion[]
   pushSubscriptions    PushSubscription[]
   contacts             Contact[]
@@ -833,8 +819,6 @@ model Subject {
   situationWaitingFor   String?                  @map("situation_waiting_for")
   situationDeadline     DateTime?                @map("situation_deadline") @db.Date
   situationUpdatedAt    DateTime?                @map("situation_updated_at")
-  /// Clés du registre d'étiquettes du compte (`Label.key`), attribuées par Relvo seul.
-  labels                String[]                 @default([])
   /// Nom libre posé quand aucun domaine existant ne convient ; c'est de
   /// l'accumulation de ces propositions que naît un domaine (04 §10).
   proposedFolder        String?                  @map("proposed_folder")
@@ -1269,27 +1253,6 @@ model VerificationToken {
 
   @@index([identifier])
   @@map("verification_tokens")
-}
-
-/// Étiquette (02, Label) : marqueur thématique attribué au sujet par Relvo, qui
-/// TRAVERSE les domaines. Registre PAR COMPTE, amorcé par les socles des secteurs.
-/// L'utilisateur n'en saisit jamais une : il filtre dessus. Cycle dans 04 §10.
-model Label {
-  id        String      @id @default(uuid()) @db.Uuid
-  accountId String      @map("account_id") @db.Uuid
-  /// Clé normalisée, unique par compte — c'est elle que `Subject.labels` porte.
-  key       String
-  label     String
-  origin    LabelOrigin
-  status    LabelStatus @default(candidate)
-  createdAt DateTime    @default(now()) @map("created_at")
-  updatedAt DateTime    @updatedAt @map("updated_at")
-
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-
-  @@unique([accountId, key])
-  @@index([accountId, status])
-  @@map("labels")
 }
 
 /// Question de Relvo (02, RelvoQuestion) : ce qu'il aurait besoin de savoir pour

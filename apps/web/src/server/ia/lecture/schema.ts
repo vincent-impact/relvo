@@ -72,8 +72,6 @@ export const SortieLecture = z.object({
   dossier: z.string().nullable(),
   /** À l'ouverture : un nom libre, quand aucun dossier du compte ne convient. */
   dossier_propose: z.string().nullable(),
-  /** À l'ouverture : les clés du registre d'étiquettes du compte qui s'appliquent. */
-  etiquettes: z.array(z.string()),
   /** À l'ouverture : ce qui manque à Relvo pour bien suivre ce sujet, en une question. */
   question: z.string().nullable(),
   // 4 · Action

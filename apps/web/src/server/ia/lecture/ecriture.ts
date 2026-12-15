@@ -79,7 +79,6 @@ export function ecritureDeLecture<
       critere: d.ouvre.critere,
       procheDeId: d.ouvre.procheDe?.id ?? null,
       emporteActualite: d.emporteActualite,
-      labels: d.ouvre.etiquettes.map((e) => e.slice(0, 60)).slice(0, 10),
       proposedFolder: d.ouvre.dossierPropose?.slice(0, 120) ?? null,
     };
   }

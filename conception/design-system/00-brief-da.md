@@ -86,7 +86,7 @@ Deux invariants gouvernent chaque écran. Ils ne sont pas négociables, ils orie
   soulevant autour de lui pour qu'il en fasse partie ; il porte un badge quand Relvo attend une
   réponse.
 - **Un menu latéral**, ouvert par le burger, discret, à droite du header, pour tout ce qu'on
-  ouvre moins d'une fois par jour : Bilan, Dossiers, Contacts, Canaux, Profil, Préférences, Usage,
+  ouvre moins d'une fois par jour : Contacts, Canaux, Profil, Préférences, Usage,
   et Rechercher en dernier. Toute page du menu porte le burger ; la flèche retour, à gauche, est
   réservée aux écrans poussés. Les boutons propres à une page se posent **à droite** du header,
   avant le burger.
@@ -295,8 +295,7 @@ voici les pièces **signature**, celles qui portent l'identité :
   une direction validée sur trois écrans se vérifie sur les seize autres.
 - **De vraies données**, à volumes plausibles : les planches portent les données de
   démonstration ; la direction se vérifie ensuite sur le compte du dirigeant, avec ses longs noms
-  et ses listes vides. La maquette (`../mockup/`) porte les flux et les libellés ; **ses données
-  sont de la démonstration** et ne dimensionnent rien.
+  et ses listes vides. **Les données de démonstration ne dimensionnent rien.**
 - **Le nom caché** : l'écran se lit-il comme un produit de sa catégorie, mieux fini que les
   références du dirigeant et plus distinctif ? Les zones sont-elles nettes, la hiérarchie
   évidente, le geste signature trouvable au premier regard ?

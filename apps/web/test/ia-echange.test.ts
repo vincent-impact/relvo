@@ -53,7 +53,6 @@ const compte: CompteContexte = {
         3,
       ),
   })),
-  etiquettes: ["retard-livraison", "contrat", "recrutement"],
   preferencesObservees: "Garde les tâches de réponse.",
   sujetsOuverts: [],
 };
@@ -75,7 +74,6 @@ const sujet: SujetContexte = {
   reference: "SUB-0142",
   titre: "Retard livraison sauce blanche",
   domaine: "Fournisseurs",
-  etiquettes: ["retard-livraison"],
   statut: "ouvert",
   priorite: "urgent",
   enAttente: true,

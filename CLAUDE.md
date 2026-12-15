@@ -36,7 +36,6 @@ compte personnel, **même « en attendant »** — c'est exactement ce qui ne se
 | [`conception/04-design-domaine.md`](conception/04-design-domaine.md) + [`uml.mermaid`](conception/uml.mermaid) | Le **comportement** : agrégats, cycles de vie, règles métier, **périmètre V1** |
 | [`conception/05-ia.md`](conception/05-ia.md) | Ce que Relvo fait, et surtout ce qu'il **ne fait pas** |
 | [`conception/design-system/`](conception/design-system/) | Tokens, règles de composition, patterns de disposition |
-| [`conception/mockup/`](conception/mockup/) | **Flux et libellés figés**, jamais buildée ; elle **ne fait pas foi sur le rendu** — c'est le design system. ⚠️ **Ses données sont de la démonstration** — ne jamais dimensionner dessus |
 | [`backlog/product-backlog.md`](backlog/product-backlog.md) | L'**ordre**. La définition de chaque item vit dans `backlog/epics/` |
 | [`backlog/definition-of-done.md`](backlog/definition-of-done.md) | Les conditions de clôture d'un item. Non négociables |
 | [`backlog/ecarts-et-propositions.md`](backlog/ecarts-et-propositions.md) | **L'historique des décisions** — le seul endroit du dépôt où il est à sa place |
@@ -68,7 +67,6 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
 **Les frontières, à tenir :**
 
 - `conception/` ne contient **aucun code exécutable** ; `apps/` **aucune documentation produit**.
-  La maquette n'est **jamais** buildée.
 - **Toute logique métier réutilisable passe par un paquet** : le domaine et l'accès aux données
   d'un côté, le stockage de l'autre. **Jamais de duplication.** Les fournisseurs de courrier
   vivent dans l'application, leur unique consommateur, **derrière une seule frontière** :
@@ -157,7 +155,7 @@ relvo/
 ├── conception/               # tout le matériau amont — aucun code
 │   ├── 00-sources.md · 01-principes.md · 02-modele-donnees.md
 │   ├── 03-cas-usage.md · 04-design-domaine.md · 05-ia.md · uml.mermaid
-│   ├── design-system/ · sources/ · mockup/
+│   ├── design-system/ · sources/
 ├── backlog/                  # product-backlog · epics/ · definition-of-done
 │   └── ecarts-et-propositions.md · sprints/ · etudes/
 ├── apps/web/                 # SEUL déployable
@@ -170,12 +168,12 @@ relvo/
 
 > ⚠️ **Cette table décrit la cible** tranchée le 2026-09-20 (`ecarts`, « La disposition
 > générale »), livrée par l'épique **M18**. **En place** : le dock, le menu, le header, l'accueil
-> en brief, le Calendrier, le Bilan, les Dossiers, l'Usage, les redirections, le badge du bouton
+> en brief, le Calendrier, les Dossiers, l'Usage, les redirections, le badge du bouton
 > Relvo et la `RelvoQuestion` élargie (M10), la notification push — un abonnement par appareil
 > dans Préférences, le brief du matin, les questions nées hors écran et chaque sujet né du tri à
-> réception (M12.7, M12.9, M12.10). ⚠️ Le
-> **Bilan** et l'**Usage** affichent des **chiffres de démonstration** (`lib/demo-bilan.ts`) et
-> le disent en tête : ils ne sont pas reliés au journal ni au compteur d'inférence.
+> réception (M12.7, M12.9, M12.10). ⚠️ Le **Bilan** est retiré tant qu'il n'est pas relié au
+> journal, et l'**Usage** ne montre pas encore la part du plafond d'inférence : un écran
+> n'affiche pas de chiffre de démonstration.
 
 | Route | Écran | Nav |
 |---|---|---|
@@ -186,25 +184,24 @@ relvo/
 | `/relvo` · `/relvo/historique` · `/relvo/instructions` | **Échange avec Relvo**, plein écran — **les instructions qui valent partout** (celles de « Général ») s'y écrivent, à côté de l'historique (M28) ; l'échange **du dirigeant** : ce que Relvo a à dire n'y est qu'**une ligne par échange** en tête (`AttenteRelvo`), jamais une question dépliée ; l'historique ne liste que les échanges de l'appareil ; **la prise en main** (M13.2) : s'ouvre depuis la dernière diapositive, script en texte fixe — métier, dossiers, première règle, **la boîte en dernier** —, carte vivante de la lecture du courrier, sujets du moment ; **dictée** par le disque du composer (M22) — maintenir pour parler, relâcher envoie la transcription — et par le **disque du dock** (M22.8) : maintenir, relâcher ouvre un nouvel échange sur la dictée envoyée ; pendant le maintien **la page entière se met à l'écoute** (`VoileEcoute`, en portail sous le dock) et le téléphone vibre (`lib/haptique.ts`, au mieux de l'appareil) | **bouton central du dock** |
 | `/relvo/echanges/[cle]` | **Un échange de Relvo** (05 §11.12) — une chose qu'il a à dire, à part, nommée par son origine : `prise-en-main` (le script), `lecture:<id>` (carte vivante, sujets du moment, question de fin), `sujet:<id>` (question née de la structuration, puce du sujet), `dossiers` (proposés par le courrier), `boite:<canal>` (migration), `ignorees` (le relevé hebdomadaire de ce que Relvo a ignoré, M25.11), `question:<id>` ; le fil des réponses passées, la question en cours en formulaire, le composer pour une réponse libre. Regroupement pur dans `domain/echanges-relvo.ts`, matière assemblée par `server/echanges-relvo.ts` ; la notification et l'accueil y mènent | hors-nav |
 | `/bienvenue` | **Première connexion** — six diapositives à glisser, puis « Configurer Relvo » ouvre l'échange ; vues une fois (`welcome_seen_at`) | hors-nav |
-| `/bilan` | **Bilan** — deux familles de chiffres, séparées | menu |
 | `/memoire/[id]` · `/memoire/nouveau` | **La fiche d'un dossier** (« dossier », « sujet », « connaissance » pour l'utilisateur, `Folder` dans le code) — la vue d'ensemble des dossiers est la vue Dossiers de `/fil` (M28), il n'y a pas de page de liste. Un dossier s'ouvre sur sa **description** (Relvo s'en sert pour ranger ; invite en pointillé si elle manque) puis **quatre onglets à icône** Dossiers (son arbre en une carte : le **triangle à gauche** replie une branche, état retenu sur l'appareil, **la ligne entre** ; créer dedans) · Sujets (les siens et ceux de ses fils, s'ouvre là) · Instructions · Connaissances (déposer un PDF, une image, un texte : il part du navigateur vers le stockage, s'inscrit **à lire** ; la lecture par Relvo est M11), **un ajout en première ligne de chacun** ; le crayon renomme, **range dans** un autre père (la feuille « Ranger dans… », le même arbre) et supprime (le contenu remonte chez le père). **Ranger un sujet** : glisser sa ligne à droite dans un dossier, ou taper son dossier dans le ciel de sa fiche — la même feuille, un toast annule. La couleur d'une ligne, d'une tâche, du Calendrier est celle du **premier niveau** ; Relvo range et parle en **chemins** (« Clients › Franchises ») et l'échange liste, crée, déplace un dossier et range un sujet à la demande | hors-nav |
 | `/contacts` · `/contacts/[id]` · `/contacts/nouveau` | **Contacts** — annuaire et fiche | menu |
-| `/canaux` · `/profil` · `/preferences` · `/usage` | Quatre pages à part entière — l'**Usage** en %, jamais en euros — sa carte « Espace » est réelle (la part du quota de stockage, M25.7), celle du plafond mensuel encore de démonstration ; les **Préférences** portent l'assistant et les notifications de cet appareil. Il n'y a **pas** de page Réglages | menu |
+| `/canaux` · `/profil` · `/preferences` · `/usage` | Quatre pages à part entière — l'**Usage** en %, jamais en euros : la carte « Espace », la part du quota de stockage (M25.7) ; les **Préférences** portent l'assistant et les notifications de cet appareil. Il n'y a **pas** de page Réglages | menu |
 | `/recherche` | Recherche transverse | menu, en dernier |
 | `/sujets/[id]` · `/sujets/nouveau` | Fiche d'un sujet — elle dit quand il est **proche d'un autre** (M32.13) : « Fusionner », ou « Ce n'est pas lié » ; « Fusionner avec… », dans son ciel, fusionne deux sujets que Relvo n'a pas rapprochés (`domain/fusion.ts`, un toast annule) | hors-nav |
-| `/admin` · `/admin/comptes/[id]` · `/admin/stockage` · `/admin/dictee` | **Backoffice** (M21) — rôle `admin` seulement : les comptes, les demandes à ouvrir, les gestes (assistant, test, suppression), les **corrections** d'un compte sur trente jours (M31.13 : rattachements déliés, sujets fusionnés, conversations réactivées — de quoi régler la lecture), le **stockage** (M25.1 : le poids du bucket contre son repère, ce qui tient les pièces, par type, par canal, par compte, et ce qu'un effacement aurait laissé — le bucket se liste par `@relvo/storage`, gardé un quart d'heure ; les doublons qui resteraient s'y comptent, rien ne s'y lance), l'**essai de dictée** (M22.1 : le micro en PWA, la mesure, le partage des enregistrements du benchmark) | entrée du menu pour les administrateurs ; retour à l'app par le pictogramme maison |
+| `/admin` · `/admin/comptes/[id]` · `/admin/stockage` | **Backoffice** (M21) — rôle `admin` seulement : les comptes, les demandes à ouvrir, les gestes (assistant, test, suppression), les **corrections** d'un compte sur trente jours (M31.13 : rattachements déliés, sujets fusionnés, conversations réactivées — de quoi régler la lecture), le **stockage** (M25.1 : le poids du bucket contre son repère, ce qui tient les pièces, par type, par canal, par compte, et ce qu'un effacement aurait laissé — le bucket se liste par `@relvo/storage`, gardé un quart d'heure ; les doublons qui resteraient s'y comptent, rien ne s'y lance) | entrée du menu pour les administrateurs ; retour à l'app par le pictogramme maison |
 | `/(auth)/*` | Tunnel d'authentification — l'inscription est libre, **l'accès s'ouvre quand un administrateur valide la demande** (`/inscription/attente`) | — |
 | `relvo.net` · `/confidentialite` · `/conditions` | **Le site** (M24.10) — un autre **hôte** du même déployable : la présentation (`(public)/site`, réécrite depuis `/` sur cet hôte), la politique de confidentialité et les conditions, à l'adresse déclarée à Google. Sur `app.relvo.net`, ces chemins renvoient au site ; sur `relvo.net`, tout autre chemin renvoie à l'application (`lib/hotes.ts`, `next.config.ts`) | hors-nav, sans session |
 
 **Navigation** : barre d'onglets basse, fixe, violette, **cinq places** : Accueil · Calendrier ·
 **Relvo** (bouton central, disque violet qui déborde du dock des deux côtés, le dock se soulevant autour de lui, badge = le nombre d'échanges de Relvo qui attendent une réponse) ·
-Sujets · Conversations. Le **menu latéral** (burger, discret, à droite du header) porte Bilan, Contacts, Canaux, Profil,
+Sujets · Conversations. Le **menu latéral** (burger, discret, à droite du header) porte Contacts, Canaux, Profil,
 Préférences, Usage, Rechercher. **Toute page du menu porte le burger** ; la flèche retour est
 réservée aux écrans poussés (fiches, création) : elle fait **repartir l'écran vers la droite**, et une fiche ouverte depuis la page Sujets **entre de la droite** (`layout/ecran-transition.tsx`, les transitions de vue — `experimental.viewTransition`). Les boutons de page se posent **à droite**.
 
 ⚠️ **`/messages`, `/planning`, `/dossiers`, `/memoire` et `/parametres` sont redirigées** (M18,
-M28) — vers Conversations, Calendrier, la vue Dossiers de `/fil` et les quatre pages du menu
-(`next.config.ts`).
+M28) — vers Conversations, Calendrier, la vue Dossiers de `/fil` et les quatre pages du menu ;
+`/bilan` retombe sur l'accueil (`next.config.ts`).
 
 ## Invariants produit
 
@@ -249,7 +246,7 @@ pnpm build           # ⚠️ « ƒ Proxy (Middleware) » DOIT apparaître (#5b)
 pnpm db:start        # Postgres local
 pnpm db:migrate      # nouvelle migration
 pnpm db:generate     # ⚠️ après TOUTE migration (#33)
-pnpm db:seed         # jeu de démonstration — LOCAL seulement : il n'existe pas en production
+pnpm db:seed         # jeu de démonstration — LOCAL seulement : il n'existe pas en production ; c'est sur lui que tourne `eval:echange`
 pnpm --filter web ia:journal   # le compteur de l'inférence relu : coût, cache, silencieux
 curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/matin   # le cron du matin à la main : le nettoyage (réel — `NETTOYAGE_ACTIF`), le filet de la déduplication (M25.8), drainage, brief, abonnements Gmail, le lundi le relevé de ce que Relvo a ignoré (M25.11), et la première lecture des groupes du jour (M29.5) — la seconde part du cron de la mi-journée, `/api/cron/catch-up`
 pnpm --filter web push:essai <e-mail>   # pose une question de test et la pousse (M12.9)
@@ -264,7 +261,6 @@ pnpm --filter web groupes:lire [<e-mail>] [--heures N] [--titres] [--limite N]  
 pnpm --filter web eval:lecture --cas [palette,rib]   # le banc d'essai de la lecture en cinq questions (M31.1) : rejoue les douze cas écrits contre le modèle — aucune base, aucune donnée de testeur
 pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--jusqua AAAA-MM-JJ|<instant ISO>] [--limite N] [--plafond <euros>] [--detail <fichier>] [--production]   # REJOUE N jours de courrier avec la lecture, sans rien écrire en base, et n'imprime que des agrégats ; sept jours au plus, refusé au-delà ; --production lit par le rôle en lecture seule ; --detail (hors dépôt) seulement sur le compte d'un administrateur — sur les comptes des testeurs, chaque passe demande l'accord du dirigeant ; ⚠️ deux versions de la lecture se comparent sur PLUSIEURS passes de la même fenêtre (`--jusqua <instant ISO>`), jamais sur une seule (`PITFALLS.md` #86)
 pnpm --filter web wa:reparer <e-mail> [--simuler]   # fond les conversations WhatsApp fantômes d'un compte dans le fil (PITFALLS #75), journalisé
-pnpm --filter web eval:dictee --dossier <hors dépôt> [--compte <e-mail>]   # benchmark de la transcription, dictées HORS dépôt (M22.1)
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" -H 'content-type: application/json' -d '{"catchupId":"…"}' <app>/api/rattrapage/tranche   # relance une tranche de lecture du courrier (M7.19) ; le cron de la mi-journée (/api/cron/catch-up) n'est qu'un filet
 ```
 

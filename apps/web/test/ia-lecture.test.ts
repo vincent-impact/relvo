@@ -86,7 +86,6 @@ function sortie(s: Partial<SortieLecture> = {}): SortieLecture {
     titre_sujet: null,
     dossier: null,
     dossier_propose: null,
-    etiquettes: [],
     question: null,
     taches: [],
     action: "a_considerer",
@@ -991,15 +990,13 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
         titre: `Règle ${i}`,
         contenu: "Une réclamation de ce point de vente se suit. ".repeat(40),
       })),
-      etiquettes: Array.from({ length: 80 }, (_, i) => `etiquette-${i}`),
     });
     expect(estimerJetons(gros)).toBeLessThanOrEqual(BUDGET_LECTURE.compte);
   });
 
-  it("le registre d'étiquettes et les instructions des dossiers entrent dans la partie fixe, triés et bornés", () => {
+  it("les instructions des dossiers entrent dans la partie fixe", () => {
     const bloc = blocCompteLecture({
       ...compte,
-      etiquettes: ["litige", "devis", "livraison"],
       instructionsDossiers: [
         {
           dossier: "Fournisseurs › Sauces du Sud",
@@ -1008,16 +1005,10 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
         },
       ],
     });
-    expect(bloc).toContain(
-      "Les seules clés permises dans « etiquettes » : devis, litige, livraison.",
-    );
     expect(bloc).toContain("## Instructions des dossiers");
     expect(bloc).toContain("### Fournisseurs › Sauces du Sud — Livraisons");
     // Rien quand le compte n'en a pas : le bloc ne change pas.
-    expect(blocCompteLecture(compte)).not.toMatch(
-      /Registre d'étiquettes|Instructions des dossiers/,
-    );
-    expect(CONSIGNES_LECTURE).toContain("REGISTRE D'ÉTIQUETTES");
+    expect(blocCompteLecture(compte)).not.toMatch(/Instructions des dossiers/);
     expect(CONSIGNES_LECTURE).toContain("etat_sujet");
   });
 
@@ -1719,7 +1710,6 @@ describe("de la décision à l'écriture", () => {
       critere: "suivi",
       procheDeId: "s-2",
       emporteActualite: false,
-      labels: [],
       proposedFolder: null,
     });
     // Sans titre du modèle : celui de l'actualité qu'il écrit, sinon la courante.
@@ -1768,7 +1758,7 @@ describe("de la décision à l'écriture", () => {
     expect(e.tasks).toEqual([]);
   });
 
-  it("à la naissance du sujet : ses étiquettes, le dossier proposé quand aucun ne convient, sa priorité et l'attente d'un tiers", () => {
+  it("à la naissance du sujet : le dossier proposé quand aucun ne convient, sa priorité et l'attente d'un tiers", () => {
     const e = ecrire(
       sortie({
         merite_sujet: true,
@@ -1776,7 +1766,6 @@ describe("de la décision à l'écriture", () => {
         titre_sujet: "Palette bloquée à Narbonne",
         dossier: null,
         dossier_propose: " Transporteurs ",
-        etiquettes: ["livraison", "livraison", " litige "],
         question: "Qui est ce transporteur ?",
         urgent: true,
         etat_sujet: "en_attente",
@@ -1794,7 +1783,6 @@ describe("de la décision à l'écriture", () => {
     );
     expect(e.rattachement).toMatchObject({
       vers: "nouveau",
-      labels: ["livraison", "litige"],
       proposedFolder: "Transporteurs",
     });
     expect(e.priority).toBe("urgent");
@@ -1885,7 +1873,6 @@ describe("l'assemblage d'une lecture, depuis ce que le domaine donne", () => {
     domaines: [{ nom: "Fournisseurs", description: null }],
     instructionsGenerales: [],
     instructionsDossiers: [],
-    etiquettes: [],
   };
   const sujetBase = (
     id: string,

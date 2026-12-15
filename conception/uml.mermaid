@@ -67,7 +67,6 @@ classDiagram
         +datetime last_opened_at   « null ⇒ marqueur Nouveau »
         +bool waiting_for_reply
         +string[] contact_ids
-        +string[] labels           « clés du registre, écrites par Relvo SEUL »
         +text situation / next_step / waiting_on / key_deadline « la mémoire que Relvo relit »
         +string proposed_folder    « fait émerger un domaine, jamais créé par Relvo »
         +uuid proche_de_id         « le sujet voisin — lien faible, jamais une fusion »
@@ -111,13 +110,6 @@ classDiagram
         +string provider_file_id   « copie d'inférence, écriture seule »
     }
 
-    class Label {
-        <<registre par compte>>
-        +string key                « unique par compte »
-        +LabelOrigin origin        « secteur | relvo »
-        +LabelStatus status        « candidate → active à la 2e sujet »
-    }
-
     class RelvoQuestion {
         <<jamais une tâche>>
         +QuestionScope scope       « contact | domaine | sujet »
@@ -134,7 +126,6 @@ classDiagram
     Account "1" --> "*" Channel
     Account "1" --> "*" Conversation
     Account "1" --> "*" Subject
-    Account "1" --> "*" Label
     Account "1" --> "*" RelvoQuestion
     Subject "1" --> "*" RelvoQuestion : fait naître
 
@@ -161,7 +152,5 @@ classDiagram
     note for SubjectConversation "Aucune contrainte d'unicité sur subject_id.\nLa poser interdirait le changement d'objet,\nl'extension à un second canal et le\nchangement d'adresse d'un interlocuteur.\n\nPlusieurs sujets simultanés : interdites par une\nRÈGLE MÉTIER V1, pas par le schéma — la lever\nne demande aucune migration."
 
     note for Message "subject_id sur le MESSAGE, jamais sur la\nconversation : c'est ce qui rend l'écoute\ndémontable le jour où le pipeline IA décidera\nmessage par message."
-
-    note for Label "Un vocabulaire à deux mains diverge.\nL'utilisateur filtre, ne saisit jamais.\nCandidate tant qu'un seul sujet la porte."
 
     note for Subject "closed_at ne borne RIEN.\nAppartenance (bornes) et statut sont deux axes\nindépendants — les confondre ampute le périmètre\nd'un sujet quand on la valide."

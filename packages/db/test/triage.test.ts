@@ -179,7 +179,6 @@ describe("projection du tri", () => {
       },
     ]);
     expect(p.compte.instructionsGenerales).toEqual([]);
-    expect(p.compte.etiquettes).toEqual([]);
     // L'expéditeur : adresse inconnue du carnet, rien d'autre à dire.
     expect(p.expediteur).toMatchObject({
       adresse: "karim@sogood.fr",

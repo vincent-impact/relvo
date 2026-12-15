@@ -23,7 +23,6 @@ export type Lecteur = Pick<
   | "task"
   | "eventLog"
   | "knowledgeDocument"
-  | "label"
 >;
 
 export type TypeConversation = "email_subject" | "whatsapp_direct";
@@ -144,8 +143,6 @@ export type Compte = {
   instructions: { titre: string; contenu: string }[];
   /** Les instructions écrites pour un dossier (M31.12) : les notes lues des autres dossiers actifs. */
   instructionsDossiers: { dossier: string; titre: string; contenu: string }[];
-  /** Le registre d'étiquettes du compte : ses clés (M31.12). */
-  etiquettes: string[];
 };
 /** Une tâche ouverte au début de la fenêtre, avec la conversation de son message. */
 export type TacheProd = {
@@ -254,11 +251,6 @@ export async function chargerComptes(
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });
-  const etiquettes = await db.label.findMany({
-    where: { accountId: { in: comptes.map((c) => c.id) } },
-    select: { accountId: true, key: true },
-    orderBy: { key: "asc" },
-  });
   return comptes.map((c) => {
     const siens = canaux.filter((b) => b.accountId === c.id);
     return {
@@ -289,9 +281,6 @@ export async function chargerComptes(
           titre: n.name,
           contenu: n.content ?? "",
         })),
-      etiquettes: etiquettes
-        .filter((e) => e.accountId === c.id)
-        .map((e) => e.key),
     };
   });
 }

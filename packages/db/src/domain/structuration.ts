@@ -74,7 +74,6 @@ export type StructurationSubjectProjection = {
   domaine: string | null;
   folderId: string | null;
   proposedFolder: string | null;
-  etiquettes: string[];
   statut: "ouvert" | "validé" | "fermé";
   priorite: "normal" | "urgent";
   enAttente: boolean;
@@ -139,7 +138,6 @@ export type ClosedSubjectProjection = {
   reference: string;
   titre: string;
   domaine: string | null;
-  etiquettes: string[];
   ouvertLe: string;
   valideLe: string;
   situationFinale: StructurationSubjectProjection["situation"];
@@ -233,10 +231,10 @@ export function titleSearchQuery(titre: string): string | null {
 
 /**
  * Les précédents d'un sujet (M7.18, 05 §10.1) : les sujets VALIDÉS du même
- * domaine ou partageant une étiquette — tous les titres, plafonnés —, et les
- * fiches de clôture des plus proches par recherche plein texte sur le titre
- * (vecteur `search_vector`, tenu par trigger). Sans domaine ni étiquette, pas
- * de précédent : rien ne relie encore ce sujet aux autres.
+ * dossier — tous les titres, plafonnés —, et les fiches de clôture des plus
+ * proches par recherche plein texte sur le titre (vecteur `search_vector`,
+ * tenu par trigger). Sans dossier, pas de précédent : rien ne relie encore ce
+ * sujet aux autres.
  */
 export async function findPrecedents(
   db: TenantDb,
@@ -244,20 +242,15 @@ export async function findPrecedents(
     accountId: string;
     subjectId: string;
     folderId: string | null;
-    labels: readonly string[];
     titre: string;
   },
 ): Promise<PrecedentProjection[]> {
-  const labels = [...args.labels];
-  if (!args.folderId && labels.length === 0) return [];
+  if (!args.folderId) return [];
 
   const memeFamille: Prisma.SubjectWhereInput = {
     id: { not: args.subjectId },
     status: SubjectStatus.validated,
-    OR: [
-      ...(args.folderId ? [{ folderId: args.folderId }] : []),
-      ...(labels.length ? [{ labels: { hasSome: labels } }] : []),
-    ],
+    folderId: args.folderId,
   };
 
   const titres = await db.subject.findMany({
@@ -294,7 +287,6 @@ export async function findPrecedents(
             reference: true,
             title: true,
             summary: true,
-            labels: true,
             openedAt: true,
             resolvedAt: true,
             closedAt: true,
@@ -333,7 +325,6 @@ export async function findPrecedents(
       reference: s.reference,
       titre: s.title,
       domaine: s.folder?.name ?? null,
-      etiquettes: s.labels,
       ouvertLe: s.openedAt.toISOString(),
       valideLe: (s.resolvedAt ?? s.closedAt ?? s.openedAt).toISOString(),
       situationFinale: {
@@ -382,7 +373,6 @@ export async function getStructurationProjection(
     accountId: sheet.accountId,
     subjectId: sheet.sujet.id,
     folderId: sheet.sujet.folderId,
-    labels: sheet.sujet.etiquettes,
     titre: sheet.sujet.titre,
   });
   return { ...sheet, precedents };
@@ -442,7 +432,7 @@ export function projectSheetMessage(
 
 /**
  * La fiche d'un sujet, depuis la base : le compte avec ses instructions
- * générales et son registre d'étiquettes, le domaine du sujet avec ses
+ * générales, le domaine du sujet avec ses
  * instructions et documents lus, la fiche du sujet avec ses derniers messages,
  * la fiche de son contact. Partagée par la structuration et le brouillon ;
  * la relecture la reprendra.
@@ -499,7 +489,7 @@ export async function loadAccountProjection(
   const niveaux = chaine.filter((f) => !f.isDefault);
   const nomParDossier = new Map(chaine.map((f) => [f.id, f.name]));
 
-  const [knowledge, labels, mailboxes] = await Promise.all([
+  const [knowledge, mailboxes] = await Promise.all([
     // Les connaissances LUES de « Général » et de la chaîne du sujet (05 §10.2).
     db.knowledgeDocument.findMany({
       where: {
@@ -516,10 +506,6 @@ export async function loadAccountProjection(
         folder: { select: { isDefault: true } },
       },
       orderBy: { name: "asc" },
-    }),
-    db.label.findMany({
-      select: { key: true, status: true },
-      orderBy: { key: "asc" },
     }),
     db.channel.findMany({
       where: { type: ChannelType.email, isActive: true },
@@ -553,9 +539,6 @@ export async function loadAccountProjection(
           description: tree.get(f.id)?.description ?? null,
         })),
       instructionsGenerales,
-      // Le registre entier, candidates comprises : une candidate reprise par
-      // un second sujet devient actif (04 §10) — le modèle doit la voir.
-      etiquettes: labels.map((l) => l.key),
       preferencesObservees: account.observedPreferences,
       sujetsOuverts: [],
     },
@@ -723,7 +706,6 @@ export async function loadSubjectSheet(
       domaine: domaine?.chemin.length ? domaine.chemin.join(" › ") : null,
       folderId: subject.folderId,
       proposedFolder: subject.proposedFolder,
-      etiquettes: subject.labels,
       statut: STATUT_LISIBLE[subject.status],
       priorite: subject.priority,
       enAttente: subject.waitingForReply,
@@ -830,7 +812,6 @@ export async function loadConversationSheet(
       domaine: null,
       folderId: null,
       proposedFolder: null,
-      etiquettes: [],
       statut: "ouvert",
       priorite: "normal",
       enAttente: false,
@@ -907,8 +888,6 @@ export const applyStructurationSchema = z.object({
       email: z.string().trim().max(320).nullable().optional(),
     })
     .nullable(),
-  /** Clés du registre ; ce qui n'y est pas est écarté ici, une seconde fois. */
-  labels: z.array(z.string().trim().min(1).max(60)).max(10),
   proposedFolder: z.string().trim().max(120).nullable(),
   /** La proposition d'origine, intégrale, pour la boucle d'apprentissage (05 §9.1). */
   proposal: z.record(z.string(), z.unknown()).nullable(),
@@ -918,7 +897,6 @@ export type ApplyStructurationInput = z.input<typeof applyStructurationSchema>;
 
 export type ApplyStructurationResult = {
   taskIds: string[];
-  labels: string[];
   /** Ce que Relvo a écrit sur la fiche contact, ou null s'il n'a rien touché. */
   contact: { id: string; fields: string[] } | null;
   proposedFolder: string | null;
@@ -969,11 +947,6 @@ export async function applyStructuration(
     );
   }
 
-  // Étiquettes : celles du registre du compte, et rien d'autre (05 §9.3).
-  const registre = await db.label.findMany({ select: { key: true } });
-  const cles = new Set(registre.map((l) => l.key));
-  const labels = [...new Set(data.labels.filter((k) => cles.has(k)))];
-
   const proposedFolder =
     !subject.folderId && !subject.proposedFolder && data.proposedFolder
       ? data.proposedFolder
@@ -989,7 +962,6 @@ export async function applyStructuration(
       situationDeadline: utcDate(data.situation.deadline),
       situationUpdatedAt: now,
       ...(data.summary ? { summary: data.summary } : {}),
-      ...(labels.length ? { labels } : {}),
       ...(proposedFolder ? { proposedFolder } : {}),
       lastActivityAt: now,
     },
@@ -1050,13 +1022,12 @@ export async function applyStructuration(
     metadata: {
       proposal: data.proposal ?? null,
       taskIds,
-      labels,
       contact,
       proposedFolder,
     },
   });
 
-  return { taskIds, labels, contact, proposedFolder };
+  return { taskIds, contact, proposedFolder };
 }
 
 /**

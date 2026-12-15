@@ -43,7 +43,7 @@ import { entreesDuContexte } from "./structuration";
 //      leur titre exact dans la fiche ; la clôture n'est suggérée que sans
 //      tâche ouverte ; « En attente » seulement avec un objet.
 //   5. Écriture par le domaine (`applyRelecture`) : situation, résumé,
-//      tâches, étiquettes, priorité, attente, suggestion de clôture, journal
+//      tâches, priorité, attente, suggestion de clôture, journal
 //      avec la proposition intégrale.
 //   6. Cache de données invalidé (PITFALLS.md #45).
 //
@@ -155,7 +155,6 @@ export async function relireApresSalve(args: {
 /** Le cadre de retenue, depuis la projection : ce que le modèle a eu sous les yeux, et l'état du sujet. */
 export function cadreDeRelecture(p: RelectureProjection): CadreRelecture {
   return {
-    registre: p.compte.etiquettes,
     precedents: p.precedents.map((x) => ({
       reference: x.reference,
       titre: x.titre,
@@ -258,7 +257,6 @@ export async function relireSujet(args: {
         title: t.titre,
         reason: t.raison,
       })),
-      labels: retenue.etiquettes,
       priority: retenue.priorite,
       waitingForReply: retenue.enAttente,
       resolution:

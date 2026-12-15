@@ -30,8 +30,6 @@ export type CompteLecture = Pick<
     titre: string;
     contenu: string;
   }[];
-  /** Le registre d'étiquettes du compte : ses clés (M31.12). */
-  etiquettes?: readonly string[];
 };
 
 /**
@@ -79,22 +77,6 @@ function blocInstructionsLecture(
   ];
 }
 
-/** Étiquettes montrées au plus : au-delà, le registre n'aide plus à choisir. */
-export const ETIQUETTES_MONTREES = 60;
-
-/** Le registre d'étiquettes du compte, trié — rien quand il est vide. */
-function blocEtiquettesLecture(etiquettes: readonly string[]): string[] {
-  if (etiquettes.length === 0) return [];
-  const cles = [...etiquettes]
-    .sort((a, b) => a.localeCompare(b, "fr"))
-    .slice(0, ETIQUETTES_MONTREES);
-  return [
-    ``,
-    `## Registre d'étiquettes`,
-    `Les seules clés permises dans « etiquettes » : ${cles.join(", ")}.`,
-  ];
-}
-
 /** Ordre CANONIQUE des secteurs, et le mot que le modèle en lit. */
 const SECTEURS: readonly [Exclude<Secteur, "other">, string][] = [
   ["food", "restauration et métiers de bouche"],
@@ -121,7 +103,6 @@ export function blocCompteLecture(compte: CompteLecture): string {
       ? `Les dossiers du dirigeant, par leur chemin (un dossier rangé dans un autre s'écrit « Père › Fils »). Le champ « dossier » de ta sortie doit être l'un de ces chemins, EXACTEMENT, ou null.`
       : `Ce compte n'a encore aucun dossier : laisse « dossier » à null.`,
     ...dossiers,
-    ...blocEtiquettesLecture(compte.etiquettes ?? []),
     ...blocInstructionsLecture(compte.instructionsGenerales),
     ...blocInstructionsLecture(
       (compte.instructionsDossiers ?? []).map((i) => ({

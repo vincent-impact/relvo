@@ -10,7 +10,7 @@ import {
 import { Actor, ChannelType, SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { contactDisplayName } from "./contacts";
-import { PAS_UNE_TRACE, PIECE_DE_FIL_SELECT } from "./attachments";
+import { PAS_UNE_TRACE } from "./attachments";
 import { loadFolderTree, presentationDe } from "./folders";
 import { resolveReplyTargets } from "./brouillon";
 import { countUnsortedConversations } from "./conversations";
@@ -514,10 +514,9 @@ export async function enrichSubjects(
 }
 
 /**
- * Détail complet d'un sujet pour sa fiche (M9.5) : sujet + dossier + contacts +
- * messages (avec canal, expéditeur, pièces jointes) + tâches + journal + PJ +
- * brouillon Relvo en attente. Réutilisable par le worker M7. Renvoie null si
- * le sujet n'appartient pas au tenant (le client est déjà scopé).
+ * Le détail d'un sujet pour sa fiche (M9.5) : le sujet et son dossier, ses
+ * contacts, ses tâches et ses pièces jointes. Renvoie null si le sujet
+ * n'appartient pas au tenant (le client est déjà scopé).
  */
 export async function getSubjectDetail(db: TenantDb, id: string) {
   const subject = await db.subject.findFirst({
@@ -526,88 +525,57 @@ export async function getSubjectDetail(db: TenantDb, id: string) {
   });
   if (!subject) return null;
 
-  const [contactsRaw, messagesRaw, tasks, events, attachments, draft] =
-    await Promise.all([
-      subject.contactIds.length
-        ? db.contact.findMany({
-            where: { id: { in: subject.contactIds } },
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              company: true,
-            },
-          })
-        : Promise.resolve(
-            [] as {
-              id: string;
-              firstName: string | null;
-              lastName: string;
-              company: string | null;
-            }[],
-          ),
-      db.message.findMany({
-        where: { subjectId: id },
-        orderBy: { createdAt: "asc" },
-        include: {
-          channel: { select: { type: true } },
-          senderContact: { select: { firstName: true, lastName: true } },
-          attachments: { select: PIECE_DE_FIL_SELECT },
-        },
-      }),
-      db.task
-        .findMany({
-          where: { subjectId: id, status: { not: TaskStatus.deleted } },
-          orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
+  const [contactsRaw, tasks, attachments] = await Promise.all([
+    subject.contactIds.length
+      ? db.contact.findMany({
+          where: { id: { in: subject.contactIds } },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            company: true,
+          },
         })
-        // Les tâches se lisent comme un FIL, la plus récente en tête : par
-        // échéance, et par date de création pour celles qui n'en ont pas
-        // (retour du 2026-09-16 — relire les tâches doit aider à s'y
-        // retrouver). Une seule clé, calculée ici : l'ORM ne sait pas ordonner
-        // sur « échéance sinon création ».
-        .then((rows) =>
-          [...rows].sort(
-            (a, b) =>
-              (b.startDate ?? b.createdAt).getTime() -
-                (a.startDate ?? a.createdAt).getTime() ||
-              b.createdAt.getTime() - a.createdAt.getTime(),
-          ),
+      : Promise.resolve(
+          [] as {
+            id: string;
+            firstName: string | null;
+            lastName: string;
+            company: string | null;
+          }[],
         ),
-      db.eventLog.findMany({
-        where: { subjectId: id },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-      }),
-      // Par référence au message (cf. `enrichSubjects`).
-      // Sans les traces : un autocollant n'est pas un document du sujet.
-      db.attachment.findMany({
-        where: { message: { is: { subjectId: id } }, ...PAS_UNE_TRACE },
-        orderBy: { createdAt: "desc" },
-      }),
-      db.action.findFirst({
-        where: {
-          subjectId: id,
-          status: ActionStatus.open,
-          type: "send_message",
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-    ]);
+    db.task
+      .findMany({
+        where: { subjectId: id, status: { not: TaskStatus.deleted } },
+        orderBy: [{ startDate: "desc" }, { createdAt: "desc" }],
+      })
+      // Les tâches se lisent comme un FIL, la plus récente en tête : par
+      // échéance, et par date de création pour celles qui n'en ont pas
+      // (retour du 2026-09-16 — relire les tâches doit aider à s'y
+      // retrouver). Une seule clé, calculée ici : l'ORM ne sait pas ordonner
+      // sur « échéance sinon création ».
+      .then((rows) =>
+        [...rows].sort(
+          (a, b) =>
+            (b.startDate ?? b.createdAt).getTime() -
+              (a.startDate ?? a.createdAt).getTime() ||
+            b.createdAt.getTime() - a.createdAt.getTime(),
+        ),
+      ),
+    // Par référence au message (cf. `enrichSubjects`).
+    // Sans les traces : un autocollant n'est pas un document du sujet.
+    db.attachment.findMany({
+      where: { message: { is: { subjectId: id } }, ...PAS_UNE_TRACE },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
-  // On recompose un `name` d'affichage (« Prénom Nom ») pour garder l'API stable
-  // côté consommateurs (fiche sujet, bulles de messages) après la séparation
-  // prénom/nom du modèle Contact.
+  // On recompose un `name` d'affichage (« Prénom Nom »).
   const contacts = contactsRaw.map((c) => ({
     id: c.id,
     name: contactDisplayName(c),
     company: c.company,
   }));
-  const messages = messagesRaw.map((m) => ({
-    ...m,
-    senderContact: m.senderContact
-      ? { name: contactDisplayName(m.senderContact) }
-      : null,
-  }));
 
-  return { subject, contacts, messages, tasks, events, attachments, draft };
+  return { subject, contacts, tasks, attachments };
 }

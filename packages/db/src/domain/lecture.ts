@@ -58,8 +58,6 @@ export type LectureAccountProjection = {
    * range (M31.12).
    */
   instructionsDossiers: { dossier: string; titre: string; contenu: string }[];
-  /** Le registre d'étiquettes du compte : ses clés, triées (M31.12). */
-  etiquettes: string[];
 };
 
 /** Le compte tel que la lecture le lit — cinq lectures, aucune écriture. */
@@ -67,7 +65,7 @@ export async function getLectureAccount(
   db: TenantDb,
   accountId: string,
 ): Promise<LectureAccountProjection> {
-  const [account, folders, channels, instructions, labels] = await Promise.all([
+  const [account, folders, channels, instructions] = await Promise.all([
     db.account.findUnique({
       where: { id: accountId },
       select: { firstName: true, lastName: true, sectors: true },
@@ -109,9 +107,6 @@ export async function getLectureAccount(
       },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
-    // Le registre entier, candidates comprises : une candidate reprise par
-    // un second sujet devient active (04 §10) — le modèle doit la voir.
-    db.label.findMany({ select: { key: true }, orderBy: { key: "asc" } }),
   ]);
   const compte = assertFound(account, "Compte");
   const description = new Map(folders.map((f) => [f.id, f.description]));
@@ -137,7 +132,6 @@ export async function getLectureAccount(
           contenu: i.content ?? "",
         })),
     ),
-    etiquettes: labels.map((l) => l.key),
   };
 }
 

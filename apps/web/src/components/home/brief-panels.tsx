@@ -20,8 +20,8 @@ import type { CachedAwaitingSubject } from "@/server/cached";
 // grammaire d'en-tête sur l'écran. Le chiffre est au corps d'un INDICATEUR
 // (28 px, le même que les cellules de Sujets ou du Calendrier), jamais plus
 // gros que le prénom : ce qui attend le dirigeant prime sur ce qui s'est passé,
-// et la taille des caractères doit le dire aussi. La carte est une porte vers
-// le Bilan : le chevron le montre.
+// et la taille des caractères doit le dire aussi. La carte ne mène nulle part :
+// elle se lit, elle ne se touche pas.
 
 export function ActivityPanel({ activity }: { activity: BriefActivity }) {
   const cells = [
@@ -32,10 +32,7 @@ export function ActivityPanel({ activity }: { activity: BriefActivity }) {
   return (
     <section aria-label="Activité">
       <ZoneHeading label="Activité" hint="7 derniers jours" />
-      <Link
-        href="/bilan"
-        className="mx-4 flex items-center rounded-(--rayon-carte) border border-(--filet) bg-white py-2.5 pr-3 pl-3.5 shadow-carte active:bg-(--fond-enfonce)"
-      >
+      <div className="mx-4 flex items-center rounded-(--rayon-carte) border border-(--filet) bg-white py-2.5 pr-3 pl-3.5 shadow-carte">
         {cells.map((c, i) => (
           <div
             key={c.label}
@@ -54,8 +51,7 @@ export function ActivityPanel({ activity }: { activity: BriefActivity }) {
             </div>
           </div>
         ))}
-        <ChevronRight className="size-4 flex-none text-(--gris-clair)" />
-      </Link>
+      </div>
     </section>
   );
 }

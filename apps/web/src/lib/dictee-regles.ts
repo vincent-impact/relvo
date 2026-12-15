@@ -78,12 +78,3 @@ export function typeAudioSupporte(
   }
   return null;
 }
-
-/** L'extension d'un fichier d'enregistrement, pour la feuille de partage. */
-export function extensionAudio(mimeType: string): string {
-  if (mimeType.startsWith("audio/mp4")) return "m4a";
-  if (mimeType.startsWith("audio/webm")) return "webm";
-  if (mimeType.startsWith("audio/ogg")) return "ogg";
-  if (mimeType.startsWith("audio/wav")) return "wav";
-  return "bin";
-}

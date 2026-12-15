@@ -408,8 +408,7 @@ dit de quoi il s'agit et jamais ce qu'il y a à faire. La fiche montre la descri
 existe, sinon le résumé de Relvo signalé comme tel ; l'utilisateur qui corrige écrit dans la
 description, et sa version l'emporte sur toutes les relectures suivantes.
 
-Les **étiquettes** sont un tableau de clés du registre du compte (cf. `Label`), attribuées par
-Relvo seul. Le **dossier proposé** est un nom libre, renseigné quand aucun dossier existant ne
+Le **dossier proposé** est un nom libre, renseigné quand aucun dossier existant ne
 convient : c'est de l'accumulation de ces propositions que naît un dossier nouveau (cf. `04 §10`).
 
 **« Proche de »** désigne le sujet dont celui-ci est **voisin** : à son ouverture, la lecture a
@@ -698,22 +697,6 @@ Une instruction peut naître d'une **correction** : quand l'utilisateur reclasse
 écarte une tâche et dit pourquoi, son explication devient une instruction du dossier. Elle garde
 alors la référence de l'**sujet qui l'a provoquée** — nullable, la plupart des instructions étant
 écrites directement.
-
-## Label
-
-Une **étiquette** : un marqueur thématique attribué à le sujet par Relvo, qui **traverse les
-dossiers**. Le dossier est le périmètre de mémoire que l'utilisateur contrôle ; l'étiquette est
-une facette que Relvo tient pour lui-même — pour retrouver un précédent hors du dossier, filtrer,
-et poser des analogies que ni le contact ni la date ne suggèrent.
-
-Le registre est **par compte**. Une étiquette porte une clé normalisée — unique par compte —, un
-libellé, une **origine** — amorcée par un socle de secteur, ou proposée par Relvo — et un
-**statut** : candidate tant qu'un seul sujet la porte, active dès qu'une seconde la reprend.
-
-⚠️ **L'utilisateur n'écrit jamais une étiquette.** Il peut filtrer dessus, jamais en saisir : un
-vocabulaire à deux mains diverge en quelques semaines, et une étiquette portée par un seul sujet
-ne relie rien. Le comportement — attribution, promotion, choix dans le registre — fait foi dans
-`04 §10` et `05 §9`.
 
 ## RelvoQuestion
 

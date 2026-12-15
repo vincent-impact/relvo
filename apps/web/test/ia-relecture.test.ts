@@ -14,7 +14,6 @@ import type { SortieRelecture } from "@/server/ia/schemas";
 // — la mécanique l'a déjà fait.
 
 const cadre: CadreRelecture = {
-  registre: ["retard-livraison", "contrat"],
   precedents: [
     { reference: "SUB-0050", titre: "Rupture sauce blanche — avoir" },
   ],
@@ -33,7 +32,6 @@ const sortie: SortieRelecture = {
   },
   resume: "Rupture de sauce blanche, remplacée par la SB-210.",
   taches: [],
-  etiquettes: ["Retard livraison", "hors-registre"],
   priorite: "normal",
   en_attente: true,
   termine: false,
@@ -59,9 +57,8 @@ describe("retenirRelecture", () => {
     expect(retenirRelecture(sortie, cadre)).toMatchObject({
       enAttente: true,
       resolution: "garder",
-      etiquettes: ["retard-livraison"],
       raison: "Le fournisseur a confirmé la livraison.",
-      ecarts: ["étiquette hors registre : hors-registre"],
+      ecarts: [],
     });
     const sansObjet = retenirRelecture(
       { ...sortie, situation: { ...sortie.situation, attente: " " } },
@@ -126,7 +123,6 @@ describe("retenirRelecture", () => {
       },
       { ...cadre, tachesOuvertes: ["verifier l avoir"] },
     );
-    expect(r.etiquettes).toEqual(["retard-livraison"]);
     expect(r.taches.map((t) => t.titre)).toEqual([
       "Réceptionner la livraison",
       "A",
@@ -138,7 +134,6 @@ describe("retenirRelecture", () => {
       "tâche en double : Vérifier l'avoir",
       "tâche en double : Réceptionner la livraison",
       `plafond de ${PLAFOND_TACHES_RELECTURE} tâches : D`,
-      "étiquette hors registre : hors-registre",
     ]);
   });
 

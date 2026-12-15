@@ -30,7 +30,6 @@ const traceFusionSchema = z.object({
   garde: z.object({
     id: z.uuid(),
     status: z.enum(SubjectStatus),
-    labels: z.array(z.string()),
     contactIds: z.array(z.uuid()),
     procheDeId: z.uuid().nullable(),
     closedAt: z.string().nullable(),
@@ -212,7 +211,6 @@ export async function fusionnerSujets(
       await tx.subject.updateMany({
         where: { id: garde.id },
         data: {
-          labels: [...new Set([...garde.labels, ...absorbe.labels])],
           contactIds: [
             ...new Set([...garde.contactIds, ...absorbe.contactIds]),
           ],
@@ -230,7 +228,6 @@ export async function fusionnerSujets(
         garde: {
           id: garde.id,
           status: garde.status,
-          labels: garde.labels,
           contactIds: garde.contactIds,
           procheDeId: garde.procheDeId,
           closedAt: garde.closedAt?.toISOString() ?? null,
@@ -431,7 +428,6 @@ export async function annulerFusion(
         where: { id: garde.id },
         data: {
           status: trace.garde.status,
-          labels: trace.garde.labels,
           contactIds: trace.garde.contactIds,
           procheDeId: trace.garde.procheDeId,
           closedAt: trace.garde.closedAt

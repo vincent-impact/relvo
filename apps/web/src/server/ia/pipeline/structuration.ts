@@ -40,7 +40,7 @@ import { retenirProposition, type CadreRetenue } from "./proposition";
 //   3. Appel de structuration, sortie conforme au schéma ; consigné AVANT
 //      d'être exploité.
 //   4. Retenue de la proposition (`./proposition`, module pur) : plafonds,
-//      dates conformes, provenances résolues, étiquettes du registre.
+//      dates conformes, provenances résolues.
 //   5. Écriture par le domaine (`applyStructuration`) : situation, résumé,
 //      tâches par la primitive, contact selon son statut, journal avec la
 //      proposition intégrale.
@@ -68,7 +68,6 @@ export type ResultatStructuration = {
 /** Le cadre de retenue, depuis la projection : ce que le modèle a eu sous les yeux. */
 export function cadreDeRetenue(p: StructurationProjection): CadreRetenue {
   return {
-    registre: p.compte.etiquettes,
     precedents: p.precedents.map((x) => ({
       reference: x.reference,
       titre: x.titre,
@@ -105,7 +104,6 @@ export function entreesDuContexte(p: StructurationProjection): {
       reference: p.sujet.reference,
       titre: p.sujet.titre,
       domaine: p.sujet.domaine,
-      etiquettes: p.sujet.etiquettes,
       statut: p.sujet.statut,
       priorite: p.sujet.priorite,
       enAttente: p.sujet.enAttente,
@@ -220,13 +218,10 @@ export async function structurerSujet(args: {
             email: retenue.contact.email,
           }
         : null,
-      labels: retenue.etiquettes,
       proposedFolder: retenue.domainePropose,
-      // La proposition intégrale — étiquette nouvelle, questions et écarts
-      // compris : ce que M17 relira (05 §9.1).
+      // La proposition intégrale — questions et écarts compris (05 §9.1).
       proposal: {
         sortie,
-        etiquetteNouvelle: retenue.etiquetteNouvelle,
         questions: retenue.questions,
         ecarts: retenue.ecarts,
       },

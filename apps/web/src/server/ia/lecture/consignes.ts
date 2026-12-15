@@ -15,7 +15,7 @@ import { CONSIGNE_DECISIONS } from "../contexte/profils";
 // le compte et ses dossiers ouvrent le message suivant (`./compte`).
 //
 // Ce que le second appel écrivait à l'ouverture d'un sujet est réparti ici
-// (M31.12) : étiquettes, dossier proposé et question à l'ouverture, l'urgence
+// (M31.12) : dossier proposé et question à l'ouverture, l'urgence
 // à l'action, l'attente à la résolution, le contact à la mémoire.
 
 // prettier-ignore
@@ -59,7 +59,7 @@ Réponds false quand UNE SEULE action règle la question et que rien n'est bloqu
 Dans le doute, false. Une conversation personnelle ou indésirable ne mérite jamais de sujet. critere est null si merite_sujet est false.
 Les INSTRUCTIONS DU DIRIGEANT, données avec le compte quand il en a écrit, précisent ces critères pour son activité : quand elles disent ce qui mérite ou non d'être suivi, elles priment.
 titre_sujet et dossier — si merite_sujet : le titre du sujet à ouvrir (orienté métier, 60 caractères au plus) et le chemin EXACT d'un dossier du compte. Sinon null.
-À l'ouverture d'un sujet seulement, sinon vide ou null : etiquettes — les clés du REGISTRE D'ÉTIQUETTES du compte qui s'appliquent, et aucune autre. dossier_propose — si AUCUN dossier du compte ne convient, un nom court pour celui qui manque. question — si une information manque pour bien suivre ce sujet (qui est cet interlocuteur, de quel chantier il s'agit), la question à poser au dirigeant, en une phrase.
+À l'ouverture d'un sujet seulement, sinon null : dossier_propose — si AUCUN dossier du compte ne convient, un nom court pour celui qui manque. question — si une information manque pour bien suivre ce sujet (qui est cet interlocuteur, de quel chantier il s'agit), la question à poser au dirigeant, en une phrase.
 Les INSTRUCTIONS D'UN DOSSIER, données avec le compte, valent pour ce qui s'y range.
 
 QUESTION 4 — ACTION : y a-t-il quelque chose à faire ?

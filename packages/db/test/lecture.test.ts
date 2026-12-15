@@ -77,7 +77,6 @@ describe("getLectureAccount", () => {
       ],
       instructionsGenerales: [],
       instructionsDossiers: [],
-      etiquettes: [],
     });
     // Deux lectures du même compte : la même partie fixe, à l'octet.
     expect(await getLectureAccount(db, account.id)).toEqual(compte);
@@ -123,19 +122,6 @@ describe("getLectureAccount", () => {
         titre: "Sauces",
         contenu: "Toujours demander le BL.",
       },
-    ]);
-    // Le registre d'étiquettes du compte, par clé.
-    await prisma.label.createMany({
-      data: ["litige", "devis"].map((key) => ({
-        accountId: account.id,
-        key,
-        label: key,
-        origin: "relvo" as const,
-      })),
-    });
-    expect((await getLectureAccount(db, account.id)).etiquettes).toEqual([
-      "devis",
-      "litige",
     ]);
   });
 

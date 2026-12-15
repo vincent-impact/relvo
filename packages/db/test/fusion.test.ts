@@ -82,7 +82,7 @@ async function decor(c: Compte) {
   });
   await prisma.subject.update({
     where: { id: ancien.subjectId },
-    data: { openedAt: ilYA(300), labels: ["export"] },
+    data: { openedAt: ilYA(300) },
   });
   const m2 = await mail(c, "marc@transport.fr", "Devis Toronto", 60);
   const recent = await attacherMessages(c.db, {
@@ -92,7 +92,7 @@ async function decor(c: Compte) {
   });
   await prisma.subject.update({
     where: { id: recent.subjectId },
-    data: { procheDeId: ancien.subjectId, labels: ["devis"] },
+    data: { procheDeId: ancien.subjectId },
   });
   const tache = await createTask(c.db, {
     title: "Relire le devis du transporteur",
@@ -183,7 +183,6 @@ describe("deux sujets proches", () => {
     const garde = await c.db.subject.findFirstOrThrow({
       where: { id: ancien.subjectId },
     });
-    expect(garde.labels.sort()).toEqual(["devis", "export"]);
   });
 
   it("un sujet validé qui absorbe un sujet ouvert se rouvre ; un sujet fermé ne se fusionne pas", async () => {

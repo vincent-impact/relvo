@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   // Meta standard (Android/Chrome) — Next n'émet que la variante apple via
-  // appleWebApp ; on ajoute l'équivalent générique pour coller à la maquette et
-  // éviter l'avertissement de dépréciation de Chrome.
+  // appleWebApp ; on ajoute l'équivalent générique pour éviter
+  // l'avertissement de dépréciation de Chrome.
   other: { "mobile-web-app-capable": "yes" },
   icons: {
     icon: "/relvo-icon-192.png",
