@@ -1,16 +1,3 @@
----
-id: M30
-public: true
-ordre_public: 27
-titre_client: Une conversation par personne
-resume_client: >
-  Tous vos échanges avec une même personne tiennent dans une seule conversation par canal, quel
-  que soit l'objet de ses e-mails. Chaque conversation garde en tête de quoi vous parliez en
-  dernier, et porte ses propres tâches, même celles qui ne relèvent d'aucun sujet.
-statut: en-cours
-debut: 2026-12-02
----
-
 # M30 — Une conversation par personne
 
 **Objectif** — que la conversation devienne « avec qui je parle, par où », garde une mémoire

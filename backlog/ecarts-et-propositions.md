@@ -2280,6 +2280,23 @@ ligne ou qu'un brouillon arrive : le champ prend toute la largeur et les boutons
 une rangée sous le texte. On revient en compact quand le champ est vide. Pendant la rédaction
 par Relvo, le champ montre des lignes qui respirent, pas un vide figé.
 
+### Le suivi de projet du client est retiré
+
+**`tranché`** par le dirigeant · Le 2026-12-15, en ouverture d'un allègement des mécaniques
+devenues inutiles : la page de suivi (M15) ne sert plus.
+
+**Retiré** : la route publique `/suivi/[token]` et son jeton, les deux scripts de génération et
+leur branchement avant `dev` et `build`, `CHANGELOG.md`, la reprise écrite à la main, la
+spécification, la maquette ; et les deux conventions qui n'existaient que pour elle — le pied
+`Client:` des commits `feat` et `fix`, et le frontmatter des épiques.
+
+**Le frontmatter part en entier**, statut et dates compris : seul le générateur le lisait et le
+validait. Sans lui, c'était un inventaire tenu par la vigilance. L'état d'une épique se lit dans
+`product-backlog.md` ; les dates restent dans l'historique du dépôt.
+
+**Ce que le retrait laisse ouvert** : M13.6 (« Relvo dit ce qui a changé ») comptait lire le
+journal du client — sa source est à redéfinir avant de le construire.
+
 ---
 
 ## Propositions

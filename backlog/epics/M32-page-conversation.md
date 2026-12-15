@@ -1,15 +1,3 @@
----
-id: M32
-public: true
-ordre_public: 29
-titre_client: La page d'une conversation
-resume_client: >
-  Chaque conversation a sa page : le fil, ses tâches et ses sujets. Vous voyez d'un coup d'œil de
-  quoi il est question, vous répondez d'où vous êtes, et vous corrigez le rangement d'un message
-  à un seul endroit. La liste dit ce qui attend une action de vous et ce qui reste à classer.
-statut: a-faire
----
-
 # M32 — La page d'une conversation
 
 **Objectif** — que la page d'une conversation ressemble à la fiche d'un sujet vue de l'autre

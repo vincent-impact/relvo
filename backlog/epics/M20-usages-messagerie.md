@@ -1,15 +1,3 @@
----
-id: M20
-public: true
-ordre_public: 18
-titre_client: La messagerie au quotidien
-resume_client: >
-  Dicter un message plutôt que le taper, envoyer une photo ou un fichier, écouter et lire les
-  messages vocaux reçus, en laisser un à votre tour, mettre un visage sur un contact. Tout ce qui
-  rend la messagerie de Relvo aussi naturelle que celle de votre téléphone.
-statut: a-faire
----
-
 # M20 — Les usages de la messagerie
 
 **Objectif** — rendre à la messagerie de Relvo les gestes qu'un dirigeant a déjà sur son

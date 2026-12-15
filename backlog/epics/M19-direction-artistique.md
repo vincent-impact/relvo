@@ -1,17 +1,3 @@
----
-id: M19
-public: true
-ordre_public: 12
-titre_client: Nouvelle apparence et premiers pas guidés
-resume_client: >
-  Une interface plus légère et plus lisible, choisie parmi plusieurs directions visuelles
-  comparées sur de vrais écrans. Et des premiers pas accompagnés : Relvo vous guide à travers
-  l'application au lieu de vous laisser devant des écrans vides.
-statut: termine
-debut: 2026-10-12
-fin: 2026-10-15
----
-
 # M19 — Direction artistique, allègement et prise en main
 
 **Objectif** — donner à Relvo l'apparence d'un **bijou qu'on prend en main** : une direction
@@ -19,8 +5,7 @@ artistique choisie parmi **quatre** comparées sur de vrais écrans, des écrans
 ne porter que ce qui sert, et un **langage de mouvement** qui accompagne les premiers pas. La
 disposition générale ne bouge pas : ce chantier habille et allège, il ne redessine pas les flux.
 
-**Dépendances** : M18 (la disposition sur laquelle on habille ; une seule épique publique peut
-être « en cours » à la fois, cf. `suivi-client.md`). **Débloque** M10 (la surface de l'échange
+**Dépendances** : M18 (la disposition sur laquelle on habille). **Débloque** M10 (la surface de l'échange
 se construit dans la direction retenue) et M13.2 (la prise en main consomme le langage de
 mouvement et les composants de premiers pas livrés ici).
 

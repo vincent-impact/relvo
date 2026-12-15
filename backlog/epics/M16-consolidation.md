@@ -1,17 +1,3 @@
----
-id: M16
-public: true
-ordre_public: 9
-titre_client: Consolidation
-resume_client: >
-  Reprendre l'application après les premiers retours d'usage : simplification des gestes,
-  corrections d'affichage, et mise en place de contrôles automatiques qui vérifient la
-  qualité à chaque mise en ligne.
-statut: termine
-debut: 2026-09-01
-fin: 2026-09-12
----
-
 # M16 — Consolidation
 
 **Objectif** — remettre le dépôt et l'application en état après six semaines d'arrêt et les

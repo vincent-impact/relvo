@@ -1,18 +1,3 @@
----
-id: M28
-public: true
-ordre_public: 25
-titre_client: Vos sujets et vos dossiers sur une seule page
-resume_client: >
-  La page Sujets montre désormais deux vues de la même matière : la liste, comme avant, et
-  l'arborescence de vos dossiers avec leurs sujets dedans. Une pastille sur un dossier vous dit
-  combien de ses sujets ont bougé depuis votre dernier passage. Vos instructions générales se
-  donnent maintenant directement à Relvo.
-statut: termine
-debut: 2026-11-15
-fin: 2026-11-24
----
-
 # M28 — Sujets : une page, deux vues
 
 **Objectif** — une seule porte vers les sujets et les dossiers. La page Sujets garde sa liste à

@@ -1,17 +1,3 @@
----
-id: M18
-public: true
-ordre_public: 11
-titre_client: Nouvel accueil et navigation simplifiée
-resume_client: >
-  Une page d'accueil qui dit ce que Relvo a fait depuis votre dernière visite, ce qui vous attend
-  aujourd'hui et ce qui attend votre réponse. Relvo au centre de la barre du bas, un menu pour le
-  reste, et une page Bilan pour voir ce que Relvo fait pour vous.
-statut: termine
-debut: 2026-09-22
-fin: 2026-10-15
----
-
 # M18 — Disposition générale
 
 **Objectif** — mettre l'interface au diapason de la posture produit : **quatre vues, Relvo au

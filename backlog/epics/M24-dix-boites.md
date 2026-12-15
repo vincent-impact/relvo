@@ -1,15 +1,3 @@
----
-id: M24
-public: true
-ordre_public: 21
-titre_client: Dix boîtes e-mail par compte
-resume_client: >
-  Vous confiez à Relvo toutes vos boîtes — jusqu'à dix par compte — sans que chacune coûte
-  un abonnement. Relvo lit vos boîtes Gmail en direct, et WhatsApp continue comme aujourd'hui.
-statut: partiel
-debut: 2026-10-28
----
-
 # M24 — Dix boîtes par compte
 
 **Objectif** — qu'un compte confie **au moins dix boîtes e-mail** à Relvo, exigence première

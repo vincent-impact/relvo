@@ -27,7 +27,6 @@ const ROUTES_PUBLIQUES = [
   "/mot-de-passe-oublie",
   "/reinitialiser-mot-de-passe",
   "/verifier-email",
-  "/suivi",
   // Le site (M24.10) : présentation et pages légales, lues par Google aussi.
   "/site",
   "/confidentialite",
@@ -91,11 +90,11 @@ describe("refus par défaut du proxy d'authentification", () => {
   });
 
   it("ouvre les sous-chemins d'une route publique, pas ses homographes", () => {
-    // `/suivi/<jeton>` doit passer — c'est la page de suivi elle-même.
-    expect(passe("/suivi/un-jeton-quelconque", null)).toBe(true);
-    // `/suivix` n'est PAS `/suivi` : un préfixe ne doit pas ouvrir un voisin.
-    expect(passe("/suivix", null)).toBe(false);
-    expect(passe("/suivi-interne", null)).toBe(false);
+    // `/inscription/attente` doit passer — c'est une page du tunnel.
+    expect(passe("/inscription/attente", null)).toBe(true);
+    // `/sitex` n'est PAS `/site` : un préfixe ne doit pas ouvrir un voisin.
+    expect(passe("/sitex", null)).toBe(false);
+    expect(passe("/site-interne", null)).toBe(false);
   });
 
   it("ne laisse passer AUCUNE autre racine que celles déclarées", () => {

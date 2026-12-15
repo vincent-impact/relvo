@@ -1,15 +1,3 @@
----
-id: M33
-public: true
-ordre_public: 30
-titre_client: Vos tâches, d'un coup d'œil
-resume_client: >
-  Une tâche s'ouvre sur l'essentiel : ce qu'il faut faire, pour quand, de quelle conversation
-  elle vient, et la réponse que Relvo vous suggère. Le calendrier se resserre sur trois vues —
-  aujourd'hui, à faire, en retard — et « à faire » rassemble enfin toutes vos tâches sans date.
-statut: a-faire
----
-
 # M33 — Les tâches et le calendrier
 
 **Objectif** — que les tâches sans sujet et sans date aient une place, et que la feuille d'une

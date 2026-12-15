@@ -176,13 +176,12 @@ describe("design tokens — l'inventaire de 01-tokens.md", () => {
 // exceptions durables sont nommées avec leur raison.
 const EXCEPTIONS_DURABLES = new Set([
   "src/components/layout/relvo-logo.tsx", // le logo est une marque : ses blancs sont les siens
-  "src/app/(public)/site/site.module.css", // le site (M24.10), lu hors de l'application : ses tokens scopés et son mode sombre, comme le suivi client
+  "src/app/(public)/site/site.module.css", // le site (M24.10), lu hors de l'application : ses tokens scopés et son mode sombre
   "src/components/auth/google-button.tsx", // les couleurs du G sont celles de Google
   "src/app/manifest.ts", // le manifeste PWA est lu hors CSS
   "src/app/(shell)/layout.tsx", // themeColor, lu hors CSS
   "src/lib/email.ts", // HTML d'e-mail sortant : aucune feuille de style de l'app n'y est chargée
   "src/components/conversations/email-html-frame.tsx", // feuille injectée dans l'iframe isolée d'un e-mail reçu : les variables de l'app n'y existent pas
-  "src/app/(public)/suivi/[token]/suivi.module.css", // la page de suivi se lit HORS de l'application, avec sa propre feuille
 ]);
 const RESTE_A_MIGRER: string[] = [];
 
@@ -288,7 +287,7 @@ describe("design tokens — le mouvement passe par les tokens", () => {
       ],
     ];
     for (const p of fichiersSource(join(ROOT, "src"))) {
-      if (p.endsWith("globals.css") || p.endsWith("suivi.module.css")) continue;
+      if (p.endsWith("globals.css")) continue;
       const src = readFileSync(p, "utf8");
       for (const [re, raison] of motifs) {
         if (re.test(src)) fautifs.push(`${relative(ROOT, p)} : ${raison}`);

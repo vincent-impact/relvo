@@ -559,7 +559,7 @@ comme un tic d'interface générée est ici une décision de direction.
 - **Do** faire pointer chaque phrase de Relvo vers sa preuve (lien ou sous-carte).
 - **Do** prendre toute valeur dans `globals.css` : le test des tokens refuse une couleur
   hexadécimale dans un composant, hors les exceptions qu'il nomme (logo, bouton Google,
-  manifeste, e-mail sortant, page publique de suivi).
+  manifeste, e-mail sortant, site public).
 - **Do** interroger le registre shadcn avant d'écrire une primitive, et composer sur Base UI
   (`render`, jamais `asChild`).
 - **Do** prendre tout pictogramme dans `shared/picto.tsx` (plein) et ne demander à lucide qu'un

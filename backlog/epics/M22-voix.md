@@ -1,16 +1,3 @@
----
-id: M22
-public: true
-ordre_public: 19
-titre_client: Parler à Relvo
-resume_client: >
-  Dicter votre demande à Relvo plutôt que la taper : vous maintenez le micro, vous parlez, vous
-  relâchez, et Relvo reçoit votre demande. Pour la cuisine et le chantier, où l'on n'écrit pas.
-statut: termine
-debut: 2026-10-19
-fin: 2026-11-01
----
-
 # M22 — Parler à Relvo
 
 **Objectif** — la **voix comme entrée de l'échange** : on maintient le disque de dictée du

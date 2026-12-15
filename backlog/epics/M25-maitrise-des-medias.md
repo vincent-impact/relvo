@@ -1,16 +1,3 @@
----
-id: M25
-public: true
-ordre_public: 22
-titre_client: Les photos et vidéos reçues, sans encombrer
-resume_client: >
-  Relvo garde ce qui sert à un sujet et va rechercher le reste à la source quand vous le
-  demandez. Les conversations en sourdine ne pèsent rien, et l'espace de chaque compte est
-  surveillé.
-statut: partiel
-debut: 2026-11-24
----
-
 # M25 — La maîtrise des médias
 
 **Objectif** — que les photos et vidéos reçues par la messagerie **ne saturent pas le

@@ -384,10 +384,8 @@ mot dit ce que le geste fait vraiment.
 
 **Suivi de projet**
 
-33. **La page de suivi du client est alimentée par une LISTE BLANCHE de champs structurés, jamais
-    par de la prose extraite.** Le générateur lit le **frontmatter** des épiques et le journal des
-    versions, et **n'ouvre jamais le corps d'un fichier**. Rien de `conception/`, du registre des
-    écarts, des pièges ou des sprints n'est publiable. → détail : `../backlog/suivi-client.md`.
+33. **Périmé.** ~~La page de suivi du client est alimentée par une liste blanche de champs
+    structurés.~~ Il n'y a plus de page de suivi ; rien du dépôt n'est publié vers le client.
 
 **Disposition**
 

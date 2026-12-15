@@ -1,16 +1,3 @@
----
-id: M31
-public: true
-ordre_public: 28
-titre_client: Relvo range message par message
-resume_client: >
-  Relvo ne range plus une conversation entière dans un sujet. Il lit chaque message : continue-t-il
-  ce dont vous parliez, concerne-t-il un sujet déjà ouvert ailleurs, en mérite-t-il un nouveau ?
-  Les sujets ne se mélangent plus, et une simple demande devient une tâche sans encombrer vos
-  sujets.
-statut: a-faire
----
-
 # M31 — La lecture en cinq questions
 
 **Objectif** — qu'une seule lecture par message (ou par salve) remplace le tri, la structuration et la relecture,

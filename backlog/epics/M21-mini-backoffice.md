@@ -1,11 +1,3 @@
----
-id: M21
-public: false
-statut: termine
-debut: 2026-10-19
-fin: 2026-10-19
----
-
 # M21 — Mini backoffice
 
 **Objectif** — ce qu'il faut pour **ouvrir l'alpha** : voir qui utilise Relvo, ce que chaque compte

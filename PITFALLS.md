@@ -162,7 +162,7 @@ d'une option lisant la configuration.
 
 ### #48 — Une page qui défile par le document ne peut PAS vivre sous le layout racine de l'application
 
-**Symptôme** : une page « hors de l'application » (le suivi client) **ne défile plus sur
+**Symptôme** : une page « hors de l'application » (le site, une page légale) **ne défile plus sur
 mobile** — le doigt glisse, rien ne bouge. Sur ordinateur, tout va bien.
 
 **Cause** : le layout racine de l'application porte un **garde anti-rebond iOS** : un écouteur
@@ -353,22 +353,10 @@ directions de M19.3 se demandent avec le vocabulaire du brief, jamais en une phr
 
 ---
 
-### #57 — Le journal du client régresse en silence si `CHANGELOG.md` n'est pas régénéré après chaque commit `feat`/`fix`
+### #57 — Périmé : le journal du client et sa régénération n'existent plus
 
-**Symptôme** : au démarrage du serveur, `git status` montre `apps/web/src/generated/suivi.json`
-modifié — et le diff **supprime** des jours entiers du journal client. Rien n'a cassé : `predev`
-et `prebuild` régénèrent `suivi.json` depuis `CHANGELOG.md`, et ce dernier, lui, n'est produit
-que par `pnpm changelog` depuis le `git log`. Si les derniers commits `feat`/`fix` ont été
-poussés sans relancer `pnpm changelog`, le `CHANGELOG.md` commité est en retard d'autant, et
-le build de production publie une page de suivi **amputée** des dernières livraisons — alors
-que le `suivi.json` commité, lui, les avait, parce qu'il avait été généré depuis un
-`CHANGELOG.md` local jamais commité.
-
-**Règle** : `pnpm changelog` puis `node scripts/generate-suivi.mjs` après **chaque** commit
-`feat`/`fix`, et les deux fichiers générés partent dans ce commit (amend, le dépôt est tenu
-seul) ou dans le suivant — **jamais après le push**. Un `suivi.json` qui bouge au `pnpm dev`
-sans qu'on ait rien changé est le signal qu'un commit a été oublié : régénérer le CHANGELOG
-d'abord, regarder le diff ensuite.
+Le piège tenait à `CHANGELOG.md` et à `suivi.json`, régénérés à la main avant chaque push. Le
+suivi de projet du client a été retiré : plus rien n'est généré depuis les commits.
 
 ### #58 — Une icône Phosphor passée en ENFANT d'un composant client depuis un composant serveur déclenche « Each child in a list should have a unique key »
 
@@ -676,7 +664,7 @@ d'un paquet : ils changent sans qu'aucun numéro de version ne bouge. Les revér
 documentation de la plateforme, jamais de mémoire. Le piège **#54** relève du **navigateur du
 téléphone** : il se périme avec la version de Chrome, dans le bon sens.
 
-Les pièges **#18, #20, #23, #27, #28, #30, #45, #50, #53, #55, #57, #58, #59, #68, #70, #75, #78** sont des **règles de conception ou d'hygiène** :
+Les pièges **#18, #20, #23, #27, #28, #30, #45, #50, #53, #55, #58, #59, #68, #70, #75, #78** sont des **règles de conception ou d'hygiène** :
 ils ne se périment pas.
 
 > **Quand un piège devient faux, le corriger ici au moment où on s'en aperçoit** — et

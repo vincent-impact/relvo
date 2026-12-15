@@ -1,15 +1,3 @@
----
-id: M11
-public: true
-ordre_public: 13
-titre_client: Connaissances métier
-resume_client: >
-  Vous déposez vos documents de référence et vos consignes — organigramme, procédures, ton de
-  réponse, particularités d'un fournisseur. Relvo s'en sert pour proposer des réponses justes
-  plutôt que génériques.
-statut: a-faire
----
-
 # M11 — Connaissances
 
 **Objectif** — permettre à l'utilisateur d'alimenter la mémoire de Relvo.

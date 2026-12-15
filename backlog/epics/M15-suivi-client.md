@@ -1,15 +1,10 @@
----
-id: M15
-public: false
-ordre_public: 0
-titre_client: Suivi de projet
-resume_client: La page qui vous dit où en est votre projet.
-statut: termine
-debut: 2026-09-08
-fin: 2026-09-08
----
-
 # M15 — Le suivi de projet
+
+> 🗑 **Retirée le 2026-12-15.** La page ne servait plus : la route `/suivi/[token]`, les deux
+> scripts de génération, `CHANGELOG.md`, la spécification, la maquette, le frontmatter des
+> épiques et le pied `Client:` des commits ont été supprimés (`ecarts`, « Le suivi de projet du
+> client est retiré »). Ce qui suit décrit ce qui avait été livré ; les liens vers la
+> spécification et la maquette ne mènent plus nulle part.
 
 **Objectif** — donner au client une page qui répond à « où en est mon projet ? » et
 « qu'est-ce qui a changé dans mon application ? », alimentée par le dépôt, **sans base de

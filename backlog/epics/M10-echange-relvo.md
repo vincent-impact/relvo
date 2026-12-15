@@ -1,17 +1,3 @@
----
-id: M10
-public: true
-ordre_public: 14
-titre_client: Échange avec Relvo
-resume_client: >
-  Demander à Relvo d'agir plutôt que de naviguer dans les écrans : « où en est la commande de
-  sauce ? », « crée-moi une tâche pour lundi », « prépare une réponse à Karim ». Chaque action
-  reste visible et annulable.
-statut: termine
-debut: 2026-10-15
-fin: 2026-10-16
----
-
 # M10 — L'échange avec Relvo
 
 **Objectif** — la **surface d'action principale du produit** : un échange conscient de la page,

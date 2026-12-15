@@ -14,13 +14,6 @@
 éclaté, superséde ou abandonné. Le numéro dit **quand l'épique a été enregistrée**, pas quand le
 travail a eu lieu — M16 en est l'exemple.
 
-## Le frontmatter des épiques
-
-Chaque fichier de `epics/` porte un frontmatter qui alimente la **page de suivi du client**.
-Il fait foi sur ce que le client voit ; sa spécification vit dans
-[`suivi-client.md`](suivi-client.md). ⚠️ **Le corps d'une épique n'est jamais publié** — seul le
-frontmatter l'est.
-
 ## L'ordre
 
 | Épique                                                                     | État                                             | Ce qu'elle débloque             |
@@ -60,7 +53,7 @@ frontmatter l'est.
 | [M12 — Mécanismes transverses](epics/M12-transverses.md)                   | 🟡 partiellement livré au fil de l'eau — M12.11 et M12.12 sont repris par M31 et M32 (2026-12-01) | —                               |
 | [M13 — Onboarding et bêta](epics/M13-onboarding-beta.md)                   | ⬜                                               | mise en service                 |
 | [M14 — Qualité et exploitation](epics/M14-qualite-exploitation.md)         | ⬜                                               | —                               |
-| [M15 — Suivi de projet](epics/M15-suivi-client.md)                         | ✅                                               | la relation client              |
+| [M15 — Suivi de projet](epics/M15-suivi-client.md)                         | 🗑 livrée, puis **retirée le 2026-12-15** — la page ne servait plus | —                               |
 
 ## Le chemin critique
 

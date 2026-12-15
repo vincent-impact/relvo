@@ -1,14 +1,3 @@
----
-id: M26
-public: true
-ordre_public: 23
-titre_client: Le Bilan et l'Usage disent vrai
-resume_client: >
-  Les chiffres du Bilan et de l'Usage sont les vôtres : ce que Relvo a lu, ouvert, préparé pour
-  vous, et la part de votre forfait consommée ce mois-ci.
-statut: a-faire
----
-
 # M26 — Des chiffres vrais
 
 **Objectif** — relier le **Bilan** et l'**Usage** aux données du compte. Les deux pages

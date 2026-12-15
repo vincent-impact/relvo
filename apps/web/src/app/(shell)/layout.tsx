@@ -13,7 +13,7 @@ import "../globals.css";
 // Le dépôt a DEUX layouts racine (groupes de routes) : celui-ci porte la
 // « coquille » de l'application — métadonnées PWA, zoom bloqué, verrou portrait,
 // hauteur de cadre, garde anti-rebond, session — et `(public)` porte les pages
-// vues HORS de l'application (le suivi client), qui ne doivent subir AUCUNE de
+// vues HORS de l'application (le site), qui ne doivent subir AUCUNE de
 // ces contraintes. ⚠️ Le garde anti-rebond annule tout défilement vertical hors
 // d'un conteneur scrollable : une page qui défile par le document ne peut PAS
 // vivre sous ce layout (PITFALLS #48).

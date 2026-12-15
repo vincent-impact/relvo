@@ -40,7 +40,6 @@ compte personnel, **même « en attendant »** — c'est exactement ce qui ne se
 | [`backlog/product-backlog.md`](backlog/product-backlog.md) | L'**ordre**. La définition de chaque item vit dans `backlog/epics/` |
 | [`backlog/definition-of-done.md`](backlog/definition-of-done.md) | Les conditions de clôture d'un item. Non négociables |
 | [`backlog/ecarts-et-propositions.md`](backlog/ecarts-et-propositions.md) | **L'historique des décisions** — le seul endroit du dépôt où il est à sa place |
-| [`backlog/suivi-client.md`](backlog/suivi-client.md) | La **page de suivi du client** : ses sources, sa liste blanche, ce qui n'est **jamais** publié |
 | [`backlog/etudes/`](backlog/etudes/) | Les **études** : un modèle conçu avant d'être construit, avec ses schémas. Elles ne font pas foi — ce qui est livré passe dans `conception/` |
 
 ### La règle d'écriture de `conception/` — non négociable
@@ -133,8 +132,7 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   dans `@relvo/storage/classeur`, **serveur seulement**.
 - **Deux layouts racine, par groupes de routes** : `app/(shell)/` porte la coquille de
   l'application (PWA, verrous de viewport, garde anti-rebond, session) ; `app/(public)/` porte ce
-  qui se lit **hors** de l'application (le suivi client, le **site** `relvo.net` et ses pages
-  légales) et n'hérite d'aucune de ces contraintes.
+  qui se lit **hors** de l'application (le **site** `relvo.net` et ses pages légales) et n'hérite d'aucune de ces contraintes.
   Il n'y a **pas** de layout à la racine de `app/` — une page publique se crée dans `(public)`,
   jamais ailleurs (`PITFALLS.md` #48).
 - **La zone d'administration `/admin` vit dans `(shell)`, hors du groupe `(app)`** : pas de dock,
@@ -228,20 +226,6 @@ M28) — vers Conversations, Calendrier, la vue Dossiers de `/fil` et les quatre
 - **Validation aux frontières**, identifiants opaques.
 - **Doc et code dans le même commit** — nécessaire, **pas suffisant** : voir `PITFALLS.md` #20 et
   la [Definition of Done](backlog/definition-of-done.md).
-- **📣 Pied de message `Client:` sur les commits `feat` et `fix` — OBLIGATOIRE.** Une phrase en
-  langage client, à la deuxième personne, décrivant un **effet observable** — elle est publiée
-  telle quelle sur la page de suivi. `Client: -` pour exclure un commit qui ne concerne pas le
-  client. ⚠️ **Absent, l'entrée n'est PAS publiée** : le journal du client refuse par défaut. Un
-  commit `feat`/`fix` sans pied est donc un trou dans le journal, jamais du jargon envoyé au
-  client — `pnpm changelog` le signale ligne à ligne.
-
-  ```
-  fix(pwa): le clavier Android n'écrase plus le composer
-
-  Client: Sur Android, le clavier n'écrase plus la zone de saisie.
-  ```
-- **Le frontmatter d'une épique se met à jour dans le commit qui change son état** — c'est lui
-  qui alimente la page de suivi. Cf. [`backlog/suivi-client.md`](backlog/suivi-client.md).
 - **🔒 Réflexe registre de composants — le seul piège recopié ici, parce qu'il se déclenche à
   chaque session et AVANT toute écriture de composant.** Dès qu'un composant graphique doit être
   envisagé, la première action est **toujours** d'interroger le registre :

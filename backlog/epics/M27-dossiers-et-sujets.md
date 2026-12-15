@@ -1,18 +1,3 @@
----
-id: M27
-public: true
-ordre_public: 24
-titre_client: Vos dossiers, vos sujets — comme sur votre ordinateur
-resume_client: >
-  Ce qu'on appelait une affaire s'appelle désormais un sujet, et un sujet se range dans un
-  dossier, comme un fichier. La page Dossiers montre toute l'arborescence d'un coup, Général en tête ; un dossier
-  s'ouvre sur sa description, ses dossiers, ses sujets, ses instructions et ses connaissances,
-  avec un bouton pour ajouter chacun ; un sujet se range d'un glissement.
-statut: termine
-debut: 2026-10-27
-fin: 2026-10-27
----
-
 # M27 — Dossiers et sujets
 
 **Objectif** — faire lire l'arbre des dossiers tel qu'il est (M23 l'a construit, l'écran le
