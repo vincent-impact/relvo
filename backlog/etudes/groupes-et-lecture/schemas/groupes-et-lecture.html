@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groupes WhatsApp et lecture</title>
+<meta name="claude:search" content="Page de cadrage d'un chantier de conception : faire lire les groupes WhatsApp par la lecture en cinq questions, comme les autres conversations. Deux schémas comparent le chemin d'un message de groupe aujourd'hui et celui qui est proposé, puis huit points numérotés sont à trancher, chacun avec une proposition et l'autre choix. Document de travail en français, une colonne de lecture, violet et orange.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de lecture étroite ; les deux schémas et la liste des points prennent la largeur. */
+  :root {
+    --bg: #f6f5fa;
+    --surface: #ffffff;
+    --band: #eeecf5;
+    --fg: #1c1a29;
+    --muted: #65627a;
+    --line: #c6c3d6;
+    --ia: #5441c9;
+    --ia-soft: #ebe8fb;
+    --door: #ad4f14;
+    --door-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --door: #f0a26c; --door-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --door: #f0a26c; --door-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding: 40px 16px 72px;
+  }
+  main { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+  .col { max-width: 68ch; }
+  header { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.3; margin: 0; text-wrap: balance; }
+  p { margin: 0 0 10px; }
+  p:last-child { margin-bottom: 0; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); font-size: 13.5px; margin-top: 12px; max-width: 78ch; }
+
+  .bx { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+  .bx-ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.5; }
+  .bx-door { fill: var(--door-soft); stroke: var(--door); stroke-width: 1.5; }
+  .t { fill: var(--fg); font-size: 12.5px; }
+  .tb { fill: var(--fg); font-size: 13px; font-weight: 600; }
+  .th { fill: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; }
+  .tia { fill: var(--ia); font-size: 12.5px; font-weight: 600; }
+  .tdoor { fill: var(--door); font-size: 12.5px; font-weight: 600; }
+  .ln { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+  .ah { fill: var(--muted); }
+
+  .points { display: grid; gap: 14px; }
+  .point { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; grid-template-columns: 34px 1fr; gap: 6px 14px; }
+  .num { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--ia); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .point .body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choix > div { border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  .propose { background: var(--ia-soft); border-left: 3px solid var(--ia); }
+  .autre { background: var(--band); border-left: 3px solid var(--line); }
+  .lab { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .propose .lab { color: var(--ia); }
+  .autre .lab { color: var(--muted); }
+  .ex { color: var(--muted); font-size: 14px; }
+
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .carte { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .carte ul { margin: 8px 0 0; padding-left: 18px; }
+  .carte li { margin-bottom: 6px; }
+  .doute { border-color: var(--door); background: var(--door-soft); }
+
+  @media (max-width: 640px) {
+    .choix, .deux { grid-template-columns: 1fr; }
+    .point { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="col">
+  <span class="eyebrow">Étude · tranchée le 15 décembre 2026</span>
+  <h1>Les groupes WhatsApp passent à la lecture</h1>
+  <p>Un e-mail ou un message d'une personne entre sans sujet, puis la lecture en cinq questions le range sur preuve. Un groupe WhatsApp suit encore l'ancien chemin : le tri, un second appel, la relecture, et l'écoute. L'étude avait laissé ce point ouvert : la lecture d'un groupe et son actualité restaient à dessiner.</p>
+  <p>Cette page montre le chemin d'avant, celui qui a été retenu, et les huit points que le dirigeant a tranchés. Rien de ce qu'elle décrit n'est mesuré : le banc d'essai le dira avant que les comptes ne passent.</p>
+</header>
+
+<section>
+  <h2 class="col">Avant : quatre chemins selon le cas</h2>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 446" role="img" aria-label="Avant, un message de groupe suit un chemin parmi quatre : jugement à la découverte, tri sur mention, lecture du matin ou de la mi-journée, ou entrée d'office dans le sujet qui écoute le groupe.">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+        </defs>
+        <text x="20" y="22" class="th">LE CAS</text>
+        <text x="290" y="22" class="th">CE QUE FAIT RELVO</text>
+        <text x="650" y="22" class="th">CE QUI EN SORT</text>
+
+        <rect x="20" y="36" width="212" height="88" rx="8" class="bx"/>
+        <text x="34" y="74" class="tb">Le groupe n'a jamais</text>
+        <text x="34" y="92" class="tb">été jugé</text>
+        <line x1="234" y1="80" x2="286" y2="80" class="ln" marker-end="url(#a1)"/>
+        <rect x="290" y="36" width="302" height="88" rx="8" class="bx"/>
+        <text x="304" y="74" class="t">Jugé une fois : son titre, sa taille,</text>
+        <text x="304" y="92" class="t">ses derniers messages</text>
+        <line x1="594" y1="80" x2="646" y2="80" class="ln" marker-end="url(#a1)"/>
+        <rect x="650" y="36" width="310" height="88" rx="8" class="bx"/>
+        <text x="664" y="74" class="t">Hors du champ professionnel, sans doute :</text>
+        <text x="664" y="92" class="t">ignoré. Sinon gardé, avec un avis.</text>
+
+        <rect x="20" y="138" width="212" height="88" rx="8" class="bx"/>
+        <text x="34" y="167" class="tb">Vous êtes mentionné,</text>
+        <text x="34" y="185" class="tb">ou on répond à l'un</text>
+        <text x="34" y="203" class="tb">de vos messages</text>
+        <line x1="234" y1="182" x2="286" y2="182" class="ln" marker-end="url(#a1)"/>
+        <rect x="290" y="138" width="302" height="88" rx="8" class="bx"/>
+        <text x="304" y="176" class="t">Tri aussitôt, sur les messages</text>
+        <text x="304" y="194" class="t">autour de la mention</text>
+        <line x1="594" y1="182" x2="646" y2="182" class="ln" marker-end="url(#a1)"/>
+        <rect x="650" y="138" width="310" height="88" rx="8" class="bx"/>
+        <text x="664" y="167" class="t">Un sujet ouvert, puis un second appel pour</text>
+        <text x="664" y="185" class="t">ses tâches. Ou rattaché à un sujet, puis</text>
+        <text x="664" y="203" class="t">relecture. Ou un avis seul.</text>
+
+        <rect x="20" y="240" width="212" height="88" rx="8" class="bx"/>
+        <text x="34" y="278" class="tb">Pas de mention,</text>
+        <text x="34" y="296" class="tb">aucun sujet n'écoute</text>
+        <line x1="234" y1="284" x2="286" y2="284" class="ln" marker-end="url(#a1)"/>
+        <rect x="290" y="240" width="302" height="88" rx="8" class="bx-door"/>
+        <text x="304" y="269" class="t">Attend le matin ou la mi-journée :</text>
+        <text x="304" y="287" class="tdoor">un appel, un seul verdict pour tout</text>
+        <text x="304" y="305" class="t">ce qui s'est dit depuis la dernière fois</text>
+        <line x1="594" y1="284" x2="646" y2="284" class="ln" marker-end="url(#a1)"/>
+        <rect x="650" y="240" width="310" height="88" rx="8" class="bx"/>
+        <text x="664" y="269" class="t">Un sujet au plus, six par compte et par</text>
+        <text x="664" y="287" class="t">lecture. Ou rien. Trois lectures de suite</text>
+        <text x="664" y="305" class="t">hors du champ professionnel : ignoré.</text>
+
+        <rect x="20" y="342" width="212" height="88" rx="8" class="bx"/>
+        <text x="34" y="380" class="tb">Un sujet écoute</text>
+        <text x="34" y="398" class="tb">le groupe</text>
+        <line x1="234" y1="386" x2="286" y2="386" class="ln" marker-end="url(#a1)"/>
+        <rect x="290" y="342" width="302" height="88" rx="8" class="bx-door"/>
+        <text x="304" y="380" class="tdoor">Le message rejoint ce sujet d'office,</text>
+        <text x="304" y="398" class="t">sans avoir été lu</text>
+        <line x1="594" y1="386" x2="646" y2="386" class="ln" marker-end="url(#a1)"/>
+        <rect x="650" y="342" width="310" height="88" rx="8" class="bx"/>
+        <text x="664" y="380" class="t">Le sujet est relu à la fin de la salve,</text>
+        <text x="664" y="398" class="t">jusqu'à ce qu'il soit validé ou fermé.</text>
+      </svg>
+    </div>
+    <figcaption>En orange, les deux endroits où ce chemin range sans preuve. Tant qu'un sujet écoute le groupe de l'équipe, le déjeuner de midi entre dans le sujet de la livraison. Et une lecture du matin rend un seul verdict pour une demi-journée où l'on a parlé de trois choses.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="col">Retenu : un seul chemin, celui de la lecture</h2>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 556" role="img" aria-label="Retenu : un message de groupe entre toujours sans sujet. Relvo le lit aussitôt sur mention, à la fin de la salve si le groupe porte un sujet en cours ou une tâche ouverte, sinon le matin et à la mi-journée. Une lecture en un appel désigne les messages concernés, le code décide, et il en sort un rattachement sur preuve, des tâches, des messages sans sujet et une actualité à jour.">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+        </defs>
+
+        <rect x="290" y="16" width="400" height="50" rx="8" class="bx"/>
+        <text x="490" y="46" text-anchor="middle" class="tb">Un message arrive dans un groupe : il entre sans sujet</text>
+
+        <path d="M490 66 V96 M166 96 H813" class="ln"/>
+        <line x1="166" y1="96" x2="166" y2="121" class="ln" marker-end="url(#a2)"/>
+        <line x1="490" y1="96" x2="490" y2="121" class="ln" marker-end="url(#a2)"/>
+        <line x1="813" y1="96" x2="813" y2="121" class="ln" marker-end="url(#a2)"/>
+        <text x="20" y="88" class="th">QUAND RELVO LE LIT</text>
+
+        <rect x="20" y="125" width="293" height="84" rx="8" class="bx"/>
+        <text x="166" y="161" text-anchor="middle" class="t">Vous êtes mentionné</text>
+        <text x="166" y="181" text-anchor="middle" class="tia">aussitôt</text>
+
+        <rect x="343" y="125" width="294" height="84" rx="8" class="bx"/>
+        <text x="490" y="152" text-anchor="middle" class="t">Le groupe porte un sujet en cours</text>
+        <text x="490" y="170" text-anchor="middle" class="t">ou une tâche ouverte</text>
+        <text x="490" y="190" text-anchor="middle" class="tia">à la fin de la salve</text>
+
+        <rect x="667" y="125" width="293" height="84" rx="8" class="bx"/>
+        <text x="813" y="161" text-anchor="middle" class="t">Sinon</text>
+        <text x="813" y="181" text-anchor="middle" class="tia">le matin et à la mi-journée</text>
+
+        <path d="M166 209 V234 M490 209 V234 M813 209 V234 M166 234 H813" class="ln"/>
+        <line x1="490" y1="234" x2="490" y2="256" class="ln" marker-end="url(#a2)"/>
+
+        <rect x="170" y="260" width="640" height="92" rx="8" class="bx-ia"/>
+        <text x="490" y="288" text-anchor="middle" class="tb">La lecture : un appel</text>
+        <text x="490" y="310" text-anchor="middle" class="t">Tout ce qui s'est dit depuis la dernière lecture, lu avec les cinq questions</text>
+        <text x="490" y="330" text-anchor="middle" class="tia">Relvo désigne les messages qui vont avec sa réponse</text>
+
+        <line x1="490" y1="352" x2="490" y2="388" class="ln" marker-end="url(#a2)"/>
+        <rect x="340" y="392" width="300" height="44" rx="8" class="bx"/>
+        <text x="490" y="419" text-anchor="middle" class="tb">Le code décide et garde la preuve</text>
+
+        <path d="M490 436 V456 M121 456 H859" class="ln"/>
+        <line x1="121" y1="456" x2="121" y2="466" class="ln" marker-end="url(#a2)"/>
+        <line x1="367" y1="456" x2="367" y2="466" class="ln" marker-end="url(#a2)"/>
+        <line x1="613" y1="456" x2="613" y2="466" class="ln" marker-end="url(#a2)"/>
+        <line x1="859" y1="456" x2="859" y2="466" class="ln" marker-end="url(#a2)"/>
+
+        <rect x="10" y="470" width="222" height="72" rx="8" class="bx-ia"/>
+        <text x="121" y="493" text-anchor="middle" class="t">Les messages désignés</text>
+        <text x="121" y="511" text-anchor="middle" class="t">rejoignent un sujet,</text>
+        <text x="121" y="529" text-anchor="middle" class="t">ouvert ou existant</text>
+
+        <rect x="256" y="470" width="222" height="72" rx="8" class="bx"/>
+        <text x="367" y="502" text-anchor="middle" class="t">Ce qui vous est demandé</text>
+        <text x="367" y="520" text-anchor="middle" class="t">devient une tâche</text>
+
+        <rect x="502" y="470" width="222" height="72" rx="8" class="bx"/>
+        <text x="613" y="502" text-anchor="middle" class="t">Les autres messages</text>
+        <text x="613" y="520" text-anchor="middle" class="t">restent sans sujet</text>
+
+        <rect x="748" y="470" width="222" height="72" rx="8" class="bx"/>
+        <text x="859" y="502" text-anchor="middle" class="t">L'actualité et la nature</text>
+        <text x="859" y="520" text-anchor="middle" class="t">du groupe sont à jour</text>
+      </svg>
+    </div>
+    <figcaption>En violet, ce qui est neuf pour un groupe. Le moment de la lecture ne change pas ; ce qui change est ce que la lecture fait des messages : elle nomme ceux qui vont dans le sujet, et plus rien n'y entre d'office.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="col">Les huit points tranchés</h2>
+  <div class="points">
+
+    <div class="point">
+      <span class="num">1</span>
+      <div class="body">
+        <h3>Quand Relvo lit un groupe qui ne porte ni sujet ni tâche</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Rien ne change. Aussitôt quand le dirigeant est mentionné ou qu'on répond à l'un de ses messages ; sinon le matin et à la mi-journée, au tarif différé.</div>
+          <div class="autre"><span class="lab">Écarté</span>Lire chaque salve, comme pour une personne. Plus réactif, mais un groupe d'équipe bavard coûte alors un appel par salve, toute la journée.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">2</span>
+      <div class="body">
+        <h3>Quand le groupe porte un sujet en cours ou une tâche ouverte</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Il se lit à la fin de chaque salve, comme une conversation avec une personne. C'est le rythme d'aujourd'hui pour un groupe qu'un sujet écoute.</div>
+          <div class="autre"><span class="lab">Écarté</span>Le matin et à la mi-journée seulement. Moins d'appels, mais une réponse donnée à 14 h n'est lue que le lendemain matin, et sa tâche reste ouverte jusque-là.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">3</span>
+      <div class="body">
+        <h3>Ce que Relvo fait d'une lecture où l'on a parlé de plusieurs choses</h3>
+        <p class="ex">Dans le groupe de l'équipe, entre le matin et midi : la livraison bloquée, le planning de samedi, le déjeuner.</p>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Une chose par lecture : celle qui mérite le plus d'être suivie. Relvo désigne ses messages, eux seuls rejoignent le sujet. Ce que les autres échanges demandent au dirigeant devient des tâches portées par la conversation. Le reste reste sans sujet.</div>
+          <div class="autre"><span class="lab">Écarté</span>Plusieurs choses par lecture, chacune avec ses messages et son sujet : plus fidèle, mais une réponse plus longue, plus chère, et plus de sujets ouverts d'un coup. Ou comme aujourd'hui : tout ce qui a été lu part dans le même sujet.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">4</span>
+      <div class="body">
+        <h3>La découverte d'un groupe</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>La première lecture reçoit le titre et la taille du groupe. Si elle répond « personnel » ou « indésirable », le groupe est ignoré aussitôt, comme aujourd'hui. Le jugement à part disparaît : il devient cette première lecture.</div>
+          <div class="autre"><span class="lab">Écarté</span>Attendre trois lectures de suite, comme pour une personne. Le groupe de la famille serait importé et lu un jour et demi avant de se taire.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">5</span>
+      <div class="body">
+        <h3>Faire taire un groupe que Relvo avait gardé</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Comme aujourd'hui : trois lectures de suite hors du champ professionnel. Jamais un groupe professionnel où il ne se passe rien, jamais un groupe qui porte un sujet suivi ou une tâche ouverte.</div>
+          <div class="autre"><span class="lab">Écarté</span>Relvo n'ignore jamais de lui-même un groupe gardé, comme pour un fil d'e-mails à plusieurs. Le dirigeant seul le fait taire.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">6</span>
+      <div class="body">
+        <h3>L'écoute disparaît</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Un sujet ne capte plus d'office ce qui se dit dans un groupe : chaque lecture range sur preuve. Au passage, un sujet qui écoutait garde ses messages, et le groupe prend son titre et son résumé comme actualité de départ. Ce que le dirigeant envoie dans un groupe se lit comme le reste.</div>
+          <div class="autre"><span class="lab">Écarté</span>Garder l'écoute, c'est garder l'ancien chemin à côté de la lecture : aucune version ne laisse partir le tri et la relecture.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">7</span>
+      <div class="body">
+        <h3>Le garde-fou des sujets nés des groupes</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Le garder pour les lectures du matin et de la mi-journée : six sujets au plus par compte et par lecture. Au-delà, les messages restent sans sujet, les tâches sont créées quand même, et le dirigeant ouvre ce qu'il veut suivre.</div>
+          <div class="autre"><span class="lab">Écarté</span>Le retirer : la question de l'ouverture est plus stricte que l'ancien tri, elle dit non dans le doute. À ne décider qu'après la mesure du point 8.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="point">
+      <span class="num">8</span>
+      <div class="body">
+        <h3>Mesurer avant de passer tout le monde</h3>
+        <div class="choix">
+          <div class="propose"><span class="lab">Tranché</span>Étendre le banc d'essai aux groupes, puis rejouer sept jours : d'abord sur le compte du dirigeant, ensuite sur ceux des testeurs avec l'accord de chacun, en agrégats seuls. On compare le coût et le nombre de sujets à la production, puis tous les comptes passent en même temps.</div>
+          <div class="autre"><span class="lab">Écarté</span>Construire et passer tout le monde, puis mesurer en production. Plus court, mais le retour en arrière se fait par une branche git.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="deux">
+    <div class="carte">
+      <h3>Ce qui ne change pas</h3>
+      <ul>
+        <li>Un groupe ignoré n'importe plus rien.</li>
+        <li>L'historique d'avant la connexion du numéro ne se lit pas.</li>
+        <li>Une lecture montre au plus les quarante derniers messages.</li>
+        <li>Les sujets nés du matin ou de la mi-journée font une seule notification par compte.</li>
+        <li>Une conversation personnelle n'ouvre jamais de sujet.</li>
+        <li>Un groupe se lit comme un fil à plusieurs : pas de fiche contact complétée, et le même contact est l'auteur du message.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Ce qui part une fois tous les comptes passés</h3>
+      <ul>
+        <li>Le tri sur mention, le jugement à part, la lecture du jour dans sa forme actuelle.</li>
+        <li>Le second appel à l'ouverture d'un sujet, et la relecture.</li>
+        <li>L'écoute, dans le domaine et dans la base.</li>
+        <li>Leurs consignes, leurs schémas de sortie, leurs tests.</li>
+        <li>Les colonnes devenues mortes, en deux déploiements.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="carte doute">
+    <h3>Ce qui reste à mesurer</h3>
+    <p style="margin-top:8px">Rien de ce qui est retenu ici n'est mesuré : le banc d'essai laissait les groupes de côté. Trois inconnues : ce que coûte un groupe lu à la salve, le nombre de sujets que la lecture ouvre contre l'ancien tri, et la justesse des messages que Relvo désigne. Le point 8 sert à les lever avant la bascule.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

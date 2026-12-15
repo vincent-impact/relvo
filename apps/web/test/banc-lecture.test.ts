@@ -94,7 +94,9 @@ describe("ce que le banc refuse", () => {
         (m) => m[0].replace(/\s+/g, " "),
       ),
     );
+    // Deux fichiers lisent la base (`donnees`, `donnees-groupes`), le lanceur la charge.
     expect(imports.sort()).toEqual([
+      'import type { PrismaClient } from "@relvo/db"',
       'import type { PrismaClient } from "@relvo/db"',
       'import("@relvo/db"',
     ]);

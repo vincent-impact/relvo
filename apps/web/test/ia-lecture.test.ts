@@ -1397,6 +1397,23 @@ describe("un appel est-il utile ? — la table de cas", () => {
       { issue: "notice" },
     ],
     [
+      "l'avis d'un groupe — un membre l'a quitté — n'est pas un message",
+      cas({
+        messages: [
+          m("{{26122108567781@lid}} left the chat"),
+          m("{{33600000001@s.whatsapp.net}} added {{26122108567781@lid}}"),
+        ],
+      }),
+      { issue: "notice" },
+    ],
+    [
+      "un identifiant suivi d'une vraie phrase : on lit",
+      cas({
+        messages: [m("{{26122108567781@lid}} Tu peux m'appeler demain ?")],
+      }),
+      { issue: "lire", large: false },
+    ],
+    [
       "une notice mêlée à une vraie phrase : on lit",
       cas({
         conversation: { tachesOuvertes: 1 },

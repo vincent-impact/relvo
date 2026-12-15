@@ -332,3 +332,4 @@ bonnes dans l'ensemble, sans relevé chiffré : la justesse se mesurera à l'usa
 - **Les groupes WhatsApp dans ce modèle.** Ils restent lus deux fois par jour, et aussitôt sur
   mention, tant que la lecture n'a pas tourné sur les conversations en tête-à-tête. Un sujet né
   d'un groupe est un candidat comme un autre pour la liaison.
+  **Dessiné le 2026-12-15** : l'étude [`groupes-et-lecture`](../groupes-et-lecture/README.md).

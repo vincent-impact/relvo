@@ -2,7 +2,7 @@ import type { LanguageModel } from "ai";
 import { extract, type ResultatIa } from "../client";
 import { NIVEAU_RETENU } from "../config";
 import { prefixeStable, type Contexte } from "../contexte/profils";
-import { SortieLecture } from "./schema";
+import { SortieLecture, SortieLectureGroupe } from "./schema";
 
 // UNE LECTURE, UN APPEL (M31.2) — le seul endroit où la lecture sollicite le
 // modèle : le tier de l'extraction (ses sorties écrivent sans revue humaine),
@@ -34,6 +34,39 @@ export async function lireMessages(args: {
     sollicitation: args.sollicitation ?? "lecture",
     schema: SortieLecture,
     nomSchema: "lecture",
+    system: args.contexte.system,
+    prompt: args.contexte.prompt,
+    reasoning: NIVEAU_RETENU.extraction,
+    cacheCle: args.compteId,
+    prefixeStable: prefixeStable(args.contexte),
+    lot: args.lot ?? false,
+    abortSignal: args.abortSignal,
+    modele: args.modele,
+  });
+}
+
+/**
+ * LA LECTURE D'UN GROUPE (M34.1) — le même appel, avec la sortie d'un groupe :
+ * les messages désignés, et le message de chaque tâche. Le contexte porte déjà
+ * la consigne du groupe (`contexteLecture`).
+ *
+ * ⚠️ Un seul appelant : le banc d'essai (`eval:lecture --groupes`). Rien ne
+ * lit encore un groupe à la réception.
+ */
+export async function lireGroupe(args: {
+  compteId: string;
+  contexte: Contexte;
+  /** Sans latence exigée — les lectures du matin et de la mi-journée. */
+  lot?: boolean;
+  sollicitation?: "lecture" | "banc-essai";
+  abortSignal?: AbortSignal;
+  /** Tests uniquement : un modèle simulé. */
+  modele?: LanguageModel;
+}): Promise<ResultatIa<SortieLectureGroupe>> {
+  return extract({
+    sollicitation: args.sollicitation ?? "lecture",
+    schema: SortieLectureGroupe,
+    nomSchema: "lecture-groupe",
     system: args.contexte.system,
     prompt: args.contexte.prompt,
     reasoning: NIVEAU_RETENU.extraction,

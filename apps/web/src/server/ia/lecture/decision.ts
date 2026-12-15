@@ -23,6 +23,18 @@ import {
 // L'ACTION et la RÉSOLUTION valent pour tout message. Une conversation
 // personnelle ou indésirable n'ouvre ni ne rejoint aucun sujet, et ne crée
 // aucune tâche. Rien n'est écrit ici : la fonction rend ce qu'il faut faire.
+//
+// DANS UN GROUPE (M34.1), quatre règles de plus :
+//   · seuls les messages que Relvo DÉSIGNE entrent dans le sujet rejoint ou
+//     ouvert — et s'il n'en désigne aucun, rien n'est rangé : c'est la règle
+//     de la preuve, appliquée aux messages ;
+//   · un sujet n'emporte rien d'autre : pas l'actualité sans sujet, qui ferait
+//     revenir ce qui n'a pas été désigné ;
+//   · une tâche suit SON message : dans le sujet s'il est désigné, sinon
+//     portée par la conversation ;
+//   · à sa première lecture, un groupe personnel ou indésirable est ignoré
+//     aussitôt ; ensuite, toute lecture hors du champ professionnel sans sujet
+//     ni tâche allonge la série qui le fait taire.
 
 export type CheminLecture =
   /** Il continue l'actualité, et entre dans son sujet. */
@@ -54,6 +66,8 @@ export type LienEcarte =
   | "creux"
   /** La conversation est personnelle ou indésirable. */
   | "nature"
+  /** Dans un groupe : aucun message n'est désigné pour entrer dans le sujet. */
+  | "sans-message-designe"
   /** Une continuité forte avec l'actualité, ou un sujet précédent, l'emporte. */
   | "continuite"
   | "precedent";
@@ -74,7 +88,18 @@ export type EntreeDecision<S extends { etat: "open" | "validated" }, T> = {
    * jamais recréée, même quand le modèle l'oublie.
    */
   tachesOuvertes?: readonly string[];
-  sortie: SortieLecture;
+  /**
+   * UN GROUPE : combien de nouveaux messages ont été montrés, numérotés de 1
+   * à `montres` (`contexteLecture`). Absent hors d'un groupe.
+   */
+  groupe?: { montres: number };
+  sortie: SortieLecture & { messages_du_sujet?: readonly number[] };
+};
+
+/** Une tâche que la décision retient — dans un groupe, avec le numéro du message qui la demande. */
+export type TacheDecidee = TacheLecture & {
+  /** GROUPE : le message qui la demande, s'il est de ceux montrés ; null sinon. Absent hors groupe. */
+  message?: number | null;
 };
 
 export type DecisionLecture<S, T> = {
@@ -104,7 +129,16 @@ export type DecisionLecture<S, T> = {
   /** La nature de la conversation après cette lecture : la tenue, sinon celle que le modèle pose. */
   nature: NatureLecture;
   /** Les tâches à créer — aucune pour un message creux. */
-  taches: TacheLecture[];
+  taches: TacheDecidee[];
+  /**
+   * GROUPE : les numéros des messages qui entrent dans le sujet rejoint ou
+   * ouvert — vide sans sujet. Null hors groupe : tous les messages lus entrent.
+   */
+  designes: number[] | null;
+  /** GROUPE : le modèle rejoignait ou ouvrait un sujet sans désigner aucun message — rien n'est rangé. */
+  sansDesignation: boolean;
+  /** GROUPE : sa première lecture le dit personnel ou indésirable — il est ignoré aussitôt. */
+  ignorer: boolean;
   reglees: T[];
   sansObjet: T[];
   /** Un sujet validé se rouvre : une tâche y naît. */
@@ -236,6 +270,28 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     }
   }
 
+  // Dans un groupe : seuls les messages désignés entrent, et rien d'autre.
+  const g = e.groupe;
+  let designes: number[] | null = null;
+  let sansDesignation = false;
+  if (g) {
+    // Un sujet né d'une actualité sans sujet n'en emporte pas les messages :
+    // c'est un nouveau sujet comme un autre.
+    emporteActualite = false;
+    if (chemin === "nouveau-actualite") chemin = "nouveau";
+    designes = [...new Set(s.messages_du_sujet ?? [])]
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= g.montres)
+      .sort((a, b) => a - b);
+    if ((sujet || ouvre) && designes.length === 0) {
+      sansDesignation = !s.creux;
+      sujet = null;
+      ouvre = null;
+      preuve = null;
+      chemin = "sans-sujet";
+    }
+    if (!sujet && !ouvre) designes = [];
+  }
+
   let lienEcarte: LienEcarte | null = null;
   if (s.liaison_force === "fort" && chemin !== "entre-liaison") {
     lienEcarte = !lie
@@ -248,9 +304,11 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
             ? "creux"
             : !peutSuivre
               ? "nature"
-              : chemin === "entre-c0"
-                ? "continuite"
-                : "precedent";
+              : sansDesignation
+                ? "sans-message-designe"
+                : chemin === "entre-c0"
+                  ? "continuite"
+                  : "precedent";
   }
 
   // Résolution : une tâche réglée ne peut pas être en même temps sans objet.
@@ -264,16 +322,35 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
   // Action : une tâche suit son message. Jamais une tâche déjà ouverte, ni
   // deux fois la même dans une réponse — tenu ici, pas laissé au modèle.
   const dejaLa = new Set((e.tachesOuvertes ?? []).map(titreNorme));
-  const taches =
+  const taches: TacheDecidee[] =
     s.creux || !peutSuivre
       ? []
-      : s.taches.filter((t) => {
-          const cle = titreNorme(t.titre);
-          if (!cle || dejaLa.has(cle)) return false;
-          dejaLa.add(cle);
-          return true;
-        });
+      : (s.taches as readonly TacheDecidee[])
+          .filter((t) => {
+            const cle = titreNorme(t.titre);
+            if (!cle || dejaLa.has(cle)) return false;
+            dejaLa.add(cle);
+            return true;
+          })
+          // Dans un groupe, un numéro qui ne désigne aucun message montré ne
+          // vaut rien : la tâche sera portée par la conversation.
+          .map((t) =>
+            g
+              ? {
+                  ...t,
+                  message:
+                    typeof t.message === "number" &&
+                    Number.isInteger(t.message) &&
+                    t.message >= 1 &&
+                    t.message <= g.montres
+                      ? t.message
+                      : null,
+                }
+              : t,
+          );
   const rejoint = sujet !== null || ouvre !== null;
+  /** Les tâches qui vivront dans le sujet : toutes, ou dans un groupe celles d'un message désigné. */
+  const dansLeSujet = taches.filter((t) => tacheDansLeSujet(t, designes));
 
   return {
     chemin,
@@ -285,9 +362,15 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
     emporteActualite,
     nature,
     taches,
+    designes,
+    sansDesignation,
+    ignorer:
+      !!g &&
+      e.natureTenue === null &&
+      (nature === "personnel" || nature === "indesirable"),
     reglees,
     sansObjet,
-    rouvre: !!sujet && sujet.etat === "validated" && taches.length > 0,
+    rouvre: !!sujet && sujet.etat === "validated" && dansLeSujet.length > 0,
     sujetRegle: s.etat_sujet === "regle" && rejoint,
     attente:
       !rejoint || s.creux || s.etat_sujet === "regle"
@@ -298,12 +381,52 @@ export function deciderLecture<S extends { etat: "open" | "validated" }, T>(
             ? { enAttente: true, de: s.attente.trim() }
             : null,
     urgent: rejoint && !s.creux ? s.urgent : null,
-    contact: peutSuivre && !s.creux ? s.contact : null,
+    // Un groupe n'a pas d'interlocuteur : aucune fiche ne se complète de lui.
+    contact: peutSuivre && !s.creux && !g ? s.contact : null,
     merite,
-    rienASur:
-      s.action === "rien_a_faire" &&
-      NATURES_DE_BRUIT.includes(nature) &&
-      !rejoint &&
-      taches.length === 0,
+    rienASur: g
+      ? // Un groupe : toute lecture hors du champ professionnel, sans sujet ni tâche.
+        nature !== "professionnel" && !rejoint && taches.length === 0
+      : s.action === "rien_a_faire" &&
+        NATURES_DE_BRUIT.includes(nature) &&
+        !rejoint &&
+        taches.length === 0,
+  };
+}
+
+/**
+ * Cette tâche vit-elle dans le sujet que la lecture rejoint ou ouvre ? Hors
+ * d'un groupe, toujours. Dans un groupe, seulement si son message est désigné.
+ */
+export function tacheDansLeSujet(
+  t: TacheDecidee,
+  designes: readonly number[] | null,
+): boolean {
+  if (designes === null) return true;
+  return typeof t.message === "number" && designes.includes(t.message);
+}
+
+/**
+ * LE GARDE-FOU DES SUJETS NÉS DES GROUPES (M34) — la lecture voulait ouvrir un
+ * sujet, et le compte a déjà pris ceux de cette lecture du matin ou de la
+ * mi-journée : les messages restent sans sujet, les tâches naissent quand
+ * même, portées par la conversation, et le dirigeant ouvre ce qu'il veut
+ * suivre. Un rattachement à un sujet existant n'est jamais retenu.
+ */
+export function sansOuverture<S, T>(
+  d: DecisionLecture<S, T>,
+): DecisionLecture<S, T> {
+  if (!d.ouvre) return d;
+  return {
+    ...d,
+    chemin: "sans-sujet",
+    ouvre: null,
+    preuve: null,
+    designes: d.designes && [],
+    emporteActualite: false,
+    rouvre: false,
+    sujetRegle: false,
+    attente: null,
+    urgent: null,
   };
 }

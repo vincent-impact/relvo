@@ -103,3 +103,41 @@ export const SortieLecture = z.object({
     .nullable(),
 });
 export type SortieLecture = z.infer<typeof SortieLecture>;
+
+// LA SORTIE POUR UN GROUPE (M34.1) — les mêmes cinq questions, et deux choses
+// de plus : les messages que Relvo DÉSIGNE (eux seuls entrent dans le sujet
+// rejoint ou ouvert), et, sur chaque tâche, le message qui la demande.
+
+/** Une tâche née d'un groupe dit quel message la demande : elle le suit. */
+export const TacheLectureGroupe = TacheLecture.extend({
+  /** Le numéro du nouveau message qui demande cette action. */
+  message: z.number().int(),
+});
+export type TacheLectureGroupe = z.infer<typeof TacheLectureGroupe>;
+
+/** Les réponses qui disent OÙ vont les messages : la désignation les suit dans l'objet rendu. */
+const OU_VONT_LES_MESSAGES = {
+  creux: true,
+  continuite: true,
+  lien: true,
+  precedent: true,
+  preuve_precedent: true,
+  liaison_sujet: true,
+  liaison_force: true,
+  liaison_commun: true,
+  merite_sujet: true,
+  critere: true,
+  titre_sujet: true,
+  dossier: true,
+  dossier_propose: true,
+  question: true,
+} as const;
+
+export const SortieLectureGroupe = z.object({
+  ...SortieLecture.pick(OU_VONT_LES_MESSAGES).shape,
+  /** Les numéros des nouveaux messages qui parlent de la chose retenue — vide sans sujet. */
+  messages_du_sujet: z.array(z.number().int()),
+  ...SortieLecture.omit(OU_VONT_LES_MESSAGES).shape,
+  taches: z.array(TacheLectureGroupe),
+});
+export type SortieLectureGroupe = z.infer<typeof SortieLectureGroupe>;

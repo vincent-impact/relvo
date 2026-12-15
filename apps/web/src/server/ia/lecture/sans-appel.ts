@@ -4,7 +4,7 @@ import {
   retirerCitations,
   retirerSignature,
 } from "../contexte/hygiene";
-import type { GenreConversation } from "./contexte";
+import { estMessagerie, type GenreConversation } from "./contexte";
 import { estCreux, estNotice } from "./creux";
 
 // CE QUI NE COÛTE AUCUN APPEL (M31.3) — avant toute lecture, le code décide si
@@ -88,10 +88,9 @@ export function messageCreux(
   if (m.pieces > 0) return false;
   // Dans un e-mail de deux lignes, la signature arrive dès la première moitié :
   // ici la formule de politesse coupe où qu'elle soit.
-  const texte =
-    genre === "whatsapp"
-      ? m.texte
-      : normaliserBlancs(retirerSignature(retirerCitations(m.texte), 0));
+  const texte = estMessagerie(genre)
+    ? m.texte
+    : normaliserBlancs(retirerSignature(retirerCitations(m.texte), 0));
   return estCreux({ texte, pieces: 0 });
 }
 
@@ -124,7 +123,7 @@ export function avantLecture(e: EntreeAvantLecture): AvantLecture {
 
   return {
     issue: "lire",
-    large: !c.actualiteAvecSujet || (c.genre !== "whatsapp" && e.nouveauFil),
+    large: !c.actualiteAvecSujet || (!estMessagerie(c.genre) && e.nouveauFil),
   };
 }
 
@@ -137,7 +136,9 @@ export const SERIE_AVANT_IGNORANCE = {
 /**
  * La série d'ignorance fait-elle taire la conversation ? Jamais un fil à
  * plusieurs — il ne s'ignore pas de lui-même —, jamais une conversation qu'un
- * sujet suit ou qui porte une tâche ouverte.
+ * sujet suit ou qui porte une tâche ouverte. Un groupe de messagerie se tait
+ * comme une personne : trois lectures de suite hors du champ professionnel
+ * (M34 — ce qui compte dans sa série est dit par `deciderLecture`).
  */
 export function serieFaitIgnorer(c: {
   genre: GenreConversation;
@@ -149,7 +150,7 @@ export function serieFaitIgnorer(c: {
   if (c.sujetsSuivis > 0 || c.tachesOuvertes > 0) return false;
   return (
     c.serie >=
-    (c.genre === "whatsapp"
+    (estMessagerie(c.genre)
       ? SERIE_AVANT_IGNORANCE.whatsapp
       : SERIE_AVANT_IGNORANCE.email)
   );

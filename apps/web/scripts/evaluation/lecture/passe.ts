@@ -9,6 +9,7 @@ import {
   proposerCandidats,
   referenceDans,
   serieFaitIgnorer,
+  tacheDansLeSujet,
   type CheminLecture,
   type CompteLecture,
   type ContexteLecture,
@@ -274,7 +275,7 @@ function enSerie(f: Fil): boolean {
 export function appliquer(
   etat: Etat,
   f: Fil,
-  e: Evenement,
+  e: Pick<Evenement, "at" | "messages">,
   s: SortieLecture,
   d: DecisionLecture<Sujet, Tache>,
   numeros: Numeros,
@@ -346,15 +347,17 @@ export function appliquer(
   const retirees = new Set([...d.reglees, ...d.sansObjet]);
   if (retirees.size) f.taches = f.taches.filter((t) => !retirees.has(t));
 
-  // Action — une tâche suit son message : dans son sujet, sinon dans la conversation.
+  // Action — une tâche suit son message : dans son sujet, sinon dans la
+  // conversation. Dans un groupe, son message doit être de ceux désignés.
   for (const t of d.taches) {
     numeros.tache++;
+    const dedans = sujet && tacheDansLeSujet(t, d.designes) ? sujet : null;
     f.taches.push({
       id: `sim-t${numeros.tache}`,
       titre: t.titre.slice(0, 120),
       date: t.date,
-      sujet: sujet?.id ?? null,
-      sujetRef: sujet?.ref ?? null,
+      sujet: dedans?.id ?? null,
+      sujetRef: dedans?.ref ?? null,
       at: e.at,
       actu: actuId,
       simule: true,

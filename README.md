@@ -142,6 +142,7 @@ pnpm --filter web admin:role <e-mail> admin|ceo   # rôle admin (backoffice /adm
 pnpm --filter web boites:migrer <e-mail> [adresse]   # propose la migration d'une boîte de l'agrégateur au relais Gmail (M24.9)
 pnpm --filter web eval:lecture --cas   # banc d'essai de la lecture en cinq questions (M31.1) : les douze cas écrits, contre le modèle
 pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--jusqua <jour ou instant>] [--production]   # rejoue N jours de courrier (sept au plus) sans rien écrire — agrégats seuls ; comparer deux versions demande plusieurs passes de la même fenêtre
+pnpm --filter web eval:lecture --groupes [--compte <e-mail>] [--jours N] [--production]   # rejoue les groupes WhatsApp avec la lecture (M34.2) — mêmes gardes
 ```
 
 ## Stack

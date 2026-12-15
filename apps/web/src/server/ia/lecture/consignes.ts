@@ -82,3 +82,34 @@ resume_sujet — si les messages ouvrent un sujet, ou rejoignent un sujet exista
 contact — qui est l'interlocuteur, quand les messages le donnent à lire (une signature, une présentation) : prenom, nom, entreprise, role (supplier : fournisseur ; customer : client ; employee : salarié ; administration ; partner : partenaire ; other), telephone, email — chaque champ null s'il n'est pas lisible. null pour un fil à plusieurs, une conversation personnelle, une publicité, ou quand rien n'est lisible.
 
 Écris en français, sans guillemets superflus. Ne cite jamais une référence de sujet ou un identifiant de tâche qui n'est pas listé.`;
+
+// LA CONSIGNE D'UN GROUPE (M34.1) — elle S'AJOUTE aux cinq questions quand la
+// conversation est un groupe de messagerie, et à elles seulement : le texte
+// commun reste le même au caractère près, donc relu en cache, et ce qui a été
+// mesuré pour une personne ou un fil d'e-mails ne bouge pas.
+//
+// Ce qu'elle porte est ce que le dirigeant a tranché (`ecarts`, « Les groupes
+// de messagerie passent à la lecture : huit points ») : une chose par lecture,
+// les messages désignés, une tâche seulement pour ce qui lui est demandé, et
+// la nature du groupe — dans le doute, professionnel.
+
+// prettier-ignore
+export const CONSIGNE_GROUPE = `CETTE CONVERSATION EST UN GROUPE WhatsApp. Plusieurs personnes y écrivent, souvent de plusieurs choses à la fois, et la plupart des messages ne s'adressent pas au dirigeant. Les NOUVEAUX messages sont tout ce qui s'y est dit depuis ta dernière lecture ; chacun porte son numéro et le nom de son auteur. « @vous » désigne le dirigeant. Ce qui suit précise les règles ci-dessus, et prime sur elles.
+
+UNE CHOSE PAR LECTURE. Tes réponses aux questions 1, 2 et 3 portent sur UNE seule chose : parmi ce qui s'est dit, celle qui mérite le plus d'être suivie par le dirigeant. D'abord ce qui continue l'actualité, un sujet précédent ou un sujet ouvert ailleurs ; sinon ce qui mériterait un nouveau sujet. Le reste — les autres échanges, les bavardages — ne rejoint aucun sujet. S'il n'y a aucune chose à suivre, continuite est « nulle » ou « faible », liaison_sujet est null et merite_sujet est false.
+messages_du_sujet — les numéros des nouveaux messages qui parlent de cette chose, et d'elle seule : eux seuls entreront dans le sujet rejoint ou ouvert. Jamais un message qui parle d'autre chose. Liste vide si les messages ne rejoignent ni n'ouvrent aucun sujet.
+creux — vrai seulement si AUCUN des nouveaux messages n'apporte quoi que ce soit.
+
+TÂCHES — une tâche seulement pour ce qui est demandé AU DIRIGEANT : il est mentionné (« @vous »), on répond à l'un de ses messages, on le nomme, ou la demande ne peut s'adresser qu'à lui. Ce qui est demandé à un autre membre ou à tout le groupe n'est pas une tâche. Chaque tâche porte dans message le numéro du message qui la demande, qu'il soit ou non dans messages_du_sujet : une tâche née d'un autre échange vivra sans sujet, et c'est voulu.
+action — a_traiter seulement si quelque chose est demandé au dirigeant.
+
+nature — celle du GROUPE, jugée sur son titre, sa taille et ce qui s'y dit : professionnel s'il sert à l'activité du dirigeant — une équipe, un chantier, des clients, des fournisseurs, un réseau de métier ; personnel pour la famille, les amis, les loisirs, l'école, le voisinage ; publicite pour un groupe qui ne diffuse que des annonces ; indesirable pour du démarchage ou une arnaque. personnel et indesirable seulement quand c'est évident : dans le doute, professionnel.
+actualite — de quoi le groupe parle en dernier, la chose retenue d'abord.
+contact — toujours null dans un groupe.`;
+
+/** Le message système d'une lecture : les cinq questions, et pour un groupe sa consigne à la suite. */
+export function consignesDeLecture(groupe: boolean): string {
+  return groupe
+    ? `${CONSIGNES_LECTURE}\n\n${CONSIGNE_GROUPE}`
+    : CONSIGNES_LECTURE;
+}

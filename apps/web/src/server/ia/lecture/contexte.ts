@@ -4,7 +4,7 @@ import { activiteDe } from "./candidats";
 import { coucheInstant } from "../contexte/instant";
 import type { Contexte } from "../contexte/profils";
 import { blocCompteLecture, type CompteLecture } from "./compte";
-import { CONSIGNES_LECTURE } from "./consignes";
+import { consignesDeLecture } from "./consignes";
 import type { NatureLecture } from "./schema";
 
 // LE CONTEXTE DE LA LECTURE (M31.2) — un appel, deux parties.
@@ -31,7 +31,17 @@ import type { NatureLecture } from "./schema";
 // réponses du modèle : à quel sujet renvoie une référence, d'où elle lui a été
 // montrée, quelle tâche désigne « T2 ».
 
-export type GenreConversation = "whatsapp" | "email-personne" | "email-fil";
+export type GenreConversation =
+  | "whatsapp"
+  /** Un groupe de messagerie (M34.1) : plusieurs auteurs, des messages désignés. */
+  | "whatsapp-groupe"
+  | "email-personne"
+  | "email-fil";
+
+/** La conversation passe par la messagerie — une personne, ou un groupe. */
+export function estMessagerie(genre: GenreConversation): boolean {
+  return genre === "whatsapp" || genre === "whatsapp-groupe";
+}
 
 /** Ce qu'une lecture montre d'un sujet. */
 export type SujetMontre = {
@@ -75,11 +85,13 @@ export type EntreeContexte<S extends SujetMontre, T extends TacheMontree> = {
   compte: CompteLecture;
   conversation: {
     genre: GenreConversation;
-    /** L'interlocuteur, ou les participants d'un fil. */
+    /** L'interlocuteur, les participants d'un fil, ou le titre d'un groupe. */
     nom: string;
     /** L'objet d'un fil à plusieurs. */
     objet: string | null;
     participants: number;
+    /** GROUPE : combien de membres il compte, quand on le sait — donné à sa première lecture. */
+    membres?: number | null;
     nature: NatureLecture | null;
   };
   actualite: { titre: string; resume: string; at: number } | null;
@@ -118,6 +130,13 @@ export type ContexteLecture<S, T> = {
   montres: S[];
   /** Un fait a été donné : l'e-mail répond dans un fil déjà rangé. */
   faitFil: boolean;
+  /**
+   * Les messages montrés, dans l'ordre de leur numéro : le message n° k est
+   * `messages[premier + k - 1]` de ce qui a été donné à lire. Dans un groupe,
+   * c'est par ce numéro que Relvo désigne un message.
+   */
+  premier: number;
+  messagesMontres: number;
 };
 
 /** Sujets précédents montrés à la lecture (C1, C2). */
@@ -128,6 +147,11 @@ export const TACHES_MONTREES = 8;
 export const MESSAGES_MONTRES = 15;
 /** Caractères gardés d'un message, par canal. */
 export const PLAFOND_TEXTE = { email: 2000, whatsapp: 500 } as const;
+/**
+ * Un groupe lu depuis la dernière fois (M34.1) : les derniers messages, courts.
+ * Ce qui s'est dit avant eux n'est pas montré, et ne le sera pas.
+ */
+export const GROUPE_MONTRE = { messages: 40, texte: 600 } as const;
 
 const ETAT: Record<SujetMontre["etat"], string> = {
   open: "ouvert",
@@ -197,7 +221,12 @@ function ligneCandidat(k: {
  * les instructions du dirigeant — pour tout le compte, puis par dossier —,
  * bornées (M31.12).
  */
-export const BUDGET_LECTURE = { consignes: 3_500, compte: 2_900 } as const;
+export const BUDGET_LECTURE = {
+  consignes: 3_500,
+  compte: 2_900,
+  /** La consigne d'un groupe, ajoutée aux cinq questions pour lui seul. */
+  groupe: 700,
+} as const;
 
 export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   e: EntreeContexte<S, T>,
@@ -206,6 +235,7 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   const origine = new Map<string, OrigineSujet>();
   const v: string[] = [];
   const c = e.conversation;
+  const groupe = c.genre === "whatsapp-groupe";
   const canal =
     c.genre === "whatsapp"
       ? "WhatsApp"
@@ -214,8 +244,10 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
         : "e-mail";
   v.push(
     `# La conversation`,
-    `Canal : ${canal}. Interlocuteur : ${c.nom}.`,
-    `Nature tenue : ${c.nature ?? "inconnue"}.`,
+    groupe
+      ? `Canal : WhatsApp, groupe « ${c.nom} »${c.membres ? ` (${c.membres} membres)` : ""}. L'auteur est nommé dans chaque message.`
+      : `Canal : ${canal}. Interlocuteur : ${c.nom}.`,
+    `Nature tenue : ${c.nature ?? (groupe ? "inconnue — c'est ta première lecture de ce groupe" : "inconnue")}.`,
   );
 
   if (e.actualite) {
@@ -289,16 +321,29 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
 
   if (faits.length) v.push(`\n# Faits établis`, ...faits.map((x) => `- ${x}`));
 
-  v.push(`\n# Nouveaux messages`);
-  const plafond =
-    c.genre === "whatsapp" ? PLAFOND_TEXTE.whatsapp : PLAFOND_TEXTE.email;
-  e.messages.slice(-MESSAGES_MONTRES).forEach((m, i) => {
+  v.push(
+    groupe
+      ? `\n# Nouveaux messages (depuis ta dernière lecture)`
+      : `\n# Nouveaux messages`,
+  );
+  const plafond = groupe
+    ? GROUPE_MONTRE.texte
+    : c.genre === "whatsapp"
+      ? PLAFOND_TEXTE.whatsapp
+      : PLAFOND_TEXTE.email;
+  const aMontrer = e.messages.slice(
+    -(groupe ? GROUPE_MONTRE.messages : MESSAGES_MONTRES),
+  );
+  aMontrer.forEach((m, i) => {
     const sortant = m.sens === "outgoing";
     v.push(
       blocMessage(
         {
-          // Un envoi se lit « Envoyé par moi à : <l'interlocuteur> ».
-          expediteur: sortant ? c.nom : (m.nom ?? c.nom),
+          // Un envoi se lit « Envoyé par moi à : <l'interlocuteur> » ; dans
+          // un groupe, un message sans auteur connu n'est pas « du groupe ».
+          expediteur: sortant
+            ? c.nom
+            : (m.nom ?? (groupe ? "un membre du groupe" : c.nom)),
           recuLe: m.at,
           objet: m.objet,
           contenu:
@@ -314,7 +359,7 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   });
 
   const couches: Contexte["couches"] = {
-    produit: CONSIGNES_LECTURE,
+    produit: consignesDeLecture(groupe),
     compte: blocCompteLecture(e.compte),
     domaine: "",
     situation: v.join("\n"),
@@ -336,5 +381,7 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
     tacheDe,
     montres,
     faitFil: faits.length > 0,
+    premier: e.messages.length - aMontrer.length,
+    messagesMontres: aMontrer.length,
   };
 }

@@ -20,6 +20,8 @@
 //   pnpm --filter web eval:lecture [--compte <e-mail>] [--jours N] [--jusqua AAAA-MM-JJ]
 //       (`--jusqua` prend aussi un instant ISO : la fenêtre exacte d'une passe précédente)
 //       [--limite N] [--plafond <euros>] [--detail <fichier>] [--production]
+//   pnpm --filter web eval:lecture --groupes [--compte <e-mail>] [--jours N] …
+//       rejoue les GROUPES WhatsApp, et eux seuls (M34.2) — mêmes gardes
 //
 // Sans `--production`, la base est celle que `DATABASE_URL` désigne (la base
 // locale). Avec, c'est la production, par le rôle en LECTURE SEULE dont
@@ -27,24 +29,38 @@
 // `--limite` borne les événements joués par compte ; `--plafond` (6 € par
 // défaut) arrête les appels quand la passe a coûté ce montant.
 //
-// Les groupes WhatsApp sont hors du banc (M31.11). Le banc n'a aucune règle
-// d'identité à lui : son état de départ est le plan de la reprise, et chaque
-// e-mail est rangé par la fonction de la réception (`lecture/etat.ts`).
+// Sans `--groupes`, les groupes WhatsApp sont hors de la passe. Avec, eux
+// seuls sont rejoués (`lecture/groupes.ts`) : quand chacun se lit — sur
+// mention, à la salve s'il porte un sujet en cours ou une tâche ouverte, sinon
+// le matin et à la mi-journée —, ce que la lecture désigne, le garde-fou, le
+// silence. Les sujets où la liaison cherche sont ceux du début de la fenêtre :
+// le courrier des personnes n'est pas rejoué dans la même passe.
+//
+// Le banc n'a aucune règle d'identité à lui : son état de départ est le plan
+// de la reprise, et chaque e-mail est rangé par la fonction de la réception
+// (`lecture/etat.ts`).
 
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { lireMessages } from "../../src/server/ia/lecture/appel";
+import { lireGroupe, lireMessages } from "../../src/server/ia/lecture/appel";
 import { adresseDeProduction } from "../prod-lecture";
 import { contexteDuCas, jeuSchema, jugerLeCas } from "./lecture/cas";
 import { chargerComptes, chargerDonnees } from "./lecture/donnees";
+import { chargerGroupes } from "./lecture/donnees-groupes";
 import { construireEtat } from "./lecture/etat";
 import {
   RefusDuBanc,
   exigerDetailAutorise,
   joursDeLaPasse,
 } from "./lecture/gardes";
+import {
+  construireGroupes,
+  jouerGroupes,
+  type LireGroupe,
+} from "./lecture/groupes";
 import { jouerPasse, type Lire } from "./lecture/passe";
 import { rapportDeLaPasse } from "./lecture/rapport";
+import { rapportDesGroupes } from "./lecture/rapport-groupes";
 
 const ICI = import.meta.dirname;
 const DEPOT = resolve(ICI, "../../../..");
@@ -62,6 +78,22 @@ const lire: Lire = async ({ compte, contexte }) => {
   const { sortie, mesure } = await lireMessages({
     compteId: compte,
     contexte,
+    sollicitation: "banc-essai",
+  });
+  return {
+    sortie,
+    eur: mesure.cout.eur,
+    jetons: mesure.jetons,
+    ms: mesure.dureeMs,
+  };
+};
+
+/** La lecture d'un groupe, par son appel même (`lireGroupe`) — au tarif différé pour une lecture du jour. */
+const lireUnGroupe: LireGroupe = async ({ compte, contexte, lot }) => {
+  const { sortie, mesure } = await lireGroupe({
+    compteId: compte,
+    contexte,
+    lot,
     sollicitation: "banc-essai",
   });
   return {
@@ -118,6 +150,7 @@ async function main(): Promise<void> {
   const email = valeur("compte")?.trim().toLowerCase() || null;
   const detail = valeur("detail");
   const production = present("production");
+  const groupes = present("groupes");
   const jusqua = valeur("jusqua");
   // Un jour (minuit UTC), ou un instant ISO complet — pour rejouer la fenêtre
   // exacte d'une passe précédente et comparer sur les mêmes messages.
@@ -153,7 +186,7 @@ async function main(): Promise<void> {
     if (fichierDetail) exigerDetailAutorise({ demande: email, comptes });
 
     console.log(
-      `BANC D'ESSAI DE LA LECTURE — ${production ? "PRODUCTION, en lecture seule" : "base locale"}. Rien n'est écrit en base.`,
+      `BANC D'ESSAI DE LA LECTURE${groupes ? " — LES GROUPES" : ""} — ${production ? "PRODUCTION, en lecture seule" : "base locale"}. Rien n'est écrit en base.`,
     );
     console.log(
       `Fenêtre : ${debut.toISOString()} → ${fin.toISOString()} (${jours} jour(s)) · ${email ? "un compte" : `${comptes.length} compte(s)`}${fichierDetail ? " · détail écrit hors dépôt" : " · agrégats seuls"}`,
@@ -171,6 +204,33 @@ async function main(): Promise<void> {
 
     if (fichierDetail) writeFileSync(fichierDetail, "");
     let dernier = Date.now();
+    const progres = (appels: number, eur: number) => {
+      if (Date.now() - dernier < 60_000) return;
+      dernier = Date.now();
+      console.log(`… ${appels} appels, ${eur.toFixed(3)} €`);
+    };
+
+    if (groupes) {
+      const g = await chargerGroupes(prisma, { comptes, debut, fin });
+      const eg = construireGroupes(donnees, g, etat);
+      console.log(
+        `GROUPES : ${g.groupes.length} connus · ${g.messages.length} messages dans la fenêtre · ${[...eg.salves.values()].reduce((n, s) => n + s.length, 0)} salves`,
+      );
+      const r = await jouerGroupes(donnees, eg, etat, {
+        lire: lireUnGroupe,
+        plafondEur,
+        detail: fichierDetail
+          ? (x) => appendFileSync(fichierDetail!, `${JSON.stringify(x)}\n`)
+          : undefined,
+        progres,
+      });
+      console.log(`\n${rapportDesGroupes(donnees, g, eg, r).join("\n")}`);
+      if (fichierDetail) {
+        console.log(`\nDétail : ${fichierDetail} — à effacer une fois relu.`);
+      }
+      return;
+    }
+
     const r = await jouerPasse(donnees, etat, {
       lire,
       limite,
@@ -178,11 +238,7 @@ async function main(): Promise<void> {
       detail: fichierDetail
         ? (d) => appendFileSync(fichierDetail!, `${JSON.stringify(d)}\n`)
         : undefined,
-      progres: (appels, eur) => {
-        if (Date.now() - dernier < 60_000) return;
-        dernier = Date.now();
-        console.log(`… ${appels} appels, ${eur.toFixed(3)} €`);
-      },
+      progres,
     });
     console.log(`\n${rapportDeLaPasse(donnees, etat, r).join("\n")}`);
     if (fichierDetail) {

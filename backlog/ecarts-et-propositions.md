@@ -2427,6 +2427,88 @@ tourne sur lui ; sans lui, l'assistant et ses outils n'ont plus de mesure hors d
 l'ancienne chaîne — tri sur mention, jugement, lectures du jour, structuration, relecture,
 écoute — part avec ce passage. C'est un chantier à cadrer, pas un retrait.
 
+### Les groupes de messagerie passent à la lecture : huit points
+
+**`tranché`** par le dirigeant · Le 2026-12-15, sur une page de cadrage : le chemin d'un
+message de groupe avant, le chemin proposé, huit points. Il a dit oui aux huit. L'étude est dans
+[`etudes/groupes-et-lecture/`](etudes/groupes-et-lecture/README.md), l'épique est **M34**.
+
+**Pourquoi.** L'ancien chemin range sans preuve à deux endroits : l'écoute fait entrer d'office
+tout message d'un groupe dans le sujet qui l'écoute, et la lecture du jour rend un seul verdict
+pour tout ce qui s'est dit depuis la dernière fois. C'est ce que la lecture en cinq questions a
+retiré pour les personnes et les fils d'e-mails ; M31.11 l'avait laissé ouvert pour les groupes.
+
+**Tranché** :
+
+1. **Un groupe sans sujet ni tâche** garde son rythme : aussitôt sur mention ou réponse à un
+   message du dirigeant, sinon le matin et à la mi-journée, au tarif différé.
+2. **Un groupe qui porte un sujet en cours ou une tâche ouverte** se lit à la fin de chaque
+   salve — le rythme d'un groupe écouté.
+3. **Une chose par lecture.** Relvo retient ce qui mérite le plus d'être suivi et désigne ses
+   messages : eux seuls rejoignent le sujet. Ce que les autres échanges demandent au dirigeant
+   devient des tâches portées par la conversation.
+4. **La première lecture juge le groupe** : elle reçoit son titre et sa taille ; « personnel »
+   ou « indésirable », il est ignoré aussitôt. Le jugement à part disparaît.
+5. **Faire taire un groupe gardé** demande trois lectures de suite hors du champ professionnel.
+   Jamais un groupe professionnel, jamais un groupe qui porte un sujet suivi ou une tâche
+   ouverte.
+6. **L'écoute disparaît.** Au passage, un sujet qui écoutait garde ses messages, et le groupe
+   prend son titre et son résumé comme actualité de départ.
+7. **Le garde-fou reste** : six sujets nés des groupes au plus par compte et par lecture du
+   matin ou de la mi-journée. Sa levée se décidera sur la mesure.
+8. **Mesurer avant de passer tout le monde** : le banc d'essai s'étend aux groupes et rejoue
+   sept jours, sur le compte du dirigeant d'abord, puis sur ceux des testeurs avec l'accord de
+   chacun, en agrégats seuls. Tous les comptes passent ensuite en même temps.
+
+**Écarté** : lire chaque salve de tout groupe (le coût d'un groupe bavard) ; plusieurs choses
+par lecture, chacune avec son sujet (réponse plus longue, plus de sujets d'un coup) ; attendre
+trois lectures avant d'ignorer le groupe de la famille ; garder l'écoute à côté de la lecture ;
+construire et mesurer en production.
+
+**Ce que ces points entraînent, sans autre décision** : une tâche née d'un groupe dit quel
+message la demande, et suit ce message ; une lecture qui ne désigne aucun message ne range
+rien ; un sujet né dans un groupe n'emporte pas l'actualité sans sujet, seulement les messages
+désignés ; dans le doute sur la nature d'un groupe, professionnel.
+
+**Rien n'est mesuré** à la date de la décision : le banc d'essai laissait les groupes de côté.
+Trois inconnues à lever avant le passage — le coût d'un groupe lu à la salve, le nombre de
+sujets contre l'ancien tri, la justesse des messages désignés.
+
+### Le banc d'essai lit les groupes : la première passe ne répond pas encore
+
+**`tranché`** · Le 2026-12-15, M34.1 et M34.2 construits le jour de la décision : la lecture
+sait lire un groupe — pour le banc seul —, et `eval:lecture --groupes` rejoue les groupes d'un
+compte sans rien écrire.
+
+**Trois choix de construction**, pris sans autre décision parce qu'ils découlent des huit
+points :
+
+- **La consigne d'un groupe s'ajoute** aux cinq questions, elle ne les récrit pas. Le texte
+  commun reste le même au caractère près : ce qui a été mesuré pour une personne ou un fil
+  d'e-mails ne bouge pas, et son cache non plus.
+- **Le banc ne rejoue que les groupes.** Les sujets où la liaison cherche sont ceux du début de
+  la fenêtre ; rejouer en même temps le courrier des personnes aurait doublé la passe pour un
+  écart faible.
+- **Une lecture du jour part au tarif différé**, une lecture sur mention ou à la salve au tarif
+  courant — ce que la production fera.
+
+**Ce que deux passes ont donné**, sur le compte du dirigeant, les mêmes sept jours
+(8 → 15 décembre) : 29 groupes connus, 4 qui ont parlé, 18 messages. Neuf appels puis sept,
+moins d'un centime la semaine, contre dix appels et 0,6 centime pour l'ancien chemin. Aucune
+tâche créée, un sujet touché par passe — et pas le même d'une passe à l'autre : la première en
+ouvre un, la seconde rattache à un sujet précédent. L'ancien chemin avait rangé six messages
+dans le sujet qui écoutait le groupe ; la lecture en range un ou deux, et laisse sans sujet un
+échange d'arrivée à un rendez-vous que l'écoute avait pris.
+
+**Ce que la passe a corrigé** : l'agrégateur écrit « un membre a quitté le groupe » comme un
+message. Lu seul, il suffisait à faire juger deux groupes de famille, donc à les ignorer. C'est
+désormais une notice : elle ne se lit pas.
+
+**Ce que la passe ne dit pas** : rien sur les trois inconnues. Le compte du dirigeant vit dans
+peu de groupes, et dix-huit messages ne font ni un coût, ni un nombre de sujets, ni une
+justesse. La mesure qui compte est celle des comptes des testeurs — sur l'accord du dirigeant,
+en agrégats seuls, et sur plusieurs passes de la même fenêtre (`PITFALLS.md` #86).
+
 ---
 
 ## Propositions

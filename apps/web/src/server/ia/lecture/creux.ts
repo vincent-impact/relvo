@@ -15,8 +15,19 @@ const FORMULES =
 const NOTICES =
   /^\s*(?:(?:(?:incoming|outgoing|missed)\s+)?(?:voice|video)\s+call(?:\s+(?:ended|answered|missed|declined|rejected|cancell?ed))?|--\s*unipile cannot display this type of message.*)\s*$/i;
 
+/**
+ * L'AVIS D'UN GROUPE (M34.2) — « un membre a quitté le groupe », tel que
+ * l'agrégateur l'écrit : un identifiant du réseau entre doubles accolades,
+ * suivi de quelques mots en minuscules (« {{2612…@lid}} left the chat »).
+ * Personne n'écrit cela ; ce n'est pas un message. La forme est étroite — des
+ * identifiants et des mots en minuscules, rien d'autre : un avis qui porte un
+ * nom, un titre ou une phrase part à la lecture.
+ */
+const AVIS_DE_GROUPE =
+  /^\s*\{\{[^{}]+@[^{}]+\}\}(?: [a-z]+| \{\{[^{}]+@[^{}]+\}\}){1,8}\s*$/;
+
 export function estNotice(texte: string): boolean {
-  return NOTICES.test(texte);
+  return NOTICES.test(texte) || AVIS_DE_GROUPE.test(texte);
 }
 
 /** Longueur au-delà de laquelle un message n'est jamais tenu pour creux sans lecture. */
