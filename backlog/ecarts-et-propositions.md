@@ -2688,10 +2688,12 @@ la réponse à une tâche.
   d'une écoute ; ajouter à un sujet une conversation ignorée la réactive et **relit ce qu'elle
   a manqué**.
 
-**L'ordre, pour les deux bornes** : cette version ne nomme plus `anchor_message_id` ni
-`closing_message_id` ; la migration qui les retire de `subject_conversations` part dans un
-second déploiement — entre les deux, la vérification de dérive de la CI est rouge, c'est
-attendu.
+**L'ordre, pour les deux bornes** : une première version ne nomme plus `anchor_message_id` ni
+`closing_message_id` ; la migration qui les retire de `subject_conversations`
+(`20261216130000_m34_bornes_de_l_ecoute`) part dans un second déploiement, une fois cette
+version en production — entre les deux, la vérification de dérive de la CI est rouge, c'est
+attendu. Avec elle, le retrait est fini : plus rien de l'ancienne chaîne ne reste dans le code
+ni dans la base.
 
 **Laissé.** `03-cas-usage.md` est repris sur les cas que l'écoute portait (B, C, D, K, M, S,
 V, W ; T est supprimé), pas récrit en entier : il raconte encore, par endroits, un produit où

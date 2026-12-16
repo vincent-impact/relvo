@@ -38,10 +38,13 @@
 >   pose plus rien. Un message entre dans un sujet par la lecture, par `attacherMessages`, ou
 >   par la réponse à une tâche — rien d'autre. Tout envoi fait depuis le téléphone est lu dès
 >   l'envoi (`trierConversation`, dans le webhook de l'agrégateur).
-> - **En cours : les colonnes**, en deux déploiements. `group_read_until` et
->   `Message.folder_id` sont retirées. **Reste** : la migration qui retire les deux bornes
->   (`anchor_message_id`, `closing_message_id`) de `subject_conversations` — le code ne les
->   nomme plus ; tant qu'elle n'est pas partie, la vérification de dérive de la CI est rouge.
+> - **Faites : les colonnes**, chacune en deux déploiements. `group_read_until`,
+>   `Message.folder_id` et les deux bornes de l'écoute (`anchor_message_id`,
+>   `closing_message_id`) sont sorties de la base.
+>
+> **Le retrait est fini.** Reste, hors retrait : la section « Ce que tu décides au tri » du
+> socle des consignes, que seuls le brouillon et l'échange lisent encore — la retirer se mesure
+> (`eval:echange`).
 
 ## Ce que le banc sait, et ne sait pas
 
