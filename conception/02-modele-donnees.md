@@ -159,6 +159,11 @@ l'interlocuteur. Les deux sont rédigés par Relvo et corrigeables par l'utilisa
 correction l'emporte toujours. Le délai de réponse constaté et les antécédents de tri d'un
 expéditeur ne sont **pas stockés** : ils se dérivent des messages et des conversations.
 
+**Le nom d'une fiche n'est jamais remplacé par Relvo.** Sur une fiche automatique, il pose un nom
+là où une adresse ou un numéro en tenait lieu, ou le prolonge — un prénom devient un prénom et
+un nom — ; il ne l'échange pas contre un autre. Ce qu'il lit dans un message est le nom dont le
+message parle, pas forcément celui de qui écrit. L'entreprise ne s'écrit que si elle manque.
+
 Un champ « fonction » subsiste en base mais n'est plus éditable dans l'interface. Il n'est pas
 supprimé : une colonne retirée ne se récupère pas, et rien ne coûte à la garder.
 

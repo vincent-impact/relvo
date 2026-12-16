@@ -523,7 +523,9 @@ L'auto-rattachement des messages entrants consulte **les deux**.
 
 Relvo écrit sur la fiche un **rôle** et une **note** d'une ligne ; l'utilisateur corrige, et la
 correction l'emporte. Un contact automatique reste « à compléter » tant que l'utilisateur ne l'a
-pas vérifié.
+pas vérifié. **Compléter n'est jamais remplacer** : Relvo pose un nom là où la fiche n'en a pas,
+ou le prolonge ; il ne change pas le nom d'une personne pour celui d'une autre, et n'écrit une
+entreprise que si elle manque.
 
 ### Folder
 

@@ -1003,3 +1003,25 @@ allait tourner.
 produit — ici `planifierReprise` et `rangerEmail`, par `@relvo/db/reprise` — ou il ne mesure rien
 d'utilisable. Quand une règle se construit après la mesure, on rebranche l'outil **avant** de
 régler quoi que ce soit dessus, et on tient les chiffres d'avant pour ceux d'une autre règle.
+
+### #88 — « Compléter » une fiche avec ce que le modèle lit, c'est la rebaptiser
+
+**Symptôme** : dans un fil d'e-mails, un message signé par une personne s'affiche sous le nom
+d'une autre, et « Répondre à » propose cette autre. Le nom que l'e-mail porte est le bon,
+l'adresse aussi, la fiche liée est bien celle de l'adresse — c'est le **nom de la fiche** qui est
+celui d'un tiers. Le lendemain il peut avoir changé encore.
+
+**Cause** : la lecture rend un champ `contact` — « qui est l'interlocuteur, d'après une
+signature » — et `completeContactByRelvo` l'écrivait sur toute fiche automatique dès qu'il
+différait. Or le modèle lit le nom dont le message **parle** : l'auteur d'un e-mail transféré, un
+tiers cité, une signature recopiée. La fiche de l'expéditeur prenait ce nom, et tous ses
+messages avec lui, d'un coup, sur tous les écrans — un nom de fiche s'affiche avant le nom que
+le message porte.
+
+**Règle** : **un nom lu par le modèle ne remplace jamais un nom.** Relvo le pose là où la fiche
+n'en a pas (une adresse, un numéro en tenait lieu) ou pour le prolonger (`nomProlonge`), et
+c'est tout ; l'entreprise, seulement si elle manque. Par ordre de confiance : la main du
+dirigeant, puis ce que le message porte dans son en-tête, puis ce que le modèle croit lire. Ce
+qui a été rebaptisé avant la règle se défait par le journal (`contacts:rendre-noms`). Et pour
+diagnostiquer un nom faux, lire le **journal de la fiche** avant de soupçonner le fournisseur ou
+le rattachement : chaque écriture de Relvo y a laissé le nom d'avant.

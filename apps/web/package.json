@@ -19,6 +19,7 @@
     "admin:role": "node --env-file=.env.local --import tsx scripts/admin/role.ts",
     "pj:rattraper": "node --env-file=.env.local --import tsx scripts/unipile/pieces-jointes.ts",
     "wa:reparer": "node --env-file=.env.local --import tsx scripts/unipile/conversations-fantomes.ts",
+    "contacts:rendre-noms": "node --env-file=.env.local --import tsx scripts/contacts/rendre-noms.ts",
     "nettoyage:simuler": "node --env-file=.env.local --import tsx scripts/nettoyage/simuler.ts",
     "boites:migrer": "node --env-file=.env.local --import tsx scripts/gmail/migrer.ts",
     "icons": "node scripts/generate-icons.mjs"

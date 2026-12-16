@@ -647,10 +647,19 @@ export type ContactCompletion = { id: string; fields: string[] } | null;
 
 /**
  * Ce que Relvo écrit sur une fiche contact, selon son statut (04 §10) :
- *   • `auto` — la fiche est la sienne : identité complétée, rôle posé.
+ *   • `auto` — la fiche est la sienne : identité COMPLÉTÉE, rôle posé.
  *   • `complete` — l'utilisateur l'a vérifiée : le rôle seulement, et
  *     seulement s'il est vide. Jamais un nom, jamais une entreprise.
  * Rien n'est écrit sur un sujet sans contact (un groupe, par exemple).
+ *
+ * ⚠️ COMPLÉTER N'EST JAMAIS REMPLACER. Le nom que le modèle lit dans un
+ * message est celui de la personne dont le message PARLE — l'auteur d'un
+ * e-mail transféré, un tiers cité, une signature recopiée —, pas forcément
+ * celui de qui écrit. Écrit par-dessus le nom de la fiche, il rebaptisait
+ * l'expéditeur : tous ses messages s'affichaient sous le nom d'un autre, et
+ * « Répondre à » nommait cet autre. Relvo ne pose donc un nom que là où la
+ * fiche n'en a pas (une adresse, un numéro en tenait lieu), ou pour le
+ * PROLONGER (« Karim » → « Karim Benali ») ; l'entreprise, que si elle manque.
  */
 /** Un « nom » qui est une adresse ou un numéro : posé à l'ouverture faute de mieux. */
 export function isPlaceholderName(c: {
@@ -660,6 +669,36 @@ export function isPlaceholderName(c: {
   if (c.firstName) return false;
   const n = c.lastName.trim();
   return n.includes("@") || /^\+?[\d\s().-]{6,}$/.test(n);
+}
+
+/** Les mots d'un nom, sans casse ni accent. */
+function motsDuNom(...parts: (string | null | undefined)[]): string[] {
+  return parts
+    .filter(Boolean)
+    .join(" ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+}
+
+/**
+ * Le nom lu PROLONGE-t-il celui de la fiche ? Oui s'il en reprend tous les
+ * mots et en ajoute au moins un : « Karim » → « Karim Benali ». Un nom sans
+ * mot commun — une autre personne — ne prolonge rien.
+ */
+export function nomProlonge(
+  fiche: { firstName: string | null; lastName: string },
+  lu: { firstName: string | null; lastName: string | null },
+): boolean {
+  const actuels = motsDuNom(fiche.firstName, fiche.lastName);
+  const lus = new Set(motsDuNom(lu.firstName, lu.lastName));
+  return (
+    actuels.length > 0 &&
+    lus.size > new Set(actuels).size &&
+    actuels.every((m) => lus.has(m))
+  );
 }
 
 export async function completeContactByRelvo(
@@ -702,15 +741,22 @@ export async function completeContactByRelvo(
     fields.push("email");
   }
   if (contact.status === ContactStatus.auto || provisoire) {
-    if (extrait.lastName && extrait.lastName !== contact.lastName) {
-      patch.lastName = extrait.lastName;
-      fields.push("lastName");
+    // Le nom : posé là où il manque, prolongé — jamais remplacé.
+    const nomAPoser =
+      Boolean(extrait.lastName) &&
+      (provisoire || nomProlonge(contact, extrait));
+    if (nomAPoser) {
+      if (extrait.lastName && extrait.lastName !== contact.lastName) {
+        patch.lastName = extrait.lastName;
+        fields.push("lastName");
+      }
+      if (extrait.firstName && extrait.firstName !== contact.firstName) {
+        patch.firstName = extrait.firstName;
+        fields.push("firstName");
+      }
     }
-    if (extrait.firstName && extrait.firstName !== contact.firstName) {
-      patch.firstName = extrait.firstName;
-      fields.push("firstName");
-    }
-    if (extrait.company && extrait.company !== contact.company) {
+    // L'entreprise : seulement si la fiche n'en a pas.
+    if (extrait.company && !contact.company?.trim()) {
       patch.company = extrait.company;
       fields.push("company");
     }

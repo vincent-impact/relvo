@@ -4,6 +4,7 @@ import {
   EVENT_TYPES,
   completeContact,
   completeContactByRelvo,
+  nomProlonge,
   createNote,
   ingestInboundEmail,
   loadSubjectSheet,
@@ -246,6 +247,79 @@ describe("ce que Relvo écrit sur la fiche d'un contact (04 §10)", () => {
       where: { eventType: EVENT_TYPES.contactUpdated, actor: Actor.ai },
     });
     expect(complete.title).toBe("Contact « Karim Benali » complété par Relvo");
+  });
+
+  it("ne REMPLACE jamais un nom : le nom lu dans un message transféré n'est pas celui de l'expéditeur", async () => {
+    const { db, fournisseurs, channel } = await makeAccount("renomme@test.fr");
+    const { contactId } = await sujetOuvert(db, channel.id, fournisseurs.id);
+    await db.contact.updateMany({
+      where: { id: contactId! },
+      data: { status: "auto", company: "SoGood" },
+    });
+    // La fiche est celle de Karim Benali. Il transfère l'e-mail d'une autre
+    // personne : le modèle lit SA signature à elle.
+    const r = await completeContactByRelvo(db, contactId, {
+      firstName: "Julie",
+      lastName: "Martin",
+      company: "Autre société",
+      role: "customer",
+    });
+    // Le rôle seul a bougé : ni le nom, ni l'entreprise.
+    expect(r).toEqual({ id: contactId, fields: ["role"] });
+    expect(
+      await db.contact.findFirstOrThrow({ where: { id: contactId! } }),
+    ).toMatchObject({
+      firstName: "Karim",
+      lastName: "Benali",
+      company: "SoGood",
+      role: "customer",
+    });
+  });
+
+  it("PROLONGE un nom : « Karim » devient « Karim Benali », jamais l'inverse", async () => {
+    const { db, fournisseurs, channel } = await makeAccount("prolonge@test.fr");
+    const { contactId } = await sujetOuvert(db, channel.id, fournisseurs.id);
+    await db.contact.updateMany({
+      where: { id: contactId! },
+      data: { status: "auto", firstName: null, lastName: "Karim" },
+    });
+    const lu = { company: null, role: "supplier" as const };
+    const r = await completeContactByRelvo(db, contactId, {
+      ...lu,
+      firstName: "Karim",
+      lastName: "Bénali",
+    });
+    expect(r?.fields).toEqual(["lastName", "firstName", "role"]);
+    // Un nom plus court, ou le même autrement écrit, ne change rien.
+    expect(
+      await completeContactByRelvo(db, contactId, {
+        ...lu,
+        firstName: null,
+        lastName: "Benali",
+      }),
+    ).toBeNull();
+    expect(
+      await db.contact.findFirstOrThrow({ where: { id: contactId! } }),
+    ).toMatchObject({ firstName: "Karim", lastName: "Bénali" });
+
+    expect(
+      nomProlonge(
+        { firstName: "Insaf", lastName: "Rezzoug" },
+        { firstName: "Radoine", lastName: "Bachari" },
+      ),
+    ).toBe(false);
+    expect(
+      nomProlonge(
+        { firstName: null, lastName: "SOGOOD" },
+        { firstName: "Karim", lastName: "Benali" },
+      ),
+    ).toBe(false);
+    expect(
+      nomProlonge(
+        { firstName: null, lastName: "karim" },
+        { firstName: "Karim", lastName: "Benali" },
+      ),
+    ).toBe(true);
   });
 
   it("un contact vérifié n'est jamais réécrit : le rôle seulement, s'il est vide", async () => {
