@@ -1019,8 +1019,8 @@ messages avec lui, d'un coup, sur tous les écrans — un nom de fiche s'affiche
 le message porte.
 
 **Règle** : **un nom lu par le modèle ne remplace jamais un nom.** Relvo le pose là où la fiche
-n'en a pas (une adresse, un numéro en tenait lieu) ou pour le prolonger (`nomProlonge`), et
-c'est tout ; l'entreprise, seulement si elle manque. Par ordre de confiance : la main du
+n'en a pas (une adresse, un numéro, un signe seul en tenait lieu) ou pour le prolonger
+(`nomProlonge`), et c'est tout ; l'entreprise, seulement si elle manque. Par ordre de confiance : la main du
 dirigeant, puis ce que le message porte dans son en-tête, puis ce que le modèle croit lire. Ce
 qui a été rebaptisé avant la règle se défait par le journal (`contacts:rendre-noms`). Et pour
 diagnostiquer un nom faux, lire le **journal de la fiche** avant de soupçonner le fournisseur ou

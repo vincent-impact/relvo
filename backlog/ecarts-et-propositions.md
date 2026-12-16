@@ -2726,6 +2726,15 @@ d'avant le premier remplacement, et le journalise. Une fiche que le dirigeant a 
 modifiée depuis n'est pas touchée. ⚠️ Elle défait aussi un surnom de messagerie que Relvo avait
 remplacé par un vrai nom : la fiche redit ce que le canal dit. Elle ne se lance pas seule.
 
+**Lancée le 2026-12-16**, sur l'accord du dirigeant : 41 fiches ont retrouvé leur nom dans 8
+comptes, 625 messages. La seconde passe en a encore compté une : son nom d'origine était un
+signe de ponctuation seul — un profil de messagerie sans nom —, et la règle « aucun mot commun »
+ne finissait jamais avec un nom sans mot. **Un nom sans lettre ni chiffre est désormais un nom
+provisoire** (`isPlaceholderName`) : Relvo y pose le nom qu'il lit, et la réparation ne le
+compte plus. Les mots d'un nom se lisent dans toute écriture (`motsDuNom`) — un nom en arabe
+n'en avait aucun. Seconde passe après correction : rien. Cette fiche-là porte son signe jusqu'à
+la prochaine lecture d'un message de la personne.
+
 **Ce qui a été corrigé avant de trouver la cause**, et qui reste juste :
 
 - **Une seule source pour « Répondre à »** (`lib/repondre-a.ts`, fonction pure) : le nom et
@@ -2751,10 +2760,8 @@ retrouvé son nom le 9 décembre. Le journal de la fiche a tranché, pas la mesu
 
 ### Ce qui reste après « Relvo rebaptisait les fiches contact »
 
-**`proposé`** · 2026-12-16 · Trois points attendent le dirigeant :
+**`proposé`** · 2026-12-16 · Deux points attendent le dirigeant :
 
-- **Lancer la réparation** (`contacts:rendre-noms --tous`), après avoir regardé sa simulation :
-  elle écrit sur les comptes des testeurs.
 - **Un nom de fiche s'affiche avant le nom que le message porte.** Tant qu'une fiche est juste,
   c'est ce qu'on veut : le dirigeant nomme ses contacts. Proposé, en filet : sur une fiche
   automatique, montrer le nom du message quand il n'a aucun mot commun avec celui de la fiche.

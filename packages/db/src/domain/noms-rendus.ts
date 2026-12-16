@@ -2,7 +2,7 @@ import { Actor, ContactStatus, type Prisma } from "../generated/prisma/client";
 import type { TenantDb, Tx } from "../tenant";
 import { contactDisplayName } from "./contacts";
 import { EVENT_TYPES, logEvent } from "./events";
-import { isPlaceholderName } from "./fiche-sujet";
+import { isPlaceholderName, motsDuNom } from "./fiche-sujet";
 
 // ─────────────────────────────────────────────────────────────
 // RENDRE LEUR NOM aux fiches que Relvo a rebaptisées.
@@ -44,20 +44,8 @@ type Nom = { firstName: string | null; lastName: string };
  * défait — « K. Benali » devenu « Karim Benali » est le même homme, mieux écrit.
  */
 function aucunMotCommun(a: Nom, b: Nom): boolean {
-  const de = new Set(mots(b));
-  return !mots(a).some((m) => de.has(m));
-}
-
-function mots(n: Nom): string[] {
-  return [n.firstName, n.lastName]
-    .filter(Boolean)
-    .join(" ")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .sort();
+  const de = new Set(motsDuNom(b.firstName, b.lastName));
+  return !motsDuNom(a.firstName, a.lastName).some((m) => de.has(m));
 }
 
 function nomDe(v: unknown, repli?: Nom): Nom | null {
@@ -104,8 +92,8 @@ export async function listerFichesRebaptisees(
     const avant = nomDe(meta.before);
     const apres = avant ? nomDe(meta.after, avant) : null;
     if (!avant || !apres) continue;
-    // Un nom posé là où il manquait, prolongé ou mieux écrit : ce n'est pas
-    // un remplacement.
+    // Un nom posé là où il manquait (une adresse, un numéro, un signe seul en
+    // tenait lieu), prolongé ou mieux écrit : ce n'est pas un remplacement.
     if (isPlaceholderName(avant)) continue;
     if (!aucunMotCommun(avant, apres)) continue;
     const entreprise = meta.before?.company;

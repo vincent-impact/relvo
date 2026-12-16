@@ -131,6 +131,23 @@ describe("rendre leur nom aux fiches que Relvo a rebaptisées", () => {
       firstName: "Insaf",
       lastName: "Rezzoug",
     });
+    // Un signe seul n'est pas un nom : celui que Relvo a posé reste.
+    const signe = await createContact(db, {
+      firstName: null,
+      lastName: ".",
+      sourceActor: Actor.ai,
+    });
+    await rebaptiser(db, signe.id, {
+      firstName: "Sophie",
+      lastName: "Garnier",
+    });
+    // Un nom se lit dans toute écriture : prolongé, il n'est pas remplacé.
+    const arabe = await createContact(db, {
+      firstName: null,
+      lastName: "كريم",
+      sourceActor: Actor.ai,
+    });
+    await rebaptiser(db, arabe.id, { firstName: "كريم", lastName: "بن علي" });
 
     expect(await listerFichesRebaptisees(db)).toEqual([]);
   });

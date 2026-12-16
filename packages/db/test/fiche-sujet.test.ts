@@ -4,6 +4,7 @@ import {
   EVENT_TYPES,
   completeContact,
   completeContactByRelvo,
+  isPlaceholderName,
   nomProlonge,
   createNote,
   ingestInboundEmail,
@@ -320,6 +321,43 @@ describe("ce que Relvo écrit sur la fiche d'un contact (04 §10)", () => {
         { firstName: "Karim", lastName: "Benali" },
       ),
     ).toBe(true);
+    // Dans toute écriture : un nom en arabe a des mots, comme un autre.
+    expect(
+      nomProlonge(
+        { firstName: null, lastName: "كريم" },
+        { firstName: "كريم", lastName: "بن علي" },
+      ),
+    ).toBe(true);
+    expect(
+      nomProlonge(
+        { firstName: null, lastName: "كريم" },
+        { firstName: "Karim", lastName: "Benali" },
+      ),
+    ).toBe(false);
+  });
+
+  it("un signe seul n'est pas un nom : Relvo pose celui qu'il lit", async () => {
+    const { db, fournisseurs, channel } = await makeAccount("signe@test.fr");
+    const { contactId } = await sujetOuvert(db, channel.id, fournisseurs.id);
+    await db.contact.updateMany({
+      where: { id: contactId! },
+      data: { status: "auto", firstName: null, lastName: "." },
+    });
+    expect(isPlaceholderName({ firstName: null, lastName: "." })).toBe(true);
+    expect(isPlaceholderName({ firstName: null, lastName: "~ 🌸" })).toBe(true);
+    expect(isPlaceholderName({ firstName: null, lastName: "Karim" })).toBe(
+      false,
+    );
+    const r = await completeContactByRelvo(db, contactId, {
+      firstName: "Karim",
+      lastName: "Benali",
+      company: null,
+      role: "supplier",
+    });
+    expect(r?.fields).toContain("lastName");
+    expect(
+      await db.contact.findFirstOrThrow({ where: { id: contactId! } }),
+    ).toMatchObject({ firstName: "Karim", lastName: "Benali" });
   });
 
   it("un contact vérifié n'est jamais réécrit : le rôle seulement, s'il est vide", async () => {

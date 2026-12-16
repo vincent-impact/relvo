@@ -658,28 +658,37 @@ export type ContactCompletion = { id: string; fields: string[] } | null;
  * celui de qui écrit. Écrit par-dessus le nom de la fiche, il rebaptisait
  * l'expéditeur : tous ses messages s'affichaient sous le nom d'un autre, et
  * « Répondre à » nommait cet autre. Relvo ne pose donc un nom que là où la
- * fiche n'en a pas (une adresse, un numéro en tenait lieu), ou pour le
+ * fiche n'en a pas (une adresse, un numéro, un signe seul en tenait lieu), ou pour le
  * PROLONGER (« Karim » → « Karim Benali ») ; l'entreprise, que si elle manque.
  */
-/** Un « nom » qui est une adresse ou un numéro : posé à l'ouverture faute de mieux. */
+/**
+ * Un « nom » qui n'en est pas un : une adresse ou un numéro, posés à l'ouverture
+ * faute de mieux, ou un signe seul (« . », « ~ ») — ce qu'un profil de
+ * messagerie donne quand la personne n'a rien écrit. Aucune lettre, aucun
+ * chiffre : il n'y a personne à rebaptiser.
+ */
 export function isPlaceholderName(c: {
   firstName: string | null;
   lastName: string;
 }): boolean {
+  if (motsDuNom(c.firstName, c.lastName).length === 0) return true;
   if (c.firstName) return false;
   const n = c.lastName.trim();
   return n.includes("@") || /^\+?[\d\s().-]{6,}$/.test(n);
 }
 
-/** Les mots d'un nom, sans casse ni accent. */
-function motsDuNom(...parts: (string | null | undefined)[]): string[] {
+/**
+ * Les mots d'un nom, sans casse ni accent — dans toute écriture : un nom en
+ * arabe ou en cyrillique a des mots, comme un autre.
+ */
+export function motsDuNom(...parts: (string | null | undefined)[]): string[] {
   return parts
     .filter(Boolean)
     .join(" ")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
+    .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 }
 
