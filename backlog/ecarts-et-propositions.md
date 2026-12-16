@@ -2646,8 +2646,10 @@ partent sans l'attendre : `conversations.group_read_until` et `messages.folder_i
 - **`messages.folder_id` n'était plus lu que par deux endroits** : la suppression d'un dossier,
   qui le remontait chez le père, et l'ouverture d'un sujet en écoute, qui en héritait. Plus
   aucune lecture ne l'écrivait : le dossier se pose sur le sujet à son ouverture.
-- **L'ordre** : cette version ne nomme plus les deux colonnes et porte la reprise du repère ;
-  la migration qui les retire part après, avec les bornes de l'écoute.
+- **L'ordre** : une première version ne nomme plus les deux colonnes et porte la reprise du
+  repère ; la migration qui les retire part juste après, une fois cette version en
+  production — entre les deux, la vérification de dérive de la CI est rouge, c'est attendu.
+  Les deux bornes de l'écoute suivront la tranche de l'écoute.
 
 ---
 
