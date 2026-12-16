@@ -42,6 +42,7 @@ export * from "./queries";
 export * from "./triage";
 export * from "./fiche-sujet";
 export * from "./noms-rendus";
+export * from "./fiches-doubles";
 export * from "./lecture";
 export * from "./lecture-ecriture";
 export * from "./brouillon";

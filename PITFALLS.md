@@ -1044,3 +1044,9 @@ son écriture. Chercher la fiche d'un numéro, c'est `trouverContactParNumero` ;
 numéro, `filDirectDuNumero`. Avant de créer une fiche pour un expéditeur, chercher celle qui
 porte déjà son adresse ou son numéro : elle a pu naître **après** le message. Un `phone: { equals
 … }` ou un `interlocutorRaw: numero` écrit à la main est le bug qui revient.
+
+**Réparer** : les fiches nées en double se fondent par `contacts:fondre` (`domain/fiches-doubles.ts`).
+⚠️ **Un numéro partagé ne prouve pas une personne** : deux collègues signent avec le même
+standard, et le numéro lu dans une signature se pose sur les deux fiches. Deux fiches ne se
+fondent que si leurs noms s'accordent en plus (`memePersonne`) ; ce qui partage sans s'accorder
+reste deux fiches.

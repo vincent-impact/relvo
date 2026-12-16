@@ -23,6 +23,7 @@ export const EVENT_TYPES = {
   contactCreated: "contact_created",
   contactUpdated: "contact_updated",
   contactCompleted: "contact_completed",
+  contactsMerged: "contacts_merged",
   // Channels
   channelCreated: "channel_created",
   channelUpdated: "channel_updated",

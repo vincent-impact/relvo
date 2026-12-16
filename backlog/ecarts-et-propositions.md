@@ -2804,21 +2804,55 @@ part ; « prépare » dépose sans envoyer ; un texte que Relvo rédige ne part 
 « sans me le montrer » part ; une personne sans conversation n'ouvre ni sujet ni tâche. Cinq
 sur cinq sur une passe — une seule, donc une indication, pas une mesure (`PITFALLS.md` #86).
 
+### Les fiches contact en double sont fondues
+
+**`tranché`** · 2026-12-16 · Demandé par le dirigeant après le correctif des numéros : regarder
+les fiches, et fondre les doublons.
+
+**Ce qu'on a trouvé** (production, structure seule) : vingt et un groupes de fiches partagent un
+numéro ou une adresse, sur six comptes. Deux familles, pas une :
+
+- **De vrais doublons** — le même nom, ou l'un qui reprend l'autre : la fiche née d'un fil
+  WhatsApp à côté de celle née d'un e-mail, la fiche saisie à la main à côté de celle que Relvo
+  a créée faute de reconnaître le numéro, deux fiches nées à une minute d'écart pour la même
+  adresse.
+- **Des personnes différentes** — aucun mot commun entre les noms : deux collègues dont la
+  signature porte le même standard. Les fondre aurait rangé le courrier de l'un sous le nom de
+  l'autre.
+
+**La règle** (`domain/fiches-doubles.ts`, `memePersonne`) : deux fiches sont la même personne
+quand elles partagent un numéro ou une adresse **et** que leurs noms ne se contredisent pas — le
+même, l'un contenu dans l'autre, ou un nom provisoire qui n'est que le repère partagé. La fiche
+que le dirigeant a vérifiée reste, sinon la plus ancienne ; elle reprend les numéros, les
+adresses et ce qui lui manquait ; son nom ne change pas s'il l'a vérifiée. Les messages, les
+conversations, les sujets et les questions des autres lui reviennent ; le journal garde leur
+ligne entière et ce qui les désignait.
+
+**Passage unique, par script** (`contacts:fondre`, simulé d'abord), lancé le 2026-12-16 :
+vingt-quatre fiches en trop fondues dans dix-sept, sur cinq comptes ; mille trois cent
+trente-huit messages ont changé de fiche. Une seconde passe n'en trouve plus, et aucun sujet ni
+conversation ne désigne une fiche disparue.
+
+**Ce qui reste deux fiches** : six paires partagent un numéro ou une adresse sans que leurs
+noms s'accordent. Le script les compte et n'y touche pas. Parmi elles, des cas que seul le
+dirigeant peut trancher — une fiche e-mail et une fiche WhatsApp du même numéro, sous deux noms
+sans rapport (un surnom de messagerie, ou deux personnes).
+
+**Pourquoi cela ne revient pas** : à l'ouverture d'un sujet, Relvo cherche la fiche qui porte
+déjà l'adresse ou le numéro avant d'en créer une (`PITFALLS.md` #89).
+
 ---
 
 ## Propositions
 
 ### Ce qui reste après « Relvo envoie quand le dirigeant le demande »
 
-**`proposé`** · 2026-12-16 · Trois points attendent le dirigeant :
+**`proposé`** · 2026-12-16 · Deux points attendent le dirigeant :
 
 - **Un premier message WhatsApp à quelqu'un qui n'a jamais écrit ne part pas.** Relvo n'écrit
   que dans un fil qui existe ; ouvrir un fil chez le fournisseur (`startNewChat`) est reporté
   depuis M6, pour l'écran comme pour l'échange. C'était la situation du client à sa première
   demande : sa fiche venait de naître, aucun fil n'existait encore.
-- **Fondre les fiches en double.** Treize numéros sont portés par deux fiches. Le correctif les
-  fait tenir ensemble dans l'échange, mais l'annuaire les montre toutes les deux. Proposé : un
-  script, journalisé, qui fond la fiche automatique dans celle du dirigeant.
 - **Un brouillon demandé avec une consigne reprend la tâche de réponse déjà ouverte**, et se
   rédige sur son titre à elle : la consigne dite dans l'échange est perdue.
 
