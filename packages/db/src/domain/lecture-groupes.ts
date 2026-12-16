@@ -20,9 +20,8 @@ export const GROUPE_DU_JOURS = 7;
  * d'ordinaire à la salve ; s'il reste dû, c'est qu'une lecture a manqué, et
  * celle-ci la rattrape.
  *
- * Le repère est celui de `getLectureGroupe`, à la lettre : `lectureUntil`,
- * sinon ce que le chemin d'avant avait vu, et à la première lecture ce qu'un
- * sujet porte déjà ne compte pas. Cross-tenant par construction (le cron
+ * Le repère est celui de `getLectureGroupe`, à la lettre : `lectureUntil`, et
+ * à la première lecture ce qu'un sujet porte déjà ne compte pas. Cross-tenant par construction (le cron
  * parcourt les comptes) : le compte est filtré ici, en clair.
  */
 export async function listGroupesDus(
@@ -39,10 +38,7 @@ export async function listGroupesDus(
         SELECT 1 FROM messages m
         WHERE m.conversation_id = c.id
           AND m.status <> 'ignored'
-          AND m.created_at > COALESCE(
-            c.lecture_until, c.group_read_until, c.triaged_at,
-            '-infinity'::timestamp
-          )
+          AND m.created_at > COALESCE(c.lecture_until, '-infinity'::timestamp)
           AND m.created_at >
             (now() AT TIME ZONE 'utc') - make_interval(days => ${GROUPE_DU_JOURS})
           AND (c.lecture_until IS NOT NULL OR m.subject_id IS NULL)

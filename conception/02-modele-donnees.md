@@ -345,11 +345,11 @@ La conversation tient aussi la **série** de ses avis « rien à faire » sûrs 
 concluent qu'il n'y a rien à faire en confiance haute. Tout autre avis, et la réactivation, la
 remettent à zéro (cf. `05 §9.5`).
 
-Un **groupe** de messagerie porte en plus son **repère de lecture** (`group_read_until`) :
-jusqu'où la lecture du jour l'a lu — la date de création du dernier message qu'elle a montré à
+Un **groupe** de messagerie se lit depuis son **repère de lecture** (`lecture_until`) :
+jusqu'où la lecture l'a lu — la date de création du dernier message qu'elle a montré à
 Relvo, pas l'heure de la lecture, pour qu'un message arrivé pendant l'appel ne soit pas sauté.
 Ce qui est arrivé après est à lire à la lecture suivante. Vide tant qu'aucune lecture n'a eu
-lieu : le repère est alors la date du dernier avis. Sur un groupe, l'avis est celui du
+lieu : la première prend le fil depuis son début, sans ce qu'un sujet porte déjà. Sur un groupe, l'avis est celui du
 **groupe** : une lecture qui ne trouve rien à faire ne l'écrase pas, elle se note au journal
 (cf. `05 §1.2`).
 
@@ -444,8 +444,6 @@ au calcul. Seuls `priority` et `waiting_for_reply` sont des champs.
   message**. Nul signifie « hors de toute plage d'écoute », et non « Relvo n'a pas su traiter ».
   C'est la granularité fine du modèle : elle permettra de séparer des sujets **entrelacées**
   dans un même fil. L'interface ne l'expose pas — cf. `04 §13`.
-- **`folder_id` — nullable.** Le dossier assigné au message à la réception ; c'est lui qui donne
-  ensuite son dossier à le sujet ouvert depuis ce message.
 
 Le message porte aussi : l'expéditeur (contact **nullable**, plus l'adresse brute et le nom
 affiché conservés quand aucun contact n'existe encore), le destinataire, le **sens**, les

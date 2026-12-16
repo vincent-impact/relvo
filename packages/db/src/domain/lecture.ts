@@ -758,10 +758,9 @@ export const LECTURE_GROUPE_MAX = 200;
  * Rend null quand il n'y a rien à lire : ce n'est pas un groupe, il est
  * ignoré, ou rien ne s'y est dit depuis la dernière lecture.
  *
- * LA PREMIÈRE LECTURE d'un groupe (son repère est vide) part de ce que le
- * chemin d'avant avait déjà vu — sa dernière lecture du jour, sinon son
- * jugement — et laisse ce qu'un sujet porte déjà : ces messages-là ont été
- * rangés, ils ne se relisent pas.
+ * LA PREMIÈRE LECTURE d'un groupe (son repère est vide) prend le fil depuis
+ * son début et laisse ce qu'un sujet porte déjà : ces messages-là ont été
+ * rangés par le dirigeant, ils ne se relisent pas.
  */
 export async function getLectureGroupe(
   db: TenantDb,
@@ -778,14 +777,12 @@ export async function getLectureGroupe(
       status: true,
       noiseStreak: true,
       lectureUntil: true,
-      groupReadUntil: true,
-      triagedAt: true,
       channel: { select: { config: { select: { lastSyncAt: true } } } },
     },
   });
   if (!c || c.status === "ignored") return null;
   const premiere = c.lectureUntil === null;
-  const depuis = c.lectureUntil ?? c.groupReadUntil ?? c.triagedAt ?? null;
+  const depuis = c.lectureUntil;
   const [lus, taches, dernier] = await Promise.all([
     db.message.findMany({
       where: {

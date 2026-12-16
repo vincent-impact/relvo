@@ -1206,7 +1206,7 @@ export async function openSubjectOnConversation(
   const subject = await createSubject(db, {
     title,
     description: data.description ?? null,
-    folderId: data.folderId ?? seed?.folderId ?? null,
+    folderId: data.folderId ?? null,
     contactIds: contactId ? [contactId] : [],
     createdByActor: data.createdByActor ?? Actor.user,
     priority: data.priority,

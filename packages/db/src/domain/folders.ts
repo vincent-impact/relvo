@@ -481,8 +481,8 @@ function slugLibreSous(
 
 /**
  * SUPPRIME un dossier en REMONTANT ce qu'il contenait chez le père (M23.3) :
- * ses dossiers, ses instructions et ses documents ; ses sujets, ses messages
- * classés et les contacts qui l'avaient pour dossier habituel — sauf quand le
+ * ses dossiers, ses instructions et ses documents ; ses sujets et les
+ * contacts qui l'avaient pour dossier habituel — sauf quand le
  * père est « Général », qui ne contient jamais de sujet (invariant 17) : ils
  * redeviennent « sans dossier ». Les canaux qui le citaient citent le père.
  * Les questions de Relvo sur ce dossier tombent avec lui.
@@ -519,16 +519,12 @@ export async function deleteFolder(db: TenantDb, id: string) {
       tree.set(f.id, { ...f, parentId: pere.id, slug });
       exclure.delete(f.id);
     }
-    const [connaissances, sujets, messages, contacts] = await Promise.all([
+    const [connaissances, sujets, contacts] = await Promise.all([
       tx.knowledgeDocument.updateMany({
         where: { folderId: id },
         data: { folderId: pere.id },
       }),
       tx.subject.updateMany({
-        where: { folderId: id },
-        data: { folderId: cibleAffaires },
-      }),
-      tx.message.updateMany({
         where: { folderId: id },
         data: { folderId: cibleAffaires },
       }),
@@ -565,7 +561,6 @@ export async function deleteFolder(db: TenantDb, id: string) {
           dossiers: fils.length,
           connaissances: connaissances.count,
           sujets: sujets.count,
-          messages: messages.count,
           contacts: contacts.count,
           canaux: canaux.length,
         },

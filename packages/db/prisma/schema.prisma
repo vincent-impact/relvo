@@ -425,7 +425,6 @@ model Folder {
   parent             Folder?             @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
   children           Folder[]            @relation("FolderTree")
   subjects           Subject[]
-  messages           Message[]
   knowledgeDocuments KnowledgeDocument[]
   defaultForContacts Contact[]           @relation("ContactDefaultFolder")
   relvoQuestions     RelvoQuestion[]
@@ -668,11 +667,6 @@ model Conversation {
   /// et la réactivation, la remettent à zéro. C'est elle qui retient Relvo
   /// d'ignorer un interlocuteur de messagerie sur une seule salve.
   noiseStreak              Int                @default(0) @map("noise_streak")
-  /// GROUPE uniquement (M29.5) — jusqu'où la lecture du jour a lu ce groupe :
-  /// la date de création du dernier message qu'elle a montré à Relvo. Les
-  /// messages arrivés après sont ceux de la prochaine lecture. Null tant
-  /// qu'aucune lecture n'a eu lieu : le repère est alors la date de l'avis.
-  groupReadUntil           DateTime?          @map("group_read_until")
   /// LA NATURE TENUE (M30.3) — de quoi relève la conversation, posée par Relvo
   /// seul : le dirigeant ne la règle pas. Elle TIENT : un avis qui ne porte pas
   /// de nature (le filtre déterministe) ne l'efface pas. Distincte de
@@ -694,8 +688,8 @@ model Conversation {
   actualiteSince           DateTime?          @map("actualite_since")
   /// JUSQU'OÙ LA LECTURE A LU (M31.10) — la date de création du dernier message
   /// que la lecture en cinq questions a lu. Sur la messagerie, les messages
-  /// arrivés après sont ceux de la prochaine lecture. Null tant qu'aucune
-  /// lecture n'a eu lieu : un compte qui n'est pas basculé ne l'écrit jamais.
+  /// arrivés après sont ceux de la prochaine lecture — un groupe se lit depuis
+  /// ce repère. Null tant qu'aucune lecture n'a eu lieu.
   lectureUntil             DateTime?          @map("lecture_until")
   /// LES SUJETS DONT ELLE A ÉTÉ DÉLIÉE (M30.5) — le dirigeant en a sorti ses
   /// messages : elle n'y revient plus d'elle-même, la lecture ne les lui
@@ -878,9 +872,6 @@ model Message {
   /// blanche et de la facture emballages en alternance), ce qu'aucune fenêtre
   /// purement temporelle ne saurait faire.
   subjectId          String?                  @map("subject_id") @db.Uuid
-  // Domaine assigné au message à la réception (classification Relvo). Donne
-  // ensuite son domaine au sujet créé à partir du message. Null = non classé.
-  folderId           String?                  @map("folder_id") @db.Uuid
   channelId          String                   @map("channel_id") @db.Uuid
   senderContactId    String?                  @map("sender_contact_id") @db.Uuid
   senderRaw          String?                  @map("sender_raw")
@@ -945,7 +936,6 @@ model Message {
   account          Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
   conversation     Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   subject          Subject?              @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  folder           Folder?               @relation(fields: [folderId], references: [id], onDelete: SetNull)
   channel          Channel               @relation(fields: [channelId], references: [id], onDelete: Cascade)
   senderContact    Contact?              @relation("MessageSenderContact", fields: [senderContactId], references: [id], onDelete: SetNull)
   recipientContact Contact?              @relation("MessageRecipientContact", fields: [recipientContactId], references: [id], onDelete: SetNull)

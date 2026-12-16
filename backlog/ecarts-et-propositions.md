@@ -2632,8 +2632,22 @@ en dernier, en deux déploiements.
 **Laissé, et pourquoi.** Le socle des consignes (`produit/socle.ts`) décrit encore l'avis en
 deux parts sous « Ce que tu décides au tri » : seuls le brouillon et l'échange le lisent
 désormais. Le retirer change leurs consignes, donc se mesure (`eval:echange`) ; ce n'est pas un
-retrait de code mort. `Message.folder_id` n'est plus écrit par aucune lecture : candidat à la
-tranche des colonnes.
+retrait de code mort.
+
+**Les colonnes, première étape (2026-12-16).** Deux colonnes ne dépendent pas de l'écoute et
+partent sans l'attendre : `conversations.group_read_until` et `messages.folder_id`.
+
+- **Le repère d'un groupe est `lecture_until`, et lui seul.** Le repli sur le repère de
+  l'ancienne chaîne — sa dernière lecture du jour, sinon la date de son avis — sort du code ;
+  une migration le reprend une fois dans `lecture_until` pour les groupes que la lecture n'a
+  pas encore lus, pour que leur prochaine lecture ne reparte pas du début du fil. Conséquence
+  assumée : ces groupes-là ne sont plus « à leur première lecture », donc ce qu'un sujet y
+  portait déjà depuis ce repère est relu une fois.
+- **`messages.folder_id` n'était plus lu que par deux endroits** : la suppression d'un dossier,
+  qui le remontait chez le père, et l'ouverture d'un sujet en écoute, qui en héritait. Plus
+  aucune lecture ne l'écrivait : le dossier se pose sur le sujet à son ouverture.
+- **L'ordre** : cette version ne nomme plus les deux colonnes et porte la reprise du repère ;
+  la migration qui les retire part après, avec les bornes de l'écoute.
 
 ---
 

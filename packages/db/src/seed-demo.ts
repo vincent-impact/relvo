@@ -1824,20 +1824,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     } as Prisma.KnowledgeDocumentUncheckedCreateInput,
   });
 
-  // ===== 10. Domaine des messages classés (aligné sur le sujet) =====
-  const classified = await db.message.findMany({
-    where: { subjectId: { not: null } },
-    select: { id: true, subject: { select: { folderId: true } } },
-  });
-  for (const m of classified) {
-    if (m.subject?.folderId) {
-      await db.message.updateMany({
-        where: { id: m.id },
-        data: { folderId: m.subject.folderId },
-      });
-    }
-  }
-
   // ===== 11. Tâches passées → marquées « faites » (historique crédible) =====
   // Une seule requête : toutes les tâches ouvertes échues avant aujourd'hui
   // passent en « done » (agenda passé rempli, barres de progression des sujets).

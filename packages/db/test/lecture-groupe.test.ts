@@ -13,7 +13,6 @@ import {
   noterReponseAuDirigeant,
   openSubjectOnConversation,
   prisma,
-  recordTriageVerdict,
   rendreLecture,
   reserverLecture,
   tenantDb,
@@ -203,19 +202,10 @@ describe("getLectureGroupe — ce qu'une lecture a devant elle", () => {
     expect(ev.messages[1]!.mention).toBe(true);
   });
 
-  it("la première lecture part de ce que le chemin d'avant avait vu, et laisse ce qu'un sujet porte", async () => {
+  it("la première lecture prend le fil depuis son début, et laisse ce qu'un sujet porte", async () => {
     const c = await compte();
     const vieux = await c.dire("Bonjour à tous.");
     await pause();
-    await recordTriageVerdict(c.db, {
-      conversationId: vieux.conversationId,
-      messageId: vieux.id,
-      verdict: "uncertain",
-      nature: "professional",
-      confidence: "high",
-      reason: "Groupe de l'équipe.",
-      source: "model",
-    });
     const range = await c.dire("Il manque dix mètres de carrelage.");
     await openSubjectOnConversation(c.db, {
       conversationId: range.conversationId,
@@ -227,8 +217,8 @@ describe("getLectureGroupe — ce qu'une lecture a devant elle", () => {
     const ev = (await getLectureGroupe(c.db, {
       conversationId: vieux.conversationId,
     }))!;
-    // Ni le message d'avant le jugement, ni celui que le sujet porte déjà.
-    expect(ev.messages.map((m) => m.id)).toEqual([neuf.id]);
+    // Tout le fil, sauf le message que le sujet porte déjà.
+    expect(ev.messages.map((m) => m.id)).toEqual([vieux.id, neuf.id]);
   });
 
   it("rien à lire : un groupe ignoré, une conversation avec une personne", async () => {

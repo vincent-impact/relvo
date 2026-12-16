@@ -39,9 +39,11 @@
 >   qui le dira à sa place, et ce que deviennent trois gestes : « Ajouter une conversation »
 >   sur la fiche d'un sujet, « Classer cette conversation » et son message d'ancrage, la borne
 >   posée quand on valide ou ferme un sujet. **Au dirigeant de trancher** — rien n'est touché.
-> - **À faire : les colonnes**, en deux déploiements — `group_read_until` (son repère repris
->   dans `lecture_until` par la migration qui la retire), les deux bornes, `Message.folder_id`
->   que plus aucune lecture n'écrit.
+> - **En cours : les colonnes**, en deux déploiements. Première étape faite pour
+>   `group_read_until` et `Message.folder_id` : le code ne les nomme plus, et une migration
+>   reprend dans `lecture_until` le repère des groupes que la lecture n'a pas encore lus.
+>   **Reste** : la migration qui retire ces deux colonnes, à pousser APRÈS que cette version
+>   est en production, et les deux bornes de l'écoute, qui attendent la tranche d'avant.
 >
 > **En attente du dirigeant** : lire à l'envoi ce qu'il écrit depuis son téléphone à une
 > personne (`ecarts`, proposition du même nom).
