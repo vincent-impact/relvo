@@ -95,6 +95,7 @@ export function apiMailToWebhook(mail: UnipileMailApi): UnipileMailWebhook {
     from_attendee: mail.from_attendee ?? null,
     to_attendees: mail.to_attendees ?? null,
     cc_attendees: mail.cc_attendees ?? null,
+    reply_to_attendees: mail.reply_to_attendees ?? null,
     subject: mail.subject ?? null,
     body: mail.body ?? null,
     body_plain: mail.body_plain ?? null,
@@ -117,6 +118,8 @@ export function toInboundEmail(
   ]
     .map((a) => a?.identifier)
     .filter((id): id is string => Boolean(id));
+  const repondreA =
+    (mail.reply_to_attendees ?? []).find((a) => a?.identifier) ?? null;
   return {
     channelId,
     externalId: mail.email_id,
@@ -129,6 +132,10 @@ export function toInboundEmail(
     senderRaw: mail.from_attendee?.identifier ?? null,
     // Nom d'affichage email (« Karim Benali <karim@…> ») quand le client le donne.
     senderName: mail.from_attendee?.display_name ?? null,
+    // Où l'e-mail demande qu'on lui réponde (`Reply-To`) — le domaine ne le
+    // garde que si ce n'est pas l'expéditeur.
+    replyToRaw: repondreA?.identifier ?? null,
+    replyToName: repondreA?.display_name ?? null,
     recipients,
     subjectLine: mail.subject ?? null,
     content: plainContent(mail),

@@ -44,6 +44,8 @@ export type UnipileMailWebhook = {
   to_attendees?: UnipileAttendee[] | null;
   cc_attendees?: UnipileAttendee[] | null;
   bcc_attendees?: UnipileAttendee[] | null;
+  /** L'en-tête `Reply-To` : où l'e-mail demande qu'on lui réponde. */
+  reply_to_attendees?: UnipileAttendee[] | null;
   subject?: string | null;
   /** Corps HTML. */
   body?: string | null;
@@ -225,6 +227,7 @@ export type UnipileMailApi = {
   from_attendee?: { display_name?: string; identifier: string } | null;
   to_attendees?: { display_name?: string; identifier: string }[] | null;
   cc_attendees?: { display_name?: string; identifier: string }[] | null;
+  reply_to_attendees?: { display_name?: string; identifier: string }[] | null;
   subject?: string | null;
   body?: string | null;
   body_plain?: string | null;

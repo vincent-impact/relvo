@@ -294,6 +294,10 @@ s'enchaînent dans la conversation : la réponse part dans l'un des objets en co
 reçu un e-mail récemment, le dernier reçu choisi d'avance — ou ouvre un nouvel objet, qui reste
 dans la même conversation. Dans un fil à plusieurs, l'objet est celui du fil : on choisit
 seulement de répondre à tous ou à celui qui vient d'écrire, et la réponse reste dans le fil.
+« Celui qui vient d'écrire » se lit du dernier e-mail reçu, et de lui seul : le nom que cet
+e-mail porte, son adresse écrite dessous — jamais le nom d'une fiche contact, qu'une adresse
+partagée ferait mentir. Quand l'e-mail demande qu'on lui réponde ailleurs — une liste de
+diffusion, un formulaire de contact —, c'est à cette adresse que la réponse part.
 
 **On répond d'une conversation, qu'un sujet la porte ou non.** Un envoi parti sans sujet reste
 sans sujet ; la lecture le range comme tout message. Une conversation

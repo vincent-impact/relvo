@@ -15,7 +15,26 @@
  * attribution rencontrée (ancrage fiable : un mot déclencheur + une date/heure +
  * « a écrit : »/« wrote: »/« escribió: »), puis on retombe sur le découpage par
  * ligne pour les cas normaux. Best-effort, multilingue.
+ *
+ * Un TRANSFERT suit la même règle — on garde ce que l'expéditeur a écrit
+ * au-dessus — à une exception près : transféré sans un mot, il reste entier.
  */
+/**
+ * Le séparateur d'un TRANSFERT, en français comme en anglais : Gmail
+ * (« ---------- Forwarded message --------- »), Thunderbird (« -------- Message
+ * transféré -------- »), Yahoo et Zimbra (« ----- Message transmis ----- »,
+ * « ----- Mail transféré ----- »), Apple Mail (« Début du message réexpédié : »,
+ * « Begin forwarded message: »). Les formes à tirets se reconnaissent même au
+ * milieu d'une ligne (un HTML aplati n'a plus de retours) ; les formes en
+ * toutes lettres, seulement en début de ligne.
+ */
+const TRANSFERT =
+  /(?:^|[\s>])-{2,}\s*(?:forwarded message|(?:message|mail|courriel|e-mail)\s+(?:transféré|transmis))|(?:^|\n)[ \t>]*(?:début du message (?:transféré|réexpédié)|begin forwarded message)\s*:/i;
+
+/** Le fil recopié sous une RÉPONSE : « -----Message d'origine----- », un trait continu. */
+const FIL_RECOPIE =
+  /(?:^|\n)\s*(?:-{2,}\s*(?:message d['’]origine|original message|mail original)|_{5,})/i;
+
 export function sansFilCite(text: string): string {
   let t = text;
 
@@ -31,15 +50,30 @@ export function sansFilCite(text: string): string {
   const mAttr = inlineAttribution.exec(t);
   if (mAttr) t = t.slice(0, mAttr.index);
 
-  // 2) Séparateurs explicites (transferts, Outlook).
-  const separator =
-    /(?:^|\n)\s*(?:-{2,}\s*(?:message d'origine|original message|forwarded message)|_{5,})/i;
-  const mSep = separator.exec(t);
-  if (mSep) t = t.slice(0, mSep.index);
+  // 2) Un TRANSFERT : ce qui suit son séparateur est le message d'un autre.
+  //    Avec un mot écrit au-dessus, on garde le mot. Sans rien au-dessus, le
+  //    transfert EST le message : on le garde entier, sinon il entrerait vide.
+  const mTransfert = TRANSFERT.exec(t);
+  let transfertSeul = false;
+  if (mTransfert) {
+    const avant = t.slice(0, mTransfert.index);
+    if (avant.replace(/[\s>]/g, "")) t = avant;
+    else transfertSeul = true;
+  }
 
-  // 3) Cas normal : lignes citées « > » présentes en début de ligne.
+  // 3) Le fil recopié sous une réponse (Outlook, Zimbra).
+  const mSep = FIL_RECOPIE.exec(t);
+  if (mSep && !(transfertSeul && mSep.index === 0)) t = t.slice(0, mSep.index);
+
+  // 4) Cas normal : lignes citées « > » présentes en début de ligne. Un
+  //    transfert gardé entier perd seulement ses chevrons (Apple Mail cite ce
+  //    qu'il transfère).
   const kept: string[] = [];
   for (const line of t.split(/\r?\n/)) {
+    if (transfertSeul) {
+      kept.push(line.replace(/^[ \t]*>[ \t]?/, ""));
+      continue;
+    }
     if (/^\s*>/.test(line)) break;
     kept.push(line);
   }
@@ -133,8 +167,8 @@ export function adresseEtNom(brut: string | null | undefined): {
   return { adresse: adresse || null, nom: null };
 }
 
-/** Une ligne « To » ou « Cc » → les adresses, dans l'ordre. Les virgules entre guillemets ne séparent pas. */
-export function adressesDe(ligne: string | null | undefined): string[] {
+/** Une ligne d'adresses → ses morceaux. Les virgules entre guillemets ne séparent pas. */
+function morceauxDe(ligne: string | null | undefined): string[] {
   if (!ligne) return [];
   const parts: string[] = [];
   let courant = "";
@@ -149,9 +183,30 @@ export function adressesDe(ligne: string | null | undefined): string[] {
     }
   }
   parts.push(courant);
-  return parts
+  return parts;
+}
+
+/** Une ligne « To » ou « Cc » → les adresses, dans l'ordre. */
+export function adressesDe(ligne: string | null | undefined): string[] {
+  return morceauxDe(ligne)
     .map((p) => adresseEtNom(p).adresse)
     .filter((a): a is string => Boolean(a));
+}
+
+/**
+ * L'en-tête `Reply-To` → l'adresse où l'e-mail demande qu'on lui réponde, et
+ * le nom qu'elle porte. S'il en nomme plusieurs, la première : c'est à une
+ * personne qu'on répond.
+ */
+export function repondreADe(ligne: string | null | undefined): {
+  adresse: string | null;
+  nom: string | null;
+} {
+  for (const morceau of morceauxDe(ligne)) {
+    const lu = adresseEtNom(morceau);
+    if (lu.adresse) return lu;
+  }
+  return { adresse: null, nom: null };
 }
 
 /**

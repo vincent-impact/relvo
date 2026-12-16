@@ -18,6 +18,7 @@ import {
   toTrouData,
   toThreadMessageData,
 } from "@/lib/conversation-row";
+import { repondreA } from "@/lib/repondre-a";
 import { toTaskItemData } from "@/lib/task-item-data";
 import { getTenantDb } from "@/server/auth-context";
 
@@ -102,13 +103,9 @@ export default async function ConversationDetailPage({
         )
       : thread.messages.map(toThreadMessageData);
   const taches = (await enrichTasks(db, fiche.taches)).map(toTaskItemData);
-  // Fil à plusieurs : celui qui a écrit en dernier, pour « Répondre à … ».
-  const dernierRecu = [...thread.messages]
-    .reverse()
-    .find((m) => m.direction === "incoming" && m.senderRaw);
-  const dernierExpediteur = dernierRecu
-    ? { name: dernierRecu.senderName, raw: dernierRecu.senderRaw! }
-    : null;
+  // Fil à plusieurs : celui qui a écrit en dernier, pour « Répondre à … » —
+  // son nom et son adresse lus du même message (`lib/repondre-a.ts`).
+  const dernierExpediteur = repondreA(thread.messages);
   // Retour : la page d'origine si fournie (ex. la fiche sujet `/sujets/[id]`),
   // sinon la surface de tri au bon filtre. Sanitisé (chemin interne uniquement).
   const backTo =

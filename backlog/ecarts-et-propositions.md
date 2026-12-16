@@ -2699,9 +2699,65 @@ ni dans la base.
 V, W ; T est supprimé), pas récrit en entier : il raconte encore, par endroits, un produit où
 le dirigeant range plus à la main que Relvo ne le fait aujourd'hui.
 
+### « Répondre à » : le nom et l'adresse viennent du même message
+
+**`tranché`** · 2026-12-16 · Remonté par un client (capture du 8 décembre) : dans un fil
+d'e-mails à deux participants, objet « Fwd: », un message signé par une personne s'affiche sous
+le nom d'un autre, et le bouton propose de répondre à cet autre. **La cause n'est pas
+confirmée** : le message de la capture n'a pas été lu, il faut l'accord du dirigeant concerné.
+Ce qui vaut quelle que soit la cause est corrigé :
+
+- **Une seule source pour « Répondre à »** (`lib/repondre-a.ts`, fonction pure). Le libellé
+  prenait le nom de la fiche contact, l'envoi l'adresse du message : deux sources. Les deux
+  viennent maintenant du dernier e-mail reçu. Le nom est celui que l'e-mail porte ; la fiche ne
+  parle que s'il n'en porte aucun.
+- **L'adresse s'écrit sous le nom** dans le choix « à tous / à l'expéditeur ». « Répondre à
+  tous » prend sa largeur, la place va au bouton qui porte l'adresse.
+- **`Reply-To` est lu chez les deux fournisseurs** et gardé (`reply_to_raw`, `reply_to_name`,
+  migration `20261216150000_repondre_a`) seulement quand il désigne une autre adresse que
+  l'expéditeur ; la première s'il en nomme plusieurs. « Répondre à l'expéditeur » le vise. Il ne
+  change rien au rangement.
+- **Les séparateurs français de transfert** sont reconnus (Thunderbird, Yahoo, Zimbra, Apple
+  Mail), y compris dans un HTML aplati. **Un transfert sans un mot au-dessus reste entier** :
+  retiré, il entrait vide — c'était déjà le cas d'un transfert Gmail, en anglais.
+
+**La mesure** (production, lecture seule, agrégats seuls, comptes non nommés) : sur 8 089
+e-mails reçus, 2 576 sont liés à une fiche et portent un nom. 120 n'ont **aucun mot en commun**
+avec leur fiche — 25 conversations, 21 adresses, 6 comptes sur 12. Aucun de ces 120 n'a un
+objet de transfert. Par ailleurs 198 e-mails ont un objet de transfert ; 40 gardent un corps
+transféré sous un séparateur français non reconnu (9 comptes), 21 sont entrés vides.
+
+**Ce que la mesure suggère, sans le prouver** : le cas de la capture ressemble à un transfert
+réel — l'expéditeur est bien celui qui transfère, le corps est celui d'un autre — plutôt qu'à
+une fiche liée à la mauvaise personne.
+
+**Aucune reprise de données** : le nom se calcule à l'affichage, et les e-mails déjà entrés
+gardent leur corps.
+
+**Écart au plan** : le test du transfert en français vit dans `apps/web/test/` et non dans
+`email-ingestion.test.ts` — le retrait du fil cité est dans l'application, pas dans le domaine.
+
 ---
 
 ## Propositions
+
+### Ce qui reste du mauvais nom d'expéditeur, une fois la cause lue
+
+**`proposé`** · 2026-12-16 · Suite de « "Répondre à" : le nom et l'adresse viennent du même
+message ». Trois points attendent le dirigeant :
+
+- **Lire le message de la capture**, avec l'accord du dirigeant concerné : ce qu'il porte en
+  base, puis ses en-têtes chez le fournisseur. C'est ce qui dira la cause.
+- **L'en-tête d'un message montre encore le nom de la fiche.** Sur 120 e-mails, ce nom n'a rien
+  de commun avec celui que l'e-mail porte : adresses partagées, alias. Proposé : montrer le nom
+  de l'e-mail quand il diverge de la fiche, et ne plus lier à une fiche une adresse que
+  plusieurs noms portent.
+- **Un transfert accompagné d'un mot perd le message transféré** — c'est la règle du fil cité,
+  appliquée au transfert. Or le message transféré est souvent la matière. Proposé : le garder,
+  replié sous « transféré par… », avec son auteur d'origine et de quoi lui répondre.
+
+Non traité, à noter : dans la conversation d'une **personne**, la réponse part toujours à son
+adresse, même quand son e-mail demande qu'on réponde ailleurs (formulaire de contact).
 
 ### Lire ce que le dirigeant écrit depuis son téléphone à une personne, dès l'envoi
 

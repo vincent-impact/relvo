@@ -5,7 +5,12 @@ import {
   natureDepuisEtiquettes,
 } from "@/server/gmail/courrier";
 import type { MessageGmail } from "@/server/gmail/api";
-import { adresseEtNom, adressesDe, sansFilCite } from "@/server/courrier/corps";
+import {
+  adresseEtNom,
+  adressesDe,
+  repondreADe,
+  sansFilCite,
+} from "@/server/courrier/corps";
 
 // GMAIL → LA FORME PIVOT (M24.3), sans réseau : la nature d'après les
 // étiquettes (#69), l'arbre MIME parcouru, les adresses lues des en-têtes, les
@@ -206,6 +211,85 @@ describe("l'hygiène des adresses", () => {
       ["jean@x.fr", "a@b.fr", "c@d.fr"],
     );
     expect(sansFilCite("Merci\n\n> cité")).toBe("Merci");
+  });
+});
+
+describe("`Reply-To` : où l'e-mail demande qu'on lui réponde", () => {
+  it("se lit de l'en-tête, la première adresse s'il y en a plusieurs", () => {
+    expect(
+      repondreADe('"Benali, Karim" <Karim@SoGood.fr>, autre@x.fr'),
+    ).toEqual({ adresse: "karim@sogood.fr", nom: "Benali, Karim" });
+    expect(repondreADe(null)).toEqual({ adresse: null, nom: null });
+  });
+
+  it("un courrier reçu le porte jusqu'au domaine", () => {
+    const m = message(["INBOX"]);
+    m.payload!.headers!.push({
+      name: "Reply-To",
+      value: "Karim Benali <karim@perso.fr>",
+    });
+    const c = courrierDepuisGmail(m, boite);
+    if (c.nature !== "recu") throw new Error("attendu : reçu");
+    expect(c.entrant.replyToRaw).toBe("karim@perso.fr");
+    expect(c.entrant.replyToName).toBe("Karim Benali");
+    // Sans l'en-tête, rien.
+    const sans = courrierDepuisGmail(message(["INBOX"]), boite);
+    if (sans.nature !== "recu") throw new Error("attendu : reçu");
+    expect(sans.entrant.replyToRaw).toBeNull();
+  });
+});
+
+describe("un transfert", () => {
+  const transfere = [
+    "De : Julie Martin <julie@sogood.fr>",
+    "Date : lun. 7 déc. 2026 à 10:12",
+    "Objet : Devis cuisine",
+    "",
+    "Bonjour, voici le devis. Julie",
+  ].join("\n");
+
+  it("avec un mot au-dessus : on garde le mot, en français comme en anglais", () => {
+    for (const separateur of [
+      "---------- Forwarded message ---------",
+      "-------- Message transféré --------",
+      "----- Message transmis -----",
+      "----- Mail transféré -----",
+      "Début du message réexpédié :",
+      "Début du message transféré :",
+      "Begin forwarded message:",
+    ]) {
+      expect(
+        sansFilCite(`Tu peux regarder ?\n\n${separateur}\n${transfere}`),
+        separateur,
+      ).toBe("Tu peux regarder ?");
+    }
+  });
+
+  it("sans un mot au-dessus : le transfert EST le message, il reste entier", () => {
+    const lu = sansFilCite(`-------- Message transféré --------\n${transfere}`);
+    expect(lu).toContain("Message transféré");
+    expect(lu).toContain("Bonjour, voici le devis. Julie");
+    // Apple Mail cite ce qu'il transfère : les chevrons tombent, pas le texte.
+    const cite = transfere
+      .split("\n")
+      .map((l) => `> ${l}`)
+      .join("\n");
+    expect(sansFilCite(`Début du message réexpédié :\n\n${cite}`)).toContain(
+      "Bonjour, voici le devis. Julie",
+    );
+  });
+
+  it("un HTML aplati n'a plus de retours à la ligne : le séparateur à tirets se reconnaît quand même", () => {
+    expect(
+      sansFilCite(
+        "Pour info. -------- Message transféré -------- Sujet : Devis De : Julie",
+      ),
+    ).toBe("Pour info.");
+  });
+
+  it("la prose qui parle d'un message transféré n'est pas un séparateur", () => {
+    const prose = "Je t'ai envoyé hier le message transféré par Julie.";
+    expect(sansFilCite(prose)).toBe(prose);
   });
 });
 

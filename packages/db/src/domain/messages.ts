@@ -44,6 +44,24 @@ import { applyIncomingMatch, applyOutgoingMatch } from "./reply-match";
 // conversation est désormais déterministe et infaillible. La colonne survit pour
 // l'historique (cf. 02-modele-donnees §7), le code qui l'écrivait a disparu.
 
+/**
+ * Ce qu'un message GARDE de son `Reply-To` : l'adresse en minuscules et son
+ * nom, seulement quand elle n'est pas celle de l'expéditeur. La plupart des
+ * e-mails répètent leur expéditeur dans `Reply-To` — le garder ferait croire
+ * à une liste de diffusion là où il n'y a qu'une personne.
+ */
+export function repondreAGarde(m: {
+  senderRaw?: string | null;
+  replyToRaw?: string | null;
+  replyToName?: string | null;
+}): { replyToRaw: string | null; replyToName: string | null } {
+  const adresse = m.replyToRaw?.trim().toLowerCase() || null;
+  if (!adresse || adresse === (m.senderRaw?.trim().toLowerCase() || null)) {
+    return { replyToRaw: null, replyToName: null };
+  }
+  return { replyToRaw: adresse, replyToName: m.replyToName?.trim() || null };
+}
+
 export const createMessageSchema = z.object({
   channelId: z.uuid(),
   direction: z.enum(MessageDirection),
@@ -51,6 +69,9 @@ export const createMessageSchema = z.object({
   senderContactId: z.uuid().optional().nullable(),
   senderRaw: z.string().trim().max(320).optional().nullable(),
   senderName: z.string().trim().max(200).optional().nullable(),
+  /** L'adresse où l'e-mail demande qu'on lui réponde, et son nom (`Reply-To`). */
+  replyToRaw: z.string().trim().max(320).optional().nullable(),
+  replyToName: z.string().trim().max(200).optional().nullable(),
   recipientContactId: z.uuid().optional().nullable(),
   /**
    * SORTANT sans contact résolu (une réponse envoyée depuis le téléphone du
@@ -199,6 +220,7 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
         senderContactId: data.senderContactId ?? null,
         senderRaw: data.senderRaw ?? null,
         senderName: data.senderName ?? null,
+        ...repondreAGarde(data),
         recipientContactId: data.recipientContactId ?? null,
         externalId: data.externalId ?? null,
         externalThreadId: data.externalThreadId ?? null,
@@ -290,6 +312,11 @@ export const ingestInboundEmailSchema = z.object({
   externalThreadId: z.string().trim().max(255).optional().nullable(),
   senderRaw: z.string().trim().max(320).optional().nullable(),
   senderName: z.string().trim().max(200).optional().nullable(),
+  /** L'adresse de l'en-tête `Reply-To` et le nom qu'elle porte, tels que le
+   *  fournisseur les donne — le domaine ne les garde que s'ils désignent une
+   *  autre adresse que l'expéditeur (`repondreAGarde`). */
+  replyToRaw: z.string().trim().max(320).optional().nullable(),
+  replyToName: z.string().trim().max(200).optional().nullable(),
   /** Destinataires To+Cc bruts (M6quater) — forment le SET de la conversation
    *  avec l'expéditeur, notre propre adresse retirée dans `createMessage`. */
   recipients: z.array(z.string().trim().max(320)).optional().nullable(),
@@ -356,6 +383,8 @@ export async function ingestInboundEmail(
       senderContactId,
       senderRaw: data.senderRaw ?? null,
       senderName: data.senderName ?? null,
+      replyToRaw: data.replyToRaw ?? null,
+      replyToName: data.replyToName ?? null,
       recipients: data.recipients ?? null,
       externalId: data.externalId,
       externalThreadId: data.externalThreadId ?? null,

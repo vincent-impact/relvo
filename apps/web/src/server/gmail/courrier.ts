@@ -8,6 +8,7 @@ import {
   adresseEtNom,
   adressesDe,
   htmlFidele,
+  repondreADe,
   texteLisible,
 } from "@/server/courrier/corps";
 import type { MessageGmail, PartieGmail } from "./api";
@@ -149,6 +150,9 @@ export function courrierDepuisGmail(
     contentHtml: htmlFidele(corps.html),
   };
   const instant = date ? new Date(date) : null;
+  // Où l'e-mail demande qu'on lui réponde — le domaine ne le garde que si ce
+  // n'est pas l'expéditeur.
+  const repondreA = repondreADe(entetes["reply-to"]);
   if (nature === "envoye") {
     return {
       nature,
@@ -173,6 +177,8 @@ export function courrierDepuisGmail(
       ...commun,
       senderRaw: expediteur.adresse,
       senderName: expediteur.nom,
+      replyToRaw: repondreA.adresse,
+      replyToName: repondreA.nom,
       receivedAt: instant,
     },
     pieces: corps.pieces,

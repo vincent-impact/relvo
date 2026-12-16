@@ -465,6 +465,11 @@ conversations s'en sert pour marquer un fil où l'on interpelle le dirigeant san
 le fournisseur les donne, en minuscules et sans doublon. Vide pour la messagerie, et pour les
 e-mails entrés avant la colonne — leur conversation porte l'ensemble de leurs destinataires.
 
+**`reply_to_raw`** et **`reply_to_name`** gardent, pour un e-mail reçu, **où il demande qu'on lui
+réponde** et le nom que cette adresse porte — seulement quand ce n'est pas l'adresse de
+l'expéditeur. Nuls partout ailleurs : la réponse va alors à l'expéditeur. Ils ne changent rien
+au rangement, qui se fait d'après l'expéditeur et les destinataires.
+
 **`rattachement_chemin`** et **`rattachement_preuve`** gardent **la preuve du rattachement** :
 par quel chemin la lecture a fait entrer le message dans son sujet — il continue l'actualité, il
 reprend un sujet précédent de la conversation, son fil d'e-mails y est déjà, il parle de la même

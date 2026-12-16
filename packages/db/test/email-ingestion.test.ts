@@ -6,6 +6,7 @@ import {
   createMessage,
   createSubject,
   createTask,
+  getConversationThread,
   ingestInboundEmail,
   ingestOutboundEmail,
   normalizeSubjectLine,
@@ -100,6 +101,97 @@ describe("ingestInboundEmail (M5)", () => {
 
     expect(second.created).toBe(true);
     expect(await db.message.count()).toBe(2);
+  });
+});
+
+// Qui a écrit, et où lui répondre : chaque message garde le nom qu'il PORTE
+// à côté de son adresse — la fiche liée, elle, est choisie d'après l'adresse
+// seule, et une adresse partagée la fait mentir.
+describe("l'expéditeur d'un e-mail et l'adresse où lui répondre", () => {
+  it("deux noms sur une même adresse : chaque message garde le sien, sous la fiche liée à l'adresse", async () => {
+    const { account, channel, db } =
+      await makeAccountWithChannel("partage@test.fr");
+    // L'adresse d'accueil d'un fournisseur, rangée sous la fiche de Julie.
+    const julie = await prisma.contact.create({
+      data: {
+        accountId: account.id,
+        firstName: "Julie",
+        lastName: "Martin",
+        email: "contact@sogood.fr",
+        sourceActor: "user",
+      },
+    });
+    const commun = {
+      channelId: channel.id,
+      senderRaw: "contact@sogood.fr",
+      recipients: ["partage@test.fr", "chantier@exemple.fr"],
+      externalThreadId: "fil-partage",
+      subjectLine: "Fwd: Devis cuisine",
+    };
+    const { message: un } = await ingestInboundEmail(db, {
+      ...commun,
+      externalId: "partage-1",
+      senderName: "Julie Martin",
+      content: "Voici le devis.",
+    });
+    const { message: deux } = await ingestInboundEmail(db, {
+      ...commun,
+      externalId: "partage-2",
+      senderName: "Karim Benali",
+      content: "Je reprends le dossier. Karim",
+    });
+    // La fiche liée vient de l'adresse : la même pour les deux.
+    expect(un.senderContactId).toBe(julie.id);
+    expect(deux.senderContactId).toBe(julie.id);
+    expect(deux.conversationId).toBe(un.conversationId);
+
+    const fil = await getConversationThread(db, un.conversationId);
+    // Le nom que chaque message porte reste lisible, à côté de son adresse.
+    expect(
+      fil.messages.map((m) => [m.senderOwnName, m.senderRaw, m.replyTo]),
+    ).toEqual([
+      ["Julie Martin", "contact@sogood.fr", null],
+      ["Karim Benali", "contact@sogood.fr", null],
+    ]);
+  });
+
+  it("garde `Reply-To` quand il désigne une autre adresse que l'expéditeur, et seulement alors", async () => {
+    const { channel, db } = await makeAccountWithChannel("liste@test.fr");
+    const { message: deListe } = await ingestInboundEmail(db, {
+      channelId: channel.id,
+      externalId: "liste-1",
+      senderRaw: "equipe@chantier.fr",
+      senderName: "Karim Benali via Équipe",
+      replyToRaw: " Karim@SoGood.fr ",
+      replyToName: "Karim Benali",
+      recipients: ["liste@test.fr", "equipe@chantier.fr"],
+      externalThreadId: "fil-liste",
+      subjectLine: "Planning de la semaine",
+      content: "Le planning est en pièce jointe.",
+    });
+    expect(deListe.replyToRaw).toBe("karim@sogood.fr");
+    expect(deListe.replyToName).toBe("Karim Benali");
+
+    // La plupart des e-mails répètent leur expéditeur dans `Reply-To` : rien à garder.
+    const { message: banal } = await ingestInboundEmail(db, {
+      channelId: channel.id,
+      externalId: "liste-2",
+      senderRaw: "julie@sogood.fr",
+      senderName: "Julie Martin",
+      replyToRaw: "Julie@SoGood.fr",
+      replyToName: "Julie Martin",
+      recipients: ["liste@test.fr", "equipe@chantier.fr"],
+      externalThreadId: "fil-liste",
+      subjectLine: "Re: Planning de la semaine",
+      content: "Bien reçu.",
+    });
+    expect(banal.replyToRaw).toBeNull();
+    expect(banal.replyToName).toBeNull();
+
+    const fil = await getConversationThread(db, deListe.conversationId);
+    expect(fil.messages.map((m) => m.replyTo)).toEqual([
+      { raw: "karim@sogood.fr", name: "Karim Benali" },
+    ]);
   });
 });
 

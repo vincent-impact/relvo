@@ -862,6 +862,12 @@ model Message {
   // (nom de profil WhatsApp, display-name email) — quand l'expéditeur n'est pas
   // encore un Contact. Sert de label lisible avant la création du contact (M7).
   senderName         String?                  @map("sender_name")
+  // L'adresse où l'e-mail DEMANDE qu'on lui réponde (en-tête `Reply-To`), et le
+  // nom qu'elle porte — gardés seulement quand elle n'est pas celle de
+  // l'expéditeur : une liste de diffusion, un formulaire de contact. Nul
+  // partout ailleurs ; la réponse va alors à `sender_raw`.
+  replyToRaw         String?                  @map("reply_to_raw")
+  replyToName        String?                  @map("reply_to_name")
   recipientContactId String?                  @map("recipient_contact_id") @db.Uuid
   direction          MessageDirection
   externalId         String?                  @map("external_id")

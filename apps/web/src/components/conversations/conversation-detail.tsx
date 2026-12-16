@@ -47,6 +47,7 @@ import { sendEmailReplyAction } from "@/server/actions/email";
 import { sendWhatsAppReplyAction } from "@/server/actions/whatsapp";
 import { attacherMessagesAction } from "@/server/actions/subject-conversations";
 import { initialsFor } from "@/lib/display";
+import { boutonRepondreA, designer, type RepondreA } from "@/lib/repondre-a";
 import { guessContactKind } from "@/lib/contact-avatar";
 import { ContactAvatarIcon } from "@/components/contacts/contact-avatar-icon";
 import {
@@ -170,7 +171,7 @@ export function ConversationDetail({
   decisionTasks?: (SheetTask & { messageId: string | null })[];
   ongletInitial?: Onglet;
   /** Fil à plusieurs : celui qui a écrit en dernier — « Répondre à … » (M32.12). */
-  dernierExpediteur?: { name: string; raw: string } | null;
+  dernierExpediteur?: RepondreA | null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -294,7 +295,7 @@ export function ConversationDetail({
     ? "Répondre au groupe…"
     : emailFil
       ? aQui === "expediteur" && dernierExpediteur
-        ? `Répondre à ${dernierExpediteur.name}…`
+        ? `Répondre à ${designer(dernierExpediteur)}…`
         : "Répondre à tous…"
       : emailPersonne
         ? objetChoisi
@@ -336,7 +337,7 @@ export function ConversationDetail({
       // Dans un fil à plusieurs : à tous, ou à celui qui vient d'écrire — la
       // réponse reste dans le fil, et le dit.
       const aUnSeul = emailFil && aQui === "expediteur" && dernierExpediteur;
-      const destinataires = aUnSeul ? [dernierExpediteur.raw] : set;
+      const destinataires = aUnSeul ? [dernierExpediteur.adresse] : set;
       if (destinataires.length === 0) {
         toast.error("Aucun destinataire pour répondre.");
         return false;
@@ -366,7 +367,7 @@ export function ConversationDetail({
       }
       toast.success(
         aUnSeul
-          ? `E-mail envoyé à ${dernierExpediteur.name} seulement`
+          ? `E-mail envoyé à ${designer(dernierExpediteur)} seulement`
           : aPlusieurs
             ? "E-mail envoyé à tous"
             : "E-mail envoyé",
@@ -885,7 +886,8 @@ export function ConversationDetail({
                   setAQui("tous");
                   setRepondre(true);
                 }}
-                className="pressable h-11 flex-1 rounded-(--rayon-pilule) bg-relvo text-[14px] font-medium text-white"
+                // À sa largeur : la place va à l'autre bouton, qui porte une adresse.
+                className="pressable h-11 flex-none rounded-(--rayon-pilule) bg-relvo px-5 text-[14px] font-medium text-white"
               >
                 Répondre à tous
               </button>
@@ -896,9 +898,15 @@ export function ConversationDetail({
                     setAQui("expediteur");
                     setRepondre(true);
                   }}
-                  className="pressable h-11 min-w-0 flex-1 truncate rounded-(--rayon-pilule) border border-relvo px-3 text-[14px] font-medium text-relvo"
+                  className="pressable flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-(--rayon-pilule) border border-relvo px-3 text-relvo"
                 >
-                  Répondre à {dernierExpediteur.name.split(" ")[0]}
+                  <span className="max-w-full truncate text-[14px] leading-[1.2] font-medium">
+                    {boutonRepondreA(dernierExpediteur)}
+                  </span>
+                  {/* L'adresse sous le nom : c'est elle qui dit à qui ça part. */}
+                  <span className="max-w-full truncate text-[11px] leading-[1.2] font-normal text-relvo/80">
+                    {dernierExpediteur.adresse}
+                  </span>
                 </button>
               ) : null}
             </>

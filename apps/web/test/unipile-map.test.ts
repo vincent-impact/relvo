@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  apiMailToWebhook,
   doitRelireEmail,
   natureDuCourrier,
+  toInboundEmail,
   toOutboundEmail,
 } from "@/server/unipile/map";
 import type { UnipileMailWebhook } from "@/server/unipile/types";
@@ -51,6 +53,47 @@ describe("toOutboundEmail", () => {
     expect(out.recipients).toEqual(["karim@sogood.fr"]);
     expect(out.sentAt).toBeNull();
     expect(out.externalThreadId).toBe("parent-1");
+  });
+});
+
+describe("toInboundEmail — `Reply-To`", () => {
+  const recu: UnipileMailWebhook = {
+    ...base,
+    event: "mail_received",
+    from_attendee: {
+      identifier: "equipe@chantier.fr",
+      display_name: "Karim Benali via Équipe",
+    },
+    to_attendees: [{ identifier: "moi@tastycrousty.fr" }],
+  };
+  const canal = "11111111-1111-4111-8111-111111111111";
+
+  it("porte l'adresse où répondre et son nom, du webhook comme de l'API", () => {
+    const repondre = [
+      { identifier: "karim@sogood.fr", display_name: "Karim Benali" },
+    ];
+    const duWebhook = toInboundEmail(
+      { ...recu, reply_to_attendees: repondre },
+      canal,
+    );
+    expect(duWebhook.replyToRaw).toBe("karim@sogood.fr");
+    expect(duWebhook.replyToName).toBe("Karim Benali");
+    const deLApi = toInboundEmail(
+      apiMailToWebhook({
+        id: "mail-2",
+        account_id: "acc",
+        from_attendee: { identifier: "equipe@chantier.fr" },
+        reply_to_attendees: repondre,
+      }),
+      canal,
+    );
+    expect(deLApi.replyToRaw).toBe("karim@sogood.fr");
+  });
+
+  it("sans `Reply-To`, rien", () => {
+    const sans = toInboundEmail(recu, canal);
+    expect(sans.replyToRaw).toBeNull();
+    expect(sans.replyToName).toBeNull();
   });
 });
 

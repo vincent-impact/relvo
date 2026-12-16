@@ -1295,6 +1295,12 @@ export type ConversationMessageItem = {
   subjectLine: string | null;
   /** Nom lisible de l'expéditeur (contact > nom de profil > identifiant brut). */
   senderName: string;
+  /** Le nom que le message PORTE lui-même (en-tête de l'e-mail, profil de
+   *  messagerie), sans la fiche — null s'il n'en porte pas. C'est lui qui va
+   *  avec `senderRaw` : la fiche liée, elle, a été choisie d'après l'adresse. */
+  senderOwnName: string | null;
+  /** Où l'e-mail demande qu'on lui réponde, quand ce n'est pas son expéditeur. */
+  replyTo: { raw: string; name: string | null } | null;
   /** L'adresse ou le numéro de l'expéditeur, et les destinataires gardés à la
    *  réception — de quoi dire qu'un e-mail n'est pas parti à tous (M32.6). */
   senderRaw: string | null;
@@ -1597,6 +1603,8 @@ export async function getConversationThread(
       senderName: m.senderContact
         ? contactDisplayName(m.senderContact)
         : (m.senderName ?? m.senderRaw ?? "Expéditeur inconnu"),
+      senderOwnName: m.senderName?.trim() || null,
+      replyTo: m.replyToRaw ? { raw: m.replyToRaw, name: m.replyToName } : null,
       senderRaw: m.senderRaw,
       recipients: m.recipientsRaw,
       sentAt: m.receivedAt ?? m.sentAt ?? m.createdAt,
