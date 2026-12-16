@@ -141,6 +141,11 @@ lui écrit la première quand le compte en a plusieurs ; une autre se choisit à
 champs simples ; les **secondaires** sont des tableaux. L'auto-rattachement des messages entrants
 consulte **les deux**.
 
+**Un numéro se compare par ses chiffres, jamais par son écriture.** « 06 12 34 56 78 »,
+« 06.12.34.56.78 » et « +33612345678 » sont le même numéro : la fiche le garde tel que
+l'utilisateur l'a saisi, et toute comparaison passe par sa **clé** — sa forme internationale en
+chiffres seuls (`domain/telephone.ts`).
+
 ⚠️ **Les adresses secondaires sont stockées en minuscules.** La recherche d'appartenance dans un
 tableau est **exacte** — il n'existe pas d'option d'insensibilité à la casse sur les tableaux —,
 donc la normalisation doit se faire à l'écriture. Des helpers dédiés portent cette comparaison ;

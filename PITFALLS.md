@@ -1025,3 +1025,22 @@ dirigeant, puis ce que le message porte dans son en-tête, puis ce que le modèl
 qui a été rebaptisé avant la règle se défait par le journal (`contacts:rendre-noms`). Et pour
 diagnostiquer un nom faux, lire le **journal de la fiche** avant de soupçonner le fournisseur ou
 le rattachement : chaque écriture de Relvo y a laissé le nom d'avant.
+
+### #89 — Un numéro de téléphone comparé caractère par caractère
+
+**Symptôme** : le dirigeant crée une fiche avec un numéro, la personne lui écrit sur la
+messagerie, et rien ne les relie. Le fil s'affiche sous le nom de profil au lieu du nom de la
+fiche, Relvo ouvre une **seconde fiche** pour la même personne à l'ouverture d'un sujet, et dans
+l'échange « écris à Karim » répond « aucune conversation WhatsApp avec Karim » alors que le fil
+est là — ou demande lequel des deux « Karim » choisir.
+
+**Cause** : la fiche garde le numéro comme il a été saisi (« 06 12 34 56 78 »), une signature le
+porte avec des points, la messagerie le livre au format international (« +33612345678 »). Toute
+comparaison de chaînes — une égalité Prisma, une clé de `Map`, un `= ANY(…)` en SQL — les tient
+pour trois numéros.
+
+**Règle** : **un numéro se compare par sa clé** (`cleNumero`, `domain/telephone.ts`), jamais par
+son écriture. Chercher la fiche d'un numéro, c'est `trouverContactParNumero` ; le fil direct d'un
+numéro, `filDirectDuNumero`. Avant de créer une fiche pour un expéditeur, chercher celle qui
+porte déjà son adresse ou son numéro : elle a pu naître **après** le message. Un `phone: { equals
+… }` ou un `interlocutorRaw: numero` écrit à la main est le bug qui revient.

@@ -3,6 +3,9 @@ import {
   AbsorptionStatus,
   Actor,
   ChannelType,
+  ContactStatus,
+  ConversationStatus,
+  ConversationType,
   KnowledgeKind,
   Priority,
   SubjectStatus,
@@ -13,11 +16,13 @@ import { MessageDirection } from "../generated/prisma/enums";
 import { Prisma, type Subject, type Task } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
 import { cancelAction } from "./actions";
+import { trouverContactParNumero } from "./contacts";
 import type { Origine } from "./events";
 import { deleteFolder, moveFolder } from "./folders";
 import { createNote, deleteNote, updateNote } from "./knowledge";
 import { getKpis } from "./queries";
 import { formatSubjectReference } from "./reference";
+import { cleNumero } from "./telephone";
 import {
   createTask,
   deleteTask,
@@ -290,6 +295,9 @@ function normaliser(texte: string): string {
  * nom d'affichage ou l'adresse les portent. Accents et casse indifférents.
  * Un expéditeur sans fiche qui porte le nom d'un contact trouvé, ou une de ses
  * adresses, EST ce contact ; deux expéditeurs du même nom sont une personne.
+ * Un NUMÉRO se reconnaît par sa clé (`./telephone`) : la fiche l'écrit
+ * « 06 12 34 56 78 », la messagerie « +33612345678 » — les repères d'une
+ * personne portent donc aussi le numéro tel que ses fils l'écrivent.
  */
 export async function trouverPersonnes(
   db: TenantDb,
@@ -330,11 +338,21 @@ export async function trouverPersonnes(
       LIMIT ${PERSONNES_MAX * 4}`,
   ]);
 
+  // Un numéro dit à sa façon (« 06 12 34 56 78 ») désigne la fiche qui le
+  // porte, quelle que soit l'écriture qu'elle en garde.
+  const parNumero = cleNumero(args.nom)
+    ? await trouverContactParNumero(db, args.nom)
+    : null;
+  if (parNumero && !fiches.some((f) => f.id === parNumero.id)) {
+    fiches.unshift({ id: parNumero.id });
+  }
+
   const contacts = fiches.length
     ? await db.contact.findMany({
         where: { id: { in: fiches.map((f) => f.id) } },
         select: {
           id: true,
+          status: true,
           firstName: true,
           lastName: true,
           company: true,
@@ -346,7 +364,12 @@ export async function trouverPersonnes(
       })
     : [];
   const rangFiche = new Map(fiches.map((f, i) => [f.id, i]));
-  const personnes: Personne[] = contacts
+  const verifiees = new Set(
+    contacts
+      .filter((c) => c.status === ContactStatus.complete)
+      .map((c) => c.id),
+  );
+  let personnes: Personne[] = contacts
     .sort((a, b) => (rangFiche.get(a.id) ?? 0) - (rangFiche.get(b.id) ?? 0))
     .map((c) => ({
       contactId: c.id,
@@ -361,11 +384,73 @@ export async function trouverPersonnes(
       ],
     }));
 
+  // Les numéros d'une fiche, par leur clé — et, dans ses repères, l'écriture
+  // qu'en donnent la messagerie et ses fils directs : c'est sur elle que la
+  // recherche de messages compare.
+  const cles = new Map<Personne, Set<string>>();
+  for (const p of personnes) {
+    cles.set(
+      p,
+      new Set(
+        p.reperes.map((r) => cleNumero(r)).filter((c): c is string => !!c),
+      ),
+    );
+  }
+  // Deux fiches qui portent le même numéro sont UNE personne — la seconde est
+  // née à côté de la première, avant que les numéros se comparent par leurs
+  // chiffres. Celle que le dirigeant a vérifiée parle pour les deux.
+  const gardees: Personne[] = [];
+  for (const p of personnes) {
+    const siennes = cles.get(p)!;
+    const i = gardees.findIndex((g) =>
+      [...siennes].some((cle) => cles.get(g)!.has(cle)),
+    );
+    if (i < 0) {
+      gardees.push(p);
+      continue;
+    }
+    const deja = gardees[i]!;
+    const garde =
+      verifiees.has(p.contactId!) && !verifiees.has(deja.contactId!) ? p : deja;
+    const autre = garde === p ? deja : p;
+    garde.reperes = [...new Set([...garde.reperes, ...autre.reperes])];
+    for (const cle of cles.get(autre)!) cles.get(garde)!.add(cle);
+    gardees[i] = garde;
+  }
+  personnes = gardees;
+  for (const p of personnes) {
+    for (const cle of cles.get(p)!) {
+      if (!p.reperes.includes(`+${cle}`)) p.reperes.push(`+${cle}`);
+    }
+  }
+  if ([...cles.values()].some((s) => s.size > 0)) {
+    const fils = await db.conversation.findMany({
+      where: {
+        type: ConversationType.whatsapp_direct,
+        interlocutorRaw: { not: null },
+      },
+      select: { interlocutorRaw: true },
+    });
+    for (const f of fils) {
+      const brut = f.interlocutorRaw!.trim().toLowerCase();
+      const cle = cleNumero(brut);
+      if (!cle) continue;
+      for (const p of personnes) {
+        if (cles.get(p)!.has(cle) && !p.reperes.includes(brut)) {
+          p.reperes.push(brut);
+        }
+      }
+    }
+  }
+
   for (const e of expediteurs) {
     const nom = e.nom?.trim() || e.repere;
+    const cle = cleNumero(e.repere);
     const meme = personnes.find(
       (p) =>
-        p.reperes.includes(e.repere) || normaliser(p.nom) === normaliser(nom),
+        p.reperes.includes(e.repere) ||
+        (cle !== null && (cles.get(p)?.has(cle) ?? false)) ||
+        normaliser(p.nom) === normaliser(nom),
     );
     if (meme) {
       if (!meme.reperes.includes(e.repere)) meme.reperes.push(e.repere);
@@ -412,6 +497,184 @@ export async function resoudrePersonne(
       .map((p) => p.nom + (p.precision ? ` (${p.precision})` : ""))
       .join(", ")}. Demander laquelle.`,
   };
+}
+
+/**
+ * UNE CONVERSATION OÙ ÉCRIRE depuis l'échange : y déposer un brouillon, ou y
+ * envoyer ce que le dirigeant demande d'envoyer. Une conversation suffit —
+ * aucun sujet n'est requis pour répondre ; seule une conversation ignorée ne
+ * reçoit plus rien.
+ */
+export type ConversationCible = {
+  id: string;
+  canal: "email" | "whatsapp";
+  channelId: string;
+  titre: string;
+  /** À qui l'on écrit : le nom de la fiche, sinon ce que le fil porte. */
+  interlocuteur: string;
+  /** Un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
+  aPlusieurs: boolean;
+  ignoree: boolean;
+  /** Messagerie : le fil chez le fournisseur — sans lui, rien ne part. */
+  chatId: string | null;
+  /** E-mail : les adresses à qui la réponse part. */
+  destinataires: string[];
+  contactId: string | null;
+  /** Le dernier message reçu, sinon le dernier message : là où une réponse s'accroche. */
+  dernierMessage: { id: string; subjectId: string | null } | null;
+};
+
+const CONVERSATION_CIBLE_SELECT = {
+  id: true,
+  type: true,
+  title: true,
+  status: true,
+  contactId: true,
+  interlocutorRaw: true,
+  participantsRaw: true,
+  externalThreadId: true,
+  channel: { select: { id: true, type: true } },
+  contact: { select: { firstName: true, lastName: true } },
+} satisfies Prisma.ConversationSelect;
+
+async function versConversationCible(
+  db: TenantDb,
+  c: Prisma.ConversationGetPayload<{
+    select: typeof CONVERSATION_CIBLE_SELECT;
+  }>,
+): Promise<ConversationCible> {
+  const dernier =
+    (await db.message.findFirst({
+      where: { conversationId: c.id, direction: MessageDirection.incoming },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { id: true, subjectId: true },
+    })) ??
+    (await db.message.findFirst({
+      where: { conversationId: c.id },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { id: true, subjectId: true },
+    }));
+  const groupe = c.type === ConversationType.whatsapp_group;
+  return {
+    id: c.id,
+    canal: c.channel.type === ChannelType.email ? "email" : "whatsapp",
+    channelId: c.channel.id,
+    titre: c.title,
+    interlocuteur: c.contact
+      ? c.contact.firstName
+        ? `${c.contact.firstName} ${c.contact.lastName}`
+        : c.contact.lastName
+      : c.title,
+    aPlusieurs: groupe || c.participantsRaw.length > 1,
+    ignoree: c.status === ConversationStatus.ignored,
+    chatId: c.externalThreadId,
+    destinataires: c.participantsRaw.length
+      ? c.participantsRaw
+      : c.interlocutorRaw && c.channel.type === ChannelType.email
+        ? [c.interlocutorRaw]
+        : [],
+    contactId: c.contactId,
+    dernierMessage: dernier,
+  };
+}
+
+/** La conversation désignée par son identifiant, ou `null`. */
+export async function getConversationCible(
+  db: TenantDb,
+  id: string,
+): Promise<ConversationCible | null> {
+  const c = await db.conversation.findFirst({
+    where: { id },
+    select: CONVERSATION_CIBLE_SELECT,
+  });
+  return c ? versConversationCible(db, c) : null;
+}
+
+/**
+ * Les conversations AVEC une personne — celles où l'on parle à elle seule :
+ * son fil de messagerie, sa conversation e-mail. Par sa fiche, sinon par ses
+ * repères (`trouverPersonnes` y a mis ses numéros tels que les fils les
+ * écrivent). Une par canal au plus, la plus récente d'abord ; jamais un
+ * groupe ni un fil à plusieurs, où elle n'est qu'une voix parmi d'autres.
+ */
+export async function conversationsDeLaPersonne(
+  db: TenantDb,
+  args: { personne: Personne; canal?: "email" | "whatsapp" | null },
+): Promise<ConversationCible[]> {
+  const p = args.personne;
+  const rows = await db.conversation.findMany({
+    where: {
+      type: { not: ConversationType.whatsapp_group },
+      ...(args.canal ? { channel: { is: { type: args.canal } } } : {}),
+      OR: [
+        ...(p.contactId ? [{ contactId: p.contactId }] : []),
+        ...(p.reperes.length
+          ? [
+              {
+                interlocutorRaw: {
+                  in: p.reperes,
+                  mode: "insensitive" as const,
+                },
+              },
+            ]
+          : []),
+      ],
+    },
+    orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }],
+    select: CONVERSATION_CIBLE_SELECT,
+  });
+  const parCanal = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) {
+    if (r.participantsRaw.length > 1) continue;
+    // À canal égal, une conversation active passe avant une ignorée.
+    const deja = parCanal.get(r.channel.type);
+    if (
+      !deja ||
+      (deja.status === ConversationStatus.ignored &&
+        r.status !== ConversationStatus.ignored)
+    ) {
+      parCanal.set(r.channel.type, r);
+    }
+  }
+  return Promise.all(
+    [...parCanal.values()].map((r) => versConversationCible(db, r)),
+  );
+}
+
+/**
+ * LA TÂCHE DE RÉPONSE d'une conversation, pour y déposer un brouillon depuis
+ * l'échange : celle qui est déjà ouverte, sinon une tâche née du dernier
+ * message — c'est lui qui la tient à la conversation, et au sujet s'il en
+ * porte un. Sans sujet, la tâche n'en a pas : une conversation suffit pour
+ * répondre.
+ */
+export async function tacheDeReponseSurConversation(
+  db: TenantDb,
+  args: { cible: ConversationCible; titre: string },
+  origine?: Origine,
+): Promise<Task | null> {
+  const { cible } = args;
+  const ouverte = await db.task.findFirst({
+    where: {
+      conversationId: cible.id,
+      status: TaskStatus.open,
+      kind: { in: [TaskKind.reply, TaskKind.decision] },
+    },
+    orderBy: [{ createdAt: "desc" }],
+  });
+  if (ouverte) return ouverte;
+  if (!cible.dernierMessage) return null;
+  return createTask(
+    db,
+    {
+      subjectId: cible.dernierMessage.subjectId,
+      messageId: cible.dernierMessage.id,
+      title: args.titre,
+      kind: TaskKind.reply,
+      sourceActor: Actor.user,
+    },
+    origine,
+  );
 }
 
 export type RechercheMessages = {

@@ -246,12 +246,16 @@ d'action, et ce qui garantit qu'un correctif suffit.
 
 ### Les limites de l'action-capable, assumées
 
-Toute action de Relvo est **visible** dans le fil sous forme de bloc structuré et **annulable**.
-Et le brouillon ne s'envoie **jamais** tout seul : il atterrit dans le composer pour validation.
+Toute action de Relvo est **visible** dans le fil sous forme de bloc structuré et **annulable** —
+sauf une : un message envoyé. Aussi Relvo n'envoie-t-il **jamais de lui-même**. Un brouillon
+atterrit dans le composer ; un message ne part que si l'utilisateur appuie sur envoyer, ou s'il
+demande à Relvo de l'envoyer.
 
-**Pourquoi cette limite ne bougera pas.** Un assistant qui envoie un message à la place de son
-utilisateur commet, un jour, une erreur qu'aucune annulation ne rattrape. Le coût d'un envoi à
-tort est asymétrique — il engage la parole de l'utilisateur auprès d'un tiers.
+**Pourquoi l'envoi reste dans la main de l'utilisateur.** Le coût d'un envoi à tort est
+asymétrique — il engage la parole de l'utilisateur auprès d'un tiers, et aucune annulation ne le
+rattrape. Quand l'utilisateur dit « envoie », Relvo envoie donc ce qu'il a dicté, ou ce qu'il a
+lu et approuvé ; jamais un texte qu'il n'a pas vu, sauf s'il l'a demandé ainsi. Et jamais sans
+qu'il l'ait demandé.
 
 ---
 
@@ -263,7 +267,8 @@ Trois refus délibérés, écrits ici parce qu'ils reviendront sur la table :
   terminée ; c'est l'utilisateur qui valide et qui ferme.
 - **Relvo ne crée pas de contact dans le vide.** Un expéditeur inconnu reste une chaîne brute
   jusqu'à ce qu'un sujet existe.
-- **Relvo n'envoie jamais de message automatiquement.**
+- **Relvo n'envoie jamais de message de lui-même.** Il envoie quand l'utilisateur le lui
+  demande, et seulement alors.
 
 ## 13. Le vocabulaire
 
@@ -314,7 +319,8 @@ mot dit ce que le geste fait vraiment.
 8. **Priorité à 2 valeurs**, drapeau urgent **rare** — la rareté est le signal. Le geste de swipe
    dépend de la **surface**, jamais du canal. → détail : `04 §4` et `04 §7`.
 9. Le **brouillon de Relvo vit dans le composer**, jamais affiché comme un message du fil, et
-   **jamais envoyé automatiquement**.
+   **jamais envoyé automatiquement** : un message ne part que par le geste de l'utilisateur, ou
+   sur sa demande à Relvo.
 10. **Acquittement implicite** : ouvrir un sujet vaut acquittement de ses suggestions. Pas de
     bouton « valider ».
 11. La `Conversation` est une entité à **deux sous-types** (e-mail / messagerie). La fiche d'une

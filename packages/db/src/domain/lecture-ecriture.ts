@@ -24,7 +24,12 @@ import {
 } from "./fiche-conversation";
 import { loadFolderTree, resoudreDossier } from "./folders";
 import type { TenantCreate } from "./helpers";
-import { createContact, splitFullName } from "./contacts";
+import {
+  contactMatchesEmail,
+  createContact,
+  splitFullName,
+  trouverContactParNumero,
+} from "./contacts";
 import { completeContactByRelvo } from "./fiche-sujet";
 import {
   createSubject,
@@ -667,14 +672,30 @@ export async function appliquerLecture(
         const nom = entrant.senderName?.trim() || brut || "";
         const adresse = brut ?? (nom.includes("@") ? nom : null);
         const estEmail = adresse?.includes("@") ?? false;
-        const cree = await createContact(db, {
-          ...splitFullName(nom),
-          email: estEmail ? adresse : null,
-          phone: adresse && !estEmail ? adresse : null,
-          sourceActor: Actor.ai,
-        });
-        contactId = cree.id;
-        created = true;
+        // Une fiche a pu naître APRÈS le message — le dirigeant l'a saisie
+        // entre-temps, avec le numéro écrit à sa façon : c'est elle, jamais
+        // une seconde fiche pour la même personne (PITFALLS #89).
+        const connue = !adresse
+          ? null
+          : estEmail
+            ? await db.contact.findFirst({
+                where: contactMatchesEmail(adresse),
+                orderBy: { createdAt: "asc" },
+                select: { id: true },
+              })
+            : await trouverContactParNumero(db, adresse);
+        if (connue) {
+          contactId = connue.id;
+        } else {
+          const cree = await createContact(db, {
+            ...splitFullName(nom),
+            email: estEmail ? adresse : null,
+            phone: adresse && !estEmail ? adresse : null,
+            sourceActor: Actor.ai,
+          });
+          contactId = cree.id;
+          created = true;
+        }
         await db.message.updateMany({
           where: { id: entrant.id, senderContactId: null },
           data: { senderContactId: contactId },

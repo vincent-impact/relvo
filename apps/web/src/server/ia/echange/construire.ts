@@ -62,6 +62,7 @@ export async function construireTour(
   options: {
     now?: Date;
     brouillon: ContexteOutils["brouillon"];
+    envoyer: ContexteOutils["envoyer"];
   },
 ): Promise<TourConstruit> {
   const now = options.now ?? new Date();
@@ -90,6 +91,7 @@ export async function construireTour(
     now,
     subjectId: page.subjectId,
     brouillon: options.brouillon,
+    envoyer: options.envoyer,
     onEcriture: () => {
       ecrit = true;
     },

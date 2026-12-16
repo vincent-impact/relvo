@@ -9,10 +9,15 @@ import {
 } from "../generated/prisma/enums";
 import { canalPrioritaireDuContact } from "./contacts";
 import type { TenantDb, Tx } from "../tenant";
-import { designerConversation, resolveConversation } from "./conversations";
+import {
+  designerConversation,
+  filDirectDuNumero,
+  resolveConversation,
+} from "./conversations";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import type { TenantCreate } from "./helpers";
+import { numeroCanonique } from "./telephone";
 
 // Domaine SubjectConversation — L'INVENTAIRE : « ce sujet tient à cette
 // conversation ». Le lien ne porte ni l'appartenance des messages (qui vit sur
@@ -314,19 +319,21 @@ export async function extendSubjectToConversation(
       ? (data.subjectLine ?? subject.title)
       : null;
 
-  // 1) WhatsApp direct : on cherche le fil du contact AVANT tout calcul de clé.
-  let conversation =
-    data.channelType === ChannelType.whatsapp
-      ? await db.conversation.findFirst({
-          where: {
-            type: ConversationType.whatsapp_direct,
-            OR: [
-              { contactId: contact.id },
-              { interlocutorRaw: identifier.trim().toLowerCase() },
-            ],
-          },
-        })
-      : null;
+  // 1) WhatsApp direct : on cherche le fil du contact AVANT tout calcul de
+  //    clé — par la fiche, sinon par le numéro, quelle que soit son écriture.
+  let conversation: Awaited<ReturnType<typeof resolveConversation>> | null =
+    null;
+  if (data.channelType === ChannelType.whatsapp) {
+    conversation = await db.conversation.findFirst({
+      where: { type: ConversationType.whatsapp_direct, contactId: contact.id },
+    });
+    if (!conversation) {
+      const fil = await filDirectDuNumero(db, identifier);
+      conversation = fil
+        ? await db.conversation.findFirst({ where: { id: fil.id } })
+        : null;
+    }
+  }
   let created = false;
 
   // WhatsApp « ouvrir l'existant seulement » : sans fil déjà établi, on refuse —
@@ -350,7 +357,12 @@ export async function extendSubjectToConversation(
     const designe = {
       channelId: channel.id,
       channelType: channel.type,
-      interlocutorRaw: identifier,
+      // Un numéro s'écrit comme la messagerie l'écrira en répondant : sinon
+      // la réponse ouvrirait un second fil pour la même personne.
+      interlocutorRaw:
+        data.channelType === ChannelType.whatsapp
+          ? (numeroCanonique(identifier) ?? identifier)
+          : identifier,
       contactId: contact.id,
       subjectLine: emailSubjectLine,
     };

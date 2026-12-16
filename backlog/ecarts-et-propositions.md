@@ -2754,9 +2754,73 @@ retrouvé son nom le 9 décembre. Le journal de la fiche a tranché, pas la mesu
 **Écart au plan** : le test du transfert en français vit dans `apps/web/test/` et non dans
 `email-ingestion.test.ts` — le retrait du fil cité est dans l'application, pas dans le domaine.
 
+### Relvo envoie quand le dirigeant le demande, et un numéro se compare par ses chiffres
+
+**`tranché`** par le dirigeant · 2026-12-16 · Remonté par un client le jour même : dans
+l'échange, « envoie un message WhatsApp à… » n'aboutit jamais. Relvo ne trouve pas la
+conversation, propose d'ouvrir un sujet « pour y déposer le brouillon », l'ouvre, dit qu'il ne
+peut rien y déposer, puis qu'il n'a pas d'outil d'envoi.
+
+**Trois causes, lues sur le compte** (production, lecture seule, structure et horaires — aucun
+contenu) :
+
+- **Le numéro.** La fiche, saisie à la main dix minutes plus tôt, portait le numéro à la
+  française ; le fil WhatsApp, arrivé entre-temps, le portait au format international. Comparés
+  caractère par caractère, ils n'étaient pas la même personne : le fil est resté sans fiche,
+  l'échange a vu deux personnes, et la lecture a ouvert une seconde fiche (`PITFALLS.md` #89).
+  Dans tous les comptes : dix fils directs sans fiche alors qu'une fiche porte leur numéro, et
+  treize numéros portés par plusieurs fiches.
+- **Le sujet exigé.** L'outil de brouillon de l'échange ne savait déposer que dans la
+  conversation d'un sujet. Depuis M32, on répond à une conversation sans sujet ; l'échange
+  était resté à la règle d'avant.
+- **L'envoi interdit.** `01 §11` écrivait « cette limite ne bougera pas ».
+
+**Les décisions du dirigeant** :
+
+- « Il n'y a plus besoin de créer de sujets pour pouvoir répondre à une conversation, sauf si
+  la conversation a été ignorée. » L'échange désigne donc une conversation par la personne.
+- « +33612345678 est le même numéro que 0612345678 ou que 06.12.34.56.78. »
+- « Si l'utilisateur demande à envoyer un message, alors Relvo doit pouvoir l'envoyer. » La
+  limite de `01 §11` est récrite : Relvo n'envoie jamais **de lui-même**.
+
+**Ce qui est construit** : la clé d'un numéro (`domain/telephone.ts`) aux cinq endroits qui
+comparaient des chaînes ; la reprise d'une fiche existante avant d'en créer une à l'ouverture
+d'un sujet, pour un numéro comme pour une adresse ; dans l'échange, deux fiches du même numéro
+ne font qu'une personne ; `create_message_draft` sur une conversation sans sujet ;
+`send_message`, qui passe par les fonctions du composer.
+
+**Décisions de détail, prises en construisant** — à corriger si elles ne conviennent pas :
+
+- **Un texte que Relvo a rédigé se montre avant de partir.** Ce que le dirigeant dicte part tel
+  quel ; ce que Relvo compose est écrit en entier dans le fil et ne part qu'après son accord,
+  sauf s'il demande d'envoyer sans le voir. C'est une consigne au modèle, pas un verrou : rien
+  dans le code n'empêche un envoi que le modèle déciderait à tort.
+- **Un numéro écrit sans indicatif est français.** Un numéro belge saisi « 0470 12 34 56 »
+  serait lu comme français.
+- **Le budget de la consigne de l'échange est relevé** (800 → 950 jetons) pour porter la règle.
+
+**Au banc d'essai** (`eval:echange`, cas E26 à E30, l'envoi y est un simulacre) : un texte dicté
+part ; « prépare » dépose sans envoyer ; un texte que Relvo rédige ne part pas au premier tour ;
+« sans me le montrer » part ; une personne sans conversation n'ouvre ni sujet ni tâche. Cinq
+sur cinq sur une passe — une seule, donc une indication, pas une mesure (`PITFALLS.md` #86).
+
 ---
 
 ## Propositions
+
+### Ce qui reste après « Relvo envoie quand le dirigeant le demande »
+
+**`proposé`** · 2026-12-16 · Trois points attendent le dirigeant :
+
+- **Un premier message WhatsApp à quelqu'un qui n'a jamais écrit ne part pas.** Relvo n'écrit
+  que dans un fil qui existe ; ouvrir un fil chez le fournisseur (`startNewChat`) est reporté
+  depuis M6, pour l'écran comme pour l'échange. C'était la situation du client à sa première
+  demande : sa fiche venait de naître, aucun fil n'existait encore.
+- **Fondre les fiches en double.** Treize numéros sont portés par deux fiches. Le correctif les
+  fait tenir ensemble dans l'échange, mais l'annuaire les montre toutes les deux. Proposé : un
+  script, journalisé, qui fond la fiche automatique dans celle du dirigeant.
+- **Un brouillon demandé avec une consigne reprend la tâche de réponse déjà ouverte**, et se
+  rédige sur son titre à elle : la consigne dite dans l'échange est perdue.
 
 ### Ce qui reste après « Relvo rebaptisait les fiches contact »
 

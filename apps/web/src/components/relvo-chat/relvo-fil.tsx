@@ -118,6 +118,7 @@ const EN_COURS: Record<keyof OutilsRelvoUI, string> = {
   update_subject_priority: "Je change la priorité",
   update_subject_summary: "Je récris le résumé",
   create_message_draft: "Je prépare le brouillon",
+  send_message: "J'envoie le message",
   list_folders: "Je regarde vos dossiers",
   create_folder: "Je crée le dossier",
   move_folder: "Je range le dossier",
@@ -569,6 +570,31 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
             ) : null}
           </div>
         </BlocAction>
+      );
+    case "message-envoye":
+      // Un message parti ne se défait pas : pas d'« Annuler », le texte exact
+      // et la porte vers la conversation.
+      return (
+        <>
+          <RelvoSentence>
+            ✦ J’ai envoyé ce message à{" "}
+            <span className="font-medium">{sortie.destinataire}</span>, par{" "}
+            {sortie.canal === "email" ? "e-mail" : "WhatsApp"}.
+          </RelvoSentence>
+          <div className="mt-2.5 rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
+            <p className="text-[13.5px] leading-[18px] font-light whitespace-pre-line text-noir">
+              {sortie.texte}
+            </p>
+          </div>
+          <div className="mt-1 flex items-center gap-4">
+            <Link
+              href={`/conversations/${sortie.conversationId}?message=${sortie.messageId}&from=%2Frelvo`}
+              className={cn(RELVO_LINK, "py-1")}
+            >
+              → Voir la conversation
+            </Link>
+          </div>
+        </>
       );
     case "note":
       return (

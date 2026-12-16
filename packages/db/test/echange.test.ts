@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   completeTask,
+  conversationsDeLaPersonne,
   createContact,
   createNote,
   createSubject,
@@ -9,7 +10,10 @@ import {
   deleteNote,
   deleteTask,
   EVENT_TYPES,
+  getConversationCible,
+  getDraftProjection,
   getEchangeProjection,
+  ignoreConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
   prisma,
@@ -26,6 +30,7 @@ import {
   searchSubjects,
   searchTasks,
   setNoteActive,
+  tacheDeReponseSurConversation,
   tenantDb,
   updateNote,
   updateSubject,
@@ -1107,5 +1112,148 @@ describe("défaire un geste de l'échange (M10.10)", () => {
         a: "hier",
       } as never),
     ).rejects.toThrow();
+  });
+});
+
+describe("écrire à quelqu'un depuis l'échange", () => {
+  async function avecCanaux(email: string) {
+    const c = await makeAccount(email);
+    const whatsapp = await prisma.channel.create({
+      data: {
+        accountId: c.account.id,
+        name: "WhatsApp",
+        type: "whatsapp",
+        identifier: "+33600000000",
+      },
+    });
+    const boite = await prisma.channel.create({
+      data: {
+        accountId: c.account.id,
+        name: "Boîte",
+        type: "email",
+        identifier: email,
+      },
+    });
+    return { ...c, whatsapp, boite };
+  }
+  const personne = async (
+    c: Awaited<ReturnType<typeof avecCanaux>>,
+    nom: string,
+  ) => {
+    const r = await resoudrePersonne(c.db, { accountId: c.account.id, nom });
+    expect(r.personne, nom).not.toBeNull();
+    return r.personne!;
+  };
+
+  it("une conversation suffit : le fil d'une personne se désigne sans sujet, et sa tâche de réponse y tient", async () => {
+    const c = await avecCanaux("ecrire-sans-sujet@test.fr");
+    await createContact(c.db, {
+      firstName: "Yass",
+      lastName: "Dada",
+      phone: "06 12 34 56 78",
+      sourceActor: "user",
+    });
+    const { message } = await ingestInboundWhatsApp(c.db, {
+      channelId: c.whatsapp.id,
+      externalId: "ecrire-wa-1",
+      externalThreadId: "chat-yass",
+      senderRaw: "+33612345678",
+      content: "Tu confirmes le règlement fin décembre ?",
+    });
+    expect(message.subjectId).toBeNull();
+
+    const yass = await personne(c, "Yass Dada");
+    const cibles = await conversationsDeLaPersonne(c.db, { personne: yass });
+    expect(cibles).toHaveLength(1);
+    expect(cibles[0]).toMatchObject({
+      id: message.conversationId,
+      canal: "whatsapp",
+      chatId: "chat-yass",
+      interlocuteur: "Yass Dada",
+      aPlusieurs: false,
+      ignoree: false,
+      dernierMessage: { id: message.id, subjectId: null },
+    });
+    expect(
+      await conversationsDeLaPersonne(c.db, { personne: yass, canal: "email" }),
+    ).toEqual([]);
+    expect((await getConversationCible(c.db, message.conversationId))?.id).toBe(
+      message.conversationId,
+    );
+
+    // La tâche de réponse naît sur la conversation, sans sujet, et le
+    // brouillon s'y dépose ; une seconde demande reprend la même tâche.
+    const t = await tacheDeReponseSurConversation(c.db, {
+      cible: cibles[0]!,
+      titre: "Répondre : confirmer le règlement",
+    });
+    expect(t).toMatchObject({
+      subjectId: null,
+      conversationId: message.conversationId,
+      kind: "reply",
+    });
+    const projection = await getDraftProjection(c.db, t!.id);
+    expect(projection.cible).toMatchObject({
+      conversationId: message.conversationId,
+      canal: "whatsapp",
+    });
+    const encore = await tacheDeReponseSurConversation(c.db, {
+      cible: cibles[0]!,
+      titre: "Répondre au contact",
+    });
+    expect(encore?.id).toBe(t!.id);
+  });
+
+  it("deux canaux se rendent tous les deux, un groupe jamais, et une conversation ignorée le dit", async () => {
+    const c = await avecCanaux("ecrire-deux-canaux@test.fr");
+    const karim = await createContact(c.db, {
+      firstName: "Karim",
+      lastName: "Benali",
+      email: "karim@sogood.fr",
+      phone: "+33611111111",
+      sourceActor: "user",
+    });
+    const wa = await ingestInboundWhatsApp(c.db, {
+      channelId: c.whatsapp.id,
+      externalId: "ecrire-wa-2",
+      externalThreadId: "chat-karim",
+      senderRaw: "+33611111111",
+      content: "Bonjour",
+    });
+    const mail = await ingestInboundEmail(c.db, {
+      channelId: c.boite.id,
+      externalId: "ecrire-mail-1",
+      senderRaw: "karim@sogood.fr",
+      subjectLine: "Devis",
+      content: "Voici le devis.",
+    });
+    await ingestInboundWhatsApp(c.db, {
+      channelId: c.whatsapp.id,
+      externalId: "ecrire-wa-3",
+      externalThreadId: "groupe-equipe",
+      isGroup: true,
+      senderRaw: "+33611111111",
+      content: "Dans le groupe",
+    });
+
+    const p = await personne(c, "Karim Benali");
+    const cibles = await conversationsDeLaPersonne(c.db, { personne: p });
+    expect(cibles.map((x) => x.canal).sort()).toEqual(["email", "whatsapp"]);
+    const email = cibles.find((x) => x.canal === "email")!;
+    expect(email).toMatchObject({
+      id: mail.message.conversationId,
+      destinataires: ["karim@sogood.fr"],
+      contactId: karim.id,
+    });
+
+    await ignoreConversation(c.db, wa.message.conversationId, {
+      reason: "personal",
+    });
+    const apres = await conversationsDeLaPersonne(c.db, {
+      personne: p,
+      canal: "whatsapp",
+    });
+    expect(apres).toHaveLength(1);
+    expect(apres[0]!.ignoree).toBe(true);
   });
 });

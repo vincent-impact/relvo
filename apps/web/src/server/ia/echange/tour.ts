@@ -9,6 +9,7 @@ import {
   type TenantDb,
 } from "@relvo/db";
 import { expireTenantData } from "@/server/cached";
+import { envoyerDansConversation, relireCeQuiEstParti } from "@/server/envoi";
 import { chat, EchecSollicitation } from "../client";
 import { inferenceDisponible, NIVEAU_RETENU } from "../config";
 import { preparerBrouillon } from "../pipeline/brouillon";
@@ -69,9 +70,16 @@ export async function repondreAuTour(entree: EntreeTour): Promise<Response> {
     return reponseFixe(PHRASES.desactive, messages);
   }
 
+  // Ce que le tour a ENVOYÉ : relu à la fin, comme un envoi fait à la main.
+  const partis: string[] = [];
   const tour = await construireTour(db, entree, {
     now,
     brouillon: (taskId) => preparerBrouillon({ accountId, taskId }),
+    envoyer: async (args) => {
+      const r = await envoyerDansConversation({ accountId, ...args });
+      if (r.issue === "envoye") partis.push(r.messageId);
+      return r;
+    },
   });
 
   let appel: ReturnType<typeof chat<typeof tour.outils>>;
@@ -125,6 +133,7 @@ export async function repondreAuTour(entree: EntreeTour): Promise<Response> {
       );
     }
     if (tour.aEcrit()) expireTenantData();
+    await relireCeQuiEstParti(accountId, partis);
   });
 
   return appel.flux.toUIMessageStreamResponse<RelvoUIMessage>({

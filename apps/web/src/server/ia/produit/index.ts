@@ -42,8 +42,10 @@ export const BUDGET_PRODUIT = {
    * Le socle de l'échange, ajouté au message système de l'échange seulement
    * (M10). Relevé d'un bloc délibéré (R19) : une recherche de messages n'est
    * pas une réponse — la personne d'abord, ne montrer que ce qui répond.
+   * Relevé d'un second : écrire à quelqu'un — une conversation suffit, un
+   * brouillon se dépose, un message ne part que sur la demande du dirigeant.
    */
-  echange: 800,
+  echange: 950,
 } as const;
 
 export function coucheProduit(secteurs: readonly Secteur[]): string {

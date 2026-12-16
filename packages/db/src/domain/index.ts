@@ -17,6 +17,7 @@ export * from "./reference";
 export * from "./folders";
 export * from "./knowledge";
 export * from "./contacts";
+export * from "./telephone";
 export * from "./channels";
 export * from "./conversations";
 export * from "./fiche-conversation";

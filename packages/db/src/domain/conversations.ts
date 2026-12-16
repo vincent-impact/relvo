@@ -35,6 +35,7 @@ import {
 } from "./identite-email";
 import type { TenantCreate } from "./helpers";
 import { type Page, cursorArgs, paginationSchema, toPage } from "./pagination";
+import { cleNumero } from "./telephone";
 import type { WhatsAppChatDirectoryPort } from "./whatsapp-port";
 
 // Domaine Conversations (M6bis) — la couche de TRANSPORT entre Message et
@@ -782,6 +783,30 @@ type ConversationItemRow = Prisma.ConversationGetPayload<{
 // secondaires). Pas de backfill : la reconnaissance suit l'état courant des
 // contacts et corrige les fils déjà en base.
 
+/**
+ * LE FIL DIRECT D'UN NUMÉRO : la conversation de messagerie avec cette
+ * personne, quelle que soit l'écriture du numéro (`./telephone`). Il n'en
+ * existe qu'une par interlocuteur ; à plusieurs — un fil fantôme laissé à
+ * côté (PITFALLS #75) —, celle qui a parlé en dernier.
+ */
+export async function filDirectDuNumero(
+  db: TenantDb,
+  numero: string | null | undefined,
+): Promise<{ id: string } | null> {
+  const cle = cleNumero(numero);
+  if (!cle) return null;
+  const fils = await db.conversation.findMany({
+    where: {
+      type: ConversationType.whatsapp_direct,
+      interlocutorRaw: { not: null },
+    },
+    orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }],
+    select: { id: true, interlocutorRaw: true },
+  });
+  const fil = fils.find((f) => cleNumero(f.interlocutorRaw) === cle);
+  return fil ? { id: fil.id } : null;
+}
+
 type ContactMini = { id: string; firstName: string | null; lastName: string };
 
 type ContactResolver = {
@@ -811,19 +836,26 @@ async function buildContactResolver(db: TenantDb): Promise<ContactResolver> {
     if (c.email) byEmail.set(c.email.trim().toLowerCase(), mini);
     for (const e of c.additionalEmails)
       byEmail.set(e.trim().toLowerCase(), mini);
-    if (c.phone) byPhone.set(c.phone.trim(), mini);
-    for (const p of c.additionalPhones) byPhone.set(p.trim(), mini);
+    // Un numéro se range sous sa CLÉ : la fiche l'écrit « 06 12… », la
+    // messagerie « +336… » (`./telephone`).
+    if (c.phone) byPhone.set(cleNumero(c.phone) ?? c.phone.trim(), mini);
+    for (const p of c.additionalPhones)
+      byPhone.set(cleNumero(p) ?? p.trim(), mini);
   }
   return {
     match(raw, channelType) {
       const v = raw.trim();
       if (!v) return null;
       // E-mail (canal email OU présence d'un « @ ») → map e-mail, insensible à la
-      // casse ; sinon numéro → comparaison exacte.
-      if (channelType === ChannelType.email || v.includes("@")) {
+      // casse ; sinon numéro → par sa clé, quelle que soit son écriture.
+      if (channelType === ChannelType.email) {
         return byEmail.get(v.toLowerCase()) ?? null;
       }
-      return byPhone.get(v) ?? null;
+      const cle = cleNumero(v);
+      if (cle) return byPhone.get(cle) ?? null;
+      return v.includes("@")
+        ? (byEmail.get(v.toLowerCase()) ?? null)
+        : (byPhone.get(v) ?? null);
     },
   };
 }

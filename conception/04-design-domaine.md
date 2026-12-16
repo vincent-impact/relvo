@@ -519,7 +519,11 @@ Un contact naît **complet** quand l'utilisateur le crée, **automatique** quand
 expéditeur inconnu reste une chaîne brute jusqu'à ce qu'un sujet existe.
 
 Un contact porte une adresse et un téléphone **primaires**, plus des **secondaires**.
-L'auto-rattachement des messages entrants consulte **les deux**.
+L'auto-rattachement des messages entrants consulte **les deux**. **Un numéro s'y reconnaît
+quelle que soit son écriture** — à la réception, à l'affichage d'un fil, dans la recherche de
+l'échange, à l'ouverture d'un fil depuis un sujet. Et Relvo n'ouvre jamais une seconde fiche pour
+une personne dont une fiche porte déjà l'adresse ou le numéro : il reprend celle-là, la fiche
+vérifiée d'abord.
 
 Relvo écrit sur la fiche un **rôle** et une **note** d'une ligne ; l'utilisateur corrige, et la
 correction l'emporte. Un contact automatique reste « à compléter » tant que l'utilisateur ne l'a

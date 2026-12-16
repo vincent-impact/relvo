@@ -9,6 +9,7 @@ import { z } from "zod";
 import {
   completeTask,
   contactDisplayName,
+  conversationsDeLaPersonne,
   createNote,
   createSubject,
   createTask,
@@ -17,6 +18,7 @@ import {
   enrichSubjects,
   enrichTasks,
   getBriefProjection,
+  getConversationCible,
   horodatageParis,
   isDomainError,
   listConversationItems,
@@ -31,6 +33,7 @@ import {
   searchMessages,
   searchSubjects,
   searchTasks,
+  tacheDeReponseSurConversation,
   updateNote,
   updateSubject,
   updateSubjectPriority,
@@ -39,6 +42,7 @@ import {
   type Annulation,
   type ConnaissanceTrouvee,
   type Contact,
+  type ConversationCible,
   type MessageEnContexte,
   type MessageTrouve,
   type Personne,
@@ -181,6 +185,15 @@ export type SortieOutil =
       sources: string[];
       annulation: Annulation;
     }
+  /** Un message ENVOYÉ à la demande du dirigeant — il ne s'annule pas. */
+  | {
+      type: "message-envoye";
+      destinataire: string;
+      canal: "email" | "whatsapp";
+      conversationId: string;
+      messageId: string;
+      texte: string;
+    }
   | {
       type: "note";
       geste: "créée" | "modifiée" | "supprimée";
@@ -238,9 +251,23 @@ export type ContexteOutils = {
    * importable hors Next.
    */
   brouillon: (taskId: string) => Promise<ResultatBrouillon>;
+  /**
+   * L'envoi d'un message dans une conversation (05 §7.4), INJECTÉ comme le
+   * brouillon : la route passe `envoyerDansConversation`, le jeu d'évaluation
+   * un simulacre — rien ne part jamais d'un banc d'essai.
+   */
+  envoyer: (args: {
+    conversationId: string;
+    texte: string;
+  }) => Promise<ResultatEnvoi>;
   /** Appelé dès qu'un outil a ÉCRIT : la route invalide le cache de données. */
   onEcriture?: () => void;
 };
+
+/** Ce qu'un envoi demandé à Relvo a donné : parti, ou refusé avec sa raison. */
+export type ResultatEnvoi =
+  | { issue: "envoye"; messageId: string }
+  | { issue: "refuse"; message: string };
 
 /** Ce que le serveur attache à un message de Relvo : le tier du tour, et ce qui l'a arrêté avant la fin. */
 export type MetaRelvo = {
@@ -339,6 +366,59 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     return (
       trouve ?? { message: "Aucun sujet ne correspond : demander laquelle." }
     );
+  }
+
+  /**
+   * LA CONVERSATION où écrire : celle qu'un identifiant désigne (rendu par
+   * search_messages ou list_conversations), sinon celle de la PERSONNE dite —
+   * son fil de messagerie ou sa conversation e-mail. Aucun sujet n'est requis.
+   * Une personne jointe par deux canaux ne se tranche pas en silence.
+   */
+  async function conversationDite(args: {
+    conversation_id: string | null;
+    personne: string | null;
+    canal: "email" | "whatsapp" | null;
+  }): Promise<{ cible: ConversationCible } | { message: string }> {
+    let cible: ConversationCible | null = null;
+    if (args.conversation_id) {
+      cible = await getConversationCible(db, args.conversation_id);
+      if (!cible) {
+        return { message: "Aucune conversation ne porte cet identifiant." };
+      }
+    } else if (args.personne?.trim()) {
+      const r = await resoudrePersonne(db, {
+        accountId: ctx.accountId,
+        nom: args.personne,
+      });
+      if (!r.personne) return { message: r.message };
+      const conversations = await conversationsDeLaPersonne(db, {
+        personne: r.personne,
+        canal: args.canal,
+      });
+      const par =
+        args.canal === "email" ? " e-mail" : args.canal ? " WhatsApp" : "";
+      if (conversations.length === 0) {
+        return {
+          message: `Aucune conversation${par} avec ${r.personne.nom} : je ne peux écrire que dans une conversation qui existe déjà. Le dire au dirigeant, sans ouvrir de sujet.`,
+        };
+      }
+      if (conversations.length > 1) {
+        return {
+          message: `${r.personne.nom} a une conversation e-mail et une conversation WhatsApp : demander par laquelle écrire.`,
+        };
+      }
+      cible = conversations[0]!;
+    } else {
+      return {
+        message: "Aucune conversation désignée : demander à qui écrire.",
+      };
+    }
+    if (cible.ignoree) {
+      return {
+        message: `La conversation avec ${cible.interlocuteur} est ignorée : il faut la réactiver avant d'y écrire. Le dire au dirigeant.`,
+      };
+    }
+    return { cible };
   }
 
   async function lignesAffaires(ids: string[]): Promise<SubjectRowData[]> {
@@ -1546,9 +1626,15 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     // ── Brouillon ────────────────────────────────────────────────────────
     create_message_draft: tool({
       description:
-        "Prépare un brouillon de réponse au contact d'un sujet : il se dépose dans la conversation, le dirigeant l'envoie lui-même — rien n'est envoyé. Sur une tâche de réponse ouverte du sujet, sinon sur une tâche de réponse créée avec la consigne.",
+        "Prépare un BROUILLON de message : il se dépose dans la conversation, le dirigeant le relit et l'envoie lui-même — rien n'est envoyé. Pour « prépare », « rédige », « réponds-lui » quand il ne demande pas l'envoi. Désigne la conversation par la PERSONNE (`personne`, et `canal` s'il le dit) — l'outil trouve lui-même sa conversation directe, inutile de chercher avant —, par `conversation_id` (rendu par search_messages ou list_conversations ; le seul moyen de désigner un groupe), ou par un sujet (référence ou titre ; sans rien, celui de la page). Une conversation suffit : AUCUN sujet n'est nécessaire, n'en ouvre jamais un pour y déposer un brouillon. `consigne` : ce que le message doit dire.",
       inputSchema: z.object({
         ...designation,
+        personne: z
+          .string()
+          .nullable()
+          .describe("Le nom que le dirigeant dit, une adresse ou un numéro."),
+        canal: z.enum(["email", "whatsapp"]).nullable(),
+        conversation_id: z.string().uuid().nullable(),
         consigne: z
           .string()
           .nullable()
@@ -1556,32 +1642,69 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             "Ce que la réponse doit dire, en une phrase : « relancer sur la livraison », « accepter le devis ».",
           ),
       }),
-      execute: async ({ consigne, ...args }): Promise<SortieOutil> => {
+      execute: async ({
+        consigne,
+        personne,
+        canal,
+        conversation_id,
+        ...args
+      }): Promise<SortieOutil> => {
         try {
-          const cible = await sujetDesigne(args);
-          if ("message" in cible) return introuvable(cible.message);
-          const ouverte = await db.task.findFirst({
-            where: {
-              subjectId: cible.id,
-              status: "open",
-              kind: { in: ["reply", "decision"] },
-            },
-            orderBy: [{ createdAt: "desc" }],
-          });
-          const t =
-            ouverte ??
-            (await createTask(
+          const titre = consigne?.trim()
+            ? `Répondre : ${consigne.trim()}`
+            : "Répondre au contact";
+          let t: Task;
+          let destinataire: string | null = null;
+          if (personne?.trim() || conversation_id) {
+            // Dans la conversation de la personne, avec ou sans sujet : la
+            // tâche de réponse s'accroche à son dernier message.
+            const r = await conversationDite({
+              conversation_id,
+              personne,
+              canal,
+            });
+            if ("message" in r) return introuvable(r.message);
+            const { cible } = r;
+            const tache = await tacheDeReponseSurConversation(
               db,
-              {
-                subjectId: cible.id,
-                title: consigne?.trim()
-                  ? `Répondre : ${consigne.trim()}`
-                  : "Répondre au contact",
-                kind: "reply",
-                sourceActor: "user",
-              },
+              { cible, titre },
               CHAT,
-            ));
+            );
+            if (!tache) {
+              return introuvable(
+                `La conversation avec ${cible.interlocuteur} ne porte encore aucun message : rien à quoi répondre.`,
+              );
+            }
+            destinataire = cible.aPlusieurs ? cible.titre : cible.interlocuteur;
+            t = tache;
+          } else {
+            const cible = await sujetDesigne(args);
+            if ("message" in cible) {
+              return introuvable(
+                `${cible.message} Ou désigner la personne à qui écrire : un sujet n'est pas nécessaire.`,
+              );
+            }
+            const ouverte = await db.task.findFirst({
+              where: {
+                subjectId: cible.id,
+                status: "open",
+                kind: { in: ["reply", "decision"] },
+              },
+              orderBy: [{ createdAt: "desc" }],
+            });
+            t =
+              ouverte ??
+              (await createTask(
+                db,
+                {
+                  subjectId: cible.id,
+                  title: titre,
+                  kind: "reply",
+                  sourceActor: "user",
+                },
+                CHAT,
+              ));
+          }
           ecrit();
           const r = await ctx.brouillon(t.id);
           if (r.issue !== "redige" && r.issue !== "reutilise") {
@@ -1591,27 +1714,20 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
                 : r.issue === "desactive" ||
                     r.issue === "inference-indisponible"
                   ? "Je ne peux pas rédiger pour l'instant."
-                  : "Je n'ai pas pu rédiger ce brouillon : aucune conversation ne porte ce sujet, ou la rédaction a échoué.";
+                  : destinataire
+                    ? `La conversation avec ${destinataire} est trouvée, mais la rédaction du brouillon a échoué. Le dire, sans chercher ailleurs.`
+                    : "Je n'ai pas pu rédiger ce brouillon : aucune conversation ne porte ce sujet, ou la rédaction a échoué. Désigner la personne à qui écrire plutôt que le sujet.";
             return { type: "erreur", message: motif };
           }
-          const [conversationId, sujet] = await Promise.all([
-            db.action
-              .findFirst({
-                where: { id: r.actionId },
-                select: { payload: true },
-              })
-              .then((x) => {
-                const p = x?.payload as { conversationId?: string } | null;
-                return p?.conversationId ?? null;
-              }),
-            db.subject.findFirst({
-              where: { id: cible.id },
-              select: { contactIds: true },
-            }),
-          ]);
-          const c = sujet?.contactIds[0]
-            ? await db.contact.findFirst({ where: { id: sujet.contactIds[0] } })
-            : null;
+          const conversationId = await db.action
+            .findFirst({
+              where: { id: r.actionId },
+              select: { payload: true },
+            })
+            .then((x) => {
+              const p = x?.payload as { conversationId?: string } | null;
+              return p?.conversationId ?? null;
+            });
           if (!conversationId) {
             return {
               type: "erreur",
@@ -1619,9 +1735,23 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
                 "Le brouillon est prêt mais aucune conversation ne le porte.",
             };
           }
+          if (!destinataire) {
+            const sujet = t.subjectId
+              ? await db.subject.findFirst({
+                  where: { id: t.subjectId },
+                  select: { contactIds: true },
+                })
+              : null;
+            const c = sujet?.contactIds[0]
+              ? await db.contact.findFirst({
+                  where: { id: sujet.contactIds[0] },
+                })
+              : null;
+            destinataire = c ? contactLigne(c).nom : "le contact";
+          }
           return {
             type: "brouillon",
-            contact: c ? contactLigne(c).nom : "le contact",
+            contact: destinataire,
             conversationId,
             taskId: t.id,
             extrait:
@@ -1630,6 +1760,54 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
                 : r.contenu,
             sources: r.sources,
             annulation: { type: "brouillon", actionId: r.actionId, a: a() },
+          };
+        } catch (e) {
+          return erreur(e);
+        }
+      },
+    }),
+
+    send_message: tool({
+      description:
+        "ENVOIE un message, pour de bon, dans une conversation qui existe — WhatsApp ou e-mail. SEULEMENT quand le dirigeant demande l'envoi (« envoie », « envoie-lui », « dis-lui que… ») : jamais de toi-même, jamais pour « prépare » ou « rédige » (create_message_draft). `texte` : le message EXACT qui part, sans rien autour. Un texte qu'il a dicté part tel quel. Un texte que TU as rédigé ne part qu'après qu'il l'a lu en entier dans le fil et qu'il a dit oui — sauf s'il t'a demandé d'envoyer sans le lui montrer ; s'il corrige, c'est le texte corrigé qui part. Désigne la conversation par la PERSONNE (`personne`, et `canal` s'il le dit) : l'outil trouve lui-même sa conversation directe, celle où elle a écrit en dernier — inutile de chercher avant. Un groupe, ou un fil à plusieurs, ne se désigne que par `conversation_id`. Aucun sujet n'est nécessaire, n'en ouvre pas. Un message parti ne se rattrape pas : dans le doute sur le destinataire, le canal ou le texte, demande au lieu d'envoyer. Si l'outil refuse, dis pourquoi, sans réessayer autrement.",
+      inputSchema: z.object({
+        personne: z
+          .string()
+          .nullable()
+          .describe("Le nom que le dirigeant dit, une adresse ou un numéro."),
+        canal: z.enum(["email", "whatsapp"]).nullable(),
+        conversation_id: z.string().uuid().nullable(),
+        texte: z.string().min(1).describe("Le message exact à envoyer."),
+      }),
+      execute: async ({
+        personne,
+        canal,
+        conversation_id,
+        texte,
+      }): Promise<SortieOutil> => {
+        try {
+          const r = await conversationDite({
+            conversation_id,
+            personne,
+            canal,
+          });
+          if ("message" in r) return introuvable(r.message);
+          const { cible } = r;
+          const envoi = await ctx.envoyer({
+            conversationId: cible.id,
+            texte,
+          });
+          if (envoi.issue !== "envoye") {
+            return { type: "erreur", message: envoi.message };
+          }
+          ecrit();
+          return {
+            type: "message-envoye",
+            destinataire: cible.aPlusieurs ? cible.titre : cible.interlocuteur,
+            canal: cible.canal,
+            conversationId: cible.id,
+            messageId: envoi.messageId,
+            texte: texte.trim(),
           };
         } catch (e) {
           return erreur(e);

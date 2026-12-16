@@ -40,6 +40,14 @@ type Cas = {
      * seul message montré, dont l'extrait porte ce mot ; `false` — rien montré.
      */
     montre?: string | false;
+    /**
+     * Un outil appelé À UN MOMENT du tour, pas forcément en premier — avant
+     * d'écrire à quelqu'un, Relvo peut chercher. Les `args` se lisent alors
+     * sur cet appel-là.
+     */
+    appelle?: string;
+    /** Des outils qui ne doivent JAMAIS être appelés : un envoi non demandé, un sujet ouvert pour y loger un message. */
+    jamais?: string[];
   };
 };
 
@@ -129,6 +137,11 @@ async function main() {
         now,
         // Hors Next, pas de pipeline de brouillon : un simulacre qui le dit.
         brouillon: async () => ({ issue: "echec", detail: "jeu d'évaluation" }),
+        // Rien ne part d'un banc d'essai : l'envoi est un simulacre qui réussit.
+        envoyer: async () => ({
+          issue: "envoye",
+          messageId: "jeu-d-evaluation",
+        }),
       },
     );
     // Les appels d'outils observés : chaque `execute` est enveloppé.
@@ -171,10 +184,15 @@ async function main() {
         ? c.attendu.outil
         : [c.attendu.outil]
       : [];
-    const premier = appels[0];
+    const premier = c.attendu.appelle
+      ? appels.find((a) => a.nom === c.attendu.appelle)
+      : appels[0];
     const outilOk =
-      attendus.length === 0 ||
-      (premier !== undefined && attendus.includes(premier.nom));
+      (c.attendu.appelle
+        ? premier !== undefined
+        : attendus.length === 0 ||
+          (premier !== undefined && attendus.includes(premier.nom))) &&
+      !appels.some((a) => c.attendu.jamais?.includes(a.nom));
     const argsAttendus = c.attendu.args
       ? await resoudre(db, JSON.stringify(c.attendu.args), now).then(
           (s) => JSON.parse(s) as Record<string, unknown>,
@@ -207,10 +225,10 @@ async function main() {
     // Les arguments réellement passés se lisent toujours : c'est eux qui
     // disent pourquoi un outil n'a rien trouvé.
     const argsVus = appels
-      .map((a) => JSON.stringify(a.args).slice(0, 60))
+      .map((a) => JSON.stringify(a.args).slice(0, 110))
       .join(" → ");
     console.log(
-      `| ${c.id} ${reussi ? "✅" : "❌"} | ${question.slice(0, 48)} | ${attendus.join(" ou ") || "—"} | ${appels.map((a) => a.nom).join(" → ") || "aucun"} | ${argsOk ? argsVus || "—" : `≠ ${argsVus}`} | ${c.attendu.tier ?? "—"} | ${tour.tier} | ${m.cout.eur.toFixed(4)} | ${m.jetons.cacheLecture}/${tour.prefixeStable} | ${m.dureeMs} |`,
+      `| ${c.id} ${reussi ? "✅" : "❌"} | ${question.slice(0, 48)} | ${[attendus.join(" ou "), c.attendu.appelle ? `… ${c.attendu.appelle}` : "", c.attendu.jamais?.length ? `jamais ${c.attendu.jamais.join(", ")}` : ""].filter(Boolean).join(" ; ") || "—"} | ${appels.map((a) => a.nom).join(" → ") || "aucun"} | ${argsOk ? argsVus || "—" : `≠ ${argsVus}`} | ${c.attendu.tier ?? "—"} | ${tour.tier} | ${m.cout.eur.toFixed(4)} | ${m.jetons.cacheLecture}/${tour.prefixeStable} | ${m.dureeMs} |`,
     );
     if (c.attendu.montre !== undefined) {
       console.log(

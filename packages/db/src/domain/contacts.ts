@@ -10,6 +10,7 @@ import type { TenantDb, Tx } from "../tenant";
 import { assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
+import { cleNumero } from "./telephone";
 
 // Domaine Contacts (M3.5). Statut auto (créé par Relvo, partiel) → complete
 // (vérifié/complété par l'utilisateur). Un contact n'est jamais créé sans sujet
@@ -78,16 +79,46 @@ export function contactMatchesEmail(email: string): Prisma.ContactWhereInput {
   };
 }
 
-/** Idem pour un numéro (primaire OU secondaire). Comparaison exacte (les numéros
- *  ne varient pas par la casse) — la normalisation de format reste hors périmètre. */
-export function contactMatchesPhone(phone: string): Prisma.ContactWhereInput {
-  const value = phone.trim();
-  return {
-    OR: [
-      { phone: { equals: value, mode: "insensitive" } },
-      { additionalPhones: { has: value } },
-    ],
-  };
+/**
+ * LA FICHE QUI PORTE CE NUMÉRO, primaire ou secondaire — quelle que soit son
+ * écriture (`./telephone`, `cleNumero`) : « 06 12 34 56 78 » sur la fiche,
+ * « +33612345678 » dans la messagerie, c'est la même personne. Quand plusieurs
+ * fiches le portent, celle que le dirigeant a vérifiée d'abord, sinon la plus
+ * ancienne. Un identifiant qui n'est pas un numéro (un `…@lid`) se cherche tel
+ * quel.
+ */
+export async function trouverContactParNumero(
+  db: TenantDb,
+  numero: string | null | undefined,
+): Promise<{ id: string } | null> {
+  const brut = numero?.trim();
+  if (!brut) return null;
+  const cle = cleNumero(brut);
+  if (!cle) {
+    return db.contact.findFirst({
+      where: {
+        OR: [
+          { phone: { equals: brut, mode: "insensitive" } },
+          { additionalPhones: { has: brut } },
+        ],
+      },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
+  }
+  const fiches = await db.contact.findMany({
+    where: {
+      OR: [{ phone: { not: null } }, { additionalPhones: { isEmpty: false } }],
+    },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, status: true, phone: true, additionalPhones: true },
+  });
+  const portent = fiches.filter((f) =>
+    [f.phone, ...f.additionalPhones].some((n) => cleNumero(n) === cle),
+  );
+  const retenue =
+    portent.find((f) => f.status === ContactStatus.complete) ?? portent[0];
+  return retenue ? { id: retenue.id } : null;
 }
 
 /** Where-clause « ce contact porte AU MOINS une de ces adresses » (primaire OU

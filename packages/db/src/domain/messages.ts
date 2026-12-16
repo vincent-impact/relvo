@@ -12,7 +12,7 @@ import {
   contactDisplayName,
   contactMatchesAnyEmail,
   contactMatchesEmail,
-  contactMatchesPhone,
+  trouverContactParNumero,
 } from "./contacts";
 import {
   conversationDuFil,
@@ -493,13 +493,9 @@ export async function ingestInboundWhatsApp(
           orderBy: { createdAt: "desc" },
         })
       )?.senderContactId ??
-      (
-        await db.contact.findFirst({
-          // Rattache aussi sur un numéro SECONDAIRE du contact (2026-07-28).
-          where: contactMatchesPhone(senderNumber),
-          select: { id: true },
-        })
-      )?.id ??
+      // La fiche qui porte ce numéro, primaire ou secondaire, quelle que
+      // soit son écriture (`trouverContactParNumero`).
+      (await trouverContactParNumero(db, senderNumber))?.id ??
       null)
     : null;
 
