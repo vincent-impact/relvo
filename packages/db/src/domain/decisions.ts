@@ -124,17 +124,17 @@ export async function answerTaskDecision(
  * OUVERTES — le formulaire — et les TERMINÉES dont une décision a été prise —
  * ce qui a été décidé reste lisible dans le fil, comme une interaction avec
  * Relvo (retour du 2026-09-18). Résolu comme « Répondre » le fait : le fil du
- * message d'origine, sinon le fil écouté.
+ * message d'origine, sinon la conversation de son sujet.
  */
 export async function listDecisionTasksForConversation(
   db: TenantDb,
   conversationId: string,
 ): Promise<DecisionTask[]> {
-  const listenings = await db.subjectConversation.findMany({
+  const liens = await db.subjectConversation.findMany({
     where: { conversationId },
     select: { subjectId: true },
   });
-  const subjectIds = [...new Set(listenings.map((l) => l.subjectId))];
+  const subjectIds = [...new Set(liens.map((l) => l.subjectId))];
   // Les tâches des sujets qui tiennent à ce fil, ET celles de la conversation
   // elle-même, sujet ou non (M32.7).
   const tasks = await db.task.findMany({
@@ -162,7 +162,7 @@ export async function listDecisionTasksForConversation(
   });
   if (withDecisions.length === 0) return [];
   // `resolveReplyTargets` ne résout que les tâches ouvertes ; une tâche
-  // terminée se rattache à son message d'origine, ou au fil écouté.
+  // terminée se rattache à son message d'origine, ou à la conversation de son sujet.
   const targets = await resolveReplyTargets(
     db,
     withDecisions.map((t) => ({ ...t, status: TaskStatus.open })),

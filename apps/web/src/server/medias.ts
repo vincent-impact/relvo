@@ -352,8 +352,8 @@ export async function completerLesPiecesPortees(opts: {
 }
 
 /**
- * Après un geste qui donne un sujet à des messages — un rattachement, une
- * écoute ouverte — : compléter leurs références après la réponse. Le geste
+ * Après un geste qui donne un sujet à des messages — un rattachement, un
+ * sujet ouvert sur des messages choisis — : compléter leurs références après la réponse. Le geste
  * n'attend pas le fournisseur ; ce que ce budget ne finit pas, les crons le
  * finissent.
  */

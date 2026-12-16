@@ -100,7 +100,7 @@ async function sujetAvecTaches(
 }
 
 describe("où une tâche se répond", () => {
-  it("résout le fil du message d'origine, sinon le fil écouté ; jamais pour une vérification ni une tâche cochée", async () => {
+  it("résout le fil du message d'origine, sinon la conversation du sujet ; jamais pour une vérification ni une tâche cochée", async () => {
     const { db, channel } = await makeAccount("a@test.fr");
     const { message, repondre, decider, verifier } = await sujetAvecTaches(
       db,
@@ -112,7 +112,7 @@ describe("où une tâche se répond", () => {
       verifier,
     ]);
     expect(targets.get(repondre.id)).toBe(message.conversationId);
-    // Sans message d'origine : le fil que le sujet écoute.
+    // Sans message d'origine : la conversation à laquelle le sujet tient.
     expect(targets.get(decider.id)).toBe(message.conversationId);
     expect(targets.has(verifier.id)).toBe(false);
 

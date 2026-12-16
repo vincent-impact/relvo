@@ -227,7 +227,6 @@ describe("deux sujets proches", () => {
         select: {
           subjectId: true,
           conversationId: true,
-          anchorMessageId: true,
         },
       }),
     };
@@ -273,7 +272,6 @@ describe("deux sujets proches", () => {
         select: {
           subjectId: true,
           conversationId: true,
-          anchorMessageId: true,
         },
       }),
     ).toEqual(avant.liens);

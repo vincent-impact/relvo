@@ -13,7 +13,6 @@ import { type Boite, recevoirCourrier } from "@/server/courrier";
 import { completerLesPiecesPortees, recevoirLesPieces } from "@/server/medias";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 import { fenetreDeRattrapage } from "@/server/ia/pipeline/rattrapage-regles";
-import { lireGroupeALaReception } from "@/server/ia/pipeline/lecture-groupe";
 import { trierConversation } from "@/server/ia/pipeline/tri";
 import { courrierDepuisUnipile } from "@/server/unipile/courrier";
 import { fournisseurUnipile } from "@/server/unipile/fournisseur";
@@ -285,9 +284,8 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
   // avec `is_sender: true` : l'écho d'un envoi fait depuis Relvo — déjà en
   // base sous le même identifiant, l'idempotence l'arrête —, ou une RÉPONSE
   // ÉCRITE DEPUIS LE TÉLÉPHONE du dirigeant (M7 tranche 11), qui entre comme
-  // un envoi, dans la même conversation, sans sujet : la lecture suivante de
-  // la conversation la lit avec le reste. Sans elle, Relvo perdait la moitié
-  // de l'échange.
+  // un envoi, dans la même conversation, sans sujet, et SE LIT : ce qu'il
+  // écrit est la moitié de l'échange, et peut l'engager sur une tâche.
   if (evt.is_sender) {
     // L'auteur d'un message envoyé par le compte, c'est le dirigeant : c'est
     // ainsi que l'annuaire apprend son identifiant (M29.1).
@@ -310,24 +308,23 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
       return ok({ ok: true, ignored: "own_message", created: false });
     }
     expireTenantData();
-    if (message.isGroup) {
-      // Ce que le dirigeant envoie dans un groupe se lit comme le reste
-      // (M34.5) : à la fin de la salve si le groupe porte un sujet en cours ou
-      // une tâche ouverte, sinon le matin ou à la mi-journée.
-      const { accountId } = config;
-      after(async () => {
-        const resultat = await lireGroupeALaReception({
-          accountId,
-          conversationId: message.conversationId,
-          messageId: message.id,
-        });
-        console.info("[ia] lecture du groupe", {
-          accountId,
-          messageId: message.id,
-          ...resultat,
-        });
+    // Ce que le dirigeant envoie se lit comme ce qu'il reçoit (M34.5, M34.6) :
+    // avec une personne, à la fin de la salve ; dans un groupe, à la fin de la
+    // salve s'il porte un sujet en cours ou une tâche ouverte, sinon le matin
+    // ou à la mi-journée.
+    const { accountId } = config;
+    after(async () => {
+      const resultat = await trierConversation({
+        accountId,
+        messageId: message.id,
       });
-    }
+      console.info("[ia] lecture d'un envoi", {
+        accountId,
+        messageId: message.id,
+        ...resultat,
+      });
+      await completerLesPiecesPortees({ accountId, budgetMs: 30_000 });
+    });
     return ok({ ok: true, messageId: message.id, created, own: true });
   }
 

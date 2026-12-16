@@ -5,167 +5,24 @@ import {
   ChannelType,
   ConversationStatus,
   ConversationType,
-  MessageStatus,
   SubjectStatus,
 } from "../generated/prisma/enums";
 import { canalPrioritaireDuContact } from "./contacts";
 import type { TenantDb, Tx } from "../tenant";
 import { designerConversation, resolveConversation } from "./conversations";
-import { attacherMessages } from "./affectation";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import type { TenantCreate } from "./helpers";
 
-// Domaine SubjectConversation (M6bis.12) — la table de liaison qui dit « ce
-// sujet est la fenêtre active sur cette conversation ». Elle ne porte PAS
-// l'appartenance des messages (qui vit sur `Message.subjectId`) : elle porte la
-// RÈGLE DE ROUTAGE des messages à venir, plus son point de départ (l'ancre).
+// Domaine SubjectConversation — L'INVENTAIRE : « ce sujet tient à cette
+// conversation ». Le lien ne porte ni l'appartenance des messages (qui vit sur
+// `Message.subjectId`) ni aucune borne : un sujet est EN COURS sur une
+// conversation tant qu'il est ouvert, et rien n'y entre par ce lien — la
+// lecture, ou le dirigeant, désignent les messages (`./affectation`).
 //
-// Le cas d'usage central de ce fichier est le cas S : un sujet parti d'un fil
-// WhatsApp se poursuit par email. C'est là que se fait la réunification entre
-// canaux — un sujet porte alors deux conversations, chacune avec son ancre.
-
-// ─────────────────────────────────────────────────────────────
-// Balayage — le cœur PARTAGÉ de l'ouverture et du rattachement
-// ─────────────────────────────────────────────────────────────
-
-/**
- * Balaie les messages d'une conversation dans un sujet. Teste l'ANCRE, jamais le
- * canal (invariant n°13bis) :
- *
- *   • ancre NULLE → tout le fil (amont compris). C'est le cas EMAIL : le sujet
- *     EST le fil, il n'y a pas de « à partir d'où », il n'y a que « tout ».
- *   • ancre POSÉE → du message d'ancre jusqu'à la fin. C'est le cas WhatsApp :
- *     l'écoute commence là où l'utilisateur l'a décidé.
- *
- * Ne prend QUE les messages encore sans sujet et non ignorés : on ne vole jamais
- * un message déjà rattaché ailleurs (l'entrelacement, invisible en UI jusqu'à M7,
- * reste vrai dans le modèle). Nombre de requêtes CONSTANT (cf. incident P2028).
- */
-export async function sweepConversationIntoSubject(
-  db: TenantDb,
-  opts: {
-    conversationId: string;
-    subjectId: string;
-    anchorMessageId?: string | null;
-  },
-): Promise<{ swept: number }> {
-  const anchorAt = opts.anchorMessageId
-    ? ((
-        await db.message.findFirst({
-          where: { id: opts.anchorMessageId },
-          select: { createdAt: true },
-        })
-      )?.createdAt ?? null)
-    : null;
-
-  const covered = {
-    conversationId: opts.conversationId,
-    subjectId: null,
-    status: { not: MessageStatus.ignored },
-    // Ancre posée → ordre d'insertion ≥ ancre (l'ancre elle-même incluse).
-    ...(anchorAt ? { createdAt: { gte: anchorAt } } : {}),
-  } satisfies Prisma.MessageWhereInput;
-
-  // ⚠️ LES PIÈCES D'ABORD. `covered` désigne les messages « encore sans
-  // sujet » : une fois les messages rattachés, plus aucun ne l'est, et une
-  // mise à jour des pièces posée APRÈS ne trouverait jamais rien — c'est ce
-  // qui a laissé, en production, des centaines de pièces hors de leur sujet.
-  const [, { count: swept }] = await db.$transaction([
-    db.attachment.updateMany({
-      where: { message: { is: covered } },
-      data: { subjectId: opts.subjectId },
-    }),
-    db.message.updateMany({
-      where: covered,
-      data: { subjectId: opts.subjectId, status: MessageStatus.linked },
-    }),
-  ]);
-  return { swept };
-}
-
-// ─────────────────────────────────────────────────────────────
-// Arrêt / reprise des écoutes — piloté par les transitions de statut
-// ─────────────────────────────────────────────────────────────
-
-/**
- * Arrête les écoutes WhatsApp d'un sujet qu'on VALIDE ou FERME : chaque lien
- * WhatsApp encore ouvert (`closingMessageId == null`) reçoit sa BORNE DE FIN = le
- * dernier message du sujet dans cette conversation. Les messages postérieurs
- * retomberont donc orphelins.
- *
- * ⚠️ Les liens EMAIL sont INTOUCHÉS : le sujet EST le fil, il n'a pas de fin — un
- * nouvel email le rouvre (invariant n°7). On distingue par le TYPE de la
- * conversation (email = permanent), une propriété de donnée, pas « le canal ».
- * Appelée DANS la transaction de changement de statut.
- */
-export async function closeListeningsForSubject(
-  tx: Tx,
-  subjectId: string,
-): Promise<number> {
-  const links = await tx.subjectConversation.findMany({
-    where: {
-      subjectId,
-      closingMessageId: null,
-      conversation: { is: { type: { not: ConversationType.email_subject } } },
-    },
-    select: { id: true, conversationId: true },
-  });
-  let closed = 0;
-  for (const link of links) {
-    const last = await tx.message.findFirst({
-      where: { subjectId, conversationId: link.conversationId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { id: true },
-    });
-    if (!last) continue; // écoute sans aucun message couvert : rien à borner
-    await tx.subjectConversation.updateMany({
-      where: { id: link.id },
-      data: { closingMessageId: last.id },
-    });
-    closed += 1;
-  }
-  return closed;
-}
-
-/**
- * Reprend les écoutes d'un sujet qu'on ROUVRE : on efface la borne de fin de ses
- * liens. Symétrique de `closeListeningsForSubject`. Les liens email n'en avaient
- * pas — sans effet sur eux.
- *
- * ⚠️ On ne relance PAS une écoute sur une conversation qu'un AUTRE sujet écoute
- * déjà (garde V1 : au plus une écoute active par conversation). Le lien reste
- * alors borné : le vieux sujet garde ses anciens messages, le fil continue
- * d'alimenter le concurrent. Dégradation silencieuse plutôt qu'une erreur au clic
- * sur « Remettre ». Appelée DANS la transaction de changement de statut.
- */
-export async function resumeListeningsForSubject(
-  tx: Tx,
-  subjectId: string,
-): Promise<number> {
-  const links = await tx.subjectConversation.findMany({
-    where: { subjectId, closingMessageId: { not: null } },
-    select: { id: true, conversationId: true },
-  });
-  let resumed = 0;
-  for (const link of links) {
-    const competing = await tx.subjectConversation.findFirst({
-      where: {
-        conversationId: link.conversationId,
-        closingMessageId: null,
-        subjectId: { not: subjectId },
-      },
-      select: { id: true },
-    });
-    if (competing) continue; // une autre écoute occupe déjà le fil
-    await tx.subjectConversation.updateMany({
-      where: { id: link.id },
-      data: { closingMessageId: null },
-    });
-    resumed += 1;
-  }
-  return resumed;
-}
+// Le cas d'usage de ce fichier est d'écrire depuis un sujet à quelqu'un
+// d'autre : un sujet parti d'un fil WhatsApp se poursuit par e-mail, et porte
+// alors deux conversations.
 
 // ─────────────────────────────────────────────────────────────
 // Lecture
@@ -181,9 +38,6 @@ export async function resumeListeningsForSubject(
 export type SubjectConversationLink = {
   id: string;
   conversationId: string;
-  anchorMessageId: string | null;
-  /** Borne de fin de l'écoute (M6ter) — non nulle = écoute terminée. */
-  closingMessageId: string | null;
   title: string;
   type: ConversationType;
   status: ConversationStatus;
@@ -215,8 +69,6 @@ export async function listSubjectConversations(
   return rows.map((row) => ({
     id: row.id,
     conversationId: row.conversationId,
-    anchorMessageId: row.anchorMessageId,
-    closingMessageId: row.closingMessageId,
     title: row.conversation.title,
     type: row.conversation.type,
     status: row.conversation.status,
@@ -233,7 +85,7 @@ export async function listSubjectConversations(
 /**
  * Conversations ENCORE ACTIVES portées par un sujet — l'entrée de la proposition
  * « souhaitez-vous aussi ignorer la conversation ? » enchaînée à une fermeture
- * (cas Q). Fermer un sujet referme une fenêtre ; ça ne tarit pas la source.
+ * (cas Q). Fermer un sujet ne tarit pas la source.
  */
 export async function listIgnorableConversations(
   db: TenantDb,
@@ -246,33 +98,23 @@ export async function listIgnorableConversations(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Attacher / détacher une conversation
+// Poser le lien
 // ─────────────────────────────────────────────────────────────
 
 export const attachConversationSchema = z.object({
   subjectId: z.uuid(),
   conversationId: z.uuid(),
-  /**
-   * Message d'ancrage. Facultatif, et c'est le cas normal du cas S : au moment
-   * où l'on étend un sujet à un nouvel interlocuteur, le premier message
-   * n'existe pas encore — c'est l'envoi qui le créera. L'ancre est alors posée
-   * après coup par `ensureSubjectAnchors`.
-   */
-  anchorMessageId: z.uuid().optional().nullable(),
-  /** Qui rattache : l'utilisateur (défaut) ou Relvo, par le tri (M7). */
+  /** Qui rattache : l'utilisateur (défaut) ou Relvo. */
   actor: z.enum(Actor).optional(),
 });
 
 export type AttachConversationInput = z.infer<typeof attachConversationSchema>;
 
 /**
- * Rattache une conversation à un sujet (idempotent sur `(subject, conversation)`).
- *
- * Fait respecter la **règle métier V1 : au plus un sujet `ouvert` par
- * conversation**. Sans elle, la destination d'un message entrant deviendrait
- * ambiguë — et rien, tant qu'aucune IA ne sait séparer des sujets entrelacés,
- * ne saurait trancher. C'est une règle métier et non une contrainte de modèle :
- * la lever ne demandera aucune migration.
+ * Pose le lien d'un sujet à une conversation (idempotent sur `(subject,
+ * conversation)`). Aucun message n'y entre : le lien dit seulement que le sujet
+ * tient à cette conversation. Une conversation porte autant de sujets qu'il
+ * faut.
  */
 export async function attachConversationToSubject(
   db: TenantDb,
@@ -294,20 +136,15 @@ export async function attachConversationToSubject(
   });
   if (existing) return existing; // no-op idempotent : aucun événement en double
 
-  // ⚠️ La garde V1 « au plus un sujet ouvert par conversation » est LEVÉE
-  // (2026-07-24, demande produit) : une conversation peut être écoutée par 0, 1
-  // ou PLUSIEURS sujets. `@@unique([subjectId, conversationId])` empêche toujours
-  // le doublon exact ; l'idempotence ci-dessus couvre le re-rattachement.
   return db.$transaction(async (tx) => {
     const link = await tx.subjectConversation.create({
       data: {
         subjectId: data.subjectId,
         conversationId: data.conversationId,
-        anchorMessageId: data.anchorMessageId ?? null,
       } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
     });
     // Rattacher une conversation IGNORÉE la réactive (M25.9) : un sujet ne
-    // peut pas écouter un fil dont plus rien n'est importé. C'est le second
+    // peut pas tenir à un fil dont plus rien n'est importé. C'est le second
     // geste, avec « Réactiver », qui remet le fil à jour. Le compte de ce qui
     // n'a pas été importé reste : c'est le trou à relire (M25.10).
     if (conversation.status === ConversationStatus.ignored) {
@@ -348,125 +185,6 @@ export async function attachConversationToSubject(
     });
     return link;
   });
-}
-
-/**
- * Rattache une conversation E-MAIL à un sujet EXISTANT. Une conversation par
- * personne (M30.1) n'est pas un sujet : elle porte tous les objets d'une
- * personne. Y balayer « tout le fil » rangerait dans ce sujet des années de
- * courrier sans rapport. On n'y attache que les derniers échanges restés sans
- * sujet — ce que l'onglet Sujets coche d'avance (M32.9).
- */
-export async function attachEmailConversationToSubject(
-  db: TenantDb,
-  subjectId: string,
-  conversationId: string,
-  actor: Actor = Actor.user,
-) {
-  const derniers = await db.message.findMany({
-    where: { conversationId, status: { not: MessageStatus.ignored } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 200,
-    select: { id: true, subjectId: true },
-  });
-  const sansSujet: string[] = [];
-  for (const m of derniers) {
-    if (m.subjectId) break;
-    sansSujet.push(m.id);
-  }
-  if (sansSujet.length > 0) {
-    await attacherMessages(db, {
-      conversationId,
-      messageIds: sansSujet,
-      subjectId,
-    });
-  }
-  // Le lien : celui qu'attacher vient de poser, sinon un lien neuf.
-  return (
-    (await db.subjectConversation.findFirst({
-      where: { subjectId, conversationId },
-    })) ??
-    (await attachConversationToSubject(db, {
-      subjectId,
-      conversationId,
-      actor,
-    }))
-  );
-}
-
-/**
- * Rattache une conversation WhatsApp à un sujet EXISTANT À PARTIR d'un message
- * (« Lier à un sujet », 2026-07-23) — l'écoute démarre à cette ANCRE et balaie
- * tout l'aval. Symétrique de `attachEmailConversationToSubject`, mais avec une
- * borne de départ (le WhatsApp n'a pas d'objet, il faut dire où l'écoute commence).
- * C'est aussi la fonction par laquelle le tri (M7, tranche 11) rattache un fil
- * direct à le sujet qu'il prolonge : même geste, acteur Relvo.
- */
-export async function attachConversationToSubjectFromMessage(
-  db: TenantDb,
-  subjectId: string,
-  messageId: string,
-  actor: Actor = Actor.user,
-) {
-  const message = assertFound(
-    await db.message.findFirst({
-      where: { id: messageId },
-      select: { id: true, conversationId: true },
-    }),
-    "Message",
-  );
-  await attachConversationToSubject(db, {
-    subjectId,
-    conversationId: message.conversationId,
-    anchorMessageId: message.id,
-    actor,
-  });
-  await sweepConversationIntoSubject(db, {
-    conversationId: message.conversationId,
-    subjectId,
-    anchorMessageId: message.id,
-  });
-  return { subjectId };
-}
-
-/**
- * Pose les ancres manquantes d'un sujet : pour chaque conversation rattachée
- * sans ancre, le PLUS ANCIEN message du sujet dans cette conversation devient le
- * point de départ de la fenêtre.
- *
- * C'est la deuxième moitié du cas S : on rattache d'abord (l'utilisateur choisit
- * un interlocuteur), le message n'arrive qu'ensuite (il écrit). Fonction
- * auto-réparatrice et idempotente — on l'appelle après un envoi sans avoir à
- * savoir si l'ancre manquait.
- */
-export async function ensureSubjectAnchors(db: TenantDb, subjectId: string) {
-  const pending = await db.subjectConversation.findMany({
-    where: {
-      subjectId,
-      anchorMessageId: null,
-      // Les liens EMAIL n'ont PAS d'ancre : le sujet EST le fil (ancre nulle =
-      // tout le fil). Seules les écoutes WhatsApp ont un point de départ à poser.
-      conversation: { is: { type: { not: ConversationType.email_subject } } },
-    },
-    select: { id: true, conversationId: true },
-  });
-  if (pending.length === 0) return { anchored: 0 };
-
-  let anchored = 0;
-  for (const link of pending) {
-    const first = await db.message.findFirst({
-      where: { subjectId, conversationId: link.conversationId },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true },
-    });
-    if (!first) continue;
-    await db.subjectConversation.updateMany({
-      where: { id: link.id },
-      data: { anchorMessageId: first.id },
-    });
-    anchored += 1;
-  }
-  return { anchored };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -516,7 +234,7 @@ export type ExtendSubjectInput = z.infer<typeof extendSubjectSchema>;
  *
  *   • WhatsApp direct → la clé ne contient QUE l'interlocuteur : il ne peut
  *     exister qu'une seule conversation directe par contact, pour toujours. On
- *     RATTACHE donc l'existante, avec une nouvelle ancre.
+ *     RATTACHE donc l'existante.
  *
  * On recherche le fil direct existant par `contactId` AVANT de tomber sur le
  * calcul de clé : l'identifiant WhatsApp stocké à l'ingestion (`sender_raw`,
@@ -538,9 +256,8 @@ export async function extendSubjectToConversation(
     await db.subject.findFirst({ where: { id: data.subjectId } }),
     "Sujet",
   );
-  // Étendre une fenêtre FIGÉE n'a pas de sens : les messages postérieurs à
-  // `closedAt` n'appartiennent plus au sujet, la conversation rattachée
-  // n'attraperait donc jamais rien.
+  // On n'écrit pas à quelqu'un d'autre à propos d'un sujet qui n'est plus en
+  // cours : il se rouvre d'abord.
   if (subject.status !== SubjectStatus.open) {
     throw new DomainError(
       "INVALID_STATE",

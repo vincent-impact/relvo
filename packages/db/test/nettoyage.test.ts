@@ -212,7 +212,7 @@ describe("l'expiration", () => {
 
   it("une conversation qui perd son dernier message retrouve celui qui lui reste", async () => {
     const c = await compte();
-    // Un fil de messagerie : un sujet écoute depuis le premier message…
+    // Un fil de messagerie : un sujet le porte depuis le premier message…
     const demande = await whatsapp(c, "chat-client", 80);
     const { subjectId } = await sujetSurMessage(
       c.db,

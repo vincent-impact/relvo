@@ -1,13 +1,11 @@
 import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
 import {
-  Actor,
   ChannelConfigStatus,
   ChannelType,
   ConversationType,
   MessageDirection,
   MessageStatus,
-  Priority,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import {
@@ -15,8 +13,6 @@ import {
   contactMatchesAnyEmail,
   contactMatchesEmail,
   contactMatchesPhone,
-  createContact,
-  splitFullName,
 } from "./contacts";
 import {
   conversationDuFil,
@@ -37,9 +33,7 @@ import type {
 import { DomainError, assertFound, isDomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { type TenantCreate } from "./helpers";
-import { sweepConversationIntoSubject } from "./subject-conversations";
 import { applyIncomingMatch, applyOutgoingMatch } from "./reply-match";
-import { createSubject, getSubject } from "./subjects";
 
 // Domaine Messages (M3.8). Un message reste « Sans sujet » tant que subject_id
 // est null. Tri humain : cas M (rattachement), N (ignore), O (réaffectation /
@@ -65,14 +59,6 @@ export const createMessageSchema = z.object({
    * MÊME conversation directe. Ignoré sur un entrant.
    */
   interlocutorRaw: z.string().trim().max(320).optional().nullable(),
-  /**
-   * SORTANT venu de l'extérieur de Relvo — une réponse envoyée depuis le
-   * téléphone ou depuis un client e-mail, que l'agrégateur rejoue (05 §4.1) :
-   * sans sujet imposé, il rejoint l'écoute encore ouverte sur sa conversation,
-   * comme un entrant. Un envoi fait DEPUIS Relvo porte toujours son sujet et
-   * n'en a pas besoin. Ignoré sur un entrant, qui rejoint toujours l'écoute.
-   */
-  joinListening: z.boolean().optional(),
   /** E-MAIL (M6quater) — destinataires To+Cc bruts. Servent à calculer le SET
    *  de la conversation (notre propre adresse retirée), dans les deux sens.
    *  Ignoré hors e-mail. */
@@ -197,9 +183,8 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
 
   // UN MESSAGE ENTRE SANS SUJET (M31.10, M34.5), sauf celui que l'appelant
   // impose : c'est la lecture en cinq questions qui dit où il va, sur preuve,
-  // après son arrivée — un groupe de messagerie comme le reste. Plus rien
-  // n'entre d'office dans un sujet : un sujet qui écoutait un groupe garde ses
-  // messages, et n'en reçoit plus que ceux que Relvo désigne.
+  // après son arrivée — un groupe de messagerie comme le reste. Rien n'entre
+  // d'office dans un sujet.
   const subjectId = data.subjectId ?? null;
 
   const occurredAt = (incoming ? data.receivedAt : data.sentAt) ?? new Date();
@@ -557,10 +542,8 @@ export type IngestOutboundWhatsAppInput = z.infer<
  * envois, déjà en base sous le même identifiant, retombent sur l'idempotence
  * — rien n'est dupliqué. Une réponse inconnue entre comme un envoi ordinaire :
  * dans la conversation que le fil désigne — un fil direct COMME UN GROUPE, où
- * ce que le dirigeant écrit est la moitié de l'échange —, rattachée au sujet
- * qui l'écoute, et `createMessage` coche la tâche de réponse par
- * correspondance et pose « En attente » comme pour un envoi depuis Relvo
- * (05 §4.1). Un fil que Relvo ne connaît pas (le dirigeant écrit le premier à
+ * ce que le dirigeant écrit est la moitié de l'échange —, SANS SUJET : la
+ * lecture la range, comme tout message (05 §4.1). Un fil que Relvo ne connaît pas (le dirigeant écrit le premier à
  * un numéro, ou dans un groupe où personne n'a encore écrit) n'est pas rangé :
  * `message: null`, rien n'est inventé.
  */
@@ -592,7 +575,6 @@ export async function ingestOutboundWhatsApp(
     const message = await createMessage(db, {
       channelId: data.channelId,
       direction: MessageDirection.outgoing,
-      joinListening: true,
       recipientContactId: conversation.contactId,
       interlocutorRaw: groupe ? null : conversation.interlocutorRaw,
       isGroup: groupe,
@@ -661,10 +643,7 @@ export type IngestOutboundEmailInput = z.infer<
  * « unipile », et rien n'est dupliqué — ni sur une seconde livraison du même
  * webhook. Un envoi venu d'ailleurs entre comme un envoi ordinaire : dans la
  * conversation que l'objet et les destinataires désignent — créée s'il écrit le
- * premier —, rattaché à le sujet qui l'écoute s'il y en a une, la tâche de
- * réponse cochée par correspondance et « En attente » posé (05 §4.1). Sans
- * écoute, le message reste orphelin dans sa conversation : la réponse qui
- * viendra se triera avec lui sous les yeux.
+ * premier —, SANS SUJET : la lecture le range, comme tout message (05 §4.1).
  */
 export async function ingestOutboundEmail(
   db: TenantDb,
@@ -706,7 +685,6 @@ export async function ingestOutboundEmail(
     const message = await createMessage(db, {
       channelId: data.channelId,
       direction: MessageDirection.outgoing,
-      joinListening: true,
       recipientContactId,
       interlocutorRaw: recipients[0],
       recipients,
@@ -1076,176 +1054,6 @@ export async function sendWhatsAppReply(
     content: data.body,
     status: MessageStatus.sent,
   });
-}
-
-/** Intitulé de sujet dérivé d'un message : objet d'email, sinon extrait du corps. */
-function deriveSubjectTitle(
-  subjectLine: string | null,
-  content: string | null,
-): string {
-  const fromLine = subjectLine?.trim();
-  if (fromLine) return fromLine.slice(0, 200);
-  const fromContent = content?.replace(/\s+/g, " ").trim();
-  if (fromContent) return fromContent.slice(0, 80);
-  return "Nouveau sujet";
-}
-
-/**
- * Crée un Sujet À PARTIR d'un message reçu (le réflexe « Relvo aurait dû m'en
- * faire un sujet »). Crée le contact si l'expéditeur n'était qu'un `sender_raw`
- * (invariant n°12 : un contact naît à la création d'un sujet), rattache le
- * message au nouveau sujet (`linked`) et journalise. Retourne le sujet créé.
- */
-export const openSubjectOnConversationSchema = z.object({
-  conversationId: z.uuid(),
-  /**
-   * DÉBUT de l'écoute. **null → tout le fil** (cas email : le sujet EST le fil,
-   * amont compris). **posée → à partir de ce message** (cas WhatsApp). La logique
-   * de balayage teste CETTE ancre, jamais le canal (invariant n°13bis).
-   */
-  anchorMessageId: z.uuid().optional().nullable(),
-  title: z.string().trim().min(1).max(200).optional(),
-  description: z.string().trim().max(5000).optional().nullable(),
-  folderId: z.uuid().optional().nullable(),
-  createdByActor: z.enum(Actor).optional(),
-  /** Posée par le tri quand le fil est urgent (05 §5.4) ; normale sinon. */
-  priority: z.enum(Priority).optional(),
-});
-
-export type OpenSubjectOnConversationInput = z.infer<
-  typeof openSubjectOnConversationSchema
->;
-
-/**
- * PRIMITIVE UNIQUE de M6ter — ouvrir un sujet EN ÉCOUTE sur une conversation,
- * avec une ancre OPTIONNELLE. C'est le seul geste qui ouvre une écoute ; qui
- * l'appelle ne fait que choisir l'ancre. Le balayage
- * (`sweepConversationIntoSubject`) teste l'ancre, pas le canal : ancre nulle =
- * tout le fil, ancre posée = à partir d'elle.
- *
- * ⚠️ GARDE V1 : une conversation ne porte qu'UNE écoute active à la fois — un
- * lien dont la borne de fin n'est pas posée (`closingMessageId == null`). Cette
- * seule condition couvre les deux régimes sans tester le canal : email (lien
- * permanent, toujours actif → 1:1 permanent) et WhatsApp (borne posée à la
- * clôture → un nouveau sujet peut rouvrir une écoute sur le même fil).
- */
-export async function openSubjectOnConversation(
-  db: TenantDb,
-  input: OpenSubjectOnConversationInput,
-) {
-  const data = openSubjectOnConversationSchema.parse(input);
-
-  const conversation = assertFound(
-    await db.conversation.findFirst({ where: { id: data.conversationId } }),
-    "Conversation",
-  );
-
-  // ⚠️ La garde « au plus un sujet ouvert par conversation » est LEVÉE
-  // (2026-07-24, demande produit) : ouvrir un nouveau sujet sur une conversation
-  // déjà écoutée par un autre sujet est désormais permis (0/1/n sujets par fil).
-  //
-  // Message « graine » : l'ancre si fournie, sinon le PLUS ANCIEN message du fil
-  // (cas email — on lit l'objet et l'interlocuteur du fil au démarrage).
-  const seed = await db.message.findFirst({
-    where: data.anchorMessageId
-      ? { id: data.anchorMessageId }
-      : { conversationId: conversation.id },
-    orderBy: data.anchorMessageId
-      ? undefined
-      : [{ createdAt: "asc" }, { id: "asc" }],
-  });
-
-  // Groupe : le sujet représente le GROUPE, pas un membre → aucun contact
-  // matérialisé en masse (invariant n°12). On lit le TYPE sur la conversation,
-  // plus fiable que le `isGroup` d'un message isolé.
-  const isGroup = conversation.type === ConversationType.whatsapp_group;
-
-  // Contact : le fil s'il en porte un, sinon l'expéditeur de la graine réutilisé
-  // ou matérialisé depuis son `sender_raw` (nom de profil privilégié).
-  // L'acteur du contact suit celui du sujet : ouvert par Relvo, le contact naît
-  // `auto` — « à compléter » tant que l'utilisateur ne l'a pas vérifié (04 §10).
-  let contactId = isGroup
-    ? null
-    : (conversation.contactId ?? seed?.senderContactId ?? null);
-  if (!isGroup && !contactId && seed && (seed.senderName || seed.senderRaw)) {
-    // Sans nom d'affichage, l'adresse tient lieu de nom (provisoire, jusqu'à
-    // ce que Relvo lise la signature) — et elle est AUSSI l'e-mail de la fiche.
-    const rawId = seed.senderRaw?.trim() || null;
-    const nom = seed.senderName?.trim() || rawId || "";
-    const adresse = rawId ?? (nom.includes("@") ? nom : null);
-    const isEmail = adresse?.includes("@") ?? false;
-    const contact = await createContact(db, {
-      ...splitFullName(nom),
-      email: isEmail ? adresse : null,
-      phone: adresse && !isEmail ? adresse : null,
-      sourceActor: data.createdByActor ?? Actor.user,
-    });
-    contactId = contact.id;
-    if (seed.senderContactId == null) {
-      await db.message.updateMany({
-        where: { id: seed.id },
-        data: { senderContactId: contactId },
-      });
-    }
-    if (!conversation.contactId) {
-      await db.conversation.updateMany({
-        where: { id: conversation.id },
-        data: { contactId },
-      });
-    }
-  }
-
-  // Titre : avec ancre, on le dérive du message d'ancre ; sans ancre (email),
-  // l'objet du fil EST le titre (c'est le titre de la conversation).
-  const title =
-    data.title ??
-    (data.anchorMessageId && seed
-      ? deriveSubjectTitle(seed.subjectLine, seed.content)
-      : conversation.title);
-
-  const subject = await createSubject(db, {
-    title,
-    description: data.description ?? null,
-    folderId: data.folderId ?? null,
-    contactIds: contactId ? [contactId] : [],
-    createdByActor: data.createdByActor ?? Actor.user,
-    priority: data.priority,
-  });
-
-  await db.subjectConversation.create({
-    data: {
-      subjectId: subject.id,
-      conversationId: conversation.id,
-      anchorMessageId: data.anchorMessageId ?? null,
-    } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
-  });
-
-  const { swept } = await sweepConversationIntoSubject(db, {
-    conversationId: conversation.id,
-    subjectId: subject.id,
-    anchorMessageId: data.anchorMessageId ?? null,
-  });
-
-  await db.subject.updateMany({
-    where: { id: subject.id },
-    data: { lastActivityAt: new Date() },
-  });
-
-  // Un SEUL événement de synthèse si l'écoute a emporté d'autres messages.
-  if (swept > 1) {
-    const others = swept - 1;
-    const plural = others > 1 ? "s" : "";
-    await logEvent(db, {
-      entityType: "subject",
-      entityId: subject.id,
-      subjectId: subject.id,
-      eventType: EVENT_TYPES.messageLinked,
-      title: `${others} message${plural} de la conversation couvert${plural} par le sujet`,
-      actor: "system",
-    });
-  }
-
-  return getSubject(db, subject.id);
 }
 
 // ─────────────────────────────────────────────────────────────

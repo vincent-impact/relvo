@@ -11,7 +11,6 @@ import {
   listGroupesDus,
   noterIdentites,
   noterReponseAuDirigeant,
-  openSubjectOnConversation,
   prisma,
   rendreLecture,
   reserverLecture,
@@ -19,6 +18,7 @@ import {
   upsertChannelConfig,
   type AppliquerLectureInput,
 } from "../src/index";
+import { ouvrirSujetSurMessage } from "./gestes";
 
 // LA LECTURE D'UN GROUPE (M34.4) — ce que le domaine en donne à lire et ce
 // qu'il en écrit : tout ce qui s'est dit depuis la dernière lecture, mentions
@@ -207,9 +207,7 @@ describe("getLectureGroupe — ce qu'une lecture a devant elle", () => {
     const vieux = await c.dire("Bonjour à tous.");
     await pause();
     const range = await c.dire("Il manque dix mètres de carrelage.");
-    await openSubjectOnConversation(c.db, {
-      conversationId: range.conversationId,
-      anchorMessageId: range.id,
+    await ouvrirSujetSurMessage(c.db, range.id, {
       title: "Carrelage manquant",
     });
     const neuf = await c.dire("Autre chose : la benne est pleine.");
@@ -274,11 +272,7 @@ describe("listGroupesDus — ce que le matin et la mi-journée lisent", () => {
   it("un groupe jamais lu dont un sujet porte tous les messages n'est pas dû", async () => {
     const c = await compte();
     const m = await c.dire("Il manque dix mètres de carrelage.");
-    await openSubjectOnConversation(c.db, {
-      conversationId: m.conversationId,
-      anchorMessageId: m.id,
-      title: "Carrelage manquant",
-    });
+    await ouvrirSujetSurMessage(c.db, m.id, { title: "Carrelage manquant" });
     expect(await listGroupesDus(c.account.id)).toEqual([]);
     await c.dire("Le fournisseur rappelle demain.");
     expect(await listGroupesDus(c.account.id)).toEqual([m.conversationId]);

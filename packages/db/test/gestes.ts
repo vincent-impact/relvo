@@ -1,9 +1,19 @@
-import { type TenantDb, openSubjectOnConversation } from "../src/index";
+import {
+  type TenantDb,
+  attachConversationToSubject,
+  attacherMessages,
+  createContact,
+  createSubject,
+  getSubject,
+  splitFullName,
+} from "../src/index";
 
-// Mises en place partagées des tests : ouvrir un sujet sur ce qu'on vient de
-// recevoir. Ce ne sont pas des gestes du produit — le produit ouvre un sujet par
-// la lecture ou par `openSubjectOnConversation` — mais la façon la plus courte
-// d'écrire « un sujet porte ce message » avant d'éprouver autre chose.
+// Mises en place partagées des tests : « un sujet porte ces messages », au
+// plus court, avant d'éprouver autre chose. Elles passent par le geste du
+// produit — attacher des messages choisis à un sujet ouvert pour l'occasion
+// (`attacherMessages`) — et ne font que choisir les messages à sa place. Hors
+// groupe, l'interlocuteur de la conversation y gagne une fiche s'il n'en avait
+// pas, comme la lecture le fait en ouvrant un sujet (invariant n°12).
 
 type Retouches = {
   title?: string;
@@ -11,22 +21,133 @@ type Retouches = {
   folderId?: string | null;
 };
 
-/** Un sujet sur TOUT le fil : sans ancre, l'amont compris. */
+const titreDe = (m: { subjectLine: string | null; content: string | null }) =>
+  m.subjectLine?.trim().slice(0, 200) ||
+  m.content?.replace(/\s+/g, " ").trim().slice(0, 80) ||
+  "Nouveau sujet";
+
+/** L'interlocuteur d'une conversation avec une personne gagne sa fiche. */
+async function ficheDeLInterlocuteur(
+  db: TenantDb,
+  conversationId: string,
+  depuisId: string | null,
+) {
+  const graine = await db.message.findFirst({
+    where: depuisId ? { id: depuisId } : { conversationId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      senderContactId: true,
+      senderName: true,
+      senderRaw: true,
+    },
+  });
+  if (!graine) return;
+  let contactId = graine.senderContactId;
+  if (!contactId) {
+    const brut = graine.senderRaw?.trim() || null;
+    const nom = graine.senderName?.trim() || brut;
+    if (!nom) return;
+    const adresse = brut ?? (nom.includes("@") ? nom : null);
+    const parEmail = adresse?.includes("@") ?? false;
+    contactId = (
+      await createContact(db, {
+        ...splitFullName(nom),
+        email: parEmail ? adresse : null,
+        phone: adresse && !parEmail ? adresse : null,
+        sourceActor: "user",
+      })
+    ).id;
+    await db.message.updateMany({
+      where: { id: graine.id },
+      data: { senderContactId: contactId },
+    });
+  }
+  await db.conversation.updateMany({
+    where: { id: conversationId },
+    data: { contactId },
+  });
+}
+
+async function ouvrir(
+  db: TenantDb,
+  conversationId: string,
+  depuisId: string | null,
+  retouches?: Retouches,
+) {
+  const [conversation, depuis] = await Promise.all([
+    db.conversation.findFirstOrThrow({
+      where: { id: conversationId },
+      select: { title: true, type: true, contactId: true },
+    }),
+    depuisId
+      ? db.message.findFirstOrThrow({
+          where: { id: depuisId },
+          select: { createdAt: true, subjectLine: true, content: true },
+        })
+      : null,
+  ]);
+  const libres = await db.message.findMany({
+    where: {
+      conversationId,
+      subjectId: null,
+      status: { not: "ignored" },
+      ...(depuis ? { createdAt: { gte: depuis.createdAt } } : {}),
+    },
+    select: { id: true },
+  });
+  if (conversation.type !== "whatsapp_group" && !conversation.contactId) {
+    await ficheDeLInterlocuteur(db, conversationId, depuisId);
+  }
+  const messageIds = [
+    ...new Set([...(depuisId ? [depuisId] : []), ...libres.map((m) => m.id)]),
+  ];
+  const title =
+    retouches?.title ?? (depuis ? titreDe(depuis) : conversation.title);
+  const folderId = retouches?.folderId ?? null;
+
+  let subjectId: string;
+  if (messageIds.length > 0) {
+    subjectId = (
+      await attacherMessages(db, {
+        conversationId,
+        messageIds,
+        nouveau: { title, folderId },
+      })
+    ).subjectId;
+  } else {
+    // Une conversation sans message libre : le sujet y tient quand même.
+    subjectId = (
+      await createSubject(db, {
+        title,
+        folderId,
+        contactIds: [],
+        createdByActor: "user",
+      })
+    ).id;
+    await attachConversationToSubject(db, { subjectId, conversationId });
+  }
+  if (retouches?.description != null) {
+    await db.subject.updateMany({
+      where: { id: subjectId },
+      data: { description: retouches.description },
+    });
+  }
+  return getSubject(db, subjectId);
+}
+
+/** Un sujet qui porte TOUT ce que la conversation a de libre. */
 export function ouvrirSujetSurConversation(
   db: TenantDb,
   conversationId: string,
   retouches?: Retouches,
 ) {
-  return openSubjectOnConversation(db, {
-    conversationId,
-    anchorMessageId: null,
-    ...retouches,
-  });
+  return ouvrir(db, conversationId, null, retouches);
 }
 
 /**
- * Un sujet à partir d'un message : en e-mail le sujet est le fil entier, en
- * messagerie l'écoute démarre à ce message.
+ * Un sujet à partir d'un message : en e-mail il prend toute la conversation,
+ * en messagerie ce message et la suite.
  */
 export async function ouvrirSujetSurMessage(
   db: TenantDb,
@@ -37,12 +158,12 @@ export async function ouvrirSujetSurMessage(
     where: { id: messageId },
     select: { conversationId: true, conversation: { select: { type: true } } },
   });
-  return openSubjectOnConversation(db, {
-    conversationId: message.conversationId,
-    anchorMessageId:
-      message.conversation.type === "email_subject" ? null : messageId,
-    ...retouches,
-  });
+  return ouvrir(
+    db,
+    message.conversationId,
+    message.conversation.type === "email_subject" ? null : messageId,
+    retouches,
+  );
 }
 
 /** « Un sujet porte ce message », au plus court : son identifiant et sa référence. */

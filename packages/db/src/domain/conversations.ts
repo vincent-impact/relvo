@@ -571,42 +571,6 @@ export async function resolveWhatsAppChatIdentity(
   }
 }
 
-/**
- * L'ÉCOUTE d'un GROUPE de messagerie (M6ter, M31.11) — le sujet qu'un message
- * qui arrive rejoint de lui-même : celui dont le lien `SubjectConversation`
- * n'a pas de BORNE DE FIN (`closingMessageId == null`). Valider ou fermer le
- * sujet pose la borne : le message suivant retombe sans sujet. Hors groupe,
- * rien ne s'écoute — la lecture range chaque message (`createMessage`).
- *
- * `needsReopen` : l'écoute couvre le message mais le sujet n'est plus ouvert.
- *
- * ⚠️ Une conversation IGNORÉE ne capte rien : ses messages ne sont plus
- * importés du tout (`./reception`). La garde ci-dessous reste, pour ce qui
- * entrerait autrement que par une réception (une graine, un test).
- */
-export async function findListeningSubjectForConversation(
-  db: Tx,
-  conversationId: string,
-): Promise<{ subjectId: string; needsReopen: boolean } | null> {
-  const conversation = await db.conversation.findFirst({
-    where: { id: conversationId },
-    select: { status: true },
-  });
-  if (!conversation || conversation.status === ConversationStatus.ignored) {
-    return null; // pause : rien ne capte tant que la source est en sourdine
-  }
-  const link = await db.subjectConversation.findFirst({
-    where: { conversationId, closingMessageId: null },
-    select: { subjectId: true, subject: { select: { status: true } } },
-    orderBy: { createdAt: "desc" },
-  });
-  if (!link) return null;
-  return {
-    subjectId: link.subjectId,
-    needsReopen: link.subject.status !== SubjectStatus.open,
-  };
-}
-
 export async function getConversation(db: TenantDb, id: string) {
   return assertFound(
     await db.conversation.findFirst({ where: { id } }),
@@ -634,11 +598,10 @@ export type ConversationFilter =
  *
  * `unsorted` — le défaut, et la définition du KPI « Sans sujet » : conversations
  * ACTIVES dont le DERNIER message n'est rattaché à aucun sujet, c'est-à-dire
- * celles dont l'activité récente n'est couverte par aucune fenêtre et qui
- * peuvent donc solliciter l'utilisateur. On interroge `lastMessage` (dénormalisé)
- * et non `messages: { some: ... }` : les messages antérieurs à une ancre restent
- * sans sujet par conception, et un `some` ferait rester ces conversations dans
- * le KPI pour toujours.
+ * celles dont l'activité récente n'est portée par aucun sujet et qui peuvent
+ * donc solliciter l'utilisateur. On interroge `lastMessage` (dénormalisé) et
+ * non `messages: { some: ... }` : une conversation garde toujours des messages
+ * sans sujet, et un `some` la ferait rester dans le KPI pour toujours.
  */
 function conversationFilterWhere(
   filter: ConversationFilter,
@@ -731,16 +694,11 @@ export type ConversationListItem = {
   /** Le dernier message est-il couvert par un sujet ? (définition du KPI) */
   lastMessageSorted: boolean;
   /**
-   * Sujets qui ÉCOUTENT encore ce fil (borne de fin non posée). Sert la
-   * CONFIRMATION du swipe gauche (M6ter, invariant n°8) : écarter un fil écouté
-   * ouvre une confirmation qui NOMME les sujets concernés — jamais « un ou
-   * plusieurs sujets ». Vide = pas de confirmation, on écarte directement.
-   */
-  listeningSubjects: { id: string; title: string }[];
-  /**
-   * Les sujets EN COURS de la conversation (M32.2) : ceux, ouverts, qui
-   * portent de ses messages — un badge de couleur chacun sur sa ligne. Vide,
-   * la ligne n'affiche rien.
+   * Les sujets EN COURS de la conversation (M32.2) : ceux, ouverts, qui y
+   * tiennent — un badge de couleur chacun sur sa ligne. Vide, la ligne
+   * n'affiche rien. Ils servent aussi la CONFIRMATION du balayage à gauche
+   * (invariant n°8) : ignorer une conversation qui en porte ouvre une
+   * confirmation qui les NOMME ; vide, on ignore directement.
    */
   sujets: {
     id: string;
@@ -787,7 +745,6 @@ const CONVERSATION_ITEM_INCLUDE = {
   },
   subjects: {
     select: {
-      closingMessageId: true,
       subject: {
         select: { id: true, title: true, status: true, folderId: true },
       },
@@ -977,9 +934,6 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
     unreadCount: c._count.messages,
     mentioned: c.messages.length > 0,
     lastMessageSorted: c.lastMessage?.subjectId != null,
-    listeningSubjects: c.subjects
-      .filter((s) => s.closingMessageId === null)
-      .map((s) => ({ id: s.subject.id, title: s.subject.title })),
     // La couleur vient de l'arbre des dossiers : posée par `avecSujetsEtNoms`.
     sujets: c.subjects
       .filter((s) => s.subject.status === SubjectStatus.open)
@@ -1372,20 +1326,13 @@ export type ConversationParticipant = {
   raw: string | null;
 };
 
-/** Un sujet qui écoute (ou a écouté) la conversation — matière du bandeau. */
-export type ConversationListening = {
-  subjectId: string;
-  reference: string;
-  title: string;
-  folder: {
-    name: string;
-    slug: string;
-    color: string | null;
-    icon: string | null;
-  } | null;
-  /** L'écoute est-elle encore ouverte (borne de fin non posée) ? */
-  active: boolean;
-};
+/** Le dossier d'un sujet tel que le fil le montre : son chemin, sa couleur. */
+type DossierDuFil = {
+  name: string;
+  slug: string;
+  color: string | null;
+  icon: string | null;
+} | null;
 
 export type ConversationThread = {
   id: string;
@@ -1410,12 +1357,6 @@ export type ConversationThread = {
   /** Identifiants mentionnés que l'annuaire ne connaît pas (M29.1) — à aller chercher chez le fournisseur. */
   unknownMentions: string[];
   messages: ConversationMessageItem[];
-  /**
-   * Écoutes du fil (M6ter) — le signal d'appartenance côté conversation. L'UI en
-   * fait le bandeau « Suivi dans : … » (écoute ACTIVE) + « N sujets passés »
-   * (écoutes terminées). Une conversation email n'a qu'une écoute, permanente.
-   */
-  listenings: ConversationListening[];
   /** Le dernier verdict de Relvo sur ce fil, ou null s'il ne l'a pas encore lu. */
   triage: ConversationTriage | null;
   /** Raison et acteur de l'ignorance (statut `ignored`), sinon null. */
@@ -1549,40 +1490,14 @@ export async function getConversationThread(
       ? contactDisplayName(directContact)
       : (conversation.interlocutorRaw ?? null);
 
-  // Écoutes du fil — actives d'abord, puis passées (les plus récentes en tête).
-  const links = await db.subjectConversation.findMany({
-    where: { conversationId: id },
-    orderBy: { createdAt: "desc" },
-    include: {
-      subject: {
-        select: {
-          id: true,
-          reference: true,
-          title: true,
-          folder: { select: { id: true } },
-        },
-      },
-    },
-  });
   const tree = await loadFolderTree(db);
   // Le chemin du dossier et la couleur de son premier niveau (M23.4).
-  const dossierDe = (
-    f: { id: string } | null,
-  ): ConversationListening["folder"] => {
+  const dossierDe = (f: { id: string } | null): DossierDuFil => {
     const p = presentationDe(tree, f?.id);
     return p
       ? { name: p.path, slug: p.slug, color: p.color, icon: p.icon }
       : null;
   };
-  const listenings: ConversationListening[] = links
-    .map((l) => ({
-      subjectId: l.subject.id,
-      reference: l.subject.reference,
-      title: l.subject.title,
-      folder: dossierDe(l.subject.folder),
-      active: l.closingMessageId == null,
-    }))
-    .sort((a, b) => Number(b.active) - Number(a.active));
 
   // Interlocuteurs.
   //   • Direct / email → UN seul interlocuteur (le modèle en garantit un par
@@ -1665,7 +1580,6 @@ export async function getConversationThread(
     interlocutorRaw: conversation.interlocutorRaw,
     interlocutorName,
     participants,
-    listenings,
     triage: triageOf(conversation),
     ignore: ignoreOf(conversation),
     unimported: unimportedOf(conversation),
@@ -1705,7 +1619,7 @@ export async function getConversationThread(
 // une réponse WhatsApp envoyée depuis Relvo se rangeait sous la clé
 // `wa-direct:thread:<chat_id>` — une seconde conversation sur le même fil,
 // que personne n'ouvre, où le dirigeant « se parle tout seul ». Ce qui suit
-// les fond dans la conversation du fil, messages et écoutes compris, puis les
+// les fond dans la conversation du fil, messages et liens aux sujets compris, puis les
 // efface, et le journal le dit. Idempotent : sans fantôme, rien ne bouge.
 // ─────────────────────────────────────────────────────────────
 
@@ -1837,8 +1751,8 @@ export async function listerConversationsFantomes(
 
 /**
  * Fond chaque conversation fantôme dans la conversation de son fil : ses
- * messages y passent, leurs tâches les suivent (M30.4), ses écoutes aussi (ou
- * se retirent si le sujet y écoute déjà), le dernier message de la cible est
+ * messages y passent, leurs tâches les suivent (M30.4), ses liens aux sujets
+ * aussi (ou se retirent si le sujet y tient déjà), le dernier message de la cible est
  * recalculé, le fantôme est effacé. Rend ce qui a été fondu.
  */
 export async function reparerConversationsFantomes(
@@ -1856,11 +1770,11 @@ export async function reparerConversationsFantomes(
         where: { conversationId: f.fantomeId },
         data: { conversationId: f.cibleId },
       });
-      const ecoutes = await tx.subjectConversation.findMany({
+      const liens = await tx.subjectConversation.findMany({
         where: { conversationId: f.fantomeId },
         select: { id: true, subjectId: true },
       });
-      for (const e of ecoutes) {
+      for (const e of liens) {
         const deja = await tx.subjectConversation.findFirst({
           where: { subjectId: e.subjectId, conversationId: f.cibleId },
           select: { id: true },

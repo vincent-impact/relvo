@@ -22,7 +22,6 @@ import { z } from "zod";
 import type { Prisma } from "../generated/prisma/client";
 import {
   Actor,
-  ConversationType,
   MessageStatus,
   SubjectStatus,
   TaskStatus,
@@ -33,36 +32,13 @@ import { EVENT_TYPES, type Origine, avecOrigine, logEvent } from "./events";
 import type { TenantCreate } from "./helpers";
 import { createSubject, reopenSubject } from "./subjects";
 
-type Date3 = { receivedAt: Date | null; sentAt: Date | null; createdAt: Date };
-const dateDe = (m: Date3) => m.receivedAt ?? m.sentAt ?? m.createdAt;
-
-/** Le premier et le dernier d'une liste de messages, dans l'ordre du temps. */
-function bornes<M extends Date3 & { id: string }>(messages: readonly M[]) {
-  const tries = [...messages].sort(
-    (a, b) =>
-      dateDe(a).getTime() - dateDe(b).getTime() ||
-      a.createdAt.getTime() - b.createdAt.getTime(),
-  );
-  return {
-    premier: tries[0] ?? null,
-    dernier: tries[tries.length - 1] ?? null,
-  };
-}
-
 /**
- * Le lien d'inventaire d'un sujet à une conversation. Sur la messagerie il est
- * posé FERMÉ (début et fin) : attacher des messages choisis n'ouvre pas une
- * écoute. Sur l'e-mail il n'a pas de fin, comme tout lien e-mail.
+ * Le lien d'inventaire d'un sujet à une conversation : il dit que le sujet y
+ * tient, rien de plus. Attacher des messages choisis ne fait entrer qu'eux.
  */
 async function poserLeLien(
   tx: Tx,
-  a: {
-    subjectId: string;
-    conversationId: string;
-    type: ConversationType;
-    premierId: string | null;
-    dernierId: string | null;
-  },
+  a: { subjectId: string; conversationId: string },
 ) {
   const deja = await tx.subjectConversation.findFirst({
     where: { subjectId: a.subjectId, conversationId: a.conversationId },
@@ -73,9 +49,6 @@ async function poserLeLien(
     data: {
       subjectId: a.subjectId,
       conversationId: a.conversationId,
-      anchorMessageId: a.premierId,
-      closingMessageId:
-        a.type === ConversationType.email_subject ? null : a.dernierId,
     } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
   });
 }
@@ -99,11 +72,8 @@ export type DelierConversationResult = {
   sujetCree: { id: string; reference: string; title: string } | null;
   /** L'actualité de la conversation portait le sujet quitté. */
   actualiteReprise: boolean;
-  /** Le lien d'avant, pour le reposer tel quel si le geste s'annule. */
-  lien: {
-    anchorMessageId: string | null;
-    closingMessageId: string | null;
-  } | null;
+  /** Le sujet avait un lien à la conversation : il se repose si le geste s'annule. */
+  lien: boolean;
 };
 
 /**
@@ -142,7 +112,7 @@ export async function delierConversation(
     }),
     db.subjectConversation.findFirst({
       where: { subjectId, conversationId },
-      select: { id: true, anchorMessageId: true, closingMessageId: true },
+      select: { id: true },
     }),
   ]);
   assertFound(sujet, "Sujet");
@@ -180,7 +150,6 @@ export async function delierConversation(
         })
       : null;
   const vers = sujetCree?.id ?? null;
-  const { premier, dernier } = bornes(messages);
 
   await db.$transaction(async (tx) => {
     // Les pièces d'abord, tant que leurs messages désignent encore le sujet.
@@ -205,13 +174,7 @@ export async function delierConversation(
       where: { subjectId, conversationId },
     });
     if (vers) {
-      await poserLeLien(tx as Tx, {
-        subjectId: vers,
-        conversationId,
-        type: conv.type,
-        premierId: premier?.id ?? null,
-        dernierId: dernier?.id ?? null,
-      });
+      await poserLeLien(tx as Tx, { subjectId: vers, conversationId });
     }
     await tx.conversation.updateMany({
       where: { id: conversationId },
@@ -252,12 +215,7 @@ export async function delierConversation(
         }
       : null,
     actualiteReprise,
-    lien: lien
-      ? {
-          anchorMessageId: lien.anchorMessageId,
-          closingMessageId: lien.closingMessageId,
-        }
-      : null,
+    lien: lien !== null,
   };
 }
 
@@ -268,12 +226,7 @@ export const annulerDeliaisonSchema = z.object({
   taskIds: z.array(z.uuid()).max(5_000),
   sujetCreeId: z.uuid().nullable(),
   actualiteReprise: z.boolean(),
-  lien: z
-    .object({
-      anchorMessageId: z.uuid().nullable(),
-      closingMessageId: z.uuid().nullable(),
-    })
-    .nullable(),
+  lien: z.preprocess((v) => Boolean(v), z.boolean()),
 });
 
 /**
@@ -339,30 +292,7 @@ export async function annulerDeliaison(
       select: { id: true },
     });
     if (!deja && (data.lien || ids.length > 0)) {
-      const bornesLa = [
-        data.lien?.anchorMessageId,
-        data.lien?.closingMessageId,
-      ].filter((id): id is string => !!id);
-      const presents = new Set(
-        bornesLa.length
-          ? (
-              await tx.message.findMany({
-                where: { id: { in: bornesLa } },
-                select: { id: true },
-              })
-            ).map((m) => m.id)
-          : [],
-      );
-      const garde = (id: string | null | undefined) =>
-        id && presents.has(id) ? id : null;
-      await tx.subjectConversation.create({
-        data: {
-          subjectId,
-          conversationId,
-          anchorMessageId: garde(data.lien?.anchorMessageId),
-          closingMessageId: garde(data.lien?.closingMessageId),
-        } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
-      });
+      await poserLeLien(tx as Tx, { subjectId, conversationId });
     }
     await tx.conversation.updateMany({
       where: { id: conversationId },
@@ -533,8 +463,6 @@ export async function attacherMessages(
         select: { id: true, status: true },
       })
     : [];
-  const { premier, dernier } = bornes(choisis);
-
   await db.$transaction(async (tx) => {
     if (ids.length > 0) {
       await tx.attachment.updateMany({
@@ -552,13 +480,7 @@ export async function attacherMessages(
         });
       }
     }
-    await poserLeLien(tx as Tx, {
-      subjectId: sujet.id,
-      conversationId,
-      type: conv.type,
-      premierId: premier?.id ?? null,
-      dernierId: dernier?.id ?? null,
-    });
+    await poserLeLien(tx as Tx, { subjectId: sujet.id, conversationId });
     // Un sujet quitté qui ne porte plus aucun message d'ici n'y est plus lié.
     for (const quitte of quittes) {
       const reste = await tx.message.findFirst({

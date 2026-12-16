@@ -124,9 +124,9 @@ function ConversationRow({
   const unread = data.unreadCount > 0;
   // Dans « Ignorées », le geste rend la source au flux ; ailleurs il l'en sort.
   const reviving = filter === "ignorees";
-  // Un fil ÉCOUTÉ par un ou des sujets ouverts : écarter n'est pas anodin, on
-  // NOMME les sujets avant (invariant n°8). Jamais « un ou plusieurs sujets ».
-  const listened = !reviving && data.listeningSubjects.length > 0;
+  // Une conversation où des sujets sont EN COURS : l'ignorer n'est pas anodin,
+  // on NOMME les sujets avant (invariant n°8). Jamais « un ou plusieurs sujets ».
+  const enCours = !reviving && data.sujets.length > 0;
 
   // Avatar de l'interlocuteur : initiales si contact enregistré ; sinon icône
   // selon le type deviné (personne / société / groupe). Tap → fiche (enregistré)
@@ -171,11 +171,11 @@ function ConversationRow({
   // Habillage du swipe gauche par canal : « Supprimer »/rouge (email),
   // « Ignorer »/orange (WhatsApp) — même `ignoreConversation` dessous, AUCUNE
   // donnée supprimée. Réactivation (filtre Ignorées) : vert dans les deux cas.
-  // Fil écouté → le geste ouvre d'abord la confirmation (la ligne revient en
+  // Un sujet en cours → le geste ouvre d'abord la confirmation (la ligne revient en
   // place, `keepOnAct`) ; sinon il écarte directement.
   // Swipe DROITE = classer : on n'affecte qu'à un endroit, l'onglet Sujets
   // de la conversation (M32.9) — le geste y mène, il ne tranche rien d'ici.
-  const onLeft = listened ? () => setConfirmOpen(true) : swipeLeft;
+  const onLeft = enCours ? () => setConfirmOpen(true) : swipeLeft;
   const leftAction = reviving
     ? {
         onAct: swipeLeft,
@@ -190,7 +190,7 @@ function ConversationRow({
         label: "Ignorer",
         icon: EyeSlash,
         tone: "warning" as const,
-        keepOnAct: listened,
+        keepOnAct: enCours,
       };
 
   return (
@@ -330,23 +330,21 @@ function ConversationRow({
           <AlertDialogHeader>
             <AlertDialogTitle>Ignorer ce fil ?</AlertDialogTitle>
             <AlertDialogDescription>
-              {data.listeningSubjects.length === 1 ? (
+              {data.sujets.length === 1 ? (
                 <>
                   Le sujet{" "}
                   <span className="font-semibold text-(--text-primary)">
-                    « {data.listeningSubjects[0]!.title} »
+                    « {data.sujets[0]!.title} »
                   </span>{" "}
-                  écoute encore ce fil. Elle ne sera plus alimentée par ces
-                  messages. Aucune donnée n’est supprimée.
+                  est en cours dans cette conversation. Il n’en recevra plus
+                  rien. Aucune donnée n’est supprimée.
                 </>
               ) : (
                 <>
-                  Ces sujets écoutent encore ce fil et ne seront plus alimentées
-                  :
+                  Ces sujets sont en cours dans cette conversation et n’en
+                  recevront plus rien :
                   <span className="mt-1.5 block font-semibold text-(--text-primary)">
-                    {data.listeningSubjects
-                      .map((s) => `« ${s.title} »`)
-                      .join(", ")}
+                    {data.sujets.map((s) => `« ${s.title} »`).join(", ")}
                   </span>
                   <span className="mt-1.5 block">
                     Aucune donnée n’est supprimée.

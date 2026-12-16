@@ -17,45 +17,30 @@
 Karim écrit sur WhatsApp : *« Bonjour, la sauce blanche est en rupture chez notre
 fournisseur. »*
 
-**Ce que voit l'utilisateur.** Rien d'urgent. Le message est rangé dans la conversation « Karim
-Benali », qui remonte en tête de la liste, avec une pastille de non-lu. Aucun sujet n'existe
-encore.
+**Ce que voit l'utilisateur.** Le message est rangé dans la conversation « Karim Benali », qui
+remonte en tête de la liste, avec une pastille de non-lu. Un instant plus tard — Relvo laisse
+Karim finir d'écrire —, un sujet « Rupture sauce blanche » s'ouvre, avec ce qu'il y a à faire.
 
-**Ce qui pourrait le surprendre.** Rien ne s'est passé. C'est délibéré : le produit ne devine pas
-qu'un sujet commence, et il ne fabrique pas un dossier pour chaque bonjour. Le rangement est
-mécanique, l'interprétation viendra de lui — ou, plus tard, du pipeline.
+**Ce qui pourrait le surprendre.** Qu'un simple bonjour ouvre un dossier. Il n'en ouvre pas : le
+rangement est mécanique, et Relvo n'ouvre un sujet que s'il y a quelque chose à suivre.
 
 ---
 
 ## Cas B — Il décide que ça mérite un sujet
 
-C'est **le geste fondateur du produit en V1**, et il porte à un endroit différent selon le canal.
+Relvo n'a rien ouvert, ou pas ce qu'il fallait. Le geste est le même sur tous les canaux.
 
-### B1 — Sur une messagerie : le geste porte sur LE MESSAGE
+L'utilisateur ouvre la conversation de Karim, va sur l'onglet **Sujets** et touche « Ajouter à
+un sujet ». Le fil passe en sélection : les derniers messages sans sujet sont cochés d'avance,
+il ajuste. Puis il choisit — un **nouveau sujet**, ou un sujet qui existe déjà.
 
-L'utilisateur ouvre la conversation de Karim, remonte au message de la rupture — pas au dernier,
-à **celui qui lance le sujet** — et le fait glisser vers la droite.
+Depuis la liste, glisser la ligne de la conversation vers la droite mène au même endroit.
 
-Un sujet s'ouvre : « Remplacement sauce blanche ». À partir de ce message, tout ce que Karim
-écrira dans ce fil alimentera le sujet.
-
-**Ce qu'il fait à la main.** Il choisit le message. C'est tout le travail, et c'est un travail
+**Ce qu'il fait à la main.** Il choisit les messages. C'est tout le travail, et c'est un travail
 qu'il fait naturellement : il sait où l'histoire commence.
 
-### B2 — Sur un e-mail : le geste porte sur LA CONVERSATION
-
-Six e-mails ont déjà été échangés sur « Contrat maintenance climatisation ». L'utilisateur fait
-glisser **la ligne de la conversation** vers la droite et choisit d'ouvrir un sujet.
-
-Le sujet porte les **six** messages, pas seulement le dernier.
-
-**Ce qui le surprendrait — et qu'il faut éviter.** Qu'un sujet ouvert sur un échange déjà nourri
-n'en récupère que la dernière ligne. Il ouvre un sujet *parce que* l'échange a une histoire ; la
-lui amputer serait absurde.
-
-**Pourquoi il n'y a pas de geste équivalent sur une ligne de conversation de messagerie.** Le
-proposer reviendrait à demander « veux-tu faire de ce groupe un sujet ? » — or un groupe n'est
-jamais un sujet, c'est un collectif qui en charrie plusieurs.
+**Ce qui le surprendrait — et qu'il faut éviter.** Que le sujet avale la conversation entière.
+Avec une personne ou dans un groupe, on parle de tout ; seuls les messages choisis entrent.
 
 ---
 
@@ -63,7 +48,10 @@ jamais un sujet, c'est un collectif qui en charrie plusieurs.
 
 Karim précise : *« Je peux te proposer une sauce algérienne en substitution. »*
 
-Le message rejoint le sujet tout seul. L'utilisateur ne fait rien.
+Relvo lit le message et le range dans le sujet. L'utilisateur ne fait rien.
+
+**Ce qui ne se produit pas.** Si Karim avait écrit sur autre chose, le message ne serait pas
+entré dans ce sujet : rien n'y entre parce que c'est la même conversation.
 
 ---
 
@@ -72,20 +60,14 @@ Le message rejoint le sujet tout seul. L'utilisateur ne fait rien.
 Karim alterne, dans la même conversation : la sauce blanche, puis la facture des emballages, puis
 de nouveau la sauce.
 
-**Ce qui se passe en V1.** Le sujet « Remplacement sauce blanche » récupère **tout** ce qui passe
-dans la plage écoutée — y compris les messages sur la facture. Il y a du bruit.
+**Ce qui se passe.** Les messages sur la sauce vont au sujet « Remplacement sauce blanche » ;
+ceux sur la facture en ouvrent un autre, ou rejoignent celui qui existe. Dans le fil, une ligne
+de couleur longe les messages d'un même sujet : les deux affaires se distinguent d'un coup d'œil.
 
-**Ce que peut faire l'utilisateur.** Arrêter l'écoute, ouvrir un second sujet à partir du message
-sur la facture, ou simplement vivre avec.
+**Ce que peut faire l'utilisateur.** Si Relvo s'est trompé, il délie ou il attache, depuis
+l'onglet Sujets de la conversation ; deux sujets qui n'en font qu'un se fusionnent.
 
-**Pourquoi ce renoncement est assumé.** Séparer des sujets entrelacés est exactement le
-travail du pipeline IA. En attendant, **un peu de bruit dans un sujet vaut mieux qu'une interface
-que personne ne comprend** — et on ne construit pas une mécanique manuelle sophistiquée pour six
-mois en sachant qu'une machine la remplacera.
-
-> C'est le cas le plus important de ce document, parce que c'est le seul qui décrit une
-> **limite** plutôt qu'un chemin heureux. Il reviendra sur la table ; la réponse est dans
-> `04 §13`.
+> La règle qui tient ce cas — l'appartenance se décide message par message — est dans `04 §13`.
 
 ---
 
@@ -160,10 +142,10 @@ Le travail est fait. L'utilisateur fait glisser le sujet vers la droite.
 
 Relvo propose alors : « Souhaitez-vous aussi ignorer la conversation ? »
 
-**Pourquoi cette question.** Sur une messagerie, valider suffit à faire taire le fil. Sur un
-e-mail, non : le fil rouvrira le sujet au prochain message (cas W). Ignorer la conversation est
-**le seul geste qui fasse taire un fil e-mail**, et l'utilisateur n'a aucune raison de le savoir
-— d'où la proposition, au moment exact où elle est utile.
+**Pourquoi cette question.** Valider ne fait taire personne : si Karim relance, son message sera
+lu, et le sujet rouvrira s'il y a de nouveau quelque chose à faire (cas W). Ignorer la
+conversation est **le seul geste qui fasse taire une source**, et l'utilisateur n'a aucune raison
+de le savoir — d'où la proposition, au moment exact où elle est utile.
 
 ---
 
@@ -173,12 +155,13 @@ L'archivage automatique après inactivité n'existe plus. La lettre n'est pas r�
 
 ---
 
-## Cas M — Rattacher un fil à un sujet qui existe déjà
+## Cas M — Rattacher des messages à un sujet qui existe déjà
 
-Le fournisseur répond, mais en changeant l'objet : « Re: Devis substitution » au lieu de
-« Rupture sauce blanche ». Une nouvelle conversation apparaît, orpheline.
+Le fournisseur répond en changeant d'objet : « Devis substitution » au lieu de « Rupture sauce
+blanche ». Le message est dans sa conversation, mais Relvo n'a pas fait le lien avec le sujet.
 
-L'utilisateur la fait glisser vers la droite et choisit **« Rattacher à un sujet existant »**.
+L'utilisateur ouvre la conversation, choisit ces messages (cas B) et **« Lier à un sujet
+existant »**.
 
 **Ce que ça résout.** Sans ce geste, un changement d'objet couperait le sujet en deux dossiers,
 et il n'y aurait aucun moyen de les recoller.
@@ -241,13 +224,13 @@ est le seul endroit où vivent les tâches et les décisions.
 L'utilisateur va chercher le filtre « Ignorées », rouvre le fil, le réactive. Relvo recommence à
 le recevoir et à le traiter, et va rechercher à la source ce qui s'y est dit pendant qu'il
 était ignoré : le geste répond par le nombre de messages retrouvés, ou dit ce qui manque.
-Rattacher le fil à un sujet fait la même chose.
+L'ajouter à un sujet (cas S) fait la même chose.
 
 **Ce qui le surprendrait.** Qu'une conversation ignorée ait l'air à jour. Sa ligne dit combien
 de messages elle n'a pas importés, et depuis quand.
 
-**Ce qui le surprendrait.** Que « Réactiver » ne fasse rien de visible. C'est pourquoi écarter ne
-pose jamais de borne de fin : sinon le bouton serait décoratif.
+**Ce qui le surprendrait.** Que « Réactiver » ne fasse rien de visible. C'est pourquoi le geste
+répond toujours par ce qu'il a retrouvé.
 
 ---
 
@@ -259,21 +242,15 @@ fournisseur, sur le même dossier.
 Depuis la fiche du sujet, il ajoute une conversation et écrit son e-mail : l'objet est
 pré-rempli avec le titre du sujet.
 
-Le sujet porte maintenant **deux** conversations — une écoute d'un côté, un fil entier de
-l'autre. **C'est ici, et nulle part ailleurs, que se fait la réunification entre canaux.**
+Le sujet tient maintenant à **deux** conversations. **C'est ici, et nulle part ailleurs, que se
+fait la réunification entre canaux.**
 
 ---
 
-## Cas T — Remonter une écoute
+## Cas T — *supprimé*
 
-L'utilisateur se rend compte que le sujet avait commencé trois messages plus haut. Il fait
-glisser **ce message-là** vers la droite.
-
-L'écoute remonte jusqu'à lui ; les messages traversés entrent dans le sujet.
-
-**Pourquoi c'est le même geste que l'ouverture.** Il n'a qu'une intention à exprimer,
-« le sujet commence ici », et elle ne change pas selon qu'un sujet existe déjà ou non. Une règle
-au lieu de deux, et aucun dispositif de rattrapage à apprendre.
+Faire commencer un sujet plus haut dans un fil n'est plus un geste à part : on attache les
+messages voulus (cas B). La lettre n'est pas réattribuée.
 
 ---
 
@@ -283,8 +260,8 @@ Depuis la fiche du sujet, l'utilisateur voit la **liste** de ses conversations :
 objet ou nom, extrait du dernier message, non-lus.
 
 Il clique une ligne : la conversation s'ouvre dans son écran, **la seule surface où l'on lit et
-où l'on répond**. Le bandeau d'en-tête rappelle dans quel sujet ce fil est suivi, et c'est là
-qu'il peut le détacher, ou arrêter de l'écouter.
+où l'on répond**. Son onglet Sujets dit quels sujets ce fil porte, et c'est là qu'il peut le
+délier.
 
 **Ce qui a été délibérément retiré.** Le fil ne s'affiche plus *dans* la fiche du sujet. Deux
 endroits pour lire un même échange, c'est deux rendus à maintenir et deux occasions de diverger.
@@ -293,32 +270,31 @@ endroits pour lire un même échange, c'est deux rendus à maintenir et deux occ
 
 ## Cas V — Remettre un sujet fermé
 
-L'utilisateur retrouve le sujet dans les fermées et la remet.
+L'utilisateur retrouve le sujet dans les fermés et le remet.
 
-**Ce qui ne se produit pas — et c'est important.** L'écoute ne redémarre pas toute seule. Une
-sujet de messagerie remise après trois semaines **avalerait d'un bloc** tout ce que le fil a
-charrié entre-temps.
+**Ce qui ne se produit pas — et c'est important.** Rien n'est rattrapé. Ce qui est arrivé dans
+ses conversations pendant qu'il était fermé a été lu sans lui.
 
-« Remettre » dit *je reprends ce sujet*, pas *rattrape tout ce que j'ai manqué*. Pour
-reprendre l'écoute, l'utilisateur désigne le message où il veut repartir — le geste du cas B1.
+« Remettre » dit *je reprends ce sujet*, pas *rattrape tout ce que j'ai manqué*. Pour y faire
+entrer ce qu'il veut y voir, l'utilisateur attache les messages — le geste du cas B.
 
 ---
 
-## Cas W — Un e-mail arrive sur un sujet déjà validé
+## Cas W — Un message arrive sur un sujet déjà validé
 
-Trois jours après avoir validé « Remplacement sauce blanche », Karim relance par e-mail sur le
-même fil.
+Trois jours après avoir validé « Remplacement sauce blanche », Karim relance : la livraison est
+de nouveau repoussée.
 
-**Le sujet rouvre**, et elle remonte dans la liste.
+Relvo range le message dans le sujet, une tâche y naît, **le sujet rouvre** et remonte dans la
+liste.
 
 **Pourquoi c'est la bonne règle, concrètement.** L'alternative serait que le message se range en
 silence dans un sujet validé — et l'utilisateur raterait exactement le message qu'il ne fallait
 pas rater. Le statut dit ce qu'il *croyait* en le posant ; le message entrant dit ce qui *est*.
 Quand les deux se contredisent, c'est le message qui a raison.
 
-**Ce que ce cas n'est pas.** Ce n'est pas vrai sur une messagerie : là, la conversation n'est pas
-le sujet mais un flux qui charrie des sujets successifs. Un message arrivé après l'arrêt
-d'une écoute ne parle pas forcément de la même chose.
+**Ce que ce cas n'est pas.** Un simple « merci » ne rouvre rien : il n'y a rien à faire. Et un
+sujet **fermé** ne rouvre jamais — l'utilisateur l'a écarté.
 
 ---
 

@@ -21,11 +21,10 @@ import { ouvrirSujetSurMessage } from "./gestes";
 // spécificité : WhatsApp n'a PAS d'objet, donc l'identité de la conversation
 // tient au FIL (`wa-group:<chat_id>`) ou au numéro (`wa-direct:<numéro>`), pas à
 // un objet normalisé. On vérifie :
-//   1. un message reçu hors de toute fenêtre reste « Sans sujet » ;
+//   1. un message reçu entre « Sans sujet », qu'un sujet tienne ou non à sa
+//      conversation ;
 //   2. idempotence (channelId + externalId) ;
-//   3. règle d'ancrage : la fenêtre ouverte capte la suite du fil ;
-//   4. un sujet FERMÉ ne capte plus rien ;
-//   5. isolation par canal.
+//   3. isolation par canal.
 
 async function makeAccountWithChannel(email: string) {
   const account = await prisma.account.create({
@@ -113,8 +112,8 @@ describe("ingestInboundWhatsApp (M6)", () => {
   });
 });
 
-describe("un groupe à la réception (WhatsApp) — plus d'écoute (M34.5)", () => {
-  /** Ingère un 1er message d'un GROUPE PUIS ouvre une fenêtre de sujet dessus. */
+describe("un groupe à la réception (WhatsApp) — rien n'entre d'office (M34.5)", () => {
+  /** Ingère un 1er message d'un GROUPE PUIS ouvre un sujet dessus. */
   async function openWindowOnChat(
     db: ReturnType<typeof tenantDb>,
     channelId: string,
@@ -175,9 +174,6 @@ describe("un groupe à la réception (WhatsApp) — plus d'écoute (M34.5)", () 
     expect(message.subjectId).toBeNull();
   });
 
-  // Remède au « groupe WhatsApp bavard » côté sujet : la fenêtre refermée ne
-  // capte plus rien. (L'autre remède, plus radical, est d'ignorer la
-  // conversation elle-même — cf. conversations.test.ts.)
   it("un sujet fermé ne capte plus les nouveaux messages du fil", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-closed@test.fr");
     const { subject } = await openWindowOnChat(db, channel.id, {
@@ -200,7 +196,7 @@ describe("un groupe à la réception (WhatsApp) — plus d'écoute (M34.5)", () 
   });
 });
 
-describe("sujet issu d'un groupe WhatsApp (1 groupe = 1 sujet, invariant n°12)", () => {
+describe("sujet issu d'un groupe WhatsApp (invariant n°12)", () => {
   it("un message de groupe → aucun contact enregistré, sujet sans interlocuteur", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-group@test.fr");
     const { message } = await ingestInboundWhatsApp(db, {
@@ -224,29 +220,11 @@ describe("sujet issu d'un groupe WhatsApp (1 groupe = 1 sujet, invariant n°12)"
     expect(linked?.subjectId).toBe(subject.id);
     expect(linked?.senderContactId).toBeNull();
   });
-
-  it("un message 1:1 (non-groupe) matérialise bien le contact interlocuteur", async () => {
-    const { channel, db } = await makeAccountWithChannel("wa-solo@test.fr");
-    const { message } = await ingestInboundWhatsApp(db, {
-      channelId: channel.id,
-      externalId: "wa-solo-1",
-      externalThreadId: "chat-solo",
-      senderRaw: "33600000021@s.whatsapp.net",
-      senderName: "Sophie Blanchard",
-      isGroup: false,
-      content: "Bonjour",
-    });
-
-    const subject = await ouvrirSujetSurMessage(db, message.id);
-
-    expect(subject.contactIds).toHaveLength(1);
-    expect(await db.contact.count()).toBe(1);
-  });
 });
 
 // M7 tranche 11 — une réponse envoyée DEPUIS LE TÉLÉPHONE du dirigeant entre
 // dans Relvo comme un envoi : même conversation directe, sans sujet — la
-// lecture le rangera ; dans un groupe écouté, il rejoint le sujet ; nos propres
+// lecture le rangera, dans un groupe comme avec une personne ; nos propres
 // envois (déjà en base sous le même identifiant) ne sont jamais dupliqués ;
 // un fil inconnu n'est pas inventé.
 describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone", () => {
@@ -400,7 +378,7 @@ describe("ingestOutboundWhatsApp — la réponse envoyée depuis le téléphone"
     expect(await db.message.count()).toBe(3);
   });
 
-  it("n'invente rien sur un fil inconnu, et reste orphelin sans écoute", async () => {
+  it("n'invente rien sur un fil inconnu", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-unk@test.fr");
     const inconnu = await ingestOutboundWhatsApp(db, {
       channelId: channel.id,
@@ -511,7 +489,7 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
     expect(await db.conversation.count()).toBe(1);
   });
 
-  it("réparation : une conversation fantôme se fond dans celle du fil, écoutes comprises", async () => {
+  it("réparation : une conversation fantôme se fond dans celle du fil, liens aux sujets compris", async () => {
     const { channel, db } = await makeAccountWithChannel("wa-fantome@test.fr");
     const { message: entrant } = await ingestInboundWhatsApp(db, {
       channelId: channel.id,
@@ -566,7 +544,7 @@ describe("sendWhatsAppReply — la réponse envoyée depuis Relvo (PITFALLS #75)
       where: { id: entrant.conversationId },
     });
     expect(cible.lastMessageId).toBe(fantome.id);
-    // L'écoute du sujet existait déjà sur la vraie conversation : une seule reste.
+    // Le lien du sujet existait déjà sur la vraie conversation : un seul reste.
     expect(
       await db.subjectConversation.count({
         where: { subjectId: subject.id },

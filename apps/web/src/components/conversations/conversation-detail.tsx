@@ -45,10 +45,7 @@ import {
 } from "@/server/actions/brouillon";
 import { sendEmailReplyAction } from "@/server/actions/email";
 import { sendWhatsAppReplyAction } from "@/server/actions/whatsapp";
-import {
-  attacherMessagesAction,
-  ensureSubjectAnchorsAction,
-} from "@/server/actions/subject-conversations";
+import { attacherMessagesAction } from "@/server/actions/subject-conversations";
 import { initialsFor } from "@/lib/display";
 import { guessContactKind } from "@/lib/contact-avatar";
 import { ContactAvatarIcon } from "@/components/contacts/contact-avatar-icon";
@@ -398,7 +395,6 @@ export function ConversationDetail({
       }
       toast.success(isGroup ? "Message envoyé au groupe" : "Message envoyé");
     }
-    if (subjectId) await ensureSubjectAnchorsAction(subjectId);
     router.refresh();
     return true;
   }
@@ -997,7 +993,7 @@ export function ConversationDetail({
       <ConversationTriageDialog
         open={choisirLeSujet}
         onOpenChange={setChoisirLeSujet}
-        isEmail={isEmail}
+        hasSubjects={subjects.length > 0}
         onCreate={() => {
           setChoisirLeSujet(false);
           setShowCreate(true);

@@ -549,7 +549,6 @@ export async function appliquerLecture(
           data: {
             subjectId: sujetId,
             conversationId: conversation.id,
-            anchorMessageId: tous.includes(premier.id) ? premier.id : tous[0]!,
           } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> as Prisma.SubjectConversationUncheckedCreateInput,
         });
       }

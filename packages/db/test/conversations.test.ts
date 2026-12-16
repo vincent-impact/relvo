@@ -25,8 +25,8 @@ import { ouvrirSujetSurMessage } from "./gestes";
 // Subject. Deux choses se testent ici, et elles sont de nature différente :
 //
 //   1. le TRI déterministe à la réception (clé canonique, find-or-create) ;
-//   2. la FENÊTRE (`SubjectConversation`) : quels messages d'une conversation
-//      appartiennent à un sujet, et jusqu'à quand.
+//   2. l'APPARTENANCE : quels messages d'une conversation sont dans un sujet
+//      (`Message.subjectId`), et le lien qui dit que le sujet y tient.
 //
 // La 2e est ce qui a motivé le refactor : un fil WhatsApp direct porte plusieurs
 // sujets à la fois, il fallait donc pouvoir les entrelacer sans que rattacher un
@@ -270,7 +270,7 @@ describe("nom de groupe WhatsApp (port d'annuaire)", () => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// 3. La fenêtre — ouverture, entrelacement, glissement d'ancre
+// 3. L'appartenance — ouverture, entrelacement
 // ─────────────────────────────────────────────────────────────
 
 describe("fenêtre de sujet sur une conversation (SubjectConversation)", () => {
@@ -301,16 +301,11 @@ describe("fenêtre de sujet sur une conversation (SubjectConversation)", () => {
 
     const after = async (id: string) =>
       (await db.message.findFirst({ where: { id } }))?.subjectId ?? null;
-    // La fenêtre s'ouvre À PARTIR de l'ancre : ce qui précède ne fait pas partie
-    // du sujet — le fil existait avant que le sujet n'existe.
+    // Le sujet prend ce message et la suite : ce qui précède n'en fait pas
+    // partie — le fil existait avant que le sujet n'existe.
     expect(await after(m1.message.id)).toBeNull();
     expect(await after(m2.message.id)).toBe(subject.id);
     expect(await after(m3.message.id)).toBe(subject.id);
-
-    const window = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    expect(window?.anchorMessageId).toBe(m2.message.id);
   });
 });
 
@@ -559,7 +554,6 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
         accountId: karim.accountId,
         subjectId: sujet.id,
         conversationId: karim.conversationId,
-        anchorMessageId: karim.id,
       },
     });
 

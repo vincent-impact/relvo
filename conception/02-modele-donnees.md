@@ -228,8 +228,7 @@ Elle a **deux sous-types**, qui partagent la même base et divergent sur deux at
 | A un objet     | **oui**                               | non                                    |
 | Interlocuteurs | un **set** (1 = direct, ≥ 2 = groupe) | **un seul** : un contact, ou un groupe |
 
-Le comportement qui en découle — rattachement permanent d'un côté, écoute de l'autre — fait foi
-dans `04`.
+Le comportement qui en découle fait foi dans `04`.
 
 ### Ce que porte l'entité
 
@@ -369,24 +368,19 @@ dit seulement ce que Relvo en pense, et pourquoi.
 
 ## SubjectConversation
 
-Table de liaison entre un sujet et une conversation. **Chaque ligne est une écoute.**
+Table de liaison entre un sujet et une conversation. **Chaque ligne est un inventaire** : elle
+dit que le sujet **tient** à cette conversation — la fiche du sujet liste ses conversations par
+elle, la page d'une conversation ses sujets. Elle ne porte **aucune borne** et ne fait entrer
+**aucun message** : l'appartenance vit sur le message (`subject_id`), posée par la lecture ou par
+le dirigeant.
 
-Elle porte les deux **bornes**, toutes deux **nullables** et pointant vers des **messages** :
-
-| Borne                          | Nulle veut dire                                        |
-| ------------------------------ | ------------------------------------------------------ |
-| `anchor_message_id` — le début | pas de borne basse → **tout le fil** (cas de l'e-mail) |
-| `closing_message_id` — la fin  | **l'écoute est en cours**                              |
+Un sujet est **en cours** sur une conversation tant qu'il est **ouvert** : c'est son statut qui
+le dit, rien sur le lien.
 
 Contrainte d'unicité sur le couple (sujet, conversation).
 
-> ⚠️ **Aucune contrainte d'unicité sur `subject_id` seul.** La poser interdirait d'un coup le
-> rattachement d'un second fil, le changement d'objet et le changement d'adresse d'un
-> interlocuteur. La règle « au plus un sujet ouvert par conversation » est une **règle métier**,
-> pas une contrainte de schéma — cf. `04 §13`.
-
-> ⚠️ **Les bornes désignent des messages, jamais des dates.** Une borne calculée sur un
-> horodatage devient fausse dès que deux messages arrivent dans la même seconde.
+> ⚠️ **Aucune contrainte d'unicité sur `subject_id` seul**, ni sur `conversation_id` seul : un
+> sujet tient à plusieurs conversations, une conversation porte plusieurs sujets — cf. `04 §13`.
 
 ## Sujet (`Subject`)
 
@@ -428,8 +422,8 @@ Elle porte enfin une série d'horodatages, chacun répondant à une question dis
 | `closed_at`               | quand a-t-elle été close ?                                           |
 
 ⚠️ **`closed_at` est une simple date de clôture. Il ne borne rien.** L'appartenance est portée
-**exclusivement** par les bornes d'écoute. Les confondre ampute silencieusement le périmètre d'une
-sujet quand on la valide — cf. `04 §5`.
+**exclusivement** par le `subject_id` de chaque message. Les confondre ampute silencieusement le
+périmètre d'un sujet quand on le valide — cf. `04 §5`.
 
 ⚠️ **Les marqueurs ne sont pas stockés.** « Nouveau », « À faire », « En retard » sont **dérivés**
 au calcul. Seuls `priority` et `waiting_for_reply` sont des champs.
@@ -441,9 +435,9 @@ au calcul. Seuls `priority` et `waiting_for_reply` sont des champs.
 - **`conversation_id` — non nullable.** Tout message appartient à une conversation, déterminée à
   la réception. C'est ce qui fait qu'il **n'existe pas de message orphelin**.
 - **`subject_id` — nullable.** C'est l'**appartenance sémantique**, décidée **message par
-  message**. Nul signifie « hors de toute plage d'écoute », et non « Relvo n'a pas su traiter ».
-  C'est la granularité fine du modèle : elle permettra de séparer des sujets **entrelacées**
-  dans un même fil. L'interface ne l'expose pas — cf. `04 §13`.
+  message**. Nul signifie « aucun sujet ne porte ce message », et non « Relvo n'a pas su traiter ».
+  C'est la granularité fine du modèle : elle sépare des sujets **entrelacés** dans une même
+  conversation, et le fil le montre — cf. `04 §13`.
 
 Le message porte aussi : l'expéditeur (contact **nullable**, plus l'adresse brute et le nom
 affiché conservés quand aucun contact n'existe encore), le destinataire, le **sens**, les

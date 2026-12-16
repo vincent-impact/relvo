@@ -308,7 +308,7 @@ describe("extendSubjectToConversation (cas S)", () => {
 // ─────────────────────────────────────────────────────────────
 
 describe("attachConversationToSubject", () => {
-  it("est idempotent et AUTORISE plusieurs sujets à écouter le même fil (garde levée 2026-07-24)", async () => {
+  it("est idempotent, et plusieurs sujets tiennent à la même conversation", async () => {
     const { db, subject, firstMessage } = await subjectFromWhatsApp(
       "attach-rule@test.fr",
     );
@@ -322,8 +322,8 @@ describe("attachConversationToSubject", () => {
       await db.subjectConversation.count({ where: { subjectId: subject.id } }),
     ).toBe(1);
 
-    // Un SECOND sujet ouvert peut désormais écouter la même conversation :
-    // 0, 1 ou plusieurs sujets par fil (plus de garde CONFLICT).
+    // Un SECOND sujet ouvert tient à la même conversation : 0, 1 ou plusieurs
+    // sujets par conversation.
     const other = await db.subject.create({
       data: {
         reference: "SUB-90001",
@@ -343,7 +343,7 @@ describe("attachConversationToSubject", () => {
     ).toBe(2);
   });
 
-  it("detach retire la fenêtre du sujet sans toucher à la conversation", async () => {
+  it("délier retire le lien du sujet sans toucher à la conversation", async () => {
     const { db, subject, firstMessage } = await subjectFromWhatsApp(
       "attach-detach@test.fr",
     );

@@ -56,10 +56,6 @@ export const EVENT_TYPES = {
   conversationDetached: "conversation_detached",
   /** Une conversation fantôme (un sortant rangé sous une clé de fil) fondue dans la vraie (PITFALLS #75). */
   conversationMerged: "conversation_merged",
-  anchorMoved: "anchor_moved",
-  // Écoute d'un sujet sur une conversation (M6ter) — début (ancre) et fin.
-  listeningClosed: "listening_closed",
-  listeningResumed: "listening_resumed",
   // Messages
   messageIncomingReceived: "message_incoming_received",
   messageOutgoingSent: "message_outgoing_sent",

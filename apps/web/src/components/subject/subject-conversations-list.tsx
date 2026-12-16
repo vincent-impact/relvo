@@ -16,14 +16,10 @@ import { initialsFor } from "@/lib/display";
 import {
   AddConversationDialog,
   type AddConvContact,
-  type AddConvGroup,
   type AddConversationSubmit,
   type AddConvBoite,
 } from "@/components/subject/add-conversation-dialog";
-import {
-  attachConversationToSubjectAction,
-  extendSubjectToConversationAction,
-} from "@/server/actions/subject-conversations";
+import { extendSubjectToConversationAction } from "@/server/actions/subject-conversations";
 import { cn } from "@/lib/utils";
 import { ListPanel } from "@/components/shared/list-panel";
 
@@ -127,7 +123,6 @@ export function SubjectConversationsList({
   rows,
   availableChannels,
   addContacts,
-  groups,
   boites,
   boiteParContact,
 }: {
@@ -136,7 +131,6 @@ export function SubjectConversationsList({
   rows: ConversationRowData[];
   availableChannels: ("email" | "whatsapp")[];
   addContacts: AddConvContact[];
-  groups: AddConvGroup[];
   boites: AddConvBoite[];
   boiteParContact: Record<string, string>;
 }) {
@@ -147,8 +141,8 @@ export function SubjectConversationsList({
   // sujet (pas l'onglet par défaut), sinon désorientation.
   const fromHref = `/sujets/${subjectId}?tab=conversations`;
 
-  // « Ajouter » à ce sujet — e-mail : vraie nouvelle conversation (objet = titre) ;
-  // WhatsApp direct : ouvre le fil existant ; WhatsApp groupe : rattache le fil.
+  // « Ajouter » à ce sujet, c'est écrire à quelqu'un d'autre à son propos —
+  // e-mail : la conversation avec ce contact ; WhatsApp : le fil existant.
   function handleAdd(input: AddConversationSubmit) {
     startTransition(async () => {
       const res =
@@ -160,19 +154,14 @@ export function SubjectConversationsList({
               subjectLine: input.subjectLine,
               channelId: input.channelId ?? undefined,
             })
-          : input.kind === "whatsapp-contact"
-            ? await extendSubjectToConversationAction({
-                subjectId,
-                contactId: input.contactId,
-                channelType: "whatsapp",
-                openExistingOnly: true,
-              })
-            : await attachConversationToSubjectAction({
-                subjectId,
-                conversationId: input.conversationId,
-              });
+          : await extendSubjectToConversationAction({
+              subjectId,
+              contactId: input.contactId,
+              channelType: "whatsapp",
+              openExistingOnly: true,
+            });
       if (res.ok) {
-        toast.success("Conversation ajoutée à le sujet");
+        toast.success("Conversation ajoutée au sujet");
         setShowAdd(false);
         router.refresh();
       } else {
@@ -216,7 +205,6 @@ export function SubjectConversationsList({
         subjectTitle={subjectTitle}
         availableChannels={availableChannels}
         contacts={addContacts}
-        groups={groups}
         boites={boites}
         boiteParContact={boiteParContact}
         pending={pending}

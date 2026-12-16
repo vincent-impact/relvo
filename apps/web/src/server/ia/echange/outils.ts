@@ -116,7 +116,7 @@ export type ConversationLigne = {
   dernierMessageLe: string | null;
   apercu: string;
   nonLus: number;
-  /** Les sujets qui écoutent encore ce fil. */
+  /** Les sujets en cours dans ce fil. */
   sujets: string[];
 };
 
@@ -963,7 +963,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
                 : null,
               apercu: c.preview,
               nonLus: c.unreadCount,
-              sujets: c.listeningSubjects.map((s) => s.title),
+              sujets: c.sujets.map((s) => s.title),
             })),
           };
         } catch (e) {

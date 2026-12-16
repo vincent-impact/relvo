@@ -22,7 +22,7 @@ import {
   Actor,
   ChannelType,
   ContactStatus,
-  ConversationType,
+  MessageStatus,
   Priority,
   SubjectStatus,
   TaskKind,
@@ -30,7 +30,6 @@ import {
 } from "./index";
 import {
   attachConversationToSubject,
-  attachConversationToSubjectFromMessage,
   createAttachment,
   createChannel,
   createContact,
@@ -40,7 +39,6 @@ import {
   createSubject,
   createTask,
   completeTask,
-  ensureSubjectAnchors,
   ignoreConversation,
   validateSubject,
   setAiLabel,
@@ -332,6 +330,27 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     hour?: number; // si défini → tâche horodatée (rendez-vous)
     endHour?: number; // fin (même jour) pour les créneaux
   };
+  /** Range dans un sujet la suite d'un fil : d'un message jusqu'au dernier. */
+  async function rangerLaSuite(
+    subjectId: string,
+    depuis: { conversationId: string; createdAt: Date },
+  ) {
+    const suite = {
+      conversationId: depuis.conversationId,
+      subjectId: null,
+      createdAt: { gte: depuis.createdAt },
+    };
+    // Les pièces d'abord, tant que leurs messages sont encore sans sujet.
+    await db.attachment.updateMany({
+      where: { message: { is: suite } },
+      data: { subjectId },
+    });
+    await db.message.updateMany({
+      where: suite,
+      data: { subjectId, status: MessageStatus.linked },
+    });
+  }
+
   async function addTasks(subjectId: string, specs: TaskSpec[]) {
     for (const s of specs) {
       const dated = s.off !== undefined;
@@ -1448,9 +1467,9 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     },
   ]);
 
-  // ===== N2 — GROUPE WhatsApp « Équipe » + ÉCOUTE ANCRÉE ========================
-  // Le sujet ÉCOUTE le groupe à partir d'un message précis (l'ancre). Le bavardage
-  // ANTÉRIEUR reste orphelin (hors sujet) — démonstration de l'écoute WhatsApp.
+  // ===== N2 — GROUPE WhatsApp « Équipe » : UN SUJET, PAS TOUT LE FIL ==============
+  // Le sujet porte les messages qui le concernent, à partir d'un message précis.
+  // Le bavardage ANTÉRIEUR reste sans sujet — un groupe parle de tout.
   const sub234 = await createSubject(db, {
     reference: "SUB-0234",
     title: "Renfort samedi soir",
@@ -1465,7 +1484,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   });
   const teamTitle = "Équipe Tasty Épinay";
   const teamThread = "wa-group-epinay-equipe";
-  // Message AVANT l'ancre → reste orphelin (le sujet n'écoute pas encore).
+  // Message AVANT le sujet → reste sans sujet.
   await createMessage(db, {
     channelId: wa.id,
     direction: "incoming",
@@ -1477,7 +1496,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     content:
       "Salut la team 👋 le planning de la semaine est affiché en cuisine",
   });
-  // ANCRE : c'est ici que commence l'écoute du sujet.
+  // C'est ici que le sujet commence.
   const teamAnchor = await createMessage(db, {
     channelId: wa.id,
     direction: "incoming",
@@ -1508,8 +1527,8 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     senderName: "Yacine Traoré",
     content: "Merci chef 🙏 on gère",
   });
-  // Ouvre l'écoute à l'ancre : balaie l'ancre → fin, laisse l'amont orphelin.
-  await attachConversationToSubjectFromMessage(db, sub234.id, teamAnchor.id);
+  // Le sujet prend le fil à partir de ce message ; l'amont reste sans sujet.
+  await rangerLaSuite(sub234.id, teamAnchor);
   await addTasks(sub234.id, [
     {
       title: "Confirmer le renfort de samedi soir",
@@ -1524,7 +1543,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   // ===== N3 — CROSS-CANAL : SUB-0142 gagne une 2e conversation (WhatsApp) =======
   // Parti par e-mail (le fil sauce blanche ci-dessus), l'échange se poursuit sur
   // WhatsApp direct avec Karim. Le sujet porte alors DEUX conversations (e-mail
-  // permanent + écoute WhatsApp). Un message ANTÉRIEUR à l'ancre reste orphelin.
+  // et WhatsApp). Un message ANTÉRIEUR au sujet reste sans sujet.
   await createMessage(db, {
     channelId: wa.id,
     direction: "incoming",
@@ -1548,7 +1567,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     recipientContactId: karim.id,
     content: "Parfait Karim, 8h c'est noté. Merci !",
   });
-  await attachConversationToSubjectFromMessage(db, sub142.id, karimWaAnchor.id);
+  await rangerLaSuite(sub142.id, karimWaAnchor);
 
   // ===== 7. Messages « Sans sujet » =====
   // Olivier n'a pas de fiche : il écrit sur WhatsApp, sans accents ni
@@ -1612,15 +1631,12 @@ export async function seedDemoAccount(storage?: SeedStorage) {
 
   // ===== 8bis. Liaison sujet ↔ conversation (M6quater) =========================
   // `createMessage` pose `message.subjectId` mais NE crée PAS le lien
-  // `SubjectConversation` : rattacher/écouter est un geste utilisateur, pas un
-  // effet de bord de la réception. Le seed le fait ici EN BLOC pour tous les
-  // sujets — sans quoi l'onglet « Conversations » d'une fiche sujet serait vide.
-  //   • e-mail    → lien permanent, ancre NULLE (le sujet EST le fil) ;
-  //   • messagerie → ancre = 1er message couvert (posée par ensureSubjectAnchors).
-  // Idempotent : les écoutes déjà ouvertes à l'ancre (N2, N3) ne sont pas dupliquées.
+  // `SubjectConversation` : ce n'est pas un effet de bord de la réception. Le
+  // seed le pose ici EN BLOC pour tous les sujets — sans quoi l'onglet
+  // « Conversations » d'une fiche sujet serait vide. Idempotent.
   {
     const allSubjects = await db.subject.findMany({
-      select: { id: true, status: true },
+      select: { id: true },
     });
     for (const s of allSubjects) {
       const convRows = await db.message.findMany({
@@ -1633,35 +1649,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
           subjectId: s.id,
           conversationId,
         });
-      }
-      await ensureSubjectAnchors(db, s.id);
-      // Sujet terminal (validé/fermé) : borne les écoutes MESSAGERIE encore
-      // ouvertes (messages postérieurs → orphelins). Les liens E-MAIL, eux, ne
-      // sont jamais bornés (le sujet EST le fil) — distinction par TYPE, pas canal.
-      if (s.status !== SubjectStatus.open) {
-        const openLinks = await db.subjectConversation.findMany({
-          where: {
-            subjectId: s.id,
-            closingMessageId: null,
-            conversation: {
-              is: { type: { not: ConversationType.email_subject } },
-            },
-          },
-          select: { id: true, conversationId: true },
-        });
-        for (const link of openLinks) {
-          const last = await db.message.findFirst({
-            where: { subjectId: s.id, conversationId: link.conversationId },
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-            select: { id: true },
-          });
-          if (last) {
-            await db.subjectConversation.updateMany({
-              where: { id: link.id },
-              data: { closingMessageId: last.id },
-            });
-          }
-        }
       }
     }
   }

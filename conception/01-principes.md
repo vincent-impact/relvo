@@ -18,8 +18,8 @@ Un sujet rassemble en un seul endroit les messages, les pièces jointes, les tâ
 du projet : transformer un flux désordonné de sollicitations en dossiers clairs et suivis.
 
 Le message, lui, n'est ni l'unité de pilotage ni l'unité de regroupement : il **alimente** une
-conversation, et c'est depuis une conversation que s'ouvre un sujet. La mécanique complète — le
-rangement déterministe, l'écoute, les bornes — fait foi dans `04-design-domaine.md`.
+conversation, et c'est de messages qu'un sujet se compose. La mécanique complète — le
+rangement déterministe, la lecture, l'affectation — fait foi dans `04-design-domaine.md`.
 
 ## 2. À qui s'adresse Relvo
 
@@ -274,7 +274,7 @@ mot dit ce que le geste fait vraiment.
 |---|---|---|
 | **ouvrir** / **fermer** un sujet | créer / supprimer | Un sujet est un espace de travail, pas un enregistrement |
 | **Fermer** / **Fermées** / **Remettre** | Supprimer / Corbeille / Restaurer | Rien n'est détruit — autant que le mot le dise |
-| **écouter** une conversation | « fenêtre », « plage » | L'initiative appartient à le sujet, qui se branche et se débranche |
+| **attacher** / **délier** des messages | rattacher un fil | Un sujet prend des messages, jamais une conversation entière |
 | **Interlocuteur** | Destinataire | Un fil a deux sens |
 | **échange** avec Relvo | conversation | « Conversation » désigne une entité du modèle : le fil avec un tiers |
 | **Dossiers**, et des dossiers dans des dossiers | Domaines, catégories, tags | Ranger est le geste que les dirigeants connaissent ; une consigne donnée à un dossier vaut pour ce qu'il contient |
@@ -304,8 +304,8 @@ mot dit ce que le geste fait vraiment.
 4. L'**sujet** est l'entité centrale, pas le message. Chaîne :
    **Message → Conversation → Subject → Task → Action → LogEvent**.
 5. Le rangement en conversation est **déterministe et infaillible à la réception** : il n'existe
-   pas de message orphelin. Ce qui reste à trier est une **conversation** qu'aucun sujet ouvert
-   n'écoute. *(`triage_hint` n'est plus alimenté ; le champ est conservé pour l'historique.)*
+   pas de message orphelin. Ce qui reste à classer est une **conversation** dont les derniers
+   messages ne sont portés par aucun sujet. *(`triage_hint` n'est plus alimenté ; le champ est conservé pour l'historique.)*
 6. Une **tâche est rattachée à le sujet, pas à un utilisateur**. Sa source (Relvo / Moi) est
    visible et permanente. L'affectation à une personne est reportée.
 7. **Statut = cycle de vie à 3 valeurs exclusives** (`ouvert` / `validé` / `fermé`). « Fermer »

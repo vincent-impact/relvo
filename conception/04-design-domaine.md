@@ -56,8 +56,8 @@ dès la première seconde, sans qu'aucune IA n'ait à comprendre quoi que ce soi
 Nos propres messages **sortants** rejoignent la conversation de leur set de destinataires — et,
 pour l'e-mail, de leur objet. Une conversation contient donc les deux sens de l'échange.
 
-**Il n'existe pas de message orphelin.** Ce qui peut rester en attente de tri, c'est une
-**conversation orpheline** : une conversation qu'aucun sujet ouvert n'écoute.
+**Il n'existe pas de message orphelin.** Ce qui peut rester à classer, c'est une
+**conversation** : celle dont les derniers messages ne sont portés par aucun sujet.
 
 ### Ce qu'une conversation n'est jamais
 
@@ -72,31 +72,30 @@ La conversation est la couche **transport et identité**. Le sujet est la couche
 
 ---
 
-## 3. L'asymétrie fondatrice
+## 3. Une conversation est un flux, un sujet y prend ses messages
 
 C'est la règle dont tout le reste découle. Quand une décision paraît arbitraire, c'est ici qu'il
 faut revenir.
 
 > ## 🔑 L'énoncé central
 >
-> **Un fil d'e-mail appartient à un sujet, une seule, à vie.**
+> **Aucune conversation n'est un sujet.** Une conversation porte tout ce qui s'échange avec une
+> personne, dans un fil à plusieurs ou dans un groupe : les sujets s'y **entrelacent**.
 >
-> **Une conversation de messagerie est un FLUX ; un sujet l'ÉCOUTE — à partir d'un message,
-> jusqu'à ce qu'il cesse d'écouter.**
+> **Un sujet y prend SES messages, un par un** — ceux que la lecture lui désigne, sur preuve, ou
+> ceux que le dirigeant lui attache. Rien n'entre dans un sujet parce que sa conversation y est
+> liée.
 
-**Pourquoi.** L'e-mail porte nativement une notion de fil : l'**objet**. Deux sujets menés
-avec la même personne s'y séparent d'elles-mêmes — l'objet **est déjà** une délimitation
-de sujet, posée par l'expéditeur. Il n'y a rien à découper, donc rien à borner.
+**Pourquoi.** Rien de ce que le transport donne ne délimite un sujet. Avec une même personne,
+deux affaires se mènent de front, par e-mail comme sur la messagerie ; un objet d'e-mail survit
+au sujet qu'il annonçait ; un groupe parle de tout. Faire entrer d'office dans un sujet ce qui
+arrive dans sa conversation y verse du bruit, et c'est au dirigeant de le retirer. Désigner
+coûte une lecture ; ne pas désigner coûte sa confiance.
 
-La messagerie n'a pas d'objet. Le seul discriminant disponible est l'interlocuteur (ou le
-groupe) : un fil est un flux continu où les sujets **s'entrelacent**. C'est là — et seulement
-là — qu'un sujet doit se **brancher** sur le flux pour en extraire ce qui la concerne.
-
-> **Un groupe de messagerie se comporte exactement comme un direct.** La tentation est de voir
-> dans le **nom du groupe** l'équivalent d'un objet — « Chantier Narbonne », « Équipe
-> Marne-la-Vallée ». C'est faux : un nom de groupe désigne un **collectif**, pas une **sujet**.
-> Il parlera successivement d'une livraison en retard, d'un planning de congés et d'un
-> congélateur en panne — exactement le mélange que l'objet d'e-mail évite.
+> **Le nom d'un groupe n'est pas un sujet.** La tentation est d'y voir l'équivalent d'un objet —
+> « Chantier Narbonne », « Équipe Marne-la-Vallée ». C'est faux : un nom de groupe désigne un
+> **collectif**, pas une **affaire**. Il parlera successivement d'une livraison en retard, d'un
+> planning de congés et d'un congélateur en panne.
 
 **Dans un groupe, une mention se lit par un nom.** Le réseau écrit « @ » suivi d'un identifiant
 en chiffres ; Relvo écrit « @Dahmani Eya », et « @vous » quand c'est le dirigeant qu'on
@@ -117,105 +116,75 @@ message de groupe entre **sans sujet**, comme les autres : seuls ceux que Relvo 
 rejoignent un sujet, et chaque tâche suit son message. Un groupe ignoré n'est ni importé ni lu,
 mention ou pas (`05 §1.2`).
 
-### ⚠️ L'énoncé est DIRECTIONNEL
-
-C'est la lecture la plus facile à rater du modèle, et la rater **bloque l'implémentation**.
+### Plusieurs sujets par conversation, plusieurs conversations par sujet
 
 | Sens de lecture | Cardinalité | Énoncé |
 |---|---|---|
-| **conversation → sujet** | **1:1** | une conversation e-mail a **UNE** sujet, une seule, pour toute sa vie |
-| **sujet → conversations** | **1:N** | un sujet porte **0, 1 ou n** conversations, e-mail et/ou messagerie |
+| **conversation → sujets** | **0, 1 ou n** | elle porte autant de sujets qu'il s'y mène d'affaires, en cours ou passées |
+| **sujet → conversations** | **0, 1 ou n** | il tient à autant de conversations qu'il a d'interlocuteurs et de canaux |
 
-**Ce qui est unique, c'est le sujet d'une conversation, pas la conversation d'un sujet.** Une
-sujet **agrège** — c'est sa raison d'être, puisque c'est à son niveau que se fait la
-réunification entre canaux.
+- **0 conversation** — un sujet sans échange, purement personnel : une liste de tâches.
+- **1** — le cas courant.
+- **n** — le sujet s'étend : parti d'un fil de messagerie, le dirigeant écrit **par e-mail** à un
+  fournisseur pour la même affaire. C'est au niveau du sujet que se fait la réunification entre
+  canaux.
 
-> ⚠️ **Aucune contrainte d'unicité sur `subject_id` dans la table de liaison.** La poser
-> interdirait d'un coup le changement d'objet, l'extension à un second canal et le changement
-> d'adresse d'un interlocuteur.
+La table de liaison (`SubjectConversation`) tient cet **inventaire** : la fiche d'un sujet liste
+ses conversations par elle, la page d'une conversation ses sujets. Elle ne porte aucune borne et
+ne fait entrer aucun message.
 
-### Un sujet agrège 0, 1 ou n conversations
-
-- **0** — un sujet sans échange, purement personnelle : une liste de tâches.
-- **1** — le cas courant : un fil d'e-mail, ou une écoute sur un fil de messagerie.
-- **n** — le sujet s'étend : parti d'un fil de messagerie, l'utilisateur écrit **par e-mail** au
-  même interlocuteur pour le même sujet. Le sujet porte alors une **écoute** d'un côté et un
-  **fil entier** de l'autre.
+> ⚠️ **Aucune contrainte d'unicité sur `subject_id` ni sur `conversation_id` dans la table de
+> liaison.** La poser interdirait l'extension à un second canal d'un côté, deux affaires avec la
+> même personne de l'autre.
 
 ---
 
-## 4. Ouvrir un sujet : une seule primitive
+## 4. Comment un message entre dans un sujet
 
-Le domaine expose **une seule** fonction : *ouvrir un sujet **sur une conversation**, avec une
-ancre **optionnelle***.
+Par **trois** voies, et elles seules :
 
-- **ancre nulle** → le sujet couvre **tout le fil** ;
-- **ancre posée** → l'écoute **commence à ce message**.
-
-> ⚠️ **La logique métier teste l'ANCRE, jamais le canal.** Un `if (channel === 'email')` dans le
-> domaine est le premier pas vers deux produits.
-
-Ce que le canal détermine, c'est **sur quoi porte le geste**, et donc quelle ancre il transmet :
-
-| | **E-mail** | **Messagerie** |
+| Voie | Qui désigne | Ce qui entre |
 |---|---|---|
-| Le geste porte sur… | la **conversation** | le **message** |
-| Ce qu'il propose | ouvrir une **nouveau sujet**, ou **rattacher à un sujet existant** | « ce message est important » → commencer l'écoute ici et ouvrir le sujet |
-| Ancre transmise | **aucune** | le **message désigné** |
-| Ce qui appartient à le sujet | **tout le fil**, amont compris | les messages **à partir de l'ancre**, jusqu'à l'éventuelle borne de fin |
+| **La lecture** (`05 §1.2`) | Relvo, sur preuve, après l'arrivée du message | les messages qu'elle a lus et qu'elle rattache — dans un groupe, ceux qu'elle **désigne** |
+| **Attacher** (§7) | le dirigeant | les messages qu'il **choisit** dans le fil |
+| **Répondre à une tâche** | le dirigeant | le message qu'il envoie : il porte le sujet de la tâche |
 
-⚠️ **Ouvrir un sujet sur une conversation e-mail balaie le fil ENTIER, amont compris.** Un
-échange de six e-mails déjà reçus produit un sujet portant les **six** messages, pas le dernier.
-La règle « messages ≥ ancre » est un héritage de la messagerie ; appliquée à l'e-mail, elle
-n'en rattacherait qu'un sur six.
+La lecture rattache à un sujet ouvert ou validé, ou **ouvre** un sujet : elle pose alors son
+dossier, et l'interlocuteur y gagne sa fiche (invariant n°12). Attacher fait la même chose à la
+main : un sujet existant, ou un sujet ouvert pour l'occasion — **à parité**.
 
-**Côté e-mail, le geste ne crée pas le lien : il DÉCLARE que ce fil mérite d'être suivi.** Tous
-les fils ne sont pas des sujets — une newsletter, un accusé de réception, un démarchage n'ont
-pas à devenir des sujets. Le geste ne fabrique pas une correspondance, il **reconnaît** celle
-que l'objet a déjà posée.
+> ⚠️ **La logique métier ne teste jamais le canal.** Attacher prend des messages ; qu'ils soient
+> des e-mails ou des messages de groupe ne change pas la fonction appelée. Un
+> `if (channel === 'email')` dans le domaine est le premier pas vers deux produits.
 
-⚠️ **Corollaire : une ligne de conversation de messagerie n'ouvre jamais un sujet directement.**
-Le faire reviendrait à proposer « faire de ce groupe un sujet » — or un groupe n'est jamais
-un sujet, et il n'existe pas d'ancre par défaut à lui donner. Le geste d'écartement, lui,
-existe sur les deux canaux.
+**Tous les messages ne deviennent pas des sujets.** Une newsletter, un accusé de réception, un
+démarchage n'ont pas à en ouvrir un : la lecture peut ne rien ouvrir, et c'est une issue comme
+une autre.
 
-**Ce que la ligne porte, en revanche, c'est un geste de CLASSEMENT** — sur les deux canaux. Il
-n'ouvre rien lui-même : il propose les deux issues à parité (nouveau sujet, ou rattachement à une
-sujet existant) puis **transmet l'intention à l'écran de conversation**, seul endroit où le fil
-est lisible. En e-mail, l'écran enchaîne aussitôt. En messagerie, il ouvre le **choix du message
-d'ancrage** — la règle « l'utilisateur désigne toujours le message » est donc tenue, non
-contournée.
+**Une ligne de conversation porte un geste de CLASSEMENT**, sur tout canal. Il n'ouvre rien
+lui-même : il **transmet l'intention à l'écran de conversation**, seul endroit où le fil est
+lisible, qui s'ouvre sur son onglet Sujets. Là, le fil passe en sélection — les derniers messages
+sans sujet cochés d'avance —, puis le dirigeant choisit un nouveau sujet ou un sujet existant.
 
 **Pourquoi ce relais plutôt qu'un geste qui tranche depuis la liste.** Le tri se fait au pouce,
 en rafale : refuser tout geste d'entrée sur la liste obligeait à ouvrir chaque conversation, à
 agir, puis à revenir. Mais décider **sans avoir lu** reste exclu. Le relais réconcilie les deux :
 le geste est disponible là où le pouce est, la décision se prend là où le fil est visible.
 
-### Étendre une écoute : le même geste, sur un message plus ancien
+### Écrire à quelqu'un d'autre à propos d'un sujet
 
-Si un sujet écoute déjà la conversation et que l'utilisateur désigne un message **antérieur à
-l'ancre**, l'écoute **remonte jusqu'à lui** — les messages traversés entrent dans le sujet.
-
-**Pourquoi le même geste.** L'utilisateur n'a qu'une intention à exprimer, « le sujet commence
-ici », et elle ne change pas selon qu'un sujet existe déjà ou non. Un seul geste qui **crée** ou
-qui **étend** selon le contexte, c'est une règle à retenir au lieu de deux — et cela rend
-inutile tout dispositif de correction dédié.
+Depuis la fiche d'un sujet **ouvert**, « Ajouter une conversation » lie le sujet à la
+conversation d'un autre interlocuteur : par e-mail, ou par le fil de messagerie qui existe déjà
+avec un contact. Le geste pose le lien et rien d'autre — aucun message n'entre ; le dirigeant y
+écrit, et ce qu'il envoie se lit comme le reste. Un **groupe** ne s'ajoute pas ainsi : on attache
+ses messages, choisis, depuis sa page.
 
 ---
 
-## 5. L'écoute et ses deux bornes
+## 5. Appartenance, statut, « en cours »
 
-Une écoute a **un début** (`anchor_message_id`) et peut recevoir **une fin**
-(`closing_message_id`). L'un et l'autre désignent **un message**, jamais une date.
-
-> ⚠️ **Une borne qui désigne un message ne ment jamais ; une borne déduite d'un horodatage
-> devient fausse dès que deux messages arrivent dans la même seconde.**
-
-Tant que le sujet reste ouvert et qu'aucune borne de fin n'est posée, les nouveaux messages de
-la conversation lui sont rattachés automatiquement.
-
-**L'écoute est un concept exclusivement de la messagerie.** Côté e-mail, un sujet n'écoute rien :
-elle **EST** le fil.
+**L'appartenance vit sur le message** (`Message.subject_id`), et nulle part ailleurs. Le lien
+d'un sujet à une conversation n'a ni début ni fin.
 
 ### Appartenance et statut sont deux axes indépendants
 
@@ -223,58 +192,66 @@ C'est l'erreur qu'il ne faut pas refaire, et elle a été commise une fois.
 
 | | Question posée | Ce qui y répond |
 |---|---|---|
-| **Appartenance** | *quels messages sont dans ce sujet ?* | les **bornes** — jamais le statut |
+| **Appartenance** | *quels messages sont dans ce sujet ?* | le `subject_id` de chaque message — jamais le statut |
 | **Statut** | *où en est ce sujet ?* | `Subject.status` |
 
-Les confondre produit des effets absurdes : valider un sujet ampute silencieusement son
-périmètre, et un sujet ne peut plus être rouverte sans réécrire son appartenance.
+Les confondre produit des effets absurdes : valider un sujet amputerait silencieusement son
+périmètre, et un sujet ne pourrait plus être rouvert sans réécrire son appartenance. Valider ou
+fermer un sujet ne lui retire donc **aucun message** et ne touche à **aucun lien**.
 
-`Subject.closed_at` est donc **une simple date de clôture**, pas une borne d'appartenance.
+`Subject.closed_at` est **une simple date de clôture**, pas une borne d'appartenance.
+
+### Un sujet est « en cours » sur une conversation tant qu'il est ouvert
+
+C'est le **statut** du sujet qui le dit, pas le lien. Les sujets en cours d'une conversation
+sont ce que sa ligne montre en badges, ce que le sélecteur de la liste croise, ce qui fait lire
+un groupe à la fin de la salve (§3), et ce que la confirmation nomme avant d'ignorer (§7). Un
+sujet validé ou fermé reste dans l'inventaire de la conversation ; il n'y est plus en cours.
 
 ### Le modèle porte des RÉFÉRENCES, jamais des copies
 
-Un `Message` porte son `conversation_id` **et** son `subject_id` ; la table de liaison
-`SubjectConversation` porte les bornes. Lu depuis la conversation ou depuis le sujet, **c'est la
-même ligne**.
+Un `Message` porte son `conversation_id` **et** son `subject_id`. Lu depuis la conversation ou
+depuis le sujet, **c'est la même ligne**.
 
 ⚠️ Ne jamais « optimiser » en dupliquant les messages dans le sujet.
 
 ---
 
-## 6. La règle de réception est canal-dépendante
+## 6. À la réception : rien n'entre d'office
 
-C'est la règle la plus facile à casser en la lisant trop vite : les règles d'**arrêt d'écoute**
-ne concernent **que la messagerie**, puisqu'un sujet e-mail n'écoute rien.
+Un message entre **sans sujet**, sur tout canal, quel que soit l'état des sujets auxquels sa
+conversation tient. C'est la lecture qui dit ensuite où il va, et l'état du sujet qu'elle
+retient décide de la suite :
 
-| | **E-mail** | **Messagerie** |
-|---|---|---|
-| Un message entrant rejoint le sujet… | **toujours**, quel que soit son statut | **seulement** si l'écoute est active |
-| Sujet `validé` ou `fermé` | le message la **ROUVRE** (`→ ouvert`, `closed_at` effacé) | rien : le message reste sans sujet, la conversation redevient orpheline |
-| Comment faire taire le fil | **ignorer la conversation**, et rien d'autre | ignorer la conversation, ou arrêter l'écoute |
+| Le sujet que la lecture retient est… | Ce qui se passe |
+|---|---|
+| `ouvert` | le message le rejoint |
+| `validé` | le message le rejoint ; le sujet **se rouvre** si une tâche y naît |
+| `fermé` | jamais : la lecture ne cherche pas dans les sujets fermés |
 
-**Pourquoi l'e-mail rouvre.** De l'activité sur un sujet signifie qu'elle est **vivante**. Un
-fournisseur relance sur un sujet validé il y a trois jours : soit son message rouvre
-le sujet et remonte dans le fil, soit il s'y range **en silence** — et l'utilisateur rate exactement
-le message qu'il ne fallait pas rater. Le statut dit ce que l'utilisateur *croyait* en le
-posant ; le message entrant dit ce qui *est*. Quand les deux se contredisent, c'est le message
-qui a raison.
+**Pourquoi un sujet validé se rouvre.** De l'activité sur un sujet signifie qu'il est **vivant**.
+Un fournisseur relance sur un sujet validé il y a trois jours : soit son message y fait naître
+une tâche et le sujet remonte, soit il s'y range **en silence** — et l'utilisateur rate
+exactement le message qu'il ne fallait pas rater. Le statut dit ce que l'utilisateur *croyait*
+en le posant ; le message entrant dit ce qui *est*. Quand les deux se contredisent, c'est le
+message qui a raison.
 
-**Pourquoi la messagerie ne rouvre pas.** La conversation n'y est pas le sujet mais un flux qui
-charrie des sujets successifs : un message arrivé après l'arrêt d'une écoute ne parle pas
-forcément de la même chose. Le rattacher serait un pari ; rouvrir un sujet dessus serait un pari
-sur un pari.
+**Pourquoi un sujet fermé ne se rouvre pas.** Fermer, c'est écarter : le dirigeant a dit qu'il
+ne voulait pas de ce sujet. Ce qui arrive ensuite se lit sans lui.
+
+**Faire taire une source, c'est ignorer la conversation** (§7) — et rien d'autre. Le statut d'un
+sujet ne fait taire personne.
 
 ---
 
-## 7. Arrêter, délier, ignorer — trois gestes distincts
+## 7. Valider, fermer, délier, ignorer — des gestes distincts
 
-| Geste | Ce qui s'arrête | Borne de fin | Canal |
-|---|---|---|---|
-| **Fermer le sujet** | **toutes** ses écoutes ; la conversation ne référence plus ce sujet | posée | messagerie |
-| **Valider le sujet** | la conversation n'alimente plus le sujet | posée | messagerie |
-| **Arrêter l'écoute** (depuis le sujet) | cette conversation-là seulement | posée | messagerie |
-| **Délier une conversation** | ses messages sortent du sujet, pièces et tâches avec eux ; la liaison est supprimée | **aucune** | les deux |
-| **Ignorer la conversation** | ses messages ne sont plus importés : elle n'alimente plus **aucun** sujet | **aucune** | les deux |
+| Geste | Ce qui change | Ce qui ne change pas |
+|---|---|---|
+| **Valider le sujet** | son statut ; il n'est plus en cours sur ses conversations | ses messages, ses liens |
+| **Fermer le sujet** | son statut ; il ne reçoit plus rien et s'efface à trente jours (§9) | ses messages, ses liens, d'ici là |
+| **Délier une conversation** | ses messages sortent du sujet, pièces et tâches avec eux ; le lien est supprimé | la conversation |
+| **Ignorer la conversation** | ses messages ne sont plus importés : elle n'alimente plus **aucun** sujet | ce que les sujets portent déjà |
 
 **Délier et attacher déplacent des messages** (`domain/affectation.ts`) : ce sont les deux
 gestes par lesquels le dirigeant corrige un **rangement erroné**, sur tout canal. L'appartenance
@@ -287,8 +264,7 @@ vit sur le message ; pièces et tâches suivent le leur.
   d'elle-même** : seul le dirigeant l'y ramène. Le geste se défait.
 - **Attacher** fait entrer des messages **choisis** dans un sujet, existant ou ouvert pour
   l'occasion ; un message qui portait un autre sujet le quitte. Un sujet fermé ne reçoit rien ;
-  un sujet validé se rouvre si une tâche ouverte y entre. Attacher des messages choisis d'un fil
-  de messagerie n'y ouvre pas une écoute.
+  un sujet validé se rouvre si une tâche ouverte y entre.
 
 Chaque geste est journalisé sur le sujet, avec le nombre de messages et de tâches déplacés.
 
@@ -303,10 +279,8 @@ fusionne pas ; un sujet validé qui en absorbe un ouvert se rouvre. **Relvo ne f
 seul.**
 
 **On affecte à un seul endroit** : l'onglet Sujets de la page d'une conversation. Il liste les
-sujets que ses messages portent, ce qui n'a pas de sujet, et porte les deux gestes. Rattacher une
-conversation depuis la fiche d'un sujet, ou le demander à Relvo, passent par la même fonction :
-dans une conversation avec une personne, ils n'attachent que les derniers échanges restés sans
-sujet — jamais tout son courrier.
+sujets que ses messages portent, ce qui n'a pas de sujet, et porte les deux gestes. La fiche d'un
+sujet n'affecte pas : elle ajoute une conversation où écrire (§4).
 
 **Le fil se lit dans l'ordre du temps.** Les étiquettes de sujet le découpent ; une tâche se
 lit sous le message qui l'a créée, avec sa date en un mot. Dans la conversation d'une personne,
@@ -327,8 +301,8 @@ ignorée ne reçoit ni n'envoie.
 
 **Ignorer, c'est ne plus importer.** Tant qu'une conversation est ignorée, rien de ce qui y
 arrive n'entre dans Relvo ; elle en tient seulement le compte. Deux gestes la rendent au travail,
-et eux seuls : la **réactiver**, ou la **rattacher à un sujet** — un sujet ne peut pas écouter un
-fil dont plus rien n'est importé. Le même geste **relit le trou** chez le fournisseur du canal :
+et eux seuls : la **réactiver**, ou l'**ajouter à un sujet** (§4) — un sujet ne peut pas tenir à
+une conversation dont plus rien n'est importé. Le même geste **relit le trou** chez le fournisseur du canal :
 le texte de ce qui s'est dit pendant l'ignorance revient dans le fil, et le geste répond par ce
 qu'il a retrouvé. Ce qui ne revient pas — une photo, un vocal, un message supprimé à la
 source — est dit, jamais passé sous silence. Tant que la relecture n'a pas abouti, le trou
@@ -342,15 +316,14 @@ mise en forme d'un message qui n'a pas de texte. Ce retrait ne se défait pas da
 originaux sont dans la boîte ou sur le téléphone, et réactiver la conversation ne les ramène
 pas.
 
-**Ignorer est une PAUSE, pas une FIN.** L'ignorance est réversible : la réactiver doit faire
-**reprendre** l'alimentation. Si elle posait une borne de fin, « Réactiver » serait un bouton
-sans effet observable.
+**Ignorer est une PAUSE, pas une FIN.** L'ignorance est réversible : la réactiver fait
+**reprendre** l'import, et les sujets qui tenaient à la conversation y tiennent toujours.
 
 **Ignorer se fait avec une raison.** Le geste propose une raison en un appui, et c'est elle qui
 rend l'ignorance exploitable : un expéditeur ignoré plusieurs fois pour publicité n'est plus
 soumis au tri. Sans raison, une conversation ignorée est un fait ; avec, c'est une leçon.
 
-⚠️ **Écarter une conversation écoutée exige une confirmation qui NOMME les sujets concernés.**
+⚠️ **Ignorer une conversation où des sujets sont en cours exige une confirmation qui les NOMME.**
 Jamais « une ou plusieurs sujets » : le nom. On ne demande pas à quelqu'un de confirmer un risque
 sans lui dire lequel — une confirmation sans information se clique sans être lue.
 
@@ -384,11 +357,11 @@ la **ferme**.
 
 ### Trois états exclusifs
 
-| Statut | Sens | Alimenté ? | Récupérable ? | Visible ? |
+| Statut | Sens | Reçoit des messages ? | Récupérable ? | Visible ? |
 |---|---|---|---|---|
 | `ouvert` | le sujet est **en cours** | oui | — | **aucun badge** |
-| `validé` | le travail est **fait** | non | oui | badge |
-| `fermé` | le sujet est **écartée** — jamais traitée, abandonnée | non | oui | badge |
+| `validé` | le travail est **fait** | oui, et il se rouvre si une tâche y naît (§6) | oui | badge |
+| `fermé` | le sujet est **écarté** — jamais traité, abandonné | non | oui | badge |
 
 `ouvert` est l'état par défaut et il est **invisible** : un état porté par la quasi-totalité des
 sujets n'informe pas. On lit « ouvert » par l'**absence** de badge.
@@ -399,7 +372,7 @@ répondre à « qu'est-ce que j'ai réellement traité ce mois-ci ? ».
 
 ### « Fermer » est une suppression douce
 
-**C'est un statut, jamais une destruction.** Le sujet sort de la vue, ses écoutes cessent, et elle
+**C'est un statut, jamais une destruction.** Le sujet sort de la vue, ne reçoit plus rien, et
 reste récupérable. Le vocabulaire retenu est **« Fermer » / « Fermés » / « Remettre »** — jamais
 « Supprimer » ni « Corbeille ». Deux raisons :
 
@@ -410,11 +383,9 @@ reste récupérable. Le vocabulaire retenu est **« Fermer » / « Fermés » / 
    supprimé par erreur existe encore dans Gmail ; une **tâche** supprimée par erreur n'existe
    **nulle part ailleurs**. Le coût d'une fausse manœuvre n'est pas symétrique.
 
-⚠️ **« Remettre » ne redémarre pas les écoutes.** Les bornes de fin restent posées ; l'utilisateur
-relance l'écoute qu'il veut, là où il veut repartir. Sans cela, un sujet de messagerie remise
-après trois semaines **avalerait d'un bloc** tout ce que le fil a charrié entre-temps. Remettre
-dit « je reprends ce sujet », pas « rattrape tout ce que j'ai manqué ». Côté e-mail il n'y
-a rien à redémarrer : le fil n'a jamais été détaché.
+⚠️ **« Remettre » ne rattrape rien.** Ce qui est arrivé dans ses conversations pendant qu'il
+était fermé a été lu sans lui. Remettre dit « je reprends ce sujet », pas « rattrape tout ce que
+j'ai manqué » : le dirigeant y attache ce qu'il veut y voir.
 
 ⚠️ **Un sujet fermé s'efface au bout de trente jours — et il le dit.** Fermer, c'est sortir un
 sujet de la zone d'intérêt sans le valider ; le garder pour toujours ferait de Relvo l'archive de
@@ -424,8 +395,8 @@ fiche du sujet fermé porte sa date d'effacement. Le **remettre** d'ici là annu
 rebours. Un sujet **validé** ne s'efface jamais (§11).
 
 À la fermeture, Relvo propose d'**ignorer aussi la conversation** — c'est le geste qui empêche un
-fil bavard de reproposer indéfiniment de nouveaux sujets, et le seul qui fasse taire un fil
-e-mail. L'ignorance vit sur la **conversation** : ce n'est pas un sujet qu'on veut faire taire,
+fil bavard de reproposer indéfiniment de nouveaux sujets, et le seul qui fasse taire une
+source. L'ignorance vit sur la **conversation** : ce n'est pas un sujet qu'on veut faire taire,
 c'est une **source**.
 
 ### Où vivent ces transitions
@@ -765,7 +736,7 @@ approche, comme le plafond de l'inférence.
 ### Ce qui est outillé
 
 Multi-tenant par compte · triptyque d'acteurs · rangement déterministe en conversations ·
-ouverture de sujet manuelle sur les deux canaux · écoutes et leurs bornes · tâches avec modèle de
+lecture du courrier à la réception · affectation à la main, message par message · tâches avec modèle de
 date riche, semainier et vue mois avec replanification par glissement · domaines regroupant
 sujets et connaissances · ingestion e-mail **et** messagerie · pièces jointes avec étiquetage
 automatique de premier niveau · échange avec Relvo action-capable et conscient de la page,
@@ -777,8 +748,8 @@ définitive** — la seule destruction du produit, l'agrégateur déconnecté d'
 
 ### Ce qui reste manuel en V1
 
-**Le tri.** Aucun sujet ne s'ouvre toute seule : c'est l'utilisateur qui désigne ce qui mérite d'en
-devenir un. Le pipeline qui le fera à sa place est l'objet du prochain jalon majeur.
+**La correction du rangement.** Relvo range seul ce qui arrive ; défaire un rangement — délier,
+attacher, fusionner — reste un geste du dirigeant, et Relvo ne fusionne jamais seul.
 
 ### Ce qui est reporté
 
@@ -796,55 +767,29 @@ document de connaissance · affectation d'une tâche à un utilisateur · temps 
 
 ---
 
-## 13. Ce qui est provisoire, et doit le rester
+## 13. Ce qui tient le modèle ouvert
 
-Trois règles de ce document sont des **échafaudages du mode manuel**. Elles sont écrites ici
-pour qu'on ne les fossilise pas : sans cette section, quelqu'un les lira comme des contraintes du
-domaine et cherchera à les préserver.
+Trois choix de ce document ne sont pas des contraintes à durcir : ils sont ce qui laisse le
+modèle suivre le produit sans migration.
 
-**1. L'écoute est la prothèse d'un objet manquant.** Là où l'objet existe, il n'y a rien à
-écouter. Là où il manque, l'écoute est indispensable — sans elle, ouvrir un sujet embarquerait
-des mois de bavardage. L'échafaudage commence à tomber : sur un fil direct, c'est le **pipeline**
-qui pose l'écoute, ancrée au premier message de la salve qu'il a lue (`05-ia.md` §1.2) — le
-dirigeant ne désigne plus le message, Relvo le fait. Le jour où le pipeline saura découper un
-flux **par le sens**, il produira ce que l'objet d'e-mail donne gratuitement, et l'écoute
-**tombera** : sans migration, l'ancre étant déjà optionnelle.
+**1. L'appartenance vit sur le message, jamais sur la conversation.** C'est ce qui permet à
+plusieurs sujets de s'entrelacer dans une conversation, et à la lecture de décider message par
+message.
 
-**2. « Au plus un sujet ouvert par conversation » est une règle métier, pas une contrainte de
-schéma.** La table de liaison est **déjà** plusieurs-à-plusieurs. Lever la règle ne demande
-aucune migration. ⚠️ Le jour où on la lèvera, il faudra **réinventer un signal plus fin** que le
-bandeau d'appartenance, qui suppose un seul sujet à la fois.
+**2. La table de liaison est plusieurs-à-plusieurs, sans unicité.** Une conversation porte
+plusieurs sujets en cours, un sujet tient à plusieurs conversations. Aucune règle métier ne
+limite l'un ou l'autre.
 
-**3. L'appartenance vit sur le message, jamais sur la conversation.** C'est précisément ce qui
-rend l'échafaudage démontable : quand le pipeline décidera message par message, la règle
-mécanique sera **remplacée**, pas complétée.
-
-### Deux renoncements assumés
-
-Ils ne sont pas des oublis, et ils reviendront sur la table.
-
-**1. L'entrelacement dans une plage d'écoute n'est plus exprimable dans l'interface.** C'était
-l'argument fondateur du modèle : un fournisseur qui alterne deux sujets dans le même fil. **Le
-modèle le permet toujours** — l'appartenance est décidée message par message — mais l'interface
-ne l'expose plus : dans une plage d'écoute, **tous** les messages appartiennent à le sujet ; hors
-plage, **aucun**.
-
-> **Arbitrage assumé.** Séparer des sujets entrelacés est exactement le travail du pipeline
-> IA. En attendant, **un peu de bruit dans un sujet vaut mieux qu'une interface que personne ne
-> comprend**. On ne construit pas une mécanique manuelle sophistiquée pour six mois en sachant
-> qu'une machine la remplacera.
-
-**2. Les écoutes passées deviennent invisibles côté conversation.** Rien, dans le fil lui-même,
-ne dit plus qu'un sujet y a été suivie puis close. C'est ce que rattrape le dépliant
-« N sujets passés » du bandeau d'appartenance — sans lui, cette mémoire n'existerait plus nulle
-part.
+**3. L'entrelacement se lit dans le fil.** Une ligne de couleur longe les messages d'un même
+sujet : deux affaires menées de front avec la même personne se distinguent sans ouvrir aucune
+fiche, et un message sans sujet se voit comme tel.
 
 ---
 
 ## 14. La garde
 
-> ⚠️ **Le domaine reste commun aux deux canaux.** Ouverture de sujet, écoute, arrêt d'écoute,
-> détachement, ignorance, statuts : une seule implémentation.
+> ⚠️ **Le domaine reste commun aux deux canaux.** Lecture, affectation, déliaison, ignorance,
+> statuts : une seule implémentation.
 >
 > Ce qui diverge par canal est le **rendu** et le **geste** — jamais la fonction appelée. Un
 > swipe peut changer de libellé et de couleur ; il ne doit **jamais** changer de fonction.

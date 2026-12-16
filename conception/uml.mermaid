@@ -5,7 +5,7 @@
 %% visible d'un coup d'œil.
 %%
 %% Ne portent ici que les champs qui PORTENT UN COMPORTEMENT : appartenance,
-%% bornes, statuts, marqueurs dérivables. La liste complète des champs fait foi
+%% statuts, marqueurs dérivables. La liste complète des champs fait foi
 %% dans 02-modele-donnees.md — la recopier ici garantirait la divergence.
 
 classDiagram
@@ -54,9 +54,7 @@ classDiagram
     }
 
     class SubjectConversation {
-        <<liaison — porte les BORNES de l'écoute>>
-        +uuid anchor_message_id    « début — null = tout le fil »
-        +uuid closing_message_id   « fin — null = écoute active »
+        <<liaison — l'inventaire, sans borne>>
     }
 
     class Subject {
@@ -135,8 +133,6 @@ classDiagram
     Subject "1" --> "*" SubjectConversation
     Subject "0..1" <-- "*" Subject : proche de
     Conversation "1" --> "*" SubjectConversation
-    SubjectConversation "0..1" --> "1" Message : anchor
-    SubjectConversation "0..1" --> "1" Message : closing
 
     Subject "0..1" --> "*" Message : appartenance
     Subject "0..1" --> "*" Task
@@ -151,6 +147,6 @@ classDiagram
 
     note for SubjectConversation "Aucune contrainte d'unicité sur subject_id.\nLa poser interdirait le changement d'objet,\nl'extension à un second canal et le\nchangement d'adresse d'un interlocuteur.\n\nPlusieurs sujets simultanés : interdites par une\nRÈGLE MÉTIER V1, pas par le schéma — la lever\nne demande aucune migration."
 
-    note for Message "subject_id sur le MESSAGE, jamais sur la\nconversation : c'est ce qui rend l'écoute\ndémontable le jour où le pipeline IA décidera\nmessage par message."
+    note for Message "subject_id sur le MESSAGE, jamais sur la\nconversation : la lecture, ou le dirigeant,\ndécident message par message."
 
-    note for Subject "closed_at ne borne RIEN.\nAppartenance (bornes) et statut sont deux axes\nindépendants — les confondre ampute le périmètre\nd'un sujet quand on la valide."
+    note for Subject "closed_at ne borne RIEN.\nAppartenance (subject_id) et statut sont deux axes\nindépendants — les confondre ampute le périmètre\nd'un sujet quand on la valide."

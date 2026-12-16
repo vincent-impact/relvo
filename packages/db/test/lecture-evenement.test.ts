@@ -6,16 +6,16 @@ import {
   createTask,
   getLectureEvenement,
   ingestInboundWhatsApp,
-  openSubjectOnConversation,
   prisma,
   recevoirEmailEntrant,
   tenantDb,
 } from "../src/index";
 import { ChannelType } from "../src/generated/prisma/enums";
+import { ouvrirSujetSurMessage } from "./gestes";
 
-// L'ÉVÉNEMENT À LIRE (M31.10) — ce que la lecture d'un compte BASCULÉ lit de
-// la base : l'e-mail qui arrive, ou la salve de messagerie depuis la dernière
-// lecture. Et ce que la bascule change à la réception : plus d'écoute.
+// L'ÉVÉNEMENT À LIRE (M31.10) — ce que la lecture lit de la base : l'e-mail
+// qui arrive, ou la salve de messagerie depuis la dernière lecture. Et ce
+// qu'elle suppose de la réception : rien n'entre d'office dans un sujet.
 
 const MIN = 60_000;
 const ilYA = (minutes: number) => new Date(Date.now() - minutes * MIN);
@@ -115,26 +115,20 @@ const lire = (c: Compte, m: { id: string; conversationId: string }) =>
     fenetreSalveMs: FENETRE,
   });
 
-describe("à la réception : plus d'écoute", () => {
-  it("un message ne se range plus par l'écoute de sa conversation", async () => {
+describe("à la réception : rien n'entre d'office dans un sujet", () => {
+  it("un message ne rejoint pas de lui-même le sujet qui tient à sa conversation", async () => {
     const c = await compte();
     const m1 = await wa(c, "Une palette est bloquée.", 30);
-    await openSubjectOnConversation(c.db, {
-      conversationId: m1.conversationId,
-      anchorMessageId: m1.id,
-      title: "Palette",
-    });
+    await ouvrirSujetSurMessage(c.db, m1.id, { title: "Palette" });
     const m2 = await wa(c, "Autre chose : le RIB.", 5);
     expect(m2.subjectId).toBeNull();
   });
 
-  it("un groupe de messagerie n'a plus d'écoute non plus (M34.5) : son message entre sans sujet", async () => {
+  it("dans un groupe de messagerie non plus (M34.5) : son message entre sans sujet", async () => {
     const c = await compte();
     const o = { groupe: true, fil: "chat-equipe" };
     const m1 = await wa(c, "Qui récupère la palette ?", 30, o);
-    const sujet = await openSubjectOnConversation(c.db, {
-      conversationId: m1.conversationId,
-      anchorMessageId: m1.id,
+    const sujet = await ouvrirSujetSurMessage(c.db, m1.id, {
       title: "Palette",
     });
     const m2 = await wa(c, "Moi, à 14 h.", 5, o);
@@ -270,7 +264,7 @@ describe("getLectureEvenement — l'e-mail", () => {
     // Par e-mail, c'est le journal qui dit qu'un message a été lu.
     expect((await lire(c, m1)).declencheur.dejaLu).toBe(true);
     const m2 = await mail(c, { objet: "RE: Devis toiture", minutes: 30 });
-    // Même personne, même conversation — et aucune écoute ne l'a rangé.
+    // Même personne, même conversation — et rien ne l'a rangé d'office.
     expect(m2.conversationId).toBe(m1.conversationId);
     expect(m2.subjectId).toBeNull();
     const reponse = await lire(c, m2);

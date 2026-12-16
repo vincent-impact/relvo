@@ -5,7 +5,6 @@ import {
   type OutboundEmail,
   annulerDeliaison,
   appliquerLecture,
-  attachEmailConversationToSubject,
   attacherMessages,
   closeSubject,
   createFolder,
@@ -85,6 +84,23 @@ const sujetDe = async (c: Compte, id: string) =>
 const tacheDe = async (c: Compte, id: string) =>
   (await c.db.task.findFirstOrThrow({ where: { id } })).subjectId;
 
+/** Le sujet prend tout ce que la conversation a de libre. */
+async function toutAttacher(
+  c: Compte,
+  subjectId: string,
+  conversationId: string,
+) {
+  const libres = await c.db.message.findMany({
+    where: { conversationId, subjectId: null },
+    select: { id: true },
+  });
+  await attacherMessages(c.db, {
+    conversationId,
+    messageIds: libres.map((m) => m.id),
+    subjectId,
+  });
+}
+
 describe("délier", () => {
   it("sort du sujet les messages de la conversation, pièces et tâches avec eux — sans rien créer quand rien n'est vivant", async () => {
     const c = await compte();
@@ -94,7 +110,7 @@ describe("délier", () => {
       title: "Palette bloquée à Narbonne",
       createdByActor: "user",
     });
-    await attachEmailConversationToSubject(c.db, sujet.id, m1.conversationId);
+    await toutAttacher(c, sujet.id, m1.conversationId);
     const faite = await createTask(c.db, {
       title: "Appeler le dépôt",
       messageId: m1.id,
@@ -122,7 +138,7 @@ describe("délier", () => {
     expect(r).toMatchObject({
       sujetCree: null,
       actualiteReprise: false,
-      lien: { closingMessageId: null },
+      lien: true,
     });
     expect(r.messageIds.sort()).toEqual([m1.id, m2.id].sort());
     expect(await sujetDe(c, m1.id)).toBeNull();
@@ -159,7 +175,7 @@ describe("délier", () => {
       folderId: dossier.id,
       createdByActor: "user",
     });
-    await attachEmailConversationToSubject(c.db, sujet.id, m1.conversationId);
+    await toutAttacher(c, sujet.id, m1.conversationId);
     const tache = await createTask(c.db, {
       title: "Débloquer la palette",
       messageId: m1.id,
@@ -181,9 +197,9 @@ describe("délier", () => {
     expect(await tacheDe(c, tache.id)).toBe(ne.id);
     expect(
       await c.db.subjectConversation.findMany({
-        select: { subjectId: true, anchorMessageId: true },
+        select: { subjectId: true },
       }),
-    ).toEqual([{ subjectId: ne.id, anchorMessageId: m1.id }]);
+    ).toEqual([{ subjectId: ne.id }]);
   });
 
   it("crée un sujet quand l'actualité de la conversation portait le sujet quitté, et l'actualité le suit", async () => {
@@ -291,7 +307,7 @@ describe("délier", () => {
       title: "Palette bloquée à Narbonne",
       createdByActor: "user",
     });
-    await attachEmailConversationToSubject(c.db, sujet.id, m1.conversationId);
+    await toutAttacher(c, sujet.id, m1.conversationId);
     const tache = await createTask(c.db, {
       title: "Débloquer la palette",
       messageId: m1.id,
@@ -319,11 +335,9 @@ describe("délier", () => {
     expect(await c.db.subject.count()).toBe(1);
     expect(
       await c.db.subjectConversation.findMany({
-        select: { subjectId: true, anchorMessageId: true },
+        select: { subjectId: true },
       }),
-    ).toEqual([
-      { subjectId: sujet.id, anchorMessageId: r.lien.anchorMessageId },
-    ]);
+    ).toEqual([{ subjectId: sujet.id }]);
     expect(
       (
         await c.db.conversation.findFirstOrThrow({
@@ -357,9 +371,9 @@ describe("attacher", () => {
     expect(await tacheDe(c, tache.id)).toBe(r.subjectId);
     expect(
       await c.db.subjectConversation.findMany({
-        select: { subjectId: true, anchorMessageId: true },
+        select: { subjectId: true },
       }),
-    ).toEqual([{ subjectId: r.subjectId, anchorMessageId: m2.id }]);
+    ).toEqual([{ subjectId: r.subjectId }]);
   });
 
   it("sort un message du sujet qu'il portait, et délie ce sujet de la conversation s'il n'y porte plus rien", async () => {

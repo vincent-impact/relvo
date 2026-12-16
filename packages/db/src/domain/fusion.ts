@@ -55,8 +55,6 @@ const traceFusionSchema = z.object({
   liens: z.array(
     z.object({
       conversationId: z.uuid(),
-      anchorMessageId: z.uuid().nullable(),
-      closingMessageId: z.uuid().nullable(),
       createdAt: z.string(),
       /** Le sujet gardé n'avait pas de lien à cette conversation : la fusion lui en a donné un. */
       donne: z.boolean(),
@@ -243,8 +241,6 @@ export async function fusionnerSujets(
         questionsNees: ids(questionsNees),
         liens: liens.map((l) => ({
           conversationId: l.conversationId,
-          anchorMessageId: l.anchorMessageId,
-          closingMessageId: l.closingMessageId,
           createdAt: l.createdAt.toISOString(),
           donne: !dejaLiees.has(l.conversationId),
         })),
@@ -385,31 +381,10 @@ export async function annulerFusion(
           select: { id: true },
         });
         if (!conversation) continue;
-        const bornes = [l.anchorMessageId, l.closingMessageId].filter(
-          (id): id is string => !!id,
-        );
-        const presents = new Set(
-          bornes.length
-            ? ids(
-                await tx.message.findMany({
-                  where: { id: { in: bornes } },
-                  select: { id: true },
-                }),
-              )
-            : [],
-        );
         await tx.subjectConversation.create({
           data: {
             subjectId: trace.absorbe.id,
             conversationId: l.conversationId,
-            anchorMessageId:
-              l.anchorMessageId && presents.has(l.anchorMessageId)
-                ? l.anchorMessageId
-                : null,
-            closingMessageId:
-              l.closingMessageId && presents.has(l.closingMessageId)
-                ? l.closingMessageId
-                : null,
             createdAt: new Date(l.createdAt),
           } satisfies TenantCreate<Prisma.SubjectConversationUncheckedCreateInput> & {
             createdAt: Date;

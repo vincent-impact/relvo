@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { Envelope, Users, WhatsappLogo } from "@/components/shared/picto";
+import { Envelope, WhatsappLogo } from "@/components/shared/picto";
 import {
   Dialog,
   DialogContent,
@@ -11,14 +11,15 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-// Dialog « Ajouter une conversation » à un sujet (2026-07-24, item 4). La
-// création part TOUJOURS d'un sujet (décision produit) : on ajoute un
-// interlocuteur/fil à ce sujet, jamais une conversation flottante.
+// Dialog « Ajouter une conversation » à un sujet : ÉCRIRE À QUELQU'UN D'AUTRE
+// à propos de ce sujet. On ajoute un interlocuteur au sujet, jamais une
+// conversation flottante, et aucun message n'y entre par ce geste.
 //
-//   • E-mail   → une VRAIE nouvelle conversation est créée (objet = celui saisi,
-//     défaut = titre du sujet) et rattachée au sujet.
-//   • WhatsApp → on n'OUVRE qu'un fil DÉJÀ existant (direct avec un contact, ou
-//     un groupe) et on le rattache : démarrer un nouveau fil WhatsApp est reporté.
+//   • E-mail   → la conversation avec ce contact (objet = celui saisi, défaut =
+//     titre du sujet) est liée au sujet.
+//   • WhatsApp → on n'OUVRE que le fil DÉJÀ existant avec un contact : démarrer
+//     un nouveau fil WhatsApp est reporté. Un GROUPE ne s'ajoute pas ici : on
+//     attache ses messages, choisis, depuis l'onglet Sujets de sa page.
 
 export type AddConvContact = {
   id: string;
@@ -26,7 +27,6 @@ export type AddConvContact = {
   email: string | null;
   phone: string | null;
 };
-export type AddConvGroup = { id: string; title: string };
 
 export type AddConversationSubmit =
   | {
@@ -35,8 +35,7 @@ export type AddConversationSubmit =
       subjectLine: string;
       channelId: string | null;
     }
-  | { kind: "whatsapp-contact"; contactId: string }
-  | { kind: "whatsapp-group"; conversationId: string };
+  | { kind: "whatsapp-contact"; contactId: string };
 
 type Channel = "email" | "whatsapp";
 
@@ -57,7 +56,6 @@ export function AddConversationDialog({
   availableChannels,
   forceChannel,
   contacts,
-  groups,
   boites = [],
   boiteParContact = {},
   pending = false,
@@ -72,7 +70,6 @@ export function AddConversationDialog({
    *  le sélecteur de canal disparaît, le dialog ne propose QUE ce canal. */
   forceChannel?: Channel;
   contacts: AddConvContact[];
-  groups: AddConvGroup[];
   /** Les boîtes e-mail connectées ; le choix ne se montre qu'à partir de deux. */
   boites?: AddConvBoite[];
   /** La boîte par laquelle chaque contact nous joint — la proposée par défaut. */
@@ -83,13 +80,10 @@ export function AddConversationDialog({
   const [channel, setChannel] = useState<Channel>(
     forceChannel ?? availableChannels[0] ?? "email",
   );
-  // Sous-mode WhatsApp : direct (contact) ou groupe.
-  const [waMode, setWaMode] = useState<"contact" | "group">("contact");
   const [contactId, setContactId] = useState<string | null>(null);
   // La boîte qui écrit : choisie à la main, sinon celle par laquelle le
   // contact nous joint, sinon la première (la plus ancienne) du compte.
   const [boiteChoisie, setBoiteChoisie] = useState<string | null>(null);
-  const [groupId, setGroupId] = useState<string | null>(null);
   const [subjectLine, setSubjectLine] = useState(subjectTitle);
   const [query, setQuery] = useState("");
 
@@ -103,10 +97,8 @@ export function AddConversationDialog({
   useEffect(() => {
     if (open && !wasOpen.current) {
       setChannel(forceChannel ?? availableChannels[0] ?? "email");
-      setWaMode("contact");
       setContactId(null);
       setBoiteChoisie(null);
-      setGroupId(null);
       setSubjectLine(subjectTitle);
       setQuery("");
     }
@@ -114,7 +106,6 @@ export function AddConversationDialog({
   }, [open, subjectTitle, availableChannels, forceChannel]);
 
   const isEmail = channel === "email";
-  const wantGroup = channel === "whatsapp" && waMode === "group";
 
   // Contacts éligibles : ceux qui portent l'identifiant du canal choisi.
   const eligibleContacts = useMemo(() => {
@@ -122,11 +113,6 @@ export function AddConversationDialog({
     const withId = contacts.filter((c) => (isEmail ? c.email : c.phone));
     return q ? withId.filter((c) => fold(c.name).includes(q)) : withId;
   }, [contacts, isEmail, query]);
-
-  const eligibleGroups = useMemo(() => {
-    const q = fold(query.trim());
-    return q ? groups.filter((g) => fold(g.title).includes(q)) : groups;
-  }, [groups, query]);
 
   // La boîte par laquelle le contact nous joint, si elle est connectée —
   // sinon la première (la plus ancienne) : jamais une boîte hors de la liste.
@@ -142,15 +128,12 @@ export function AddConversationDialog({
 
   const canSubmit =
     !pending &&
-    (wantGroup
-      ? groupId != null
-      : contactId != null && (!isEmail || subjectLine.trim().length > 0));
+    contactId != null &&
+    (!isEmail || subjectLine.trim().length > 0);
 
   function submit() {
     if (!canSubmit) return;
-    if (wantGroup && groupId) {
-      onSubmit({ kind: "whatsapp-group", conversationId: groupId });
-    } else if (contactId) {
+    if (contactId) {
       onSubmit(
         isEmail
           ? {
@@ -170,7 +153,7 @@ export function AddConversationDialog({
   const title = forceChannel
     ? forceChannel === "email"
       ? "Écrire un e-mail"
-      : "Écouter une conversation"
+      : "Ouvrir une conversation"
     : "Ajouter une conversation";
 
   return (
@@ -195,7 +178,6 @@ export function AddConversationDialog({
                     onClick={() => {
                       setChannel(c);
                       setContactId(null);
-                      setGroupId(null);
                       setQuery("");
                     }}
                     className={cn(
@@ -213,39 +195,10 @@ export function AddConversationDialog({
           </div>
         ) : null}
 
-        {/* WhatsApp : direct vs groupe. */}
-        {channel === "whatsapp" ? (
-          <div className="flex gap-2">
-            {(["contact", "group"] as const).map((m) => {
-              const active = waMode === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    setWaMode(m);
-                    setContactId(null);
-                    setGroupId(null);
-                    setQuery("");
-                  }}
-                  className={cn(
-                    "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[12.5px] font-semibold transition-colors",
-                    active
-                      ? "border-transparent bg-(--text-primary) text-white"
-                      : "border-(--border) bg-white text-(--text-secondary)",
-                  )}
-                >
-                  {m === "contact" ? "Contact direct" : "Groupe"}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
         {/* Recherche + liste des destinataires. */}
         <div>
           <label className="mb-1 block text-[12.5px] font-bold text-(--text-secondary)">
-            {wantGroup ? "Groupe" : "Destinataire"}
+            Destinataire
           </label>
           <div className="mb-2 flex items-center gap-2 rounded-xl border border-(--border) px-3">
             <Search
@@ -261,34 +214,7 @@ export function AddConversationDialog({
           </div>
 
           <div className="max-h-52 overflow-y-auto rounded-xl border border-(--border)">
-            {wantGroup ? (
-              eligibleGroups.length === 0 ? (
-                <p className="px-3 py-4 text-center text-[13px] text-(--text-tertiary)">
-                  Aucun groupe WhatsApp.
-                </p>
-              ) : (
-                eligibleGroups.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setGroupId(g.id)}
-                    className={cn(
-                      "flex w-full items-center gap-2.5 border-b border-(--border-light) px-3 py-2.5 text-left last:border-b-0",
-                      groupId === g.id
-                        ? "bg-(--blue-50)"
-                        : "active:bg-(--surface-2)",
-                    )}
-                  >
-                    <span className="grid size-8 flex-none place-items-center rounded-full bg-(--green-600) text-white">
-                      <Users className="size-[17px]" />
-                    </span>
-                    <span className="truncate text-[14px] font-semibold">
-                      {g.title}
-                    </span>
-                  </button>
-                ))
-              )
-            ) : eligibleContacts.length === 0 ? (
+            {eligibleContacts.length === 0 ? (
               <p className="px-3 py-4 text-center text-[13px] text-(--text-tertiary)">
                 {isEmail
                   ? "Aucun contact avec une adresse e-mail."

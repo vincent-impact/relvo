@@ -300,7 +300,6 @@ describe("appliquerLecture", () => {
     // La fiche du sujet liste la conversation.
     const liens = await listSubjectConversations(c.db, sujet.id);
     expect(liens.map((l) => l.conversationId)).toEqual([m1.conversationId]);
-    expect(liens[0]!.anchorMessageId).toBe(m1.id);
     // L'actualité se rattache au sujet, et commence aux messages lus.
     const conv = await prisma.conversation.findUniqueOrThrow({
       where: { id: m1.conversationId },

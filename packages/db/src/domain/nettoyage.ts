@@ -108,8 +108,8 @@ function sujetAEffacer(horizon: Date): Prisma.SubjectWhereInput {
 /**
  * Un message EXPIRÉ : daté d'avant l'horizon, porté par aucun sujet — ou par
  * un sujet qui s'efface au même passage —, sans pièce rangée dans un sujet qui
- * reste, qu'aucune écoute ne prend pour borne, et qui ne porte aucune tâche
- * ouverte — sauf celle qui se retire au même passage.
+ * reste, et qui ne porte aucune tâche ouverte — sauf celle qui se retire au
+ * même passage.
  */
 function messageExpire(
   horizon: Date,
@@ -133,8 +133,6 @@ function messageExpire(
           none: { subject: { is: { NOT: condamne } } },
         },
       },
-      { anchorFor: { none: { subject: { is: { NOT: condamne } } } } },
-      { closingFor: { none: { subject: { is: { NOT: condamne } } } } },
       { tasks: { none: tacheQuiRetient(horizonTaches) } },
     ],
   };
@@ -142,7 +140,7 @@ function messageExpire(
 
 /**
  * Une conversation E-MAIL qui ne garde rien : tous ses messages expirent (ou
- * elle n'en a déjà plus), aucun sujet qui reste ne l'écoute, aucune tâche
+ * elle n'en a déjà plus), aucun sujet qui reste n'y tient, aucune tâche
  * ouverte ne tient à elle, et — si elle est ignorée — elle n'a refusé aucun
  * courrier depuis l'horizon. Son dernier
  * message date d'avant l'horizon ; une conversation qui n'en a jamais eu doit

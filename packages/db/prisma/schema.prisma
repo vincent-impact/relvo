@@ -729,19 +729,15 @@ model Conversation {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 5ter. SubjectConversation — « ce sujet ÉCOUTE cette conversation », donc les
-// nouveaux messages lui reviennent (règle d'ancrage). L'écoute a DEUX bornes :
-// `anchorMessageId` (début) et `closingMessageId` (fin). Cf. invariant n°13bis.
-//
-//   • email    → écoute PERMANENTE : les deux bornes restent NULL, le sujet EST
-//                le fil, il balaie tout l'amont et le futur, un nouvel email le
-//                rouvre. On ne pose JAMAIS de borne sur un lien email.
-//   • WhatsApp → écoute BORNÉE : ancre à l'ouverture, borne de fin posée quand
-//                le sujet est validé/fermé (l'écoute s'arrête là).
+// 5ter. SubjectConversation — L'INVENTAIRE : « ce sujet tient à cette
+// conversation ». La fiche d'un sujet liste ses conversations par lui, la page
+// d'une conversation ses sujets. Le sujet y est EN COURS tant qu'il est
+// ouvert : c'est son statut qui le dit, le lien ne porte aucune borne.
 //
 // ⚠️ Cette table ne porte PAS l'appartenance des messages, qui vit sur
-// Message.subjectId. Deux liens, deux rôles distincts — c'est la seule
-// redondance assumée du modèle.
+// Message.subjectId, et rien n'entre dans un sujet par elle : la lecture, ou
+// le dirigeant, désignent les messages. Deux liens, deux rôles distincts —
+// c'est la seule redondance assumée du modèle.
 // ─────────────────────────────────────────────────────────────
 
 model SubjectConversation {
@@ -749,23 +745,11 @@ model SubjectConversation {
   accountId        String   @map("account_id") @db.Uuid
   subjectId        String   @map("subject_id") @db.Uuid
   conversationId   String   @map("conversation_id") @db.Uuid
-  /// DÉBUT de l'écoute. Les messages ANTÉRIEURS restent dans la conversation sans
-  /// appartenir au sujet. NULL = pas d'ancre = tout le fil (cas email : le sujet
-  /// EST le fil). Sur un fil WhatsApp, un swipe droite sur un message plus ancien
-  /// la fait REMONTER jusqu'à lui.
-  anchorMessageId  String?  @map("anchor_message_id") @db.Uuid
-  /// FIN de l'écoute — posée quand le sujet est validé/fermé (WhatsApp). Les
-  /// messages POSTÉRIEURS n'appartiennent plus au sujet et retombent orphelins.
-  /// NULL = écoute encore ouverte (ou lien email, jamais borné). Sans backfill :
-  /// une colonne ajoutée par M6ter, vide sur les liens existants.
-  closingMessageId String?  @map("closing_message_id") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at")
 
   account        Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
   subject        Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  anchorMessage  Message?     @relation("SubjectConversationAnchor", fields: [anchorMessageId], references: [id], onDelete: SetNull)
-  closingMessage Message?     @relation("SubjectConversationClosing", fields: [closingMessageId], references: [id], onDelete: SetNull)
 
   @@unique([subjectId, conversationId])
   @@index([accountId])
@@ -790,10 +774,9 @@ model Subject {
   folderId              String?                  @map("folder_id") @db.Uuid
   contactIds            String[]                 @default([]) @map("contact_ids") @db.Uuid
   status                SubjectStatus            @default(open)
-  /// Date de validation OU de fermeture — SIMPLE DATE (déclassée par M6ter). Elle
-  /// ne gouverne plus l'appartenance : ce sont les bornes d'écoute
-  /// (SubjectConversation.anchor/closing) qui disent quels messages sont dans le
-  /// sujet. Null tant que le sujet est ouvert. Cf. invariant n°13bis.
+  /// Date de validation OU de fermeture — une simple date. Elle ne gouverne
+  /// pas l'appartenance : `Message.subjectId` dit quels messages sont dans le
+  /// sujet. Null tant que le sujet est ouvert.
   closedAt              DateTime?                @map("closed_at")
   priority              Priority                 @default(normal)
   // Marqueur « En attente » (cumulable, distinct du statut) — posé par Relvo
@@ -943,8 +926,6 @@ model Message {
   tasks            Task[]
   actions          Action[]
   eventLogs        EventLog[]
-  anchorFor        SubjectConversation[] @relation("SubjectConversationAnchor")
-  closingFor       SubjectConversation[] @relation("SubjectConversationClosing")
   lastMessageOf    Conversation?         @relation("ConversationLastMessage")
 
   // Idempotence des webhooks : un provider rejoue ses livraisons. Un même

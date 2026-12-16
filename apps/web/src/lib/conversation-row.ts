@@ -104,9 +104,8 @@ export type ConversationRowData = {
   /** Le dirigeant y est mentionné dans un message non lu (M29.2). */
   mentioned: boolean;
   ignored: boolean;
-  /** Sujets écoutant encore ce fil — nomment la confirmation du swipe gauche. */
-  listeningSubjects: { id: string; title: string }[];
-  /** Les sujets en cours de la conversation : un badge de couleur chacun (M32.2). */
+  /** Les sujets en cours de la conversation : un badge de couleur chacun
+   *  (M32.2), et ils nomment la confirmation avant d'ignorer. */
   sujets: {
     id: string;
     title: string;
@@ -137,7 +136,6 @@ export function toConversationRowData(
     unreadCount: item.unreadCount,
     mentioned: item.mentioned,
     ignored: item.status === "ignored",
-    listeningSubjects: item.listeningSubjects,
     sujets: item.sujets,
     genre: item.genre,
     participants: item.participants,

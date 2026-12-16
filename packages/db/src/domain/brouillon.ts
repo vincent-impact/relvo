@@ -24,7 +24,7 @@ import {
 //
 //   • Une tâche « se répond » quand elle s'accomplit par un message au contact
 //     — réponse ou décision à communiquer — et qu'un fil sait la porter : le
-//     fil du message qui l'a fait naître, sinon le fil que le sujet écoute.
+//     fil du message qui l'a fait naître, sinon la conversation du sujet.
 //   • Le brouillon est rédigé À L'APPUI, dans le fil, jamais à la création de
 //     la tâche (`ecarts`, « Le brouillon se prépare à la première ouverture de
 //     la zone de rédaction ») ; un brouillon ouvert est réutilisé.
@@ -43,7 +43,8 @@ export const REPLYABLE_TASK_KINDS: readonly TaskKind[] = [
 
 /**
  * Le fil dans lequel chaque tâche se répond : celui du message qui l'a fait
- * naître, sinon le fil que le sujet écoute encore (le plus récent). Résolu en
+ * naître, sinon la conversation la plus récente à laquelle son sujet tient,
+ * si elle n'est pas ignorée. Résolu en
  * lot, en deux requêtes, pour les listes de tâches.
  */
 export async function resolveReplyTargets(
@@ -76,7 +77,7 @@ export async function resolveReplyTargets(
       candidates.map((t) => t.subjectId).filter((id): id is string => !!id),
     ),
   ];
-  const [messages, listenings] = await Promise.all([
+  const [messages, liens] = await Promise.all([
     messageIds.length
       ? db.message.findMany({
           where: {
@@ -89,7 +90,10 @@ export async function resolveReplyTargets(
       : Promise.resolve([]),
     subjectIds.length
       ? db.subjectConversation.findMany({
-          where: { subjectId: { in: subjectIds }, closingMessageId: null },
+          where: {
+            subjectId: { in: subjectIds },
+            conversation: { is: { status: ConversationStatus.active } },
+          },
           orderBy: { createdAt: "desc" },
           select: { subjectId: true, conversationId: true },
         })
@@ -97,7 +101,7 @@ export async function resolveReplyTargets(
   ]);
   const byMessage = new Map(messages.map((m) => [m.id, m.conversationId]));
   const bySubject = new Map<string, string>();
-  for (const l of listenings) {
+  for (const l of liens) {
     if (!bySubject.has(l.subjectId))
       bySubject.set(l.subjectId, l.conversationId);
   }

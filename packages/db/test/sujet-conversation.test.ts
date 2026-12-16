@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   ChannelType,
   SubjectStatus,
-  attachEmailConversationToSubject,
   createAttachment,
   enrichSubjects,
   getSubjectDetail,
   closeSubject,
-  createSubject,
   ignoreConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
@@ -20,14 +18,9 @@ import {
 } from "../src/index";
 import { ouvrirSujetSurConversation, ouvrirSujetSurMessage } from "./gestes";
 
-// M6ter — l'ÉCOUTE d'un sujet sur une conversation, à deux bornes. Ce fichier
-// verrouille l'asymétrie centrale (invariant n°13bis) :
-//
-//   • email    → le sujet EST le fil : ouvrir balaie TOUT (amont compris), aucune
-//     borne, un nouvel email ROUVRE. Le seul geste qui le fait taire est
-//     `ignoreConversation`.
-//   • WhatsApp → écoute bornée : ancre au message, borne de fin à la clôture, un
-//     swipe droite sur un message plus ancien REMONTE l'ancre.
+// UN SUJET ET SES CONVERSATIONS — le lien d'inventaire ne fait rien entrer :
+// un message arrive sans sujet, quel que soit l'état du sujet qui tient à sa
+// conversation, et les pièces suivent leur message.
 
 async function makeAccount(email: string) {
   const account = await prisma.account.create({
@@ -68,21 +61,6 @@ function mailInto(
   });
 }
 
-function waInto(
-  db: ReturnType<typeof tenantDb>,
-  channelId: string,
-  externalId: string,
-  content: string,
-) {
-  return ingestInboundWhatsApp(db, {
-    channelId,
-    externalId,
-    externalThreadId: "chat-karim",
-    senderRaw: "33600000010@s.whatsapp.net",
-    content,
-  });
-}
-
 function groupeInto(
   db: ReturnType<typeof tenantDb>,
   channelId: string,
@@ -98,10 +76,6 @@ function groupeInto(
     content,
   });
 }
-
-// ─────────────────────────────────────────────────────────────
-// Email — le sujet EST le fil
-// ─────────────────────────────────────────────────────────────
 
 describe("les pièces jointes suivent leur message dans le sujet", () => {
   async function filAvecPieces(email: string) {
@@ -186,91 +160,15 @@ describe("les pièces jointes suivent leur message dans le sujet", () => {
   });
 });
 
-describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
-  it("les SIX messages d'un fil rejoignent le sujet (fin du balayage partiel)", async () => {
-    const { db, emailChannel } = await makeAccount("mail-sweep@test.fr");
-    const msgs = [];
-    for (let i = 1; i <= 6; i++) {
-      const m = await mailInto(
-        db,
-        emailChannel.id,
-        `m-${i}`,
-        `Message ${i}`,
-        i === 1 ? "Livraison sauce blanche" : "Re: Livraison sauce blanche",
-      );
-      msgs.push(m.message);
-    }
-    const conversationId = msgs[0]!.conversationId;
-
-    const subject = await ouvrirSujetSurConversation(db, conversationId);
-
-    for (const m of msgs) {
-      const after = await db.message.findFirst({ where: { id: m.id } });
-      expect(after?.subjectId).toBe(subject.id);
-    }
-    // Un lien email n'a JAMAIS d'ancre : le sujet EST le fil.
-    const link = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    expect(link?.anchorMessageId).toBeNull();
-    expect(link?.closingMessageId).toBeNull();
-  });
-
-  it("ouvrir depuis un message du milieu balaie AUSSI tout le fil (email)", async () => {
-    const { db, emailChannel } = await makeAccount("mail-mid@test.fr");
-    const a = await mailInto(db, emailChannel.id, "a", "1");
-    const b = await mailInto(
-      db,
-      emailChannel.id,
-      "b",
-      "2",
-      "Re: Livraison sauce blanche",
-    );
-
-    // Entrée par message, mais canal email → délègue au fil entier.
-    const subject = await ouvrirSujetSurMessage(db, b.message.id);
-
-    const aAfter = await db.message.findFirst({ where: { id: a.message.id } });
-    expect(aAfter?.subjectId).toBe(subject.id);
-  });
-
-  it("rattacher un fil email à un sujet existant balaie tout le fil", async () => {
-    const { db, emailChannel } = await makeAccount("mail-attach@test.fr");
-    const a = await mailInto(db, emailChannel.id, "at-1", "1");
-    const b = await mailInto(
-      db,
-      emailChannel.id,
-      "at-2",
-      "2",
-      "Re: Livraison sauce blanche",
-    );
-    const subject = await createSubject(db, {
-      title: "Sujet existant",
-      contactIds: [],
-      createdByActor: "user",
-    });
-
-    await attachEmailConversationToSubject(
-      db,
-      subject.id,
-      a.message.conversationId,
-    );
-
-    for (const m of [a, b]) {
-      const after = await db.message.findFirst({ where: { id: m.message.id } });
-      expect(after?.subjectId).toBe(subject.id);
-    }
-  });
-
-  it("ignorer un fil email le fait taire : un nouvel email ne ROUVRE plus", async () => {
-    const { db, emailChannel } = await makeAccount("mail-ignore@test.fr");
+describe("rien n'entre d'office dans un sujet", () => {
+  it("e-mail : la suite d'un fil qu'un sujet porte arrive sans sujet, et ne le rouvre pas", async () => {
+    const { db, emailChannel } = await makeAccount("mail-suite@test.fr");
     const first = await mailInto(db, emailChannel.id, "i1", "Bonjour");
     const subject = await ouvrirSujetSurConversation(
       db,
       first.message.conversationId,
     );
     await closeSubject(db, subject.id);
-    await ignoreConversation(db, first.message.conversationId);
 
     const reply = await mailInto(
       db,
@@ -279,64 +177,40 @@ describe("email : ouvrir un sujet balaie le fil ENTIER", () => {
       "Relance",
       "Re: Livraison sauce blanche",
     );
-    // La source est en sourdine → orphelin, et le sujet reste fermé.
     expect(reply.message.subjectId).toBeNull();
     const still = await db.subject.findFirst({ where: { id: subject.id } });
     expect(still?.status).toBe(SubjectStatus.closed);
   });
-});
 
-// ─────────────────────────────────────────────────────────────
-// Groupe WhatsApp — écoute bornée (l'écoute ne vit plus que là, M31.11)
-// ─────────────────────────────────────────────────────────────
-
-describe("Groupe WhatsApp : bornes de fin posées au statut", () => {
-  it("valider POSE la borne (= dernier couvert) ; rouvrir l'efface ; plus rien n'entre d'office (M34.5)", async () => {
+  it("groupe : valider puis rouvrir le sujet ne touche pas au lien, et un message entre sans sujet", async () => {
     const { db, waChannel } = await makeAccount("wa-close@test.fr");
     const m1 = await groupeInto(db, waChannel.id, "k1", "Bonjour");
     const m2 = await groupeInto(db, waChannel.id, "k2", "Encore");
     const subject = await ouvrirSujetSurMessage(db, m1.message.id);
-    // m2 (ingéré avant le sujet) est balayé à l'ouverture : relire en base.
-    const m2Swept = await db.message.findFirst({
-      where: { id: m2.message.id },
-    });
-    expect(m2Swept?.subjectId).toBe(subject.id);
+    const liens = () =>
+      db.subjectConversation.count({ where: { subjectId: subject.id } });
+    expect(
+      (await db.message.findFirst({ where: { id: m2.message.id } }))?.subjectId,
+    ).toBe(subject.id);
+    expect(await liens()).toBe(1);
 
     await validateSubject(db, subject.id);
-    const link = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    // La borne de fin = le dernier message couvert (m2).
-    expect(link?.closingMessageId).toBe(m2.message.id);
-
-    // Écoute arrêtée → le message suivant est orphelin.
+    expect(await liens()).toBe(1);
     const m3 = await groupeInto(db, waChannel.id, "k3", "Après coup");
     expect(m3.message.subjectId).toBeNull();
 
-    // Rouvrir efface la borne — mais un message de groupe entre sans sujet :
-    // c'est la lecture qui dira s'il rejoint celui-ci.
     await reopenSubject(db, subject.id);
-    const resumed = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    expect(resumed?.closingMessageId).toBeNull();
+    expect(await liens()).toBe(1);
     const m4 = await groupeInto(db, waChannel.id, "k4", "Ça repart");
     expect(m4.message.subjectId).toBeNull();
   });
 
-  it("ignorer un groupe WhatsApp ne pose aucune borne ; réactivé, ses messages entrent sans sujet (M34.5)", async () => {
+  it("ignorer un groupe laisse le sujet ouvert ; réactivé, ses messages entrent sans sujet", async () => {
     const { db, waChannel } = await makeAccount("wa-pause@test.fr");
     const m1 = await groupeInto(db, waChannel.id, "p1", "Bonjour");
     const subject = await ouvrirSujetSurMessage(db, m1.message.id);
 
     await ignoreConversation(db, m1.message.conversationId);
-    const m2 = await groupeInto(db, waChannel.id, "p2", "Pendant la sourdine");
-    expect(m2.message.subjectId).toBeNull();
-    // PAUSE : aucune borne posée, le sujet reste ouvert.
-    const link = await db.subjectConversation.findFirst({
-      where: { subjectId: subject.id },
-    });
-    expect(link?.closingMessageId).toBeNull();
     const stillOpen = await db.subject.findFirst({ where: { id: subject.id } });
     expect(stillOpen?.status).toBe(SubjectStatus.open);
 

@@ -2651,13 +2651,61 @@ partent sans l'attendre : `conversations.group_read_until` et `messages.folder_i
   production — entre les deux, la vérification de dérive de la CI est rouge, c'est attendu.
   Les deux bornes de l'écoute suivront la tranche de l'écoute.
 
+**La deuxième tranche — l'écoute (2026-12-16).** Le dirigeant a tranché les quatre points
+qu'elle demandait.
+
+- **« En cours » est le statut du sujet.** Un sujet est en cours sur une conversation tant qu'il
+  est ouvert. La ligne qui lie un sujet à une conversation reste — c'est l'inventaire : la fiche
+  d'un sujet y lit ses conversations, la page d'une conversation ses sujets — et perd ses deux
+  bornes. Valider ou fermer un sujet ne pose plus rien sur ses conversations.
+- **« Ajouter une conversation », sur la fiche d'un sujet, garde l'écriture** — un e-mail, ou
+  le fil de messagerie qui existe avec un contact — **et perd « attacher un groupe entier »** :
+  un groupe ne se donne plus en bloc à un sujet.
+- **« Classer cette conversation » ouvre la sélection de messages.** Il n'y a plus de message
+  d'ancrage : seuls les messages choisis rejoignent le sujet, nouveau ou existant.
+- **Ce que le dirigeant écrit depuis son téléphone est lu dès l'envoi**, à une personne comme
+  dans un groupe, au prix d'une lecture de plus (la proposition du même nom, plus bas).
+
+**Ce qui part avec elle.** Dans le domaine : le balayage d'une conversation vers un sujet,
+l'ouverture d'un sujet « à partir de ce message », l'attache d'une conversation entière et celle
+d'un groupe depuis un message, la reprise et l'arrêt d'une écoute, la réparation des ancres,
+l'option qui faisait rejoindre une écoute à un message créé ; trois types d'événement ne
+s'écrivent plus (`anchorMoved`, `listeningClosed`, `listeningResumed`), les lignes déjà au
+journal restent. À l'écran : le mode « groupe » de « Ajouter une conversation », le bouton
+« Ignorer » du dialogue de classement, la mention « écoute encore ce fil ». Un message n'entre
+plus dans un sujet que par trois voies : la lecture, le geste qui attache des messages choisis,
+la réponse à une tâche.
+
+**Ce qui change pour le dirigeant, au-delà des quatre points.**
+
+- **L'avertissement avant d'ignorer** nomme les sujets **ouverts** de la conversation — avant,
+  ceux dont la borne de fin était vide, donc aussi des sujets validés.
+- **Répondre à une tâche sans message** vise la conversation active la plus récente du sujet —
+  avant, celle que le sujet écoutait encore.
+- **Le nettoyage ne retient plus un message parce qu'il servait de borne** : sans sujet, il
+  expire comme les autres.
+- **Attacher des messages complète leurs pièces** tout de suite, comme le faisait l'ouverture
+  d'une écoute ; ajouter à un sujet une conversation ignorée la réactive et **relit ce qu'elle
+  a manqué**.
+
+**L'ordre, pour les deux bornes** : cette version ne nomme plus `anchor_message_id` ni
+`closing_message_id` ; la migration qui les retire de `subject_conversations` part dans un
+second déploiement — entre les deux, la vérification de dérive de la CI est rouge, c'est
+attendu.
+
+**Laissé.** `03-cas-usage.md` est repris sur les cas que l'écoute portait (B, C, D, K, M, S,
+V, W ; T est supprimé), pas récrit en entier : il raconte encore, par endroits, un produit où
+le dirigeant range plus à la main que Relvo ne le fait aujourd'hui.
+
 ---
 
 ## Propositions
 
 ### Lire ce que le dirigeant écrit depuis son téléphone à une personne, dès l'envoi
 
-**`proposé`** · Trouvé en construisant M34.6, le 2026-12-15.
+**`tranché`** par le dirigeant · Le 2026-12-16 : oui, « au prix d'une lecture en plus ». Trouvé
+en construisant M34.6, le 2026-12-15 ; livré avec la tranche de l'écoute — le webhook de
+l'agrégateur passe tout envoi fait depuis le téléphone à `trierConversation`.
 
 `05 §1.2` et `§4.1` disent qu'un message écrit depuis le téléphone « se lit comme une réponse
 envoyée depuis Relvo ». C'est vrai dans un groupe. Dans une conversation **avec une personne**,

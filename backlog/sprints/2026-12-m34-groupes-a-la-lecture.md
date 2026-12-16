@@ -14,10 +14,8 @@
 > tarif différé, six sujets au plus par compte. Relvo désigne les messages qui rejoignent le
 > sujet ; une tâche suit le sien.
 >
-> **M34.4 et M34.5 sont partis ensemble**, et il faut le savoir avant de toucher à l'un : un
-> sujet né de la lecture tient ses messages par une ligne sans borne de fin, ce que l'ancien
-> modèle appelait « écouter » (`ecarts`, « La lecture des groupes et la fin de l'entrée
-> d'office partent ensemble »). `createMessage` ne lit donc plus l'écoute.
+> **M34.4 et M34.5 sont partis ensemble** (`ecarts`, « La lecture des groupes et la fin de
+> l'entrée d'office partent ensemble ») : plus rien n'entre d'office dans un sujet.
 >
 > **La mesure (M34.3)** : trois passes de trois jours sur les comptes des testeurs, la même
 > fenêtre (`--jusqua 2026-12-15T19:18:25.000Z --jours 3`). Le coût tient ; 21 sujets contre 6
@@ -33,19 +31,17 @@
 >   contexte, les précédents, les commandes `groupes:juger` et `groupes:lire`.
 >   `trierConversation` n'est plus qu'un aiguillage ; `domain/structuration.ts` est devenu
 >   `domain/fiche-sujet.ts`. Rien ne change dans ce que Relvo fait.
-> - **À faire : l'écoute.** Elle n'agit plus, mais elle porte encore un sens : la borne de fin
->   vide d'un sujet sur une conversation dit qu'il y est « en cours » (la liste, l'onglet
->   Sujets, le brouillon, l'avertissement avant d'ignorer). Avant de la retirer, il faut dire ce
->   qui le dira à sa place, et ce que deviennent trois gestes : « Ajouter une conversation »
->   sur la fiche d'un sujet, « Classer cette conversation » et son message d'ancrage, la borne
->   posée quand on valide ou ferme un sujet. **Au dirigeant de trancher** — rien n'est touché.
+> - **Faite : l'écoute**, sur quatre décisions du dirigeant (2026-12-16). Un sujet est « en
+>   cours » sur une conversation tant qu'il est **ouvert** ; la ligne `SubjectConversation`
+>   n'est plus qu'un inventaire, sans borne. « Ajouter une conversation » ne sert plus qu'à
+>   écrire depuis le sujet ; « Classer » ouvre la sélection de messages ; valider ou fermer ne
+>   pose plus rien. Un message entre dans un sujet par la lecture, par `attacherMessages`, ou
+>   par la réponse à une tâche — rien d'autre. Tout envoi fait depuis le téléphone est lu dès
+>   l'envoi (`trierConversation`, dans le webhook de l'agrégateur).
 > - **En cours : les colonnes**, en deux déploiements. `group_read_until` et
->   `Message.folder_id` sont retirées : le code ne les nomme plus, le repère des groupes est
->   repris dans `lecture_until`, les deux colonnes sont sorties de la base. **Reste** : les
->   deux bornes de l'écoute, qui attendent la tranche d'avant.
->
-> **En attente du dirigeant** : lire à l'envoi ce qu'il écrit depuis son téléphone à une
-> personne (`ecarts`, proposition du même nom).
+>   `Message.folder_id` sont retirées. **Reste** : la migration qui retire les deux bornes
+>   (`anchor_message_id`, `closing_message_id`) de `subject_conversations` — le code ne les
+>   nomme plus ; tant qu'elle n'est pas partie, la vérification de dérive de la CI est rouge.
 
 ## Ce que le banc sait, et ne sait pas
 
