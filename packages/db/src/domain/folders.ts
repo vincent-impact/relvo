@@ -579,7 +579,7 @@ export async function deleteFolder(db: TenantDb, id: string) {
 // Les domaines PROPOSÉS PAR LE COURRIER (M17.10, 05 §9.6, 04 §10)
 // ─────────────────────────────────────────────────────────────
 //
-// Relvo ne crée jamais un domaine : quand aucun ne convient, la structuration
+// Relvo ne crée jamais un domaine : quand aucun ne convient, la lecture
 // pose un `proposedFolder` sur le sujet. Dès que plusieurs sujets partagent
 // la même proposition, Relvo suggère de créer le domaine et d'y ranger ces
 // sujets — un geste, par la même fonction que la Mémoire. La proposition

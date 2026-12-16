@@ -10,8 +10,8 @@ import type {
 //
 // Un seul contrat de courrier entrant, un seul contrat d'envoi, deux
 // implémentations : l'agrégateur (`server/unipile/`) et le relais Gmail
-// (`server/gmail/`). Tout ce qui suit la réception — rangement, écoute, tri,
-// relecture, pièces jointes, lecture à la connexion par tranches — est le même
+// (`server/gmail/`). Tout ce qui suit la réception — rangement, lecture,
+// pièces jointes, lecture à la connexion par tranches — est le même
 // code quel que soit le fournisseur ; il ne voit que ces types.
 //
 // La forme PIVOT d'un courrier est celle du domaine : chaque fournisseur

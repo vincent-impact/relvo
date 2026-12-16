@@ -70,11 +70,7 @@ export async function sendWhatsAppReplyAction(
     if (input.subjectId) revalidatePath(`/sujets/${input.subjectId}`);
     revalidatePath("/conversations/[id]", "page");
     // Comme l'e-mail : Relvo relit après l'envoi, hors du chemin de la réponse.
-    await relireApresEnvoi(
-      input.subjectId ?? null,
-      result.data.id,
-      input.conversationId ?? null,
-    );
+    await relireApresEnvoi(result.data.id);
   }
   return result;
 }

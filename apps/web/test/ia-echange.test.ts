@@ -54,7 +54,6 @@ const compte: CompteContexte = {
       ),
   })),
   preferencesObservees: "Garde les tâches de réponse.",
-  sujetsOuverts: [],
 };
 
 const brief: BriefCompte = {

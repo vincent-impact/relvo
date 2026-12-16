@@ -78,7 +78,7 @@ export type DonneesGroupes = {
   }[];
   /** Ce que la production a fait des groupes sur la même fenêtre — des comptes, jamais un contenu. */
   production: {
-    /** Tri, structuration, relecture, sur un message de groupe. */
+    /** Les appels de la réception, sur un message de groupe. */
     appels: number;
     eur: number;
     tachesCreees: number;
@@ -105,7 +105,17 @@ function parLots<T>(items: T[], taille: number): T[][] {
   return lots;
 }
 
-const SOLLICITATIONS = new Set(["tri", "structuration", "relecture"]);
+/**
+ * Les appels de la RÉCEPTION au journal : la lecture, et — tant qu'une
+ * fenêtre de sept jours peut encore les atteindre — ceux du chemin qu'elle a
+ * remplacé.
+ */
+const SOLLICITATIONS = new Set([
+  "lecture",
+  "tri",
+  "structuration",
+  "relecture",
+]);
 
 export async function chargerGroupes(
   db: LecteurGroupes,

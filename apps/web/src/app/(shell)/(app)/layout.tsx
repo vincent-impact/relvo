@@ -35,7 +35,7 @@ export default async function AppLayout({
   // Le badge du bouton Relvo : les ÉCHANGES de Relvo qui attendent une
   // réponse (invariant 36, 05 §11.12) — pas les questions une à une : la
   // prise en main est un seul échange. Compté à chaque rendu, sans cache : une
-  // question naît aussi hors de toute action de l'écran (une structuration,
+  // question naît aussi hors de toute action de l'écran (une lecture,
   // le rattrapage), et un badge en retard est un badge faux.
   const db = tenantDb(account.id);
   // Relvo lit le courrier : le disque du dock RESPIRE, d'où qu'on soit — le

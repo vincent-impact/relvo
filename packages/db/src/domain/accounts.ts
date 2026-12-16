@@ -14,7 +14,7 @@ import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 
 /**
  * L'assistant est-il actif sur ce compte ? Gouverne TOUT ce que Relvo fait de
- * lui-même — le tri à l'arrivée, la structuration, la relecture, l'échange.
+ * lui-même — la lecture du courrier à l'arrivée, le brouillon, l'échange.
  * Vrai par défaut, et rallumé quand l'accès s'ouvre (`activateAccount`) : un
  * compte qui démarre a son assistant, personne n'a d'interrupteur à trouver.
  */

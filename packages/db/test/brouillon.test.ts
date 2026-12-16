@@ -3,13 +3,11 @@ import {
   Actor,
   ChannelType,
   EVENT_TYPES,
-  applyTriageMatter,
   createDraftReply,
   createTask,
   enrichTasks,
   getDraftProjection,
   ingestInboundEmail,
-  logTriageFailure,
   prisma,
   readDraftSources,
   resolveReplyTargets,
@@ -17,6 +15,7 @@ import {
   sendEmailReply,
   tenantDb,
 } from "../src/index";
+import { sujetSurMessage } from "./gestes";
 
 // M7 tranche 7 — le BROUILLON et la CORRESPONDANCE À L'ENVOI. Ce que le
 // brouillon lit (la fiche, la tâche, le fil cible, un brouillon déjà ouvert),
@@ -71,11 +70,11 @@ async function sujetAvecTaches(
       "Deux options : 8 ou 12 m³. Pouvez-vous confirmer avant vendredi ?",
     receivedAt: new Date("2026-09-15T13:00:00Z"),
   });
-  const applied = await applyTriageMatter(db, {
-    conversationId: message.conversationId,
-    messageId: message.id,
-    title: "Remplacement de la chambre froide",
-  });
+  const applied = await sujetSurMessage(
+    db,
+    message.id,
+    "Remplacement de la chambre froide",
+  );
   const repondre = await createTask(db, {
     subjectId: applied.subjectId,
     messageId: message.id,
@@ -381,20 +380,5 @@ describe("les sources du brouillon", () => {
     expect(readDraftSources(null)).toEqual([]);
     const p = await getDraftProjection(db, repondre.id);
     expect(p.brouillonOuvert?.sources).toEqual([]);
-  });
-
-  it("un échec prévu du pipeline dit son motif dans le journal (tranche 8)", async () => {
-    const { db, channel } = await makeAccount("motif@test.fr");
-    const { message } = await sujetAvecTaches(db, channel.id);
-    await logTriageFailure(db, {
-      conversationId: message.conversationId,
-      messageId: message.id,
-      error: "plafond atteint",
-      cause: "plafond-sortie",
-    });
-    const echec = await db.eventLog.findFirst({
-      where: { eventType: EVENT_TYPES.triageFailed, messageId: message.id },
-    });
-    expect((echec?.metadata as { cause: string }).cause).toBe("plafond-sortie");
   });
 });

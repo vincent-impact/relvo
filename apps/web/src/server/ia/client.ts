@@ -82,10 +82,7 @@ import {
  * `benchmark-iag.md` et `scripts/cout-iag.py`.
  */
 export type Sollicitation =
-  | "tri" // A1–A6 : verdict sur une conversation orpheline
-  | "structuration" // A2–A6 : situation, tâches, contact d'un sujet nouveau
-  | "relecture" // A7 : message entrant sur un sujet suivi
-  | "lecture" // M31 : un e-mail ou une salve, cinq questions en un appel
+  | "lecture" // M31, M34 : un e-mail, une salve ou un groupe, cinq questions en un appel
   | "etiquette-piece-jointe" // A9
   | "brouillon" // B1
   | "resume-piece-jointe" // B2
@@ -451,7 +448,7 @@ export function classify<T>(options: OptionsObjet<T>): Promise<ResultatIa<T>> {
 }
 
 /**
- * Tier EXTRACTION STRUCTURÉE — tri, structuration, relecture : la conformité
+ * Tier EXTRACTION STRUCTURÉE — la lecture en cinq questions : la conformité
  * au schéma est la seule exigence non négociable de la chaîne, ces sorties
  * écrivent en base sans revue humaine (`05 §10.5`). Ce tier n'est JAMAIS
  * dégradé par le disjoncteur (`05 §10.6`).

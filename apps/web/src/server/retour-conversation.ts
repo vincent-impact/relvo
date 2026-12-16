@@ -12,7 +12,6 @@ import {
 import { after } from "next/server";
 import { tenantDb } from "@/lib/tenant-db";
 import { type Boite, fournisseurDe, rangerCourrier } from "@/server/courrier";
-import { relireApresSalve } from "@/server/ia/pipeline/relecture";
 import { trierConversation } from "@/server/ia/pipeline/tri";
 
 // LE RETOUR D'UNE CONVERSATION IGNORÉE (M25.10) — « ce qu'on ne lit plus se
@@ -48,8 +47,8 @@ export type BilanRetour = {
 type Relu = {
   retrouves: number;
   complet: boolean;
-  /** Le dernier message reçu entré — celui qui portera le tri ou la relecture. */
-  dernierEntrant: { id: string; subjectId: string | null } | null;
+  /** Le dernier message reçu entré — celui que la lecture reprendra. */
+  dernierEntrant: { id: string } | null;
 };
 
 async function relireMessagerie(
@@ -105,7 +104,7 @@ async function relireMessagerie(
     const r = await recevoirWhatsAppEntrant(db, relu.entrant);
     if (r.ecartee || !r.created) continue;
     retrouves += 1;
-    dernierEntrant = { id: r.message.id, subjectId: r.message.subjectId };
+    dernierEntrant = { id: r.message.id };
   }
   return { retrouves, complet, dernierEntrant };
 }
@@ -179,7 +178,7 @@ async function relireCourrier(
       const range = await rangerCourrier(db, boite, courrier, fournisseur);
       if (!range.created || !range.messageId) continue;
       retrouves += 1;
-      dernierEntrant = { id: range.messageId, subjectId: range.subjectId };
+      dernierEntrant = { id: range.messageId };
     }
     cursor = lu.cursor;
     if (!cursor) return { retrouves, complet: true, dernierEntrant };
@@ -213,23 +212,15 @@ export async function relireLeTrou(
   if (relu.complet) {
     await closeUnimportedGap(db, conversationId, { recovered: relu.retrouves });
   }
-  // Ce qui vient d'entrer se lit comme un message qui arrive : la relecture du
-  // sujet qui l'a capté, sinon le tri — après la réponse, avec leur salve.
+  // Ce qui vient d'entrer se lit comme un message qui arrive — après la
+  // réponse, avec sa salve.
   const dernier = relu.dernierEntrant;
   if (dernier) {
     after(async () => {
-      const resultat = dernier.subjectId
-        ? await relireApresSalve({
-            accountId,
-            subjectId: dernier.subjectId,
-            conversationId,
-            messageId: dernier.id,
-          })
-        : await trierConversation({
-            accountId,
-            conversationId,
-            messageId: dernier.id,
-          });
+      const resultat = await trierConversation({
+        accountId,
+        messageId: dernier.id,
+      });
       console.info("[retour] lu", { accountId, conversationId, ...resultat });
     });
   }

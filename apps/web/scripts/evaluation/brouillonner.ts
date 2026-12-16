@@ -62,7 +62,7 @@ async function brouillonner(
   const premier = cas.messages[0];
   const dernier = cas.messages[cas.messages.length - 1];
   const { system, prompt } = contexteBrouillon({
-    compte: { ...compte, sujetsOuverts: [] },
+    compte,
     domaine: null,
     sujet: {
       reference: cas.verite.reference ?? "SUB-NOUVEAU",

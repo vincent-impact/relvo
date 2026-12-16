@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   EVENT_TYPES,
-  applyTriageMatter,
   closeSubject,
   completeTask,
   createAttachment,
@@ -19,6 +18,7 @@ import {
   tenantDb,
   validateSubject,
 } from "../src/index";
+import { sujetSurMessage } from "./gestes";
 
 // LE NETTOYAGE. Ce que ce fichier tient : un message qu'aucun sujet ne porte
 // expire à trente jours, texte et pièces, et rien de ce qu'un sujet porte ne
@@ -123,11 +123,7 @@ describe("l'expiration", () => {
     // Vieux, mais porté par un sujet : il compte, il reste.
     const porte = await courrier(c, "Devis hotte", 90);
     const clePortee = await piece(c, porte.id, 4000);
-    await applyTriageMatter(c.db, {
-      conversationId: porte.conversationId,
-      messageId: porte.id,
-      title: "Devis hotte",
-    });
+    await sujetSurMessage(c.db, porte.id, "Devis hotte");
 
     const annonce = await simulerLeNettoyage(c.db, NOW);
     expect(annonce).toEqual({
@@ -171,11 +167,11 @@ describe("l'expiration", () => {
     const c = await compte();
     const plan = await courrier(c, "Plans", 60);
     const autre = await courrier(c, "Chantier", 5);
-    const { subjectId } = await applyTriageMatter(c.db, {
-      conversationId: autre.conversationId,
-      messageId: autre.id,
-      title: "Chantier Dupont",
-    });
+    const { subjectId } = await sujetSurMessage(
+      c.db,
+      autre.id,
+      "Chantier Dupont",
+    );
     const cle = await piece(c, plan.id, 500);
     await prisma.attachment.updateMany({
       where: { storageKey: cle },
@@ -218,12 +214,11 @@ describe("l'expiration", () => {
     const c = await compte();
     // Un fil de messagerie : un sujet écoute depuis le premier message…
     const demande = await whatsapp(c, "chat-client", 80);
-    const { subjectId } = await applyTriageMatter(c.db, {
-      conversationId: demande.conversationId,
-      messageId: demande.id,
-      title: "Commande traiteur",
-      anchorMessageId: demande.id,
-    });
+    const { subjectId } = await sujetSurMessage(
+      c.db,
+      demande.id,
+      "Commande traiteur",
+    );
     await validateSubject(c.db, subjectId);
     // … puis, le sujet validé, un message de plus, que rien ne porte.
     const bavardage = await whatsapp(c, "chat-client", 40);
@@ -359,11 +354,7 @@ describe("les tâches", () => {
   it("dans un sujet aussi : la tâche se retire, le message que le sujet porte reste", async () => {
     const c = await compte();
     const porte = await courrier(c, "Chantier Dupont", 80);
-    await applyTriageMatter(c.db, {
-      conversationId: porte.conversationId,
-      messageId: porte.id,
-      title: "Chantier Dupont",
-    });
+    await sujetSurMessage(c.db, porte.id, "Chantier Dupont");
     const t = await tache(c, porte.id, 80);
 
     expect(await nettoyerLeCompte(c.db, c.accountId, NOW)).toMatchObject({
@@ -378,11 +369,7 @@ describe("les tâches", () => {
 describe("l'effacement des sujets fermés", () => {
   async function sujetSur(c: Compte, objet: string, jours: number) {
     const m = await courrier(c, objet, jours);
-    const { subjectId } = await applyTriageMatter(c.db, {
-      conversationId: m.conversationId,
-      messageId: m.id,
-      title: objet,
-    });
+    const { subjectId } = await sujetSurMessage(c.db, m.id, objet);
     await createTask(c.db, { subjectId, title: `Tâche de ${objet}` });
     return { message: m, subjectId };
   }

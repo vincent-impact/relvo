@@ -238,16 +238,13 @@ export async function executerTranche(
         vues.push(c.conversationId);
         const r = await trierConversation({
           accountId: due.accountId,
-          conversationId: c.conversationId,
           messageId: c.messageId,
           lot,
         });
         salve.tries += 1;
         salve.cout += r.coutEur;
         if (r.issue === "ouvert") salve.ouverts += 1;
-        if (r.issue === "ignore" || r.issue === "bruit-deterministe") {
-          salve.ignores += 1;
-        }
+        if (r.issue === "bruit-deterministe") salve.ignores += 1;
       };
       // La première seule chauffe le cache ; ensuite, par groupes parallèles.
       const largeur = premiere ? 1 : RATTRAPAGE.parallele;

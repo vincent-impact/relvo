@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
 import {
   AbsorptionStatus,
@@ -15,46 +14,54 @@ import {
 import type { TenantDb, Tx } from "../tenant";
 import { contactDisplayName } from "./contacts";
 import { avecLaCitation, mentionsLisibles } from "./annuaire-messagerie";
-import { DomainError, assertFound } from "./errors";
+import { assertFound } from "./errors";
 import { arbreOrdonne, chaineDe } from "./folders";
 import { EVENT_TYPES, logEvent } from "./events";
-import {
-  createTask,
-  readTaskDecisions,
-  taskDecisionSchema,
-  taskMetadataSchema,
-  taskProvenanceSchema,
-} from "./tasks";
-import {
-  getSenderProfile,
-  type TriageAccountProjection,
-  type TriageMessageProjection,
-} from "./triage";
+import { readTaskDecisions } from "./tasks";
+import { getSenderProfile } from "./triage";
 
-// Domaine STRUCTURATION (M7, tranche 5 — M7.6, M7.18, M7.20) — ce que le
-// second appel LIT et ÉCRIT en base autour d'un sujet que le tri vient
-// d'ouvrir. Le pipeline (assemblage du contexte, appel, retenue de la
-// proposition) vit dans l'application ; ici ne vivent que les lectures et les
-// écritures, testées contre la base.
+// LA FICHE D'UN SUJET (M7, tranche 5) — ce que Relvo LIT d'un sujet, de son
+// dossier, de son contact et du compte avant de rédiger un brouillon ou de
+// répondre dans l'échange, et ce qu'il a le droit d'écrire sur la fiche d'un
+// contact. L'assemblage du contexte et l'appel vivent dans l'application ; ici
+// ne vivent que les lectures et les écritures, testées contre la base.
 //
-// Mêmes règles que le tri (`./triage`) :
 //   1. Les PROJECTIONS sont explicites, champ par champ — jamais une entité
 //      Prisma. Elles sont le miroir structurel des types du module de contexte.
-//   2. Écrire passe par les primitives du domaine (`createTask`), jamais à côté.
-//   3. Le journal porte la proposition intégrale (05 §9.1) et chaque tâche
-//      porte sa raison et sa provenance (02, Task).
-//
-// Et une règle propre à la structuration : UN CONTACT VÉRIFIÉ N'EST JAMAIS
-// RÉÉCRIT. Relvo complète la fiche qu'il a lui-même créée (statut `auto`) ;
-// sur une fiche que l'utilisateur a vérifiée, il ne pose que le rôle si
-// aucun n'est écrit — la correction l'emporte toujours (04 §10).
+//   2. UN CONTACT VÉRIFIÉ N'EST JAMAIS RÉÉCRIT. Relvo complète la fiche qu'il
+//      a lui-même créée (statut `auto`) ; sur une fiche que l'utilisateur a
+//      vérifiée, il ne pose que le rôle si aucun n'est écrit — la correction
+//      l'emporte toujours (04 §10).
 
 // ─────────────────────────────────────────────────────────────
-// La projection — ce que la structuration a le droit de lire
+// Les projections
 // ─────────────────────────────────────────────────────────────
+
+/** Miroir structurel de `CompteContexte` (application). */
+export type SheetAccountProjection = {
+  /** Le dirigeant, nommé comme tel — jamais présenté comme « l'entreprise ». */
+  dirigeant: string;
+  /** Raison sociale ; le compte n'en porte pas encore. */
+  entreprise: string | null;
+  /** Adresses des boîtes et numéros des messageries actifs : ce sur quoi le fil a été REÇU. */
+  messageries: string[];
+  secteurs: ("food" | "construction" | "other")[];
+  domaines: { nom: string; description: string | null }[];
+  instructionsGenerales: { titre: string; contenu: string }[];
+  preferencesObservees: string | null;
+};
+
+/** Miroir structurel de `MessageContexte` (application). */
+export type SheetMessageProjection = {
+  expediteur: string;
+  recuLe: string;
+  objet: string | null;
+  contenu: string;
+  sens: "entrant" | "sortant";
+};
 
 /** Miroir structurel de `TacheContexte` (application). */
-export type StructurationTaskProjection = {
+export type SheetTaskProjection = {
   titre: string;
   type: string;
   /** AAAA-MM-JJ ou null. */
@@ -67,7 +74,7 @@ export type StructurationTaskProjection = {
 };
 
 /** Miroir structurel de `SujetContexte` (application), plus ce que l'écriture doit savoir. */
-export type StructurationSubjectProjection = {
+export type SheetSubjectProjection = {
   id: string;
   reference: string;
   titre: string;
@@ -87,15 +94,15 @@ export type StructurationSubjectProjection = {
     echeance: string | null;
   };
   resume: string | null;
-  taches: StructurationTaskProjection[];
+  taches: SheetTaskProjection[];
   contacts: { nom: string; entreprise: string | null; role: string | null }[];
-  messages: (TriageMessageProjection & {
+  messages: (SheetMessageProjection & {
     piecesJointes: { nom: string; etiquette: string | null }[];
   })[];
 };
 
 /** Miroir structurel de `ContactContexte` (application), plus le statut — qui décide ce que Relvo a le droit d'écrire. */
-export type StructurationContactProjection = {
+export type SheetContactProjection = {
   id: string;
   statut: ContactStatus;
   /** Le nom n'en est pas un — une adresse, un numéro — : Relvo peut le déduire du message, quel que soit le statut. */
@@ -118,7 +125,7 @@ export type StructurationContactProjection = {
  * la couche Compte) : `chemin` la nomme, et chaque instruction ou document dit
  * de quel dossier de la chaîne il vient — du plus général au plus précis.
  */
-export type StructurationDomainProjection = {
+export type SheetDomainProjection = {
   id: string;
   nom: string;
   /** Les noms de la chaîne, sans Général, du premier niveau au dossier du sujet. */
@@ -133,46 +140,17 @@ export type StructurationDomainProjection = {
   }[];
 };
 
-/** Miroir structurel de `SujetClos` (application) : de quoi fabriquer une fiche de clôture sans appel. */
-export type ClosedSubjectProjection = {
-  reference: string;
-  titre: string;
-  domaine: string | null;
-  ouvertLe: string;
-  valideLe: string;
-  situationFinale: StructurationSubjectProjection["situation"];
-  resume: string | null;
-  tachesRealisees: StructurationTaskProjection[];
-  tachesEcartees: { titre: string }[];
-};
-
-export type PrecedentProjection = {
-  reference: string;
-  titre: string;
-  /** Rempli pour les plus proches seulement : la fiche de clôture se fabrique à partir de là. */
-  clos: ClosedSubjectProjection | null;
-};
-
 /** La FICHE d'un sujet, telle que les sollicitations la relisent : compte, domaine, sujet, contact. */
 export type SubjectSheetProjection = {
-  compte: TriageAccountProjection;
-  domaine: StructurationDomainProjection | null;
-  sujet: StructurationSubjectProjection;
+  compte: SheetAccountProjection;
+  domaine: SheetDomainProjection | null;
+  sujet: SheetSubjectProjection;
   /** Le premier contact du sujet — celui que le sujet a créé ou reconnu —, sinon null. */
-  contact: StructurationContactProjection | null;
-};
-
-export type StructurationProjection = SubjectSheetProjection & {
-  precedents: PrecedentProjection[];
+  contact: SheetContactProjection | null;
 };
 
 /** Derniers messages du sujet poussés dans sa fiche ; la fiche borne encore. */
-export const STRUCTURATION_LAST_MESSAGES = 5;
-/** Titres de sujets validés poussés comme précédents (05 §10.1 : tous les titres, seules les fiches des plus proches). */
-export const PRECEDENT_TITLES_MAX = 30;
-/** Fiches de clôture poussées, classées par proximité de titre. */
-export const PRECEDENT_SHEETS_MAX = 3;
-
+export const SHEET_LAST_MESSAGES = 5;
 const STATUT_LISIBLE: Record<SubjectStatus, "ouvert" | "validé" | "fermé"> = {
   open: "ouvert",
   validated: "validé",
@@ -194,7 +172,7 @@ export function projectTask(t: {
   status: TaskStatus;
   completedAt: Date | null;
   metadata?: unknown;
-}): StructurationTaskProjection {
+}): SheetTaskProjection {
   const decisions = readTaskDecisions(t.metadata).map((d) => ({
     question: d.question,
     reponse: d.reponse,
@@ -210,175 +188,6 @@ export function projectTask(t: {
   };
 }
 
-/**
- * Les mots d'un titre, prêts pour `to_tsquery` : lettres et chiffres seuls,
- * trois caractères au moins, joints par OU — un précédent qui partage un mot
- * fort du titre remonte, sans exiger qu'il les partage tous. Le dictionnaire
- * français de la base fait le reste (racines, mots vides).
- */
-export function titleSearchQuery(titre: string): string | null {
-  const mots = [
-    ...new Set(
-      titre
-        .toLowerCase()
-        .split(/[^\p{L}\p{N}]+/u)
-        .map((m) => m.trim())
-        .filter((m) => m.length >= 3),
-    ),
-  ].slice(0, 12);
-  return mots.length ? mots.join(" | ") : null;
-}
-
-/**
- * Les précédents d'un sujet (M7.18, 05 §10.1) : les sujets VALIDÉS du même
- * dossier — tous les titres, plafonnés —, et les fiches de clôture des plus
- * proches par recherche plein texte sur le titre (vecteur `search_vector`,
- * tenu par trigger). Sans dossier, pas de précédent : rien ne relie encore ce
- * sujet aux autres.
- */
-export async function findPrecedents(
-  db: TenantDb,
-  args: {
-    accountId: string;
-    subjectId: string;
-    folderId: string | null;
-    titre: string;
-  },
-): Promise<PrecedentProjection[]> {
-  if (!args.folderId) return [];
-
-  const memeFamille: Prisma.SubjectWhereInput = {
-    id: { not: args.subjectId },
-    status: SubjectStatus.validated,
-    folderId: args.folderId,
-  };
-
-  const titres = await db.subject.findMany({
-    where: memeFamille,
-    select: { id: true, reference: true, title: true },
-    orderBy: [{ resolvedAt: "desc" }, { reference: "desc" }],
-    take: PRECEDENT_TITLES_MAX,
-  });
-  if (titres.length === 0) return [];
-
-  // Classement par proximité de titre — une requête brute, hors de portée de
-  // l'ORM (`search_vector` est une colonne non supportée). Le filtre tenant
-  // est posé À LA MAIN : une requête brute ne passe pas par l'extension.
-  const requete = titleSearchQuery(args.titre);
-  const candidats = titres.map((t) => t.id);
-  const proches = requete
-    ? await db.$queryRaw<{ id: string }[]>`
-        SELECT s."id"
-        FROM "subjects" s, to_tsquery('french', ${requete}) q
-        WHERE s."account_id" = ${args.accountId}::uuid
-          AND s."id" IN (${Prisma.join(candidats.map((id) => Prisma.sql`${id}::uuid`))})
-          AND s."search_vector" @@ q
-        ORDER BY ts_rank_cd(s."search_vector", q) DESC, s."reference" DESC
-        LIMIT ${PRECEDENT_SHEETS_MAX}`
-    : [];
-  const prochesIds = proches.map((p) => p.id);
-
-  const [clos, taches, ecartees] = prochesIds.length
-    ? await Promise.all([
-        db.subject.findMany({
-          where: { id: { in: prochesIds } },
-          select: {
-            id: true,
-            reference: true,
-            title: true,
-            summary: true,
-            openedAt: true,
-            resolvedAt: true,
-            closedAt: true,
-            situationWhere: true,
-            situationNextStep: true,
-            situationWaitingFor: true,
-            situationDeadline: true,
-            folder: { select: { name: true } },
-          },
-        }),
-        db.task.findMany({
-          where: { subjectId: { in: prochesIds }, status: TaskStatus.done },
-          select: {
-            subjectId: true,
-            title: true,
-            kind: true,
-            startDate: true,
-            sourceActor: true,
-            status: true,
-            completedAt: true,
-          },
-        }),
-        db.eventLog.findMany({
-          where: {
-            subjectId: { in: prochesIds },
-            eventType: EVENT_TYPES.taskDeleted,
-          },
-          select: { subjectId: true, metadata: true },
-        }),
-      ])
-    : [[], [], []];
-
-  const closById = new Map<string, ClosedSubjectProjection>();
-  for (const s of clos) {
-    closById.set(s.id, {
-      reference: s.reference,
-      titre: s.title,
-      domaine: s.folder?.name ?? null,
-      ouvertLe: s.openedAt.toISOString(),
-      valideLe: (s.resolvedAt ?? s.closedAt ?? s.openedAt).toISOString(),
-      situationFinale: {
-        ouOnEnEst: s.situationWhere,
-        prochaineEtape: s.situationNextStep,
-        attente: s.situationWaitingFor,
-        echeance: jour(s.situationDeadline),
-      },
-      resume: s.summary,
-      tachesRealisees: taches
-        .filter((t) => t.subjectId === s.id)
-        .map(projectTask),
-      // Les tâches de Relvo que l'utilisateur a supprimées : le journal les
-      // conserve telles que proposées (`deleteTask`).
-      tachesEcartees: ecartees
-        .filter((e) => e.subjectId === s.id)
-        .map((e) => {
-          const p = (
-            e.metadata as { proposal?: Record<string, unknown> } | null
-          )?.proposal;
-          return p && p.sourceActor === Actor.ai && typeof p.title === "string"
-            ? { titre: p.title }
-            : null;
-        })
-        .filter((t): t is { titre: string } => t !== null),
-    });
-  }
-
-  return titres.map((t) => ({
-    reference: t.reference,
-    titre: t.title,
-    clos: closById.get(t.id) ?? null,
-  }));
-}
-
-/**
- * Charge tout ce que le profil « structuration » du contexte consomme, depuis
- * la base : la fiche du sujet (`loadSubjectSheet`) et ses précédents.
- */
-export async function getStructurationProjection(
-  db: TenantDb,
-  subjectId: string,
-): Promise<StructurationProjection> {
-  const sheet = await loadSubjectSheet(db, subjectId);
-  const precedents = await findPrecedents(db, {
-    accountId: sheet.accountId,
-    subjectId: sheet.sujet.id,
-    folderId: sheet.sujet.folderId,
-    titre: sheet.sujet.titre,
-  });
-  return { ...sheet, precedents };
-}
-
-/** Un message tel qu'une fiche le pousse au modèle. `include` attendu : `senderContact`, `attachments`. */
 export const SHEET_MESSAGE_INCLUDE = {
   senderContact: {
     select: { firstName: true, lastName: true, company: true },
@@ -408,7 +217,7 @@ export type SheetMessageRow = {
 export function projectSheetMessage(
   m: SheetMessageRow,
   interlocuteur: string,
-): StructurationSubjectProjection["messages"][number] {
+): SheetSubjectProjection["messages"][number] {
   const sortant = m.direction === MessageDirection.outgoing;
   const nom =
     m.senderName ??
@@ -434,8 +243,7 @@ export function projectSheetMessage(
  * La fiche d'un sujet, depuis la base : le compte avec ses instructions
  * générales, le domaine du sujet avec ses
  * instructions et documents lus, la fiche du sujet avec ses derniers messages,
- * la fiche de son contact. Partagée par la structuration et le brouillon ;
- * la relecture la reprendra.
+ * la fiche de son contact. C'est ce que le brouillon relit.
  */
 /**
  * Le COMPTE tel que les sollicitations le relisent — miroir de
@@ -450,8 +258,8 @@ export async function loadAccountProjection(
   accountId: string,
   folderId: string | null,
 ): Promise<{
-  compte: TriageAccountProjection;
-  domaine: StructurationDomainProjection | null;
+  compte: SheetAccountProjection;
+  domaine: SheetDomainProjection | null;
 }> {
   const account = assertFound(
     await db.account.findUnique({
@@ -540,7 +348,6 @@ export async function loadAccountProjection(
         })),
       instructionsGenerales,
       preferencesObservees: account.observedPreferences,
-      sujetsOuverts: [],
     },
     domaine: folder
       ? {
@@ -568,13 +375,13 @@ export async function loadAccountProjection(
   };
 }
 
-/** La fiche d'un CONTACT, telle que l'échange et la structuration la relisent. */
+/** La fiche d'un CONTACT, telle que l'échange et le brouillon la relisent. */
 export async function loadContactProjection(
   db: TenantDb,
   contactId: string,
   /** Un sujet à exclure de ses sujets ouverts — celui dont on lit la fiche. */
   excludeReference: string | null = null,
-): Promise<StructurationContactProjection> {
+): Promise<SheetContactProjection> {
   const contact = assertFound(
     await db.contact.findFirst({
       where: { id: contactId },
@@ -622,11 +429,7 @@ export async function loadContactProjection(
 export async function loadSubjectSheet(
   db: TenantDb,
   subjectId: string,
-  options: {
-    messages?: number;
-    /** Ne pousser dans la fiche que les messages ANTÉRIEURS à cet instant — la relecture sépare ainsi la fiche de ce qui vient d'arriver. */
-    messagesBefore?: Date;
-  } = {},
+  options: { messages?: number } = {},
 ): Promise<SubjectSheetProjection & { accountId: string }> {
   const subject = assertFound(
     await db.subject.findFirst({
@@ -666,14 +469,9 @@ export async function loadSubjectSheet(
       orderBy: [{ startDate: "asc" }, { createdAt: "asc" }],
     }),
     db.message.findMany({
-      where: {
-        subjectId,
-        ...(options.messagesBefore
-          ? { createdAt: { lt: options.messagesBefore } }
-          : {}),
-      },
+      where: { subjectId },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: options.messages ?? STRUCTURATION_LAST_MESSAGES,
+      take: options.messages ?? SHEET_LAST_MESSAGES,
       include: SHEET_MESSAGE_INCLUDE,
     }),
   ]);
@@ -788,7 +586,7 @@ export async function loadConversationSheet(
     db.message.findMany({
       where: { conversationId },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: options.messages ?? STRUCTURATION_LAST_MESSAGES,
+      take: options.messages ?? SHEET_LAST_MESSAGES,
       include: SHEET_MESSAGE_INCLUDE,
     }),
   ]);
@@ -841,194 +639,11 @@ export async function loadConversationSheet(
 }
 
 // ─────────────────────────────────────────────────────────────
-// L'écriture — ce que la structuration a le droit d'écrire
+// La fiche d'un contact, complétée par Relvo
 // ─────────────────────────────────────────────────────────────
 
-const dateIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const heure = z.string().regex(/^\d{2}:\d{2}$/);
-
-export const applyStructurationSchema = z.object({
-  subjectId: z.uuid(),
-  /** Le message qui a déclenché l'ouverture, rattaché aux tâches et au journal. */
-  messageId: z.uuid().optional().nullable(),
-  situation: z.object({
-    where: z.string().trim().max(500).nullable(),
-    nextStep: z.string().trim().max(500).nullable(),
-    waitingFor: z.string().trim().max(500).nullable(),
-    deadline: dateIso.nullable(),
-  }),
-  summary: z.string().trim().max(5000).nullable(),
-  tasks: z
-    .array(
-      z.object({
-        title: z.string().trim().min(1).max(300),
-        kind: z.enum(TaskKind),
-        startDate: dateIso.nullable(),
-        startTime: heure.nullable(),
-        endDate: dateIso.nullable(),
-        endTime: heure.nullable(),
-        reason: z.string().trim().max(1000),
-        provenance: taskProvenanceSchema.nullable(),
-        /** Les décisions que le message demande, sans réponse encore (05 §3.1). */
-        decisions: z
-          .array(taskDecisionSchema.omit({ reponse: true, repondueLe: true }))
-          .max(3)
-          .optional(),
-      }),
-    )
-    .max(10),
-  contact: z
-    .object({
-      firstName: z.string().trim().max(80).nullable(),
-      lastName: z.string().trim().max(80).nullable(),
-      company: z.string().trim().max(120).nullable(),
-      role: z.enum(ContactRole),
-      /** Lus dans la signature ; posés seulement si la fiche n'en a pas. */
-      phone: z.string().trim().max(40).nullable().optional(),
-      email: z.string().trim().max(320).nullable().optional(),
-    })
-    .nullable(),
-  proposedFolder: z.string().trim().max(120).nullable(),
-  /** La proposition d'origine, intégrale, pour la boucle d'apprentissage (05 §9.1). */
-  proposal: z.record(z.string(), z.unknown()).nullable(),
-});
-
-export type ApplyStructurationInput = z.input<typeof applyStructurationSchema>;
-
-export type ApplyStructurationResult = {
-  taskIds: string[];
-  /** Ce que Relvo a écrit sur la fiche contact, ou null s'il n'a rien touché. */
-  contact: { id: string; fields: string[] } | null;
-  proposedFolder: string | null;
-};
-
-function utcDate(d: string | null): Date | null {
-  return d ? new Date(`${d}T00:00:00.000Z`) : null;
-}
-function utcTime(d: string | null, t: string | null): Date | null {
-  return d && t ? new Date(`${d}T${t}:00.000Z`) : null;
-}
-
-/**
- * Applique une structuration à un sujet OUVERT : situation et résumé sur le
- * sujet, tâches créées par la primitive du domaine avec leur raison et leur
- * provenance, contact complété dans les limites de son statut, étiquettes du
- * registre, domaine proposé si le sujet n'en a pas. Une entrée de journal
- * porte la proposition intégrale.
- *
- * Écrit en plusieurs requêtes, pas en une transaction : chaque tâche passe par
- * `createTask` (qui transige), et un échec au milieu laisse un sujet
- * partiellement structuré mais cohérent — le journal dit ce qui a été fait.
- */
-export async function applyStructuration(
-  db: TenantDb,
-  input: ApplyStructurationInput,
-): Promise<ApplyStructurationResult> {
-  const data = applyStructurationSchema.parse(input);
-
-  const subject = assertFound(
-    await db.subject.findFirst({
-      where: { id: data.subjectId },
-      select: {
-        id: true,
-        reference: true,
-        status: true,
-        folderId: true,
-        proposedFolder: true,
-        contactIds: true,
-      },
-    }),
-    "Sujet",
-  );
-  if (subject.status !== SubjectStatus.open) {
-    throw new DomainError(
-      "INVALID_STATE",
-      "La structuration ne s'applique qu'à un sujet ouvert.",
-    );
-  }
-
-  const proposedFolder =
-    !subject.folderId && !subject.proposedFolder && data.proposedFolder
-      ? data.proposedFolder
-      : null;
-
-  const now = new Date();
-  await db.subject.updateMany({
-    where: { id: subject.id },
-    data: {
-      situationWhere: data.situation.where || null,
-      situationNextStep: data.situation.nextStep || null,
-      situationWaitingFor: data.situation.waitingFor || null,
-      situationDeadline: utcDate(data.situation.deadline),
-      situationUpdatedAt: now,
-      ...(data.summary ? { summary: data.summary } : {}),
-      ...(proposedFolder ? { proposedFolder } : {}),
-      lastActivityAt: now,
-    },
-  });
-
-  const taskIds: string[] = [];
-  for (const t of data.tasks) {
-    const task = await createTask(db, {
-      subjectId: subject.id,
-      messageId: data.messageId ?? null,
-      title: t.title,
-      sourceActor: Actor.ai,
-      kind: t.kind,
-      startDate: utcDate(t.startDate),
-      startTime: utcTime(t.startDate, t.startTime),
-      endDate: utcDate(t.endDate),
-      endTime: utcTime(t.endDate ?? t.startDate, t.endTime),
-      metadata: taskMetadataSchema.parse({
-        raison: t.reason,
-        provenance: t.provenance,
-        ...(t.decisions?.length
-          ? {
-              decisions: t.decisions.map((d) => ({
-                ...d,
-                reponse: null,
-                repondueLe: null,
-              })),
-            }
-          : {}),
-      }),
-    });
-    taskIds.push(task.id);
-  }
-
-  const contact = data.contact
-    ? await completeContactByRelvo(db, subject.contactIds[0] ?? null, {
-        firstName: data.contact.firstName,
-        lastName: data.contact.lastName,
-        company: data.contact.company,
-        role: data.contact.role,
-        phone: data.contact.phone ?? null,
-        email: data.contact.email ?? null,
-      })
-    : null;
-
-  await logEvent(db as Tx, {
-    entityType: "subject",
-    entityId: subject.id,
-    subjectId: subject.id,
-    messageId: data.messageId ?? null,
-    eventType: EVENT_TYPES.subjectStructured,
-    title:
-      taskIds.length === 0
-        ? "Relvo a lu le sujet : rien à faire pour l'instant"
-        : `Relvo a structuré le sujet : ${taskIds.length} tâche${taskIds.length > 1 ? "s" : ""}`,
-    description: data.situation.where || null,
-    actor: Actor.ai,
-    metadata: {
-      proposal: data.proposal ?? null,
-      taskIds,
-      contact,
-      proposedFolder,
-    },
-  });
-
-  return { taskIds, contact, proposedFolder };
-}
+/** Ce que Relvo a écrit sur la fiche contact, ou null s'il n'a rien touché. */
+export type ContactCompletion = { id: string; fields: string[] } | null;
 
 /**
  * Ce que Relvo écrit sur une fiche contact, selon son statut (04 §10) :
@@ -1058,7 +673,7 @@ export async function completeContactByRelvo(
     phone?: string | null;
     email?: string | null;
   },
-): Promise<ApplyStructurationResult["contact"]> {
+): Promise<ContactCompletion> {
   if (!contactId) return null;
   const contact = await db.contact.findFirst({
     where: { id: contactId },
@@ -1142,32 +757,4 @@ export async function completeContactByRelvo(
     },
   });
   return { id: contact.id, fields };
-}
-
-/**
- * La structuration a échoué (modèle injoignable, sortie non conforme, erreur
- * en base) : le sujet reste tel que le tri l'a ouvert — titré, classé, sans
- * tâche —, rien n'est inventé (M7.15). Journalisé pour qu'on le voie.
- */
-export async function logStructurationFailure(
-  db: TenantDb,
-  input: {
-    subjectId: string;
-    messageId: string | null;
-    error: string;
-    /** Le motif quand l'échec est prévu (tranche 8). */
-    cause?: string | null;
-  },
-) {
-  return logEvent(db as Tx, {
-    entityType: "subject",
-    entityId: input.subjectId,
-    subjectId: input.subjectId,
-    messageId: input.messageId,
-    eventType: EVENT_TYPES.structurationFailed,
-    title: "Structuration interrompue — le sujet reste sans tâche",
-    description: input.error.slice(0, 500),
-    actor: Actor.system,
-    metadata: { cause: input.cause ?? null },
-  });
 }

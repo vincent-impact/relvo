@@ -78,7 +78,7 @@ export const EVENT_TYPES = {
   taskRestored: "task_restored",
   /** Le dirigeant a répondu à une décision portée par une tâche (05 §3.1) — la question et la réponse en métadonnée. */
   taskDecisionAnswered: "task_decision_answered",
-  /** Relvo a retiré une tâche devenue sans objet à la relecture (05 §4.2) — la tâche et la raison en métadonnée. */
+  /** Relvo a retiré une tâche devenue sans objet à la lecture (05 §4.2) — la tâche et la raison en métadonnée. */
   taskRetiredByAi: "task_retired_by_ai",
   /** Une tâche sans date, jamais faite, retirée par le nettoyage deux mois après sa création (M30.6). */
   taskExpired: "task_expired",
@@ -103,25 +103,13 @@ export const EVENT_TYPES = {
   iaEchec: "ia_echec",
   /** Verdict de tri déposé sur une conversation orpheline (M7.14). */
   triageVerdict: "triage_verdict",
-  /** Une lecture du jour d'un groupe qui n'a rien trouvé à faire (M29.5) : l'avis du groupe ne bouge pas. */
-  groupRead: "group_read",
   /** Une lecture en cinq questions appliquée (M31.9) : où vont les messages lus, par quel chemin et sur quelle preuve, les tâches créées, cochées, retirées — et les réponses du modèle en métadonnée. */
   lectureAppliquee: "lecture_appliquee",
   /** La lecture a échoué : les messages restent où ils sont, sans sujet, rien n'est inventé. */
   lectureEchouee: "lecture_echouee",
-  /** Le tri a échoué : la conversation reste orpheline, rien n'est inventé (M7.15). */
-  triageFailed: "triage_failed",
-  /** Un sujet nouveau a reçu sa structuration — situation, résumé, tâches, contact (M7.6) ; la proposition intégrale est en métadonnée (05 §9.1). */
-  subjectStructured: "subject_structured",
-  /** La structuration a échoué : le sujet reste tel que le tri l'a ouvert, sans tâche (M7.15). */
-  structurationFailed: "structuration_failed",
-  /** Un message entrant sur un sujet suivi a été relu : situation, tâches, priorité, attente, clôture (M7.9, M7.11) ; la proposition intégrale est en métadonnée. */
-  subjectReviewed: "subject_reviewed",
-  /** La relecture a échoué : le sujet reste tel qu'il était, le message est rangé (M7.15). */
-  relectureFailed: "relecture_failed",
   /** Relvo retire sa suggestion de clôture : la situation a évolué (05 §8.5). */
   resolutionRevoked: "resolution_revoked",
-  /** Relvo pose « En attente » en relecture : le sujet attend un tiers sans qu'aucun envoi ne l'ait dit (05 §5.3). */
+  /** Relvo pose « En attente » à la lecture : le sujet attend un tiers sans qu'aucun envoi ne l'ait dit (05 §5.3). */
   waitingForReplySet: "waiting_for_reply_set",
   /** L'attente est levée sans message : le dirigeant a coché la dernière tâche (04 §10). */
   waitingForReplyLifted: "waiting_for_reply_lifted",

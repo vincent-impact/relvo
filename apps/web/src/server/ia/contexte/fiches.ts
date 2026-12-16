@@ -2,14 +2,12 @@ import { blocMessage, trierParDate, trierParReference } from "./couches";
 import type {
   BriefCompte,
   ContactContexte,
-  Precedent,
-  SujetClos,
   SujetContexte,
   TacheContexte,
 } from "./types";
 
-// Les TROIS FICHES et la fiche de CLÔTURE (`05 §10.1`). Elles servent à toutes
-// les sollicitations. Tout l'effort de compacité porte ici : la fiche tronque
+// Les TROIS FICHES (`05 §10.1`) — le sujet, le contact, le compte. Elles
+// servent au brouillon et à l'échange. Tout l'effort de compacité porte ici : la fiche tronque
 // selon des règles ÉCRITES (derniers messages, plafond par message), pas selon
 // la chance — c'est ainsi que la couche Situation ne dérive pas quand un sujet
 // accumule des messages.
@@ -163,59 +161,5 @@ export function briefCompte(b: BriefCompte): string {
     `Messages reçus : ${b.messagesRecusAujourdhui} aujourd'hui · ${b.messagesRecus7j} sur sept jours`,
     `## Sujets urgents`,
     urgents.length ? urgents.join("\n") : `Aucun.`,
-  ].join("\n");
-}
-
-/** Fiche de clôture d'un sujet validé — fabriquée SANS appel, réutilisée comme précédent. */
-export function ficheCloture(s: SujetClos): string {
-  const jours = Math.max(
-    0,
-    Math.round((Date.parse(s.valideLe) - Date.parse(s.ouvertLe)) / 86_400_000),
-  );
-  const realisees = [...s.tachesRealisees]
-    .sort(
-      (a, b) =>
-        (a.termineeLe ?? "").localeCompare(b.termineeLe ?? "") ||
-        a.titre.localeCompare(b.titre, "fr"),
-    )
-    .map(
-      (t, i) =>
-        `${i + 1}. ${t.titre}${t.source === "relvo" ? "" : " (posée par le dirigeant)"}`,
-    );
-  const ecartees = [...s.tachesEcartees]
-    .sort((a, b) => a.titre.localeCompare(b.titre, "fr"))
-    .map((t) => `- ${t.titre}`);
-  return [
-    `# Précédent ${s.reference} · ${s.titre}`,
-    [
-      ligne("Dossier", s.domaine ?? "sans dossier"),
-      `Durée : ${jours} jour${jours > 1 ? "s" : ""} (du ${s.ouvertLe.slice(0, 10)} au ${s.valideLe.slice(0, 10)})`,
-      ligne("Ce que c'était", s.situationFinale.ouOnEnEst ?? s.resume),
-    ]
-      .filter(Boolean)
-      .join("\n"),
-    `## Tâches réalisées, dans l'ordre`,
-    realisees.length ? realisees.join("\n") : `Aucune.`,
-    ...(ecartees.length
-      ? [`## Tâches proposées par Relvo et écartées`, ...ecartees]
-      : []),
-  ].join("\n");
-}
-
-/** Les précédents : tous les titres, seules les fiches des plus proches (`05 §10.1`). */
-export function blocPrecedents(
-  precedents: readonly Precedent[],
-  fichesMax = 3,
-): string {
-  const tries = trierParReference(precedents);
-  const titres = tries.map((p) => `- ${p.reference} · ${p.titre}`);
-  const fiches = tries
-    .filter((p) => p.fiche)
-    .slice(0, fichesMax)
-    .map((p) => p.fiche!);
-  return [
-    `# Précédents du dossier`,
-    titres.length ? titres.join("\n") : `Aucun sujet validé dans ce dossier.`,
-    ...(fiches.length ? [``, ...fiches] : []),
   ].join("\n");
 }

@@ -4,7 +4,6 @@ import {
   ChannelType,
   EVENT_TYPES,
   answerTaskDecision,
-  applyTriageMatter,
   createTask,
   decisionsToutesRepondues,
   getDraftProjection,
@@ -14,6 +13,7 @@ import {
   readTaskDecisions,
   tenantDb,
 } from "../src/index";
+import { sujetSurMessage } from "./gestes";
 
 // Les DÉCISIONS d'un message (05 §3.1) : portées par la tâche qui se répond,
 // listées pour le formulaire du fil, répondues par le dirigeant et
@@ -79,11 +79,11 @@ async function sujetAvecDecision(
     content: "Le remplacement revient à 480 € HT. Souhaitez-vous qu'on lance ?",
     receivedAt: new Date("2026-09-16T09:00:00Z"),
   });
-  const applied = await applyTriageMatter(db, {
-    conversationId: message.conversationId,
-    messageId: message.id,
-    title: "Dépannage friteuse à Pérols",
-  });
+  const applied = await sujetSurMessage(
+    db,
+    message.id,
+    "Dépannage friteuse à Pérols",
+  );
   const repondre = await createTask(db, {
     subjectId: applied.subjectId,
     messageId: message.id,

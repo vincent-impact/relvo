@@ -60,7 +60,7 @@ export function estNouveau(
  * nouveau, ou une de ses TÂCHES a été ajoutée, modifiée ou retirée EN L'ABSENCE
  * du dirigeant — par un autre que lui, depuis qu'il a ouvert le sujet (ou,
  * s'il ne l'a jamais ouvert, dans le délai de fraîcheur). Un message reçu n'y
- * suffit pas : s'il change ce qu'il y a à faire, la relecture touche aux
+ * suffit pas : s'il change ce qu'il y a à faire, la lecture touche aux
  * tâches, et c'est elle qui allume. Une tâche que le dirigeant coche lui-même
  * n'allume rien. Ouvrir la fiche éteint.
  */

@@ -511,7 +511,7 @@ describe("la vue d'ensemble (M21.5)", () => {
     expect(vue.comptesEnAttente).toBe(1);
     expect(vue.comptesActifs7j).toBe(1);
     expect(vue.echecs7j[EVENT_TYPES.iaEchec]).toBe(1);
-    expect(vue.echecs7j[EVENT_TYPES.triageFailed]).toBe(0);
+    expect(vue.echecs7j[EVENT_TYPES.lectureEchouee]).toBe(0);
     expect(vue.outboxEnAttente).toBe(0);
     expect(vue.rattrapagesEnEchec).toBe(0);
   });

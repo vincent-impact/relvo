@@ -44,3 +44,13 @@ export async function ouvrirSujetSurMessage(
     ...retouches,
   });
 }
+
+/** « Un sujet porte ce message », au plus court : son identifiant et sa référence. */
+export async function sujetSurMessage(
+  db: TenantDb,
+  messageId: string,
+  title: string,
+) {
+  const sujet = await ouvrirSujetSurMessage(db, messageId, { title });
+  return { subjectId: sujet.id, reference: sujet.reference };
+}

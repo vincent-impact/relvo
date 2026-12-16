@@ -89,7 +89,7 @@ export function rapportDeLaPasse(
   } else v.push("aucun appel");
   const p = d.production;
   v.push(
-    `PRODUCTION, même fenêtre, hors groupes (tri, structuration, relecture) : ${p.appels} appels, ${p.eur.toFixed(3)} €${p.appels ? ` (${((100 * p.eur) / p.appels).toFixed(4)} centime par appel)` : ""}`,
+    `PRODUCTION, même fenêtre, hors groupes (les appels de la réception) : ${p.appels} appels, ${p.eur.toFixed(3)} €${p.appels ? ` (${((100 * p.eur) / p.appels).toFixed(4)} centime par appel)` : ""}`,
   );
   if (!A.length) return v;
 

@@ -421,7 +421,7 @@ sujet de la zone d'intérêt sans le valider ; le garder pour toujours ferait de
 ce qu'on a écarté. Mais une destruction différée derrière un geste annoncé comme réversible
 serait le pire des deux mondes : le geste dit donc l'échéance au moment où il est fait, et la
 fiche du sujet fermé porte sa date d'effacement. Le **remettre** d'ici là annule le compte à
-rebours. Un sujet **validé** ne s'efface jamais : c'est un précédent (§11).
+rebours. Un sujet **validé** ne s'efface jamais (§11).
 
 À la fermeture, Relvo propose d'**ignorer aussi la conversation** — c'est le geste qui empêche un
 fil bavard de reproposer indéfiniment de nouveaux sujets, et le seul qui fasse taire un fil
@@ -461,7 +461,7 @@ stocké comme statut ; tous sont **dérivés** :
 Un sujet **ouverte** peut afficher en même temps Urgent et « À faire » — impossible à représenter
 dans un énuméré exclusif. C'est la preuve que les deux axes devaient être séparés.
 
-**Un message reçu ne fait pas bouger un sujet.** S'il change ce qu'il y a à faire, la relecture
+**Un message reçu ne fait pas bouger un sujet.** S'il change ce qu'il y a à faire, la lecture
 touche aux tâches, et ce sont elles qui allument ; s'il ne change rien, il n'y a rien à revoir.
 Une tâche que le dirigeant ajoute ou coche lui-même n'allume rien non plus : on ne l'avertit pas
 de son propre geste.
@@ -515,7 +515,7 @@ jugement du modèle n'y apporterait rien et coûterait un appel par message envo
 dernière tâche ouverte d'un sujet ouvert, plus rien ne reste à faire : ce qu'on attendait d'un
 tiers est arrivé — c'est le plus souvent cette tâche même, une livraison, une intervention. Le
 marqueur « En attente » se lève et Relvo propose la clôture, le journal le dit. Rouvrir une tâche
-retire la suggestion. Relvo, lui, ne déclenche pas cette mécanique quand il coche : sa relecture
+retire la suggestion. Relvo, lui, ne déclenche pas cette mécanique quand il coche : sa lecture
 décide de la clôture avec toute la situation sous les yeux (`05 §5.5`). La limite est assumée :
 si la tâche cochée n'avait rien à voir avec l'attente, la suggestion est de trop, et « pas
 encore » la retire d'un tap.
@@ -631,7 +631,7 @@ côté de l'historique. « Général » ne se montre pas dans l'arbre : il ne ra
 
 ### RelvoQuestion
 
-Une question naît **ouverte** à la structuration d'un sujet, ou à une étape de la prise en
+Une question naît **ouverte** à l'ouverture d'un sujet par la lecture, ou à une étape de la prise en
 main et du rattrapage, avec pour portée le contact, le dossier, le sujet ou le compte qu'elle
 concerne. Elle devient **répondue** quand l'utilisateur y répond — sur la fiche, ou dans
 l'échange par le formulaire —, la réponse étant écrite dans la fiche, dans l'objet du compte ou

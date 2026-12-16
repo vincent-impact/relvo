@@ -35,10 +35,11 @@ import {
   loadAccountProjection,
   loadContactProjection,
   loadSubjectSheet,
-  type StructurationContactProjection,
-  type StructurationDomainProjection,
+  type SheetAccountProjection,
+  type SheetContactProjection,
+  type SheetDomainProjection,
   type SubjectSheetProjection,
-} from "./structuration";
+} from "./fiche-sujet";
 import {
   dateNue,
   debutDuJourParis,
@@ -47,7 +48,6 @@ import {
   instantFinJourParis,
   jourParis,
 } from "./temps";
-import type { TriageAccountProjection } from "./triage";
 
 // Domaine ÉCHANGE (M10) — ce que l'échange avec Relvo LIT en base pour parler
 // au dirigeant depuis n'importe quelle page (05 §10.1, « l'échange charge le
@@ -55,7 +55,7 @@ import type { TriageAccountProjection } from "./triage";
 // de l'échange ne vivent pas ici : chaque outil appelle la fonction du domaine
 // que l'écran appelle déjà (M10.8) — `createTask`, `updateSubjectStatus`…
 //
-// Mêmes règles que le tri et la structuration : des projections explicites,
+// Mêmes règles que la lecture : des projections explicites,
 // champ par champ, miroirs des types du module de contexte de l'application.
 //
 // LES RECHERCHES DE L'ÉCHANGE PRENNENT LES CRITÈRES QUE LE DIRIGEANT DIT — un
@@ -78,14 +78,14 @@ export type BriefProjection = {
 };
 
 export type EchangeProjection = {
-  compte: TriageAccountProjection;
+  compte: SheetAccountProjection;
   /** Le domaine du sujet ouvert, avec ses connaissances lues ; null hors d'une fiche. */
-  domaine: StructurationDomainProjection | null;
+  domaine: SheetDomainProjection | null;
   brief: BriefProjection;
   /** La fiche du sujet ouvert (`/sujets/[id]`), ou null. */
   sujet: (SubjectSheetProjection["sujet"] & { id: string }) | null;
   /** La fiche du contact ouvert (`/contacts/[id]`), ou celui du sujet, ou null. */
-  contact: StructurationContactProjection | null;
+  contact: SheetContactProjection | null;
 };
 
 /** Sujets urgents poussés dans le brief : des titres, jamais des fiches. */

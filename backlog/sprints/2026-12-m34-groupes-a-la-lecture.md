@@ -25,14 +25,26 @@
 > le détail, donc sur le compte du dirigeant. ⚠️ Toute nouvelle passe sur les comptes des
 > testeurs redemande son accord — trois jours, agrégats seuls.
 >
-> **Ensuite : M34.6, le retrait.** Ce qui ne tourne plus et se lit encore : la suite de
-> `pipeline/tri.ts`, `groupe.ts`, `groupe-jugement.ts`, `groupe-lecture.ts`,
-> `structuration.ts`, `relecture.ts` ; dans le domaine `listGroupesALire`,
-> `reserverLectureGroupe`, `findListeningSubjectForConversation`, `openSubjectOnConversation`,
-> les bornes d'un sujet sur une conversation ; à l'écran le geste d'ouvrir un sujet sur un
-> message d'un groupe et la mention « écoute encore ce fil » ; dans la conception les sections
-> de `04` sur l'écoute et le cas d'usage de `03` ; les commandes `groupes:juger` et
-> `groupes:lire`. Les colonnes devenues mortes partent en deux déploiements.
+> **M34.6, le retrait, se fait en trois tranches** (`ecarts`, « Le retrait de l'ancienne chaîne
+> se fait en trois tranches »).
+>
+> - **Faite : ce qui n'avait plus d'appelant.** Le tri sur mention, le jugement à part, la
+>   lecture du jour d'avant, la structuration, la relecture, leurs schémas, leurs profils de
+>   contexte, les précédents, les commandes `groupes:juger` et `groupes:lire`.
+>   `trierConversation` n'est plus qu'un aiguillage ; `domain/structuration.ts` est devenu
+>   `domain/fiche-sujet.ts`. Rien ne change dans ce que Relvo fait.
+> - **À faire : l'écoute.** Elle n'agit plus, mais elle porte encore un sens : la borne de fin
+>   vide d'un sujet sur une conversation dit qu'il y est « en cours » (la liste, l'onglet
+>   Sujets, le brouillon, l'avertissement avant d'ignorer). Avant de la retirer, il faut dire ce
+>   qui le dira à sa place, et ce que deviennent trois gestes : « Ajouter une conversation »
+>   sur la fiche d'un sujet, « Classer cette conversation » et son message d'ancrage, la borne
+>   posée quand on valide ou ferme un sujet. **Au dirigeant de trancher** — rien n'est touché.
+> - **À faire : les colonnes**, en deux déploiements — `group_read_until` (son repère repris
+>   dans `lecture_until` par la migration qui la retire), les deux bornes, `Message.folder_id`
+>   que plus aucune lecture n'écrit.
+>
+> **En attente du dirigeant** : lire à l'envoi ce qu'il écrit depuis son téléphone à une
+> personne (`ecarts`, proposition du même nom).
 
 ## Ce que le banc sait, et ne sait pas
 

@@ -12,9 +12,7 @@ import { Ligne } from "./ligne";
 // logguaient déjà, enfin lisibles sans `vercel logs`.
 
 const LIBELLE_ECHEC: Record<string, string> = {
-  triage_failed: "tris",
-  structuration_failed: "structurations",
-  relecture_failed: "relectures",
+  lecture_echouee: "lectures",
   ia_echec: "tours de l'échange",
 };
 

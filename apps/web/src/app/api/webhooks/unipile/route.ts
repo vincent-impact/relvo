@@ -13,7 +13,6 @@ import { type Boite, recevoirCourrier } from "@/server/courrier";
 import { completerLesPiecesPortees, recevoirLesPieces } from "@/server/medias";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 import { fenetreDeRattrapage } from "@/server/ia/pipeline/rattrapage-regles";
-import { relireApresSalve } from "@/server/ia/pipeline/relecture";
 import { lireGroupeALaReception } from "@/server/ia/pipeline/lecture-groupe";
 import { trierConversation } from "@/server/ia/pipeline/tri";
 import { courrierDepuisUnipile } from "@/server/unipile/courrier";
@@ -226,8 +225,8 @@ async function handleAccountStatus(evt: UnipileAccountStatusWebhook) {
  * dans la forme pivot de la frontière (`courrierDepuisUnipile` : sa nature
  * d'après `role` et `folders`, #69), puis confié à ce qui suit la réception —
  * le même code que pour tout fournisseur (`recevoirCourrier`, M24.1) :
- * rangement, pièces jointes, historique laissé à la tranche, tri ou relecture
- * après la réponse. `mail_moved` ne porte rien.
+ * rangement, pièces jointes, historique laissé à la tranche, lecture après la
+ * réponse. `mail_moved` ne porte rien.
  */
 async function handleMail(mail: UnipileMailWebhook) {
   if (mail.event === "mail_moved") return ok({ ok: true, ignored: mail.event });
@@ -267,28 +266,6 @@ async function handleMail(mail: UnipileMailWebhook) {
   });
 }
 
-/**
- * La relecture d'un fil de messagerie suivi, après la réponse HTTP (M7
- * tranche 11) : un message capté par l'écoute — reçu, ou envoyé depuis le
- * téléphone — relit le sujet, avec la discipline de salve du tri. Un échec
- * laisse le sujet telle qu'elle était, journalisé.
- */
-function relireLeFil(args: {
-  accountId: string;
-  subjectId: string;
-  conversationId: string;
-  messageId: string;
-}) {
-  after(async () => {
-    const resultat = await relireApresSalve(args);
-    console.info("[ia] relecture", {
-      accountId: args.accountId,
-      messageId: args.messageId,
-      ...resultat,
-    });
-  });
-}
-
 async function handleMessageReceived(evt: UnipileMessagingWebhook) {
   // Données minimales requises pour l'ingestion idempotente + le rattachement.
   if (!evt.account_id || !evt.message_id) {
@@ -308,9 +285,9 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
   // avec `is_sender: true` : l'écho d'un envoi fait depuis Relvo — déjà en
   // base sous le même identifiant, l'idempotence l'arrête —, ou une RÉPONSE
   // ÉCRITE DEPUIS LE TÉLÉPHONE du dirigeant (M7 tranche 11), qui entre comme
-  // un envoi : même conversation, le sujet qui l'écoute, la tâche de réponse
-  // cochée par correspondance, puis la relecture — comme un envoi depuis
-  // Relvo (05 §4.1). Sans elle, Relvo perdait la moitié de l'échange.
+  // un envoi, dans la même conversation, sans sujet : la lecture suivante de
+  // la conversation la lit avec le reste. Sans elle, Relvo perdait la moitié
+  // de l'échange.
   if (evt.is_sender) {
     // L'auteur d'un message envoyé par le compte, c'est le dirigeant : c'est
     // ainsi que l'annuaire apprend son identifiant (M29.1).
@@ -350,19 +327,12 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
           ...resultat,
         });
       });
-    } else if (message.subjectId) {
-      relireLeFil({
-        accountId: config.accountId,
-        subjectId: message.subjectId,
-        conversationId: message.conversationId,
-        messageId: message.id,
-      });
     }
     return ok({ ok: true, messageId: message.id, created, own: true });
   }
 
   // Ingestion idempotente → Message rangé dans sa conversation (M6bis, clé
-  // `chat_id` en groupe), rattaché au sujet si une fenêtre y est ouverte.
+  // `chat_id` en groupe), sans sujet : la lecture dira où il va.
   // Anti-loop : nos envois ont déjà posé un Message
   // sortant avec `externalId = message_id` → l'écho d'un message que NOUS avons
   // envoyé retombe sur l'idempotence (findFirst → created:false), aucun doublon.
@@ -392,8 +362,8 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
 
   // Une RÉPONSE à un message du dirigeant vaut mention (M29.7) : dans un
   // groupe, citer son message c'est s'adresser à lui. Jugé après la réception
-  // — un groupe ignoré n'est pas relu chez l'agrégateur —, et avant le tri et
-  // la relecture, qui le lisent.
+  // — un groupe ignoré n'est pas relu chez l'agrégateur —, et avant la
+  // lecture, qui le lit.
   if (created && message.isGroup && !mentionsSelf) {
     const cite = await reponseAuDirigeant(db, {
       channelId: config.channelId,
@@ -423,19 +393,6 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
 
   if (created) expireTenantData();
 
-  // Capté par l'écoute d'un sujet : Relvo la relit à la lumière du message
-  // (05 §5.2 — la relecture suit chaque message, reçu ou envoyé), après la
-  // salve, comme le tri. C'est ce qui pose le rendez-vous qu'un « 14h c'est
-  // parfait » confirme.
-  if (created && message.subjectId) {
-    relireLeFil({
-      accountId: config.accountId,
-      subjectId: message.subjectId,
-      conversationId: message.conversationId,
-      messageId: message.id,
-    });
-  }
-
   // LA LECTURE (M31.10, M34.4) : APRÈS la réponse HTTP, une fois par message
   // (`created`) — un message entre sans sujet, d'une personne comme d'un
   // groupe. Le pipeline décide seul du reste : un message daté d'avant la
@@ -445,20 +402,18 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
   // — sinon il attend le matin ou la mi-journée. Rien n'échoue vers
   // l'appelant : un échec laisse les messages sans sujet, journalisé. La
   // réception des e-mails garde son chemin, rien ici ne la touche.
-  if (created && !message.subjectId) {
+  if (created) {
     after(async () => {
       const resultat = await trierConversation({
         accountId: config.accountId,
-        conversationId: message.conversationId,
         messageId: message.id,
-        mention: mentionsSelf,
       });
-      console.info("[ia] tri", {
+      console.info("[ia] lecture", {
         accountId: config.accountId,
         messageId: message.id,
         ...resultat,
       });
-      // Le tri a pu donner un sujet à des messages gardés en référence : ce
+      // La lecture a pu donner un sujet à des messages gardés en référence : ce
       // qu'un sujet porte se complète (M25.5). Sans rien à compléter, une
       // requête et c'est tout.
       await completerLesPiecesPortees({

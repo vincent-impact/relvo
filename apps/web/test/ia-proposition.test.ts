@@ -2,21 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
   PLAFOND_DECISIONS,
   PLAFOND_OPTIONS,
-  PLAFOND_QUESTIONS,
   PLAFOND_TACHES,
   PLAFOND_SOURCES,
   resoudreProvenance,
   retenirDates,
-  retenirProposition,
   retenirSources,
+  retenirTaches,
   type CadreRetenue,
 } from "@/server/ia/pipeline/proposition";
-import type { SortieStructuration } from "@/server/ia/schemas";
+import type { TacheProposee } from "@/server/ia/schemas";
 
-// LA RETENUE DE LA PROPOSITION (M7 tranche 5, 05 §2, §10.4) : ce que
-// la structuration écrit est borné, conforme aux dates du modèle de données,
-// résolu contre ce que le modèle a lu. Tout le
-// reste est écarté — et dit.
+// LA RETENUE (M7 tranche 5, 05 §2, §10.4) : ce que Relvo écrit d'une
+// proposition du modèle est borné, conforme aux dates du modèle de données,
+// résolu contre ce que le modèle a lu. Tout le reste est écarté — et dit.
 
 const cadre: CadreRetenue = {
   precedents: [
@@ -25,67 +23,58 @@ const cadre: CadreRetenue = {
   ],
   instructions: ["Remplacements", "Ton des réponses"],
   documents: ["Contrat SoGood.pdf"],
-  domaineConnu: false,
-  domaineProposeExistant: null,
-  contact: "auto",
 };
 
-const sortie: SortieStructuration = {
-  situation: {
-    ou_on_en_est: " Le fournisseur propose la SB-210. ",
-    prochaine_etape: "Répondre.",
-    attente: "",
-    echeance: "2026-09-11",
+const taches: TacheProposee[] = [
+  {
+    titre: "Valider le remplacement",
+    type: "decision",
+    date: "2026-09-11",
+    heure: null,
+    date_fin: null,
+    heure_fin: null,
+    raison: "Retour demandé avant jeudi.",
+    provenance: null,
+    decisions: [],
   },
-  resume: "Rupture annoncée, remplacement proposé.",
-  taches: [
-    {
-      titre: "Valider le remplacement",
-      type: "decision",
-      date: "2026-09-11",
-      heure: null,
-      date_fin: null,
-      heure_fin: null,
-      raison: "Retour demandé avant jeudi.",
-      provenance: null,
-      decisions: [],
-    },
-    {
-      titre: "Demander le bon de livraison",
-      type: "check",
-      date: "2026-09-11",
-      heure: "14:00",
-      date_fin: null,
-      heure_fin: "16:00",
-      raison: "L'instruction l'exige.",
-      provenance: "Remplacements",
-      decisions: [],
-    },
-    {
-      titre: "Appeler le magasin",
-      type: "call",
-      date: null,
-      heure: "09:00",
-      date_fin: null,
-      heure_fin: null,
-      raison: "Comme la dernière fois.",
-      provenance: "d'après SUB-0050",
-      decisions: [],
-    },
-  ],
-  contact: {
-    prenom: "Karim",
-    nom: "Benali",
-    entreprise: " SoGood ",
-    role: "supplier",
-    telephone: null,
-    email: null,
+  {
+    titre: "Demander le bon de livraison",
+    type: "check",
+    date: "2026-09-11",
+    heure: "14:00",
+    date_fin: null,
+    heure_fin: "16:00",
+    raison: "L'instruction l'exige.",
+    provenance: "Remplacements",
+    decisions: [],
   },
-  questions: [
-    { portee: "contact", texte: "SoGood est-il le fournisseur principal ?" },
-  ],
-  domaine_propose: "Approvisionnement",
-};
+  {
+    titre: "Appeler le magasin",
+    type: "call",
+    date: null,
+    heure: "09:00",
+    date_fin: null,
+    heure_fin: null,
+    raison: "Comme la dernière fois.",
+    provenance: "d'après SUB-0050",
+    decisions: [],
+  },
+];
+
+/** La retenue des tâches, et ce qu'elle a écarté. */
+function retenir(
+  proposees: readonly TacheProposee[],
+  dejaOuvertes?: readonly string[],
+) {
+  const ecarts: string[] = [];
+  const retenues = retenirTaches(
+    proposees,
+    cadre,
+    { plafond: PLAFOND_TACHES, dejaOuvertes },
+    ecarts,
+  );
+  return { taches: retenues, ecarts };
+}
 
 describe("les dates d'une tâche", () => {
   it("retire une heure ou une fin sans date, une fin avant le début, une heure de fin sans début", () => {
@@ -176,18 +165,8 @@ describe("la provenance", () => {
   });
 });
 
-describe("la retenue", () => {
-  const r = retenirProposition(sortie, cadre);
-
-  it("nettoie la situation et le résumé", () => {
-    expect(r.situation).toEqual({
-      ouOnEnEst: "Le fournisseur propose la SB-210.",
-      prochaineEtape: "Répondre.",
-      attente: null,
-      echeance: "2026-09-11",
-    });
-    expect(r.resume).toBe("Rupture annoncée, remplacement proposé.");
-  });
+describe("la retenue des tâches", () => {
+  const r = retenir(taches);
 
   it("garde les tâches avec leurs dates conformes et leur provenance résolue", () => {
     expect(r.taches.map((t) => t.titre)).toEqual([
@@ -208,68 +187,30 @@ describe("la retenue", () => {
     expect(r.ecarts).toContain("Appeler le magasin : heure ou fin sans date");
   });
 
-  it("complète le contact, garde les questions pour le journal", () => {
-    expect(r.contact).toEqual({
-      prenom: "Karim",
-      nom: "Benali",
-      entreprise: "SoGood",
-      role: "supplier",
-      telephone: null,
-      email: null,
-    });
-    expect(r.questions).toHaveLength(1);
-    expect(r.domainePropose).toBe("Approvisionnement");
-  });
-
   it("écarte les tâches vides ou en double, et plafonne", () => {
-    const beaucoup = retenirProposition(
-      {
-        ...sortie,
-        taches: [
-          { ...sortie.taches[0]!, titre: "  " },
-          ...Array.from({ length: PLAFOND_TACHES + 2 }, (_, i) => ({
-            ...sortie.taches[0]!,
-            titre: `Tâche ${i}`,
-          })),
-          { ...sortie.taches[0]!, titre: "tâche 0" },
-        ],
-        questions: Array.from({ length: PLAFOND_QUESTIONS + 2 }, () => ({
-          portee: "sujet" as const,
-          texte: "?",
-        })),
-      },
-      cadre,
-    );
+    const beaucoup = retenir([
+      { ...taches[0]!, titre: "  " },
+      ...Array.from({ length: PLAFOND_TACHES + 2 }, (_, i) => ({
+        ...taches[0]!,
+        titre: `Tâche ${i}`,
+      })),
+      { ...taches[0]!, titre: "tâche 0" },
+    ]);
     expect(beaucoup.taches).toHaveLength(PLAFOND_TACHES);
     expect(beaucoup.ecarts).toContain("tâche sans titre");
     expect(beaucoup.ecarts).toContain("tâche en double : tâche 0");
     expect(beaucoup.ecarts.filter((e) => e.startsWith("plafond"))).toHaveLength(
       2,
     );
-    expect(beaucoup.questions).toHaveLength(PLAFOND_QUESTIONS);
   });
 
-  it("garde le téléphone et l'e-mail lus dans la signature — l'e-mail seulement s'il en a la forme", () => {
-    const r = retenirProposition(
-      {
-        ...sortie,
-        contact: {
-          ...sortie.contact!,
-          telephone: " 06 12 34 56 78 ",
-          email: "sophie@maintenance-sud.fr",
-        },
-      },
-      cadre,
-    );
-    expect(r.contact).toMatchObject({
-      telephone: "06 12 34 56 78",
-      email: "sophie@maintenance-sud.fr",
-    });
-    const faux = retenirProposition(
-      { ...sortie, contact: { ...sortie.contact!, email: "voir signature" } },
-      cadre,
-    );
-    expect(faux.contact?.email).toBeNull();
+  it("n'ajoute jamais une tâche déjà ouverte, à la casse et aux accents près", () => {
+    const deja = retenir(taches, ["valider le remplacement"]);
+    expect(deja.taches.map((t) => t.titre)).toEqual([
+      "Demander le bon de livraison",
+      "Appeler le magasin",
+    ]);
+    expect(deja.ecarts).toContain("tâche en double : Valider le remplacement");
   });
 
   it("garde les décisions d'une tâche qui se répond — questions bornées, options distinctes de deux à quatre — et rien sur les autres", () => {
@@ -278,38 +219,32 @@ describe("la retenue", () => {
       precision: " 480 € HT ",
       options,
     });
-    const r = retenirProposition(
+    const r = retenir([
       {
-        ...sortie,
-        taches: [
-          {
-            ...sortie.taches[0]!,
-            type: "reply",
-            decisions: [
-              decision("Lancer le remplacement ?", [
-                "Oui, commandez",
-                " oui, commandez ",
-                "Non",
-                "Plus tard",
-                "Autre",
-                "Encore",
-              ]),
-              decision("  ", ["a", "b"]),
-              decision("Une seule option", ["Oui"]),
-              ...Array.from({ length: PLAFOND_DECISIONS + 1 }, (_, i) =>
-                decision(`Question ${i}`, ["a", "b"]),
-              ),
-            ],
-          },
-          {
-            ...sortie.taches[1]!,
-            type: "check",
-            decisions: [decision("Sur une vérification ?", ["a", "b"])],
-          },
+        ...taches[0]!,
+        type: "reply",
+        decisions: [
+          decision("Lancer le remplacement ?", [
+            "Oui, commandez",
+            " oui, commandez ",
+            "Non",
+            "Plus tard",
+            "Autre",
+            "Encore",
+          ]),
+          decision("  ", ["a", "b"]),
+          decision("Une seule option", ["Oui"]),
+          ...Array.from({ length: PLAFOND_DECISIONS + 1 }, (_, i) =>
+            decision(`Question ${i}`, ["a", "b"]),
+          ),
         ],
       },
-      cadre,
-    );
+      {
+        ...taches[1]!,
+        type: "check",
+        decisions: [decision("Sur une vérification ?", ["a", "b"])],
+      },
+    ]);
     const [reply, check] = r.taches;
     expect(reply!.decisions).toHaveLength(PLAFOND_DECISIONS);
     expect(reply!.decisions[0]).toEqual({
@@ -332,28 +267,10 @@ describe("la retenue", () => {
     );
   });
 
-  it("ne pousse ni contact vers un sujet sans contact, ni domaine proposé vers un sujet classé", () => {
-    const groupe = retenirProposition(sortie, {
-      ...cadre,
-      contact: "aucun",
-      domaineConnu: true,
-    });
-    expect(groupe.contact).toBeNull();
-    expect(groupe.domainePropose).toBeNull();
-    expect(groupe.ecarts).toContain(
-      "contact proposé sur un sujet sans contact",
-    );
-    const dejaPropose = retenirProposition(sortie, {
-      ...cadre,
-      domaineProposeExistant: "Achats",
-    });
-    expect(dejaPropose.domainePropose).toBeNull();
-  });
-
   it("un message informatif ne produit aucune tâche, et c'est une sortie valide", () => {
-    const rien = retenirProposition({ ...sortie, taches: [] }, cadre);
+    const rien = retenir([]);
     expect(rien.taches).toEqual([]);
-    expect(rien.ecarts).not.toContain("tâche sans titre");
+    expect(rien.ecarts).toEqual([]);
   });
 });
 

@@ -12,7 +12,7 @@ import type { TenantDb } from "../tenant";
 // `test/echanges-relvo.test.ts`. Relvo ne mélange pas ce qu'il a à dire avec
 // la discussion du dirigeant : chaque chose est un ÉCHANGE À PART, avec son
 // titre, regroupé par son ORIGINE — l'étape du script → « Prise en main », la
-// lecture d'une boîte → « Lecture de … », la structuration d'un sujet →
+// lecture d'une boîte → « Lecture de … », une question née d'un sujet →
 // l'échange de ce sujet, un dossier proposé par le courrier → « Des dossiers
 // pour votre courrier », la migration d'une boîte → la boîte. Rien ne change
 // au persisté : la `RelvoQuestion` reste l'état, c'est sa VUE qui se regroupe.

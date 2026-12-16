@@ -15,14 +15,14 @@ import type { Boite, CourrierEntrant, FournisseurCourrier } from "./types";
 // CE QUI SUIT LA RÉCEPTION d'un e-mail (M24.1) — le même code pour tout
 // fournisseur, en deux étages :
 //
-//   • `rangerCourrier` : l'ingestion idempotente dans sa conversation, le
-//     sujet qui l'écoute, les pièces jointes dans R2. C'est ce que la lecture
-//     à la connexion appelle, tranche par tranche, et rien d'autre : elle trie
-//     elle-même, du plus récent au plus ancien.
+//   • `rangerCourrier` : l'ingestion idempotente dans sa conversation, les
+//     pièces jointes dans R2. C'est ce que la lecture à la connexion appelle,
+//     tranche par tranche, et rien d'autre : elle lit elle-même, du plus
+//     récent au plus ancien.
 //   • `recevoirCourrier` : `rangerCourrier`, puis ce qu'un webhook doit faire
 //     d'un courrier VIVANT — l'invalidation du cache (#45), l'historique laissé
-//     à la tranche en cours (M7.19), et après la réponse HTTP le tri d'une
-//     conversation orpheline ou la relecture du sujet qui a capté le message.
+//     à la tranche en cours (M7.19), et après la réponse HTTP la lecture de
+//     la conversation.
 //
 // Un courrier `brouillon` ou `ecarte` n'est jamais rangé (#69). Un courrier
 // dont la conversation est IGNORÉE n'est pas importé (M25.9) : ni son texte,

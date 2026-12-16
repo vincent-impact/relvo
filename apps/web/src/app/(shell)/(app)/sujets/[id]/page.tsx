@@ -191,7 +191,7 @@ export default async function SujetPage({
               sourceMessageId: sources.has(t.id) ? t.messageId : null,
               sourceConversationId: sources.get(t.id) ?? null,
             }))}
-            // Ce que Relvo a rédigé à la structuration (M7.6) : le résumé court,
+            // Ce que Relvo a rédigé à la lecture : le résumé court,
             // affiché tant que l'utilisateur n'a pas écrit le sien.
             relvo={
               subject.situationUpdatedAt

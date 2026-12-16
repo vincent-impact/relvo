@@ -114,7 +114,7 @@ export function rapportDesGroupes(
   } else v.push("aucun appel");
   const p = g.production;
   v.push(
-    `PRODUCTION, même fenêtre, sur les groupes (tri, structuration, relecture rattachés à un message de groupe) : ${p.appels} appels, ${p.eur.toFixed(3)} €`,
+    `PRODUCTION, même fenêtre, sur les groupes (les appels de la réception rattachés à un message de groupe) : ${p.appels} appels, ${p.eur.toFixed(3)} €`,
   );
   if (!A.length) return v;
 

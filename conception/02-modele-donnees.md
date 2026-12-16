@@ -89,8 +89,8 @@ garde et ce qu'il écarte. Ce texte n'est jamais saisi ni édité par personne �
 **recalculé**. C'est le seul endroit où l'apprentissage se matérialise sur le compte.
 
 Il porte un **interrupteur de l'assistant**, vrai par défaut : il gouverne tout ce que Relvo
-fait de lui-même sur le compte — le tri à l'arrivée (cf. `05 §1`), la structuration, la
-relecture et l'échange. Un compte qui démarre a son assistant, et l'ouverture de l'accès par un
+fait de lui-même sur le compte — la lecture du courrier à l'arrivée (cf. `05 §1`), le
+brouillon et l'échange. Un compte qui démarre a son assistant, et l'ouverture de l'accès par un
 administrateur le rallume : personne n'a d'interrupteur à trouver pour que Relvo travaille.
 L'utilisateur le règle dans ses préférences ; un administrateur peut le couper à tout moment,
 et l'état ne change jamais que par la méthode du domaine qui le journalise.
@@ -397,16 +397,16 @@ Porte une **référence** lisible générée automatiquement, un **titre**, un *
 trois valeurs, une **priorité** à deux valeurs, un marqueur d'attente de réponse, le canal
 d'origine, et l'acteur qui l'a créée.
 
-Elle porte aussi une **situation structurée** en quatre champs courts — où on en est, la prochaine
-étape, de qui on attend quoi, l'échéance qui compte — maintenue par Relvo à chaque relecture, avec
-l'horodatage de sa dernière mise à jour. La situation structurée est ce que Relvo **relit**, et
-ce qui rend les sujets comparables entre elles.
+Elle porte aussi une **situation** en champs courts — où on en est, de qui on attend quoi —
+maintenue par Relvo à chaque lecture, avec l'horodatage de sa dernière mise à jour ; la prochaine
+étape et l'échéance qui compte se lisent des tâches ouvertes (`05 §1.6`). La situation est ce que
+Relvo **relit**, et ce qui rend les sujets comparables entre eux.
 
 **Le résumé et la description sont deux colonnes pour un seul champ à l'écran.** La description
 est ce que l'utilisateur écrit ; le résumé, ce que Relvo rédige — une phrase, deux au plus, qui
 dit de quoi il s'agit et jamais ce qu'il y a à faire. La fiche montre la description si elle
 existe, sinon le résumé de Relvo signalé comme tel ; l'utilisateur qui corrige écrit dans la
-description, et sa version l'emporte sur toutes les relectures suivantes.
+description, et sa version l'emporte sur toutes les lectures suivantes.
 
 Le **dossier proposé** est un nom libre, renseigné quand aucun dossier existant ne
 convient : c'est de l'accumulation de ces propositions que naît un dossier nouveau (cf. `04 §10`).
@@ -700,8 +700,8 @@ alors la référence de l'**sujet qui l'a provoquée** — nullable, la plupart 
 
 ## RelvoQuestion
 
-Une **question de Relvo** : ce qu'il aurait besoin de savoir pour mieux faire, formulé à la
-structuration d'un sujet — « Narbonne est-il une franchise ? » —, ou posé par une étape de la
+Une **question de Relvo** : ce qu'il aurait besoin de savoir pour mieux faire, formulé à
+l'ouverture d'un sujet — « Narbonne est-il une franchise ? » —, ou posé par une étape de la
 prise en main et du rattrapage (`05 §11.11`). C'est l'objet par lequel **Relvo parle en
 premier** (`05 §11.12`).
 

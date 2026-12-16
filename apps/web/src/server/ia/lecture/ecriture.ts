@@ -1,9 +1,6 @@
 import type { AppliquerLectureInput } from "@relvo/db";
-import { NATURE_EN_BASE } from "../pipeline/decision";
-import {
-  PLAFOND_TACHES_RELECTURE,
-  retenirTaches,
-} from "../pipeline/proposition";
+import { NATURE_EN_BASE } from "../schemas";
+import { PLAFOND_TACHES, retenirTaches } from "../pipeline/proposition";
 import type { CheminLecture, DecisionLecture } from "./decision";
 import type { SortieLecture } from "./schema";
 
@@ -62,7 +59,7 @@ export function ecritureDeLecture<
   const taches = retenirTaches(
     d.taches.map((t) => ({ ...t, provenance: null })),
     { precedents: [], instructions: [], documents: [] },
-    { plafond: PLAFOND_TACHES_RELECTURE },
+    { plafond: PLAFOND_TACHES },
     ecarts,
   );
   const actualite =

@@ -349,7 +349,7 @@ model Account {
   observedPreferences   String?     @map("observed_preferences") @db.Text
   observedPreferencesAt DateTime?   @map("observed_preferences_at")
   /// L'assistant est-il actif sur ce compte ? Gouverne TOUT ce que Relvo fait
-  /// de lui-même — tri à l'arrivée, structuration, relecture, échange. VRAI par
+  /// de lui-même — lecture du courrier à l'arrivée, brouillon, échange. VRAI par
   /// défaut, et rallumé à l'ouverture de l'accès : un compte qui démarre a son
   /// assistant. Réglage de l'utilisateur (Préférences) ; un administrateur
   /// peut le couper à tout moment depuis le backoffice.
@@ -812,7 +812,7 @@ model Subject {
   lastOpenedAt          DateTime?                @map("last_opened_at")
   resolutionSuggestedAt DateTime?                @map("resolution_suggested_at")
   /// Situation STRUCTURÉE en quatre champs courts, maintenue par Relvo à chaque
-  /// relecture (05 §1.6) : c'est ce que Relvo RELIT — jamais l'historique —, et ce
+  /// lecture (05 §1.6) : c'est ce que Relvo RELIT — jamais l'historique —, et ce
   /// qui rend les sujets comparables entre eux. `summary` reste pour l'humain.
   situationWhere        String?                  @map("situation_where")
   situationNextStep     String?                  @map("situation_next_step")
@@ -1272,7 +1272,7 @@ model RelvoQuestion {
   proposedAnswers Json?          @map("proposed_answers")
   /// L'étape du script — prise en main, rattrapage — qui a fait naître la question.
   originStep      String?        @map("origin_step")
-  /// Le sujet dont la structuration a fait naître la question.
+  /// Le sujet dont la lecture a fait naître la question.
   originSubjectId String?        @map("origin_subject_id") @db.Uuid
   askedAt         DateTime       @default(now()) @map("asked_at")
   answeredAt      DateTime?      @map("answered_at")

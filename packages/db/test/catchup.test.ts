@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   ChannelType,
   EVENT_TYPES,
-  applyTriageMatter,
   claimCatchupTranche,
   countCatchupCandidates,
   finishCatchup,
@@ -21,6 +20,7 @@ import {
   resumeCatchupAtNight,
   tenantDb,
 } from "../src/index";
+import { sujetSurMessage } from "./gestes";
 
 // M7 tranche 10 — le RATTRAPAGE du courrier récent, dès la connexion. Ce que
 // le domaine tient : une demande par canal e-mail, idempotente ; UNE tranche
@@ -214,11 +214,7 @@ describe("les candidats au tri", () => {
       subject: "Suivie",
       il_y_a_jours: 4,
     });
-    await applyTriageMatter(db, {
-      conversationId: suivie.message.conversationId,
-      messageId: suivie.message.id,
-      title: "Suivie",
-    });
+    await sujetSurMessage(db, suivie.message.id, "Suivie");
 
     const candidats = await listCatchupCandidates(db, {
       channelId: channel.id,

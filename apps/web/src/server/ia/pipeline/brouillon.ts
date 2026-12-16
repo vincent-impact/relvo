@@ -12,10 +12,16 @@ import {
 import { expireTenantData } from "@/server/cached";
 import { draft, EchecSollicitation } from "../client";
 import { inferenceDisponible, NIVEAU_RETENU } from "../config";
-import { contexteBrouillon, prefixeStable } from "../contexte";
+import {
+  contexteBrouillon,
+  extraireSignature,
+  prefixeStable,
+  type ContactContexte,
+  type DomaineContexte,
+  type SujetContexte,
+} from "../contexte";
 import { SortieBrouillon } from "../schemas";
 import { retenirSources } from "./proposition";
-import { entreesDuContexte } from "./structuration";
 
 // LE BROUILLON DE RÉPONSE (M7, tranche 7 — M7.7) : « le sujet arrive avec un
 // brouillon prêt ». Rédigé À L'APPUI sur « Répondre » depuis une tâche, dans
@@ -61,6 +67,64 @@ function nettoyerBrouillon(texte: string): string {
   return texte.replace(/^\s*(Objet|Subject)\s*:.*\n+/i, "").trim();
 }
 
+/** Ce que le contexte du brouillon reçoit, depuis la projection du domaine. */
+function entreesDuContexte(p: DraftProjection): {
+  domaine: DomaineContexte | null;
+  sujet: SujetContexte;
+  contact: ContactContexte | null;
+} {
+  return {
+    domaine: p.domaine
+      ? {
+          nom: p.domaine.nom,
+          chemin: p.domaine.chemin,
+          description: p.domaine.description,
+          instructions: p.domaine.instructions,
+          documents: p.domaine.documents,
+        }
+      : null,
+    sujet: {
+      reference: p.sujet.reference,
+      titre: p.sujet.titre,
+      domaine: p.sujet.domaine,
+      statut: p.sujet.statut,
+      priorite: p.sujet.priorite,
+      enAttente: p.sujet.enAttente,
+      resolutionSuggeree: p.sujet.resolutionSuggeree,
+      ouvertLe: p.sujet.ouvertLe,
+      situation: p.sujet.situation,
+      resume: p.sujet.resume,
+      taches: p.sujet.taches,
+      contacts: p.sujet.contacts,
+      messages: p.sujet.messages,
+    },
+    contact: p.contact
+      ? {
+          nom: p.contact.nom,
+          aCompleter: p.contact.statut === "auto" || p.contact.nomProvisoire,
+          // La signature que l'hygiène retire du fil : c'est là que sont le
+          // nom, l'entreprise et le téléphone d'un contact à compléter.
+          signature:
+            p.contact.statut === "auto"
+              ? extraireSignature(
+                  [...p.sujet.messages]
+                    .reverse()
+                    .find((m) => m.sens === "entrant")?.contenu ?? "",
+                )
+              : null,
+          entreprise: p.contact.entreprise,
+          role: p.contact.role,
+          noteRelvo: p.contact.noteRelvo,
+          domaineHabituel: p.contact.domaineHabituel,
+          delaiReponseJours: p.contact.delaiReponseJours,
+          sujetsOuverts: p.contact.sujetsOuverts,
+          derniersValides: p.contact.derniersValides,
+          antecedentsTri: p.contact.antecedentsTri,
+        }
+      : null,
+  };
+}
+
 /** Une source en clair — ce que le composer montre sous « Basé sur ». */
 export function libelleSource(p: TaskProvenance): string {
   return p.type === "precedent" && p.reference
@@ -100,7 +164,7 @@ export async function preparerBrouillon(args: {
       await cancelAction(db, projection.brouillonOuvert.id);
     }
 
-    const entrees = entreesDuContexte({ ...projection, precedents: [] });
+    const entrees = entreesDuContexte(projection);
     const contexte = contexteBrouillon({
       compte: projection.compte,
       ...entrees,

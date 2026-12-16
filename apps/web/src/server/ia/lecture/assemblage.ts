@@ -4,7 +4,7 @@ import type {
   LectureEvenementProjection,
   LectureSubjectProjection,
 } from "@relvo/db";
-import { NATURE_EN_BASE } from "../pipeline/decision";
+import { NATURE_EN_BASE } from "../schemas";
 import { proposerCandidats, type SujetCandidat } from "./candidats";
 import {
   contexteLecture,

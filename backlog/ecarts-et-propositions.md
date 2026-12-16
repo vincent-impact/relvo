@@ -2588,9 +2588,74 @@ deux bornes, le cas d'usage correspondant de `03`. Le code de l'ancien tri sur m
 jugement à part, de la structuration et de la relecture est encore là, sans appelant ; les
 commandes `groupes:juger` et `groupes:lire` décrivent un chemin qui ne tourne plus.
 
+### Le retrait de l'ancienne chaîne se fait en trois tranches
+
+**`tranché`** · En construisant M34.6, le 2026-12-15.
+
+**Le découpage.** Ce qui n'a plus d'appelant part d'abord, sans rien changer à ce que Relvo
+fait ; l'écoute ensuite, parce qu'elle touche des gestes que le dirigeant voit ; les colonnes
+en dernier, en deux déploiements.
+
+**La première tranche — ce qui n'avait plus d'appelant.**
+
+- **Dans l'application** : le tri sur mention, le jugement à part, la lecture du jour d'avant,
+  la structuration, la relecture et la décision du tri (`pipeline/groupe.ts`,
+  `groupe-jugement.ts`, `groupe-lecture.ts`, `structuration.ts`, `relecture.ts`,
+  `decision.ts`), leurs schémas de sortie, leurs profils de contexte, les fiches de clôture et
+  les précédents. `trierConversation` n'est plus qu'un aiguillage : un groupe va à
+  `lireGroupeALaReception`, le reste à `lireConversation`. `pipeline/proposition.ts` ne garde
+  que la retenue des tâches et des sources, que la lecture et le brouillon appellent.
+- **Dans le domaine** : `structuration.ts` devient `fiche-sujet.ts` — il ne porte plus que ce
+  que le brouillon et l'échange lisent d'un sujet, et la fiche d'un contact ; `relecture.ts`
+  disparaît ; `triage.ts` ne garde que l'avis, le profil de l'expéditeur et le journal de
+  l'inférence ; `lecture-groupes.ts`, que les groupes dus et le garde-fou. Six types
+  d'événement ne s'écrivent plus (`groupRead`, `triageFailed`, `subjectStructured`,
+  `structurationFailed`, `subjectReviewed`, `relectureFailed`) ; les lignes déjà au journal
+  restent.
+- **Les commandes** `groupes:juger` et `groupes:lire` sont retirées : la première jugeait à
+  part, ce que la première lecture d'un groupe fait ; la seconde simulait un chemin qui ne
+  tourne plus — `eval:lecture --groupes` la remplace.
+
+**Trois choses trouvées en retirant.**
+
+- **Le backoffice ne comptait pas les échecs de la lecture.** Sa carte des échecs lisait ceux
+  du tri, de la structuration et de la relecture, qui n'arrivent plus ; une lecture qui
+  échouait n'y paraissait pas. Elle compte désormais les lectures et les tours de l'échange.
+- **Le banc d'essai ne comptait pas la lecture comme production.** Le coût « de la
+  production » qu'il compare au sien ne retenait que les trois anciennes sollicitations : sur
+  l'e-mail, il sous-estimait la production depuis que la lecture y tourne.
+- **Plus rien ne lit un sujet validé comme précédent.** La structuration et la relecture
+  étaient seules à le faire ; la lecture ne s'appuie que sur les instructions du dirigeant. Une
+  tâche née à la réception ne porte donc plus de provenance. `05` le dit ; à rouvrir si le
+  besoin revient.
+
+**Laissé, et pourquoi.** Le socle des consignes (`produit/socle.ts`) décrit encore l'avis en
+deux parts sous « Ce que tu décides au tri » : seuls le brouillon et l'échange le lisent
+désormais. Le retirer change leurs consignes, donc se mesure (`eval:echange`) ; ce n'est pas un
+retrait de code mort. `Message.folder_id` n'est plus écrit par aucune lecture : candidat à la
+tranche des colonnes.
+
 ---
 
 ## Propositions
+
+### Lire ce que le dirigeant écrit depuis son téléphone à une personne, dès l'envoi
+
+**`proposé`** · Trouvé en construisant M34.6, le 2026-12-15.
+
+`05 §1.2` et `§4.1` disent qu'un message écrit depuis le téléphone « se lit comme une réponse
+envoyée depuis Relvo ». C'est vrai dans un groupe. Dans une conversation **avec une personne**,
+le message entre bien, mais rien ne le lit à l'envoi : il attend le prochain message reçu. D'ici
+là, la tâche de réponse qu'il règle reste ouverte et l'actualité de la conversation ne bouge
+pas. L'ancienne relecture ne s'en chargeait déjà plus depuis que la lecture ne pose plus
+d'écoute sur ces conversations.
+
+**La proposition** : le passer à `trierConversation`, comme un envoi fait depuis Relvo — une
+ligne dans le webhook. **Ce que ça coûte** : une lecture de plus par salve écrite depuis le
+téléphone, donc jusqu'à deux fois les lectures de la messagerie directe ; les filtres sans
+appel et l'ignorance des conversations personnelles en retirent une part, non mesurée. La
+décision « un envoi est relu malgré le coût » (2026-09-16) va dans ce sens, mais elle a été
+prise avant que la messagerie directe passe à la lecture : au dirigeant de dire si elle tient.
 
 ### « Affaire » plutôt que « sujet »
 

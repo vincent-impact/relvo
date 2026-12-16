@@ -588,8 +588,17 @@ export async function chargerDonnees(
   };
 }
 
-/** Sollicitations du pipeline d'arrivée que la lecture remplace. */
-const SOLLICITATIONS = new Set(["tri", "structuration", "relecture"]);
+/**
+ * Les appels de la RÉCEPTION au journal : la lecture, et — tant qu'une
+ * fenêtre de sept jours peut encore les atteindre — ceux du chemin qu'elle a
+ * remplacé.
+ */
+const SOLLICITATIONS = new Set([
+  "lecture",
+  "tri",
+  "structuration",
+  "relecture",
+]);
 
 /** Ce que la production a coûté et créé sur la fenêtre, hors groupes — des comptes, jamais un contenu. */
 async function chargerProduction(

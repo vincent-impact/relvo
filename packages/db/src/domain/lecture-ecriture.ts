@@ -25,7 +25,7 @@ import {
 import { loadFolderTree, resoudreDossier } from "./folders";
 import type { TenantCreate } from "./helpers";
 import { createContact, splitFullName } from "./contacts";
-import { completeContactByRelvo } from "./structuration";
+import { completeContactByRelvo } from "./fiche-sujet";
 import {
   createSubject,
   reopenSubject,
@@ -59,9 +59,8 @@ import {
 //   · LA MÉMOIRE N'EST RÉCRITE QUE SI ELLE CHANGE : l'actualité de la
 //     conversation, le résumé du sujet.
 //
-// PLUS DE SECOND APPEL À L'OUVERTURE D'UN SUJET (M31.12) : ce que la
-// structuration et la relecture écrivaient à part s'écrit ici, de la même
-// lecture — les étiquettes et le dossier proposé à la naissance du sujet, sa
+// UN SEUL APPEL, UNE SEULE ÉCRITURE (M31.12) : tout ce que Relvo pose sur un
+// sujet s'écrit ici, de la même lecture — le dossier proposé à sa naissance, sa
 // priorité, l'attente d'un tiers, son résumé qui tient lieu de « où on en
 // est », et la fiche du contact. La prochaine étape et l'échéance ne
 // s'écrivent plus : elles se lisent des tâches ouvertes.

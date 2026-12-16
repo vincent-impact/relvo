@@ -104,7 +104,7 @@ export const PLAFONDS = {
    * Jetons de SORTIE, raisonnement compris — c'est ainsi que le fournisseur
    * compte. Atteindre le plafond est un ÉCHEC explicite (`EchecSollicitation`,
    * motif « plafond-sortie »), jamais une sortie tronquée exploitée : une
-   * structuration coupée en plein JSON n'écrit rien, un brouillon coupé en
+   * lecture coupée en plein JSON n'écrit rien, un brouillon coupé en
    * pleine phrase n'est pas posé dans le composer.
    */
   jetonsSortie: {
@@ -232,16 +232,15 @@ export const RATTRAPAGE = {
 } as const;
 
 /**
- * Le TRI DE LA MESSAGERIE DIRECTE (M7, tranche 11 ; `05 §1.2`, §9.5) : une
- * conversation WhatsApp directe se trie par SALVE — l'interlocuteur écrit trois
- * messages en trente secondes, un tri sur le premier ne verrait qu'une ligne.
- * Le tri d'un message attend `attenteSalveMs` après la réponse du webhook,
- * puis ne se joue que si ce message est toujours le dernier entrant du fil ;
- * sinon il s'efface, et le webhook du message suivant portera le tri. Le sujet
- * ouverte écoute depuis le début de la salve : le plus ancien message orphelin
+ * La MESSAGERIE SE LIT PAR SALVE (`05 §9.5`) : l'interlocuteur écrit trois
+ * messages en trente secondes, une lecture sur le premier ne verrait qu'une
+ * ligne. La lecture d'un message attend `attenteSalveMs` après la réponse du
+ * webhook, puis ne se joue que si ce message est toujours le dernier entrant
+ * du fil ; sinon elle s'efface, et le webhook du message suivant la portera.
+ * Elle lit depuis le début de la salve : le plus ancien message sans sujet
  * daté de moins de `fenetreSalveMs` avant le déclencheur — jamais un
- * bavardage d'il y a dix jours que le tri avait laissé sans sujet. Arrêté
- * avec le dirigeant (`ecarts`, « Le fil WhatsApp direct se trie à réception »).
+ * bavardage d'il y a dix jours. Arrêté avec le dirigeant (`ecarts`, « Le fil
+ * WhatsApp direct se trie à réception »).
  */
 export const MESSAGERIE = {
   attenteSalveMs: 60 * 1000,
@@ -257,10 +256,11 @@ export const MESSAGERIE = {
 } as const;
 
 /**
- * LA LECTURE DES GROUPES, DEUX FOIS PAR JOUR (M29.5 ; `05 §9.5`). Un groupe
- * gardé, sans sujet ouvert, n'est pas trié au fil de l'eau : les deux crons du
- * plan (le matin, la mi-journée) lancent une lecture de ce qui s'y est dit
- * depuis la dernière, au tarif différé. La lecture tourne par PASSES, chacune
+ * LA LECTURE DES GROUPES, DEUX FOIS PAR JOUR (M29.5, M34 ; `05 §9.5`). Un
+ * groupe qui ne porte ni sujet en cours ni tâche ouverte ne se lit pas au fil
+ * de l'eau : les deux crons du plan (le matin, la mi-journée) lancent une
+ * lecture de ce qui s'y est dit depuis la dernière, au tarif différé. La
+ * lecture tourne par PASSES, chacune
  * sous la durée d'une fonction ; une passe coupée par son budget en relance
  * une autre, dans la limite de `passesMax` — jamais une boucle sans fin sur un
  * fournisseur en panne. `parCompte` borne ce qu'un compte lit en une passe,
@@ -274,8 +274,8 @@ export const LECTURE_GROUPES = {
   /**
    * Le GARDE-FOU des sujets : au plus tant de sujets nés des groupes, par
    * compte, sur `fenetreSujetsMs` (une lecture et ses passes). Au-delà, la
-   * lecture n'ouvre plus : elle écrit « à traiter » sur le groupe, avec sa
-   * raison, et le dirigeant ouvre lui-même ce qu'il veut suivre. Un compte
+   * lecture n'ouvre plus : ce qu'elle aurait ouvert reste l'actualité du
+   * groupe, et le dirigeant ouvre lui-même ce qu'il veut suivre. Un compte
    * qui vit dans des centaines de groupes ne reçoit pas vingt sujets à midi.
    * Posé par défaut, à régler sur l'usage.
    */
@@ -283,10 +283,7 @@ export const LECTURE_GROUPES = {
   fenetreSujetsMs: 4 * 60 * 60 * 1000,
   /** Un appel de lecture qui dépasse ce délai est abandonné : ses messages restent à lire. */
   appelMaxMs: 60 * 1000,
-  /**
-   * Sous ce temps restant, plus aucune lecture n'est lancée : la dernière doit
-   * finir, et le sujet qu'elle ouvre être structuré (un second appel).
-   */
+  /** Sous ce temps restant, plus aucune lecture n'est lancée : la dernière doit finir. */
   margeMs: 150 * 1000,
   passesMax: 6,
 } as const;

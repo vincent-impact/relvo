@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ChannelType,
   appliquerLecture,
+  compterSujetsNesDesGroupes,
   createSubject,
   getLectureGroupe,
   ignoreConversation,
@@ -385,6 +386,13 @@ describe("appliquerLecture — dans un groupe, Relvo désigne", () => {
       select: { lectureUntil: true },
     });
     expect(conv.lectureUntil).toEqual(m4.createdAt);
+    // C'est ce sujet-là que le garde-fou compte : né d'un groupe, ouvert par Relvo.
+    expect(
+      await compterSujetsNesDesGroupes(c.db, new Date(Date.now() - 86_400_000)),
+    ).toBe(1);
+    expect(
+      await compterSujetsNesDesGroupes(c.db, new Date(Date.now() + 1000)),
+    ).toBe(0);
   });
 
   it("pas de message désigné, pas de rattachement : aucun sujet ne s'ouvre, les tâches vivent sans sujet", async () => {

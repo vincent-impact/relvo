@@ -14,8 +14,7 @@ import { after } from "next/server";
 import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 import { getCurrentAccountId } from "@/server/auth-context";
-import { lireConversation } from "@/server/ia/pipeline/lecture";
-import { relireSujet } from "@/server/ia/pipeline/relecture";
+import { trierConversation } from "@/server/ia/pipeline/tri";
 import { courrierEmailSender } from "@/server/courrier";
 import type { RetourConnexion } from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
@@ -86,35 +85,21 @@ export async function sendEmailReplyAction(
   if (result.ok) {
     if (input.subjectId) revalidatePath(`/sujets/${input.subjectId}`);
     revalidatePath("/conversations/[id]", "page");
-    await relireApresEnvoi(
-      input.subjectId ?? null,
-      result.data.id,
-      input.conversationId ?? null,
-    );
+    await relireApresEnvoi(result.data.id);
   }
   return result;
 }
 
 /**
  * Ce que Relvo relit après un envoi, hors du chemin de la réponse (le compte
- * se lit AVANT le différé). Avec un sujet : sa relecture, qui passe la main à
- * la lecture hors d'un groupe. Sans sujet (M32.10) : la lecture de la
- * conversation.
+ * se lit AVANT le différé) : la lecture de la conversation où le message est
+ * parti, avec ou sans sujet (M32.10) — d'un groupe à son rythme.
  */
-export async function relireApresEnvoi(
-  subjectId: string | null,
-  messageId: string,
-  conversationId: string | null = null,
-) {
+export async function relireApresEnvoi(messageId: string) {
   const accountId = await getCurrentAccountId();
   if (!accountId) return;
   after(async () => {
-    const resultat = subjectId
-      ? await relireSujet({ accountId, subjectId, messageId })
-      : conversationId
-        ? await lireConversation({ accountId, conversationId, messageId })
-        : null;
-    if (!resultat) return;
+    const resultat = await trierConversation({ accountId, messageId });
     console.info("[ia] relecture après envoi", {
       accountId,
       messageId,

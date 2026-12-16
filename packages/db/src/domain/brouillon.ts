@@ -14,9 +14,9 @@ import {
   loadConversationSheet,
   loadSubjectSheet,
   projectTask,
-  type StructurationTaskProjection,
+  type SheetTaskProjection,
   type SubjectSheetProjection,
-} from "./structuration";
+} from "./fiche-sujet";
 
 // Domaine BROUILLON (M7, tranche 7 — M7.7, M7.10) — ce que le brouillon de
 // réponse LIT en base, et ce que l'ENVOI d'un message fait aux tâches, sans
@@ -116,7 +116,7 @@ export async function resolveReplyTargets(
 
 export type DraftProjection = SubjectSheetProjection & {
   accountId: string;
-  tache: StructurationTaskProjection & { id: string };
+  tache: SheetTaskProjection & { id: string };
   /** Le fil dans lequel répondre, et de quoi y envoyer. */
   cible: {
     conversationId: string;

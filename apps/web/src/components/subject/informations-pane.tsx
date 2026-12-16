@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 //          pré-remplie ; ce que l'utilisateur enregistre devient SON descriptif
 //          et l'emporte. (Le bouton « Modifier » en tête de panneau a été retiré :
 //          il ne modifiait que le résumé, pas la description, et n'appelait pas.)
-//        · Où on en est — la situation que Relvo tient à jour à chaque relecture.
+//        · Où on en est — la situation que Relvo tient à jour à chaque lecture.
 //        · Prochaine étape — UNE ligne, jamais deux : ce qui doit se passer
 //          ensuite. Quand rien ne revient au dirigeant et qu'on attend un tiers,
 //          la ligne le dit (« En attente : … ») ; l'échéance s'y accroche.
@@ -69,11 +69,11 @@ export type PaneFolder = {
 };
 /** Un contact du sujet, vers sa fiche. */
 export type PaneContact = { id: string; name: string; company: string | null };
-/** Ce que Relvo a rédigé à la structuration (05 §1.6). */
+/** Ce que Relvo a rédigé à la lecture (05 §1.6). */
 export type PaneRelvo = {
   /** Résumé court de Relvo — affiché quand l'utilisateur n'a pas écrit le sien. */
   summary: string | null;
-  /** La situation structurée, tenue à chaque relecture (05 §1.6). */
+  /** La situation structurée, tenue à chaque lecture (05 §1.6). */
   situation: {
     where: string | null;
     nextStep: string | null;

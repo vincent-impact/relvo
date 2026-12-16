@@ -2,12 +2,7 @@ import { z } from "zod";
 import {
   Actor,
   ConversationStatus,
-  ConversationType,
-  ChannelType,
   IgnoreReason,
-  MessageDirection,
-  MessageStatus,
-  Priority,
   SubjectStatus,
   TriageConfidence,
   TriageNature,
@@ -15,38 +10,24 @@ import {
 } from "../generated/prisma/enums";
 import type { Prisma } from "../generated/prisma/client";
 import type { TenantDb, Tx } from "../tenant";
-import { findListeningSubjectForConversation } from "./conversations";
-import { avecLaCitation, mentionsLisibles } from "./annuaire-messagerie";
-import { DomainError, assertFound } from "./errors";
-import {
-  arbreOrdonne,
-  loadFolderTree,
-  presentationDe,
-  resoudreDossier,
-} from "./folders";
+import { DomainError } from "./errors";
+import { loadFolderTree, presentationDe } from "./folders";
 import { EVENT_TYPES, logEvent } from "./events";
 import { natureATenir } from "./fiche-conversation";
-import { openSubjectOnConversation } from "./messages";
-import {
-  attachConversationToSubjectFromMessage,
-  attachEmailConversationToSubject,
-} from "./subject-conversations";
 
-// Domaine TRI (M7, tranche 4) — ce que le pipeline LIT et ÉCRIT en base autour
-// d'un verdict de tri. Le pipeline lui-même (filtre déterministe, appel au
-// modèle, décision) vit dans l'application, unique consommateur de l'inférence ;
-// ici ne vivent que les lectures et les écritures, testées contre la base.
+// L'AVIS ET LE COMPTEUR (M7, tranche 4) — ce que Relvo écrit sur une
+// conversation quand il l'a lue (son avis : action, nature, confiance, raison),
+// ce que la base sait d'un expéditeur sans appel, et le compteur de
+// l'inférence. La lecture elle-même (filtre déterministe, appel au modèle,
+// décision) vit dans l'application, unique consommateur de l'inférence ; ici
+// ne vivent que les lectures et les écritures, testées contre la base.
 //
-// Trois règles tenues ici, et nulle part ailleurs :
+// Deux règles tenues ici, et nulle part ailleurs :
 //   1. Les PROJECTIONS poussées au modèle sont explicites, champ par champ —
 //      jamais une entité Prisma (même réflexe que les types du module de
 //      contexte, côté application). Un champ ajouté en base n'entre pas dans un
 //      prompt par accident.
-//   2. Ouvrir ou rattacher passe par les primitives du domaine —
-//      `openSubjectOnConversation`, `attachEmailConversationToSubject`,
-//      `attachConversationToSubjectFromMessage` — jamais par un chemin
-//      parallèle. Relvo n'a pas de raccourci.
-//   3. Le journal est écrit à chaque sous-action (M7.14) et à chaque
+//   2. Le journal est écrit à chaque sous-action (M7.14) et à chaque
 //      sollicitation (M7.16), avec les clés de métadonnées posées ici, premier
 //      écrivain (02, EventLog).
 
@@ -54,44 +35,8 @@ import {
 // `./accounts` : il gouverne plus que le tri.
 
 // ─────────────────────────────────────────────────────────────
-// La projection — ce que le tri a le droit de lire
+// Le profil de l'expéditeur — ce que la base sait de lui, sans appel
 // ─────────────────────────────────────────────────────────────
-
-/** Miroir structurel de `CompteContexte` (application) : le tri ne charge ni instructions ni étiquettes. */
-export type TriageAccountProjection = {
-  /** Le dirigeant, nommé comme tel — jamais présenté comme « l'entreprise ». */
-  dirigeant: string;
-  /** Raison sociale ; le compte n'en porte pas encore. */
-  entreprise: string | null;
-  /** Adresses des boîtes et numéros des messageries actifs : ce sur quoi le fil a été REÇU. */
-  messageries: string[];
-  secteurs: ("food" | "construction" | "other")[];
-  domaines: { nom: string; description: string | null }[];
-  instructionsGenerales: { titre: string; contenu: string }[];
-  preferencesObservees: string | null;
-  /** Sujets ouverts récents, avec le marqueur « en attente d'une réponse » : c'est ce qui fait reconnaître un accusé. */
-  sujetsOuverts: { reference: string; titre: string; enAttente: boolean }[];
-};
-
-/** Miroir structurel de `MessageContexte` (application). */
-export type TriageMessageProjection = {
-  expediteur: string;
-  recuLe: string;
-  objet: string | null;
-  contenu: string;
-  sens: "entrant" | "sortant";
-};
-
-/**
- * Un message du fil à trier : le miroir poussé au modèle, plus ce que le
- * pipeline de la messagerie lit sans le pousser — l'identifiant et
- * l'orphelinat, pour poser l'ancre d'une écoute au début de la salve.
- */
-export type TriageThreadMessage = TriageMessageProjection & {
-  id: string;
-  /** Sans sujet et non ignoré : ce qu'une écoute ouverte par le tri peut emporter. */
-  orphelin: boolean;
-};
 
 /**
  * Le PROFIL DE L'EXPÉDITEUR — miroir structurel d'`ExpediteurContexte`
@@ -122,71 +67,18 @@ export type TriageSenderProfile = {
     /** ISO 8601, ou null. */
     derniereActiviteLe: string | null;
   }[];
-  /** Ses derniers sujets VALIDÉS — la fiche contact de la structuration les montre (05 §10.1). */
+  /** Ses derniers sujets VALIDÉS — la fiche du contact les montre (05 §10.1). */
   sujetsValidesRecents: { reference: string; titre: string }[];
 };
 
 /** Derniers sujets validés d'un expéditeur poussés dans sa fiche. */
 export const SENDER_VALIDATED_SUBJECTS_MAX = 5;
 
-export type TriageProjection = {
-  /** Aucun sujet n'écoute ce fil, et il n'est pas en sourdine. */
-  orpheline: boolean;
-  statut: ConversationStatus;
-  type: ConversationType;
-  /**
-   * Quand le canal du fil a été connecté chez l'agrégateur (`ChannelConfig.lastSyncAt`,
-   * reposée à chaque reconnexion) : un message de messagerie daté d'avant est
-   * de l'historique rejoué, pas du courrier vivant. Null tant que le canal n'a
-   * jamais été connecté — alors rien ne se trie sur la messagerie.
-   */
-  connecteLe: Date | null;
-  /** Le titre de la conversation — pour un groupe, son nom : c'est sur lui qu'il se juge (M29.3). */
-  titre: string;
-  /** Relvo a déjà rendu un avis sur ce fil. Un groupe ne se juge qu'une fois. */
-  dejaJuge: boolean;
-  /** La nature que porte le dernier avis — pour un groupe, celle qu'on lui connaît (M29.3). */
-  natureConnue: TriageNature | null;
-  /**
-   * Quand la projection a été demandée sur une FENÊTRE (la lecture d'un
-   * groupe, M29.5) : jusqu'où vont les messages chargés — la date de création
-   * du dernier — et combien de messages plus anciens de la fenêtre n'ont pas
-   * été chargés. Null hors fenêtre.
-   */
-  fenetre: { jusqua: Date | null; omis: number } | null;
-  compte: TriageAccountProjection;
-  expediteur: TriageSenderProfile;
-  conversation: {
-    canal: "email" | "whatsapp";
-    messages: TriageThreadMessage[];
-  };
-  /** Le dernier message ENTRANT, brut, pour le filtre déterministe du bruit. */
-  dernierEntrant: {
-    id: string;
-    adresse: string | null;
-    nom: string | null;
-    objet: string | null;
-    contenu: string;
-  } | null;
-};
-
-/**
- * Titres de sujets ouverts poussés au tri — des titres, jamais des fiches
- * (05 §1.2). La liste est CHOISIE, pas tronquée : les sujets ouverts avec
- * l'expéditeur, puis ceux qui attendent une réponse, puis les plus récents
- * jusqu'à ce plafond. Moins de jetons, et la bonne chance de rattacher au bon.
- */
-export const TRIAGE_OPEN_SUBJECTS_MAX = 20;
-/** Messages chargés d'un fil : le plus ancien et les derniers ; la couche Situation borne encore. */
-export const TRIAGE_LAST_MESSAGES = 10;
-
-function displayContact(c: {
+function displayContactName(c: {
   firstName: string | null;
   lastName: string;
-  company: string | null;
 }): string {
-  const nom = [c.firstName, c.lastName].filter(Boolean).join(" ");
-  return c.company ? `${nom} (${c.company})` : nom;
+  return [c.firstName, c.lastName].filter(Boolean).join(" ");
 }
 
 /** Où-clause « les conversations de cet expéditeur », par contact si connu, sinon par adresse. */
@@ -211,7 +103,7 @@ function senderConversationsWhere(
  * Le profil de l'expéditeur, en UNE requête sur ses conversations (la
  * courante exclue, quand il y en a une) : sujets nés de ses fils, domaine
  * habituel, ignorances par raison, sujets ouverts avec lui et leur attente,
- * derniers sujets validés. Sert au tri (par le fil) et à la structuration
+ * derniers sujets validés. Sert à la lecture (par le fil) et au brouillon
  * (par le contact du sujet).
  */
 export async function getSenderProfile(
@@ -322,282 +214,6 @@ export async function getSenderProfile(
       )
       .slice(0, SENDER_VALIDATED_SUBJECTS_MAX)
       .map((s) => ({ reference: s.reference, titre: s.title })),
-  };
-}
-
-function displayContactName(c: {
-  firstName: string | null;
-  lastName: string;
-}): string {
-  return [c.firstName, c.lastName].filter(Boolean).join(" ");
-}
-
-/**
- * Charge tout ce que le profil « tri » du contexte consomme, depuis la base :
- * le compte (secteurs, domaines avec description, sujets ouverts récents
- * bornés), la conversation et ses messages avec nom et entreprise du contact.
- */
-export async function getTriageProjection(
-  db: TenantDb,
-  conversationId: string,
-  /**
-   * La lecture d'un GROUPE (M29.5) ne lit pas « le premier et les derniers »
-   * d'un fil : elle lit ce qui est arrivé APRÈS son repère, les `plafond`
-   * derniers messages au plus.
-   */
-  fenetre?: { apres: Date; plafond: number },
-): Promise<TriageProjection> {
-  const conversation = assertFound(
-    await db.conversation.findFirst({
-      where: { id: conversationId },
-      select: {
-        id: true,
-        accountId: true,
-        type: true,
-        status: true,
-        title: true,
-        triagedAt: true,
-        triageNature: true,
-        participantsRaw: true,
-        interlocutorRaw: true,
-        contact: {
-          select: { firstName: true, lastName: true, company: true },
-        },
-        channel: { select: { config: { select: { lastSyncAt: true } } } },
-      },
-    }),
-    "Conversation",
-  );
-
-  const account = assertFound(
-    await db.account.findUnique({
-      where: { id: conversation.accountId },
-      select: {
-        firstName: true,
-        lastName: true,
-        sectors: true,
-        observedPreferences: true,
-      },
-    }),
-    "Compte",
-  );
-
-  const [folders, openSubjects, mailboxes, listening, oldest, latest] =
-    await Promise.all([
-      db.folder.findMany({
-        where: { isActive: true },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          description: true,
-          isDefault: true,
-          isActive: true,
-          parentId: true,
-          color: true,
-          icon: true,
-        },
-        orderBy: { name: "asc" },
-      }),
-      db.subject.findMany({
-        where: { status: SubjectStatus.open },
-        select: { reference: true, title: true, waitingForReply: true },
-        orderBy: [
-          { waitingForReply: "desc" },
-          { lastActivityAt: "desc" },
-          { createdAt: "desc" },
-        ],
-        take: TRIAGE_OPEN_SUBJECTS_MAX,
-      }),
-      db.channel.findMany({
-        where: {
-          type: { in: [ChannelType.email, ChannelType.whatsapp] },
-          isActive: true,
-        },
-        select: { identifier: true },
-        orderBy: { identifier: "asc" },
-      }),
-      findListeningSubjectForConversation(db, conversationId),
-      db.message.findMany({
-        where: { conversationId },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        // Une fenêtre ne remonte pas au premier message du fil.
-        take: fenetre ? 0 : 1,
-        include: {
-          senderContact: {
-            select: {
-              firstName: true,
-              lastName: true,
-              company: true,
-              role: true,
-            },
-          },
-        },
-      }),
-      db.message.findMany({
-        where: fenetre
-          ? { conversationId, createdAt: { gt: fenetre.apres } }
-          : { conversationId },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: fenetre ? fenetre.plafond : TRIAGE_LAST_MESSAGES,
-        include: {
-          senderContact: {
-            select: {
-              firstName: true,
-              lastName: true,
-              company: true,
-              role: true,
-            },
-          },
-        },
-      }),
-    ]);
-
-  // Le plus ancien et les derniers, sans doublon, dans l'ordre chronologique.
-  const byId = new Map<string, (typeof latest)[number]>();
-  for (const m of [...oldest, ...latest]) byId.set(m.id, m);
-  const messages = [...byId.values()].sort((a, b) => {
-    const d = a.createdAt.getTime() - b.createdAt.getTime();
-    return d !== 0 ? d : a.id.localeCompare(b.id);
-  });
-
-  const dansLaFenetre = fenetre
-    ? await db.message.count({
-        where: { conversationId, createdAt: { gt: fenetre.apres } },
-      })
-    : 0;
-
-  // Interlocuteur du fil, pour nos messages sortants : le contact enregistré,
-  // sinon le set d'adresses brutes, sinon l'identifiant brut.
-  const interlocuteur = conversation.contact
-    ? displayContact(conversation.contact)
-    : conversation.participantsRaw.length
-      ? conversation.participantsRaw.join(", ")
-      : (conversation.interlocutorRaw ?? conversation.title);
-
-  const bruts: TriageThreadMessage[] = messages.map((m) => {
-    const sortant = m.direction === MessageDirection.outgoing;
-    const nom =
-      m.senderName ??
-      (m.senderContact ? displayContact(m.senderContact) : null);
-    const expediteur = sortant
-      ? interlocuteur
-      : `${nom ?? ""}${nom && m.senderRaw ? " " : ""}${m.senderRaw ? `<${m.senderRaw}>` : ""}`.trim() ||
-        "inconnu";
-    return {
-      id: m.id,
-      expediteur,
-      recuLe: (m.receivedAt ?? m.sentAt ?? m.createdAt).toISOString(),
-      objet: m.subjectLine,
-      // Une réponse au dirigeant le dit en tête (M29.7).
-      contenu: avecLaCitation(m.content, m.quotedSelfText),
-      sens: sortant ? "sortant" : "entrant",
-      orphelin: m.subjectId === null && m.status !== MessageStatus.ignored,
-    };
-  });
-
-  // Relvo lit des noms, pas des identifiants : « @vous » lui dit que le
-  // dirigeant est interpellé (M29.4).
-  const projected = await mentionsLisibles(db, bruts);
-
-  const lastIncoming = messages
-    .filter((m) => m.direction === MessageDirection.incoming)
-    .at(-1);
-
-  const expediteur = await getSenderProfile(db, {
-    conversationId,
-    contactId: lastIncoming?.senderContactId ?? null,
-    adresse: lastIncoming?.senderRaw ?? null,
-    contact: lastIncoming?.senderContact
-      ? {
-          firstName: lastIncoming.senderContact.firstName,
-          lastName: lastIncoming.senderContact.lastName,
-          company: lastIncoming.senderContact.company,
-          role: lastIncoming.senderContact.role,
-        }
-      : null,
-  });
-
-  // Les sujets poussés au tri : ceux de l'expéditeur d'abord, puis ceux qui
-  // attendent une réponse, puis les plus récents — sans doublon, plafonnés.
-  const sujetsOuverts = new Map<
-    string,
-    { reference: string; titre: string; enAttente: boolean }
-  >();
-  for (const s of expediteur.sujetsEnCours) {
-    sujetsOuverts.set(s.reference, {
-      reference: s.reference,
-      titre: s.titre,
-      enAttente: s.enAttente,
-    });
-  }
-  for (const s of openSubjects) {
-    if (sujetsOuverts.size >= TRIAGE_OPEN_SUBJECTS_MAX) break;
-    if (!sujetsOuverts.has(s.reference)) {
-      sujetsOuverts.set(s.reference, {
-        reference: s.reference,
-        titre: s.title,
-        enAttente: s.waitingForReply,
-      });
-    }
-  }
-
-  return {
-    orpheline:
-      conversation.status === ConversationStatus.active && listening === null,
-    statut: conversation.status,
-    type: conversation.type,
-    connecteLe: conversation.channel.config?.lastSyncAt ?? null,
-    titre: conversation.title,
-    dejaJuge: conversation.triagedAt !== null,
-    natureConnue: conversation.triageNature,
-    fenetre: fenetre
-      ? {
-          jusqua: messages.at(-1)?.createdAt ?? null,
-          omis: Math.max(dansLaFenetre - messages.length, 0),
-        }
-      : null,
-    compte: {
-      dirigeant: `${account.firstName} ${account.lastName}`.trim(),
-      // Le compte ne porte pas encore de raison sociale.
-      entreprise: null,
-      messageries: mailboxes.map((c) => c.identifier),
-      secteurs: account.sectors,
-      // Les dossiers du compte par leur CHEMIN, en ordre d'arbre (M23.5).
-      domaines: arbreOrdonne(new Map(folders.map((f) => [f.id, f]))).map(
-        (f) => ({
-          nom: f.path,
-          description: folders.find((x) => x.id === f.id)?.description ?? null,
-        }),
-      ),
-      instructionsGenerales: [],
-      preferencesObservees: account.observedPreferences,
-      sujetsOuverts: [...sujetsOuverts.values()],
-    },
-    expediteur,
-    conversation: {
-      canal:
-        conversation.type === ConversationType.email_subject
-          ? "email"
-          : "whatsapp",
-      messages: projected,
-    },
-    dernierEntrant: lastIncoming
-      ? {
-          id: lastIncoming.id,
-          adresse: lastIncoming.senderRaw,
-          nom:
-            lastIncoming.senderName ??
-            (lastIncoming.senderContact
-              ? displayContact(lastIncoming.senderContact)
-              : null),
-          objet: lastIncoming.subjectLine,
-          contenu:
-            projected.find((m) => m.id === lastIncoming.id)?.contenu ??
-            lastIncoming.content ??
-            "",
-        }
-      : null,
   };
 }
 
@@ -727,177 +343,6 @@ export async function recordTriageVerdict(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Ouvrir ou rattacher — par les primitives du domaine, jamais à côté
-// ─────────────────────────────────────────────────────────────
-
-export const applyTriageMatterSchema = z.object({
-  conversationId: z.uuid(),
-  messageId: z.uuid(),
-  /** Titre proposé ; à défaut, l'objet du fil (cas e-mail). */
-  title: z.string().trim().min(1).max(200).optional().nullable(),
-  /** Nom EXACT d'un domaine du compte, ou null. */
-  folderName: z.string().trim().max(120).optional().nullable(),
-  /** Nom libre quand aucun domaine ne convient (04 §10). */
-  proposedFolder: z.string().trim().max(120).optional().nullable(),
-  /** Référence d'un sujet ouvert que ce fil prolonge, ou null. */
-  existingSubjectReference: z.string().trim().max(40).optional().nullable(),
-  priority: z.enum(Priority).optional(),
-  /**
-   * Le DÉBUT de l'écoute sur un fil de messagerie directe — le premier message
-   * de la salve que le tri a lue. Obligatoire sur la messagerie, sans objet
-   * sur un fil e-mail (le sujet EST le fil, 04 §4).
-   */
-  anchorMessageId: z.uuid().optional().nullable(),
-});
-
-export type ApplyTriageMatterInput = z.input<typeof applyTriageMatterSchema>;
-
-export type ApplyTriageMatterResult = {
-  action: "opened" | "attached";
-  subjectId: string;
-  reference: string;
-  folderId: string | null;
-  proposedFolder: string | null;
-};
-
-/**
- * Le tri a conclu « sujet » avec assez de confiance : ouvrir un sujet sur le
- * fil, ou le rattacher au sujet ouvert qu'il prolonge. La logique teste
- * l'ANCRE, jamais le canal (04 §4) — c'est l'ancre que le canal décide :
- *
- *   • fil e-mail → ancre nulle : le sujet EST le fil, amont compris ;
- *   • fil WhatsApp DIRECT → ancre obligatoire, le premier message de la salve
- *     lue par le tri : l'écoute commence là (M7 tranche 11), et RATTACHER
- *     ouvre une écoute sur le sujet existant par la fonction de la fiche
- *     (« Lier à un sujet »), avec la même ancre — jamais le rattachement
- *     permanent de l'e-mail ;
- *   • un GROUPE se trie comme un direct, ancre obligatoire : c'est le
- *     pipeline qui décide QUAND le lire — sur une mention du dirigeant
- *     (M29.4) —, pas cette fonction.
- *
- *   • Le domaine est résolu par son NOM, parmi les domaines actifs du compte —
- *     jamais « Général », purement documentaire (invariant n°17) : un nom
- *     inconnu ou refusé laisse le sujet sans domaine, avec le domaine proposé.
- *   • Le domaine résolu est posé sur les messages que l'écoute couvre
- *     (05 §1.1 ter) : c'est lui qui donne son domaine au sujet.
- *   • Un sujet existant introuvable ou fermé n'est pas une erreur : on ouvre.
- */
-export async function applyTriageMatter(
-  db: TenantDb,
-  input: ApplyTriageMatterInput,
-): Promise<ApplyTriageMatterResult> {
-  const data = applyTriageMatterSchema.parse(input);
-
-  const conversation = assertFound(
-    await db.conversation.findFirst({
-      where: { id: data.conversationId },
-      select: { id: true, type: true },
-    }),
-    "Conversation",
-  );
-  // Direct ou groupe : un fil de messagerie s'écoute depuis une ancre.
-  const messagerie = conversation.type !== ConversationType.email_subject;
-  if (messagerie && !data.anchorMessageId) {
-    throw new DomainError(
-      "VALIDATION",
-      "Le tri d'un fil de messagerie exige le message où l'écoute commence.",
-    );
-  }
-  const anchorMessageId = messagerie ? data.anchorMessageId! : null;
-  const anchor = anchorMessageId
-    ? assertFound(
-        await db.message.findFirst({
-          where: { id: anchorMessageId, conversationId: conversation.id },
-          select: { id: true, createdAt: true },
-        }),
-        "Message d'ancrage",
-      )
-    : null;
-
-  // Le dossier que le tri nomme, par son CHEMIN (M23.5) — ou son nom quand
-  // il est seul à le porter ; un nom ambigu ne range rien.
-  const folder = data.folderName
-    ? resoudreDossier(await loadFolderTree(db), data.folderName).dossier
-    : null;
-  const folderId = folder?.id ?? null;
-  const proposedFolder = folderId ? null : (data.proposedFolder ?? null);
-
-  if (data.existingSubjectReference) {
-    const existing = await db.subject.findFirst({
-      where: {
-        reference: data.existingSubjectReference,
-        status: SubjectStatus.open,
-      },
-      select: { id: true, reference: true, folderId: true },
-    });
-    if (existing) {
-      if (anchor) {
-        await attachConversationToSubjectFromMessage(
-          db,
-          existing.id,
-          anchor.id,
-          Actor.ai,
-        );
-      } else {
-        await attachEmailConversationToSubject(
-          db,
-          existing.id,
-          conversation.id,
-          Actor.ai,
-        );
-      }
-      await db.subject.updateMany({
-        where: { id: existing.id },
-        data: { lastActivityAt: new Date() },
-      });
-      return {
-        action: "attached",
-        subjectId: existing.id,
-        reference: existing.reference,
-        folderId: existing.folderId,
-        proposedFolder: null,
-      };
-    }
-  }
-
-  if (folderId) {
-    await db.message.updateMany({
-      where: {
-        conversationId: conversation.id,
-        folderId: null,
-        // Avec une ancre, seuls les messages que l'écoute couvre sont classés.
-        ...(anchor ? { createdAt: { gte: anchor.createdAt } } : {}),
-      },
-      data: { folderId },
-    });
-  }
-
-  const subject = await openSubjectOnConversation(db, {
-    conversationId: conversation.id,
-    anchorMessageId,
-    title: data.title ?? undefined,
-    folderId,
-    createdByActor: Actor.ai,
-    priority: data.priority,
-  });
-
-  if (proposedFolder) {
-    await db.subject.updateMany({
-      where: { id: subject.id },
-      data: { proposedFolder },
-    });
-  }
-
-  return {
-    action: "opened",
-    subjectId: subject.id,
-    reference: subject.reference,
-    folderId,
-    proposedFolder,
-  };
-}
-
-// ─────────────────────────────────────────────────────────────
 // Le compteur — une entrée par sollicitation (M7.16), l'échec (M7.15)
 // ─────────────────────────────────────────────────────────────
 
@@ -998,8 +443,8 @@ export type LogAiFailureInput = z.input<typeof logAiFailureSchema>;
 
 /**
  * Consigne un appel au modèle qui a échoué (M21.3) : avant de partir ou
- * pendant la réponse. Le pipeline d'arrivée a déjà ses entrées (`triage_failed`
- * et consorts) ; celle-ci est pour ce qui n'en avait pas — l'échange en tête —
+ * pendant la réponse. La lecture a déjà son entrée (`lecture_echouee`) ;
+ * celle-ci est pour ce qui n'en avait pas — l'échange en tête —
  * et pour la fiche d'un compte, qui compte les tours en échec. La mesure d'un
  * appel parti et coûté se consigne À PART, par `logAiSolicitation`.
  */
@@ -1241,75 +686,4 @@ export function summarizeAiSolicitations(
       dureeMsMoyenne: s.appels ? Math.round(s.dureeMsMoyenne / s.appels) : 0,
     }))
     .sort((a, b) => b.coutEur - a.coutEur);
-}
-
-/**
- * Une sollicitation par message, jamais deux : vrai si un appel de cette
- * sollicitation a déjà été consigné pour ce message.
- */
-export async function hasAiSolicitationForMessage(
-  db: TenantDb,
-  messageId: string,
-  sollicitation: string,
-): Promise<boolean> {
-  const found = await db.eventLog.findFirst({
-    where: {
-      eventType: EVENT_TYPES.iaSollicitation,
-      messageId,
-      metadata: { path: ["sollicitation"], equals: sollicitation },
-    },
-    select: { id: true },
-  });
-  return found !== null;
-}
-
-/**
- * Une structuration par sujet, jamais deux : vrai si un appel de cette
- * sollicitation a déjà été consigné pour ce sujet.
- */
-export async function hasAiSolicitationForSubject(
-  db: TenantDb,
-  subjectId: string,
-  sollicitation: string,
-): Promise<boolean> {
-  const found = await db.eventLog.findFirst({
-    where: {
-      eventType: EVENT_TYPES.iaSollicitation,
-      subjectId,
-      metadata: { path: ["sollicitation"], equals: sollicitation },
-    },
-    select: { id: true },
-  });
-  return found !== null;
-}
-
-/**
- * Le tri a échoué (modèle injoignable, sortie non conforme, erreur en base) :
- * la conversation reste orpheline, rien n'est inventé (M7.15). L'échec est
- * journalisé pour qu'on le voie — et pour qu'un message ne soit pas retenté à
- * l'infini si l'échec est structurel.
- */
-export async function logTriageFailure(
-  db: TenantDb,
-  input: {
-    conversationId: string;
-    messageId: string;
-    error: string;
-    /** Le motif quand l'échec est prévu — plafond de sortie, entrée trop longue, sortie non conforme (tranche 8). */
-    cause?: string | null;
-  },
-) {
-  return logEvent(db as Tx, {
-    entityType: "message",
-    entityId: input.messageId,
-    messageId: input.messageId,
-    eventType: EVENT_TYPES.triageFailed,
-    title: "Tri interrompu — la conversation reste à trier",
-    description: input.error.slice(0, 500),
-    actor: Actor.system,
-    metadata: {
-      conversationId: input.conversationId,
-      cause: input.cause ?? null,
-    },
-  });
 }

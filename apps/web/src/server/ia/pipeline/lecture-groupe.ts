@@ -36,7 +36,7 @@ import {
   serieFaitIgnorer,
 } from "../lecture";
 import { lireGroupe } from "../lecture/appel";
-import { NATURE_EN_BASE } from "./decision";
+import { NATURE_EN_BASE } from "../schemas";
 import type { IssueLecture } from "./lecture";
 import { estHistorique } from "./rattrapage-regles";
 

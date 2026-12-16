@@ -23,8 +23,6 @@ export type CompteContexte = {
   instructionsGenerales: readonly InstructionContexte[];
   /** Préférences observées, recalculées depuis le journal (`02`, Account). */
   preferencesObservees: string | null;
-  /** Titres des sujets ouverts récents, tous contacts confondus (`05 §1.2`). */
-  sujetsOuverts: readonly SujetResume[];
 };
 
 export type DomaineResume = { nom: string; description: string | null };
@@ -77,33 +75,6 @@ export type MessageContexte = {
   contenu: string;
   sens?: "entrant" | "sortant";
   piecesJointes?: readonly { nom: string; etiquette: string | null }[];
-};
-
-export type ConversationContexte = {
-  canal: "email" | "whatsapp";
-  messages: readonly MessageContexte[];
-  /**
-   * Un GROUPE lu sur une mention du dirigeant (M29.4) : les messages donnés
-   * sont déjà la fenêtre autour de la mention, à montrer en entier — pas le
-   * premier et les derniers d'un fil.
-   */
-  groupe?: boolean;
-  /**
-   * Un groupe que Relvo JUGE, une fois (M29.3) : ce n'est pas un message qu'on
-   * trie, c'est le groupe — son titre d'abord, sa taille, ses derniers messages.
-   */
-  decouverte?: { titre: string; membres: number | null };
-  /**
-   * Un groupe LU depuis la dernière fois (M29.5) : les messages donnés sont
-   * ceux arrivés depuis la dernière lecture, à montrer en entier ; `omis`
-   * compte ceux, plus anciens, que le plafond a laissés de côté.
-   */
-  lecture?: {
-    titre: string;
-    omis: number;
-    /** La nature qu'on connaît au groupe (son jugement, M29.3), dans les mots du schéma de tri ; null s'il n'a jamais été jugé. */
-    nature?: string | null;
-  };
 };
 
 export type TacheContexte = {
@@ -180,28 +151,6 @@ export type BriefCompte = {
   /** Messages reçus depuis minuit (heure française), et sur sept jours. */
   messagesRecusAujourdhui: number;
   messagesRecus7j: number;
-};
-
-/** Ce qu'il faut pour fabriquer une fiche de CLÔTURE — sans appel au modèle. */
-export type SujetClos = {
-  reference: string;
-  titre: string;
-  domaine: string | null;
-  /** ISO 8601. */
-  ouvertLe: string;
-  /** ISO 8601. */
-  valideLe: string;
-  situationFinale: SujetContexte["situation"];
-  resume: string | null;
-  tachesRealisees: readonly TacheContexte[];
-  /** Tâches proposées par Relvo que l'utilisateur a écartées — du journal. */
-  tachesEcartees: readonly { titre: string }[];
-};
-
-export type Precedent = {
-  reference: string;
-  titre: string;
-  fiche: string | null;
 };
 
 export type InstantContexte = {

@@ -30,7 +30,7 @@ import {
 } from "../lecture";
 import { lireMessages } from "../lecture/appel";
 import { detecterBruitDeterministe } from "./bruit";
-import { NATURE_EN_BASE } from "./decision";
+import { NATURE_EN_BASE } from "../schemas";
 import { estHistorique } from "./rattrapage-regles";
 
 // LA LECTURE EN PRODUCTION (M31.10) — ce qui suit l'arrivée d'un message : un

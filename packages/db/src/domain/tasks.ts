@@ -371,7 +371,7 @@ export async function completeTask(
     return task;
   });
   // Le geste du dirigeant, à la main : la dernière tâche cochée règle le sujet.
-  // Relvo, lui, décide de la clôture dans sa relecture (05 §5.5).
+  // Relvo, lui, décide de la clôture dans sa lecture (05 §5.5).
   if (completedByActor === Actor.user && task.subjectId) {
     await settleSubjectAfterLastTask(db, task.subjectId, task);
   }

@@ -433,8 +433,7 @@ export async function getAccountCorrections(
     });
   const [
     detachements,
-    rattachesParLeTri,
-    rattachesParLaLecture,
+    rattachements,
     fusions,
     fusionsAnnulees,
     sujetsOuverts,
@@ -443,7 +442,6 @@ export async function getAccountCorrections(
     prochesEcartes,
   ] = await Promise.all([
     compter(EVENT_TYPES.conversationDetached, Actor.user),
-    compter(EVENT_TYPES.conversationAttached, Actor.ai),
     // Une lecture qui a rangé ses messages dans un sujet qui existait.
     db.eventLog.count({
       where: {
@@ -465,7 +463,7 @@ export async function getAccountCorrections(
   ]);
   return {
     detachements,
-    rattachements: rattachesParLeTri + rattachesParLaLecture,
+    rattachements,
     fusions: Math.max(0, fusions - fusionsAnnulees),
     sujetsOuverts,
     reactivations,
@@ -474,11 +472,9 @@ export async function getAccountCorrections(
   };
 }
 
-/** Les échecs que la vue d'ensemble compte : ceux du pipeline et ceux de l'échange. */
+/** Les échecs que la vue d'ensemble compte : ceux de la lecture et ceux de l'échange. */
 export const ADMIN_FAILURE_EVENT_TYPES = [
-  EVENT_TYPES.triageFailed,
-  EVENT_TYPES.structurationFailed,
-  EVENT_TYPES.relectureFailed,
+  EVENT_TYPES.lectureEchouee,
   EVENT_TYPES.iaEchec,
 ] as const;
 

@@ -9,7 +9,7 @@ import {
   estUnEnvoiDuDirigeant,
   extraitCite,
   getConversationThread,
-  getTriageProjection,
+  getLectureGroupe,
   idsDesMentions,
   listConversationItems,
   mentionneLeDirigeant,
@@ -212,11 +212,9 @@ describe("un groupe où l'on mentionne le dirigeant", () => {
 
     // Relvo, lui aussi, lit des noms : c'est « @vous » qui lui dit que le
     // dirigeant est interpellé (M29.4).
-    const projection = await getTriageProjection(db, id);
-    expect(projection.conversation.messages[0]?.contenu).toContain(
-      MENTION_VOUS,
-    );
-    expect(projection.dernierEntrant?.contenu).toContain(MENTION_VOUS);
+    const lecture = await getLectureGroupe(db, { conversationId: id });
+    expect(lecture?.messages[0]?.texte).toContain(MENTION_VOUS);
+    expect(lecture?.messages[0]?.mention).toBe(true);
 
     await prisma.message.update({
       where: { id: recu.message.id },
@@ -304,9 +302,8 @@ describe("un groupe où l'on répond au dirigeant", () => {
     const lu =
       "↪ En réponse à @vous (« Tu peux m'envoyer le devis ? »)\nOui, je te l'envoie ce soir";
     expect((await getConversationThread(db, id)).messages[0]?.content).toBe(lu);
-    const projection = await getTriageProjection(db, id);
-    expect(projection.conversation.messages[0]?.contenu).toBe(lu);
-    expect(projection.dernierEntrant?.contenu).toBe(lu);
+    const lecture = await getLectureGroupe(db, { conversationId: id });
+    expect(lecture?.messages[0]?.texte).toBe(lu);
   });
 
   it("un envoi du dirigeant se reconnaît à ce que Relvo a vu partir ; son propre message ne se note pas", async () => {
