@@ -33,5 +33,8 @@ la demande, et le suit.
 | M34.5 | **Le passage, pour tous les comptes à la fois.** Plus rien n'entre d'office dans un sujet : un sujet qui écoutait garde ses messages, et le groupe prend son titre et son résumé comme actualité de départ. Ce que le dirigeant envoie dans un groupe se lit comme le reste. **Construit avec M34.4**, parce que l'un ne part pas sans l'autre (`ecarts`, « La lecture des groupes et la fin de l'entrée d'office partent ensemble ») : `createMessage` ne fait plus entrer un message dans le sujet qui écoutait, l'assemblage prend le sujet en cours du groupe comme actualité de départ, le webhook lit ce que le dirigeant envoie dans un groupe. ⚠️ L'écran et `04` parlent encore de l'écoute — M34.6 | ✅ |
 | M34.6 | **Le retrait.** Le tri sur mention, le jugement à part, la lecture du jour d'avant, la structuration, la relecture, l'écoute dans le domaine et dans la base, leurs consignes, leurs schémas, leurs tests, leurs commandes (`groupes:juger`, `groupes:lire`) ; les colonnes devenues mortes, en deux déploiements. `05-ia.md` décrit la lecture, seule. **En trois tranches** (`ecarts`) : ce qui n'avait plus d'appelant est retiré ; l'écoute aussi, sur quatre décisions du dirigeant (« en cours » = sujet ouvert, plus de borne, plus de groupe attaché en bloc, lecture dès l'envoi) ; ses deux bornes sont sorties de la base | ✅ |
 
+**Close le 2026-12-16** — validée par le dirigeant. Ce qui reste hors épique est dit au
+démarrage à froid de `sprints/2026-12-m34-groupes-a-la-lecture.md`.
+
 **À mesurer avant le passage** (M34.3) : rien de ce qui est retenu n'est mesuré à la date de la
 décision — le banc d'essai laissait les groupes de côté.

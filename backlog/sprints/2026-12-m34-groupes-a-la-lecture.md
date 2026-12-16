@@ -2,6 +2,12 @@
 
 ## Démarrage à froid — à lire en premier
 
+> ▶ **M34 est close le 2026-12-16** : le dirigeant l'a validée, les écrans touchés par le
+> retrait de l'écoute rendus sous ses yeux. Plus rien n'est à construire ici. **Restent, hors
+> épique** : la section « Ce que tu décides au tri » du socle des consignes (à retirer en la
+> mesurant, `eval:echange`), et la justesse des messages désignés, qui ne se relit que sur le
+> détail — donc sur le compte du dirigeant.
+>
 > ▶ **La lecture des groupes est construite de bout en bout** (M34.1 à M34.5). Le dirigeant a
 > dit oui aux huit points du cadrage le 2026-12-15 (`ecarts`, « Les groupes de messagerie
 > passent à la lecture : huit points » ; l'étude est dans `etudes/groupes-et-lecture/`), puis à
