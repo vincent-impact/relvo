@@ -627,24 +627,25 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     };
   }
 
-  /** Une instruction, par son titre d'abord, sinon par son contenu. */
+  /**
+   * Une instruction d'un DOSSIER, par son titre d'abord, sinon par son
+   * contenu. Celles d'une activité (M36.8) ne se lisent pas encore d'ici.
+   */
   async function note(titre: string) {
     const q = titre.trim();
     const include = { folder: { select: { id: true, name: true } } };
-    return (
+    const duDossier = { kind: "note", folderId: { not: null } } as const;
+    const n =
       (await db.knowledgeDocument.findFirst({
-        where: { kind: "note", name: { contains: q, mode: "insensitive" } },
+        where: { ...duDossier, name: { contains: q, mode: "insensitive" } },
         include,
       })) ??
       (await db.knowledgeDocument.findFirst({
-        where: {
-          kind: "note",
-          content: { contains: q, mode: "insensitive" },
-        },
+        where: { ...duDossier, content: { contains: q, mode: "insensitive" } },
         include,
         orderBy: { updatedAt: "desc" },
-      }))
-    );
+      }));
+    return n?.folder ? { ...n, folder: n.folder, folderId: n.folder.id } : null;
   }
 
   return {
@@ -1492,7 +1493,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             {
               title: args.titre.trim(),
               summary: args.resume?.trim() || null,
-              // « Général » ne contient jamais de sujet (invariant 17).
+              // « Général » ne contient jamais de sujet (invariant 42).
               folderId: f && !f.isDefault ? f.id : null,
               contactIds: c ? [c.id] : [],
             },

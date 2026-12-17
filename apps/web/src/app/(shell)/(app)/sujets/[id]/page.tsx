@@ -62,7 +62,7 @@ export default async function SujetPage({
       // Le sujet dont celui-ci est marqué « proche » (M32.13), s'il y en a un.
       getProcheDe(db, id).catch(() => null),
       // Les dossiers en ordre d'arbre, avec leur chemin et la bande de leur
-      // premier niveau (M23.4) ; Général n'en est pas (invariant 17).
+      // premier niveau (M23.4) ; Général n'en est pas (invariant 42).
       listFolderOptions(db),
       db.contact.findMany({
         orderBy: [{ lastName: "asc" }, { firstName: "asc" }],

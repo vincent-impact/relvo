@@ -321,6 +321,42 @@ describe("profils et budgets", () => {
     expect(seul).not.toContain("(dossier ");
   });
 
+  it("la couche Domaine d'un sujet d'une activité porte les instructions de cette activité, et rien d'un dossier (M36.8)", () => {
+    const instructions = [
+      {
+        titre: "Fournisseurs",
+        contenu: "Payer à trente jours.",
+        dossier: "Le Comptoir des Arènes",
+      },
+    ];
+    const range = coucheDomaine({
+      activite: "Le Comptoir des Arènes",
+      nom: "Fournisseurs",
+      chemin: ["Le Comptoir des Arènes", "Fournisseurs"],
+      description: null,
+      instructions,
+      documents: [],
+    });
+    expect(range).toContain("# Activité : Le Comptoir des Arènes");
+    expect(range).toContain("Dossier : Fournisseurs");
+    expect(range).toContain("## Instructions de l'activité");
+    expect(range).toContain("### Fournisseurs\nPayer à trente jours.");
+    expect(range).not.toContain("# Dossier :");
+    expect(range).not.toContain("(dossier ");
+    expect(range).not.toContain("## Documents");
+
+    const sansDossier = coucheDomaine({
+      activite: "Le Comptoir des Arènes",
+      nom: "Le Comptoir des Arènes",
+      chemin: ["Le Comptoir des Arènes"],
+      description: null,
+      instructions,
+      documents: [],
+    });
+    expect(sansDossier).toContain("Sans dossier.");
+    expect(sansDossier).not.toContain("Dossier : ");
+  });
+
   it("la couche Compte porte les instructions générales, exclut « Général » des dossiers, et ne liste aucun sujet", () => {
     const c = contextes.brouillon.couches.compte;
     expect(c).toContain("## Dossiers du compte");

@@ -6,6 +6,7 @@ import {
   KnowledgeKind,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
+import { assertActivite } from "./activities";
 import { assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
@@ -19,11 +20,21 @@ import { ensureAffected } from "./helpers";
 // fichier dans R2 est effacé par l'outbox alimentée par trigger (M4.6), pas par
 // ce code — cf. `deleteDocument`.
 
-export const createNoteSchema = z.object({
-  folderId: z.uuid(),
-  name: z.string().trim().min(1, "Titre requis").max(120),
-  content: z.string().trim().max(20_000).optional().nullable(),
-});
+/**
+ * Une instruction a UN domicile : un dossier — « Général » pour celles qui
+ * valent partout —, ou une ACTIVITÉ (M36.8). L'un ou l'autre, jamais les deux.
+ */
+export const createNoteSchema = z
+  .object({
+    folderId: z.uuid().optional().nullable(),
+    activityId: z.uuid().optional().nullable(),
+    name: z.string().trim().min(1, "Titre requis").max(120),
+    content: z.string().trim().max(20_000).optional().nullable(),
+  })
+  .refine((d) => Boolean(d.folderId) !== Boolean(d.activityId), {
+    message: "Une instruction se range dans un dossier ou dans une activité.",
+    path: ["activityId"],
+  });
 
 export const updateNoteSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
@@ -86,9 +97,11 @@ export async function createNote(
 ) {
   const data = createNoteSchema.parse(input);
   return db.$transaction(async (tx) => {
+    if (data.activityId) await assertActivite(tx as Tx, data.activityId);
     const note = await tx.knowledgeDocument.create({
       data: {
-        folderId: data.folderId,
+        folderId: data.folderId ?? null,
+        activityId: data.activityId ?? null,
         kind: KnowledgeKind.note,
         name: data.name,
         content: data.content ?? null,
@@ -216,4 +229,31 @@ export async function deleteDocument(db: TenantDb, id: string) {
   });
   ensureAffected(count, "Document");
   return { id };
+}
+
+/**
+ * Les instructions d'une activité (M36.8), par titre — actives ou non : c'est
+ * la liste de sa fiche. Ce que Relvo LIT se lit du contexte, qui ne garde que
+ * les actives (`loadAccountProjection`).
+ */
+export async function listActivityInstructions(
+  db: TenantDb | Tx,
+  activityId: string,
+) {
+  await assertActivite(db as Tx, activityId);
+  const rows = await db.knowledgeDocument.findMany({
+    where: { activityId, kind: KnowledgeKind.note },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      content: true,
+      absorptionStatus: true,
+      updatedAt: true,
+    },
+  });
+  return rows.map(({ absorptionStatus, ...r }) => ({
+    ...r,
+    active: absorptionStatus === AbsorptionStatus.read,
+  }));
 }

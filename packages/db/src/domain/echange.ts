@@ -1240,23 +1240,28 @@ export async function searchKnowledge(
       folder: { select: { name: true } },
     },
   });
-  return rows.map((k) => {
+  // Le filtre ne garde que ce qu'un DOSSIER porte : les instructions d'une
+  // activité (M36.8) ne se cherchent pas encore d'ici.
+  return rows.flatMap((k): ConnaissanceTrouvee[] => {
+    if (!k.folder || !k.folderId) return [];
     const note = k.kind === KnowledgeKind.note;
     const texte = (note ? k.content : k.aiSummary)?.replace(/\s+/g, " ").trim();
-    return {
-      id: k.id,
-      genre: note ? "instruction" : "document",
-      titre: k.name,
-      domaine: k.folder.name,
-      folderId: k.folderId,
-      active: k.absorptionStatus === AbsorptionStatus.read,
-      contenu: texte
-        ? texte.length > EXTRAIT_MEMOIRE_MAX
-          ? `${texte.slice(0, EXTRAIT_MEMOIRE_MAX)}…`
-          : texte
-        : null,
-      etiquette: k.aiLabel,
-    };
+    return [
+      {
+        id: k.id,
+        genre: note ? "instruction" : "document",
+        titre: k.name,
+        domaine: k.folder.name,
+        folderId: k.folderId,
+        active: k.absorptionStatus === AbsorptionStatus.read,
+        contenu: texte
+          ? texte.length > EXTRAIT_MEMOIRE_MAX
+            ? `${texte.slice(0, EXTRAIT_MEMOIRE_MAX)}…`
+            : texte
+          : null,
+        etiquette: k.aiLabel,
+      },
+    ];
   });
 }
 

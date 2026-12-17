@@ -250,3 +250,14 @@ entier, ou par l'interrupteur d'une activité —, lit le lien dans les deux sen
 d'une boîte ; les boîtes d'une activité et ce qu'elles servent aussi), dit qu'une boîte est
 partagée, et signale celle qui ne sert aucune activité. Changer le lien ne déplace rien de ce
 qui est rangé ; chaque changement est au journal. Quinze tests ; `02` porte le lien.
+
+### 2026-12-17 — M36.8 : les instructions sur l'activité
+
+Une instruction a un domicile, et un seul : un dossier ou une activité — deux vérifications en
+base, et seule une instruction vit sur une activité. Le contexte d'un sujet qui a une activité
+porte les instructions de cette activité et celles qui valent partout, jamais celles d'une
+autre : douze tests en base, dont celui du contexte, et la couche Domaine le dit en clair
+(« Activité », « Instructions de l'activité »). Invariant n° 17 périmé, récrit sous le n° 42 ;
+`02` et `05` portent le domicile et la règle de lecture.
+
+Fait avant M36.6 : la règle de rangement bute sur un cas marqué ouvert, à trancher.

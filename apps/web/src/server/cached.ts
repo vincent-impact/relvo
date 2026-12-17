@@ -254,6 +254,8 @@ export const cachedMemoire = unstable_cache(
     const filesByFolder = new Map<string, number>();
     const notesByFolder = new Map<string, number>();
     for (const g of docGroups) {
+      // Une instruction portée par une activité (M36.8) n'est d'aucun dossier.
+      if (!g.folderId) continue;
       (g.kind === "file" ? filesByFolder : notesByFolder).set(
         g.folderId,
         g._count._all,

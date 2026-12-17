@@ -165,6 +165,25 @@ export function coucheCompteComplete(compte: CompteContexte): string {
 }
 
 /**
+ * Couche Domaine d'un sujet qui a une ACTIVITÉ (M36.8) : les instructions de
+ * cette activité, et d'elle seule — celles d'une autre n'y entrent jamais ;
+ * celles qui valent partout sont dans la couche Compte. Le dossier, facultatif,
+ * ne porte rien : il situe le sujet.
+ */
+function coucheActivite(domaine: DomaineContexte, activite: string): string {
+  const dossier = domaine.nom !== activite ? domaine.nom : null;
+  return [
+    `# Activité : ${activite}`,
+    dossier ? `Dossier : ${dossier}` : `Sans dossier.`,
+    ``,
+    `## Instructions de l'activité`,
+    blocInstructions(
+      domaine.instructions.map((i) => ({ titre: i.titre, contenu: i.contenu })),
+    ),
+  ].join("\n");
+}
+
+/**
  * Couche Domaine : instructions et documents de la CHAÎNE des dossiers du
  * sujet (M23.2). L'ordre est celui de la chaîne — du plus général au plus
  * précis, le plus précis en dernier —, puis celui reçu dans un même dossier ;
@@ -174,6 +193,7 @@ export function coucheCompteComplete(compte: CompteContexte): string {
 export function coucheDomaine(domaine: DomaineContexte | null): string {
   if (!domaine)
     return `# Dossier\nAucun dossier : ce sujet n'est pas encore rangé.`;
+  if (domaine.activite) return coucheActivite(domaine, domaine.activite);
   const chemin = domaine.chemin?.length ? domaine.chemin : [domaine.nom];
   const herite = chemin.length > 1;
   const provenance = (dossier: string | undefined) =>

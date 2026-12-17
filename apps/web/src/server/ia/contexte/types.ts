@@ -57,6 +57,11 @@ export type DocumentContexte = {
  * toute la chaîne, du plus général au plus précis, le plus précis en dernier.
  */
 export type DomaineContexte = {
+  /**
+   * L'activité du sujet, quand il en a une (M36.8) : les instructions sont les
+   * siennes, et `chemin` se lit « Activité › Dossier ».
+   */
+  activite?: string;
   /** Le dossier du sujet, le plus précis. */
   nom: string;
   /** Les noms de la chaîne, sans Général ; absent ou vide → le seul `nom`. */

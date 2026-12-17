@@ -349,8 +349,7 @@ mot dit ce que le geste fait vraiment.
 **Dossiers et connaissances**
 
 16. *Périmé — voir le n° 41.*
-17. Le dossier **« Général »** est auto-créé, **purement documentaire**, **non supprimable**, est
-    la **racine** de l'arbre, et ne contient **jamais** de sujet.
+17. *Périmé — voir le n° 42.*
 18. Un `KnowledgeDocument` est soit un **Document** — une **connaissance** pour le dirigeant,
     qu'il dépose lui-même dans un dossier — (référence figée, non modifiable, à lire jusqu'à ce
     que Relvo l'ait lue ou écartée), soit une **Instruction** (texte éditable).
@@ -419,3 +418,9 @@ mot dit ce que le geste fait vraiment.
     c'est elle qui porte la **couleur**. Un **dossier** appartient à une activité, porte un nom
     et une **icône**, et ne contient que des sujets : il n'y a pas de dossier dans un dossier.
     Il est **facultatif** : « sans dossier » est un état normal, dans chaque activité.
+42. **Les instructions sont portées par l'activité.** Relvo lit celles de l'**activité
+    concernée** et celles qui **valent partout** — jamais celles d'une autre activité. Celles
+    qui valent partout s'écrivent sur la page de Relvo, hors de toute activité ; le dossier
+    **« Général »**, qui les porte, est auto-créé, **purement documentaire**, **non
+    supprimable**, et ne contient **jamais** de sujet. Tant qu'un sujet n'a pas d'activité, ce
+    sont les instructions de la chaîne de ses dossiers qui tiennent ce rôle.

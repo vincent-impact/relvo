@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 // « Rangé dans »). Elle monte du bas, à mi-hauteur, et montre LE MÊME ARBRE
 // que la page Dossiers, avec les mêmes triangles et le même état replié : on
 // n'apprend pas un second arbre. Le dossier actuel est cerclé ; Général est
-// grisé quand il s'agit d'un sujet (la racine n'en range aucun, invariant 17)
+// grisé quand il s'agit d'un sujet (la racine n'en range aucun, invariant 42)
 // et se choisit quand il s'agit d'un dossier ; « Sans dossier » reste possible
 // pour un sujet. Un tap choisit et ferme ; la feuille se glisse vers le bas ou
 // se tape hors d'elle pour abandonner. Pas de glisser-déposer : rien que

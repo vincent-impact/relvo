@@ -493,7 +493,7 @@ function slugLibreSous(
  * SUPPRIME un dossier en REMONTANT ce qu'il contenait chez le père (M23.3) :
  * ses dossiers, ses instructions et ses documents ; ses sujets et les
  * contacts qui l'avaient pour dossier habituel — sauf quand le
- * père est « Général », qui ne contient jamais de sujet (invariant 17) : ils
+ * père est « Général », qui ne contient jamais de sujet (invariant 42) : ils
  * redeviennent « sans dossier ». Les canaux qui le citaient citent le père.
  * Les questions de Relvo sur ce dossier tombent avec lui.
  */

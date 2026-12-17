@@ -421,11 +421,12 @@ model Activity {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  account  Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  folders  Folder[]
-  subjects Subject[]
-  tasks    Task[]
-  channels ChannelActivity[]
+  account      Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  folders      Folder[]
+  subjects     Subject[]
+  tasks        Task[]
+  channels     ChannelActivity[]
+  instructions KnowledgeDocument[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -1237,7 +1238,12 @@ model EventLog {
 model KnowledgeDocument {
   id               String           @id @default(uuid()) @db.Uuid
   accountId        String           @map("account_id") @db.Uuid
-  folderId         String           @map("folder_id") @db.Uuid
+  /// LE DOMICILE (M36.8) : un dossier, ou une activité — jamais les deux,
+  /// jamais aucun (vérification `knowledge_documents_un_domicile`). Les
+  /// instructions qui valent partout sont celles de « Général ». Sur une
+  /// activité, seule une instruction (`knowledge_documents_instruction_d_activite`).
+  folderId         String?          @map("folder_id") @db.Uuid
+  activityId       String?          @map("activity_id") @db.Uuid
   kind             KnowledgeKind
   name             String
   description      String?          @db.Text
@@ -1265,12 +1271,14 @@ model KnowledgeDocument {
   createdAt        DateTime         @default(now()) @map("created_at")
   updatedAt        DateTime         @updatedAt @map("updated_at")
 
-  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  folder        Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
-  originSubject Subject? @relation("KnowledgeDocumentOriginSubject", fields: [originSubjectId], references: [id], onDelete: SetNull)
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  folder        Folder?   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  activity      Activity? @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  originSubject Subject?  @relation("KnowledgeDocumentOriginSubject", fields: [originSubjectId], references: [id], onDelete: SetNull)
 
   @@index([accountId])
   @@index([accountId, folderId])
+  @@index([accountId, activityId])
   @@map("knowledge_documents")
 }
 

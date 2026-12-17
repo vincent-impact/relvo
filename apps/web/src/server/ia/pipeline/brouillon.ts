@@ -76,6 +76,7 @@ function entreesDuContexte(p: DraftProjection): {
   return {
     domaine: p.domaine
       ? {
+          activite: p.domaine.activite,
           nom: p.domaine.nom,
           chemin: p.domaine.chemin,
           description: p.domaine.description,

@@ -127,6 +127,12 @@ export type SheetContactProjection = {
  */
 export type SheetDomainProjection = {
   id: string;
+  /**
+   * L'ACTIVITÉ du sujet, quand il en a une (M36.8) : les instructions sont
+   * alors les siennes — jamais celles d'une autre —, et `chemin` se lit
+   * « Activité › Dossier ».
+   */
+  activite?: string;
   nom: string;
   /** Les noms de la chaîne, sans Général, du premier niveau au dossier du sujet. */
   chemin: string[];
@@ -257,6 +263,8 @@ export async function loadAccountProjection(
   db: TenantDb,
   accountId: string,
   folderId: string | null,
+  /** L'activité du sujet (M36.8) : ses instructions, et elles seules, en plus de celles qui valent partout. */
+  activityId: string | null = null,
 ): Promise<{
   compte: SheetAccountProjection;
   domaine: SheetDomainProjection | null;
@@ -290,14 +298,16 @@ export async function loadAccountProjection(
   });
   const tree = new Map(folders.map((f) => [f.id, f]));
   // La chaîne du sujet, racine en premier ; Général seul quand il n'est pas classé.
-  const chaine = folderId
-    ? chaineDe(tree, folderId)
-    : folders.filter((f) => f.isDefault);
+  // Un sujet d'une activité ne lit de l'ancien arbre que « Général ».
+  const chaine =
+    folderId && !activityId
+      ? chaineDe(tree, folderId)
+      : folders.filter((f) => f.isDefault);
   const folder = folderId ? (tree.get(folderId) ?? null) : null;
   const niveaux = chaine.filter((f) => !f.isDefault);
   const nomParDossier = new Map(chaine.map((f) => [f.id, f.name]));
 
-  const [knowledge, mailboxes] = await Promise.all([
+  const [knowledge, mailboxes, activite] = await Promise.all([
     // Les connaissances LUES de « Général » et de la chaîne du sujet (05 §10.2).
     db.knowledgeDocument.findMany({
       where: {
@@ -320,10 +330,29 @@ export async function loadAccountProjection(
       select: { identifier: true },
       orderBy: { identifier: "asc" },
     }),
+    // Les instructions ACTIVES de l'activité du sujet, par titre — un ordre
+    // déterministe, le cache en dépend.
+    activityId
+      ? db.activity.findFirst({
+          where: { id: activityId },
+          select: {
+            id: true,
+            name: true,
+            instructions: {
+              where: {
+                kind: KnowledgeKind.note,
+                absorptionStatus: AbsorptionStatus.read,
+              },
+              orderBy: [{ name: "asc" }, { id: "asc" }],
+              select: { name: true, content: true },
+            },
+          },
+        })
+      : null,
   ]);
 
   const instructionsGenerales = knowledge
-    .filter((k) => k.folder.isDefault && k.kind === KnowledgeKind.note)
+    .filter((k) => k.folder?.isDefault && k.kind === KnowledgeKind.note)
     .map((k) => ({ titre: k.name, contenu: k.content ?? "" }));
   // Du plus général au plus précis, le plus précis en dernier ; par nom dans
   // un même dossier — un ordre déterministe, le cache en dépend.
@@ -349,29 +378,43 @@ export async function loadAccountProjection(
       instructionsGenerales,
       preferencesObservees: account.observedPreferences,
     },
-    domaine: folder
+    domaine: activite
       ? {
-          id: folder.id,
-          nom: folder.name,
-          chemin: niveaux.map((n) => n.name),
-          description: folder.description,
-          instructions: duDomaine
-            .filter((k) => k.kind === KnowledgeKind.note)
-            .map((k) => ({
-              titre: k.name,
-              contenu: k.content ?? "",
-              dossier: k.dossier,
-            })),
-          documents: duDomaine
-            .filter((k) => k.kind === KnowledgeKind.file)
-            .map((k) => ({
-              nom: k.name,
-              etiquette: k.aiLabel,
-              resume: k.aiSummary,
-              dossier: k.dossier,
-            })),
+          id: folder?.id ?? activite.id,
+          activite: activite.name,
+          nom: folder?.name ?? activite.name,
+          chemin: [activite.name, ...(folder ? [folder.name] : [])],
+          description: null,
+          instructions: activite.instructions.map((i) => ({
+            titre: i.name,
+            contenu: i.content ?? "",
+            dossier: activite.name,
+          })),
+          documents: [],
         }
-      : null,
+      : folder
+        ? {
+            id: folder.id,
+            nom: folder.name,
+            chemin: niveaux.map((n) => n.name),
+            description: folder.description,
+            instructions: duDomaine
+              .filter((k) => k.kind === KnowledgeKind.note)
+              .map((k) => ({
+                titre: k.name,
+                contenu: k.content ?? "",
+                dossier: k.dossier,
+              })),
+            documents: duDomaine
+              .filter((k) => k.kind === KnowledgeKind.file)
+              .map((k) => ({
+                nom: k.name,
+                etiquette: k.aiLabel,
+                resume: k.aiSummary,
+                dossier: k.dossier,
+              })),
+          }
+        : null,
   };
 }
 
@@ -442,7 +485,12 @@ export async function loadSubjectSheet(
   );
 
   const [{ compte, domaine }, contacts, tasks, messages] = await Promise.all([
-    loadAccountProjection(db, subject.accountId, subject.folderId),
+    loadAccountProjection(
+      db,
+      subject.accountId,
+      subject.folderId,
+      subject.activityId,
+    ),
     subject.contactIds.length
       ? db.contact.findMany({
           where: { id: { in: subject.contactIds } },
