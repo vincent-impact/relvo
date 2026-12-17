@@ -17,7 +17,7 @@ ne se lit qu'avec l'accord du dirigeant concerné.
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M49.1 | **Le résumé du sujet ne se répète plus.** Ne plus recopier le résumé dans `situationWhere`, garde d'affichage, reprise des données par script simulé puis journalisé. Le détail est dans le document « Relvo — Correctifs à mener dans Claude Code », correctif 1 | Après une lecture qui ouvre puis rejoint un sujet, `situationWhere` est nul ou différent de `summary` (test d'intégration) | ⬜ **pas dans l'historique** — voir « Écarts » |
+| M49.1 | **Le résumé du sujet ne se répète plus.** Ne plus recopier le résumé dans `situationWhere`, garde d'affichage, reprise des données par script simulé puis journalisé. Le détail est dans le document « Relvo — Correctifs à mener dans Claude Code », correctif 1 | Après une lecture qui ouvre puis rejoint un sujet, `situationWhere` est nul ou différent de `summary` (test d'intégration) | ⏩ **repris par M40.2** (2026-12-17) : la fiche n'aura plus qu'un texte de Relvo, la répétition part avec la refonte — rien ne se construit sur la branche principale |
 | M49.2 | **Le bon nom d'expéditeur, et « Répondre à » vise la bonne personne.** Correctif 2 du même document : diagnostic sur le message réel d'abord (accord du dirigeant concerné), puis une seule source pour le nom et l'adresse, `Reply-To` lu chez les deux fournisseurs, séparateurs français de transfert | Les trois cas (deux noms sur une adresse, `Reply-To`, transfert en français) passent dans `email-ingestion.test.ts` | ✅ **livré le 2026-12-16** (`b87e34b`, `0529be1`, `7bed451`) — reste le message réel du cas remonté, à lire avec l'accord du dirigeant concerné |
 | M49.3 | **Les contacts en double.** Vérifier que le correctif du 2026-12-16 (`b7fa86b`) couvre les cas remontés ; mesurer ce qui reste, en agrégats | Aucun doublon créé sur le jeu de test ; le compte de doublons restants est connu | ✅ **livré le 2026-12-16** (`cb7c830`, `b7fa86b`) — vingt-quatre fiches fondues, six paires laissées au dirigeant |
 | M49.4 | **La recherche améliorée.** Le parcours de mise à jour l'annonce : préciser avec le dirigeant ce qui a été amélioré ou doit l'être (recherche d'un message, d'un contact, d'un sujet par Relvo) | La phrase du parcours décrit un comportement livré et testé | ⬜ **[ouvert]** |
@@ -46,5 +46,6 @@ ne se lit qu'avec l'accord du dirigeant concerné.
   « le résumé tient lieu de où on en est »), et la fiche affiche les deux lignes sans garde
   (`informations-pane.tsx` : « Description » puis « Où on en est »). Le contexte donné au modèle
   porte lui aussi la phrase deux fois (`server/ia/contexte/fiches.ts`) : le corriger change ce
-  que Relvo lit, et se mesure. **À confirmer avec le dirigeant avant de construire** — le détail
-  du correctif était dans le document.
+  que Relvo lit, et se mesure. **Tranché par le dirigeant le 2026-12-17** : ce correctif n'a pas
+  été appliqué à dessein, il se fait avec la refonte — M40.2 réduit Résumé, Où on en est et
+  Prochaine étape à un seul texte. D'ici là, la répétition reste en production.

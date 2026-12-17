@@ -21,7 +21,7 @@ sujet ne sert pas ».
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M40.1 | **L'en-tête** : dossier (un appui le change), intitulé, interlocuteurs et leurs boîtes, Urgent et l'état | `F-Taches` | ⬜ |
-| M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | ⬜ |
+| M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | ⬜ — porte M49.1 |
 | M40.3 | **Trois onglets soulignés** : Tâches · Conversations · Documents ; l'onglet Journal est retiré | `F-Conversations`, `F-Documents`, `F-Documents-Vide` | ⬜ |
 | M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | ⬜ |
 | M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | ⬜ |
@@ -32,9 +32,13 @@ sujet ne sert pas ».
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
-- **M40.2 touche M49.1.** Le sujet porte aujourd'hui `summary`, `situationWhere` et
-  `situationNextStep` ; le correctif M49.1 empêche le deuxième de recopier le premier, sur la
-  branche principale, avant que M40.2 ne réduise les trois à un champ. Ce que devient le texte
+- **M40.2 porte M49.1** (tranché par le dirigeant le 2026-12-17). Le sujet a aujourd'hui
+  `summary`, `situationWhere` et `situationNextStep`, et la lecture recopie le premier dans le
+  deuxième (`domain/lecture-ecriture.ts`) : c'est le résumé qui se répète, remonté par les
+  clients. Il ne se corrige pas à part : M40.2 réduit les trois à un champ. À tenir en le
+  construisant — le test qui exige la copie (`lecture-ecriture.test.ts`), le contexte donné au
+  modèle, qui porte la phrase deux fois (`server/ia/contexte/fiches.ts`), et les sujets déjà
+  écrits, repris par un script simulé puis journalisé. Ce que devient le texte
   de l'utilisateur quand la lecture repasse (il remplace celui de Relvo : la lecture ne doit
   plus l'écraser) est à poser dans `04` en construisant.
 - **Une exception à l'invariant n° 31**, notée par l'étude : dans la fiche, une tâche montre son

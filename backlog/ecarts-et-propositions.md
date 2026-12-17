@@ -3138,6 +3138,8 @@ l'épique qu'il touche, sous « Écarts relevés à l'enregistrement ».
   correctifs relus dans l'historique : le nom d'expéditeur et « Répondre à » (M49.2) et les
   contacts en double (M49.3) sont livrés depuis le 2026-12-16 ; **le résumé qui se répète
   (M49.1) ne l'est pas** — la lecture recopie toujours le résumé dans « où on en est ».
+  **Tranché par le dirigeant le 2026-12-17** : il ne se corrige pas à part, la refonte simplifie
+  le résumé (M40.2).
 - **La règle « purement informative »** d'une fiche contact, que l'étude cite dans le code, ne
   s'y trouve pas (M44.7).
 - **Le vocabulaire** vit dans `01` §13, que l'étude ne cite pas : il interdit aujourd'hui

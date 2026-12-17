@@ -48,7 +48,6 @@ Dans l'ordre où cela bloque :
 
 | Ce qui bloque | Item | Bloque |
 | --- | --- | --- |
-| Le résumé répété : le correctif n'est pas dans l'historique, contrairement à M49.2 et M49.3 — le construire, et comment | M49.1 | la fin de M49 |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
 | L'emplacement de l'entrée du backoffice | M44.2 | M35.5, qui retire le menu où elle vit |
 | Les connaissances, les instructions et la description d'un sous-dossier | M36.13 | M37 |
@@ -95,4 +94,8 @@ Le dirigeant a indiqué que les correctifs du document avaient été appliqués 
 L'historique relu : M49.2 et M49.3 y sont, leurs tests passent (trente-trois dans
 l'application, vingt-huit dans le domaine). M49.1 n'y est pas — aucun commit, et le code
 produit toujours la répétition. Rien n'est construit tant qu'il n'a pas répondu.
+
+Réponse du dirigeant, le même jour : **M49.1 ne se construit pas à part** — le résumé est
+simplifié par la refonte, la répétition part avec M40.2. Il reste à M49 deux phrases à rendre
+vraies (M49.4, M49.5, à trancher) et le logo de la console Google (M49.7, après M35.6).
 
