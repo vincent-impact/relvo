@@ -218,10 +218,11 @@ du dock, et il est sous le pouce. L'échange proprement dit est une **surface pl
 atteinte depuis ce bouton, présent au même endroit sur toutes les pages, et qui transmet le
 contexte de la page d'origine. Quand Relvo attend une réponse, le bouton porte un badge.
 
-Tout ce qu'on ouvre moins d'une fois par jour vit dans un **menu latéral**, ouvert depuis la
-gauche du header : les Contacts, puis les Messageries, le Profil,
-l'Assistant, l'Usage, et la Recherche en dernier, comme une action. Un écran de configuration n'a
-pas sa place dans une barre qu'on regarde trente fois par jour.
+Tout ce qu'on ouvre moins d'une fois par jour vit derrière la dernière place, **Paramètres** :
+une page, pas un volet. Le compte en tête, qui ouvre le Profil ; puis une ligne par page — les
+Messageries, les Contacts, l'Assistant, l'Usage, la Recherche ; « Se déconnecter » en pied. Un
+écran de configuration n'a pas sa place dans une barre qu'on regarde trente fois par jour : il
+a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 
 ### La prise en main est le premier échange, pas un tutoriel
 

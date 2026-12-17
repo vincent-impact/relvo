@@ -305,6 +305,7 @@ export default async function CanauxPage({
   return (
     <Screen>
       <RelvoHeader
+        back="/parametres"
         title="Messageries"
         subtitle="Vos boîtes e-mail et messageries"
         className="pb-5"

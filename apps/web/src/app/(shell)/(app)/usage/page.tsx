@@ -18,7 +18,7 @@ export default async function UsagePage() {
   const espace = await espaceDuCompte(account.id);
   return (
     <Screen>
-      <RelvoHeader title="Usage" className="pb-9" />
+      <RelvoHeader back="/parametres" title="Usage" className="pb-9" />
       <UsagePane
         espace={{ pourcent: pourcentDuQuota(espace.part), plein: espace.plein }}
       />

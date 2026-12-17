@@ -184,3 +184,16 @@ relu dans le code. Deux passages étaient faux et sont corrigés : les paliers d
 de la première connexion. L'item reste ouvert : l'en-tête des planches et le défilement à cases
 réduites ne sont pas construits (M38, M40, M42), et un document de conception ne les décrit
 pas avant.
+
+### 2026-12-17 — M35.5 : le menu latéral est retiré
+
+Le dirigeant a tranché l'entrée du backoffice : dans Paramètres, à la fin. Le menu latéral et
+le burger n'existent plus. `/parametres` est une page du dock, sur la planche `M-Menu` : le
+compte, qui ouvre le Profil ; une ligne en verre par page — Messageries, Contacts, Assistant,
+Usage, Rechercher, et le Backoffice pour les administrateurs ; « Se déconnecter ». Chaque page
+s'ouvre en écran poussé, sa flèche ramène à Paramètres. Le Calendrier s'atteint depuis
+l'accueil. Un test tient les entrées, la garde du Backoffice, et que le menu ne revient pas.
+Vérifié à l'écran : Paramètres, Profil, Messageries.
+
+Les redirections de l'item ne sont pas parties : leurs pages d'arrivée n'existent pas encore
+(M37, M38.6, M44.3, M44.9). Chacune partira avec la page qui la remplace ; l'item reste ouvert.

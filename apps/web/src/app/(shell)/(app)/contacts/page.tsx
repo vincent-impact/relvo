@@ -61,6 +61,7 @@ export default async function ContactsPage({
       <Screen>
         {/* Pas de sous-titre : l'indicateur cerclé dit déjà « 20 contacts ». */}
         <RelvoHeader
+          back="/parametres"
           title="Contacts"
           className="pb-[38px]"
           action={

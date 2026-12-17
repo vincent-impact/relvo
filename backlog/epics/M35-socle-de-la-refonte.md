@@ -26,7 +26,7 @@ ne dessine aucune animation.
 | M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ✅ sur la branche `refonte` (2026-12-17) |
 | M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | 🟡 sur la branche `refonte` (2026-12-17) — les dix pièces existent et sont testées ; huit servent un écran, **le bouton de filtres et la pastille de filtre posé attendent leur premier écran** (M39, M41) |
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ✅ sur la branche — voir « Écarts » |
-| M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
+| M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | 🟡 sur la branche — le menu et le burger sont retirés, Paramètres est une page ; les redirections attendent leurs pages, voir « Écarts » |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
 | M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ✅ sur la branche — voir « Écarts » |
 | M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ✅ |
@@ -96,6 +96,26 @@ ne dessine aucune animation.
   partout où l'utilisateur lit — la zone de réponse, l'échange, l'accueil, le journal, les
   diapositives, la page de confidentialité —, dit par Relvo, et tenu par le test du
   vocabulaire. Le code et `02` à `05` gardent `brouillon`, le nom de l'objet.
+- **Le menu est retiré, les redirections attendent** (M35.5). L'item demande deux choses qui ne
+  peuvent pas partir ensemble : retirer le menu, et rediriger `/calendrier`, `/canaux`,
+  `/usage`, `/preferences`, `/recherche` « vers leurs nouvelles adresses » — que l'étude ne
+  nomme pas, et que construisent M38.6 (le calendrier sous « Aujourd'hui »), M37 (les boîtes
+  dans Activités), M44.3 (Assistant, qui reprend l'espace) et M44.9. Rediriger avant, c'est
+  retirer la page des tâches et celle des boîtes sans rien à leur place. **Fait** : le menu
+  latéral et le burger n'existent plus ; `/parametres` est la page du dock (planche `M-Menu`,
+  c'est le socle de M44.1) et porte **ce que portait le menu** — Messageries, Contacts,
+  Assistant, Usage, Rechercher, et le Backoffice en dernier pour les administrateurs (M44.2) ;
+  chaque page s'y ouvre en écran poussé. Le Calendrier s'atteint depuis l'accueil. **Reste** :
+  chaque redirection part avec la page qui la remplace, et la ligne correspondante quitte
+  Paramètres du même geste — Messageries devient Activités, Usage et Rechercher disparaissent,
+  Bilan et Parcours arrivent. M35.5 se ferme avec la dernière.
+- **Une redirection permanente reste dans le navigateur qui l'a suivie.** `/parametres`
+  renvoyait à `/profil` en permanent depuis M18 : un navigateur qui a ouvert cette adresse
+  avant la refonte peut encore sauter au Profil, jusqu'à ce que son cache l'oublie. Les
+  testeurs n'ont jamais eu de lien vers elle ; à surveiller à la recette.
+- **Les lignes de Paramètres ne portent pas de chiffre** (M35.5). La planche écrit « 128
+  contacts · 6 groupes », « 1 boîte à reconnecter », une pastille sur Parcours : ce sont les
+  comptes et l'alerte de M44.1. D'ici là chaque ligne dit ce que sa page tient, en mots.
 - **`03-patterns.md` est récrit sur ce qui est livré, et il lui manque ce qui ne l'est pas**
   (M35.9). L'item nomme cinq patterns ; son critère demande le présent. Écrits : le cadre (le
   fond, l'en-tête, le dock), la liste, la feuille du bas, le balayage et le bandeau qui annule,

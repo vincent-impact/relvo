@@ -20,7 +20,12 @@ export default async function ProfilPage() {
 
   return (
     <Screen>
-      <RelvoHeader title="Profil" subtitle="Votre compte" className="pb-9" />
+      <RelvoHeader
+        back="/parametres"
+        title="Profil"
+        subtitle="Votre compte"
+        className="pb-9"
+      />
       <div className="-mt-5 space-y-4">
         <section className={CARTE}>
           <div className="libelle mb-3">Vous</div>

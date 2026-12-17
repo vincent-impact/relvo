@@ -31,8 +31,8 @@ ouvert** ([`02-composants.md`](02-composants.md), « Rendu et fond »).
 ### L'en-tête
 
 L'en-tête est un **ciel** : un dégradé violet, qui porte **une seule rangée** — le titre de la
-page, gros, et à sa droite les boutons propres à la page, puis le burger, discret ; sur un écran
-poussé, la flèche retour précède le titre. Le qualificatif se lit au-dessus (la date sur
+page, gros, et à sa droite les boutons propres à la page ; sur un écran poussé, la flèche
+retour précède le titre. Le qualificatif se lit au-dessus (la date sur
 l'accueil, le dossier sur une fiche) ou en dessous, en petites capitales. Un titre long — une
 fiche, une conversation — replie sur deux lignes **à droite de la flèche**, jamais sous elle :
 une rangée de boutons seule au-dessus du titre est un étage de plus sur chaque écran poussé. La
@@ -73,11 +73,18 @@ plat, sans libellé — le seul aplat du dock. Il dit deux choses, qui se cumule
 **pastille rouge** compte les échanges de Relvo qui attendent une réponse (des échanges, pas
 des questions), et des **ondes** partent de lui tant que Relvo lit le courrier. On le touche
 pour ouvrir l'échange, on le maintient pour parler. Le dock est présent sur les pages à onglet
-et les pages du menu, et sur la fiche d'un sujet ; il **cède la place au composer** dans une
+et les pages ouvertes depuis Paramètres, et sur la fiche d'un sujet ; il **cède la place au composer** dans une
 conversation et dans l'échange, où l'on écrit.
 
-Le **menu latéral** s'ouvre depuis le burger, à droite de l'en-tête, et glisse depuis la gauche
-par-dessus la page assombrie.
+### Paramètres, la page de ce qu'on règle
+
+La dernière place du dock ouvre une **page**, pas un volet : son titre posé sur le fond, sans
+ciel ; le **compte** en tête — son disque, son nom, son adresse —, qui ouvre le Profil ; puis
+**une ligne en verre par page**, chacune avec son icône au trait dans un carré violet pâle, son
+nom, ce qu'elle tient en une ligne, et un chevron ; « Se déconnecter » en pied, en gris. Pour un
+administrateur, la dernière ligne est le Backoffice. Une ligne n'affiche pas un chiffre qui
+n'est pas compté. Chaque page ouverte de là est un écran poussé : sa flèche ramène à
+Paramètres, et l'onglet reste allumé.
 
 ## La liste
 

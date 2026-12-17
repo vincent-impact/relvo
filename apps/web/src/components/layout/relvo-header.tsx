@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ECRAN_RETOUR } from "@/components/layout/ecran-transition";
-import { MenuButton } from "@/components/layout/side-menu";
 import { cn } from "@/lib/utils";
 
 // RelvoHeader — le CIEL en tête de chaque écran (design-system/03-patterns,
@@ -14,7 +13,7 @@ import { cn } from "@/lib/utils";
 // d'une conversation, l'échange) pose la queue lui-même en tête de son
 // défilement (`tail={false}`) : sinon elle voilerait ce qui défile dessous.
 //
-// UNE SEULE RANGÉE : [flèche] titre … actions [burger]. Le titre d'une fiche
+// UNE SEULE RANGÉE : [flèche] titre … actions. Le titre d'une fiche
 // ou d'une conversation (`wrapTitle`, `titleFull`) replie sur plusieurs lignes
 // DANS SA COLONNE, à droite de la flèche — jamais sous elle : une rangée de
 // boutons seule au-dessus du titre coûtait 46 px sur chaque écran poussé
@@ -62,9 +61,9 @@ export function RelvoHeader({
   eyebrow?: React.ReactNode;
   /** Ligne sous le titre, en petites capitales. */
   subtitle?: React.ReactNode;
-  /** href du bouton retour (mode « écran poussé »). Sans lui : page, avec le burger. */
+  /** href du bouton retour (mode « écran poussé »). Sans lui : une page du dock. */
   back?: string;
-  /** Action(s) de page, posée(s) à DROITE, avant le burger. */
+  /** Action(s) de page, posée(s) à DROITE. */
   action?: React.ReactNode;
   /** Titre sur 2 lignes (lisible en entier), à droite de la flèche — fiche d'un sujet. */
   wrapTitle?: boolean;
@@ -100,20 +99,14 @@ export function RelvoHeader({
     </h1>
   );
 
-  const buttons = (
-    <>
-      {action ? (
-        // Sous 360 px (pire cas, M19.10), la rangée d'une page à segmented
-        // (Calendrier, Sujets) ne laissait au titre que « Cale… » : les
-        // actions passent alors sur une ligne à elles, à droite, et le
-        // burger reste sur celle du titre.
-        <div className="flex flex-none items-center gap-2 max-[359px]:order-last max-[359px]:mt-2 max-[359px]:basis-full max-[359px]:justify-end">
-          {action}
-        </div>
-      ) : null}
-      {pushed ? null : <MenuButton className={SKY_BTN} />}
-    </>
-  );
+  const buttons = action ? (
+    // Sous 360 px (pire cas, M19.10), la rangée d'une page à segmented
+    // (Calendrier, Sujets) ne laissait au titre que « Cale… » : les actions
+    // passent alors sur une ligne à elles, à droite.
+    <div className="flex flex-none items-center gap-2 max-[359px]:order-last max-[359px]:mt-2 max-[359px]:basis-full max-[359px]:justify-end">
+      {action}
+    </div>
+  ) : null;
 
   const backLink = pushed ? (
     <Link
@@ -162,7 +155,7 @@ export function RelvoHeader({
             {eyebrow ? (
               <div className={cn(EYEBROW, "mb-1")}>{eyebrow}</div>
             ) : null}
-            {/* La rangée : [flèche] titre … actions [burger] — 34 px au moins. */}
+            {/* La rangée : [flèche] titre … actions — 34 px au moins. */}
             <div className="flex min-h-[34px] flex-wrap items-center gap-2">
               {backLink}
               {h1}

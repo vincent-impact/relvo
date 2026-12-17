@@ -17,6 +17,7 @@ export default async function PreferencesPage() {
   return (
     <Screen>
       <RelvoHeader
+        back="/parametres"
         title="Assistant"
         subtitle="Ce que Relvo fait de lui-même"
         className="pb-9"

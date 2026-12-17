@@ -1,18 +1,16 @@
 import { redirect } from "next/navigation";
 import { AppDock } from "@/components/layout/app-dock";
 import { MobileFrame } from "@/components/layout/mobile-frame";
-import { SideMenu, SideMenuProvider } from "@/components/layout/side-menu";
 import {
   countActiveCatchups,
   countEchangesEnAttente,
   tenantDb,
 } from "@relvo/db";
-import { getSession, requireAccount } from "@/server/auth-context";
+import { requireAccount } from "@/server/auth-context";
 
 // Chrome mobile-first commun aux vues structurées : colonne unique pleine
 // hauteur — en-tête + corps scrollable (fournis par chaque page) — puis la
-// barre d'onglets basse, Relvo en son centre. Le menu latéral est rendu ICI,
-// une fois ; le bouton burger de chaque header ne fait que l'ouvrir. L'échange
+// barre d'onglets basse, Relvo en son centre. L'échange
 // plein écran avec Relvo (/relvo, /relvo/historique) vit HORS de ce groupe : il
 // compose son propre bas de page (le composer), pas de dock.
 //
@@ -45,34 +43,15 @@ export default async function AppLayout({
     countActiveCatchups(db),
   ]);
 
-  // L'entrée « Backoffice » du menu ne se montre que si le clic marchera : le
-  // proxy lit le rôle dans le JETON, qui ne le reçoit qu'à la connexion suivant
-  // la promotion. Rôle en base ET dans le jeton, sinon rien — une entrée qui
-  // renvoie à l'accueil est pire qu'une entrée absente.
-  const session = await getSession();
-  const isAdmin = account.role === "admin" && session?.user?.role === "admin";
-
   // Une seule zone de scroll (le <Screen> de chaque page) + dock ancré qui la
   // chevauche. Le hero violet de la page scrolle sous la tab bar givrée.
   return (
-    <SideMenuProvider>
-      <MobileFrame>
-        {children}
-        <AppDock
-          pendingQuestions={pendingQuestions}
-          reading={lecturesActives > 0}
-        />
-      </MobileFrame>
-      {/* Projection explicite (PITFALLS #41) : jamais l'objet compte entier
-          vers un composant client. */}
-      <SideMenu
-        user={{
-          firstName: account.firstName,
-          lastName: account.lastName,
-          email: account.email,
-        }}
-        isAdmin={isAdmin}
+    <MobileFrame>
+      {children}
+      <AppDock
+        pendingQuestions={pendingQuestions}
+        reading={lecturesActives > 0}
       />
-    </SideMenuProvider>
+    </MobileFrame>
   );
 }

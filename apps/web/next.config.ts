@@ -101,15 +101,14 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/dossiers/:id", destination: "/memoire/:id", permanent: true },
-      // Les Réglages à onglets ont éclaté en quatre pages du menu (M18) ; les
-      // liens profonds `?tab=` retombent sur la bonne page, le reste sur Profil.
+      // Les Réglages à onglets ont éclaté en pages (M18) ; les liens profonds
+      // `?tab=` retombent sur la bonne. `/parametres` seul est la page du dock.
       ...(["canaux", "preferences", "usage"] as const).map((tab) => ({
         source: "/parametres",
         has: [{ type: "query" as const, key: "tab", value: tab }],
         destination: `/${tab}`,
         permanent: true,
       })),
-      { source: "/parametres", destination: "/profil", permanent: true },
     ];
   },
 

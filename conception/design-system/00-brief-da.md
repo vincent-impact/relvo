@@ -81,15 +81,12 @@ Deux invariants gouvernent chaque écran. Ils ne sont pas négociables, ils orie
 
 **La disposition est tranchée** et ne se rouvre pas dans une direction artistique :
 
-- **Cinq places dans le dock** : Accueil · Calendrier · **Relvo** · Sujets · Conversations. Relvo
-  au centre, sans libellé, **le seul objet coloré du dock**, plus haut que lui, la pilule se
-  soulevant autour de lui pour qu'il en fasse partie ; il porte un badge quand Relvo attend une
-  réponse.
-- **Un menu latéral**, ouvert par le burger, discret, à droite du header, pour tout ce qu'on
-  ouvre moins d'une fois par jour : Contacts, Canaux, Profil, Préférences, Usage,
-  et Rechercher en dernier. Toute page du menu porte le burger ; la flèche retour, à gauche, est
-  réservée aux écrans poussés. Les boutons propres à une page se posent **à droite** du header,
-  avant le burger.
+- **Cinq places dans le dock** : Accueil · Sujets · **Relvo** · Conversations · Paramètres. Relvo
+  au centre, sans libellé, **le seul aplat du dock** ; il porte une pastille quand Relvo attend
+  une réponse.
+- **La page Paramètres**, dernière place du dock, pour tout ce qu'on ouvre moins d'une fois
+  par jour : le compte, puis une ligne en verre par page. La flèche retour, à gauche, est
+  réservée aux écrans poussés. Les boutons propres à une page se posent **à droite** du header.
 - **Il n'y a pas de zone de saisie permanente** en bas d'écran : l'accès à Relvo est le bouton
   central, le composer n'existe que dans l'échange et dans une conversation, où il prend la
   place du dock.
@@ -204,7 +201,8 @@ aux yeux *parce qu'il est rare*. Le reste reste discret et lisible.
 ### Les dossiers — la mémoire de Relvo
 
 Les dossiers métier (Fournisseurs, Équipe, Administration, Travaux, Clients…) sont présentés
-comme la page **Dossiers** du menu — la mémoire de Relvo —, et s'emboîtent comme sur un ordinateur. Chaque dossier
+comme la vue **Dossiers** de la page Sujets — la mémoire de Relvo —, et s'emboîtent comme sur
+un ordinateur. Chaque dossier
 de **premier niveau** a une **couleur** propre, héritée par ses dossiers, par leurs sujets
 puis par leurs tâches, et manifestée par la **bande** sur la tranche de la carte ou de la ligne :
 la couleur dit la famille, le **chemin** écrit au-dessus du titre (« Fournisseurs › Kiloutou »)
@@ -228,7 +226,6 @@ voici les pièces **signature**, celles qui portent l'identité :
 - Le **dock** noir flottant à cinq places et le **bouton Relvo** en son centre — l'élément
   signature du produit.
 - Le **ciel** du header et, sur l'accueil, le **bloc des nouvelles** dans la voix de Relvo.
-- La **feuille du menu** latéral.
 
 **Les lignes et les cartes — réutilisées dans les écrans ET dans l'échange**
 - La **ligne de sujet** : bande de dossier, chemin du dossier, titre, qui attend quoi, depuis quand.
@@ -258,7 +255,7 @@ voici les pièces **signature**, celles qui portent l'identité :
 
 | Figé | Libre — le terrain de jeu d'une direction |
 |---|---|
-| La disposition : cinq places, Relvo au centre, menu latéral, accueil en brief, Calendrier | Hauteur du header, forme des chiffres, anatomie d'une ligne, ce qu'une zone montre en premier |
+| La disposition : cinq places, Relvo au centre, la page Paramètres, accueil en brief, Calendrier | Hauteur du header, forme des chiffres, anatomie d'une ligne, ce qu'une zone montre en premier |
 | Le violet de Relvo pour ce qui se touche, le contraste du texte à 4,5:1, la zone de toucher de 44 px | Le fond, la matière, la typographie, la densité |
 | Les rôles sémantiques de couleur (Moi / Relvo / Externe, urgent, validé, en attente) et le violet livrée et voix | Température et saturation des teintes, la palette de domaines |
 | Le bouton Relvo, seul objet coloré du dock, dans son axe, le dock soulevé autour | Sa matière, tant qu'elle reste plate |

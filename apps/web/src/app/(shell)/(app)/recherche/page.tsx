@@ -77,7 +77,7 @@ export default async function RecherchePage({
 
   return (
     <Screen entree>
-      <RelvoHeader title="Recherche" className="pb-9">
+      <RelvoHeader back="/parametres" title="Recherche" className="pb-9">
         <SearchBar initial={query} />
       </RelvoHeader>
 
