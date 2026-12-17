@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COULEURS_ACTIVITE_CSS, couleurActivite } from "@/lib/activites";
+import {
+  COULEURS_ACTIVITE_CSS,
+  PREFIXE_COULEUR_ACTIVITE,
+  couleurActivite,
+} from "@/lib/activites";
 import { FOLDER_COLORS, folderColorFromKey, folderVisual } from "@/lib/folders";
 
 // LA PALETTE DES ACTIVITÉS EST TENUE PAR UN TEST (M36.11) : les clés que le
@@ -66,18 +70,46 @@ describe("la palette des activités", () => {
 });
 
 describe("une ligne qui porte une couleur d'activité", () => {
-  it("la rend, même quand la palette des dossiers n'a pas cette clé", () => {
-    const desDossiers = new Set(FOLDER_COLORS.map((c) => c.key));
+  const cleProjetee = (cle: string) => `${PREFIXE_COULEUR_ACTIVITE}${cle}`;
+
+  it("le rendu et le domaine marquent la clé d'une activité de la même façon", () => {
+    const dossiers = readFileSync(
+      resolve(__dirname, "../../../packages/db/src/domain/folders.ts"),
+      "utf8",
+    );
+    expect(
+      dossiers.match(/export const PREFIXE_COULEUR_ACTIVITE = "([^"]+)"/)?.[1],
+    ).toBe(PREFIXE_COULEUR_ACTIVITE);
+  });
+
+  it("rend la teinte de l'activité pour chaque clé de sa palette", () => {
     for (const cle of COULEURS_ACTIVITE) {
-      expect(folderColorFromKey(cle), cle).not.toBeNull();
-      if (!desDossiers.has(cle)) {
-        expect(folderVisual({ color: cle }).color).toBe(couleurActivite(cle));
-      }
+      expect(folderVisual({ color: cleProjetee(cle) }).color, cle).toBe(
+        couleurActivite(cle),
+      );
+    }
+  });
+
+  it("une clé commune aux deux palettes ne se confond pas : le rose d'une activité n'est pas celui d'un dossier", () => {
+    const communes = FOLDER_COLORS.map((c) => c.key).filter((k) =>
+      (COULEURS_ACTIVITE as readonly string[]).includes(k),
+    );
+    expect(communes).toContain("pink");
+    for (const cle of communes) {
+      expect(folderColorFromKey(cleProjetee(cle)), cle).toBe(
+        couleurActivite(cle),
+      );
+      expect(folderColorFromKey(cle), cle).toBe(`var(--domaine-${cle})`);
     }
   });
 
   it("n'écrit jamais un texte à la couleur d'une activité", () => {
-    expect(folderVisual({ color: "ochre" }).text).toBe("var(--encre)");
+    expect(folderVisual({ color: cleProjetee("ochre") }).text).toBe(
+      "var(--encre)",
+    );
+    expect(folderVisual({ color: cleProjetee("pink") }).text).toBe(
+      "var(--encre)",
+    );
     expect(folderVisual({ color: "red" }).text).toBe(
       "var(--domaine-red-texte)",
     );

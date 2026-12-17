@@ -189,6 +189,12 @@ export type DossierPresentation = {
   /** Le premier dossier sous Général de la chaîne. */
   topId: string;
   slug: string;
+  /**
+   * La clé de la couleur à montrer. Celle d'une ACTIVITÉ est préfixée
+   * (`PREFIXE_COULEUR_ACTIVITE`) : les deux palettes ont des clés communes —
+   * « pink », « blue », « teal » — et pas les mêmes teintes ; sans préfixe, le
+   * rendu ne saurait pas laquelle lire.
+   */
   color: string | null;
   icon: string | null;
   /** Les identifiants de la chaîne, Général exclu, du premier niveau au dossier. */
@@ -196,6 +202,9 @@ export type DossierPresentation = {
   /** L'activité, quand ce qu'on présente en a une : `color` est alors la sienne. */
   activite?: { id: string; name: string };
 };
+
+/** Ce qui marque, dans une projection, la clé de couleur d'une activité. */
+export const PREFIXE_COULEUR_ACTIVITE = "activite:";
 
 /**
  * Ce qu'on montre d'un RANGEMENT : son nom, son chemin, sa couleur, son icône.
@@ -225,7 +234,7 @@ export function presentationDe(
       path: dossier ? `${activite.name} › ${dossier.name}` : activite.name,
       topId: activite.id,
       slug: activite.slug,
-      color: activite.color,
+      color: `${PREFIXE_COULEUR_ACTIVITE}${activite.color}`,
       icon: dossier?.icon ?? null,
       chainIds: dossier ? [dossier.id] : [],
       activite: { id: activite.id, name: activite.name },

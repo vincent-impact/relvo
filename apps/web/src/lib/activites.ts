@@ -24,6 +24,13 @@ export const COULEURS_ACTIVITE_CSS = {
 
 export type CleCouleurActivite = keyof typeof COULEURS_ACTIVITE_CSS;
 
+/**
+ * Ce qui marque, dans ce que le domaine projette, la clé de couleur d'une
+ * ACTIVITÉ (`PREFIXE_COULEUR_ACTIVITE`, `@relvo/db`). Les deux palettes ont des
+ * clés communes — « pink », « blue », « teal » — et pas les mêmes teintes.
+ */
+export const PREFIXE_COULEUR_ACTIVITE = "activite:";
+
 /** La couleur d'une activité, depuis sa clé ; `null` si la clé n'est pas de la palette. */
 export function couleurActivite(key?: string | null): string | null {
   return key && Object.hasOwn(COULEURS_ACTIVITE_CSS, key)

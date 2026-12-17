@@ -62,7 +62,7 @@ describe("ce qu'on montre d'un rangement", () => {
       path: "Le Comptoir des Arènes › Fournisseurs",
       topId: c.comptoir.id,
       slug: c.comptoir.slug,
-      color: "teal",
+      color: "activite:teal",
       icon: "truck",
       chainIds: [c.fournisseurs.id],
       activite: { id: c.comptoir.id, name: "Le Comptoir des Arènes" },
@@ -77,7 +77,7 @@ describe("ce qu'on montre d'un rangement", () => {
       name: "Coaching",
       path: "Coaching",
       topId: c.coaching.id,
-      color: "ochre",
+      color: "activite:ochre",
       icon: null,
       chainIds: [],
     });
@@ -89,7 +89,7 @@ describe("ce qu'on montre d'un rangement", () => {
 
     expect(
       presentationDe(tree, c.fournisseurs.id, c.coaching.id),
-    ).toMatchObject({ path: "Coaching", color: "ochre", icon: null });
+    ).toMatchObject({ path: "Coaching", color: "activite:ochre", icon: null });
   });
 
   it("sans activité : la couleur du premier niveau de l'ancien arbre, comme avant", async () => {
@@ -143,13 +143,13 @@ describe("les listes", () => {
       {
         titre: "Livraison de la farine",
         chemin: "Le Comptoir des Arènes › Fournisseurs",
-        couleur: "teal",
+        couleur: "activite:teal",
         icone: "truck",
       },
       {
         titre: "Séance du jeudi",
         chemin: "Coaching",
-        couleur: "ochre",
+        couleur: "activite:ochre",
         icone: null,
       },
     ]);
@@ -179,8 +179,8 @@ describe("les listes", () => {
     );
 
     expect(lignes.map((l) => [l.task.title, l.folderColor])).toEqual([
-      ["Racheter des tapis", "ochre"],
-      ["Rappeler le meunier", "teal"],
+      ["Racheter des tapis", "activite:ochre"],
+      ["Rappeler le meunier", "activite:teal"],
     ]);
   });
 });

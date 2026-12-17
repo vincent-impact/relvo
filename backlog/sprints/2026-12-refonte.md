@@ -415,3 +415,12 @@ domaine : ouvrir le message, décider, répondre — ou rien pour une tâche ajo
 faite. Un choix attendu passe avant la réponse ; sans conversation où répondre, il reste à
 ouvrir le message. La tâche enrichie la porte, donc toutes les listes. Huit tests, dont les
 quatre cas de l'item. Aucun écran ne change encore.
+
+### 2026-12-17 — Correctif de M36.11 : la teinte d'une activité
+
+Trouvé par le test de rendu de la ligne d'une tâche (M38.1), sur le jeu de démonstration passé
+aux activités : une activité « rose » sortait du rose des anciens dossiers. Trois clés sont
+communes aux deux palettes ; la projection du domaine marque maintenant celle d'une activité,
+le rendu lit la bonne palette, et un nom d'activité ne s'écrit plus à sa couleur. Un compte
+sans activité ne change pas.
+

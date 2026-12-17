@@ -14,7 +14,11 @@ import {
   Users,
   Wrench,
 } from "@/components/shared/picto";
-import { couleurActivite, estCouleurDActivite } from "@/lib/activites";
+import {
+  PREFIXE_COULEUR_ACTIVITE,
+  couleurActivite,
+  estCouleurDActivite,
+} from "@/lib/activites";
 
 // Présentation des domaines (« domaines de la mémoire de Relvo ») : couleur de
 // rail/icône et glyphe (Direction B, règle « colour = domain »).
@@ -95,12 +99,17 @@ export function folderTextColor(color: string): string {
 }
 
 /**
- * Couleur résolue depuis une clé de palette (ou null si inconnue/absente). Une
- * clé que la palette des dossiers n'a pas est une couleur d'ACTIVITÉ (M36.11) :
- * ce qu'on présente a une activité, et sa couleur est la sienne.
+ * Couleur résolue depuis une clé de palette (ou null si inconnue/absente). La
+ * clé d'une ACTIVITÉ arrive préfixée (M36.11) : ce qu'on présente a alors une
+ * activité, et sa couleur est la sienne — jamais la teinte d'un dossier qui
+ * porterait la même clé.
  */
 export function folderColorFromKey(key?: string | null): string | null {
-  return key ? (COLOR_BY_KEY[key] ?? couleurActivite(key)) : null;
+  if (!key) return null;
+  if (key.startsWith(PREFIXE_COULEUR_ACTIVITE)) {
+    return couleurActivite(key.slice(PREFIXE_COULEUR_ACTIVITE.length));
+  }
+  return COLOR_BY_KEY[key] ?? null;
 }
 
 type FolderLike = {

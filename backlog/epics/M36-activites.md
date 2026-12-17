@@ -140,6 +140,12 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   d'une conversation, Calendrier, brief. La couleur d'un dossier ne sert plus qu'aux comptes
   sans activité ; sa colonne et sa palette partent avec l'ancien arbre (M37.8). Rien n'a pu
   être vu à l'écran : aucun compte local n'a d'activité avant la migration (M37).
+- **Trois clés sont communes aux deux palettes, pas leurs teintes** (M36.11, corrigé pendant
+  M38.1). « pink », « blue » et « teal » existent pour un dossier de l'ancien arbre et pour une
+  activité ; le rendu lisait d'abord la palette des dossiers, et une activité rose sortait du
+  rose des dossiers, son nom écrit à cette couleur. La projection du domaine marque désormais
+  la clé d'une activité (`activite:pink`), et le rendu lit la bonne palette ; un test tient les
+  deux côtés. Le marquage part avec l'ancien arbre (M37.8).
 - **La palette du rendu complète celle du design system** (M36.11) : les trois teintes
   posées avec le rendu Verre deviennent huit, celles de la planche `B-Activite-2`, sous leurs
   noms du design system (sarcelle, bleu, ocre, rose, ardoise, brun, cyan, olive). Elle reste
