@@ -20,11 +20,11 @@ import {
   updateSubjectStatus,
   validateSubject,
   loadFolderTree,
-  presentationDe,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
+import { sujetDeTache } from "@/server/sujet-de-tache";
 
 // Server Actions Subjects (M3.7) — fines enveloppes « use server » de la couche
 // domaine. Elles injectent le client tenant et renvoient un ActionResult.
@@ -48,7 +48,7 @@ export async function createSubjectAction(input: CreateSubjectInput) {
   return result;
 }
 
-/** Options légères pour le sélecteur de sujet (modale de tâche) — sujets ouverts. */
+/** Les sujets qu'une tâche posée à la main peut rejoindre (sa feuille, « Nouvelle tâche ») — les sujets en cours. */
 export async function listSubjectOptionsAction() {
   return domainAction(async (db) => {
     const [subjects, tree] = await Promise.all([
@@ -66,17 +66,7 @@ export async function listSubjectOptionsAction() {
       }),
       loadFolderTree(db),
     ]);
-    return subjects.map((s) => {
-      // La couleur du premier niveau du dossier (M23.4).
-      const dossier = presentationDe(tree, s.folderId, s.activityId);
-      return {
-        id: s.id,
-        reference: s.reference,
-        title: s.title,
-        folderSlug: dossier?.slug ?? null,
-        folderColor: dossier?.color ?? null,
-      };
-    });
+    return subjects.map((s) => sujetDeTache(tree, s));
   });
 }
 

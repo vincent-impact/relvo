@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronRight, Plus, Search, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import {
   ArrowBendUpLeft,
   ArrowsSplit,
@@ -21,9 +21,17 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { BlocDateHeure } from "@/components/subject/tache-date-heure";
-import { listSubjectOptionsAction } from "@/server/actions/subjects";
+import {
+  BOUTON_ROND,
+  ChoixDuSujet,
+  PASTILLE,
+  PASTILLE_VIDE,
+  RangeeDeSujet,
+  type Rangee,
+  nomDeLaRangee,
+} from "@/components/subject/tache-sujet";
 import { deleteTaskAction, updateTaskAction } from "@/server/actions/tasks";
-import { folderVisual } from "@/lib/folders";
+import type { SujetDeTache } from "@/lib/tache-nouvelle";
 import { type TaskItemData } from "@/lib/task-item-data";
 import { cn } from "@/lib/utils";
 import { jourParis } from "@relvo/db/temps";
@@ -42,36 +50,11 @@ import { jourParis } from "@relvo/db/temps";
 // ici. Une tâche posée à la main garde le choix de son sujet — sa pastille
 // l'ouvre.
 
-type SubjectOption = {
-  id: string;
-  reference: string;
-  title: string;
-  folderSlug: string | null;
-  folderColor: string | null;
-};
-
-type Rangee = {
-  id: string;
-  title: string;
-  folderSlug: string | null;
-  folderColor: string | null;
-  folderIcon: string | null;
-  inFolder: boolean;
-  rangement: string | null;
-};
-
 /** Ce qui s'écrit pour une date (« AAAA-MM-JJ ») et une heure (« HH:MM »), ou leur absence. */
 const patchDeDate = (date: string, heure: string) => ({
   startDate: date ? new Date(`${date}T00:00:00.000Z`) : null,
   startTime: date && heure ? new Date(`${date}T${heure}:00.000Z`) : null,
 });
-
-/** Un bouton rond de la feuille : le crayon, la croix. */
-const ROND =
-  "grid size-11 flex-none place-items-center rounded-full bg-fond-puce text-encre-feuille";
-/** La pastille de tête : où la tâche se range. */
-const PASTILLE =
-  "mr-auto flex h-11 min-w-0 items-center gap-2 rounded-full bg-fond-puce pr-3.5 pl-1.5 text-left text-encre-feuille";
 
 export function TaskSheet({
   open,
@@ -112,8 +95,6 @@ export function TaskSheet({
       : null,
   );
   const [picking, setPicking] = useState(false);
-  const [query, setQuery] = useState("");
-  const [options, setOptions] = useState<SubjectOption[] | null>(null);
 
   /** Enregistre un changement, aussitôt ; en cas d'échec, remet ce qui était. */
   function enregistrer(
@@ -183,34 +164,11 @@ export function TaskSheet({
     }
   }
 
-  function choisirLeSujet(o: SubjectOption | null) {
+  function choisirLeSujet(o: SujetDeTache | null) {
     const avant = subject;
-    setSubject(
-      o
-        ? {
-            id: o.id,
-            title: o.title,
-            folderSlug: o.folderSlug,
-            folderColor: o.folderColor,
-            // Le chemin et l'icône reviennent avec la ligne, au rafraîchissement.
-            folderIcon: null,
-            inFolder: false,
-            rangement: null,
-          }
-        : null,
-    );
+    setSubject(o);
     setPicking(false);
     enregistrer({ subjectId: o?.id ?? null }, () => setSubject(avant));
-  }
-
-  function ouvrirLeChoix() {
-    setPicking((p) => !p);
-    setQuery("");
-    if (options === null) {
-      void listSubjectOptionsAction().then((res) => {
-        if (res.ok) setOptions(res.data);
-      });
-    }
   }
 
   function supprimer() {
@@ -225,50 +183,7 @@ export function TaskSheet({
   }
 
   const from = encodeURIComponent(pathname);
-  const filtered = (options ?? []).filter((o) => {
-    const q = query.trim().toLowerCase();
-    return (
-      !q ||
-      o.title.toLowerCase().includes(q) ||
-      o.reference.toLowerCase().includes(q)
-    );
-  });
   const enRetard = !!date && !done && date < jourParis(new Date());
-
-  // Où elle se range : le disque à la couleur de l'activité — avec l'icône du
-  // dossier quand le sujet en a un —, le chemin, le sujet.
-  const visuel = subject
-    ? folderVisual({
-        slug: subject.folderSlug,
-        color: subject.folderColor,
-        icon: subject.folderIcon,
-      })
-    : null;
-  const Icone = visuel?.icon;
-  const rangee = subject ? (
-    <>
-      <span
-        aria-hidden
-        className="grid size-8 flex-none place-items-center rounded-full text-white"
-        style={{ background: visuel?.color }}
-      >
-        {subject.inFolder && Icone ? <Icone className="size-4" /> : null}
-      </span>
-      <span className="min-w-0">
-        {subject.rangement ? (
-          <span className="block truncate text-[11px] leading-[14px] font-bold text-discret">
-            {subject.rangement}
-          </span>
-        ) : null}
-        <span className="block truncate text-[13px] leading-[17px] font-extrabold">
-          {subject.title}
-        </span>
-      </span>
-    </>
-  ) : null;
-  const nomDeLaRangee = subject
-    ? [subject.rangement, subject.title].filter(Boolean).join(" : ")
-    : undefined;
 
   // Ce que Relvo en dit, et par qui et par où elle est arrivée.
   const relvo = task.sourceActor === "ai" ? (task.relvo ?? null) : null;
@@ -320,16 +235,14 @@ export function TaskSheet({
           {task.manuelle ? (
             <button
               type="button"
-              onClick={ouvrirLeChoix}
+              onClick={() => setPicking((p) => !p)}
               aria-expanded={picking}
-              aria-label={nomDeLaRangee}
-              className={cn(
-                PASTILLE,
-                !subject &&
-                  "border-[1.5px] border-dashed border-contour-doux bg-transparent pl-3 text-[13px] font-bold text-discret",
-              )}
+              aria-label={subject ? nomDeLaRangee(subject) : undefined}
+              className={subject ? PASTILLE : PASTILLE_VIDE}
             >
-              {rangee ?? (
+              {subject ? (
+                <RangeeDeSujet sujet={subject} />
+              ) : (
                 <>
                   <Plus className="size-4 flex-none" strokeWidth={2.4} />
                   Ajouter à un sujet
@@ -339,11 +252,11 @@ export function TaskSheet({
           ) : subject ? (
             <Link
               href={`/sujets/${subject.id}?from=${from}`}
-              aria-label={nomDeLaRangee}
+              aria-label={nomDeLaRangee(subject)}
               onClick={() => onOpenChange(false)}
               className={PASTILLE}
             >
-              {rangee}
+              <RangeeDeSujet sujet={subject} />
             </Link>
           ) : (
             <span className="mr-auto" />
@@ -353,12 +266,12 @@ export function TaskSheet({
               type="button"
               onClick={() => setEditingTitle(true)}
               aria-label="Modifier l'intitulé"
-              className={ROND}
+              className={BOUTON_ROND}
             >
               <PencilSimple className="size-5" />
             </button>
           )}
-          <SheetClose aria-label="Fermer" className={ROND}>
+          <SheetClose aria-label="Fermer" className={BOUTON_ROND}>
             <X className="size-5" strokeWidth={2.4} />
           </SheetClose>
         </div>
@@ -403,72 +316,14 @@ export function TaskSheet({
         {/* Le choix du sujet d'une tâche posée à la main : sous l'en-tête, là
             où sa pastille l'a ouvert. */}
         {picking ? (
-          <div className="overflow-hidden rounded-(--rayon-ligne) bg-fond-puce">
-            <div className="flex h-11 items-center gap-2 border-b border-filet px-3.5">
-              <Search
-                className="size-4 flex-none text-discret"
-                strokeWidth={2.2}
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Rechercher un sujet…"
-                aria-label="Rechercher un sujet"
-                className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-discret"
-              />
-            </div>
-            <div className="max-h-[220px] overflow-y-auto">
-              {subject ? (
-                <>
-                  <Link
-                    href={`/sujets/${subject.id}?from=${from}`}
-                    onClick={() => onOpenChange(false)}
-                    className="flex h-11 w-full items-center gap-1 border-b border-filet px-3.5 text-[14px] font-bold text-relvo-texte"
-                  >
-                    Ouvrir le sujet
-                    <ChevronRight className="size-4" strokeWidth={2.4} />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => choisirLeSujet(null)}
-                    className="flex h-11 w-full items-center border-b border-filet px-3.5 text-left text-[14px] text-discret"
-                  >
-                    Aucun sujet
-                  </button>
-                </>
-              ) : null}
-              {options === null ? (
-                <p className="px-3.5 py-3 text-[13px] text-discret">
-                  Chargement…
-                </p>
-              ) : filtered.length === 0 ? (
-                <p className="px-3.5 py-3 text-[13px] text-discret">
-                  Aucun sujet trouvé.
-                </p>
-              ) : (
-                filtered.slice(0, 50).map((o) => (
-                  <button
-                    key={o.id}
-                    type="button"
-                    onClick={() => choisirLeSujet(o)}
-                    className="flex h-11 w-full items-center gap-2.5 border-b border-filet px-3.5 text-left text-[14px] last:border-b-0"
-                  >
-                    <span
-                      aria-hidden
-                      className="size-2.5 flex-none rounded-full"
-                      style={{
-                        background: folderVisual({
-                          slug: o.folderSlug,
-                          color: o.folderColor,
-                        }).color,
-                      }}
-                    />
-                    <span className="truncate font-bold">{o.title}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
+          <ChoixDuSujet
+            actuel={subject}
+            onChoisir={choisirLeSujet}
+            lienDuSujet={
+              subject ? `/sujets/${subject.id}?from=${from}` : undefined
+            }
+            onOuvrirLeSujet={() => onOpenChange(false)}
+          />
         ) : null}
 
         {/* La date et l'heure : elles s'enregistrent en changeant. */}

@@ -518,6 +518,12 @@ faire ». **Sa provenance est la conversation de son message d'origine**, sinon 
 personne de cette conversation — le nom du fil quand ils sont plusieurs — et sa boîte ; la
 conversation où l'on répond n'en dit rien, et une tâche posée à la main n'en a pas.
 
+**Une tâche posée à la main choisit son activité, et on la lui propose** : la dernière que le
+dirigeant a utilisée pour une tâche posée à la main est pré-choisie — à défaut, la première du
+compte ; s'il choisit un sujet, la tâche prend l'activité du sujet et ne la choisit plus ; un
+compte à une seule activité n'a rien à choisir, on ne lui demande rien (`activitesPourUneTache`,
+`lib/tache-nouvelle.ts`).
+
 **Une tâche porte une seule action, dérivée de son état** (`domain/tache-action.ts`) : **ouvrir
 le message** quand elle est née d'un message et que rien d'autre n'est attendu ; **décider**
 quand un choix est demandé au dirigeant ; **répondre** quand une réponse est attendue — et c'est

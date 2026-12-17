@@ -8,7 +8,12 @@ import {
   TaskStatus,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
-import { assertActivite, nomDeLActivite, seuleActivite } from "./activities";
+import {
+  assertActivite,
+  listActivities,
+  nomDeLActivite,
+  seuleActivite,
+} from "./activities";
 import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
@@ -209,6 +214,34 @@ async function activiteDeLaTache(
     return sujet.activityId;
   }
   return nommee ? assertActivite(tx, nommee) : seuleActivite(tx);
+}
+
+/**
+ * Ce que « Nouvelle tâche » propose (M38.4) : les activités du compte, dans
+ * leur ordre, et LA DERNIÈRE UTILISÉE — celle de la dernière tâche que le
+ * dirigeant a posée à la main. Une tâche née d'un message ne compte pas : ce
+ * n'est pas lui qui a choisi. Un compte sans activité n'en propose aucune.
+ */
+export async function activitesPourUneTache(db: TenantDb): Promise<{
+  activites: { id: string; name: string; color: string }[];
+  derniere: string | null;
+}> {
+  const [activites, derniere] = await Promise.all([
+    listActivities(db),
+    db.task.findFirst({
+      where: {
+        sourceActor: Actor.user,
+        messageId: null,
+        activityId: { not: null },
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: { activityId: true },
+    }),
+  ]);
+  return {
+    activites: activites.map(({ id, name, color }) => ({ id, name, color })),
+    derniere: derniere?.activityId ?? null,
+  };
 }
 
 export async function createTask(

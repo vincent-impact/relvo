@@ -19,8 +19,8 @@
 > passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
 > le dirigeant. Restent M37.7 (après M46.9) et M37.8
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
-> en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3) ;
-> la suite est « Nouvelle tâche » (M38.4), puis l'accueil. Le journal ci-dessous dit chaque
+> en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
+> « Nouvelle tâche » qui propose l'activité (M38.4) ; la suite est l'accueil (M38.5). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -451,4 +451,16 @@ clair, la provenance (la conversation du message d'origine) et les jours chargé
 calcul, treize de rendu, trois d'intégration. Vérifié à l'écran sur le jeu de démonstration :
 ouverture, calendrier, molettes, heure posée, date retirée puis rendue par « Annuler » — la
 tâche d'essai est revenue à son état.
+
+### 2026-12-17 — M38.4 : « Nouvelle tâche » propose l'activité
+
+L'ancienne modale de création laisse la place à une feuille du bas, d'après
+`V-Tache-Feuille-Nouvelle` : le sujet où ajouter en tête, l'intitulé, la rangée « Activité »,
+la date et l'heure de la feuille d'une tâche, « Ajouter la tâche ». La règle est pure : la
+dernière activité utilisée est pré-choisie, un sujet choisi impose la sienne, un compte à une
+seule activité ne voit pas la rangée. Le domaine dit les activités du compte et la dernière
+utilisée — celle de la dernière tâche posée à la main. La pastille et le choix du sujet sont
+communs aux deux feuilles. Quatre tests d'intégration, six de la règle, trois de rendu.
+Vérifié à l'écran sur la démo avec deux activités d'essai, retirées ensuite : la dernière
+utilisée revient pré-choisie, un sujet fige la rangée, une seule activité la masque.
 

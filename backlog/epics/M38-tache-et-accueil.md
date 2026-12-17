@@ -32,7 +32,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.1  | **La ligne d'une tâche** : liseré à la couleur de l'activité ; intitulé avec la date ou l'heure à sa droite ; dessous le sujet en badge (teinte de l'activité, icône du dossier) ou le contact en texte, l'ancienneté, et le lien « Répondre › » ou « Décider › ». Un seul composant pour toutes les pages (invariant n° 31) | `V-Tache-Formes` est reproduite ; la zone de toucher du lien fait 44 px | 🟡 sur la branche — `TaskItem` récrit, ses sept usages, les règles d'échéance et d'ancienneté ; rendu vérifié contre la planche sur le Calendrier d'aujourd'hui, que M38.5 et M38.6 remplacent ; voir « Écarts » |
 | M38.2  | **Une tâche, une action** : dérivée de son état — ouvrir le message, décider, répondre ; aucune pour une tâche ajoutée à la main. Après le choix dans la conversation, elle devient « Répondre » | La règle est une fonction pure, testée sur les quatre cas | 🟡 sur la branche — la règle (`domain/tache-action.ts`), la tâche enrichie qui la porte ; la ligne la montre avec M38.1, la feuille avec M38.3 |
 | M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | 🟡 sur la branche — `TaskSheet` récrit en feuille du bas, le bloc date et heure (`tache-date-heure.tsx`) avec son calendrier et ses molettes, l'hôte unique de la feuille ; vérifié à l'écran contre les planches de la feuille (ouverte, date, heure, sans date, supprimée) ; « Nouvelle » est M38.4 ; voir « Écarts » |
-| M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | ⬜ |
+| M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | 🟡 sur la branche — la feuille « Nouvelle tâche » (`nouvelle-tache.tsx`) d'après `V-Tache-Feuille-Nouvelle`, la règle (`lib/tache-nouvelle.ts`) et ce que le domaine propose (`activitesPourUneTache`) ; les trois règles testées et vérifiées à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
 | M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | ⬜ |
 | M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | ⬜ |
 | M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | ⬜ |
@@ -91,3 +91,16 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
   choix s'y fait, puis la tâche devient « Répondre ».
 - **Une tâche posée à la main choisit son sujet par sa pastille** (M38.3), comme depuis M33.1 ;
   la planche `V-Tache-Feuille-Nouvelle` le montre pour la création, pas pour une tâche qui existe.
+- **« La dernière activité utilisée » est celle de la dernière tâche posée à la main** (M38.4),
+  avec ou sans sujet ; une tâche que Relvo a posée ne compte pas — le dirigeant n'y a rien
+  choisi. Elle se lit des tâches, rien ne s'écrit ; sans elle, la première activité du compte.
+- **Un sujet choisi fige la rangée** (M38.4) : son activité est prise, les autres pastilles
+  s'estompent et ne se touchent pas. Les spécifications disent l'activité choisie, pas ce que
+  devient la rangée ; le domaine refuse de toute façon une tâche d'une autre activité que son
+  sujet. Le sujet retiré, on retrouve son choix.
+- **La date proposée est celle de la liste d'où l'on ajoute** (M38.4) : le jour choisi sur le
+  Calendrier ; aucune depuis la fiche d'un sujet, où la tâche naît « à faire ». La planche
+  montre « Aujourd'hui », ouverte depuis la liste du jour.
+- **Pas de mise au point d'office sur l'intitulé** (M38.4) : dans une feuille du bas, le clavier
+  d'un téléphone la recouvre en s'ouvrant. La planche dessine le champ cerclé de violet ; il
+  l'est, au repos comme au toucher.

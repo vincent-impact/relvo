@@ -145,10 +145,7 @@ export default async function SujetPage({
           <InformationsPane
             subjectId={subject.id}
             description={subject.description}
-            folders={folders}
-            folderId={subject.folderId}
             priority={subject.priority}
-            subjectTitle={subject.title}
             tasks={lignesDeTache}
             // Ce que Relvo a rédigé à la lecture : le résumé court,
             // affiché tant que l'utilisateur n'a pas écrit le sien.

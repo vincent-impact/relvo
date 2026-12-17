@@ -19,6 +19,11 @@ vi.mock("@/server/actions/tasks", () => ({
   updateTaskAction: async () => ({ ok: true }),
   deleteTaskAction: async () => ({ ok: true }),
   joursDeTachesAction: async () => ({ ok: true, data: {} }),
+  createTaskAction: async () => ({ ok: true }),
+  preparerNouvelleTacheAction: async () => ({
+    ok: true,
+    data: { activites: [], derniere: null, sujet: null },
+  }),
 }));
 vi.mock("@/server/actions/subjects", () => ({
   listSubjectOptionsAction: async () => ({ ok: true, data: [] }),
@@ -51,6 +56,7 @@ vi.mock("@/components/ui/sheet", () => {
 });
 
 const { TaskSheet } = await import("@/components/subject/task-sheet");
+const { NouvelleTache } = await import("@/components/subject/nouvelle-tache");
 const { Calendrier, Molettes } =
   await import("@/components/subject/tache-date-heure");
 
@@ -260,5 +266,35 @@ describe("le bouton de la feuille", () => {
     expect(principaux(aLaMain)).toEqual([]);
     expect(aLaMain).toContain("Supprimer la tâche");
     expect(principaux(feuille({}, true))).toEqual([]);
+  });
+});
+
+describe("« Nouvelle tâche »", () => {
+  const nouvelle = (initial: { date?: string | null } = {}) =>
+    renderToStaticMarkup(
+      createElement(NouvelleTache, {
+        open: true,
+        onOpenChange: () => {},
+        initial,
+      }),
+    );
+
+  it("demande un intitulé, propose un sujet, et n'ajoute rien tant que l'intitulé est vide", () => {
+    const html = nouvelle();
+    expect(html).toContain("Ajouter à un sujet");
+    expect(html).toContain('placeholder="Intitulé de la tâche"');
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled=""/);
+    expect(html).toContain("Ajouter la tâche");
+    // Pas de mise au point d'office dans une feuille du bas.
+    expect(html).not.toContain("autofocus");
+  });
+
+  it("porte le jour de la liste d'où l'on ajoute ; sans lui, la tâche est à faire", () => {
+    expect(nouvelle({ date: "2031-03-14" })).toContain("14 mars 2031");
+    expect(nouvelle()).toContain("Ajouter une date");
+  });
+
+  it("ne montre pas la rangée « Activité » tant qu'il n'y a pas de quoi choisir", () => {
+    expect(nouvelle()).not.toContain('role="radiogroup"');
   });
 });

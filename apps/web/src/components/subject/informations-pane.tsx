@@ -59,14 +59,6 @@ import { cn } from "@/lib/utils";
 // valider / fermer / remettre / supprimer vivent tous dans les SWIPES de la page
 // Sujets. Le dock de la fiche doublonnait ces gestes et déroutait les testeurs.
 
-export type PaneFolder = {
-  id: string;
-  name: string;
-  path?: string;
-  slug: string | null;
-  color: string | null;
-  icon: string | null;
-};
 /** Un contact du sujet, vers sa fiche. */
 export type PaneContact = { id: string; name: string; company: string | null };
 /** Ce que Relvo a rédigé à la lecture (05 §1.6). */
@@ -98,27 +90,21 @@ function jourLisible(iso: string): string {
 export function InformationsPane({
   subjectId,
   description,
-  folders,
-  folderId,
   priority,
   relvo = null,
   contacts = [],
   tasks,
-  subjectTitle,
   resolutionSuggested = false,
   proche = null,
 }: {
   subjectId: string;
   description: string | null;
-  folders: PaneFolder[];
-  folderId: string | null;
   priority: Priority;
   relvo?: PaneRelvo | null;
   /** Avec qui on dialogue — les contacts du sujet. */
   contacts?: PaneContact[];
   /** Les tâches du sujet, la plus récente en tête — la page principale les porte. */
   tasks: TaskItemData[];
-  subjectTitle: string;
   /** Relvo pense que le sujet est réglé → bandeau de résolution. */
   resolutionSuggested?: boolean;
   /** « Proche de » un autre sujet (M32.13) — la ligne et ses deux gestes. */
@@ -133,7 +119,6 @@ export function InformationsPane({
   // Le résumé affiché : celui de l'utilisateur, sinon celui de Relvo.
   const relvoSummary = (relvo?.summary ?? "").trim();
   const shown = base || relvoSummary;
-  const folder = folders.find((f) => f.id === folderId) ?? null;
   const taskTotal = tasks.length;
   const taskDone = tasks.filter((t) => t.status === "done").length;
   // La situation de Relvo, en deux lignes nommées. La prochaine étape est UNE
@@ -344,11 +329,7 @@ export function InformationsPane({
             ))}
           </ListeDeTaches>
         )}
-        <AddTask
-          subjectId={subjectId}
-          subjectTitle={subjectTitle}
-          subjectFolderSlug={folder?.slug ?? null}
-        />
+        <AddTask subjectId={subjectId} />
       </section>
 
       {/* Édition du résumé — pop-up dédiée (jamais dans le flux de la fiche) */}

@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { SKY_BTN } from "@/components/layout/relvo-header";
-import { TaskModal } from "@/components/subject/task-modal";
+import { NouvelleTache } from "@/components/subject/nouvelle-tache";
 import { useSelectedDay } from "@/components/calendrier/selected-day";
 
-// Bouton « + » posé sur le ciel du Calendrier → crée une tâche via la modale
-// partagée, sujet OPTIONNEL (une tâche peut ne pas avoir de sujet). La date
-// proposée est le jour sélectionné dans le rail de la semaine, s'il y en a un.
+// Bouton « + » posé sur le ciel du Calendrier → ouvre « Nouvelle tâche », sans
+// sujet (une tâche peut ne pas en avoir). La date proposée est le jour
+// sélectionné dans le rail de la semaine, s'il y en a un.
 
 export function CreateTaskButton() {
   const [open, setOpen] = useState(false);
@@ -25,12 +25,7 @@ export function CreateTaskButton() {
       </button>
 
       {open ? (
-        <TaskModal
-          open
-          onOpenChange={setOpen}
-          mode="create"
-          initial={{ subjectId: null, subjectTitle: null, date: day }}
-        />
+        <NouvelleTache open onOpenChange={setOpen} initial={{ date: day }} />
       ) : null}
     </>
   );

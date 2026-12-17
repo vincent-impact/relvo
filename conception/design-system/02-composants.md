@@ -225,6 +225,14 @@ bouton principal**, celui de son action — « Ouvrir le message », « Décider
 une tâche posée à la main n'en a pas — et « Supprimer la tâche », en rouge. Retirer la date
 laisse la feuille ouverte et le dit dans un bandeau, qui annule.
 
+**« Nouvelle tâche » est la même feuille, vide.** En tête, la pastille en pointillé « Ajouter
+à un sujet » — pleine dès qu'un sujet est choisi — et la croix. Puis l'intitulé, dans un champ
+cerclé de violet ; la rangée **« Activité »**, une pastille par activité avec son point de
+couleur, une seule prise, cerclée et teintée à sa couleur — elle ne se montre pas quand le
+compte n'a qu'une activité, et s'estompe quand un sujet décide ; le même bloc date et heure ;
+un seul bouton, « Ajouter la tâche ». Le champ ne prend pas la main en s'ouvrant : le clavier
+d'un téléphone recouvrirait la feuille.
+
 **La feuille d'une tâche est unique, posée au-dessus des listes.** Une ligne ne porte pas sa
 feuille, elle demande à l'ouvrir (`subject/feuille-de-tache.tsx`) : une tâche qui quitte sa
 liste sous le doigt — sa date retirée, elle passe dans « À faire » — garde sa feuille ouverte.
