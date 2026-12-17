@@ -21,6 +21,7 @@ export * from "./channel-activities";
 export * from "./contact-activities";
 export * from "./rangement-activite";
 export * from "./rangement-dit";
+export * from "./tache-action";
 export * from "./migration-instantane";
 export * from "./migration-regle";
 export * from "./migration-passage";

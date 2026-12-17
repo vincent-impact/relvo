@@ -16,6 +16,10 @@
       "types": "./src/domain/errors.ts",
       "default": "./src/domain/errors.ts"
     },
+    "./tache-action": {
+      "types": "./src/domain/tache-action.ts",
+      "default": "./src/domain/tache-action.ts"
+    },
     "./rangement-activite": {
       "types": "./src/domain/rangement-activite.ts",
       "default": "./src/domain/rangement-activite.ts"

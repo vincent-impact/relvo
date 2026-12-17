@@ -62,8 +62,8 @@ export const TENANT_DATA_TAG = "tenant-data";
 // M18 : brief de l'accueil (nouvelles, activité, suggestions, en attente),
 // rendez-vous du Calendrier, CachedFolderRow (+ instructions/documents/
 // openSubjects, − sub).
-// Suivant = "v14".
-const CACHE_V = "v19";
+// v20 = TaskItemData (+ action : l'action unique d'une tâche, M38.2).
+const CACHE_V = "v20";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 

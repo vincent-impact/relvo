@@ -1,6 +1,7 @@
 import {
   readTaskDecisions,
   readTaskMetadata,
+  type ActionDeTache,
   type Actor,
   type EnrichedTask,
 } from "@relvo/db";
@@ -45,6 +46,8 @@ export type TaskItemData = {
   conversationCanal?: "email" | "whatsapp" | null;
   /** Posée à la main, sans message d'origine : elle garde le choix de son sujet (M33.1). */
   manuelle?: boolean;
+  /** Son action, la seule : ouvrir le message, décider, répondre — ou rien (M38.2). */
+  action?: ActionDeTache | null;
 };
 
 export type TaskDecisionInfo = { question: string; reponse: string | null };
@@ -112,6 +115,7 @@ export function toTaskItemData(e: EnrichedTask): TaskItemData {
     conversationId: e.conversationId,
     conversationTitle: e.conversationTitle,
     conversationCanal: e.conversationCanal,
-    manuelle: e.task.sourceActor === "user" && !e.task.messageId,
+    manuelle: e.manuelle,
+    action: e.action,
   };
 }

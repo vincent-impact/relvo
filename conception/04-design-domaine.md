@@ -512,6 +512,13 @@ aussitôt. Le reste se lit : son sujet, sa conversation, ce que Relvo en dit, le
 vient. Une tâche née d'un message ne change pas de sujet dans sa feuille — c'est l'affectation
 de ses messages qui la déplace (§7) ; une tâche posée à la main garde ce choix.
 
+**Une tâche porte une seule action, dérivée de son état** (`domain/tache-action.ts`) : **ouvrir
+le message** quand elle est née d'un message et que rien d'autre n'est attendu ; **décider**
+quand un choix est demandé au dirigeant ; **répondre** quand une réponse est attendue — et c'est
+ce que devient « décider » une fois le choix fait. Le choix se prend dans la conversation, jamais
+dans la tâche. Une tâche ajoutée à la main n'a aucune action, une tâche faite non plus. La règle
+est pure : l'écran, le brief et l'échange la lisent au même endroit.
+
 La **source** (`Relvo` ou `Moi`) est un attribut historique permanent : elle reste lisible pour
 toute la vie de la tâche.
 

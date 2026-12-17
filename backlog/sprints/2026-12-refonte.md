@@ -407,3 +407,11 @@ d'origine, à deux activités, la tâche et l'instruction sans activité dite re
 question, comme voulu. Rendu vérifié dans le fil : la liste, une activité créée, « Annuler ».
 La démo est revenue à son état d'avant l'essai. Écarts à l'épique : ni renommer ni supprimer,
 pas d'outil pour les liens boîte et contact avant leurs écrans.
+
+### 2026-12-17 — M38.2 : une tâche, une action
+
+Construit avant M38.1, qui en a besoin pour son lien. La règle est une fonction pure du
+domaine : ouvrir le message, décider, répondre — ou rien pour une tâche ajoutée à la main ou
+faite. Un choix attendu passe avant la réponse ; sans conversation où répondre, il reste à
+ouvrir le message. La tâche enrichie la porte, donc toutes les listes. Huit tests, dont les
+quatre cas de l'item. Aucun écran ne change encore.

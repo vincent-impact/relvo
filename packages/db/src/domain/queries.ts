@@ -13,6 +13,8 @@ import { contactDisplayName } from "./contacts";
 import { PAS_UNE_TRACE } from "./attachments";
 import { loadFolderTree, presentationDe } from "./folders";
 import { resolveReplyTargets } from "./brouillon";
+import { actionDeLaTache, type ActionDeTache } from "./tache-action";
+import { readTaskDecisions } from "./tasks";
 import { countUnsortedConversations } from "./conversations";
 
 // Requêtes d'agrégation (M3.13). Lectures seules : KPIs de l'Accueil, fil des
@@ -251,6 +253,10 @@ export type EnrichedTask = {
   conversationId: string | null;
   conversationTitle: string | null;
   conversationCanal: "email" | "whatsapp" | null;
+  /** Posée à la main, sans message d'origine. */
+  manuelle: boolean;
+  /** Son action, la seule : ouvrir le message, décider, répondre — ou rien (M38.2). */
+  action: ActionDeTache | null;
 };
 
 /**
@@ -349,8 +355,21 @@ export async function enrichTasks(
       s?.folderId,
       s?.activityId ?? task.activityId,
     );
+    const manuelle = task.sourceActor === Actor.user && !task.messageId;
+    const repondreDans = replyTargets.get(task.id) ?? null;
+    const messageDOrigine = sources.has(task.id) ? task.messageId : null;
     return {
       task,
+      manuelle,
+      action: actionDeLaTache({
+        ouverte: task.status === TaskStatus.open,
+        manuelle,
+        decisionsRestantes: readTaskDecisions(task.metadata).filter(
+          (d) => d.reponse === null,
+        ).length,
+        repondreDans,
+        messageDOrigine,
+      }),
       subjectId: task.subjectId,
       subjectTitle: s?.title ?? "",
       subjectReference: s?.reference ?? "",
@@ -362,8 +381,8 @@ export async function enrichTasks(
         ? (nameById.get(firstContactId) ?? null)
         : null,
       overdue: task.startDate != null && task.startDate < start,
-      replyConversationId: replyTargets.get(task.id) ?? null,
-      sourceMessageId: sources.has(task.id) ? task.messageId : null,
+      replyConversationId: repondreDans,
+      sourceMessageId: messageDOrigine,
       sourceConversationId: sources.get(task.id) ?? null,
       conversationId: conv?.id ?? null,
       conversationTitle: conv?.title ?? null,
