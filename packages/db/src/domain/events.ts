@@ -33,6 +33,7 @@ export const EVENT_TYPES = {
   channelUpdated: "channel_updated",
   channelDeleted: "channel_deleted",
   channelConfigUpdated: "channel_config_updated",
+  channelActivitiesChanged: "channel_activities_changed",
   // Subjects
   subjectCreated: "subject_created",
   subjectUpdated: "subject_updated",

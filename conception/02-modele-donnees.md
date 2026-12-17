@@ -209,6 +209,15 @@ oriente.
 ⚠️ **Le canal n'est pas le contact.** Un canal est « ma boîte fournisseurs » ; un contact est une
 personne extérieure qui peut écrire sur n'importe lequel de ces canaux.
 
+**Une boîte sert une ou plusieurs activités** (`ChannelActivity`) — une adresse e-mail comme
+WhatsApp : on donne parfois la même adresse pour mener plusieurs activités. Le lien est à
+plusieurs des deux côtés et se lit dans les deux sens : les activités d'une boîte, les boîtes
+d'une activité et ce qu'elles servent aussi. Une boîte qui en sert plusieurs est **partagée** ;
+une boîte qui n'en sert aucune, dans un compte qui a des activités, est **signalée** — rien ne
+dit où ranger ce qu'elle reçoit. Une activité sans boîte n'est pas bloquée. Le lien n'est que le
+lien : **changer les activités d'une boîte ne déplace rien de ce qui est déjà rangé**. Il part
+avec la boîte, et avec l'activité.
+
 **`ChannelConfig`** porte la configuration technique — le **fournisseur** derrière le canal,
 données de connexion opaques, statut de connexion, date de dernière synchronisation, et
 l'identifiant du compte chez le fournisseur. Elle est séparée pour ne pas alourdir `Channel` de

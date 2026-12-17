@@ -376,6 +376,7 @@ model Account {
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
   activities           Activity[]
+  channelActivities    ChannelActivity[]
   folders              Folder[]
   relvoQuestions       RelvoQuestion[]
   pushSubscriptions    PushSubscription[]
@@ -420,10 +421,11 @@ model Activity {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account  Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
   folders  Folder[]
   subjects Subject[]
   tasks    Task[]
+  channels ChannelActivity[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -547,9 +549,32 @@ model Channel {
   subjects      Subject[]
   messages      Message[]
   identities    MessagingIdentity[]
+  activities    ChannelActivity[]
 
   @@index([accountId])
   @@map("channels")
+}
+
+/// BOÎTE ↔ ACTIVITÉS, à plusieurs des deux côtés (M36.5). Une boîte e-mail
+/// sert une ou plusieurs activités, WhatsApp aussi ; une activité a une ou
+/// plusieurs boîtes. La ligne est le lien, rien d'autre : changer les
+/// activités d'une boîte ne déplace rien de ce qui est déjà rangé. Elle part
+/// avec la boîte, et avec l'activité.
+model ChannelActivity {
+  id         String   @id @default(uuid()) @db.Uuid
+  accountId  String   @map("account_id") @db.Uuid
+  channelId  String   @map("channel_id") @db.Uuid
+  activityId String   @map("activity_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  account  Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  channel  Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, activityId])
+  @@index([accountId])
+  @@index([activityId])
+  @@map("channel_activities")
 }
 
 // ─────────────────────────────────────────────────────────────

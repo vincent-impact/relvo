@@ -241,3 +241,12 @@ comme pour un sujet. Le journal dit un changement d'activité ; une tâche rendu
 suppression retrouve la sienne. Dix-neuf tests ; `02` porte le champ et les trois contraintes.
 
 La déduction d'après la boîte du message attend M36.5 et M36.6.
+
+### 2026-12-17 — M36.5 : boîte ↔ activités
+
+Une table de lien `channel_activities` (migration additive) : une boîte e-mail sert une ou
+plusieurs activités, WhatsApp aussi. Le domaine donne à une boîte son jeu d'activités — en
+entier, ou par l'interrupteur d'une activité —, lit le lien dans les deux sens (les activités
+d'une boîte ; les boîtes d'une activité et ce qu'elles servent aussi), dit qu'une boîte est
+partagée, et signale celle qui ne sert aucune activité. Changer le lien ne déplace rien de ce
+qui est rangé ; chaque changement est au journal. Quinze tests ; `02` porte le lien.

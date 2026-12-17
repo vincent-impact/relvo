@@ -21,6 +21,7 @@ const TABLES = [
   "contacts",
   "knowledge_documents",
   "folders",
+  "channel_activities",
   "activities",
   "accounts",
   "verification_tokens",
