@@ -1,0 +1,53 @@
+# M47 — Le Bilan
+
+**Objectif** — donner envie d'avancer, avec des chiffres vrais. **Dépendances** : M36, M38.
+
+**Pourquoi.** Le Bilan a été retiré de l'application tant qu'il n'est pas relié au journal :
+« un chiffre vrai est un chiffre testé ». Décision : `ecarts`, « Le Bilan : efficacité,
+performance, élan, pression ». Étude : [`etudes/refonte/`](../etudes/refonte/README.md) —
+`refonte-specifications.md` §4.10. Planches : `M-Bilan*`, `V-Bilan`.
+
+**Ce qui ne change pas.** Deux familles de chiffres, jamais mêlées, et jamais de « temps
+gagné » (invariant n° 37). Le Bilan et le backoffice lisent les mêmes fonctions du domaine,
+aucun compteur à lui. Chaque compteur a un test d'intégration qui fabrique le journal et relit
+le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
+
+**Ce qu'elle reprend.** M26, jamais construite, item par item :
+
+- M26.1, « Ce que Relvo a fait pour vous » → **M47.6**, resserré à trois mesures (messages lus,
+  ceux qui ne demandaient rien, réponses préparées). Le « tap qui ouvre la liste derrière »
+  n'est pas repris : jamais de liste de sujets.
+- M26.2, « Où en êtes-vous », le flux sur sept jours → **M47.2 à M47.5**, avec d'autres mesures.
+- M26.3, l'Usage → **non repris** : l'espace passe dans Assistant (M44.3), le plafond mensuel
+  n'a plus d'écran.
+- M26.4, les fonctions partagées → gardé, ci-dessus. `lib/demo-bilan.ts`, que M26 devait
+  supprimer, a déjà quitté le dépôt.
+
+| #     | Item | Fait quand | État |
+| ----- | ---- | ---------- | ---- |
+| M47.1 | **Trancher les définitions** : « à faire jusqu'à maintenant » (tâches sans date comprises ?), la moyenne (celle de l'utilisateur), la fenêtre de la performance (sept jours), l'étoile d'une semaine, les seuils des quatre verdicts, « message qui ne demandait rien » | Chaque mesure a une définition écrite dans `04` | ⬜ **[ouvert]** |
+| M47.2 | **L'efficacité** : part des tâches à faire jusqu'à maintenant qui sont faites ; les tâches datées dans le futur ne comptent pas | À jour avec des tâches demain : 100 % (test) | ⬜ — attend M47.1 |
+| M47.3 | **La performance** : le rythme récent face à la moyenne propre de l'utilisateur | Testée sur un journal construit | ⬜ — attend M47.1 |
+| M47.4 | **L'élan** : tâches résolues par semaine sur six semaines, la moyenne, l'étoile | Idem | ⬜ — attend M47.1 |
+| M47.5 | **La pression et la réponse**, tâches puis sujets, par jour sur quatorze jours ; le solde ; le verdict | Les quatre verdicts sont atteints par quatre jeux de test | ⬜ — attend M47.1 |
+| M47.6 | **Ce que Relvo a fait** : messages lus, ceux qui ne demandaient rien, réponses préparées ; ce mois, ou tout | Chiffres lus du journal, testés | ⬜ — attend M47.1 |
+| M47.7 | **L'écran** : deux indicateurs, l'élan, le panneau Tâches / Sujets à faire glisser, la zone de Relvo | Les sept planches ; états courant, à jour, dépassé | ⬜ |
+| M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | ⬜ |
+| M47.9 | **Le compte neuf** : que montre le Bilan sans historique ? | Un état vide existe | ⬜ **[ouvert]** — non dessiné |
+
+**À trancher avant de construire.**
+
+- **M47.1**, la quatrième des sept décisions. Les hypothèses prises par le concepteur sont dans
+  la spéc. §4.10 ; aucune n'est validée. Le nom « Efficacité » est gardé avec un doute exprimé
+  (« Avancement » avait été proposé).
+- **M47.9** : l'état vide d'un compte neuf.
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **Le nettoyage borne ce que le journal peut dire.** Un message qu'aucun sujet ne porte expire
+  à trente jours et une tâche sans date jamais faite se retire à deux mois (`04` §11). « Tout »
+  (M47.6) et les six semaines de l'élan (M47.4) ne se lisent donc que du journal
+  (`EventLog`), jamais des lignes vivantes : à vérifier mesure par mesure en écrivant M47.1.
+- **« Message qui ne demandait rien »** n'a pas d'équivalent nommé dans le domaine : conversation
+  ignorée par Relvo, message lu sans tâche ni sujet, filtre de bruit — trois réalités
+  différentes, à choisir.

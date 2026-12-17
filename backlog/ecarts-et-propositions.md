@@ -2841,9 +2841,311 @@ sans rapport (un surnom de messagerie, ou deux personnes).
 **Pourquoi cela ne revient pas** : à l'ouverture d'un sujet, Relvo cherche la fiche qui porte
 déjà l'adresse ou le numéro avant d'en créer une (`PITFALLS.md` #89).
 
+### La refonte : activités, parcours, nouveau rendu
+
+**`tranché`** par le dirigeant · Du 2026-12-15 au 2026-12-17, après trois mois de retours
+clients, en session de conception sur maquettes. L'étude est au dépôt :
+[`etudes/refonte/`](etudes/refonte/README.md) — les spécifications, le découpage, le journal
+des décisions, l'inventaire des deux cent six planches et les planches elles-mêmes, qui font foi
+sur le rendu. **Une étude ne fait pas foi** : ce qui est livré passe dans `conception/`, au
+présent.
+
+Les entrées qui suivent en sont les décisions, une par sujet. Chacune dit si elle est **décidée**
+par le dirigeant ou **proposée** par le concepteur — dessinée ou écrite sans objection, mais sans
+validation explicite. Le détail de chaque règle reste dans l'étude ; le travail est découpé en
+quinze épiques, **M35 à M49** (`product-backlog.md`). Ce qui reste à trancher est plus bas, dans
+« La refonte : ce qui reste à trancher avant de construire ».
+
+### La refonte : le cap
+
+**`tranché`** par le dirigeant · Le 2026-12-15. Mot d'ordre : **concis** — retirer ce qui
+n'informe pas. Relvo « lit vos messages et vous dit ce que vous avez à faire » : **la tâche
+d'abord**, le sujet ensuite, la conversation pour répondre. Le principe ne change pas : une
+conversation crée des tâches, les tâches d'une même affaire ouvrent un sujet. Les dossiers
+deviennent facultatifs. Les maquettes valent pour le **téléphone en portrait seulement**. La
+boîte concernée s'affiche sur les tâches, les sujets et les conversations — pour une tâche, la
+ligne redessinée le lendemain ne la porte plus : elle se lit dans sa feuille (« Une tâche a
+toujours une activité, et une seule action »). Épique : M35.
+
+### Le rendu « Verre »
+
+**`tranché`** par le dirigeant · Le 2026-12-15. Modèle « Verre », police Manrope ; de l'ancien
+rendu, **seul le violet de Relvo** (`#4A3FB5`) est repris. Cartes et dock en verre, feuille du
+bas, bandeau sombre « Annuler » après un geste. **La case d'une tâche est carrée**, sur tous les
+écrans. Remplace la direction retenue par M19 (`ecarts`, les entrées de la direction
+artistique) : `DESIGN.md` et `conception/design-system/` se récrivent à la livraison. Épique :
+M35 (M35.2, M35.3).
+
+### Le dock retrouve ses libellés
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Cinq places : Accueil · Sujets · Relvo ·
+Conversations · Paramètres ; des icônes fines, et leurs libellés dessous, en entier. Le
+Calendrier quitte le dock, Paramètres y entre. Remplace l'ordre posé par « La disposition
+générale : quatre vues, Relvo au centre, un menu pour le reste » ; l'invariant n° 35 se récrit
+à la livraison. Épique : M35 (M35.4).
+
+### Le logo : un R entier et une étoile à cinq branches
+
+**`tranché`** par le dirigeant · Le 2026-12-16. Un R dessiné, entier, et une étoile à cinq
+branches centrée sur son coin supérieur gauche, avec un liseré de la couleur du fond (réglage
+D1, planche `G-D1`). Partout où Relvo se montre, et sur l'écran de consentement de Google, qui
+porte encore l'éclat à quatre branches. Épiques : M35 (M35.6), M49 (M49.7).
+
+### Le menu devient une page : « Paramètres », cinq entrées
+
+**`tranché`** par le dirigeant · Le 2026-12-16 (« jugé très bien »), le nom le même jour,
+« Assistant » le 2026-12-17. Le menu latéral et son burger disparaissent. « Plus » devient
+**Paramètres**, une page du dock, avec une roue dentée : la carte du compte, cinq entrées —
+Activités, Contacts, Bilan, Parcours, Assistant —, « Se déconnecter ». **Canaux, Usage et
+Rechercher disparaissent** : les messageries vivent dans chaque activité, l'espace dans
+Assistant, la recherche sur chaque page. « Assistant » remplace « Préférences ». Un contact
+rappelle son activité. Épiques : M35 (M35.5), M44.
+
+### L'accueil en trois cases, le calendrier sous « Aujourd'hui »
+
+**`tranché`** par le dirigeant · Le 2026-12-15. « Bonjour Prénom » ; trois cases chiffrées,
+**Aujourd'hui · À faire · En retard**, une liste à la fois ; le calendrier n'existe plus que
+sous « Aujourd'hui », en semaine ou en mois ; « Ajouter une tâche » en première ligne ; glisser
+une tâche sur un jour la déplace. Remplace l'accueil en quatre zones et la page Calendrier
+(« La disposition générale… ») : les invariants n° 14, 15 et 34 se récrivent à la livraison.
+Épique : M38, qui redessine M33, livrée.
+
+### Une tâche a toujours une activité, et une seule action
+
+**`tranché`** par le dirigeant · Le 2026-12-16. Une tâche porte une activité, même sans sujet.
+Sa ligne : un liseré à la couleur de l'activité, l'intitulé avec la date à sa droite, le sujet
+en badge dessous et, au bout, le lien d'action (proposition B, puis B1). **Une tâche, une
+action** — ouvrir le message, décider, ou répondre — et aucune pour une tâche ajoutée à la main.
+La décision se prend dans la conversation, jamais dans la tâche. « Nouvelle tâche » propose
+l'activité. Épiques : M36 (M36.4), M38.
+
+### Sujets : En cours, Terminés, Corbeille — et des dossiers à un seul niveau
+
+**`tranché`** par le dirigeant · Le 2026-12-15. Trois cases **En cours · Terminés · Corbeille**
+à la place d'Ouverts · Validés · Fermés ; un sujet terminé se garde, un sujet à la corbeille y
+reste trente jours. Des dossiers **à un seul niveau**. Deux invites de création séparées. La
+ligne d'un sujet porte une tranche colorée (proposition B). Remplace le vocabulaire « Fermer /
+Remettre » de `01` §13 et l'arbre libre de M23 : l'invariant n° 7 se récrit à la livraison.
+Épiques : M35 (M35.7), M36, M39.
+
+### Sujets pour travailler, Activités pour construire
+
+**`tranché`** par le dirigeant · Le 2026-12-16. Deux pages séparées : **Sujets**, l'espace de
+travail — une seule liste, rien ne s'y construit ; **Activités**, l'espace de construction, dans
+Paramètres. Sujets n'a plus de vue Dossiers, qui ferait doublon. Remplace « Sujets : une page,
+deux vues » (M28). Épiques : M39, M45.
+
+### La fiche d'un sujet : un seul texte de Relvo, trois onglets
+
+**`tranché`** par le dirigeant · Le 2026-12-15. Un seul texte de Relvo à la place de Résumé, Où
+on en est et Prochaine étape ; des onglets soulignés Tâches · Conversations · Documents ; un
+fond à motifs ; un menu Renommer, Fusionner, Terminer, Corbeille ; une conversation se retire
+d'un balayage. **L'onglet Journal est retiré** : c'est ce que demandait la proposition du
+2026-11-11, « Le journal d'un sujet ne sert pas ». Le journal continue de s'écrire. Épique : M40.
+
+### Conversations : une seule liste, une recherche, des filtres
+
+**`tranché`** par le dirigeant · Le 2026-12-15. Plus de cases À traiter · À classer · Ignorées :
+une seule liste, une recherche et un outil de filtre — Afficher, **Boîte**, Nature, Sujet.
+Remplace les trois positions de M32.1 (`ecarts`, « On affecte à un seul endroit, et l'écran dit
+ce qui attend »). Épique : M41.
+
+### La page d'une conversation : la boîte en en-tête, la tâche en un seul composant
+
+**`tranché`** par le dirigeant · Le 2026-12-15. L'en-tête dit la boîte où c'est arrivé et la
+nature ; des onglets centrés ; dans le fil, la tâche est un seul composant, toujours violet ;
+la zone de réponse dit « De … · À … » ; une conversation ignorée se réactive. L'onglet Sujets
+reste le seul endroit où l'on affecte. Épique : M42, qui ajuste M32, livrée.
+
+### L'échange avec Relvo : un portail unique, un historique qui garde tout
+
+**`tranché`** par le dirigeant · Le 2026-12-16. Un portail unique, sans onglets ; les demandes
+de Relvo se replient en une ligne dès qu'on lui parle ; **l'historique garde tout échange, avec
+ce qui en est sorti** — il est donc tenu côté serveur. Remplace « les échanges sont éphémères,
+côté client » : l'invariant n° 23 se récrit à la livraison. Épique : M43.
+
+### Les parcours, un nouveau type d'interaction
+
+**`tranché`** par le dirigeant · Le 2026-12-16. Plein écran, sans dock, une idée par écran, une
+seule action en bas ; un parcours mène au suivant. Cinq parcours : découvrir Relvo, créer une
+activité, relier une boîte e-mail, relier WhatsApp, installer Relvo (« très bien »). Ils
+remplacent les six diapositives de bienvenue et la prise en main scriptée dans l'échange
+(`ecarts`, « La prise en main commence à la sortie des diapositives »). **Proposé**, sans
+validation explicite : où les retrouver (Paramètres › Parcours, une ligne chez Relvo, une
+proposition dans un échange), leur enchaînement, et WhatsApp relié par un code à saisir plutôt
+que par un QR code. Épique : M46.
+
+### Le parcours « Créer une activité »
+
+**`tranché`** par le dirigeant · Le 2026-12-16. Une question par écran : le nom, la couleur, le
+métier, la messagerie — **notée sans la relier** —, les dossiers proposés, modifiables, puis une
+fin à deux choix (une autre activité, ou la suite). Il se rejoue pour chaque activité : il n'y a
+pas de feuille de création. Épiques : M46 (M46.4), M45 (M45.9).
+
+### Le parcours « Relier une boîte e-mail » montre les écrans de Google
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Quatre captures de Google, retouchées pour
+désigner le geste. **Deux pas à ne pas manquer** : « Accéder à Relvo (non sécurisée) » sur
+l'avertissement, et « Tout sélectionner » sur les autorisations. L'avertissement disparaîtra
+avec la vérification de l'application (M24.7). Épique : M46 (M46.5).
+
+### Toute mise à jour se présente comme un parcours
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Relvo annonce ce qui change par un parcours. Le
+premier, **« Ce qui change »**, s'ouvre à la première connexion d'un compte migré : un design
+plus simple, un principe inchangé, l'activité, le Bilan, les corrections. **Proposé** : l'écran
+où une boîte partagée se vérifie, et celui des repères qui ont bougé. C'est la redéfinition de
+M13.6, dont la source avait disparu avec le suivi de projet (`ecarts`, « Le suivi de projet du
+client est retiré »). Épique : M46 (M46.9, M46.10).
+
+### Les illustrations à main levée
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Les parcours sont illustrés à main levée — trait
+d'encre, aplats décalés, comme au feutre. « Une activité est **connectée** », à la place
+d'« intelligente ». « Découvrir Relvo » reprend les dessins du parcours de mise à jour : « Je
+range vos tâches dans des sujets. », « Et je classe ces sujets dans vos dossiers. », l'activité
+dessinée en boutique. Épique : M46 (M46.3).
+
+### Les activités, un rang au-dessus des dossiers
+
+**`tranché`** par le dirigeant · Le 2026-12-16. **Activité › Dossier › Sujet**, deux niveaux
+fixes. L'activité porte la couleur, le dossier l'icône ; les instructions sont portées par
+l'activité. Une activité est une entreprise, un magasin, une association ou « Personnel ».
+C'est la réponse à la proposition du 2026-10-29, « Un dossier pour un contact, un dossier pour
+une boîte » : les dirigeants relient une boîte par activité et bricolaient l'activité avec un
+dossier de premier niveau. Remplace « Les domaines deviennent des dossiers » dans ce qu'elle
+disait de l'arbre (M23) : les invariants n° 16 et 17 se récrivent à la livraison. **Proposé** :
+tout sujet a une activité ; supprimer une activité n'efface rien ; une activité sans messagerie
+porte « À relier » sans être bloquée ; Relvo pose l'activité d'un contact d'après la messagerie
+où il écrit. Épiques : M36, M45.
+
+### Une boîte e-mail peut servir plusieurs activités
+
+**`tranché`** par le dirigeant · Le 2026-12-17 : « dans la vraie vie, on donne parfois la même
+adresse pour gérer plusieurs activités ». Comme WhatsApp. Avec une seule activité, tout s'y
+range ; avec plusieurs, Relvo range chaque message d'après ce qu'il concerne. **Remplace** « un
+compte e-mail appartient à une seule activité », retenu la veille. Épique : M36 (M36.5, M36.6).
+
+### La migration des comptes existants
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Un **instantané** de l'organisation de chaque
+compte ; une migration technique **tout automatisée** ; un rangement automatique au plus près de
+ce que l'utilisateur avait construit ; puis un parcours à sa prochaine connexion. **La règle est
+proposée**, tirée de deux comptes décrits par le dirigeant : un dossier principal devient une
+activité, un sous-dossier un dossier. Les cas qu'elle ne tranche pas sont ouverts. Épique : M37.
+
+### La refonte se livre en une fois
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Une branche longue, une seule mise en
+production, puis la migration des données compte par compte, à la première ouverture. Ce qui ne
+dépend pas de la refonte — M49 — part sur la branche principale sans attendre. Dans la ligne de
+« Tout le monde bascule à la mise en production » : il n'y a pas deux applications côte à côte.
+
+### Le Bilan : efficacité, performance, élan, pression
+
+**`tranché`** par le dirigeant, dans sa structure · Le 2026-12-16, les noms le 2026-12-17 (« on
+affinera avec le temps »). Pas de liste de sujets. Deux indicateurs — **Efficacité** et
+**Performance**, à la place de « Position » et « Vitesse » —, l'élan sur six semaines, la
+pression et la réponse pour les tâches puis pour les sujets dans un panneau à faire glisser, et
+ce que Relvo a fait. **Les règles de calcul restent à trancher** ; d'ici là, aucun chiffre ne
+s'affiche. Épique : M47, qui reprend M26.
+
+### Entrer dans Relvo, dans le nouveau rendu
+
+**`tranché`** · Le 2026-12-16, proposé par le concepteur et validé en bloc par le dirigeant.
+Connexion, inscription, attente, mot de passe oublié : les mêmes flux, les mêmes libellés, le
+nouveau rendu. Épique : M48.
+
+### Le canevas ne garde que les écrans retenus
+
+**`tranché`** par le dirigeant · Le 2026-12-17. Les propositions écartées en cours de session
+(les autres formes de ligne, les autres réglages du logo) ne sont pas au dépôt : `maquettes/`
+ne porte que ce qui est retenu.
+
+### L'étude de la refonte entre au dépôt
+
+**`tranché`** par le dirigeant · Le 2026-12-17, à l'enregistrement. Vérifié d'abord : le dépôt
+n'avait pas bougé depuis le relevé de l'étude (`b7fa86b`), **M35 était le premier numéro
+libre**, les deux cent six planches sont là. Trois points demandés au dirigeant, trois réponses :
+
+- **Aucun pied `Client:`**, ni sur ce commit ni sur ceux de la refonte. L'étude le demande
+  partout ; le dépôt l'a retiré le 2026-12-15 (« Le suivi de projet du client est retiré »). Le
+  dépôt l'emporte.
+- **Les quatre captures de Google entrent en l'état.** L'adresse et la photo du compte sont
+  floutées sur la troisième ; l'adresse du développeur de l'application se lit dans le texte de
+  l'avertissement sur la deuxième et la quatrième — ce que Google montre à tout testeur.
+- **M12.13 est commité à part**, tel quel : la ligne attendait dans l'arbre et n'a rien à voir
+  avec la refonte.
+
+L'état réel de M30 à M33 est remis dans le tableau d'ordre et dans leurs épiques (M49.6) : en
+production depuis le 2026-12-04, ce que l'étude ne savait pas de M33.
+
 ---
 
 ## Propositions
+
+### La refonte : ce qui reste à trancher avant de construire
+
+**`bloqué`** · 2026-12-17 · Chaque point bloque l'item nommé, pas la refonte : le reste se
+construit autour. Rien ne se devine.
+
+**Les sept décisions que l'étude attend**, dans l'ordre où elles bloquent :
+
+1. **Les connaissances et les instructions des sous-dossiers** (M36.13, avant M37) : le nouveau
+   modèle n'a ni onglet Connaissances ni instructions de dossier.
+2. **Les cas de migration sans destination** (M37.4) : un dossier principal qui n'est pas une
+   entreprise, un sujet sans dossier venu d'un WhatsApp partagé, le dossier « Général », le
+   seuil d'une boîte partagée.
+3. **La liste des métiers** avec leurs dossiers types, et **la palette** des couleurs
+   d'activité (M36.12).
+4. **Les définitions du Bilan** (M47.1) : ce que compte chaque mesure, l'étoile, les seuils des
+   quatre verdicts.
+5. **La fiche d'un contact** (M44.7) : ce qu'elle montre de sa conversation et de ses sujets.
+6. **Ce que recouvrent « recherche améliorée » et « messages mieux compris »** (M49.4, M49.5),
+   annoncés par le parcours de mise à jour.
+7. **Les captures** (M46.12) : le lien que Google masque peut-être, l'adresse floutée, les trois
+   captures de WhatsApp.
+
+**Ce que l'étude laisse non dessiné** : l'emplacement de l'entrée du backoffice (M44.2), la
+migration d'une boîte vers le relais Google (M45.10), le Bilan d'un compte neuf (M47.9),
+l'écran « E-mail vérifié » (M48.5).
+
+**Ce que la lecture du dépôt ajoute** — l'étude n'en dit rien, et chacun demande une réponse :
+
+- **La description d'un dossier**, que Relvo lit aujourd'hui pour ranger : la refonte n'a plus
+  de fiche de dossier (M36).
+- **Un message reçu par un compte pas encore migré**, entre la mise en production et sa
+  première ouverture : dans quelle activité se range-t-il (M37.5) ?
+- **« En attente de vous »** et la ligne d'une question de Relvo, que l'accueil en trois cases
+  ne porte plus (M38, invariant n° 36).
+- **Le choix de l'objet** en répondant par e-mail à une personne, et « Nouvel objet »
+  (M32.11) : absents des planches de la page d'une conversation (M42).
+- **« Supprimer pour de bon »** un sujet terminé : un geste qui efface, là où le dépôt pose que
+  seul le nettoyage efface (M39.7).
+- **L'historique des échanges tenu côté serveur** : combien de temps il se garde (M43.3).
+
+### L'étude de la refonte et le dépôt : les écarts relevés
+
+**`proposé`** · 2026-12-17 · L'étude a été écrite en lisant le dépôt jusqu'à `b7fa86b`, sur les
+titres des épiques. Lues dans leur détail, voici ce qui diffère. Chaque écart est repris dans
+l'épique qu'il touche, sous « Écarts relevés à l'enregistrement ».
+
+- **M33 n'était pas « conçue, non construite »** : ses cinq items sont en production depuis le
+  2026-12-04, comme M30, M31 et M32. M38, M41 et M42 redessinent du livré.
+- **`basculerSiBesoin` et `reprise:simuler`**, donnés pour modèles de la migration (M37), ont
+  quitté le dépôt le 2026-12-15 ; ils se lisent sur la branche `ancien-systeme`.
+- **Le document « Relvo — Correctifs à mener dans Claude Code »**, dont dépendent M49.1 et
+  M49.2, n'est pas au dépôt. M49.2 est en partie livré (`b87e34b`).
+- **La règle « purement informative »** d'une fiche contact, que l'étude cite dans le code, ne
+  s'y trouve pas (M44.7).
+- **Le vocabulaire** vit dans `01` §13, que l'étude ne cite pas : il interdit aujourd'hui
+  « Corbeille » et « Supprimer » (M35.7). L'invariant n° 7 se contredit déjà avec `04` §11.
+- **Des invariants bougent sans être cités** : le n° 18 (les connaissances), le n° 24 (les
+  sessions de l'échange), le n° 36 (la ligne de l'accueil).
+- **Le code d'association WhatsApp** que l'étude dit exister chez l'agrégateur n'est pas dans
+  le code : à vérifier dans sa documentation (M46.7).
+- **Pousser la branche `refonte`** peut appliquer ses migrations à la production
+  (`PITFALLS.md` #24) : à vérifier avant son premier push.
 
 ### Ce qui reste après « Relvo envoie quand le dirigeant le demande »
 
@@ -4202,14 +4504,14 @@ en retard le dit sur sa tuile, à la place du jour.
 
 ### Le journal d'un sujet ne sert pas
 
-**`proposé`** · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un
+**`proposé` — tranché** · Voir « La fiche d'un sujet : un seul texte de Relvo, trois onglets », plus haut : l'onglet part avec la refonte (M40.3), le journal continue de s'écrire. · Par le dirigeant, le 2026-11-11 : à l'usage, l'onglet Journal de la fiche d'un
 sujet est inutile. À retirer dans une prochaine mise à jour. À regarder avant : ce que le journal
 porte que rien d'autre ne montre (qui a fait quoi, Relvo ou le dirigeant — l'annulation et la
 confiance s'y appuient), et si cette trace doit rester consultable ailleurs ou seulement en base.
 
 ### Un dossier pour un contact, un dossier pour une boîte
 
-**`proposé`** · Par le dirigeant, le 2026-10-29, à la livraison de la tranche 6 de M24. Le
+**`proposé` — tranché** · Voir « Les activités, un rang au-dessus des dossiers » et « Une boîte e-mail peut servir plusieurs activités », plus haut : un contact et une boîte se rattachent à des activités (M36.5, M36.7). · Par le dirigeant, le 2026-10-29, à la livraison de la tranche 6 de M24. Le
 modèle du **contact** a été peu travaillé, et il compte : à l'usage, les dirigeants relient une
 boîte **par activité** — une pour le magasin d'Aubervilliers, une pour celui de Matignon — et
 créent naturellement les dossiers « Aubervilliers » et « Matignon ». Un contact devrait donc

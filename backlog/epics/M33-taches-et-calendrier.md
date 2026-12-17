@@ -24,3 +24,8 @@ d'une tâche d'un jour à l'autre. « En retard » se dérive de la date.
 **À juger à l'usage** : la longueur de la liste « À faire » (63 tâches sans date par compte en
 médiane, 320 au plus, le 2026-12-01), que le retrait à deux mois (M30.6) et la résolution
 (M31.8) doivent tenir courte.
+
+**La refonte la redessine** (2026-12-17, `ecarts`, « L'accueil en trois cases, le calendrier
+sous « Aujourd'hui » ») : les cinq items sont livrés et restent en production jusqu'à sa mise en
+service. [M38](M38-tache-et-accueil.md) dit, item par item, ce qu'elle en reprend ; le
+Calendrier n'y est plus une page.

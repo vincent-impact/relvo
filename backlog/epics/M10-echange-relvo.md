@@ -50,3 +50,9 @@ centre ») et livrée par **M18**, habillée par **M19** : M10 construit l'écha
 questions de Relvo (M18.9, `RelvoQuestion` élargie) y sont posées en formulaires. La surface reste
 plein écran ; ce que la prise en main montre « se remplir », ce sont les composants du produit
 rendus dans le fil (`01 §11`).
+
+**La refonte l'étend** (2026-12-17, `ecarts`, « L'échange avec Relvo : un portail unique, un
+historique qui garde tout ») : [M43](M43-echange-le-portail.md) fait de l'échange un portail
+sans onglets et tient l'historique côté serveur — M10.2 et M10.4 changent, l'invariant n° 23 se
+récrit à la livraison. La prise en main de M10.16 devient des parcours
+([M46](M46-parcours.md)). Les deux avertissements ci-dessus tiennent toujours.

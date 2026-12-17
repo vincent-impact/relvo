@@ -36,3 +36,10 @@ le grand sélecteur à trois positions.
 
 **À juger à l'usage** : s'il faut d'autres accès à l'affectation que l'onglet Sujets, et si le
 filtre du fil par sujet manque.
+
+**La refonte l'ajuste** (2026-12-17, `ecarts`, « Conversations : une seule liste… », « La page
+d'une conversation : la boîte en en-tête… ») : livrée, cette épique reste en production jusqu'à
+la mise en service de la refonte. [M41](M41-conversations.md) remplace les trois positions de
+la liste (M32.1) ; [M42](M42-page-d-une-conversation.md) dit, item par item, ce qu'elle
+redessine ; M32.13 et M32.14 passent à la fiche d'un sujet ([M40](M40-fiche-sujet.md)). Le
+choix de l'objet (M32.11) n'est pas dans les planches : à vérifier avant de construire M42.

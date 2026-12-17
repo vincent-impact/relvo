@@ -19,3 +19,9 @@ dans… », les invariants sous leurs numéros.
 | M28.2 | **L'ajout en fin de branche** : la dernière ligne de chaque branche dépliée est « Ajouter dans <dossier> », à tous les niveaux ; elle ouvre une feuille tirée du bas — Un sujet / Un dossier, un nom, Créer ; un dossier vide se déplie ; un sujet créé par le dirigeant n'est ni nouveau ni allumé | ✅ |
 | M28.3 | **Le glisser-déposer** : un sujet ou un dossier se dépose dans un autre dossier — maintien au doigt, tirer à la souris, cible surlignée, dossier replié qui s'ouvre, défilement aux bords, interdits non surlignés, toast avec Annuler | ✅ |
 | M28.4 | **La fiche qui glisse** : ouvrir un sujet ou un dossier depuis l'arbre fait entrer la fiche de la droite, et le retour la fait repartir vers la droite — demandé par le dirigeant à l'essai de la tranche 1, vu dans la maquette | ✅ |
+
+**La refonte revient à une seule vue** (2026-12-17, `ecarts`, « Sujets pour travailler,
+Activités pour construire ») : [M39](M39-sujets-espace-de-travail.md) retire l'interrupteur et
+la vue Dossiers, [M45](M45-activites-espace-de-construction.md) porte l'arbre. Livrée, cette
+épique reste en production jusqu'à la mise en service de la refonte ; la fiche qui glisse
+(M28.4) n'est pas touchée.

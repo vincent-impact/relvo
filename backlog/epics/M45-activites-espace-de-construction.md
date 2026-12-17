@@ -1,0 +1,42 @@
+# M45 — Activités, l'espace de construction
+
+**Objectif** — construire et relier : activités, dossiers, messageries, instructions.
+**Dépendances** : M36, M44. **Débloque** M46.
+
+**Pourquoi.** Sujets est l'espace de travail ; il faut un espace à part pour structurer.
+Décision : `ecarts`, « Sujets pour travailler, Activités pour construire ». Étude :
+[`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §4.11.
+Planches : `A-*`.
+
+**Ce qui ne change pas.** Toute nouvelle boîte e-mail passe par le relais Gmail ; jusqu'à dix
+boîtes, un WhatsApp. Retirer une boîte efface ses messages et ses pièces, et ne se défait pas.
+Les fournisseurs restent derrière une seule frontière (`server/courrier/`).
+
+**Ce qu'elle remplace.** La page Canaux (M24.8), la vue Dossiers et la fiche d'un dossier
+`/memoire/[id]` avec ses quatre onglets (M27.2, M27.3, M28), le glisser d'un dossier dans un
+autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M11.4 appelait
+« rédaction et modification des instructions ».
+
+| #      | Item | Fait quand | État |
+| ------ | ---- | ---------- | ---- |
+| M45.1  | **L'arborescence activités › dossiers**, sans cases ; toucher un dossier ouvre Sujets filtré ; tout replier | `A-Arbre`, `A-Arbre-Plie` | ⬜ |
+| M45.2  | **Une activité sans messagerie** : « À relier », sans blocage | `A-Arbre-Relier`, `A-Fiche-Relier` | ⬜ [proposé] |
+| M45.3  | **La fiche d'une activité**, trois onglets : Messageries · Dossiers · Instructions | `A-Fiche-Messageries`, `A-Fiche-Dossiers`, `A-Fiche-Instructions` | ⬜ |
+| M45.4  | **Une boîte** : son état, « Elle sert à » et ses interrupteurs par activité, « Retirer cette boîte » (efface ses messages, ne se défait pas). Une boîte partagée le dit dans la liste | `A-Boite`, `A-Boite-Changer`, `A-Boite-Retirer` | ⬜ |
+| M45.5  | **Une boîte à reconnecter** : le dit dans la liste et dans Paramètres ; « Reconnecter avec Google » | `A-Boite-Alerte`, `A-Boite-Reconnecter` | ⬜ |
+| M45.6  | **WhatsApp** : un interrupteur par activité | `A-WhatsApp` | ⬜ |
+| M45.7  | **Créer un dossier** (son activité, son icône), **le changer d'activité** par une feuille ou en le glissant | `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser` | ⬜ |
+| M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | ⬜ |
+| M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | ⬜ — attend M46.4 |
+| M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — non dessiné |
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **Six boîtes passent encore par l'agrégateur** (comptage du 2026-12-15). Leur migration
+  existe aujourd'hui comme une question que Relvo pose (`boites:migrer`, M24.9, l'échange
+  `boite:<canal>`) : tant que M45.10 n'est pas dessiné, ce chemin reste, et la fiche d'une
+  boîte de l'agrégateur doit dire son état sans proposer « Reconnecter avec Google ».
+- **« Changer les activités d'une boîte ne déplace pas ce qui est déjà rangé »** est une règle
+  [proposée] de l'étude (spéc. §2) : elle se pose dans `04` avec M45.4.
+- **La description et les connaissances d'un dossier** n'ont pas d'onglet dans la fiche d'une
+  activité : voir M36.13.

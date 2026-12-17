@@ -111,3 +111,12 @@ avant la tranche 3.
 ⚠️ **Le relief ne s'étend pas, le violet ne se dilue pas.** Quelle que soit la direction : si
 une tuile brille, on perd « ce qui brille, c'est Relvo » ; si un bouton de l'utilisateur est
 violet, on perd la seule convention que le dirigeant a apprise sans qu'on la lui explique.
+
+## Ce que la refonte en fait
+
+Décidé le 2026-12-15 (`ecarts`, « Le rendu « Verre » ») : de cette direction, seul le violet de
+Relvo est gardé. [M35](M35-socle-de-la-refonte.md) récrit les tokens (M19.5), les composants
+signature (M19.7), `DESIGN.md` (M19.11) et les documents du design system (M19.12) ;
+[M46](M46-parcours.md) remplace les diapositives de bienvenue (M19.9). Le langage de mouvement
+(M19.8) et le test « aucune valeur en dur » (M19.5) restent. Livrée, cette direction reste en
+production jusqu'à la mise en service de la refonte.

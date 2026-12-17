@@ -1,0 +1,48 @@
+# M42 — La page d'une conversation, redessinée
+
+**Objectif** — lire, décider et répondre au même endroit. **Dépendances** : M38, M41.
+
+**Pourquoi.** La décision se prend dans la conversation, plus dans la tâche. Décision :
+`ecarts`, « La page d'une conversation : la boîte en en-tête, la tâche en un seul composant ».
+Étude : [`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §4.6.
+Planches : `P-*`.
+
+**Ce qui ne change pas.** L'onglet Sujets est le seul endroit où l'on affecte
+(`domain/affectation.ts`). La réponse préparée vit dans la zone de réponse, jamais dans le fil,
+et ne part jamais seule (invariant n° 9). Une conversation ignorée n'a pas de zone de réponse.
+Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un même sujet.
+
+**Ce qu'elle ajuste.** M32, livrée et en production, item par item :
+
+- M32.3 l'en-tête et M32.4 la zone de lecture rapide → **M42.1** : le rang disparaît, la boîte
+  de réception entre, l'actualité devient « un mot de Relvo ».
+- M32.5 les trois onglets → **M42.2**, soulignés et centrés.
+- M32.7 la tâche sous son message → **M42.3**, un seul composant, toujours violet.
+- M32.8 l'onglet Tâches, M32.9 l'onglet Sujets → **M42.2**, **M42.7**.
+- M32.10 le composer → **M42.4**, **M42.5**.
+- M32.12 répondre dans un fil à plusieurs → **M42.5**, qui rejoint M49.2.
+- M32.6 le fil, M32.11 répondre par e-mail à une personne : voir « Écarts ».
+
+| #     | Item | Fait quand | État |
+| ----- | ---- | ---------- | ---- |
+| M42.1 | **L'en-tête** : à qui l'on parle, « Reçu sur … », la nature, un mot de Relvo ; le rang disparaît ; pas de dock | `P-Fil` | ⬜ |
+| M42.2 | **Trois onglets soulignés, centrés** : Fil · Tâches · Sujets | `P-Taches`, `P-Sujets` | ⬜ |
+| M42.3 | **La tâche dans le fil, un seul composant, toujours violet** : intitulé, décision à prendre et ses choix, « Rédiger la réponse » | `P-Decision`, `P-Decidee` | ⬜ |
+| M42.4 | **La réponse préparée** arrive dans la zone de réponse (invariant n° 9) | `P-Brouillon` | ⬜ |
+| M42.5 | **La zone de réponse d'un e-mail** : « De … · À … » toujours ; à plusieurs, « Répondre à tous » ou un seul destinataire, l'adresse sous le nom | `P-Plusieurs` ; rejoint M49.2 | ⬜ |
+| M42.6 | **Un groupe WhatsApp** | `P-WhatsApp` | ⬜ |
+| M42.7 | **L'onglet Sujets** : « Ajouter à un sujet » fait cocher les messages ; un balayage délie ; annulable | `P-Choisir`, `P-Delier` | ⬜ |
+| M42.8 | **La conversation ignorée** : pas de zone de réponse, qui l'a ignorée et pourquoi, « Réactiver » | `P-Ignoree` | ⬜ |
+| M42.9 | **Le menu** de la page | `P-Menu` | ⬜ |
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **Le choix de l'objet n'est pas dans l'étude.** Aujourd'hui, répondre par e-mail à une
+  personne propose les objets en cours et « Nouvel objet » (M32.11). Les planches `P-*` ne
+  montrent que « De … · À … ». Sans objet à choisir, on ne peut plus écrire un nouvel e-mail à
+  quelqu'un depuis sa conversation : **à vérifier sur `P-Fil` et `P-Brouillon`, et à demander
+  si les planches ne le montrent pas.**
+- **« De … »** suppose le choix de la boîte d'envoi quand plusieurs peuvent répondre (M24.8) :
+  il reste, sous cette forme.
+- **L'étiquette de sujet dans le fil** (M32.6) est gardée par l'étude ; l'étiquette « suite » et
+  le repli des e-mails ne sont pas redessinés : inchangés.

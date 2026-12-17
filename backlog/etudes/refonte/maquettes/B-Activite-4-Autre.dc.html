@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Créer une activité — la messagerie d'une deuxième activité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A2FA0}a:hover{color:#231B63}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,p{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(120% 55% at 0% 0%, #DDD4FF 0%, rgba(221, 212, 255, 0) 62%), radial-gradient(110% 50% at 100% 12%, #CFE4FF 0%, rgba(207, 228, 255, 0) 60%), radial-gradient(120% 55% at 60% 100%, #FFDCCB 0%, rgba(255, 220, 203, 0) 62%), #F4F2FA; isolation: isolate; color: #1B1A24; font-family: Manrope, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 14px 16px 0; display: flex; align-items: center; gap: 8px"><button aria-label="Retour" style="width: 44px; height: 44px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #1B1A24; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span role="img" aria-label="Étape 4 sur 6" style="flex: 1; display: flex; gap: 6px; padding: 0 8px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #4A3FB5"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #4A3FB5"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #4A3FB5"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: #4A3FB5"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(74, 63, 181, 0.20)"></span><span style="flex: 1; height: 4px; border-radius: 2px; background: rgba(74, 63, 181, 0.20)"></span></span><span style="width: 44px; height: 44px; flex: none"></span></div>
+<p style="padding: 12px 20px 0; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 800; color: #3A2FA0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H14a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h5.500"/></svg>Parcours · Créer une activité</p>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 0 4px"><h1 style="font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em; color: #1B1A24">Sa messagerie.</h1><p style="font-size: 15px; line-height: 22px; color: #4D4F60; margin-top: 6px">Où reçoit-elle ses messages ? Notez-le ici : nous relierons ce qui ne l'est pas juste après.</p></div>
+<p style="padding: 4px 4px 0; margin-bottom: -8px; font-size: 13px; line-height: 18px; font-weight: 800; color: #4D4F60">Ses adresses e-mail</p>
+<div style="height: 56px; box-sizing: border-box; padding: 0 12px 0 14px; border-radius: 18px; background: #FFFFFF; border: 2px solid transparent; display: flex; align-items: center; gap: 10px"><span style="flex: none; display: flex; color: #4D4F60"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span style="flex: 1; min-width: 0; font-size: 15.5px; font-weight: 700; color: #16151D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">coach@vm-coaching.fr</span><span style="flex: none; height: 26px; padding: 0 10px; border-radius: 13px; background: #FFE9C7; color: #8A4B00; font-size: 12px; font-weight: 800; display: flex; align-items: center">À relier</span></div>
+<button style="height: 52px; margin-bottom: 6px; border-radius: 16px; border: 1.5px dashed #A9A7BD; display: flex; align-items: center; gap: 4px; padding-left: 2px; color: #3A2FA0; font-size: 15px; font-weight: 700"><span aria-hidden="true" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter une adresse</button>
+<p style="padding: 4px 4px 0; margin-bottom: -8px; font-size: 13px; line-height: 18px; font-weight: 800; color: #4D4F60">Son numéro WhatsApp</p>
+<div style="height: 56px; box-sizing: border-box; padding: 0 12px 0 14px; border-radius: 18px; background: #FFFFFF; border: 2px solid transparent; display: flex; align-items: center; gap: 10px"><span style="flex: none; display: flex; color: #4D4F60"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-5 4v-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></span><span style="flex: 1; min-width: 0; font-size: 15.5px; font-weight: 700; color: #16151D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">+33 6 12 34 56 78</span><span style="flex: none; height: 26px; padding: 0 10px 0 7px; border-radius: 13px; background: #DDF3E7; color: #1E8E5A; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1E8E5A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Déjà relié</span></div>
+<div style="padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 18px"><span style="flex: none; display: flex; margin-top: 1px; color: #4D4F60"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16h.01"/></svg></span><p style="font-size: 13.5px; line-height: 19px; color: #1B1A24">Une adresse ou un numéro peut servir plusieurs activités.</p></div>
+</main>
+<div style="flex: none; padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 6px">
+<button style="height: 52px; border-radius: 26px; background: #4A3FB5; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px">Continuer</button>
+<button style="height: 44px; font-size: 15px; font-weight: 800; color: #3A2FA0">Plus tard</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

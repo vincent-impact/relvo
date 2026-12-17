@@ -40,3 +40,10 @@ une adresse professionnelle aussi.
 ⚠️ **Le coût du relais n'est pas nul : il est en temps.** Deux semaines de construction, et une
 vérification Google qui se compte en semaines et se renouvelle chaque année. C'est ce que
 `ecarts` met en balance.
+
+**Ce que la refonte y touche** (2026-12-17) : la page Canaux (M24.8) devient l'onglet
+Messageries de chaque activité ([M45](M45-activites-espace-de-construction.md)) ; tant que la
+vérification Google (M24.7) attend, le parcours « Relier une boîte e-mail » montre
+l'avertissement et le pas à ne pas manquer (M46.5) ; le logo de l'écran de consentement change
+(M49.7) ; la migration d'une boîte vers le relais (M24.9) n'est pas redessinée — M45.10, à
+dessiner avant d'être construite.

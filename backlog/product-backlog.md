@@ -29,30 +29,45 @@ travail a eu lieu — M16 en est l'exemple.
 | [M6quater — Sous-typage de la conversation](epics/M6quater-sous-typage.md) | ✅                                               | M7                              |
 | [M9 — Pages applicatives](epics/M9-pages-applicatives.md)                  | ✅                                               | démo client                     |
 | [M16 — Consolidation](epics/M16-consolidation.md)                          | ✅                                               | —                               |
-| **[M21 — Mini backoffice](epics/M21-mini-backoffice.md)**                  | ✅ — accès, liste, gestes, porte de l'alpha, fiche, vue d'ensemble | l'alpha                         |
+| **[M21 — Mini backoffice](epics/M21-mini-backoffice.md)**                  | ✅ — accès, liste, gestes, porte de l'alpha, fiche, vue d'ensemble ; **la refonte ne le redessine pas** — son entrée, aujourd'hui dans le menu, est à poser dans Paramètres (M44.2) | l'alpha                         |
 | **[M22 — Parler à Relvo](epics/M22-voix.md)**                              | ✅                                               | M20.1                           |
 | **[M7 — Pipeline IA d'arrivée](epics/M7-pipeline-ia.md)**                  | ✅ — vérifié en production par le dirigeant ; reste hors épique la lecture de l'historique de la messagerie à la connexion | M8, M10                         |
-| **[M18 — Disposition générale](epics/M18-disposition-generale.md)**       | ✅ — M18.9 livré par M10 ; M18.11 glissé vers M12.9 (pas de socle push) | M19, M10, M13 |
-| **[M19 — Direction artistique, allègement et prise en main](epics/M19-direction-artistique.md)** | ✅                                               | M10, M13.2                      |
-| **[M23 — Les dossiers](epics/M23-dossiers.md)**                            | ✅ — l'arbre, la Mémoire en arborescence, Relvo range en chemins | M11, M17.4                      |
-| **[M27 — Dossiers et sujets](epics/M27-dossiers-et-sujets.md)**            | ✅ — le mot, l'arbre, la fiche en quatre onglets, « Ranger dans… », le dépôt d'une connaissance | M24                             |
-| **[M28 — Sujets : une page, deux vues](epics/M28-sujets-deux-vues.md)**   | ✅ — l'arbre dans la page Sujets, l'ajout en fin de branche, le glisser-déposer, la fiche qui glisse | l'alpha                         |
-| **[M24 — Dix boîtes par compte](epics/M24-dix-boites.md)**                 | 🟡 **livrée, en attente du dirigeant** — les huit tranches sont en production ; restent la vérification Google puis la migration des boîtes (`sprints/2026-10-m24-dix-boites.md`) | la marge                        |
+| **[M18 — Disposition générale](epics/M18-disposition-generale.md)**       | ✅ — M18.9 livré par M10 ; M18.11 glissé vers M12.9 (pas de socle push) ; **la refonte remplace sa navigation et son accueil** : le dock et le menu par M35 et M44, l'accueil et le Calendrier par M38 | M19, M10, M13 |
+| **[M19 — Direction artistique, allègement et prise en main](epics/M19-direction-artistique.md)** | ✅ — **la refonte remplace son rendu** (M35) et ses diapositives de bienvenue (M46.3) ; son langage de mouvement reste | M10, M13.2                      |
+| **[M23 — Les dossiers](epics/M23-dossiers.md)**                            | ✅ — l'arbre, la Mémoire en arborescence, Relvo range en chemins ; **la refonte remplace l'arbre** par Activité › Dossier (M36), retiré après la migration (M37.8) | M11, M17.4                      |
+| **[M27 — Dossiers et sujets](epics/M27-dossiers-et-sujets.md)**            | ✅ — le mot, l'arbre, la fiche en quatre onglets, « Ranger dans… », le dépôt d'une connaissance ; **la refonte garde le mot** et remplace la fiche d'un dossier (M45) ; le dépôt d'une connaissance attend M36.13 | M24                             |
+| **[M28 — Sujets : une page, deux vues](epics/M28-sujets-deux-vues.md)**   | ✅ — l'arbre dans la page Sujets, l'ajout en fin de branche, le glisser-déposer, la fiche qui glisse ; **la refonte revient à une seule vue** (M39), l'arbre passe dans Activités (M45) | l'alpha                         |
+| **[M24 — Dix boîtes par compte](epics/M24-dix-boites.md)**                 | 🟡 **livrée, en attente du dirigeant** — les huit tranches sont en production ; restent la vérification Google puis la migration des boîtes (`sprints/2026-10-m24-dix-boites.md`) ; la refonte montre l'avertissement de Google dans son parcours tant que la vérification attend (M46.5), change le logo de la console (M49.7) et laisse la migration d'une boîte à dessiner (M45.10) | la marge                        |
 | **[M25 — La maîtrise des médias](epics/M25-maitrise-des-medias.md)**       | 🔶 **en cours** — ouvert le 2026-11-24, `sprints/2026-11-m25-maitrise-des-medias.md` ; tranches 1 à 7 livrées (le quota par compte et la déduplication ; « décider avant de télécharger » : une pièce de messagerie n'est stockée que si un sujet la porte, le reste se relit à la source ; « ignorer, c'est ne plus importer » ; le compte montré, le trou relu au retour ; le filet d'un faux verdict ; la purge du stock déjà ignoré, retirée au profit du nettoyage ; la mesure du stockage au backoffice) et **le nettoyage** (ce qu'aucun sujet ne porte expire à trente jours — armé le 2026-11-25) ; reste au dirigeant : sortir du palier gratuit, dédoublonner le stock | M29, M8.6, M20.3                |
 | **[M29 — Les groupes et les mentions](epics/M29-groupes-et-mentions.md)** | 🟡 **livrée, en attente de l'usage** — ouvert le 2026-11-24, `sprints/2026-11-m29-groupes-et-mentions.md` ; tranches 1 à 4 livrées (l'annuaire des identifiants, la mention qui se lit ; la mention du dirigeant qui fait lire le groupe ; le groupe jugé une fois — le lot du stock à lancer par le dirigeant ; les deux lectures du jour), puis M29.7 (une réponse au dirigeant vaut mention) le 2026-11-25 ; plus rien à construire | —                               |
-| **[M30 — Une conversation par personne](epics/M30-conversation-par-personne.md)** | ⬜ **conçue le 2026-12-01, la prochaine à construire** — `sprints/2026-12-conversations-et-sujets.md` | M31, M32, M33                   |
-| **[M31 — La lecture en cinq questions](epics/M31-lecture-en-cinq-questions.md)** | ⬜ conçue le 2026-12-01 — reprend M12.11 | M32, M33, M17.16                |
-| **[M32 — La page d'une conversation](epics/M32-page-conversation.md)**     | ⬜ conçue le 2026-12-01 — reprend M12.12         | —                               |
-| **[M33 — Les tâches et le calendrier](epics/M33-taches-et-calendrier.md)** | ⬜ conçue le 2026-12-01                          | —                               |
+| **[M30 — Une conversation par personne](epics/M30-conversation-par-personne.md)** | ✅ — **en production depuis le 2026-12-04**, pour tous les comptes ; la bascule a quitté le dépôt le 2026-12-15 (`sprints/2026-12-conversations-et-sujets.md`) | M31, M32, M33                   |
+| **[M31 — La lecture en cinq questions](epics/M31-lecture-en-cinq-questions.md)** | ✅ — en production depuis le 2026-12-04 ; reprend M12.11 ; les groupes sont repris par M34 | M32, M33, M17.16                |
+| **[M32 — La page d'une conversation](epics/M32-page-conversation.md)**     | ✅ — en production depuis le 2026-12-04 ; reprend M12.12 ; **la refonte l'ajuste** (M41, M42) | —                               |
+| **[M33 — Les tâches et le calendrier](epics/M33-taches-et-calendrier.md)** | ✅ — en production depuis le 2026-12-04 ; **la refonte la redessine** (M38) : le Calendrier n'est plus une page | —                               |
 | **[M34 — Les groupes à la lecture](epics/M34-groupes-a-la-lecture.md)**   | ✅ — validée par le dirigeant le 2026-12-16 ; un groupe de messagerie se range par la lecture en cinq questions, plus rien n'entre d'office dans un sujet, l'ancienne chaîne et l'écoute ont quitté le code et la base ; restent hors épique la section « Ce que tu décides au tri » du socle et la justesse des messages désignés, à relire sur le compte du dirigeant (`sprints/2026-12-m34-groupes-a-la-lecture.md`) | M31, M29                        |
-| **[M26 — Des chiffres vrais](epics/M26-chiffres-vrais.md)**                | ⬜ recette de l'alpha                            | —                               |
-| [M11 — Connaissances](epics/M11-connaissances.md)                          | ⬜                                               | M7, M10                         |
-| **[M10 — Échange avec Relvo](epics/M10-echange-relvo.md)**                 | ✅ — le déclencheur du script à la connexion d'un canal est M7.19 | M13                             |
+| **[M49 — Correctifs et dettes](epics/M49-correctifs-et-dettes.md)**       | ⬜ **enregistrée le 2026-12-17, la prochaine à construire, sur la branche principale** — M49.6 livré ; M49.1 et M49.2 attendent leur document, M49.4 et M49.5 une décision (`sprints/2026-12-refonte.md`) | ce que le parcours « Ce qui change » annonce |
+| **[M35 — Le socle de la refonte](epics/M35-socle-de-la-refonte.md)**      | ⬜ enregistrée le 2026-12-17 — M35.1 livré ; ouvre la branche `refonte` | M36 à M48                       |
+| **[M36 — Les activités](epics/M36-activites.md)**                         | ⬜ enregistrée le 2026-12-17 — **le verrou de la refonte** ; M36.12 et M36.13 à trancher | M37, M38 à M45                  |
+| **[M37 — La migration des comptes](epics/M37-migration-des-comptes.md)**  | ⬜ enregistrée le 2026-12-17 — M37.4 à trancher | la mise en production de la refonte |
+| **[M38 — La tâche et l'accueil](epics/M38-tache-et-accueil.md)**          | ⬜ enregistrée le 2026-12-17 — redessine M33     | M39, M40, M42, M47              |
+| **[M39 — Sujets, l'espace de travail](epics/M39-sujets-espace-de-travail.md)** | ⬜ enregistrée le 2026-12-17 — remplace M28 | M40                             |
+| **[M40 — La fiche d'un sujet](epics/M40-fiche-sujet.md)**                 | ⬜ enregistrée le 2026-12-17                     | —                               |
+| **[M41 — Conversations](epics/M41-conversations.md)**                     | ⬜ enregistrée le 2026-12-17 — ajuste M32.1 et M32.2 | M42                             |
+| **[M42 — La page d'une conversation, redessinée](epics/M42-page-d-une-conversation.md)** | ⬜ enregistrée le 2026-12-17 — ajuste M32 | —                               |
+| **[M43 — L'échange avec Relvo : le portail et l'historique](epics/M43-echange-le-portail.md)** | ⬜ enregistrée le 2026-12-17 — étend M10 | M46                             |
+| **[M44 — Paramètres, Assistant, Contacts](epics/M44-parametres-assistant-contacts.md)** | ⬜ enregistrée le 2026-12-17 — M44.2 et M44.7 à trancher | M45                             |
+| **[M45 — Activités, l'espace de construction](epics/M45-activites-espace-de-construction.md)** | ⬜ enregistrée le 2026-12-17 — M45.10 à dessiner | M46                             |
+| **[M46 — Les parcours](epics/M46-parcours.md)**                           | ⬜ enregistrée le 2026-12-17 — reprend M13.2, M13.6 et M19.9 ; M46.12 à trancher | la mise en service              |
+| **[M47 — Le Bilan](epics/M47-bilan.md)**                                  | ⬜ enregistrée le 2026-12-17 — reprend M26 ; **M47.1 à trancher avant tout chiffre** | —                               |
+| **[M48 — Entrer dans Relvo](epics/M48-entrer-dans-relvo.md)**             | ⬜ enregistrée le 2026-12-17                     | —                               |
+| **[M26 — Des chiffres vrais](epics/M26-chiffres-vrais.md)**                | ⏩ **reprise par M47** (2026-12-17) — le Bilan change de mesures ; l'Usage (M26.3) n'est pas repris | —                               |
+| [M11 — Connaissances](epics/M11-connaissances.md)                          | ⬜ — **sans domicile dans le modèle de la refonte** : à trancher (M36.13) avant d'y toucher | M7, M10                         |
+| **[M10 — Échange avec Relvo](epics/M10-echange-relvo.md)**                 | ✅ — le déclencheur du script à la connexion d'un canal est M7.19 ; **la refonte l'étend** (M43) : un portail unique, un historique tenu côté serveur | M13                             |
 | [M8 — Pièces jointes IA](epics/M8-pieces-jointes-ia.md)                    | ⬜ — **M8.7 (le vocal transcrit, qui participe au tri) demandé par le dirigeant le 2026-11-25**, après M12.11 et M12.12 | —                               |
 | [M17 — Mémoire et apprentissage](epics/M17-memoire-apprentissage.md)       | ⬜                                               | la qualité du tri dans la durée |
 | [M20 — Les usages de la messagerie](epics/M20-usages-messagerie.md)        | ⬜ après M7 et M10                               | —                               |
-| [M12 — Mécanismes transverses](epics/M12-transverses.md)                   | 🟡 partiellement livré au fil de l'eau — M12.11 et M12.12 sont repris par M31 et M32 (2026-12-01) | —                               |
-| [M13 — Onboarding et bêta](epics/M13-onboarding-beta.md)                   | ⬜                                               | mise en service                 |
+| [M12 — Mécanismes transverses](epics/M12-transverses.md)                   | 🟡 partiellement livré au fil de l'eau — M12.11 et M12.12 sont repris par M31 et M32 (2026-12-01) ; M12.13 (la connexion WhatsApp rompue) reste à construire, sa face à l'écran est M44.1 et M45.5 | —                               |
+| [M13 — Onboarding et bêta](epics/M13-onboarding-beta.md)                   | ⬜ — M13.2 livré ; **la prise en main et M13.6 sont repris par M46** (2026-12-17) ; M13.1, M13.3 à M13.5 restent | mise en service                 |
 | [M14 — Qualité et exploitation](epics/M14-qualite-exploitation.md)         | ⬜                                               | —                               |
 | [M15 — Suivi de projet](epics/M15-suivi-client.md)                         | 🗑 livrée, puis **retirée le 2026-12-15** — la page ne servait plus | —                               |
 
@@ -109,6 +124,31 @@ une place à l'écran avant que M31 n'en crée chez un testeur : M33.2 à M33.4 
 alors devant la bascule. Le modèle et ses schémas sont dans
 [`etudes/conversations-et-sujets/`](etudes/conversations-et-sujets/README.md). M12.13 et M8.7
 gardent leur place : ils ne dépendent pas de la refonte.
+
+**La refonte passe devant tout le reste** (décisions du 2026-12-15 au 2026-12-17, `ecarts`,
+« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent) : après trois
+mois de retours, les testeurs trouvent l'application trop chargée, et ils gèrent tous plusieurs
+entreprises que le modèle ne sait pas nommer. Quinze épiques, **M35 à M49**. **M49 part sur la
+branche principale**, sans attendre. Le reste vit sur une branche longue, `refonte`, et **se
+livre en une fois** : une seule mise en production, puis chaque compte migre à sa première
+ouverture et voit le parcours « Ce qui change ».
+
+```
+M49 (à part, sur la branche principale)
+M35 ─→ M36 ─┬─→ M37 ───────────────────────────────→ mise en production
+            ├─→ M38 ─┬─→ M39 ─→ M40
+            │        ├─→ M42 ←─ M41
+            │        └─→ M47
+            ├─→ M44 ─→ M45 ─┐
+M35 ─→ M43 ─────────────────┴─→ M46 (dont « Ce qui change », après M37)
+M35 ─→ M48
+```
+
+**M36 est le verrou** : toute page montre la couleur d'une activité. Ce qui reste à trancher
+bloque un item, jamais la refonte (`ecarts`, « La refonte : ce qui reste à trancher avant de
+construire ») — dans l'ordre où cela bloque : M36.13, M37.4, M36.12, M47.1, M44.7, M49.4 et
+M49.5, M46.12. L'étude est dans [`etudes/refonte/`](etudes/refonte/README.md). M12.13, M8.7,
+M14, M17 et M20 gardent leur place : ils ne dépendent pas de la refonte.
 
 **La quatrième vague de la recette passe en premier** (décision du 2026-11-11, `ecarts`, « Un
 fichier s'ouvre dans Relvo, jamais sur une page blanche » et « La recherche de l'échange… ») :

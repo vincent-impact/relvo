@@ -1,0 +1,50 @@
+# M35 — Le socle de la refonte
+
+**Objectif** — que toute page puisse être construite avec le rendu et les composants de la
+refonte. **Dépendances** : aucune. **Débloque** tout le reste du bloc M36–M48. Première épique
+de la branche `refonte`.
+
+**Pourquoi.** Mot d'ordre : concis. De l'ancien rendu, seul le violet de Relvo est gardé.
+Décisions : `ecarts`, « La refonte : le cap », « Le rendu « Verre » », « Le dock retrouve ses
+libellés », « Le logo », « Le menu devient une page ». Étude :
+[`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §1, §3, §8.
+Planches : toutes ; pour les composants, `V-Tache-Formes`, `R-Dock`, `G-D1`, `G-D1-Accueil`.
+
+**Ce qui ne change pas.** Téléphone en portrait seulement (`manifest.ts`, `LandscapeGuard`) ; la
+PWA ; les deux layouts racine ; le registre de composants avant toute écriture ; aucune valeur
+de couleur ou de durée en dur hors des tokens (le test posé par M19.5) ; la dictée au maintien
+du bouton central (M22.8).
+
+**Ce qu'elle remplace.** Le rendu de M19 (direction, tokens, composants signature, `DESIGN.md`)
+et la navigation de M18 (dock M18.1, menu latéral M18.2, header M18.3, routes M18.10). Le
+langage de mouvement de M19.8 et les transitions de vue de M28.4 restent tels quels : la refonte
+ne dessine aucune animation.
+
+| #     | Item | Fait quand | État |
+| ----- | ---- | ---------- | ---- |
+| M35.1 | **L'étude au dépôt.** `backlog/etudes/refonte/` porte les spécifications, le backlog, les décisions, l'inventaire des planches et les maquettes ; `ecarts-et-propositions.md` porte les décisions datées. **Livré** à l'enregistrement | L'étude est lisible depuis le dépôt ; `CLAUDE.md` y renvoie | ✅ |
+| M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ⬜ |
+| M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | ⬜ |
+| M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ⬜ |
+| M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
+| M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ⬜ |
+| M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ⬜ |
+| M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ⬜ |
+| M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | ⬜ |
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **Le vocabulaire a un domicile que l'étude ne cite pas.** `conception/01-principes.md` §13
+  interdit aujourd'hui « Corbeille » et « Supprimer » (« Fermer / Fermées / Remettre ») et pose
+  « des dossiers dans des dossiers ». M35.7 récrit ce paragraphe avec les invariants ; §11 et
+  §12 sont à relire du même geste.
+- **L'invariant n° 7 se contredit déjà** : il dit qu'un sujet fermé n'est « jamais purgé »,
+  alors que `04` §11 l'efface trente jours après. Sa réécriture règle les deux.
+- **Les mots du code ne suivent pas ceux de l'écran** (règle posée par M27 : « un nom de code
+  n'est pas un mot du client ») : `open` / `validated` / `closed` se lisent En cours / Terminé /
+  Corbeille, sans migration. Lecture retenue à l'enregistrement, à défaut d'indication de l'étude.
+- **Retirer le menu retire l'entrée du backoffice** (M21.1). Son nouvel emplacement est
+  **[ouvert]** (M44.2) : à trancher avant que M35.5 parte, ou l'administrateur n'atteint plus
+  `/admin` qu'en tapant l'adresse.
+- **L'invariant n° 2** (badges Moi / Relvo / Externe) et la règle « ce qui brille, c'est Relvo »
+  (M18, M19) ne sont pas cités par l'étude : à vérifier sur les planches en construisant M35.3.

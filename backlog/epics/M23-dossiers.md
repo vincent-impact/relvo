@@ -40,3 +40,10 @@ dossier de premier niveau. La portée d'une question de Relvo sur un dossier : l
 
 ⚠️ **Les invariants cités dans le code restent numérotés** (`01 §14`) ; si l'un d'eux parle de
 « domaine », il se récrit avec « dossier » sous le **même numéro**.
+
+**La refonte remplace l'arbre** (2026-12-17, `ecarts`, « Les activités, un rang au-dessus des
+dossiers ») : Activité › Dossier › Sujet, deux niveaux fixes — [M36](M36-activites.md). Le
+dossier de premier niveau devient une activité, la portée par la chaîne des pères (M23.2)
+devient les instructions de l'activité, les chemins (M23.5, M23.7) se disent « Activité ›
+Dossier ». Livré, l'arbre reste en production jusqu'au passage de tous les comptes ; son retrait
+est M37.8. « Relvo ne crée jamais un dossier seul » tient toujours.

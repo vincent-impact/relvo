@@ -1,0 +1,44 @@
+# M40 — La fiche d'un sujet
+
+**Objectif** — une fiche qui dit l'essentiel en une phrase, puis les tâches. **Dépendances** :
+M38, M39.
+
+**Pourquoi.** Trois blocs de texte se répétaient ; l'onglet Journal n'informait pas. Décision :
+`ecarts`, « La fiche d'un sujet : un seul texte de Relvo, trois onglets ». Étude :
+[`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §4.4.
+Planches : `F-*`.
+
+**Ce qui ne change pas.** La fiche n'affiche pas les messages : la conversation reste la seule
+surface de lecture et de réponse. Le journal s'écrit toujours — l'annulation et les corrections
+du backoffice s'y appuient ; seul son onglet part. Fusionner garde ses règles (`domain/fusion.ts` :
+le plus ancien garde, un toast annule, Relvo ne fusionne jamais seul).
+
+**Ce qu'elle reprend.** De M32, livrée : « proche de » et ses deux gestes (M32.13) → M40.4 ;
+« Fusionner avec… » (M32.14) → M40.6. De M27 : la feuille « Ranger dans… » (M27.4) → M40.7,
+limitée à l'activité du sujet. Elle tranche la proposition du 2026-11-11, « Le journal d'un
+sujet ne sert pas ».
+
+| #     | Item | Fait quand | État |
+| ----- | ---- | ---------- | ---- |
+| M40.1 | **L'en-tête** : dossier (un appui le change), intitulé, interlocuteurs et leurs boîtes, Urgent et l'état | `F-Taches` | ⬜ |
+| M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | ⬜ |
+| M40.3 | **Trois onglets soulignés** : Tâches · Conversations · Documents ; l'onglet Journal est retiré | `F-Conversations`, `F-Documents`, `F-Documents-Vide` | ⬜ |
+| M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | ⬜ |
+| M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | ⬜ |
+| M40.6 | **Le menu** : Renommer, Fusionner, Terminer le sujet, Mettre à la corbeille | `F-Menu` | ⬜ |
+| M40.7 | **Ranger** : la même liste que dans l'invite de création, limitée à l'activité du sujet ; changer d'activité reste possible | `F-Ranger` | ⬜ |
+| M40.8 | **Retirer une conversation du sujet** d'un balayage ; rien n'est effacé ; annulable | `F-Conversation-Retirer`, `F-Conversation-Retiree` | ⬜ |
+| M40.9 | **La fiche défilée** : l'en-tête se réduit, les onglets restent | `F-Defile` | ⬜ |
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **M40.2 touche M49.1.** Le sujet porte aujourd'hui `summary`, `situationWhere` et
+  `situationNextStep` ; le correctif M49.1 empêche le deuxième de recopier le premier, sur la
+  branche principale, avant que M40.2 ne réduise les trois à un champ. Ce que devient le texte
+  de l'utilisateur quand la lecture repasse (il remplace celui de Relvo : la lecture ne doit
+  plus l'écraser) est à poser dans `04` en construisant.
+- **Une exception à l'invariant n° 31**, notée par l'étude : dans la fiche, une tâche montre son
+  contact, pas le badge de son sujet. La réécriture de l'invariant la porte.
+- **« Retirer une conversation du sujet »** (M40.8) : depuis M34, un sujet ne tient plus une
+  conversation mais des messages (`SubjectConversation` n'est qu'un inventaire). Le geste délie
+  donc les messages de cette conversation, par la fonction de l'onglet Sujets (`domain/affectation.ts`).

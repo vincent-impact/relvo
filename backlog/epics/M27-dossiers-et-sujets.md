@@ -28,3 +28,9 @@ premier niveau, les invariants sous leurs numéros. Un nom de code n'est pas un 
 > `Subject`, `Folder`, `KnowledgeDocument` et leurs routes ; les consignes du modèle parlent déjà
 > de « sujet ». Ce qui change de mot se récrit **en place**, jamais par une note « on dit
 > maintenant sujet ».
+
+**La refonte garde le mot et change la fiche** (2026-12-17) : « sujet » et « dossier » restent,
+« activité » s'ajoute au-dessus. La page Dossiers en arbre (M27.2) et la fiche d'un dossier en
+quatre onglets (M27.3) cèdent la place à [M45](M45-activites-espace-de-construction.md) ;
+« Ranger dans… » (M27.4) à M40.7. Ce que deviennent la **description** d'un dossier et le dépôt
+d'une **connaissance** (M27.5) est à trancher : [M36.13](M36-activites.md).

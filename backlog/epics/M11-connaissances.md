@@ -17,3 +17,8 @@
 
 ⚠️ **M11 doit livrer M4.7** dans la foulée (dépôts abandonnés) : c'est l'interface de dépôt qui
 donne enfin un sens à ce garde-fou.
+
+⚠️ **Sans domicile dans le modèle de la refonte** (2026-12-17) : Activité › Dossier n'a ni
+onglet Connaissances ni instructions de dossier. Ce que deviennent le dépôt d'une connaissance
+et sa lecture est à trancher — [M36.13](M36-activites.md) — **avant** de construire quoi que
+ce soit ici. M11.4 (les instructions) passe à la fiche d'une activité (M45.3).

@@ -1,0 +1,60 @@
+# M36 — Les activités
+
+**Objectif** — que tout ce que Relvo range ait une activité, et que boîtes, contacts et
+instructions s'y rattachent. **Dépendances** : M35. **Débloque** M37, et M38 à M45.
+
+> **M36 est le verrou de la refonte** : toute page montre la couleur d'une activité.
+
+**Pourquoi.** Les utilisateurs gèrent tous plusieurs entreprises et plusieurs adresses ; ils
+bricolent aujourd'hui une activité avec un dossier de premier niveau. Décisions : `ecarts`,
+« Les activités, un rang au-dessus des dossiers », « Une boîte e-mail peut servir plusieurs
+activités », « Une tâche a toujours une activité, et une seule action ». Étude :
+[`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §2, §7.
+Planches : `A-Couleur`, `A-Arbre`.
+
+**Ce qui ne change pas.** Le rangement déterministe d'un message dans sa conversation ;
+« ignorer, c'est ne plus importer » ; les règles de conservation (`04` §11) ; jusqu'à dix
+boîtes, un WhatsApp ; seul l'utilisateur édite les instructions (invariant n° 20) ; Relvo
+propose un dossier, il ne le crée jamais seul (M23.5).
+
+**Ce qu'elle remplace.** Le modèle de M23 : l'arbre libre de `Folder` (un père, trois niveaux,
+la couleur au dossier, la portée par la chaîne des pères — M23.1, M23.2), les chemins « Clients ›
+Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invariants n° 15 et
+31). L'ancien arbre vit jusqu'au passage de tous les comptes : son retrait est M37.8.
+
+| #      | Item | Fait quand | État |
+| ------ | ---- | ---------- | ---- |
+| M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | ⬜ |
+| M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | ⬜ |
+| M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | ⬜ |
+| M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | ⬜ |
+| M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | ⬜ |
+| M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ |
+| M36.7  | **Contact ↔ activités** : posées par Relvo d'après la messagerie où le contact écrit, corrigibles | Un contact vu sur deux boîtes d'activités différentes porte les deux | ⬜ |
+| M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | ⬜ |
+| M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | ⬜ [proposé] |
+| M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ |
+| M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | ⬜ |
+| M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | ⬜ **[ouvert]** — la liste des métiers, leurs dossiers, la palette des couleurs |
+| M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ⬜ **[ouvert]** |
+
+**À trancher avant de construire.**
+
+- **M36.13**, la première des sept décisions de l'étude, et elle bloque M37 : où vivent les
+  **connaissances** déposées sur un dossier (l'onglet Connaissances de M27.5, la lecture de M11,
+  l'invariant n° 18), et que deviennent les **instructions d'un sous-dossier**.
+- **M36.12** : la liste des métiers avec leurs dossiers types, et la palette des couleurs
+  d'activité (les planches n'en montrent que trois : sarcelle, rose, bleu).
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **La description d'un dossier n'a pas de suite dans l'étude.** Aujourd'hui un dossier
+  s'ouvre sur sa description, « celle que Relvo lit pour ranger » (invariant n° 16, M27.3), et
+  sa fiche `/memoire/[id]` porte quatre onglets. La refonte n'a ni fiche de dossier ni
+  description : ce qui guide alors le rangement dans un dossier est à dire avec M36.13.
+- **Le modèle porte déjà des liens que l'étude ne nomme pas** : `ChannelConfig.folder_ids` (les
+  dossiers d'une boîte) et `Contact.default_folder_id`. M36.5 et M36.7 les remplacent ; M37 les
+  lit pour ranger.
+- **Le sujet sans dossier venu de WhatsApp**, quand WhatsApp sert plusieurs activités et que
+  rien ne dit laquelle (spéc. §2, « Ce que le modèle ne dit pas encore ») : même question à la
+  réception (M36.6) qu'à la migration (M37.4).

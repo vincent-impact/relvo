@@ -17,3 +17,8 @@ plafond par compte — l'Usage en lit la valeur, M14.5 pose la coupure).
 ⚠️ **Un chiffre vrai est un chiffre testé** : chaque compteur a un test d'intégration qui
 fabrique le journal et relit la tuile. Un chiffre de Bilan faux est pire qu'un chiffre de
 démonstration annoncé comme tel.
+
+⏩ **Reprise par [M47](M47-bilan.md)** (2026-12-17, `ecarts`, « Le Bilan : efficacité,
+performance, élan, pression ») : M26.1 et M26.2 y changent de mesures, M26.4 y reste une règle,
+M26.3 — la part du plafond mensuel dans l'Usage — n'est pas repris. `lib/demo-bilan.ts` a déjà
+quitté le dépôt. Rien de cette épique ne se construit plus sous ses numéros.

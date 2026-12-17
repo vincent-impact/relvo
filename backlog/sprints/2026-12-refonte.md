@@ -1,0 +1,88 @@
+# Chantier « La refonte » — M35 à M49, 17 décembre 2026
+
+## Démarrage à froid — à lire en premier
+
+> ▶ **Le dépôt est organisé, rien n'est construit** (2026-12-17). L'étude est dans
+> [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans `ecarts` (« La refonte :
+> activités, parcours, nouveau rendu » et les entrées qui la suivent), ses quinze épiques dans
+> `epics/M35-…` à `epics/M49-…`, leur ordre dans `product-backlog.md`. **`conception/` n'a pas
+> bougé** : il décrit l'application d'aujourd'hui, et il ne reçoit la refonte qu'à la livraison
+> de chaque comportement, sur la branche.
+>
+> ▶ **L'ordre.** M49 d'abord, **sur la branche principale** : elle ne dépend pas de la refonte.
+> Puis une branche longue, **`refonte`**, ouverte à partir de M35 : M35 → M36 (le verrou) → le
+> reste selon le chemin critique de `product-backlog.md`. **Une seule mise en production**, à la
+> fin ; chaque compte migre alors à sa première ouverture (M37) et voit le parcours « Ce qui
+> change » (M46.9).
+>
+> ▶ **Un item, un commit**, conforme à la Definition of Done : typage et lint à zéro, le
+> comportement couvert par un test, la migration et `conception/02` dans le même commit, tout
+> composant passé par le registre. **Aucun pied `Client:`** — l'étude le demande, le dépôt l'a
+> retiré le 2026-12-15, et le dirigeant a confirmé le 2026-12-17. À la livraison d'un
+> comportement, `conception/` dit l'état nouveau, au présent, et l'invariant remplacé est marqué
+> périmé sous son numéro.
+>
+> ▶ **Pour le rendu, la planche fait foi** : `etudes/refonte/maquettes/<nom>.dc.html`, ouverte
+> avant d'écrire l'écran. Ses chiffres et ses noms sont de démonstration. `maquettes/` ne se
+> builde ni ne se sert.
+>
+> ▶ **S'arrêter et demander au dirigeant** — c'est sa consigne, elle prime sur l'autonomie
+> habituelle :
+>
+> - devant tout item ou toute règle marqués **[ouvert]** : ne jamais deviner ;
+> - devant un désaccord entre une planche et les spécifications, ou entre l'étude et le dépôt ;
+> - avant de lire le détail des messages d'un testeur, et avant toute écriture en production ;
+> - **à la fin de chaque épique**, pour rendre compte.
+>
+> ⚠️ **Ne pas pousser la branche `refonte` sans avoir vérifié l'isolation des migrations**
+> (`PITFALLS.md` #24) : le build d'une preview exécute les migrations, et sans isolation par
+> branche elles s'appliquent à la production. Pousser la branche principale, c'est la
+> production : M49 se pousse item par item, CI et déploiement vérifiés.
+>
+> ⚠️ **Aucun chiffre du Bilan ne s'affiche avant M47.1** : un chiffre vrai est un chiffre testé.
+
+## Ce qui attend le dirigeant
+
+Le détail est dans `ecarts`, « La refonte : ce qui reste à trancher avant de construire ».
+Dans l'ordre où cela bloque :
+
+| Ce qui bloque | Item | Bloque |
+| --- | --- | --- |
+| Le document « Relvo — Correctifs à mener dans Claude Code », absent du dépôt | M49.1, M49.2 | le début de M49 |
+| Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
+| L'emplacement de l'entrée du backoffice | M44.2 | M35.5, qui retire le menu où elle vit |
+| Les connaissances, les instructions et la description d'un sous-dossier | M36.13 | M37 |
+| La liste des métiers, leurs dossiers types, la palette des couleurs | M36.12 | M46.4 |
+| Les cas de migration sans destination ; un message reçu avant la migration | M37.4, M37.5 | la mise en production |
+| « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
+| « Supprimer pour de bon » un sujet terminé | M39.7 | la règle « seul le nettoyage efface » |
+| Le choix de l'objet en répondant par e-mail à une personne | M42.5 | — |
+| La durée de conservation de l'historique des échanges | M43.3 | — |
+| La fiche d'un contact | M44.7 | — |
+| La migration d'une boîte vers le relais Google, à dessiner | M45.10 | — |
+| Les captures : le lien masqué chez Google, l'adresse floutée, WhatsApp | M46.12 | M46.5, M46.7 |
+| Les définitions du Bilan ; le Bilan d'un compte neuf | M47.1, M47.9 | tout M47, M38.10 |
+| L'écran « E-mail vérifié », à dessiner | M48.5 | — |
+
+## Ce que l'enregistrement a trouvé
+
+L'étude a été écrite sur les titres des épiques, au commit `b7fa86b`. Lues dans leur détail
+(`ecarts`, « L'étude de la refonte et le dépôt : les écarts relevés ») :
+
+- **M30 à M33 sont en production** depuis le 2026-12-04 — l'étude croyait M33 « conçue, non
+  construite ». M38, M41 et M42 redessinent du livré ; chaque épique dit, item par item, ce
+  qu'elle reprend.
+- **`basculerSiBesoin` et `reprise:simuler`**, modèles cités pour M37, ont quitté le dépôt le
+  2026-12-15 ; ils se lisent sur la branche `ancien-systeme`.
+- **M49.2 est en partie livré** par `b87e34b`.
+- **Les quatre captures de Google** sont au dépôt en l'état, sur l'accord du dirigeant :
+  l'adresse du développeur de l'application se lit sur deux d'entre elles.
+
+## Journal
+
+### 2026-12-17 — Temps 1 : organiser le dépôt
+
+Deux commits, aucun code. Le premier porte M12.13 seul : la ligne attendait dans l'arbre et n'a
+rien à voir avec la refonte. Le second dépose l'étude, inscrit ses décisions dans `ecarts`, crée
+les quinze épiques, met le tableau d'ordre à l'état réel (M49.6), ouvre ce sprint et pose le
+renvoi dans `CLAUDE.md`. M35.1 et M49.6 sont livrés par lui. Rien n'est poussé.

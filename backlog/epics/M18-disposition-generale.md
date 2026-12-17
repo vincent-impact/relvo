@@ -49,3 +49,14 @@ par jour.
 
 ⚠️ **Le relief ne s'étend pas.** Le bouton Relvo est le seul objet en relief. Si une tuile ou un
 panneau en hérite « pour l'harmonie », on perd « ce qui brille, c'est Relvo ».
+
+## Ce que la refonte en fait
+
+Décidé du 2026-12-15 au 2026-12-17 (`ecarts`, « Le dock retrouve ses libellés », « Le menu
+devient une page », « L'accueil en trois cases… »). Livrée, cette disposition reste en
+production jusqu'à la mise en service de la refonte, qui remplace : le dock (M18.1) et le
+header (M18.3) par [M35](M35-socle-de-la-refonte.md) ; le menu latéral (M18.2) et l'Usage
+(M18.8) par [M44](M44-parametres-assistant-contacts.md) ; l'accueil en quatre zones (M18.4) et
+le Calendrier (M18.5) par [M38](M38-tache-et-accueil.md) ; le Bilan (M18.6) par
+[M47](M47-bilan.md). Les questions de Relvo (M18.9) et la notification (M18.11) restent. Le
+premier avertissement ci-dessus tient toujours : l'accueil reste un calcul.

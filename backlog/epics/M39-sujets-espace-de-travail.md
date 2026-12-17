@@ -1,0 +1,44 @@
+# M39 — Sujets, l'espace de travail
+
+**Objectif** — une seule liste où l'on traite tout, filtrée vite. **Dépendances** : M36, M38.
+**Débloque** M40.
+
+**Pourquoi.** La vue Dossiers fait doublon avec les Activités, et trois niveaux retirent à la
+page sa capacité opérationnelle. Décisions : `ecarts`, « Sujets : En cours, Terminés,
+Corbeille », « Sujets pour travailler, Activités pour construire ». Étude :
+[`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §4.3.
+Planches : `S-*`, `W-*`.
+
+**Ce qui ne change pas.** Tous les sujets sont chargés. « Nouveau » est borné à sept jours et
+« a bougé » se dérive des tâches (`domain/queries.ts`, `aBouge`). Un sujet créé par le dirigeant
+n'est ni nouveau ni allumé. Le nettoyage efface, jamais un geste (`04` §11) — sauf le geste que
+M39.7 ajoute, voir « Écarts ».
+
+**Ce qu'elle remplace.** M28, livrée : la page à deux vues et son interrupteur (M28.1), la vue
+Dossiers en cartes et sa pastille de ce qui a bougé, l'ajout en fin de branche (M28.2), le
+glisser d'un sujet dans un dossier (M28.3). Le rangement d'un sujet passe par sa fiche (M40.7) ;
+la construction des dossiers par M45.
+
+| #      | Item | Fait quand | État |
+| ------ | ---- | ---------- | ---- |
+| M39.1  | **Une seule vue, la liste** ; la vue Dossiers et l'interrupteur disparaissent | `/fil?vue=` n'existe plus | ⬜ |
+| M39.2  | **Les pastilles d'activité** en tête ; la liste et les compteurs suivent ; masquées avec une seule activité | `W-Liste-Activite`, `W-Seule` | ⬜ |
+| M39.3  | **Trois cases En cours · Terminés · Corbeille**, des totaux | Les compteurs suivent l'activité et les filtres | ⬜ |
+| M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | ⬜ |
+| M39.5  | **La recherche « Contact, sujet ou dossier »** et les **filtres** (contact, dossier, état) ; le filtre Dossier seulement quand une activité est choisie ; un dossier trouvé vient avec son activité | `W-Filtres*`, `W-Recherche*`, `W-Contact`, `W-Dossier` | ⬜ |
+| M39.6  | **Les gestes sur En cours** : à droite terminer, à gauche corbeille, annulables ; confirmation s'il reste des tâches, qui dit combien | `S-Geste-*` | ⬜ |
+| M39.7  | **Terminés** : remettre en cours ; supprimer pour de bon, toujours confirmé | `S-Termines*` | ⬜ — voir « Écarts » |
+| M39.8  | **La corbeille à trente jours** : la ligne dit les jours restants ; l'effacement suit les règles de conservation (`04` §11, `domain/nettoyage.ts`) | La simulation du nettoyage et l'écran disent la même chose | ⬜ |
+| M39.9  | **Créer un sujet** : intitulé, activité, puis dossier de cette activité, interlocuteur, urgence | `S-Creer-Sujet*` | ⬜ |
+| M39.10 | **Les états vides** : aucun sujet, aucun terminé, corbeille vide | `S-Liste-Vide`, `S-Termines-Vide`, `S-Corbeille-Vide` | ⬜ |
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **« Supprimer pour de bon » est un geste qui efface**, là où le dépôt pose « le nettoyage
+  efface, jamais un geste » (`04` §11, `CLAUDE.md`). La planche `S-Termines*` dira si le geste
+  efface aussitôt ou envoie à la corbeille pour trente jours ; dans le premier cas, la règle de
+  `04` §11 se récrit avec M39.7 — **à confirmer au moment de construire**.
+- **Les états « En attente » et « À terminer ? »** n'ont pas de définition dans l'étude au-delà
+  de leur couleur. « À terminer ? » se rattache à M40.4 (tout est fait, Relvo propose de
+  terminer) ; « En attente » est à lire sur `S-Formes` et à rapprocher de ce que le domaine
+  dérive déjà.

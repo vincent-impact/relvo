@@ -58,6 +58,11 @@ Ces fichiers décrivent **l'état actuel du projet, jamais son histoire**.
 Voir le **dernier fichier de [`backlog/sprints/`](backlog/sprints/)** — par date de création,
 pas par ordre alphabétique. Lire son démarrage à froid en premier.
 
+**Une refonte est en cours de construction** (M35 à M49) : son étude, qui est aussi sa feuille
+de route, est [`backlog/etudes/refonte/README.md`](backlog/etudes/refonte/README.md). ⚠️ Tant
+qu'elle n'est pas livrée, ce fichier et `conception/` décrivent **l'application d'aujourd'hui** ;
+ses planches (`maquettes/`) font foi sur le rendu et ne se buildent pas.
+
 ## Architecture
 
 **Déployable unique** : `apps/web`, une application Next.js fullstack — interface, API, auth,

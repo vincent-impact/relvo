@@ -1,0 +1,58 @@
+# M38 — La tâche et l'accueil
+
+**Objectif** — que l'accueil dise ce qu'il y a à faire, et que la tâche se lise d'un coup d'œil
+partout. **Dépendances** : M35, M36. **Débloque** M39, M40, M42, M47.
+
+**Pourquoi.** Retours clients : trop d'écrans, des boutons trop gros, des options redondantes
+sur la tâche. Décisions : `ecarts`, « L'accueil en trois cases, le calendrier sous
+« Aujourd'hui » », « Une tâche a toujours une activité, et une seule action ». Étude :
+[`etudes/refonte/`](../etudes/refonte/README.md) — `refonte-specifications.md` §4.2, §5.
+Planches : `V-*`.
+
+**Ce qui ne change pas.** Une tâche peut n'avoir aucun sujet (invariant n° 32). « En retard »
+se dérive de la date. Le déplacement d'une tâche d'un jour à l'autre. Aucune suggestion générée
+par le modèle sur l'accueil : il reste un calcul (M18). Le brief du matin et sa notification.
+
+**Ce qu'elle reprend.** **M33, livrée et en production depuis le 2026-12-04** — l'étude la
+croyait « conçue, non construite ». M38 redessine donc du livré, item par item :
+
+- M33.1, la feuille d'une tâche → **M38.3** : elle perd son en-tête ciel et ses deux tuiles, et
+  « Décider et répondre » devient l'une des trois actions de M38.2.
+- M33.2, les trois indicateurs du Calendrier → **M38.5** : les mêmes trois, sur l'accueil.
+- M33.3, « À faire » en liste → **M38.7**.
+- M33.4, la tâche sans sujet située par sa conversation → **M38.1** : la ligne montre le contact
+  en texte, plus le nom de la conversation ni son canal.
+- M33.5, le brief et l'échange → **M38.12**.
+
+Elle remplace aussi l'accueil en quatre zones de M18.4 (invariant n° 34) et le Calendrier de
+M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
+
+| #      | Item | Fait quand | État |
+| ------ | ---- | ---------- | ---- |
+| M38.1  | **La ligne d'une tâche** : liseré à la couleur de l'activité ; intitulé avec la date ou l'heure à sa droite ; dessous le sujet en badge (teinte de l'activité, icône du dossier) ou le contact en texte, l'ancienneté, et le lien « Répondre › » ou « Décider › ». Un seul composant pour toutes les pages (invariant n° 31) | `V-Tache-Formes` est reproduite ; la zone de toucher du lien fait 44 px | ⬜ |
+| M38.2  | **Une tâche, une action** : dérivée de son état — ouvrir le message, décider, répondre ; aucune pour une tâche ajoutée à la main. Après le choix dans la conversation, elle devient « Répondre » | La règle est une fonction pure, testée sur les quatre cas | ⬜ |
+| M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | ⬜ |
+| M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | ⬜ |
+| M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | ⬜ |
+| M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | ⬜ |
+| M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | ⬜ |
+| M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | ⬜ |
+| M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | ⬜ |
+| M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
+| M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | ⬜ — les parcours sont M46 |
+| M38.12 | **Le brief du matin et l'échange connaissent la nouvelle tâche** (activité, action unique, tâche sans sujet) | La notification et les outils de l'échange disent la même chose que l'écran | ⬜ |
+
+**Écarts relevés à l'enregistrement** (2026-12-17) :
+
+- **Ce que l'accueil en quatre zones portait et que les trois cases ne portent plus** :
+  « dernières nouvelles » (le résumé calculé depuis le dernier passage), « activité » sur sept
+  jours, et « en attente de vous » — une carte par sujet ou par conversation qui attend. L'étude
+  les retire sans dire où va « en attente de vous ». L'**invariant n° 36** donne à une question
+  de Relvo « la ligne de l'accueil » : avec M38.5 elle n'y est plus (seul le bouton du dock la
+  porte, M43.6) — à récrire avec le n° 34.
+- **L'enregistrement immédiat** de la feuille (M33.1 : chaque changement s'enregistre aussitôt,
+  sans bouton) n'est pas dit par l'étude : gardé, sauf si une planche `V-Tache-Feuille*` montre
+  le contraire.
+- **La liste « À faire »** est longue en production (63 tâches sans date par compte en médiane,
+  320 au plus, le 2026-12-01) : M33.3 en montrait trente puis dépliait. `V-AFaire-Beaucoup` fait
+  foi sur ce que devient ce repli.
