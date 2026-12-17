@@ -66,6 +66,8 @@ export type FolderNode = {
   name: string;
   slug: string;
   parentId: string | null;
+  /** L'activité d'un dossier à un niveau (M36.2) ; nulle dans l'ancien arbre. */
+  activityId?: string | null;
   isDefault: boolean;
   isActive: boolean;
   color: string | null;
@@ -81,6 +83,7 @@ export async function loadFolderTree(db: TenantDb | Tx): Promise<FolderTree> {
       name: true,
       slug: true,
       parentId: true,
+      activityId: true,
       isDefault: true,
       isActive: true,
       color: true,
@@ -316,6 +319,13 @@ function resoudrePere(tree: FolderTree, parentId: string | null | undefined) {
     : [...tree.values()].find((f) => f.isDefault);
   if (!pere) {
     throw new DomainError("NOT_FOUND", "Dossier parent introuvable.");
+  }
+  // Un dossier d'une activité est à un seul niveau (M36.2).
+  if (pere.activityId) {
+    throw new DomainError(
+      "VALIDATION",
+      "Un dossier d'une activité ne contient que des sujets.",
+    );
   }
   return pere;
 }

@@ -205,3 +205,12 @@ créer, renommer, recolorer, dire ou retirer le métier, réordonner — chaque 
 Un nom par compte, une couleur de la palette, un rang sans trou ; onze tests d'intégration.
 La palette est celle de la planche `B-Activite-2` (huit couleurs), le métier un texte libre.
 `02-modele-donnees.md` porte l'entité.
+
+### 2026-12-17 — M36.2 : le dossier à un niveau
+
+Un dossier porte son activité, et alors il n'a ni père ni fils : une vérification et un trigger
+le refusent en base, le domaine le dit en clair. Créer, renommer, changer d'icône, glisser dans
+une autre activité, supprimer (les sujets restent, « sans dossier »). L'ancien arbre vit à
+côté, sans mélange, jusqu'à la migration des comptes. Invariant n° 16 périmé, récrit sous le
+n° 41 ; `02` porte les deux mondes et les deux nouvelles contraintes, que le test du catalogue
+tient. Onze tests.

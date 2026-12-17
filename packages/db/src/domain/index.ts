@@ -15,6 +15,7 @@ export * from "./events";
 export * from "./reference";
 
 export * from "./activities";
+export * from "./activity-folders";
 export * from "./folders";
 export * from "./knowledge";
 export * from "./contacts";

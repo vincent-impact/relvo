@@ -348,10 +348,7 @@ mot dit ce que le geste fait vraiment.
 
 **Dossiers et connaissances**
 
-16. Un `Folder` est un **dossier de la mémoire de Relvo** — un dossier a un **père**, les
-    dossiers s'emboîtent sur une profondeur bornée, et une instruction ou un document donnés à un
-    père valent pour tous ses fils —, présenté par sa **description** (celle que Relvo lit pour
-    ranger) puis quatre onglets : Dossiers / Sujets / Instructions / Connaissances.
+16. *Périmé — voir le n° 41.*
 17. Le dossier **« Général »** est auto-créé, **purement documentaire**, **non supprimable**, est
     la **racine** de l'arbre, et ne contient **jamais** de sujet.
 18. Un `KnowledgeDocument` est soit un **Document** — une **connaissance** pour le dirigeant,
@@ -417,3 +414,8 @@ mot dit ce que le geste fait vraiment.
 40. **Cinq places dans la barre d'onglets** : Accueil, Sujets, Relvo au centre, Conversations,
     Paramètres. Une entrée ne s'ajoute pas à la barre, elle en remplace une ; ce qu'on ouvre
     moins d'une fois par jour n'y a pas sa place.
+41. **Activité › Dossier › Sujet, deux niveaux fixes.** Une **activité** est ce que le
+    dirigeant mène — une entreprise, un magasin, une association, sa vie personnelle — et
+    c'est elle qui porte la **couleur**. Un **dossier** appartient à une activité, porte un nom
+    et une **icône**, et ne contient que des sujets : il n'y a pas de dossier dans un dossier.
+    Il est **facultatif** : « sans dossier » est un état normal, dans chaque activité.

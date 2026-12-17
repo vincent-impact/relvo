@@ -420,7 +420,8 @@ model Activity {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  folders Folder[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -449,10 +450,18 @@ model Folder {
   // un test. Un dossier ne se supprime jamais avec ses fils : le domaine les
   // remonte chez le père avant (Restrict).
   parentId    String?  @map("parent_id") @db.Uuid
+  // L'ACTIVITÉ (M36.2) : un dossier qui en a une n'a PAS de père — il est à
+  // un seul niveau et ne contient que des sujets (contrainte
+  // `folders_un_niveau`, trigger `folders_un_niveau_dans_l_arbre`). Nulle sur
+  // un dossier de l'ancien arbre, tant que son compte n'est pas passé aux
+  // activités. Une activité ne se supprime jamais avec ses dossiers : le
+  // domaine les envoie ailleurs avant (Restrict).
+  activityId  String?  @map("activity_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   account            Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  activity           Activity?           @relation(fields: [activityId], references: [id], onDelete: Restrict)
   parent             Folder?             @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
   children           Folder[]            @relation("FolderTree")
   subjects           Subject[]
@@ -463,6 +472,9 @@ model Folder {
   // Slug unique PAR PÈRE (M23.1) : « Montpellier » peut vivre sous Franchises
   // et sous Fournisseurs.
   @@unique([accountId, parentId, slug])
+  // … et unique PAR ACTIVITÉ (M36.2) : deux activités peuvent avoir chacune
+  // leur dossier « Clients ».
+  @@unique([activityId, slug])
   @@index([accountId])
   @@index([parentId])
   @@map("folders")

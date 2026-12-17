@@ -126,21 +126,24 @@ journalisée.
 
 ## Folder
 
-Un **dossier** : conteneur métier qui regroupe les sujets d'un périmètre, les documents de
-connaissance qui servent à les traiter, et les messages classés dans ce dossier à la réception.
+Un **dossier** : ce qui regroupe des sujets à l'intérieur d'une activité.
 
-Porte un nom, un identifiant lisible, une description, et deux clés de présentation — couleur et
-icône — **nullables**, avec repli sur un mapping dérivé de l'identifiant lisible.
+**Un dossier appartient à une activité, à un seul niveau.** Il porte son **activité**, un nom,
+un identifiant lisible — unique **par activité** : deux activités peuvent avoir chacune leur
+« Clients » — et une **icône**, nullable. Il n'a **pas de couleur** : elle est à l'activité. Il
+n'a **ni père ni fils** — il ne contient que des sujets —, et c'est la base qui le garantit,
+par une vérification et un trigger (dernière section). Une activité ne se supprime pas en
+emportant ses dossiers : la clé le refuse, le domaine les envoie ailleurs avant.
 
-**Les dossiers forment un arbre.** Chaque dossier porte son **père** ; seul « Général » n'en a
-pas — c'est la racine, et une contrainte de base le garantit. L'identifiant lisible est unique
-**par père**, pas par compte : deux dossiers de même nom peuvent vivre sous deux pères. La
-profondeur est bornée par un test du domaine, jamais par la base. La **chaîne** d'un dossier —
-de la racine à lui — est ce que lit la couche Domaine du contexte (`05 §10.1`) ; son
-**premier niveau** sous Général est ce que lisent le Calendrier et ses pastilles. La **portée**
-d'un dossier est lui et ses fils, jamais un frère : un contact, un canal ou une question qui
-cite un dossier citent aussi tout ce qu'il contient. Le père d'un dossier ne se supprime pas
-en cascade : le comportement de la suppression fait foi dans `04 §10`.
+**L'ancien arbre vit à côté, le temps que chaque compte passe aux activités.** Un dossier sans
+activité est un dossier de cet arbre : il porte un **père** — seul « Général », la racine,
+n'en a pas —, une description, une couleur et une icône nullables, et son identifiant lisible
+est unique **par père**. La profondeur de l'arbre est bornée par un test du domaine. La
+**chaîne** d'un dossier — de la racine à lui — est ce que lit la couche Domaine du contexte
+(`05 §10.1`) ; son **premier niveau** sous Général est ce que lisent le Calendrier et ses
+pastilles. La **portée** d'un dossier est lui et ses fils, jamais un frère. Un dossier est
+donc **soit dans l'arbre, soit dans une activité**, jamais les deux, et rien ne se range d'un
+monde dans l'autre. Le comportement de la suppression fait foi dans `04 §10`.
 
 `is_default` marque le dossier **« Général »**, auto-créé à la création du compte.
 
@@ -816,7 +819,9 @@ que le test lit.
 | `messages_search_vector` | `messages` | trigger : le vecteur plein texte d'un message (objet, nom de l'expéditeur, texte brut borné ; dictionnaire français, chaque texte indexé tel quel **et** sans accents) est tenu à chaque écriture — le code ne l'écrit jamais ; c'est lui que lit la recherche de l'échange |
 | `messages_rattachement` | `messages` | trigger : la preuve d'un rattachement (chemin, lien cité ou chose commune) suit le sujet du message — toute écriture qui change ce sujet sans la récrire l'efface, y compris l'effacement du sujet |
 | `relvo_questions_scope_target_check` | `relvo_questions` | vérification : une question a exactement une cible, celle de sa portée |
-| `folders_parent_requis` | `folders` | vérification : seul le dossier « Général » n'a pas de père — tout autre dossier est rangé dans l'arbre |
+| `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — il a un père, ou une activité ; seul « Général » n'a ni l'un ni l'autre |
+| `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père, et n'est pas « Général » |
+| `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — on ne range rien sous lui, et un dossier qui a des fils n'entre pas dans une activité |
 | `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |
 
 ### Comment cette liste reste vraie

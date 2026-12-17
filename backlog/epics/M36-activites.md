@@ -25,7 +25,7 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
 | M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | 🟡 sur la branche — l'entité, son domaine et ses tests ; « un compte en a au moins une » se tient à la suppression (M36.9) et à la création du compte (M46.4, M37), voir « Écarts » |
-| M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | ⬜ |
+| M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | 🟡 sur la branche — le dossier d'activité, ses refus en base, l'invariant n° 41 ; « sans dossier » se lit avec M36.3, qui donne son activité au sujet |
 | M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | ⬜ |
 | M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | ⬜ |
 | M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | ⬜ |
@@ -57,6 +57,14 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   texte libre. **Reste ouvert dans M36.12** : les dossiers types de chaque métier, et ce que
   devient à la migration une couleur de dossier que la palette n'a pas — rouge, vert, prune,
   ambre (M37 : « une activité garde sa couleur »).
+- **Deux mondes de dossiers, sans mélange, jusqu'à M37.8** (M36.2). Un dossier est soit dans
+  l'ancien arbre (un père), soit dans une activité (pas de père) : la base refuse tout le
+  reste, et rien ne se range d'un monde dans l'autre. Le domaine des activités a ses fonctions
+  (`domain/activity-folders.ts`) ; celles de l'arbre (`domain/folders.ts`) ne changent pas.
+- **Supprimer un dossier d'activité qui porte des instructions ou des connaissances est
+  refusé** (M36.2) — la base les effacerait avec lui, et leur domicile n'est pas tranché
+  (M36.13). Ses sujets, eux, redeviennent « sans dossier ». La **description** d'un dossier
+  n'est pas reprise par le dossier d'activité : même question, même item.
 - **« Un compte a au moins une activité » ne se pose pas en base** (M36.1). Un compte neuf n'en
   a aucune entre son inscription et le parcours « Créer une activité » (M46.4), un compte
   existant aucune avant sa migration (M37). La règle se tient donc à deux endroits : on ne
