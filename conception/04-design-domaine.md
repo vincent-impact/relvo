@@ -676,7 +676,14 @@ ajustement qui ne désigne rien est refusé.
 La règle est pure (`domain/migration-regle.ts`) : elle ne lit que l'instantané et les
 ajustements, si bien que la simulation et le passage calculent le même plan.
 
-**Un passage se simule d'abord.** La simulation lit le compte et rend le **relevé** du
+**Un compte s'analyse avant de se passer.** Son organisation est lue en entier — l'arbre de
+ses dossiers et ce que chacun porte, ce que le dirigeant y a écrit, ses boîtes et où vont leurs
+sujets, ce que la règle ferait seule — et une **carte** en est proposée : ce à quoi son
+organisation devrait ressembler en activités. L'analyse se fait compte par compte, hors du
+produit ; elle ne lit aucun message, et les titres des sujets seulement quand le dirigeant
+l'accorde. Le dirigeant valide ou corrige la carte : elle devient les ajustements du compte.
+
+**Puis le passage se simule.** La simulation lit le compte et rend le **relevé** du
 rangement — les activités, leurs dossiers, la part des sujets de chaque boîte par activité, ce
 qui se range par défaut, ce qui ne passe pas — sans rien écrire. Il nomme des dossiers et des
 boîtes, jamais un sujet ni un contact. C'est en le lisant que le dirigeant décide des

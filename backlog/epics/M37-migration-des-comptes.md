@@ -23,6 +23,7 @@ le passage est une méthode du domaine, journalisée.
 | M37.6 | **Le filet** : le cron du matin migre les comptes qui ne se sont pas ouverts | Aucun compte ne reste dans l'ancien modèle après le passage | 🟡 sur la branche — **redéfini le 2026-12-17** : le filet ne migre personne, il **relève** les comptes qui restent à passer (`comptesAPasser`) : le cron du matin les compte, `activites:a-passer` les liste. Voir « Écarts » |
 | M37.7 | **Le parcours « Ce qui change » s'ouvre** à la première connexion d'un compte migré (construit en M46.9) et reçoit de la migration ses activités et ses boîtes à vérifier | Le parcours montre les vraies activités du compte | ⬜ |
 | M37.8 | **Le retrait de l'ancien arbre** : colonnes, chemins « Clients › Franchises », glisser d'un dossier dans un autre, vue Dossiers. Après le passage de tous les comptes | Le dépôt ne connaît plus de dossier à père | ⬜ |
+| M37.9 | **L'analyse d'un compte avant son passage** : `activites:analyser <e-mail>` sort le dossier d'analyse — l'arbre et ce que chaque dossier porte, ce que le dirigeant y a écrit, les boîtes et où vont leurs sujets, ce que la règle ferait — d'où l'IA propose, dans la session de travail, la **carte** de l'organisation du compte en activités. La carte validée devient le fichier d'ajustements | Chaque compte a sa carte, validée par le dirigeant, avant d'être passé | 🟡 sur la branche — **demandé par le dirigeant le 2026-12-17**. La commande est construite et essayée sur le jeu de démonstration ; **aucun compte réel n'est analysé**. Les ajustements s'étendront selon ce que les cartes demandent |
 
 **À trancher avant de construire.**
 
@@ -37,6 +38,15 @@ le passage est une méthode du domaine, journalisée.
   la couleur n'est pas dans la palette prend **la plus proche**.
 
 **Écarts relevés à la construction** :
+
+- **L'analyse par l'IA n'était pas prévue** (M37.9) — ni par l'étude, ni par ce qui était
+  construit : la simulation rendait des agrégats, et le dirigeant en tirait seul les
+  ajustements. Le dossier d'analyse porte ce que le relevé taisait : les descriptions, le texte
+  des instructions, la répartition des sujets de chaque boîte par dossier principal, et, sur
+  accord, les titres des sujets. Il s'écrit hors du dépôt.
+- **Les trois ajustements ne suffiront sans doute pas à une carte** (M37.9, M37.4) : faire
+  d'un sous-dossier une activité, répartir un dossier principal entre deux activités, renommer
+  un dossier ne se disent pas encore. Ils s'ajouteront quand une carte validée les demandera.
 
 - **Une seule transaction, pas une par étape** (M37.5). L'item prévoyait une transaction par
   étape et une reprise en cas d'échec. Un sujet ou une tâche sans activité est impossible dès

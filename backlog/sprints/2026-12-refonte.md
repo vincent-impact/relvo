@@ -14,8 +14,10 @@
 > de démonstration, que la migration a fait passer — ; et les dossiers types par métier
 > (M36.12), ouverts, qui ne bloquent que M46.4. **M37, la migration des comptes, a ses outils** :
 > l'instantané (M37.1), la règle et ses ajustements (M37.2, M37.4), la simulation (M37.3), le
-> passage (M37.5), le relevé de ce qui reste à passer (M37.6). **Aucun compte réel n'est simulé
-> ni passé** : chaque passe se décide avec le dirigeant. Restent M37.7 (après M46.9) et M37.8
+> passage (M37.5), le relevé de ce qui reste à passer (M37.6), et le dossier d'analyse d'où se
+> propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
+> passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
+> le dirigeant. Restent M37.7 (après M46.9) et M37.8
 > (le retrait de l'ancien arbre, après le passage de tous). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
@@ -375,3 +377,14 @@ activité, plus aucun dossier hors activité ; les dix-neuf pages de l'applicati
 Un compte est à passer tant qu'il a un dossier de l'arbre. `comptesAPasser` les relève, du plus
 chargé au moins chargé ; le cron du matin en journalise le compte, `activites:a-passer` les
 liste. Aucun des deux ne migre : le filet prévu par l'étude est devenu un relevé.
+
+### 2026-12-17 — M37.9 : le dossier d'analyse d'un compte
+
+Demandé par le dirigeant au compte rendu de M37 : avant tout passage, chaque compte est analysé
+par l'IA, dans la session de travail, qui propose la carte de son organisation en activités.
+`activites:analyser <e-mail> --sortie <fichier>` en sort la matière — l'arbre et ce que chaque
+dossier porte, les descriptions et les instructions, les boîtes et où vont leurs sujets, ce que
+la règle ferait seule ; `--titres` y ajoute les titres des sujets. Rien n'est écrit en base, le
+fichier s'écrit hors du dépôt. Rendu vérifié sur l'instantané gardé du jeu de démonstration.
+Les ajustements restent les trois d'origine : ils s'étendront selon les cartes.
+

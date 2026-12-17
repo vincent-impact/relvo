@@ -22,6 +22,7 @@
     "contacts:rendre-noms": "node --env-file=.env.local --import tsx scripts/contacts/rendre-noms.ts",
     "contacts:fondre": "node --env-file=.env.local --import tsx scripts/contacts/fondre.ts",
     "nettoyage:simuler": "node --env-file=.env.local --import tsx scripts/nettoyage/simuler.ts",
+    "activites:analyser": "node --env-file=.env.local --import tsx scripts/activites/analyser.ts",
     "activites:simuler": "node --env-file=.env.local --import tsx scripts/activites/simuler.ts",
     "activites:migrer": "node --env-file=.env.local --import tsx scripts/activites/migrer.ts",
     "activites:a-passer": "node --env-file=.env.local --import tsx scripts/activites/a-passer.ts",

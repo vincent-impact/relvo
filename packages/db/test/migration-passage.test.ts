@@ -10,6 +10,7 @@ import {
   createSubject,
   createTask,
   dernierInstantane,
+  lireTitresDesSujets,
   migrerLeCompte,
   prisma,
   simulerLeRangement,
@@ -369,5 +370,30 @@ describe("comptesAPasser", () => {
       sujets: 5,
       boites: 1,
     });
+  });
+});
+
+describe("lireTitresDesSujets", () => {
+  it("rend les titres des sujets du compte, et d'eux seuls — pour l'analyse, sur demande", async () => {
+    const c = await decor("passage-d1@relvo.test");
+    const autre = await decor("passage-d2@relvo.test");
+
+    const titres = await lireTitresDesSujets(c.db);
+
+    expect(titres.map((t) => t.titre).sort()).toEqual([
+      "Bail d'Épinay",
+      "Embauche d'un commis",
+      "Palette bloquée",
+      "Planning de mars",
+      "Séance de janvier",
+    ]);
+    expect(titres.find((t) => t.id === c.sujets.rh.id)).toMatchObject({
+      titre: "Planning de mars",
+      etat: "open",
+    });
+    expect(titres.map((t) => t.id)).not.toContain(autre.sujets.rh.id);
+    // L'instantané, lui, n'en porte aucun.
+    const { instantane } = await simulerLeRangement(c.db);
+    expect(JSON.stringify(instantane)).not.toContain("Planning de mars");
   });
 });

@@ -3106,6 +3106,35 @@ et quand aucune preuve ne départage, la première activité de la boîte, dans 
 dirigeant. Ce qui guide le choix d'un **dossier** dans l'activité est son nom : la description
 d'un dossier n'est pas reprise.
 
+### Chaque compte est analysé avant d'être passé : une carte d'abord
+
+**`tranché`** par le dirigeant · Le 2026-12-17, au compte rendu de l'épique M37. Avant tout
+passage individuel, **chaque compte est analysé, un par un, par l'IA, dans la session de
+travail** — pas dans le produit : elle propose une première **carte** de ce à quoi devrait
+ressembler l'organisation de l'utilisateur après la migration. Cette carte oriente largement
+le passage du compte.
+
+Ce que cela ajoute à ce qui était construit, qui supposait que le dirigeant lise seul le relevé
+de la simulation et en tire les ajustements :
+
+- **Un dossier d'analyse par compte** (M37.9) : l'arbre des dossiers et ce que chacun porte, ce
+  que le dirigeant y a écrit (descriptions, instructions), les boîtes et où vont leurs sujets,
+  ce que la règle ferait sans ajustement. Le relevé de la simulation, fait d'agrégats, n'y
+  suffisait pas.
+- **L'ordre d'un passage** : dossier d'analyse → carte proposée → le dirigeant la valide ou la
+  corrige → elle devient le fichier d'ajustements → simulation → passage.
+- **Les ajustements suivront les cartes** : ils ne savent dire aujourd'hui que trois choses (un
+  dossier principal entre dans une activité, une boîte ne sert que telles activités, un nom).
+  Ce qu'une carte validée demandera de plus s'y ajoutera à ce moment-là, plutôt que d'être
+  deviné avant d'avoir vu un compte réel.
+
+**Reste à dire par le dirigeant, compte par compte** : si l'analyse peut lire les **titres des
+sujets** (`--titres`). Ils viennent du courrier ; sans eux, la carte se propose sur les seuls
+noms de dossiers, instructions et comptes.
+
+Le dirigeant n'a pas contredit, à ce même compte rendu, la lecture « le passage se fait par
+script, rien ne migre de soi-même » de l'entrée ci-dessous.
+
 ### La migration se fait compte par compte, au cas par cas — quatre réponses
 
 **`tranché`** par le dirigeant · Le 2026-12-17, au compte rendu de l'épique M36. Ces réponses

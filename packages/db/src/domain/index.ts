@@ -23,6 +23,7 @@ export * from "./rangement-activite";
 export * from "./migration-instantane";
 export * from "./migration-regle";
 export * from "./migration-passage";
+export * from "./migration-analyse";
 export * from "./folders";
 export * from "./knowledge";
 export * from "./contacts";
