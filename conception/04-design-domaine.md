@@ -643,6 +643,38 @@ nouveau, ni allumé.
 « Général », que toute la chaîne hérite ; elles se lisent et s'écrivent depuis l'échange, à
 côté de l'historique. « Général » ne se montre pas dans l'arbre : il ne range aucun sujet.
 
+### Le passage d'un compte aux activités
+
+Un compte construit dans l'arbre des dossiers passe au modèle « Activité › Dossier » par un
+**rangement** : une règle le propose, le dirigeant l'ajuste, et rien ne s'y devine.
+
+**Ce que la règle propose.** Un dossier **principal** — sous « Général » — devient une
+**activité**, à la couleur de la palette la plus proche de la sienne, la plus proche encore
+libre quand deux dossiers avaient la même. Ses sous-dossiers deviennent les **dossiers** de
+l'activité ; ce qui est plus profond **remonte** dans son dossier de second niveau. Les
+instructions et les connaissances d'un dossier, à tout niveau, rejoignent **l'activité**. Une
+boîte sert les activités de ses sujets rangés — à deux, elle est **partagée**, sans seuil ; à
+défaut, celles des dossiers que le dirigeant lui avait donnés. Un contact prend l'activité de
+son dossier habituel, sinon celle des boîtes où il a écrit, quand elles la disent seules. Un
+sujet **sans dossier** suit sa boîte ; si elle ne dit pas l'activité, son contact ; sinon il se
+range **par défaut** — là où sa boîte a le plus de sujets, sinon dans la première activité —,
+et le relevé du rangement le compte : c'est ce que le dirigeant regarde avant de valider.
+
+**Ce qui ne passe pas.** **« Général » disparaît**, ses instructions avec lui ; les descriptions
+des dossiers ne sont pas reprises, et les questions de Relvo qui tenaient à un dossier disparu
+tombent avec lui. L'instantané du compte les garde (`02-modele-donnees.md`).
+
+**Ce que le dirigeant ajuste, compte par compte.** Un dossier principal qui n'est pas une
+entreprise — « Personnel », « Fournisseurs » — **entre dans une activité** au lieu d'en devenir
+une : il y devient un dossier, et ses sous-dossiers y remontent ; l'activité est celle d'un
+autre dossier principal, ou naît du nom donné, et plusieurs dossiers peuvent s'y retrouver. Une
+**boîte** ne sert que les activités dites, quoi que disent ses sujets — c'est ainsi qu'on
+rassemble quand presque tout va dans la même. Une activité prend **un autre nom**. Un
+ajustement qui ne désigne rien est refusé.
+
+La règle est pure (`domain/migration-regle.ts`) : elle ne lit que l'instantané et les
+ajustements, si bien que la simulation et le passage calculent le même plan.
+
 ### RelvoQuestion
 
 Une question naît **ouverte** à l'ouverture d'un sujet par la lecture, ou à une étape de la prise en

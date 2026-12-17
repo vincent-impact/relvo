@@ -16,9 +16,9 @@ le passage est une méthode du domaine, journalisée.
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M37.1 | **L'instantané** de l'organisation d'un compte : arbre des dossiers (nom, couleur, père, instructions, connaissances), boîtes, rattachement de chaque sujet et de chaque contact. Gardé, relisible | L'instantané suffit à rejouer le rangement ; il est pris avant toute écriture | 🟡 sur la branche — la table, la lecture, la garde ; le passage qui le prend avant d'écrire est M37.5 |
-| M37.2 | **La règle de rangement**, pure, dans le domaine : dossier principal → activité (couleur gardée) ; sous-dossier → dossier ; niveaux plus profonds remontés ; instructions du dossier principal → activité ; boîte → activité de ses sujets, **partagée** si ses sujets sont dans deux dossiers principaux ; sujet sans dossier → activité de sa boîte ; contact → activité de son dossier par défaut ou de sa boîte | Tests sur des arbres types : un dossier par magasin avec sous-dossiers ; sept boîtes et sept dossiers ; un seul dossier ; aucun dossier | ⬜ [proposé] |
+| M37.2 | **La règle de rangement**, pure, dans le domaine : dossier principal → activité (couleur gardée) ; sous-dossier → dossier ; niveaux plus profonds remontés ; instructions du dossier principal → activité ; boîte → activité de ses sujets, **partagée** si ses sujets sont dans deux dossiers principaux ; sujet sans dossier → activité de sa boîte ; contact → activité de son dossier par défaut ou de sa boîte | Tests sur des arbres types : un dossier par magasin avec sous-dossiers ; sept boîtes et sept dossiers ; un seul dossier ; aucun dossier | 🟡 sur la branche [proposé] — la règle, pure, et ses tests sur les quatre arbres ; voir « Écarts » |
 | M37.3 | **La simulation** : `activites:simuler <e-mail>` n'écrit rien et sort, en agrégats, les activités prévues, leurs boîtes, les dossiers, ce qui reste sans destination. `--production` par le rôle en lecture seule | Les dix rapports sont relus par le dirigeant avant toute exécution | ⬜ |
-| M37.4 | **Les cas sans destination**, tranchés puis codés : dossier principal qui n'est pas une entreprise ; sujet sans dossier venu d'un WhatsApp partagé ; dossier « Général » ; seuil d'une boîte partagée | Chaque cas a une règle écrite et un test | ⬜ — **tranché le 2026-12-17** : au cas par cas, par des **ajustements** donnés au passage de chaque compte ; « Général » disparaît avec ses instructions ; une boîte est partagée dès deux activités, sans seuil |
+| M37.4 | **Les cas sans destination**, tranchés puis codés : dossier principal qui n'est pas une entreprise ; sujet sans dossier venu d'un WhatsApp partagé ; dossier « Général » ; seuil d'une boîte partagée | Chaque cas a une règle écrite et un test | 🟡 sur la branche — **tranché le 2026-12-17** : au cas par cas, par des **ajustements** donnés au passage de chaque compte (un dossier principal entre dans une activité, une boîte ne sert que telles activités, une activité change de nom) ; « Général » disparaît avec ses instructions ; une boîte est partagée dès deux activités, sans seuil. Chaque cas a son test |
 | M37.5 | **Le passage, par compte, à la première ouverture** : un à la fois, une transaction par étape, journalisé, repris en cas d'échec, sans retour ; l'utilisateur ne voit jamais l'état intermédiaire | Un compte migré deux fois donne le même résultat ; un échec laisse le compte utilisable | ⬜ — **redéfini le 2026-12-17** : le passage s'exécute compte par compte, **par script**, avec les ajustements que le dirigeant a décidés sur la simulation ; plus rien ne migre à l'ouverture. Voir « Écarts » |
 | M37.6 | **Le filet** : le cron du matin migre les comptes qui ne se sont pas ouverts | Aucun compte ne reste dans l'ancien modèle après le passage | ⬜ — **redéfini le 2026-12-17** : le filet ne migre personne, il **relève** les comptes qui restent à passer. Voir « Écarts » |
 | M37.7 | **Le parcours « Ce qui change » s'ouvre** à la première connexion d'un compte migré (construit en M46.9) et reçoit de la migration ses activités et ses boîtes à vérifier | Le parcours montre les vraies activités du compte | ⬜ |
@@ -35,6 +35,23 @@ le passage est une méthode du domaine, journalisée.
 - **M36.13** — **tranché le 2026-12-17** : les instructions et les connaissances d'un
   sous-dossier rejoignent l'activité de ce sous-dossier. De même : un dossier principal dont
   la couleur n'est pas dans la palette prend **la plus proche**.
+
+**Écarts relevés à la construction** :
+
+- **Ce que la règle décide et que l'étude ne disait pas** (M37.2). L'ordre des activités : celle
+  qui porte le plus de sujets d'abord — c'est elle qui reçoit ce que rien ne range (M36.6).
+  Deux dossiers principaux de la même couleur : le second prend la plus proche **encore
+  libre**. Un dossier sans couleur prend celle que son nom montrait à l'écran, sinon le neutre.
+  Une boîte sans sujet rangé sert les dossiers que le dirigeant lui avait donnés. Un compte
+  sans aucun dossier principal reçoit une activité « Mon activité », à nommer par ajustement.
+  Le métier d'une activité reste vide : rien ne le dit.
+- **Un sujet sans dossier qu'aucune preuve ne range va par défaut** (M37.2, M37.4) : là où sa
+  boîte a le plus de sujets, sinon dans la première activité. Le relevé les compte, pour que
+  le dirigeant juge avant le passage.
+- **« Rassembler » se dit de deux façons** (M37.4) : faire entrer un dossier principal entier
+  dans une autre activité, ou dire qu'une boîte ne sert qu'une activité. Déplacer seulement
+  les quelques sujets d'une boîte d'une activité dans une autre n'est pas un ajustement : cela
+  se fait après le passage, sujet par sujet.
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 

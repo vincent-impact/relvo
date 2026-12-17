@@ -332,3 +332,14 @@ L'organisation d'un compte se lit d'un coup (`lireInstantane`) : l'arbre des dos
 chaque sujet, de chaque tâche sans sujet, de chaque contact. Aucun message. Il se garde
 (`organisation_snapshots`), avec les ajustements décidés pour le compte ; le dernier fait foi.
 
+### 2026-12-17 — M37.2 et M37.4 : la règle de rangement d'un compte
+
+Pure (`domain/migration-regle.ts`) : de l'instantané et des ajustements du dirigeant à un
+plan — les activités et leur couleur la plus proche, les dossiers gardés et ce qui y remonte,
+les instructions qui rejoignent l'activité, les boîtes et leurs parts, les contacts, et ce qui
+n'a pas de dossier, rangé par sa boîte, son contact, ou par défaut. « Général » disparaît. Les
+ajustements portent les cas tranchés au cas par cas : un dossier principal entre dans une
+activité, une boîte ne sert que telles activités, une activité change de nom ; ce qui ne
+désigne rien est refusé. Vingt-deux tests sur les arbres décrits par le dirigeant ; le
+classement des couleurs proches est recalculé des teintes du rendu par un test.
+
