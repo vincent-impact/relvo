@@ -29,11 +29,11 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; rien n'appelle encore la création avec une activité (M36.6, M36.10, M40), voir « Écarts » |
 | M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; « déduite » (de la boîte du message) arrive avec M36.5 et M36.6, voir « Écarts » |
 | M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | 🟡 sur la branche — le lien, ses deux lectures, le signal ; l'écran qui le montre est M45.4, la réception qui le lit M36.6 |
-| M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ |
+| M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ à l'arrêt — la règle a deux cas que l'étude ne tranche pas, voir « À trancher » |
 | M36.7  | **Contact ↔ activités** : posées par Relvo d'après la messagerie où le contact écrit, corrigibles | Un contact vu sur deux boîtes d'activités différentes porte les deux | 🟡 sur la branche — le lien, la pose à la réception, la correction ; l'écran est M43, voir « Écarts » |
 | M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lira avec M36.6, l'échange avec M36.10, voir « Écarts » |
 | M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | 🟡 sur la branche [proposé] — le domaine et ses tests ; la feuille `A-Supprimer` est M45.8, voir « Écarts » |
-| M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ |
+| M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ après M37 — le banc d'essai de l'échange tourne sur le jeu de démonstration, qui n'a d'activités qu'une fois migré |
 | M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | 🟡 sur la branche — la projection commune, les listes qui la lisent, la palette du rendu ; la couleur des dossiers de l'ancien arbre part avec lui (M37.8), voir « Écarts » |
 | M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | ⬜ **[ouvert]** — la liste des métiers, leurs dossiers, la palette des couleurs |
 | M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ⬜ **[ouvert]** |
@@ -45,6 +45,14 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   l'invariant n° 18), et que deviennent les **instructions d'un sous-dossier**.
 - **M36.12** : la liste des métiers avec leurs dossiers types, et la palette des couleurs
   d'activité (les planches n'en montrent que trois : sarcelle, rose, bleu).
+- **M36.6**, la règle de rangement. Décidé : une boîte qui sert une activité y range tout ;
+  une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. **Deux cas
+  ne sont pas tranchés**, et la réception ne peut pas rester sans réponse devant eux :
+  1. sur une boîte partagée, le message dont **rien ne dit** l'activité (spéc. §2, « Ce que le
+     modèle ne dit pas encore », qui le pose pour WhatsApp) ;
+  2. une boîte qui **ne sert aucune activité** — signalée (M36.5) —, quand un message y arrive.
+  S'y ajoute ce qui guide le choix d'un **dossier** dans l'activité, maintenant que le dossier
+  n'a plus de description : lié à M36.13.
 
 **Écarts relevés à la construction** :
 

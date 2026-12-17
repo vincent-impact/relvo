@@ -2,12 +2,25 @@
 
 ## Démarrage à froid — à lire en premier
 
-> ▶ **Le dépôt est organisé, rien n'est construit** (2026-12-17). L'étude est dans
-> [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans `ecarts` (« La refonte :
-> activités, parcours, nouveau rendu » et les entrées qui la suivent), ses quinze épiques dans
-> `epics/M35-…` à `epics/M49-…`, leur ordre dans `product-backlog.md`. **`conception/` n'a pas
-> bougé** : il décrit l'application d'aujourd'hui, et il ne reçoit la refonte qu'à la livraison
-> de chaque comportement, sur la branche.
+> ▶ **Où on en est** (2026-12-17). Sur la branche `refonte`, jamais poussée : M35 (le rendu
+> Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — trois items
+> encore ouverts, qui attendent les écrans qui les remplacent), puis **M36, le modèle des
+> activités, à l'arrêt sur les décisions du dirigeant**. Construits et testés, sans écran :
+> l'activité (M36.1), le dossier à un niveau (M36.2), le sujet et la tâche qui portent leur
+> activité (M36.3, M36.4), le lien boîte ↔ activités (M36.5), contact ↔ activités (M36.7), les
+> instructions sur l'activité (M36.8), la suppression qui n'efface rien (M36.9), les couleurs
+> qui suivent l'activité (M36.11). **Restent** : la règle de rangement à la réception (M36.6),
+> qui bute sur un cas ouvert ; les outils de l'échange (M36.10), à construire quand un compte
+> local aura des activités — leur banc d'essai tourne sur le jeu de démonstration, que la
+> migration (M37) fera passer ; M36.12 et M36.13, ouverts. Le journal ci-dessous dit chaque
+> item ; l'épique dit ses écarts.
+>
+> ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
+> `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
+> ses quinze épiques dans `epics/M35-…` à `epics/M49-…`, leur ordre dans `product-backlog.md`.
+> `conception/` reçoit la refonte à la livraison de chaque comportement, sur la branche : les
+> deux mondes — l'ancien arbre des dossiers et les activités — y vivent côte à côte jusqu'au
+> retrait du premier (M37.8).
 >
 > ▶ **L'ordre.** M49 d'abord, **sur la branche principale** : elle ne dépend pas de la refonte.
 > Puis une branche longue, **`refonte`**, ouverte à partir de M35 : M35 → M36 (le verrou) → le
@@ -49,6 +62,7 @@ Dans l'ordre où cela bloque :
 | Ce qui bloque | Item | Bloque |
 | --- | --- | --- |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
+| Sur une boîte partagée, l'activité d'un message quand rien ne dit laquelle ; et sur une boîte qui ne sert aucune activité | M36.6 | la réception dans le monde des activités, la fin de M36 |
 | Les connaissances, les instructions et la description d'un sous-dossier | M36.13 | M37 |
 | La liste des métiers, leurs dossiers types, la palette des couleurs | M36.12 | M46.4 |
 | Les cas de migration sans destination ; un message reçu avant la migration | M37.4, M37.5 | la mise en production |
