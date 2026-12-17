@@ -830,6 +830,22 @@ l'identifiant visé, le jeton (unique), un type et une expiration.
 **Émettre un jeton invalide le précédent du même type pour la même adresse.** Sans cette règle,
 deux liens de réinitialisation coexistent et le plus ancien reste exploitable.
 
+## OrganisationSnapshot
+
+**L'instantané de l'organisation d'un compte**, pris avant son passage aux activités : l'arbre
+de ses dossiers — nom, couleur, père, description —, les instructions et les connaissances que
+chacun porte, ses boîtes, et le rattachement de chaque sujet, de chaque tâche sans sujet et de
+chaque contact. **Aucun message** : des dossiers, ce que le dirigeant a écrit pour eux, et des
+identifiants.
+
+Il existe pour trois raisons. **Rejouer le rangement** : la règle qui range un compte dans ses
+activités est pure et ne lit que lui, si bien que la simulation et le passage calculent le même
+plan. **Garder ce qui ne passe pas** : les instructions de « Général » et les descriptions des
+dossiers disparaissent avec l'arbre, et se relisent ici. **Dire d'où l'on vient**, si un
+rangement est contesté. La ligne garde aussi les **ajustements** décidés par le dirigeant pour
+ce compte, et le **bilan** du passage une fois appliqué. Une ligne par prise, jamais récrite ;
+elle part avec le compte.
+
 ## PendingFileDeletion
 
 **Outbox de suppression de fichiers.** Porte une clé d'objet en attente d'effacement dans le

@@ -375,26 +375,27 @@ model Account {
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
-  activities           Activity[]
-  channelActivities    ChannelActivity[]
-  contactActivities    ContactActivity[]
-  folders              Folder[]
-  relvoQuestions       RelvoQuestion[]
-  pushSubscriptions    PushSubscription[]
-  contacts             Contact[]
-  channels             Channel[]
-  messagingIdentities  MessagingIdentity[]
-  channelConfigs       ChannelConfig[]
-  channelCatchups      ChannelCatchup[]
-  conversations        Conversation[]
-  subjectConversations SubjectConversation[]
-  subjects             Subject[]
-  messages             Message[]
-  attachments          Attachment[]
-  tasks                Task[]
-  actions              Action[]
-  eventLogs            EventLog[]
-  knowledgeDocuments   KnowledgeDocument[]
+  activities            Activity[]
+  channelActivities     ChannelActivity[]
+  organisationSnapshots OrganisationSnapshot[]
+  contactActivities     ContactActivity[]
+  folders               Folder[]
+  relvoQuestions        RelvoQuestion[]
+  pushSubscriptions     PushSubscription[]
+  contacts              Contact[]
+  channels              Channel[]
+  messagingIdentities   MessagingIdentity[]
+  channelConfigs        ChannelConfig[]
+  channelCatchups       ChannelCatchup[]
+  conversations         Conversation[]
+  subjectConversations  SubjectConversation[]
+  subjects              Subject[]
+  messages              Message[]
+  attachments           Attachment[]
+  tasks                 Task[]
+  actions               Action[]
+  eventLogs             EventLog[]
+  knowledgeDocuments    KnowledgeDocument[]
 
   @@map("accounts")
 }
@@ -604,6 +605,30 @@ model ChannelActivity {
   @@index([accountId])
   @@index([activityId])
   @@map("channel_activities")
+}
+
+/// L'INSTANTANÉ de l'organisation d'un compte (M37.1), pris AVANT son passage
+/// aux activités : l'arbre de ses dossiers, leurs instructions, ses boîtes, le
+/// rattachement de chaque sujet et de chaque contact
+/// (`domain/migration-instantane.ts`). Il suffit à rejouer le rangement, et
+/// garde ce que le passage ne reprend pas — les instructions de « Général ».
+model OrganisationSnapshot {
+  id          String    @id @default(uuid()) @db.Uuid
+  accountId   String    @map("account_id") @db.Uuid
+  /// L'instantané lui-même (`InstantaneOrganisation`).
+  data        Json
+  /// Les ajustements que le dirigeant a décidés pour ce compte.
+  adjustments Json?
+  /// Le bilan du passage, en agrégats — nul tant qu'il n'est pas appliqué.
+  outcome     Json?
+  takenAt     DateTime  @default(now()) @map("taken_at")
+  /// Quand le rangement a été appliqué.
+  appliedAt   DateTime? @map("applied_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, takenAt])
+  @@map("organisation_snapshots")
 }
 
 // ─────────────────────────────────────────────────────────────

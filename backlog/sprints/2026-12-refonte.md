@@ -324,3 +324,11 @@ contact prend l'activité du sujet où son message est rangé, sur preuve.
 Banc d'essai (`eval:lecture --cas`) : un jeu de sept cas écrits pour une boîte partagée, 7 sur
 7 dans la bonne activité sur trois passes ; les douze cas de la lecture inchangés, 19 sur 19.
 Non mesuré sur du courrier réel : aucun compte n'a d'activité avant M37.
+
+### 2026-12-17 — M37.1 : l'instantané
+
+L'organisation d'un compte se lit d'un coup (`lireInstantane`) : l'arbre des dossiers,
+« Général » compris, leurs instructions et connaissances, les boîtes, et le rattachement de
+chaque sujet, de chaque tâche sans sujet, de chaque contact. Aucun message. Il se garde
+(`organisation_snapshots`), avec les ajustements décidés pour le compte ; le dernier fait foi.
+

@@ -20,6 +20,7 @@ export * from "./activity-suppression";
 export * from "./channel-activities";
 export * from "./contact-activities";
 export * from "./rangement-activite";
+export * from "./migration-instantane";
 export * from "./folders";
 export * from "./knowledge";
 export * from "./contacts";

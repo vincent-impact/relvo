@@ -23,6 +23,7 @@ const TABLES = [
   "folders",
   "channel_activities",
   "contact_activities",
+  "organisation_snapshots",
   "activities",
   "accounts",
   "verification_tokens",
