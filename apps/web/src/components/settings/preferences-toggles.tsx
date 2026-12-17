@@ -50,7 +50,6 @@ export function PreferencesToggles({
           </div>
         </div>
         <Switch
-          size="lg"
           checked={assistant}
           disabled={pending}
           onCheckedChange={toggleAssistant}

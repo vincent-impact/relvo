@@ -46,6 +46,8 @@
   --color-indication: var(--indication);
   --color-contour: var(--contour);
   --color-contour-doux: var(--contour-doux);
+  --color-contour-clair: var(--contour-clair);
+  --color-eteint: var(--eteint);
   --color-filet: var(--filet);
   --color-filet-fort: var(--filet-fort);
   --color-filet-plein: var(--filet-plein);
@@ -173,6 +175,8 @@
   --indication: #6b6c7b; /* un texte d'exemple dans un champ — sur le blanc seulement */
   --contour: #8a8998; /* le bord d'un champ, d'une case : un trait, jamais un texte */
   --contour-doux: #a9a7bd; /* un pointillé, un chevron, un jour hors du mois */
+  --contour-clair: #d9d8e2; /* la poignée d'une feuille, le bord d'un bouton secondaire */
+  --eteint: #c9c8d6; /* un interrupteur éteint */
   --filet: rgb(27 26 36 / 0.08); /* entre deux lignes */
   --filet-fort: rgb(27 26 36 / 0.14); /* sous une rangée d'onglets */
   --filet-plein: #e4e3ec; /* un bord sur le blanc d'une feuille */
@@ -207,6 +211,10 @@
   --verre-lisere: rgb(255 255 255 / 0.85);
   --verre-flou: 16px;
   --voile: rgb(22 21 45 / 0.42); /* derrière une feuille du bas */
+
+  /* ── Le bandeau qui suit un geste : un aplat d'encre, et ses deux textes ── */
+  --bandeau-texte: #d5d3e0; /* ce sur quoi le geste a porté */
+  --bandeau-action: #cfc8ff; /* « Annuler » */
 
   /* ── Les activités : la couleur vient de l'activité, jamais du dossier.
      Les trois des planches ; la palette proposée à l'utilisateur reste à
@@ -641,6 +649,40 @@
    opaque — un écran qui glisse par-dessus un autre le recouvre. */
 .fond-halos {
   background: var(--fond-halos);
+}
+
+/* Le bandeau qui suit un geste (`ui/sonner`) : un aplat d'encre en haut de
+   l'écran, 56 px au moins, ce qui vient d'être fait en gras, ce sur quoi le
+   geste a porté dessous, « Annuler » à droite dans une zone de 44 px. Une
+   réussite ne porte pas d'icône : sa phrase suffit. Les sélecteurs reprennent
+   les attributs de Sonner pour passer devant sa feuille. */
+.bandeau[data-sonner-toast][data-styled="true"] {
+  min-height: 56px;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  box-shadow: none;
+}
+.bandeau[data-sonner-toast][data-type="success"] [data-icon] {
+  display: none;
+}
+.bandeau[data-sonner-toast] [data-title].bandeau-titre {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 800;
+}
+.bandeau[data-sonner-toast] [data-description].bandeau-detail {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--bandeau-texte);
+}
+.bandeau[data-sonner-toast] [data-button].bandeau-action {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--rayon-champ);
+  background: transparent;
+  color: var(--bandeau-action);
+  font-size: 14px;
+  font-weight: 800;
 }
 
 /* ── L'ANCIEN RENDU, en utilitaires : le ciel, la bande, le cerclage. Même

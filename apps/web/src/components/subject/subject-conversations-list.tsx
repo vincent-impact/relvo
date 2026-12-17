@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import {
   type Picto,
   Envelope,
@@ -187,16 +187,11 @@ export function SubjectConversationsList({
       {availableChannels.length > 0 ? (
         // Même dessin que « Ajouter une tâche » : un geste secondaire n'est
         // pas un bouton primaire.
-        <button
-          type="button"
-          onClick={() => setShowAdd(true)}
-          className="mt-1 flex items-center gap-2.5 px-5 py-3.5 text-[14px] font-medium text-relvo"
-        >
-          <span className="grid size-6 flex-none place-items-center rounded-full bg-relvo-bg">
-            <Plus className="size-[15px]" strokeWidth={2.6} />
-          </span>
-          Ajouter une conversation
-        </button>
+        <div className="mt-2 px-4">
+          <LigneAjouter onClick={() => setShowAdd(true)}>
+            Ajouter une conversation
+          </LigneAjouter>
+        </div>
       ) : null}
 
       <AddConversationDialog

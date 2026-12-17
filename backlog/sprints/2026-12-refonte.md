@@ -110,3 +110,19 @@ rendu — quatre-vingt-dix fichiers le lisent encore. `01-tokens.md`, la directi
 `DESIGN.md` sont récrits. Vérifié : types, lint, les tests de l'application, le build, et le
 rendu à l'écran, au format téléphone : l'accueil, Sujets, Conversations, la connexion, le site. Ce que l'item a trouvé est dans l'épique M35,
 « Écarts ».
+
+### 2026-12-17 — M35.3 : les pièces communes
+
+Dix pièces, chacune une fois : le bouton, le verre, la feuille du bas, le bandeau « Annuler »,
+la case carrée, l'interrupteur, les onglets soulignés, la ligne « Ajouter », la recherche avec
+son bouton de filtres et sa pastille. La case et la carte viennent du registre ; le reste
+adapte ce qui était installé. Un test neuf les rend en chaîne et vérifie matière, libellés pour
+lecteur d'écran et zones de toucher ; `vitest` compile désormais le JSX. Huit pièces servent
+déjà un écran ; le bouton de filtres et la pastille attendent M39 et M41 — l'item reste ouvert
+sur ce point. Vérifié à l'écran : l'accueil, la fiche d'un sujet, les préférences, la
+recherche, la feuille « Ranger dans… » et le bandeau après un rangement. Le plafond de l'ancien
+rendu descend à quatre-vingt-sept fichiers.
+
+⚠️ Le serveur local a servi une feuille périmée pendant la vérification (`PITFALLS.md` #76) :
+vider `apps/web/.next/dev` avant de juger d'une règle de `globals.css`.
+

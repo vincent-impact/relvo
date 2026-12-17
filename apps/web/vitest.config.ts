@@ -18,6 +18,10 @@ export default defineConfig({
       ),
     },
   },
+  // Les composants s'écrivent en JSX que Next compile lui-même (`jsx:
+  // preserve`) : ici, c'est à esbuild de le faire, pour qu'un test puisse
+  // rendre un composant en chaîne.
+  esbuild: { jsx: "automatic" },
   test: {
     include: ["test/**/*.test.ts"],
     environment: "node",

@@ -15,6 +15,10 @@ colors:
   indication: "#6b6c7b"
   contour: "#8a8998"
   contour-doux: "#a9a7bd"
+  contour-clair: "#d9d8e2"
+  eteint: "#c9c8d6"
+  bandeau-texte: "#d5d3e0"
+  bandeau-action: "#cfc8ff"
   filet: "rgb(27 26 36 / 0.08)"
   filet-fort: "rgb(27 26 36 / 0.14)"
   filet-plein: "#e4e3ec"
@@ -186,10 +190,10 @@ components:
 > outils. En cas de contradiction, le code et `conception/` ont raison, et ce fichier se
 > régénère.
 >
-> Les couleurs, la typographie, les rayons et le mouvement sont **relevés du code**. Les
-> composants du frontmatter sont **relevés des planches** du rendu
-> ([`backlog/etudes/refonte/maquettes/`](backlog/etudes/refonte/maquettes/)), qui font foi sur
-> le rendu : ils se construisent un par un, et `02-composants.md` les décrit à mesure.
+> Les couleurs, la typographie, les rayons et le mouvement sont **relevés du code**, comme les
+> pièces communes (`02-composants.md`, « Les pièces communes »). Le dock est **relevé des
+> planches** du rendu ([`backlog/etudes/refonte/maquettes/`](backlog/etudes/refonte/maquettes/)),
+> qui font foi sur le rendu, tant qu'il n'est pas reconstruit.
 
 ## Overview
 

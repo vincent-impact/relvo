@@ -69,7 +69,6 @@ export function AccountGestes({ compte }: { compte: CompteAdminVue }) {
           </div>
         </div>
         <Switch
-          size="lg"
           checked={assistant}
           disabled={pending}
           onCheckedChange={toggleAssistant}
@@ -95,7 +94,6 @@ export function AccountGestes({ compte }: { compte: CompteAdminVue }) {
           </div>
         </div>
         <Switch
-          size="lg"
           checked={test}
           disabled={pending}
           onCheckedChange={toggleTest}

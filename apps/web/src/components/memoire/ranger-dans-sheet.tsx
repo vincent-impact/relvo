@@ -144,21 +144,12 @@ export function RangerDansSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="max-h-[85dvh] rounded-t-(--rayon-feuille) border-t-0 bg-white p-0 shadow-feuille"
+        className="max-h-[85dvh] gap-2 px-0 pb-0"
       >
-        {/* La poignée : la feuille se glisse vers le bas. */}
-        <span
-          aria-hidden
-          className="mx-auto mt-2 mb-2 block h-1 w-9 rounded-full bg-(--gris-clair)"
-        />
-        <div className="border-b border-(--filet) px-4 pb-2.5">
-          <SheetTitle className="font-heading text-[22px] leading-[26px] font-semibold text-noir">
-            {titre}
-          </SheetTitle>
+        <div className="border-b border-filet-plein px-5 pb-2.5">
+          <SheetTitle>{titre}</SheetTitle>
           {sousTitre ? (
-            <SheetDescription className="mt-0.5 text-[12px] leading-4 font-normal text-gris">
-              {sousTitre}
-            </SheetDescription>
+            <SheetDescription className="mt-0.5">{sousTitre}</SheetDescription>
           ) : (
             <SheetDescription className="sr-only">
               Choisissez un dossier

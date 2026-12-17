@@ -3,13 +3,13 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check } from "lucide-react";
 import { ArrowBendUpLeft } from "@/components/shared/picto";
 import { toast } from "sonner";
 import { libelleDuCanal } from "@/lib/canal";
 import { folderVisual } from "@/lib/folders";
 import { type TaskItemData } from "@/lib/task-item-data";
 import { TaskSheet } from "@/components/subject/task-sheet";
+import { Checkbox } from "@/components/ui/checkbox";
 import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
 import { cn } from "@/lib/utils";
 import { jourDecale, jourParis } from "@relvo/db/temps";
@@ -161,26 +161,19 @@ export function TaskItem({
         )}
       >
         {/* Case à cocher (gauche) — terminer / remettre à faire. */}
-        <button
-          type="button"
-          aria-label={done ? "Remettre à faire" : "Marquer comme faite"}
-          disabled={pending}
-          onClick={(e) => {
-            e.stopPropagation();
-            toggle();
-          }}
-          // 22 px de dessin, 44 px de frappe : la case se coche au pouce sans
-          // ouvrir la modale de la ligne.
-          className={cn(
-            "relative mt-px grid size-[22px] flex-none place-items-center rounded-full border-2 transition-colors before:absolute before:-inset-[11px] before:content-['']",
+        <Checkbox
+          aria-label={
             done
-              ? "border-relvo bg-relvo text-white"
-              : "border-(--gris-clair) bg-white text-transparent",
-            pending && "opacity-60",
-          )}
-        >
-          <Check className="size-3.5" strokeWidth={3} />
-        </button>
+              ? `Remettre à faire : ${task.title}`
+              : `Marquer comme faite : ${task.title}`
+          }
+          checked={done}
+          disabled={pending}
+          // La case se coche au pouce sans ouvrir la feuille de la ligne.
+          onClick={(e) => e.stopPropagation()}
+          onCheckedChange={() => toggle()}
+          className="mt-px"
+        />
 
         {/* Centre — titre + sujet/interlocuteur. */}
         <div className="min-w-0 flex-1">

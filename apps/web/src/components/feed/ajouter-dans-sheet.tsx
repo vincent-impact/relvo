@@ -50,11 +50,7 @@ export function AjouterDansSheet({
 }) {
   return (
     <Sheet open={destination != null} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        showCloseButton={false}
-        className="rounded-t-(--rayon-feuille) border-t-0 bg-white p-0 shadow-feuille"
-      >
+      <SheetContent side="bottom" showCloseButton={false}>
         {destination ? (
           <Formulaire
             // Une destination, un formulaire neuf : le nom ne survit pas d'une
@@ -126,18 +122,8 @@ function Formulaire({
   }
 
   return (
-    <form
-      onSubmit={creer}
-      className="flex flex-col gap-4 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),20px)]"
-    >
-      {/* La poignée : la feuille se glisse vers le bas. */}
-      <span
-        aria-hidden
-        className="mx-auto block h-1 w-9 rounded-full bg-(--gris-clair)"
-      />
-      <SheetTitle className="font-heading text-[20px] leading-6 font-semibold text-noir">
-        {titre}
-      </SheetTitle>
+    <form onSubmit={creer} className="flex flex-col gap-4">
+      <SheetTitle>{titre}</SheetTitle>
       <SheetDescription className="sr-only">
         Donnez un nom, puis créez.
       </SheetDescription>

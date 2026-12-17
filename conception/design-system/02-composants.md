@@ -28,6 +28,55 @@ que le registre fournit est une **erreur de process**, pas un choix esthétique.
 | `layout/` | La coquille : header, barre d'onglets, cadre mobile, gardes de viewport | Un seul exemplaire de chaque, jamais dupliqué par écran |
 | `shared/` et les dossiers métier | Les composants **métier** récurrents | Naissent le jour où un deuxième écran recopie le premier — pas avant |
 
+## Les pièces communes
+
+Dix pièces reviennent sur tous les écrans. **Chacune existe une fois** ; un écran la pose, il ne
+la redessine pas — un test (`apps/web/test/composants-communs.test.ts`) tient leur matière, ce
+qu'un lecteur d'écran en reçoit, leur zone de toucher, et compte ce qui se dessine encore à la
+main à côté.
+
+**Un seul bouton principal** (`ui/button`). Un aplat violet, texte blanc, pilule : c'est
+l'action de l'écran, et il n'y en a qu'un style. Autour de lui, des gestes qui ne lui
+ressemblent pas : un bouton secondaire blanc cerclé, un bouton d'icône (en verre sur la page,
+gris dans une feuille), un lien violet, et **un geste qui efface, écrit en rouge sans fond**.
+Aucun ne réagit au survol : le produit est tactile.
+
+**Le verre** (`ui/card`). Une carte et une ligne de liste sont la même pièce à deux rayons. Elle
+ne porte ni fond blanc ni ombre.
+
+**La feuille du bas** (`ui/sheet`, `side="bottom"`). Blanche, opaque, coins hauts arrondis, sa
+poignée en tête, sur un voile sombre : le détail d'une tâche, une création, une confirmation,
+des filtres. La poignée et la matière viennent de la primitive ; une feuille ne pose que son
+contenu.
+
+**Le bandeau qui suit un geste** (`ui/sonner`). Tout `toast()` se rend en haut de l'écran, en
+aplat d'encre : ce qui vient d'être fait en gras, ce sur quoi le geste a porté dessous, et
+**« Annuler »** à droite. C'est ainsi qu'un geste se défait — jamais par une confirmation
+avant, sauf quand le geste coûte. Une réussite, une erreur, une information ont la même
+matière : c'est leur phrase qui les distingue.
+
+**La case est carrée** (`ui/checkbox`). À coins arrondis, sur tous les écrans ; cochée, elle
+est violette pleine. Elle se coche sans ouvrir la ligne qui la porte.
+
+**L'interrupteur** (`ui/switch`). Une seule taille ; violet allumé, gris éteint.
+
+**Un onglet est souligné** (`shared/seg-tabs`). Une rangée de mots à parts égales sur un
+filet ; l'onglet ouvert est en gras, souligné d'un trait violet. Il n'est jamais rempli : un
+aplat violet est une action, et un onglet ne doit pas ressembler à un bouton. Un compteur suit
+le mot ; à zéro, il ne s'affiche pas.
+
+**« Ajouter … », en première ligne** (`shared/ligne-ajouter`). Un cadre en pointillé, le « + »,
+le mot en violet. C'est la première ligne de la liste qu'elle nourrit : on ne cherche pas où
+créer.
+
+**Chercher, puis filtrer** (`shared/recherche`). En tête d'une liste : la barre de recherche,
+une pilule en verre ; à sa droite le bouton des filtres, qui ouvre leur feuille et porte le
+nombre de filtres posés ; dessous, chaque filtre posé en pastille violette, qui **se retire
+d'un toucher** sans rouvrir la feuille.
+
+**Une zone de toucher fait 44 px**, même quand ce qu'elle porte est plus petit : la case, un
+petit bouton, la croix d'une pastille débordent de leur dessin.
+
 ## Les règles de composition qui ne se devinent pas
 
 **Une entité de liste est une LIGNE dans UNE carte, pas une carte par ligne.** Un sujet, une

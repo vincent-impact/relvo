@@ -48,6 +48,7 @@ contraste d'un texte à 4,5:1, et le test le vérifie.
 | `--indication` | le texte d'exemple d'un champ | dans un champ blanc seulement |
 | `--contour` | le bord d'un champ, d'une case à cocher | **un trait, jamais un texte** |
 | `--contour-doux` | un pointillé, un chevron, un jour hors du mois | un trait ou un signe qu'on n'a pas besoin de lire |
+| `--contour-clair`, `--eteint` | la poignée d'une feuille, le bord d'un bouton secondaire ; un interrupteur éteint | des aplats, jamais un texte |
 | `--filet`, `--filet-fort` | entre deux lignes ; sous une rangée d'onglets | sur le verre |
 | `--filet-plein`, `--fond-puce` | un bord et une puce neutre | sur le blanc d'une feuille |
 
@@ -67,7 +68,8 @@ Une carte, une ligne de liste, le dock sont **en verre** (`.verre`) : un blanc t
 
 Une **feuille du bas** n'est pas en verre : elle est **blanche**, opaque, coins de
 `--rayon-feuille`, posée sur un voile sombre (`--voile`) ; son texte est `--encre-feuille`. Le
-**bandeau** qui suit un geste et propose « Annuler » est le seul aplat d'encre de l'écran.
+**bandeau** qui suit un geste et propose « Annuler » est le seul aplat d'encre de l'écran ; ses
+deux textes ont leur teinte (`--bandeau-texte`, `--bandeau-action`), qui ne sert que sur lui.
 
 ## Les activités — la couleur de ce dont il s'agit
 

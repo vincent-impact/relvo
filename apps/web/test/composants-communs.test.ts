@@ -1,0 +1,341 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { ListPanel } from "@/components/shared/list-panel";
+import {
+  BarreRecherche,
+  BoutonFiltres,
+  PastilleFiltre,
+} from "@/components/shared/recherche";
+import { SegTabs } from "@/components/shared/seg-tabs";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
+
+// Les composants communs du rendu « Verre » (conception/design-system/
+// 02-composants.md). Chacun existe UNE fois ; ce test tient ce qui ne se voit
+// pas à la relecture d'un écran : la matière (les bons tokens), ce qu'un
+// lecteur d'écran en reçoit, la zone de toucher, et le fait que personne ne
+// redessine la pièce à la main à côté.
+
+const ROOT = resolve(import.meta.dirname, "..");
+const lire = (chemin: string) => readFileSync(join(ROOT, chemin), "utf8");
+const rendre = (element: ReactElement) => renderToStaticMarkup(element);
+const rien = () => {};
+
+function* sources(dir: string): Generator<string> {
+  for (const nom of readdirSync(dir)) {
+    const p = join(dir, nom);
+    if (statSync(p).isDirectory()) yield* sources(p);
+    else if (/\.tsx$/.test(nom)) yield p;
+  }
+}
+
+/** Les fichiers de `src/` qui portent `motif`, hors de ceux qui en sont le domicile. */
+function porteurs(motif: RegExp, domiciles: string[]): string[] {
+  return [...sources(join(ROOT, "src"))]
+    .filter((p) => !domiciles.some((d) => p.endsWith(d)))
+    .filter((p) => motif.test(readFileSync(p, "utf8")))
+    .map((p) => p.slice(ROOT.length + 1));
+}
+
+describe("le bouton", () => {
+  it("n'a qu'un style principal : l'aplat violet, texte blanc, pilule de 52 px", () => {
+    const html = rendre(createElement(Button, null, "Créer le sujet"));
+    for (const classe of ["bg-relvo", "text-white", "rounded-full", "h-13"]) {
+      expect(html, classe).toContain(classe);
+    }
+    // aucune autre variante n'est un aplat violet
+    const variantes = [
+      "outline",
+      "secondary",
+      "verre",
+      "ghost",
+      "destructive",
+      "link",
+    ] as const;
+    for (const variant of variantes) {
+      expect(buttonVariants({ variant }), variant).not.toMatch(/\bbg-relvo\b/);
+    }
+  });
+
+  it("ne dépend d'aucun survol : le produit est tactile", () => {
+    for (const variant of [
+      "default",
+      "outline",
+      "secondary",
+      "verre",
+      "ghost",
+      "destructive",
+      "link",
+    ] as const) {
+      expect(buttonVariants({ variant }), variant).not.toContain("hover:");
+    }
+  });
+
+  it("écrit un geste qui efface en rouge, sans fond", () => {
+    const classes = buttonVariants({ variant: "destructive" });
+    expect(classes).toContain("text-urgent");
+    expect(classes).not.toMatch(/\bbg-(urgent|destructive)/);
+  });
+
+  it("garde 44 px de zone de toucher à un bouton plus petit", () => {
+    for (const size of ["xs", "icon-sm", "icon-xs"] as const) {
+      expect(buttonVariants({ size }), size).toMatch(/after:absolute/);
+    }
+    for (const size of ["sm", "icon", "icon-lg"] as const) {
+      expect(buttonVariants({ size }), size).toMatch(/\b(h-11|size-11)\b/);
+    }
+  });
+});
+
+describe("la case à cocher", () => {
+  it("est carrée à coins arrondis, et se dit case à cocher", () => {
+    const html = rendre(
+      createElement(Checkbox, { "aria-label": "Marquer comme faite" }),
+    );
+    expect(html).toContain('role="checkbox"');
+    expect(html).toContain('aria-checked="false"');
+    expect(html).toContain("size-6");
+    expect(html).toContain("rounded-(--rayon-case)");
+    expect(html).toContain("border-contour");
+    expect(html).not.toContain("rounded-full");
+    // 24 px de dessin, 44 px de zone de toucher
+    expect(html).toContain("after:-inset-3");
+  });
+
+  it("cochée, elle est violette pleine", () => {
+    const html = rendre(
+      createElement(Checkbox, { checked: true, "aria-label": "Faite" }),
+    );
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toContain("data-checked:bg-relvo");
+  });
+
+  it("personne d'autre ne dessine une case à la main", () => {
+    // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
+    expect(
+      porteurs(/role="checkbox"/, ["components/ui/checkbox.tsx"]),
+    ).toHaveLength(2);
+  });
+});
+
+describe("l'interrupteur", () => {
+  it("se dit interrupteur, violet allumé, gris éteint, sans dégradé", () => {
+    const html = rendre(createElement(Switch, { "aria-label": "WhatsApp" }));
+    expect(html).toContain('role="switch"');
+    expect(html).toContain("data-checked:bg-relvo");
+    expect(html).toContain("data-unchecked:bg-eteint");
+    expect(html).not.toMatch(/degrade|gradient/);
+    expect(html).toContain("after:absolute");
+  });
+
+  it("personne d'autre ne dessine un interrupteur à la main", () => {
+    // Reste la puce « Urgent » de la fiche d'un sujet, pas encore reconstruite.
+    expect(porteurs(/role="switch"/, ["components/ui/switch.tsx"])).toEqual([
+      "src/components/subject/informations-pane.tsx",
+    ]);
+  });
+});
+
+describe("la carte en verre", () => {
+  it("est en verre et ne porte pas d'ombre", () => {
+    const carte = rendre(createElement(Card, null, "…"));
+    expect(carte).toContain("verre");
+    expect(carte).toContain('data-forme="carte"');
+    expect(carte).not.toMatch(/\bshadow-/);
+    expect(carte).not.toMatch(/\bbg-(white|card)\b/);
+    expect(rendre(createElement(Card, { forme: "ligne" }, "…"))).toContain(
+      'data-forme="ligne"',
+    );
+  });
+
+  it("porte les listes : le panneau de liste est une carte", () => {
+    const html = rendre(createElement(ListPanel, null, "…"));
+    expect(html).toContain('data-slot="card"');
+    expect(html).not.toMatch(/\bshadow-carte\b/);
+  });
+});
+
+describe("la feuille du bas", () => {
+  const feuille = lire("src/components/ui/sheet.tsx");
+
+  it("est blanche, à coins hauts de 28 px, sur le voile, sa poignée en tête", () => {
+    expect(feuille).toContain("data-[side=bottom]:rounded-t-(--rayon-feuille)");
+    expect(feuille).toMatch(/"fixed z-50 flex flex-col bg-white /);
+    expect(feuille).toContain("text-encre-feuille");
+    expect(feuille).toContain("bg-voile");
+    expect(feuille).toMatch(/side === "bottom" \? <SheetPoignee \/> : null/);
+    expect(feuille).toContain("bg-contour-clair");
+    // la zone sûre du bas de l'écran
+    expect(feuille).toContain("env(safe-area-inset-bottom)");
+  });
+
+  it("se ferme en français", () => {
+    expect(feuille).toContain('<span className="sr-only">Fermer</span>');
+    expect(feuille).not.toContain(">Close<");
+  });
+
+  it("aucune feuille ne redessine sa poignée ni sa matière", () => {
+    for (const chemin of porteurs(/side="bottom"/, [
+      "components/ui/sheet.tsx",
+    ])) {
+      const source = lire(chemin);
+      expect(source, chemin).not.toMatch(/La poignée/);
+      expect(source, chemin).not.toMatch(/shadow-feuille/);
+    }
+  });
+});
+
+describe("le bandeau qui suit un geste", () => {
+  const bandeau = lire("src/components/ui/sonner.tsx");
+  const css = lire("src/app/globals.css");
+
+  it("se pose en haut de l'écran, en aplat d'encre", () => {
+    expect(bandeau).toContain('position="top-center"');
+    expect(bandeau).toContain('"--normal-bg": "var(--encre)"');
+    expect(bandeau).toContain('"--border-radius": "var(--rayon-ligne)"');
+    expect(bandeau).toContain('actionButton: "bandeau-action"');
+  });
+
+  it("donne 56 px au bandeau et 44 px à « Annuler », dans ses couleurs", () => {
+    const regle = (fin: string) =>
+      css.split(`.bandeau[data-sonner-toast]${fin} {`)[1]?.split("}")[0] ?? "";
+    expect(regle('[data-styled="true"]')).toMatch(/min-height:\s*56px/);
+    const action = regle(" [data-button].bandeau-action");
+    expect(action).toMatch(/height:\s*44px/);
+    expect(action).toMatch(/color:\s*var\(--bandeau-action\)/);
+    expect(regle(" [data-description].bandeau-detail")).toMatch(
+      /color:\s*var\(--bandeau-texte\)/,
+    );
+    expect(regle(" [data-title].bandeau-titre")).toMatch(/font-weight:\s*800/);
+  });
+
+  it("n'est monté qu'une fois", () => {
+    expect(porteurs(/<Toaster\b/, ["components/ui/sonner.tsx"])).toEqual([
+      "src/app/(shell)/layout.tsx",
+    ]);
+  });
+});
+
+describe("les onglets soulignés", () => {
+  const onglets = (overlap = false) =>
+    rendre(
+      createElement(SegTabs, {
+        value: "taches",
+        onValueChange: rien,
+        overlap,
+        options: [
+          { value: "fil", label: "Fil", count: 0 },
+          { value: "taches", label: "Tâches", count: 3 },
+          { value: "sujets", label: "Sujets", count: 12 },
+        ],
+      }),
+    );
+
+  it("souligne l'onglet ouvert, et ne le remplit jamais", () => {
+    const html = onglets();
+    expect(html).toContain('role="tablist"');
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(
+      html.match(/shadow-\[inset_0_-3px_0_var\(--relvo\)\]/g),
+    ).toHaveLength(1);
+    expect(html).toContain("border-filet-fort");
+    // aucun onglet en aplat violet : le violet plein est une action
+    expect(html).not.toMatch(/<button[^>]*\bbg-relvo\b/);
+  });
+
+  it("n'affiche pas un compteur à zéro", () => {
+    const html = onglets();
+    expect(html).toContain(">3<");
+    expect(html).toContain(">12<");
+    expect(html).not.toContain(">0<");
+  });
+
+  it("garde une carte sous lui quand il est posé sur un ciel", () => {
+    expect(onglets(true)).toMatch(/role="tablist" class="[^"]*\bverre\b/);
+    expect(onglets(false)).not.toMatch(/role="tablist" class="[^"]*\bverre\b/);
+  });
+});
+
+describe("la ligne « Ajouter »", () => {
+  it("est un bouton en pointillé, son mot en violet, le « + » dans 44 px", () => {
+    const html = rendre(createElement(LigneAjouter, null, "Ajouter une tâche"));
+    expect(html).toMatch(/^<button type="button"/);
+    expect(html).toContain("border-dashed");
+    expect(html).toContain("border-contour-doux");
+    expect(html).toContain("text-relvo-texte");
+    expect(html).toContain("size-11");
+    expect(html).toContain("Ajouter une tâche");
+  });
+
+  it("personne ne redessine une ligne en pointillé à la main", () => {
+    // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
+    expect(
+      porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
+    ).toHaveLength(10);
+  });
+});
+
+describe("la recherche et les filtres", () => {
+  it("la barre est un champ de recherche nommé, en verre", () => {
+    const html = rendre(
+      createElement(BarreRecherche, {
+        value: "",
+        onValueChange: rien,
+        placeholder: "Contact, sujet ou dossier",
+        label: "Rechercher une conversation",
+      }),
+    );
+    expect(html).toContain('role="search"');
+    expect(html).toContain('type="search"');
+    expect(
+      html.match(/aria-label="Rechercher une conversation"/g),
+    ).toHaveLength(2);
+    expect(html).toContain("verre");
+    expect(html).toContain("h-11");
+    // 16 px : en dessous, Safari zoome sur le champ
+    expect(html).toContain("text-base");
+    // rien à effacer tant que rien n'est saisi
+    expect(html).not.toContain("Effacer la recherche");
+  });
+
+  it("propose d'effacer ce qui est saisi", () => {
+    const html = rendre(
+      createElement(BarreRecherche, {
+        value: "Lumen",
+        onValueChange: rien,
+        label: "Rechercher une conversation",
+      }),
+    );
+    expect(html).toContain('aria-label="Effacer la recherche"');
+  });
+
+  it("le bouton de filtres dit combien de filtres sont posés", () => {
+    const sans = rendre(createElement(BoutonFiltres));
+    expect(sans).toContain('aria-label="Filtrer"');
+    expect(sans).not.toContain("bg-relvo");
+    expect(rendre(createElement(BoutonFiltres, { poses: 1 }))).toContain(
+      'aria-label="Filtrer : 1 filtre posé"',
+    );
+    const deux = rendre(createElement(BoutonFiltres, { poses: 2 }));
+    expect(deux).toContain('aria-label="Filtrer : 2 filtres posés"');
+    expect(deux).toContain(">2<");
+    expect(deux).toContain("size-11");
+  });
+
+  it("un filtre posé se retire d'un toucher, et le dit", () => {
+    const html = rendre(
+      createElement(PastilleFiltre, { onRetirer: rien }, "Avec sujet"),
+    );
+    expect(html).toContain('aria-label="Avec sujet. Retirer ce filtre"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain("bg-relvo-pale");
+    expect(html).toContain("text-relvo-texte");
+    expect(html).toContain("after:absolute");
+  });
+});

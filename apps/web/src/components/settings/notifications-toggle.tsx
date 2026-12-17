@@ -106,7 +106,6 @@ export function NotificationsToggle({
           </div>
         </div>
         <Switch
-          size="lg"
           checked={actif}
           disabled={inactif || pending}
           onCheckedChange={basculer}

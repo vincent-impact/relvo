@@ -9,14 +9,23 @@ import {
   Loader2Icon,
 } from "lucide-react";
 
-// L'application est CLAIRE, et seulement claire : aucun fournisseur de thème,
-// la classe `.dark` n'est jamais posée. Sonner doit le savoir — laissé à
-// « system », il résout le thème contre le réglage du TÉLÉPHONE et passe sa
-// description en gris clair sur notre fond blanc (PITFALLS.md #51).
+// Le BANDEAU (02-composants, « Le bandeau qui suit un geste »). Un `toast()`
+// se rend en haut de l'écran, en aplat d'encre : ce qui vient d'être fait en
+// gras, ce sur quoi le geste a porté dessous (`description`), et « Annuler » à
+// droite (`action`). C'est le seul aplat sombre de l'écran, et il n'y en a
+// qu'un style : une réussite, une erreur, une information se disent par leur
+// phrase, pas par une couleur de fond.
+//
+// `theme="dark"` n'est pas le thème de l'application (elle est claire, et
+// seulement claire) : c'est la matière du bandeau lui-même, posée en dur pour
+// que Sonner ne la résolve pas contre le réglage du téléphone (PITFALLS #51).
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      theme="light"
+      theme="dark"
+      position="top-center"
+      offset={16}
+      mobileOffset={16}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -27,16 +36,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--normal-bg": "var(--encre)",
+          "--normal-text": "var(--blanc)",
+          "--normal-border": "transparent",
+          "--border-radius": "var(--rayon-ligne)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
-          description: "text-(--text-secondary)!",
+          toast: "bandeau",
+          title: "bandeau-titre",
+          description: "bandeau-detail",
+          actionButton: "bandeau-action",
+          cancelButton: "bandeau-action",
         },
       }}
       {...props}

@@ -40,6 +40,8 @@ const tokensAttendus = [
   "--indication",
   "--contour",
   "--contour-doux",
+  "--contour-clair",
+  "--eteint",
   "--filet",
   "--filet-fort",
   "--filet-plein",
@@ -56,6 +58,9 @@ const tokensAttendus = [
   "--verre-lisere",
   "--verre-flou",
   "--voile",
+  // le bandeau
+  "--bandeau-texte",
+  "--bandeau-action",
   // les activités
   "--activite-sarcelle",
   "--activite-rose",
@@ -289,7 +294,7 @@ describe("design tokens — le contraste", () => {
 // écrans pas reconstruits. Ses tokens sont ceux que `:root` déclare sous sa
 // marque. Le cliquet : le nombre de fichiers qui en lisent un ne peut que
 // baisser ; quand il baisse, on abaisse le plafond dans le même commit.
-const ANCIEN_RENDU_FICHIERS_MAX = 90;
+const ANCIEN_RENDU_FICHIERS_MAX = 87;
 
 describe("design tokens — l'ancien rendu ne regagne pas de terrain", () => {
   it("le nombre de fichiers qui lisent un token de l'ancien rendu ne monte pas", () => {
@@ -343,6 +348,7 @@ const GLYPHES_LUCIDE = new Set([
   "ChevronLeft",
   "ChevronRight",
   "ChevronUp",
+  "ListFilter",
   "Loader2",
   "Loader2Icon",
   "Menu",

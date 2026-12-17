@@ -24,7 +24,7 @@ ne dessine aucune animation.
 | ----- | ---- | ---------- | ---- |
 | M35.1 | **L'étude au dépôt.** `backlog/etudes/refonte/` porte les spécifications, le backlog, les décisions, l'inventaire des planches et les maquettes ; `ecarts-et-propositions.md` porte les décisions datées. **Livré** à l'enregistrement | L'étude est lisible depuis le dépôt ; `CLAUDE.md` y renvoie | ✅ |
 | M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ✅ sur la branche `refonte` (2026-12-17) |
-| M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | ⬜ |
+| M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | 🟡 sur la branche `refonte` (2026-12-17) — les dix pièces existent et sont testées ; huit servent un écran, **le bouton de filtres et la pastille de filtre posé attendent leur premier écran** (M39, M41) |
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ⬜ |
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ⬜ |
@@ -67,5 +67,24 @@ ne dessine aucune animation.
 - **Le fichier compagnon de `DESIGN.md`** (`apps/web/.impeccable/design.json`) décrivait neuf
   composants de l'ancien rendu : retiré avec M35.2, à régénérer quand M35.3 aura livré les
   composants communs.
+- **Les pièces communes sont posées sur les écrans d'aujourd'hui** (M35.3) : la case carrée sur
+  toutes les tâches, le verre sous toutes les listes, la feuille du bas sous « Ranger dans… » et
+  « Ajouter dans… », le bandeau à la place de tous les toasts, l'interrupteur, les onglets
+  soulignés de la fiche d'un sujet et de la page d'une conversation, « Ajouter une tâche » et
+  « Ajouter une conversation » en ligne pointillée, la barre de `/recherche`. Posés sur l'ancien
+  ciel, les onglets gardent une carte en verre sous eux : elle part avec le ciel.
+- **Ce que M35.3 n'a pas touché, à dessein.** La feuille d'une tâche reste un dialogue centré
+  jusqu'à M38, qui la redessine en feuille du bas. Le sélecteur « Semaine / Mois » des planches
+  (un segment rempli de violet) n'est pas dans la liste de l'item : il arrive avec M38. Deux
+  cases, un interrupteur et dix lignes en pointillé sont encore dessinés à la main dans des
+  écrans pas reconstruits : le test les compte, le compte ne monte pas.
+- **Les icônes changent de famille, et l'étude ne le dit pas.** Les planches sont dessinées au
+  trait fin partout ; l'application rend des pictogrammes pleins (`shared/picto.tsx`, règle de
+  M19 tenue par un test). L'étude ne le pose que pour le dock (M35.4). Lecture retenue : la
+  planche fait foi, les pictogrammes passent au trait avec M35.4, d'un seul geste dans
+  `picto.tsx` — **à confirmer par le dirigeant avant M35.4**.
+- **L'installateur du registre ajoute une dépendance parasite** (`cn`, un paquet sans rapport)
+  et importe `cn` depuis elle : retirée à la main, l'import remis sur `@/lib/utils`. À refaire à
+  chaque `shadcn add`.
 - **L'invariant n° 2** (badges Moi / Relvo / Externe) et la règle « ce qui brille, c'est Relvo »
   (M18, M19) ne sont pas cités par l'étude : à vérifier sur les planches en construisant M35.3.
