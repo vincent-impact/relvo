@@ -30,7 +30,7 @@ ne dessine aucune animation.
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
 | M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | 🟡 sur la branche — « réponse préparée » attend une décision, voir « Écarts » |
 | M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ✅ |
-| M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | ⬜ |
+| M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | 🟡 |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -97,6 +97,15 @@ ne dessine aucune animation.
   (`P-Brouillon`) écrit « Brouillon de Relvo » et « Le brouillon est dans la zone de réponse ».
   M35.7 n'a pas touché au mot : il reste « brouillon » partout, et le test du vocabulaire ne le
   cherche pas. À trancher par le dirigeant.
+- **`03-patterns.md` est récrit sur ce qui est livré, et il lui manque ce qui ne l'est pas**
+  (M35.9). L'item nomme cinq patterns ; son critère demande le présent. Écrits : le cadre (le
+  fond, l'en-tête, le dock), la liste, la feuille du bas, le balayage et le bandeau qui annule,
+  le défilement — tels qu'ils sont dans l'application, vérifiés contre le code. Corrigé au
+  passage, parce que c'était faux : les paliers d'écran (un rail et deux volets qui n'existent
+  pas), la dernière diapositive de la première connexion. **Pas écrits** : l'en-tête des
+  planches — il arrive avec M38, M40 et M42, et le document décrit donc encore le ciel — et le
+  **défilement à cases réduites**, que livrent M38.8 et M40.9. Chacun de ces items récrit son
+  paragraphe en livrant ; M35.9 se ferme avec le dernier.
 - **Le fond à motifs se mesure à l'écran, pas à la zone de défilement** (M35.8). Les planches
   (`F-Taches`, `F-Conversations`, `F-Documents`, `P-*`) posent le dessin sur l'écran entier ;
   la page d'une conversation tient encore un en-tête fixe au-dessus de sa zone de défilement.

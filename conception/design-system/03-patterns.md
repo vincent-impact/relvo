@@ -5,49 +5,57 @@
 
 ## Mobile d'abord, littéralement
 
-On dessine **d'abord** pour un téléphone tenu à une main. Le desktop est un **enrichissement
-progressif**, jamais le point de départ : une vue n'est finie que si elle fonctionne en colonne
-unique, au pouce.
+On dessine pour un téléphone tenu à une main : une vue n'est finie que si elle fonctionne en
+**colonne unique, au pouce**. Sur un écran plus large, l'application reste cette colonne, à la
+largeur d'un téléphone, centrée et bordée d'un filet — rien ne s'étale, rien ne passe en
+plusieurs volets.
 
-**Règle d'écriture** : aucune largeur fixe sans préfixe de palier, et toute disposition en
-lignes ou en grille multi-colonnes a un repli en colonne au palier de base.
+**Règle d'écriture** : aucune largeur fixe qui ne tienne pas dans la colonne, et aucune
+disposition en plusieurs colonnes sans son repli en une seule.
 
-| Palier | Cible | Disposition |
-|---|---|---|
-| Base | Téléphone | Colonne unique. Nav = barre d'onglets basse. |
-| `sm` | Grande tablette portrait | Colonne unique élargie, centrée à une largeur lisible. |
-| `md` | Tablette paysage | Second volet optionnel (liste + détail). |
-| `lg` | Desktop | Barre d'onglets → rail latéral ; vues à deux colonnes. |
+## Le cadre : le fond, l'en-tête, le dock
 
-Aucun comportement desktop n'est requis pour qu'une vue soit fonctionnelle. C'est du bonus.
+Trois choses encadrent chaque écran et ne lui appartiennent pas : le **fond**, l'**en-tête**
+en haut, le **dock** en bas. Ce qui se trouve entre les deux appartient à l'utilisateur.
 
-## Le cadre : le ciel en haut, le dock en bas
+### Le fond
 
-Chaque écran est encadré par la **livrée** — le ciel en haut, qui fond vers le blanc de l'écran
-de travail, et le dock en verre flottant en bas. Ce qui se trouve entre les deux appartient à
-l'utilisateur, sur fond blanc, en cartes.
+Le fond est clair, éclairé de trois halos pastel, et il **tient à l'écran** : il est posé sur la
+zone de défilement, pas sur son contenu, et les halos restent en place quand la page défile.
+Tout ce qui se lit est posé dessus **en verre** — une carte, une ligne, le dock. Le fond est
+opaque : un écran qui glisse sur un autre ne laisse rien voir dessous.
 
-Le **ciel** porte **une seule rangée** : le titre de la page, gros et condensé, et à sa droite
-les boutons propres à la page, puis le burger, discret ; sur un écran poussé, la flèche retour
-précède le titre. Le qualificatif se lit au-dessus (la date sur l'accueil, le domaine sur une
-fiche) ou en dessous, en petites capitales. Un titre long — une fiche, une conversation — replie
-sur deux lignes **à droite de la flèche**, jamais sous elle : une rangée de boutons seule
-au-dessus du titre est un étage de plus sur chaque écran poussé. La rangée respire sous la barre d'état du téléphone : collée à l'heure
-et à la batterie, elle étouffe. Le ciel est court sur une page de liste, un peu plus haut sur
-l'accueil et sur une fiche dont il porte la bande de domaine et les onglets, et prend près de
-la moitié de l'écran sur la connexion. **Le ciel ne s'arrête jamais net** : il finit sur le
-violet clair, et c'est **sous** ce qui suit — la première carte, un en-tête de zone, le bloc de
-Relvo — que le violet s'éteint dans le blanc, sur la hauteur d'une carte et demie, sans prendre
-de place ; c'est la pente des planches de la direction, et un fondu qui finissait au bord du
-header était brutal. **La première carte chevauche toujours le bas du ciel** : c'est elle qui
-lie les deux zones, et le ciel réserve la place par son dégradé, jamais par une bordure. Quand
-le ciel est fixe (le fil d'une conversation, l'échange), sa queue est en tête de ce qui défile.
+Sur la fiche d'un sujet et la page d'une conversation, il porte en plus le **motif de l'onglet
+ouvert** ([`02-composants.md`](02-composants.md), « Rendu et fond »).
+
+### L'en-tête
+
+L'en-tête est un **ciel** : un dégradé violet, qui porte **une seule rangée** — le titre de la
+page, gros, et à sa droite les boutons propres à la page, puis le burger, discret ; sur un écran
+poussé, la flèche retour précède le titre. Le qualificatif se lit au-dessus (la date sur
+l'accueil, le dossier sur une fiche) ou en dessous, en petites capitales. Un titre long — une
+fiche, une conversation — replie sur deux lignes **à droite de la flèche**, jamais sous elle :
+une rangée de boutons seule au-dessus du titre est un étage de plus sur chaque écran poussé. La
+rangée respire sous la barre d'état du téléphone : collée à l'heure et à la batterie, elle
+étouffe.
+
+Le ciel est court sur une page de liste, un peu plus haut sur l'accueil et sur une fiche dont
+il porte la bande du dossier et les onglets, et prend près de la moitié de l'écran sur la
+connexion. **Il ne s'arrête jamais net** : il finit sur le violet clair, et c'est **sous** ce
+qui suit — la première carte, un en-tête de zone, le bloc de Relvo — que le violet s'éteint
+dans le fond, sur la hauteur d'une carte et demie, sans prendre de place : un fondu qui
+finissait au bord de l'en-tête était brutal. **La première carte chevauche toujours le bas du
+ciel** : c'est elle qui lie les deux zones, et le ciel réserve la place par son dégradé, jamais
+par une bordure. Quand le ciel est fixe (une conversation, l'échange), sa queue est en tête de
+ce qui défile.
 
 **La fiche d'un contact est une carte de visite dans le ciel** : le portrait au centre — les
 initiales, ou la silhouette d'un visage en attendant une photo —, le nom dessous, puis ce que
 l'on sait de la personne en une ligne (rôle, entreprise). Sous le ciel, ce que Relvo a retenu de
 l'interlocuteur dans son bloc, puis la fiche entière, chaque champ nommé, « Non renseigné »
 quand il manque : une fiche qui ne montrait que le numéro semblait vide.
+
+### Le dock
 
 Le **dock** est une pilule **en verre** décollée du bas et des bords, **fixe** : il ne se
 masque pas au défilement — un élément de navigation qui disparaît est un élément qu'on cherche.
@@ -68,22 +76,99 @@ pour ouvrir l'échange, on le maintient pour parler. Le dock est présent sur le
 et les pages du menu, et sur la fiche d'un sujet ; il **cède la place au composer** dans une
 conversation et dans l'échange, où l'on écrit.
 
-Le **menu latéral** s'ouvre depuis le burger, à droite du header, et glisse depuis la gauche
+Le **menu latéral** s'ouvre depuis le burger, à droite de l'en-tête, et glisse depuis la gauche
 par-dessus la page assombrie.
+
+## La liste
+
+**Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes
+se séparent d'un filet, la dernière n'en porte pas. Une ligne se **touche pour entrer** — elle
+ouvre la fiche de ce qu'elle montre — et se **balaie pour agir**. Ce qu'elle a de cochable se
+coche sur place, sans l'ouvrir.
+
+**On crée en première ligne.** Quand une liste se nourrit, sa première ligne est
+« Ajouter … », en pointillé : on ne cherche pas où créer. Le « + » de l'en-tête crée ce que
+la page montre.
+
+**Une liste vide dit quoi faire**, d'une phrase, à la place des lignes — jamais un écran blanc,
+jamais un chiffre de démonstration.
+
+**Ce que le serveur livre après coup apparaît**, il ne surgit pas : une liste pose ses
+premières lignes l'une après l'autre, les suivantes d'un bloc.
+
+## La feuille du bas
+
+Ce qui se règle **sans quitter l'écran** monte du bas dans une feuille blanche : le détail
+d'une tâche, une création, un choix dans un arbre (« Ranger dans… »), une confirmation, des
+filtres. La page reste visible derrière, assombrie ; toucher le voile referme la feuille.
+
+- **Une feuille porte une chose** : son titre, ce qu'on y règle, et un seul bouton principal.
+- **Ce qu'on y touche se modifie en place** : il n'y a pas de mode lecture puis de mode
+  édition, et pas de toucher intermédiaire pour commencer à écrire.
+- **Une feuille qui s'ouvre ne fait pas monter le clavier** : un champ n'y prend le focus
+  qu'après un toucher. Sur un téléphone, le clavier qui monte seul recouvre la feuille avant
+  qu'on l'ait lue.
+- **Une feuille n'est pas une page.** Ce qui a son adresse — une fiche, une création longue —
+  est un écran poussé, avec sa flèche retour.
+
+## Le balayage, et le bandeau qui annule
+
+Une ligne de liste se **balaie** pour l'action qu'on fait trente fois par jour : le fond qui se
+découvre sous elle dit le geste — son mot, sa couleur — **avant** qu'on lâche. En deçà du
+seuil, la ligne revient ; au-delà, elle se retire aussitôt de la liste, sans attendre le
+serveur.
+
+| Liste | Vers la droite | Vers la gauche |
+|---|---|---|
+| Sujets en cours | Terminer | Mettre à la corbeille |
+| Sujets terminés, corbeille | Remettre en cours | Supprimer |
+| Conversations | Classer — ouvre ses sujets | Ignorer ; dans les ignorées, Réactiver |
+| Sujets d'un dossier | Ranger dans un autre dossier | — |
+
+**Un geste se défait, il ne se confirme pas.** Ce qui vient d'être fait s'écrit dans le
+**bandeau** en haut de l'écran, et le bandeau porte de quoi revenir : « Annuler » après avoir
+rangé, délié, fusionné, glissé ; le geste inverse, du même balayage, dans la liste d'à côté.
+Demander « êtes-vous sûr ? » avant chaque balayage apprendrait à répondre oui sans lire.
+
+**Une confirmation n'apparaît que si elle apprend quelque chose** : terminer un sujet dont des
+tâches restent à faire les ferait disparaître, alors le geste s'arrête et la confirmation en
+dit **le nombre** ; supprimer pour de bon se confirme aussi. Le reste du temps, le balayage ne
+coûte aucun toucher de plus.
+
+**Le bandeau peut proposer la suite, sans l'imposer** : mettre un sujet à la corbeille propose
+d'ignorer aussi sa conversation. Ne rien faire vaut non.
+
+**Le balayage ne vole pas le défilement** : un doigt qui monte ou descend fait défiler, et
+n'ouvre ni ne balaie rien. Glisser un sujet ou un dossier **dans** un autre demande un
+maintien, pour la même raison.
+
+## Le défilement
+
+**Une seule zone défile par écran**, de haut en bas.
+
+- **Ce qui tient à l'écran** : le fond et ses halos, le motif d'un onglet, le dock. Le dock ne
+  se masque pas — la page réserve sa place en bas, et son dernier élément se lit au-dessus de
+  lui.
+- **Ce qui part avec la page** : l'en-tête, sur une liste et sur une fiche. Le haut de l'écran
+  rend alors toute sa hauteur au contenu.
+- **Ce qui reste en haut** : l'en-tête d'une conversation et de l'échange avec Relvo, où l'on
+  doit toujours savoir à qui l'on parle ; le fil défile entre lui et la zone de réponse, et
+  reste lisible jusqu'à son dernier message quand la zone de réponse grandit.
+- **Un écran poussé entre de la droite** et repart vers la droite ; un onglet du dock change
+  sans mouvement.
 
 ## La première connexion : le ciel plein, puis le bloc de Relvo
 
-Un compte qui n'a jamais vu les diapositives ne voit pas le chrome : le groupe `(app)` l'envoie
+Un compte qui n'a jamais vu les diapositives ne voit pas le cadre : le groupe `(app)` l'envoie
 sur `/bienvenue`, hors dock — on ne montre pas une barre d'onglets avant d'avoir dit à quoi elle
-sert. L'écran est le **ciel plein** (`--ciel-plein`, sans fondu : rien de blanc à rejoindre),
-« Passer » en haut à droite (il mène à l'invitation, jamais hors de la séquence), six diapositives à glisser en `scroll-snap` natif — une
-illustration faite de **morceaux du produit** (le signe, un e-mail qui devient un sujet et
-ses tâches, le bloc des nouvelles, un brouillon, le disque, les Dossiers), un titre condensé, une
-phrase fine —, les points et « Continuer ». La septième est l'**invitation** : un bloc de Relvo posé sur le ciel, avec l'étape-formulaire des
-trois boîtes et « Plus tard ». Choisir une boîte enchaîne sur la connexion ordinaire d'un canal
-et aboutit sur Canaux, où le guidage reprend ; « Plus tard » ramène à l'accueil, dont le bloc
-des nouvelles redit l'invitation tant qu'aucune boîte n'est reliée. La trace « vues » est sur le
-compte : on ne les remontre jamais.
+sert. L'écran est le **ciel plein** (`--ciel-plein`, sans fondu : il n'y a encore rien à
+rejoindre), « Passer » en haut à droite — il mène à la dernière diapositive, jamais hors de la
+séquence. Six diapositives se glissent, en `scroll-snap` natif : une illustration faite de
+**morceaux du produit**, un titre, une phrase fine, puis les points et « Continuer ».
+
+La dernière est un **bloc de Relvo posé sur le ciel**, qui propose deux choses : « Configurer
+Relvo » ouvre l'échange, où il pose ses questions et demande la boîte **en dernier** ; « Plus
+tard » ramène à l'accueil. La trace « vues » est sur le compte : on ne les remontre jamais.
 
 ## Cibles tactiles et zones sûres
 
@@ -112,6 +197,5 @@ seconde base de code.
 
 ## Ce qui n'est pas encore tranché
 
-Le repli desktop des surfaces refondues (l'écran de conversation en particulier) n'a pas été
-dessiné : il fonctionne en colonne unique élargie, sans enrichissement. C'est un manque assumé,
-pas un oubli — le produit se vérifie d'abord sur téléphone.
+L'enrichissement des grands écrans — un second volet, un rail à la place du dock — n'a pas été
+dessiné. C'est un manque assumé, pas un oubli : le produit se vérifie d'abord sur téléphone.

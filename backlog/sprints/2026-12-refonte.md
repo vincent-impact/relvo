@@ -172,3 +172,12 @@ change avec l'onglet, ne défile pas, et s'efface vers le haut de l'écran. Une 
 (`shared/fond-motifs`) enveloppe la zone de défilement des deux écrans ; un test tient son
 dessin, son fondu, les deux écrans qui le portent — et qu'aucun autre ne le pose. Vérifié à
 l'écran : les trois onglets de la fiche, les trois de la conversation, la fiche défilée.
+
+### 2026-12-17 — M35.9 : les patterns de disposition
+
+`03-patterns.md` est récrit par pattern — le cadre, la liste, la feuille du bas, le balayage et
+le bandeau qui annule, le défilement — sur ce que l'application fait aujourd'hui, chaque geste
+relu dans le code. Deux passages étaient faux et sont corrigés : les paliers d'écran, la fin
+de la première connexion. L'item reste ouvert : l'en-tête des planches et le défilement à cases
+réduites ne sont pas construits (M38, M40, M42), et un document de conception ne les décrit
+pas avant.
