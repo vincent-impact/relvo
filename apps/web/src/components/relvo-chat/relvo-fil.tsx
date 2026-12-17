@@ -117,7 +117,7 @@ const EN_COURS: Record<keyof OutilsRelvoUI, string> = {
   update_subject_status: "Je change l'état du sujet",
   update_subject_priority: "Je change la priorité",
   update_subject_summary: "Je récris le résumé",
-  create_message_draft: "Je prépare le brouillon",
+  create_message_draft: "Je prépare la réponse",
   send_message: "J'envoie le message",
   list_folders: "Je regarde vos dossiers",
   create_folder: "Je crée le dossier",
@@ -549,13 +549,13 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
         <BlocAction
           phrase={
             <>
-              J’ai préparé un brouillon pour {sortie.contact}. Rien n’est envoyé
-              : vous le relisez, puis vous l’envoyez.
+              J’ai préparé une réponse pour {sortie.contact}. Rien n’est envoyé
+              : vous la relisez, puis vous l’envoyez.
             </>
           }
           voir={{
             href: `/conversations/${sortie.conversationId}?repondre=${sortie.taskId}&from=%2Frelvo`,
-            label: "Aller au brouillon",
+            label: "Voir la réponse préparée",
           }}
           annulation={sortie.annulation}
         >

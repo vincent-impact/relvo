@@ -230,7 +230,7 @@ export function RecipientComposer({
       <ThinkingDots className="ml-0.5" />
     </>
   ) : (
-    "Brouillon de Relvo"
+    "Réponse préparée par Relvo"
   );
   // Les citations du brouillon (05 §10.4) : un encart minimal, une ligne,
   // sous l'étiquette — l'utilisateur sait d'où vient ce qu'il va envoyer.
@@ -366,7 +366,7 @@ export function RecipientComposer({
             <button
               type="button"
               onClick={draft.onRegenerate}
-              aria-label="Régénérer le brouillon"
+              aria-label="Préparer une autre réponse"
               className="relative grid size-7 flex-none place-items-center rounded-full text-relvo before:absolute before:-inset-2 before:content-[''] active:bg-relvo-filet"
             >
               <RefreshCw className="size-[15px]" strokeWidth={2.2} />
@@ -381,7 +381,7 @@ export function RecipientComposer({
                 setMultiline(false);
                 draft.onClear?.();
               }}
-              aria-label="Effacer le brouillon"
+              aria-label="Effacer la réponse préparée"
               className="relative grid size-7 flex-none place-items-center rounded-full text-relvo before:absolute before:-inset-2 before:content-[''] active:bg-relvo-filet"
             >
               <X className="size-[16px]" strokeWidth={2.4} />

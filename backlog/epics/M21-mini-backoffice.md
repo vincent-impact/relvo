@@ -42,5 +42,7 @@ les outils de Relvo).
 (M18.8), la supervision installée (M14.3) : le backoffice les **affichera** quand ils existeront.
 
 **La refonte ne le redessine pas** (2026-12-17). Une seule chose bouge : son entrée vit dans le
-menu latéral (M21.1), que la refonte retire (M35.5). Son nouvel emplacement dans Paramètres est
-à trancher — [M44.2](M44-parametres-assistant-contacts.md).
+menu latéral (M21.1), que la refonte retire (M35.5). Elle se pose dans Paramètres, à la fin,
+comme elle l'était dans le menu — [M44.2](M44-parametres-assistant-contacts.md), tranché le
+2026-12-17. Le backoffice n'est pas mis à la direction artistique de la refonte : ce sera un
+travail à part.

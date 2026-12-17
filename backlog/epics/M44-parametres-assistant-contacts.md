@@ -21,7 +21,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | ⬜ |
-| M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ⬜ **[ouvert]** — son emplacement |
+| M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ⬜ — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu |
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | ⬜ |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | ⬜ |
 | M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | ⬜ |
@@ -32,8 +32,6 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 
 **À trancher avant de construire.**
 
-- **M44.2** : où se pose l'entrée du backoffice. Elle bloque aussi M35.5, qui retire le menu où
-  elle vit aujourd'hui.
 - **M44.7**, la cinquième des sept décisions : la fiche montre la conversation du contact et ses
   sujets en cours, que l'étude oppose à une règle « purement informative ».
 

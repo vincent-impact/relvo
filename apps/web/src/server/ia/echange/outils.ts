@@ -1626,7 +1626,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     // ── Brouillon ────────────────────────────────────────────────────────
     create_message_draft: tool({
       description:
-        "Prépare un BROUILLON de message : il se dépose dans la conversation, le dirigeant le relit et l'envoie lui-même — rien n'est envoyé. Pour « prépare », « rédige », « réponds-lui » quand il ne demande pas l'envoi. Désigne la conversation par la PERSONNE (`personne`, et `canal` s'il le dit) — l'outil trouve lui-même sa conversation directe, inutile de chercher avant —, par `conversation_id` (rendu par search_messages ou list_conversations ; le seul moyen de désigner un groupe), ou par un sujet (référence ou titre ; sans rien, celui de la page). Une conversation suffit : AUCUN sujet n'est nécessaire, n'en ouvre jamais un pour y déposer un brouillon. `consigne` : ce que le message doit dire.",
+        "Prépare une RÉPONSE, ou un message : il se dépose dans la zone de réponse de la conversation, le dirigeant le relit et l'envoie lui-même — rien n'est envoyé. Pour « prépare », « rédige », « réponds-lui » quand il ne demande pas l'envoi. Désigne la conversation par la PERSONNE (`personne`, et `canal` s'il le dit) — l'outil trouve lui-même sa conversation directe, inutile de chercher avant —, par `conversation_id` (rendu par search_messages ou list_conversations ; le seul moyen de désigner un groupe), ou par un sujet (référence ou titre ; sans rien, celui de la page). Une conversation suffit : AUCUN sujet n'est nécessaire, n'en ouvre jamais un pour y déposer une réponse. `consigne` : ce que le message doit dire.",
       inputSchema: z.object({
         ...designation,
         personne: z
@@ -1715,8 +1715,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
                     r.issue === "inference-indisponible"
                   ? "Je ne peux pas rédiger pour l'instant."
                   : destinataire
-                    ? `La conversation avec ${destinataire} est trouvée, mais la rédaction du brouillon a échoué. Le dire, sans chercher ailleurs.`
-                    : "Je n'ai pas pu rédiger ce brouillon : aucune conversation ne porte ce sujet, ou la rédaction a échoué. Désigner la personne à qui écrire plutôt que le sujet.";
+                    ? `La conversation avec ${destinataire} est trouvée, mais la rédaction de la réponse a échoué. Le dire, sans chercher ailleurs.`
+                    : "Je n'ai pas pu préparer cette réponse : aucune conversation ne porte ce sujet, ou la rédaction a échoué. Désigner la personne à qui écrire plutôt que le sujet.";
             return { type: "erreur", message: motif };
           }
           const conversationId = await db.action
@@ -1732,7 +1732,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             return {
               type: "erreur",
               message:
-                "Le brouillon est prêt mais aucune conversation ne le porte.",
+                "La réponse est prête mais aucune conversation ne la porte.",
             };
           }
           if (!destinataire) {

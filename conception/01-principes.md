@@ -64,7 +64,7 @@ Chaque chose affichée vient de quelqu'un, et ce quelqu'un est l'une de trois vo
 C'est **le seul code couleur que l'utilisateur doit apprendre**, et il est tenu partout : bulles,
 pastilles du journal, badge de source d'une tâche, avatars.
 
-> **Note de nommage.** Dans l'interface, on dit **Relvo** — « Relvo a préparé un brouillon… » —
+> **Note de nommage.** Dans l'interface, on dit **Relvo** — « Relvo a préparé une réponse… » —
 > jamais « l'IA ». Dans la documentation technique et le modèle, on conserve « IA » et la valeur
 > `ai`, pour rester neutre.
 
@@ -74,9 +74,9 @@ pastilles du journal, badge de source d'une tâche, avatars.
 de ce que le contenu permet de déduire.
 
 **Aide à l'exécution** — Relvo prépare des actions concrètes, au premier rang desquelles une
-**réponse préremplie** : destinataire, canal et contenu déjà posés. Le brouillon est présenté
-dans la zone de rédaction, clairement identifié comme une suggestion, et l'utilisateur l'édite,
-le régénère ou l'efface.
+**réponse préparée** : destinataire, messagerie et contenu déjà posés. Elle est présentée dans
+la zone de réponse, clairement identifiée comme une suggestion, et l'utilisateur l'édite, en
+demande une autre ou l'efface.
 
 **Ce que Relvo ne peut pas faire, et pourquoi c'est structurant.** Relvo ne propose que ce qui
 est **déductible du contenu disponible**. « Confirmer ou refuser le remplacement » se déduit d'un
@@ -90,7 +90,7 @@ C'est précisément ce que la mémoire du compte (§8) sert à combler.
 
 Le produit fait un choix de **légèreté maximale** : aucune validation explicite à donner aux
 suggestions. **Ouvrir la fiche d'un sujet vaut acquittement** de tout ce qui s'y trouve — tâches
-proposées, brouillon, suggestion de validation. L'utilisateur agit ensuite naturellement, à son
+proposées, réponse préparée, suggestion de validation. L'utilisateur agit ensuite naturellement, à son
 rythme.
 
 **Pourquoi.** Un bouton « valider les suggestions » ajoute un geste à chaque sujet pour un
@@ -147,7 +147,7 @@ maîtrise de ce que Relvo « sait ». Sans elles, la base de connaissances est u
 
 ### Les citations rendent Relvo auditable
 
-Quand Relvo propose une tâche ou un brouillon en s'appuyant sur un document, il indique la
+Quand Relvo propose une tâche ou une réponse en s'appuyant sur un document, il indique la
 **source**. Cette traçabilité n'est pas un ornement : sans elle, l'utilisateur ne peut ni
 vérifier ni corriger ce sur quoi Relvo s'appuie — et un assistant qu'on ne peut pas vérifier
 n'est pas un assistant qu'on garde.
@@ -247,8 +247,8 @@ d'action, et ce qui garantit qu'un correctif suffit.
 ### Les limites de l'action-capable, assumées
 
 Toute action de Relvo est **visible** dans le fil sous forme de bloc structuré et **annulable** —
-sauf une : un message envoyé. Aussi Relvo n'envoie-t-il **jamais de lui-même**. Un brouillon
-atterrit dans le composer ; un message ne part que si l'utilisateur appuie sur envoyer, ou s'il
+sauf une : un message envoyé. Aussi Relvo n'envoie-t-il **jamais de lui-même**. Une réponse
+préparée se pose dans la zone de réponse ; un message ne part que si l'utilisateur appuie sur envoyer, ou s'il
 demande à Relvo de l'envoyer.
 
 **Pourquoi l'envoi reste dans la main de l'utilisateur.** Le coût d'un envoi à tort est
@@ -282,6 +282,7 @@ mot dit ce que le geste fait vraiment.
 | **mettre à la corbeille** / **remettre en cours** | fermer / supprimer / restaurer / rouvrir | Ce qu'on écarte s'efface au bout de trente jours : « corbeille » le dit, et dit aussi qu'on peut encore l'en sortir |
 | **Messagerie** | Canal | Une boîte e-mail, WhatsApp : ce par quoi les messages arrivent, avec le mot que tout le monde emploie |
 | **Assistant** | Préférences | La page règle ce que fait Relvo, pas l'application |
+| **réponse préparée** | brouillon | Relvo prépare, le dirigeant envoie : le mot dit ce qui est prêt, pas ce qui est inachevé. Dans `02` à `05` et dans le code, l'objet garde son nom — `brouillon` |
 | conversation **ignorée** | en sourdine | Elle ne reçoit plus rien : « sourdine » laissait croire qu'elle continuait |
 | **attacher** / **délier** des messages | rattacher un fil | Un sujet prend des messages, jamais une conversation entière |
 | **Interlocuteur** | Destinataire | Un fil a deux sens |
@@ -320,9 +321,9 @@ mot dit ce que le geste fait vraiment.
 7. *Périmé — voir le n° 39.*
 8. **Priorité à 2 valeurs**, drapeau urgent **rare** — la rareté est le signal. Le geste de swipe
    dépend de la **surface**, jamais du canal. → détail : `04 §4` et `04 §7`.
-9. Le **brouillon de Relvo vit dans le composer**, jamais affiché comme un message du fil, et
-   **jamais envoyé automatiquement** : un message ne part que par le geste de l'utilisateur, ou
-   sur sa demande à Relvo.
+9. La **réponse préparée par Relvo vit dans la zone de réponse**, jamais affichée comme un
+   message du fil, et **jamais envoyée automatiquement** : un message ne part que par le geste
+   de l'utilisateur, ou sur sa demande à Relvo.
 10. **Acquittement implicite** : ouvrir un sujet vaut acquittement de ses suggestions. Pas de
     bouton « valider ».
 11. La `Conversation` est une entité à **deux sous-types** (e-mail / messagerie). La fiche d'une

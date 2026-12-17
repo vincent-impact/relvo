@@ -49,7 +49,6 @@ Dans l'ordre où cela bloque :
 | Ce qui bloque | Item | Bloque |
 | --- | --- | --- |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
-| L'emplacement de l'entrée du backoffice | M44.2 | M35.5, qui retire le menu où elle vit |
 | Les connaissances, les instructions et la description d'un sous-dossier | M36.13 | M37 |
 | La liste des métiers, leurs dossiers types, la palette des couleurs | M36.12 | M46.4 |
 | Les cas de migration sans destination ; un message reçu avant la migration | M37.4, M37.5 | la mise en production |
@@ -163,6 +162,10 @@ domaine — pas le code — et refuse les anciens mots. Les états gardent leur 
 
 « Brouillon » n'a pas bougé : la planche `P-Brouillon` et les spécifications se contredisent,
 la question est posée. L'item reste ouvert sur ce mot.
+
+Tranché le même jour par le dirigeant : « réponse préparée ». Le mot est écrit partout où
+l'utilisateur lit, Relvo le dit dans l'échange, le test du vocabulaire le tient ; `01` §13 et
+l'invariant n° 9 le portent. L'item est clos.
 
 ### 2026-12-17 — M35.8 : le fond à motifs
 

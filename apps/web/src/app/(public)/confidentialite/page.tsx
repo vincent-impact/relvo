@@ -73,10 +73,10 @@ export default function ConfidentialitePage() {
             </p>
             <h3>Ce que Relvo en produit</h3>
             <p>
-              Les sujets, les tâches, les rendez-vous, les résumés, les
-              brouillons de réponse, les fiches de contact, les dossiers et les
-              instructions que vous lui donnez, ainsi que le journal des actions
-              faites sur votre compte.
+              Les sujets, les tâches, les rendez-vous, les résumés, les réponses
+              préparées, les fiches de contact, les dossiers et les instructions
+              que vous lui donnez, ainsi que le journal des actions faites sur
+              votre compte.
             </p>
             <h3>Vos appareils et votre usage</h3>
             <p>

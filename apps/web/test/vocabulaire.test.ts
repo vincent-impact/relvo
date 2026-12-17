@@ -8,10 +8,6 @@ import { describe, expect, it } from "vitest";
 // `validated`, `closed`, `Channel` y restent, un nom de code n'est pas un mot du
 // client — mais dans les TEXTES : littéraux, gabarits et texte JSX des écrans,
 // des actions et des messages du domaine.
-//
-// « Brouillon » n'est pas dans la liste : les spécifications disent « réponse
-// préparée », la planche de la zone de réponse écrit « Brouillon de Relvo » —
-// le mot attend d'être tranché.
 
 const ROOT = join(__dirname, "..");
 const DOSSIERS = [
@@ -40,6 +36,8 @@ const INTERDITS: { mot: RegExp; dire: string }[] = [
   // la PAGE : « vos préférences », en prose, reste un mot de tous les jours
   { mot: /\bPréférences\b|page préférences/, dire: "Assistant" },
   { mot: /sourdine/i, dire: "conversation ignorée" },
+  // (« brouillon », seul et en minuscules, est une clé du code : on la laisse)
+  { mot: /^(?!brouillon$).*[Bb]rouillon/, dire: "réponse préparée" },
 ];
 
 function fichiers(dossier: string): string[] {
@@ -109,5 +107,17 @@ describe("le vocabulaire — les mots d'avant ne reviennent pas", () => {
     );
     expect(socle).toContain("« en cours », « terminé » ou « à la corbeille »");
     expect(socle).toContain("jamais « validé » ni « fermé »");
+  });
+
+  it("fait dire « réponse préparée » à Relvo, dans l'échange", () => {
+    const lire = (f: string) => readFileSync(join(ROOT, f), "utf8");
+    expect(lire("src/server/ia/produit/echange.ts")).toContain(
+      "une RÉPONSE PRÉPARÉE (create_message_draft)",
+    );
+    // ce que l'outil rend à Relvo, il le redit au dirigeant
+    const outils = textes(join(ROOT, "src/server/ia/echange/outils.ts"))
+      .map((t) => t.texte)
+      .filter((t) => /^(?!brouillon$).*[Bb]rouillon/.test(t));
+    expect(outils).toEqual([]);
   });
 });

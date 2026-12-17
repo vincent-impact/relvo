@@ -91,7 +91,8 @@ export function AccountJournal({
         {fiche.nonMesures ? (
           <p className="mt-2 px-4 text-[12px] font-light text-gris">
             {fiche.nonMesures} appel{fiche.nonMesures > 1 ? "s" : ""} sans
-            préfixe mesuré (antérieurs à la mesure, brouillons ou dictées).
+            préfixe mesuré (antérieurs à la mesure, réponses préparées ou
+            dictées).
           </p>
         ) : null}
       </section>

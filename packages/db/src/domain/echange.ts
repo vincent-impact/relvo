@@ -1441,7 +1441,7 @@ export async function defaireGeste(
       return { fait: "Résumé remis comme avant." };
     case "brouillon":
       await cancelAction(db, g.actionId, CHAT);
-      return { fait: "Brouillon effacé." };
+      return { fait: "Réponse préparée effacée." };
     case "note":
       await deleteNote(db, g.id, CHAT);
       return { fait: "Instruction retirée." };

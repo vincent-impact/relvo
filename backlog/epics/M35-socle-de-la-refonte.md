@@ -28,7 +28,7 @@ ne dessine aucune animation.
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ✅ sur la branche — voir « Écarts » |
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
-| M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | 🟡 sur la branche — « réponse préparée » attend une décision, voir « Écarts » |
+| M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ✅ sur la branche — voir « Écarts » |
 | M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ✅ |
 | M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | 🟡 |
 
@@ -43,9 +43,8 @@ ne dessine aucune animation.
 - **Les mots du code ne suivent pas ceux de l'écran** (règle posée par M27 : « un nom de code
   n'est pas un mot du client ») : `open` / `validated` / `closed` se lisent En cours / Terminé /
   Corbeille, sans migration. Lecture retenue à l'enregistrement, à défaut d'indication de l'étude.
-- **Retirer le menu retire l'entrée du backoffice** (M21.1). Son nouvel emplacement est
-  **[ouvert]** (M44.2) : à trancher avant que M35.5 parte, ou l'administrateur n'atteint plus
-  `/admin` qu'en tapant l'adresse.
+- **Retirer le menu retire l'entrée du backoffice** (M21.1). Tranché par le dirigeant le
+  2026-12-17 (M44.2) : elle se pose dans Paramètres, à la fin, comme elle l'était dans le menu.
 - **Le rendu bascule d'un coup, les écrans un par un** (M35.2). La police, le fond à halos et
   les rôles du registre valent dès maintenant pour tout l'écran ; le ciel, les couleurs de
   domaine et d'acteur, le noir du dock restent lisibles sous une marque « ancien rendu » dans
@@ -91,12 +90,12 @@ ne dessine aucune animation.
   L'invariant n° 35 nomme encore l'ancien ordre : M35.7 le récrit. Le disque porte encore les
   étoiles : le logo retenu est M35.6. La bande sombre de la barre d'état (`themeColor`) reste
   tant que les en-têtes portent l'ancien ciel.
-- **« Brouillon » ou « réponse préparée » : la planche et les spécifications ne disent pas la
-  même chose — [ouvert].** Les spécifications remplacent « Brouillon » par « Réponse préparée »
-  (§1, et le Bilan compte des « réponses préparées ») ; la planche de la zone de réponse
-  (`P-Brouillon`) écrit « Brouillon de Relvo » et « Le brouillon est dans la zone de réponse ».
-  M35.7 n'a pas touché au mot : il reste « brouillon » partout, et le test du vocabulaire ne le
-  cherche pas. À trancher par le dirigeant.
+- **« Réponse préparée », pas « brouillon »** — tranché par le dirigeant le 2026-12-17. La
+  planche de la zone de réponse (`P-Brouillon`) écrit « Brouillon de Relvo » ; les
+  spécifications (§1) et le Bilan disent « réponse préparée », et c'est ce mot qui vaut. Écrit
+  partout où l'utilisateur lit — la zone de réponse, l'échange, l'accueil, le journal, les
+  diapositives, la page de confidentialité —, dit par Relvo, et tenu par le test du
+  vocabulaire. Le code et `02` à `05` gardent `brouillon`, le nom de l'objet.
 - **`03-patterns.md` est récrit sur ce qui est livré, et il lui manque ce qui ne l'est pas**
   (M35.9). L'item nomme cinq patterns ; son critère demande le présent. Écrits : le cadre (le
   fond, l'en-tête, le dock), la liste, la feuille du bas, le balayage et le bandeau qui annule,

@@ -56,7 +56,7 @@ export async function createDraftReply(
         subjectId: data.subjectId ?? null,
         taskId: data.taskId ?? null,
         type: ActionType.send_message,
-        title: data.title ?? "Brouillon de réponse",
+        title: data.title ?? "Réponse préparée",
         status: ActionStatus.open,
         payload: {
           to: data.to,
@@ -74,7 +74,7 @@ export async function createDraftReply(
       subjectId: action.subjectId,
       taskId: action.taskId,
       eventType: EVENT_TYPES.actionDraftPrepared,
-      title: "Brouillon de réponse préparé",
+      title: "Réponse préparée",
       description: data.sources?.length
         ? `D'après ${data.sources.map((x) => x.libelle).join(", ")}`
         : undefined,

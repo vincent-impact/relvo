@@ -3062,6 +3062,18 @@ nouveau rendu. Épique : M48.
 (les autres formes de ligne, les autres réglages du logo) ne sont pas au dépôt : `maquettes/`
 ne porte que ce qui est retenu.
 
+### L'entrée du backoffice, « réponse préparée », les icônes : trois réponses
+
+**`tranché`** par le dirigeant · Le 2026-12-17, au compte rendu de l'épique M35.
+
+- **L'entrée du backoffice est dans Paramètres, à la fin, comme elle l'était dans le menu**
+  (M44.2). Le backoffice lui-même n'est pas mis à la direction artistique de la refonte : ce
+  sera un travail à part.
+- **« Réponse préparée »**, pas « brouillon » : les spécifications ont raison contre la planche
+  `P-Brouillon` (M35.7). Dans le code et dans `02` à `05`, l'objet garde son nom.
+- **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
+  pictogramme change quand la planche de son écran le montre autrement.
+
 ### L'étude de la refonte entre au dépôt
 
 **`tranché`** par le dirigeant · Le 2026-12-17, à l'enregistrement. Vérifié d'abord : le dépôt
@@ -3106,7 +3118,8 @@ construit autour. Rien ne se devine.
 7. **Les captures** (M46.12) : le lien que Google masque peut-être, l'adresse floutée, les trois
    captures de WhatsApp.
 
-**Ce que l'étude laisse non dessiné** : l'emplacement de l'entrée du backoffice (M44.2), la
+**Ce que l'étude laisse non dessiné** : l'emplacement de l'entrée du backoffice (M44.2 —
+**tranché le 2026-12-17** : dans Paramètres, à la fin), la
 migration d'une boîte vers le relais Google (M45.10), le Bilan d'un compte neuf (M47.9),
 l'écran « E-mail vérifié » (M48.5).
 

@@ -180,7 +180,7 @@ function Brief() {
 function Brouillon() {
   return (
     <div className="w-[280px] rounded-(--rayon-carte) bg-white px-3.5 py-3 text-left text-noir shadow-carte">
-      <div className="libelle">Brouillon de Relvo</div>
+      <div className="libelle">Réponse préparée par Relvo</div>
       <p className="mt-1.5 text-[14px] leading-5 font-light">
         Bonjour Karim, nous validons le devis pour une pose le 24. Pouvez-vous
         confirmer le créneau du matin ?

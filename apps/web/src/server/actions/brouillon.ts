@@ -43,7 +43,7 @@ export async function prepareDraftAction(
       "Répondez d'abord aux décisions : Relvo rédige ensuite.",
     );
   }
-  return err("INVALID_STATE", "Relvo n'a pas pu rédiger le brouillon.");
+  return err("INVALID_STATE", "Relvo n'a pas pu préparer la réponse.");
 }
 
 export async function clearDraftAction(actionId: string) {

@@ -41,9 +41,7 @@ export function newsSentence(news: CachedNews, hasChannels = true): string {
   if (news.tasksProposed > 0)
     parts.push(`proposé ${plural(news.tasksProposed, "tâche", "tâches")}`);
   if (news.draftsPrepared > 0)
-    parts.push(
-      `préparé ${plural(news.draftsPrepared, "brouillon", "brouillons")}`,
-    );
+    parts.push(`préparé ${plural(news.draftsPrepared, "réponse", "réponses")}`);
   if (news.conversationsMuted > 0)
     parts.push(
       `ignoré ${plural(news.conversationsMuted, "conversation", "conversations")}`,

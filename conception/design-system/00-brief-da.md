@@ -30,7 +30,7 @@ traitement* (« Rupture sauce blanche », « Contrôle hygiène annoncé »).
 - **Réduire la charge mentale** d'un dirigeant débordé de sollicitations. La promesse doit être
   **lisible immédiatement** : on ouvre l'app, on voit l'essentiel sans poser de question.
 - **Faire ressentir que Relvo agit** — pas un tableau de bord passif de plus, mais un copilote qui
-  a déjà préparé des tâches et des brouillons de réponse.
+  a déjà préparé des tâches et des réponses.
 - **Inspirer confiance** : un dirigeant confie ses échanges professionnels à cet outil.
   L'esthétique doit être *rassurante, sérieuse, premium* — sans être froide ni
   corporate-bureautique.
@@ -116,7 +116,7 @@ une couleur, la même partout.
 Le **violet est la livrée de Relvo** : il habille le chrome — le ciel du header, le bouton
 central, l'action principale — **et** il marque la voix de l'agent. Comme le chrome est violet,
 ce qui dit « c'est Relvo qui parle » n'est pas la teinte seule mais **le bloc violet pâle signé
-du logo** : nouvelles, résumé, brouillon, question. C'est la convention que l'utilisateur
+du logo** : nouvelles, résumé, réponse préparée, question. C'est la convention que l'utilisateur
 apprend sans qu'on la lui explique, et le fil identitaire à soigner en priorité.
 
 ## 5. La direction en place : « Verre »
@@ -247,7 +247,7 @@ voici les pièces **signature**, celles qui portent l'identité :
 **Les surfaces de l'échange**
 - L'**échange plein écran** : ciel court avec retour et contexte, blocs de Relvo, bulle de
   l'utilisateur, **composer** et son disque de dictée. C'est le cœur « agent ».
-- Le **brouillon de Relvo** prêt dans une conversation, les **blocs d'action**, la **question en
+- La **réponse préparée par Relvo**, prête dans une conversation, les **blocs d'action**, la **question en
   formulaire** à grosses options.
 - Les composants des **premiers pas** : les diapositives de première connexion, la carte
   vivante d'avancement, l'étape-formulaire, les états vides qui guident.
