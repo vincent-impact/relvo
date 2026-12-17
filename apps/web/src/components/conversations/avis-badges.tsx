@@ -1,4 +1,4 @@
-import { RelvoLogo } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import {
   type Picto,
   Briefcase,
@@ -156,14 +156,7 @@ export function AvisDuFil({
       </div>
       {phrase ? (
         <p className="flex items-start gap-1.5 text-[12.5px] leading-[1.4]">
-          {deRelvo ? (
-            <RelvoLogo
-              size={14}
-              variant="inverted"
-              title=""
-              className="mt-[2px] flex-none text-relvo"
-            />
-          ) : null}
+          {deRelvo ? <RelvoEtoile size={14} className="mt-[2px]" /> : null}
           <span className="min-w-0">{phrase}</span>
         </p>
       ) : null}

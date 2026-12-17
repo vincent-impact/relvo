@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { MobileFrame } from "@/components/layout/mobile-frame";
-import { RELVO_LOGO_PATHS, RelvoLogo } from "@/components/layout/relvo-logo";
+import { RelvoLogo } from "@/components/layout/relvo-logo";
 import { EtapeFormulaire } from "@/components/relvo-chat/etape-formulaire";
 import { Brain, Envelope } from "@/components/shared/picto";
 import { RelvoBlock, RelvoSentence } from "@/components/shared/relvo-block";
@@ -39,7 +39,7 @@ type Slide = {
 };
 
 function Signe() {
-  return <RelvoLogo size={96} variant="mark" className="text-white" />;
+  return <RelvoLogo size={96} variant="inverted" className="text-relvo" />;
 }
 
 // Un e-mail qui devient un sujet, et le sujet ses tâches : la
@@ -198,24 +198,13 @@ function Brouillon() {
 // Le dock et son disque, tels que l'application les porte — en statique.
 function Disque() {
   return (
-    <div className="relative flex h-[54px] w-[240px] items-center justify-center rounded-(--rayon-dock) bg-noir shadow-dock">
-      <span
-        className="grid size-(--disque-relvo) place-items-center rounded-full text-white"
-        style={{ background: "var(--degrade-disque)" }}
-      >
-        <svg viewBox="116 104 296 296" width="30" height="30" aria-hidden>
-          <g fill="currentColor">
-            {RELVO_LOGO_PATHS.stars.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
-        </svg>
-      </span>
+    <div className="relative flex h-(--dock-h) w-[240px] items-center justify-center rounded-(--rayon-dock) bg-white/90">
+      <RelvoLogo size={52} title="" className="text-relvo" />
       {[18, 62, 178, 222].map((x) => (
         <i
           key={x}
           aria-hidden
-          className="absolute top-1/2 size-5 -translate-y-1/2 rounded-[5px] bg-white/25"
+          className="absolute top-1/2 size-5 -translate-y-1/2 rounded-[5px] bg-relvo/20"
           style={{ left: x - 10 }}
         />
       ))}

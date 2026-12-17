@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
-import { RelvoLogo } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import type React from "react";
 import { toast } from "sonner";
 import { ListPanel } from "@/components/shared/list-panel";
@@ -117,7 +117,7 @@ function FormulaireFige({
   return (
     <ListPanel className={cn(RELVO_PANEL, className)}>
       <div className="flex items-center gap-2 border-b border-(--purple-100) px-3.5 py-2 text-[12px] font-medium text-relvo">
-        <RelvoLogo size={14} variant="full" title="" className="flex-none" />
+        <RelvoEtoile size={14} />
         <span className="min-w-0 flex-1 truncate">{titre}</span>
         {action}
       </div>
@@ -231,7 +231,7 @@ export function DecisionSheet({
   return (
     <ListPanel className={cn(RELVO_PANEL, className)}>
       <div className="flex items-center gap-2 border-b border-(--purple-100) px-3.5 py-2.5 text-[12px] font-medium text-relvo">
-        <RelvoLogo size={14} variant="full" title="" className="flex-none" />
+        <RelvoEtoile size={14} />
         <span className="min-w-0 flex-1 truncate">
           Relvo · ce message attend {total} décision{total > 1 ? "s" : ""}
         </span>

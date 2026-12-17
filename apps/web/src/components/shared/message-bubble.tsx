@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Actor } from "@relvo/db";
+import { RelvoLogo } from "@/components/layout/relvo-logo";
 import { cn } from "@/lib/utils";
 import { initialsFor } from "@/lib/display";
 import {
@@ -40,9 +41,9 @@ export type MessageBubbleData = {
 
 const AVATAR: Record<Actor, { letter: string; bg: string }> = {
   user: { letter: "M", bg: "bg-actor-me text-white" },
-  ai: { letter: "R", bg: "bg-relvo text-white" },
+  ai: { letter: "", bg: "bg-relvo text-white" },
   contact: { letter: "E", bg: "bg-actor-ext-fond text-actor-ext" },
-  system: { letter: "R", bg: "bg-relvo text-white" },
+  system: { letter: "", bg: "bg-relvo text-white" },
 };
 
 export function MessageBubble({ data }: { data: MessageBubbleData }) {
@@ -50,7 +51,7 @@ export function MessageBubble({ data }: { data: MessageBubbleData }) {
   const relvo = data.actor === "ai" || data.actor === "system";
   const av = AVATAR[data.actor];
   // Un contact externe montre ses INITIALES (ex. « LF »), cohérent avec le
-  // composer ; la couleur (ambre) porte toujours l'acteur. Moi/Relvo gardent M/R.
+  // composer ; la couleur (ambre) porte toujours l'acteur. Moi garde M, Relvo son logo.
   // Sans nom lisible (numéro/email brut) → on retombe sur « E ».
   const avatarText =
     data.actor === "contact"
@@ -63,14 +64,18 @@ export function MessageBubble({ data }: { data: MessageBubbleData }) {
     >
       {!outgoing && !data.continued ? (
         <div className="mb-1.5 flex items-center gap-[7px]">
-          <span
-            className={cn(
-              "chiffre grid size-[22px] flex-none place-items-center rounded-full text-[11px]",
-              av.bg,
-            )}
-          >
-            {avatarText}
-          </span>
+          {relvo ? (
+            <RelvoLogo size={22} title="" className="text-relvo" />
+          ) : (
+            <span
+              className={cn(
+                "chiffre grid size-[22px] flex-none place-items-center rounded-full text-[11px]",
+                av.bg,
+              )}
+            >
+              {avatarText}
+            </span>
+          )}
           <span
             className={cn(
               "text-[12.5px] font-medium",

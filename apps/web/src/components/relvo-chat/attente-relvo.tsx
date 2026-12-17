@@ -43,7 +43,7 @@ export function AttenteRelvo({
             <RelvoLogo
               size={22}
               variant="full"
-              className="flex-none text-relvo-clair"
+              className="flex-none text-relvo"
               title=""
             />
             <span className="min-w-0 flex-1">

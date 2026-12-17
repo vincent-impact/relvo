@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RELVO_LOGO_PATHS } from "@/components/layout/relvo-logo";
+import { RelvoLogoTrace } from "@/components/layout/relvo-logo";
 import {
   pointDeChute,
   VoileEcoute,
@@ -151,20 +151,13 @@ export function RelvoDockButton({
           enregistre && "scale-110 active:scale-110",
         )}
       >
-        <svg
-          viewBox="116 104 296 296"
-          width="28"
-          height="28"
-          aria-hidden="true"
-        >
-          <g
-            fill="currentColor"
-            className={cn((enregistre || ecoute) && "respire")}
-          >
-            {RELVO_LOGO_PATHS.stars.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
+        {/* Le logo : à l'écoute, c'est son étoile qui respire. */}
+        <svg viewBox="0 0 100 100" className="size-full" aria-hidden="true">
+          <RelvoLogoTrace
+            encre="currentColor"
+            fond="var(--relvo)"
+            etoileClassName={cn((enregistre || ecoute) && "respire")}
+          />
         </svg>
       </button>
       {pending > 0 ? (

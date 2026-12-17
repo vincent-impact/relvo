@@ -7,7 +7,7 @@ import {
   PaperPlaneRight,
   Paperclip,
 } from "@/components/shared/picto";
-import { RelvoLogo } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import {
   pointDeChute,
   PointsQuiRespirent as ThinkingDots,
@@ -323,12 +323,7 @@ export function RecipientComposer({
           className="flex items-center gap-2 rounded-(--rayon-option) bg-relvo-pale px-3 py-1.5 text-[12.5px] font-medium text-relvo"
           aria-live="polite"
         >
-          <RelvoLogo
-            size={14}
-            variant="full"
-            title=""
-            className={cn("flex-none", ecoute && "animate-pulse")}
-          />
+          <RelvoEtoile size={14} className={cn(ecoute && "animate-pulse")} />
           <span className="flex min-w-0 flex-1 items-center truncate">
             {phraseDictee}
             {ecoute ? <ThinkingDots className="ml-0.5" /> : null}
@@ -354,12 +349,7 @@ export function RecipientComposer({
           aria-live="polite"
         >
           {/* Le signe de Relvo, le même partout où il parle. */}
-          <RelvoLogo
-            size={14}
-            variant="full"
-            title=""
-            className={cn("flex-none", loading && "animate-pulse")}
-          />
+          <RelvoEtoile size={14} className={cn(loading && "animate-pulse")} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex items-center truncate">{barLabel}</span>
             {sources.length ? (

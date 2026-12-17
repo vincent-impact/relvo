@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { RELVO_LOGO_PATHS } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import { ListPanel } from "@/components/shared/list-panel";
 import { ZoneHeading } from "@/components/shared/zone-heading";
 import { TaskItem } from "@/components/subject/task-item";
@@ -237,15 +237,7 @@ export function AwaitingPanel({
                       className="inline-flex h-[22px] items-center gap-1.5 rounded-(--rayon-pilule) px-2.5 text-[11px] font-medium text-white"
                       style={{ background: "var(--degrade-relvo)" }}
                     >
-                      <svg
-                        viewBox="116 104 296 296"
-                        width="11"
-                        height="11"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d={RELVO_LOGO_PATHS.stars[0]} />
-                      </svg>
+                      <RelvoEtoile size={11} />
                       Répondre
                     </span>
                   ) : null}

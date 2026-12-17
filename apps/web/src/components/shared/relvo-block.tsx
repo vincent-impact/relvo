@@ -30,12 +30,7 @@ export function RelvoBlock({
       )}
     >
       <div className="flex items-center gap-2">
-        <RelvoLogo
-          size={22}
-          variant="full"
-          className="text-relvo-clair"
-          title=""
-        />
+        <RelvoLogo size={22} variant="full" className="text-relvo" title="" />
         <span className="libelle text-relvo!">Relvo</span>
       </div>
       {children}

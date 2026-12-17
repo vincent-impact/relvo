@@ -2,7 +2,7 @@
 
 import { PieceIcone } from "@/components/shared/piece-icone";
 import { AttachmentViewer } from "@/components/shared/attachment-viewer";
-import { RelvoLogo } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 
 // Une ligne de l'onglet Connaissances d'un dossier : l'icône, le nom, le
 // moment, et l'état de lecture par Relvo. Elle S'OUVRE au tap, par le même
@@ -43,7 +43,7 @@ export function ConnaissanceRow({
       </span>
       {etat === "read" ? (
         <span className="inline-flex flex-none items-center gap-1 rounded-(--rayon-pilule) bg-relvo-pale px-2 py-0.5 text-[11px] font-medium text-relvo">
-          <RelvoLogo size={11} variant="full" title="" />
+          <RelvoEtoile size={11} />
           Lu
         </span>
       ) : etat === "pending" ? (

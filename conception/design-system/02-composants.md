@@ -99,7 +99,7 @@ pied, avec une bande en pointillé — le pointillé dit « à compléter ».
 
 **La MATIÈRE dit l'importance, et il y a quatre matières.** Le **ciel** (le header en livrée,
 qui fond vers le blanc) porte l'identité et le titre de la page ; le **bloc de Relvo** (violet
-pâle, signé des étoiles) porte tout ce que l'agent dit ; la **carte blanche** porte ce qui se
+pâle, signé du logo) porte tout ce que l'agent dit ; la **carte blanche** porte ce qui se
 lit ou se manipule, chiffres, lignes, formulaires ; le **texte nu** sur le fond blanc porte les
 titres de zone et leurs qualificatifs. Deux cartes blanches de même matière font deux zones
 d'égale importance — donc aucune ; c'est la couleur qui hiérarchise, jamais une ombre plus

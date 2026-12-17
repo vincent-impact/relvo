@@ -116,7 +116,7 @@ une couleur, la même partout.
 Le **violet est la livrée de Relvo** : il habille le chrome — le ciel du header, le bouton
 central, l'action principale — **et** il marque la voix de l'agent. Comme le chrome est violet,
 ce qui dit « c'est Relvo qui parle » n'est pas la teinte seule mais **le bloc violet pâle signé
-des étoiles** : nouvelles, résumé, brouillon, question. C'est la convention que l'utilisateur
+du logo** : nouvelles, résumé, brouillon, question. C'est la convention que l'utilisateur
 apprend sans qu'on la lui explique, et le fil identitaire à soigner en priorité.
 
 ## 5. La direction en place : « Verre »

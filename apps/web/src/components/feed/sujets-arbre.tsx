@@ -35,7 +35,7 @@ import {
 import { SwipeableDoneSubject } from "@/components/feed/swipeable-done-subject";
 import { SwipeableSubject } from "@/components/feed/swipeable-subject";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
-import { RELVO_LOGO_PATHS } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import { ListPanel } from "@/components/shared/list-panel";
 import {
   FileTextTrait,
@@ -344,17 +344,7 @@ function LigneSujet({
               mot.relvo ? "font-medium text-relvo" : "font-normal text-gris",
             )}
           >
-            {mot.relvo ? (
-              <svg
-                viewBox="116 104 296 296"
-                width="10"
-                height="10"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d={RELVO_LOGO_PATHS.stars[0]} />
-              </svg>
-            ) : null}
+            {mot.relvo ? <RelvoEtoile size={10} /> : null}
             {mot.label}
           </span>
         ) : null}

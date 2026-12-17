@@ -139,3 +139,14 @@ plafond de l'ancien rendu descend à quatre-vingt-quatre fichiers.
 
 ⚠️ Le flou du dock ne prenait pas : son parent portait le calque de transition de vue
 (`PITFALLS.md` #90, écrit). Un verre se juge avec du contenu derrière.
+
+### 2026-12-17 — M35.6 : le logo retenu
+
+Le R entier et son étoile à cinq branches, d'après la planche `G-D1`, dans un seul fichier.
+Il remplace l'ancien logo partout : le disque du dock, ce que Relvo dit, la connexion, les
+diapositives, le site, les deux « R » tapés au clavier des pastilles d'acteur. Sous 20 px,
+l'étoile seule signe. Les icônes de l'application, le favicon, le fichier vectoriel et une
+pastille de notification se régénèrent depuis le tracé (`pnpm icons`) ; le manifeste gagne une
+version à fond perdu pour Android. Un test tient le tout : un seul tracé, plus d'ancien logo,
+plus de lettre tapée, rien d'entier sous 20 px. Vérifié à l'écran : l'accueil, Sujets, la
+connexion.

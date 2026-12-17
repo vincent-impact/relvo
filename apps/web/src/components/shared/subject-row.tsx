@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { EnrichedSubject } from "@relvo/db";
-import { RELVO_LOGO_PATHS } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import { folderVisual } from "@/lib/folders";
 import { cn } from "@/lib/utils";
 
@@ -146,17 +146,7 @@ export function SubjectRow({
                 : "font-normal text-gris",
             )}
           >
-            {right.kind === "relvo" ? (
-              <svg
-                viewBox="116 104 296 296"
-                width="10"
-                height="10"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d={RELVO_LOGO_PATHS.stars[0]} />
-              </svg>
-            ) : null}
+            {right.kind === "relvo" ? <RelvoEtoile size={10} /> : null}
             {right.label}
           </span>
         ) : null}

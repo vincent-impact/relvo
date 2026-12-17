@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { RelvoLogo } from "@/components/layout/relvo-logo";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import { PencilSimple } from "@/components/shared/picto";
 import {
   Dialog,
@@ -89,7 +89,7 @@ export function FolderDescription({
           </p>
           <div className="mt-2 flex items-center justify-between gap-2.5">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] leading-4 font-normal text-gris">
-              <RelvoLogo size={11} variant="full" title="" />
+              <RelvoEtoile size={11} className="text-relvo" />
               <span className="truncate">
                 Relvo s’en sert pour ranger les sujets ici
               </span>

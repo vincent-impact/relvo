@@ -27,7 +27,7 @@ ne dessine aucune animation.
 | M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | 🟡 sur la branche `refonte` (2026-12-17) — les dix pièces existent et sont testées ; huit servent un écran, **le bouton de filtres et la pastille de filtre posé attendent leur premier écran** (M39, M41) |
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ✅ sur la branche — voir « Écarts » |
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
-| M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ⬜ |
+| M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
 | M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ⬜ |
 | M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ⬜ |
 | M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | ⬜ |
@@ -91,6 +91,19 @@ ne dessine aucune animation.
   L'invariant n° 35 nomme encore l'ancien ordre : M35.7 le récrit. Le disque porte encore les
   étoiles : le logo retenu est M35.6. La bande sombre de la barre d'état (`themeColor`) reste
   tant que les en-têtes portent l'ancien ciel.
+- **Le logo, là où les planches ne le montrent pas.** Les planches posent toujours le logo
+  dans un disque violet, de 20 à 72 px. Deux cas n'y sont pas, et M35.6 les a tranchés au plus
+  près : **sous 20 px** (une puce « Lu », le mot « Relvo » d'une ligne, la pastille d'un
+  acteur), c'est l'étoile seule qui signe ; **sur un fond violet** (la connexion, les
+  diapositives, le site, tant qu'ils portent l'ancien ciel), c'est la version claire de la
+  planche — disque blanc, logo violet. Les icônes de l'application sont la tuile de la
+  planche ; s'y ajoutent une version à fond perdu pour Android et une silhouette pour la
+  pastille des notifications, que la planche ne dessine pas. À revoir d'un coup d'œil par le
+  dirigeant sur son téléphone : l'icône d'une application déjà installée ne change qu'à sa
+  réinstallation sur iOS.
+- **M49.7 peut partir** : le logo à déposer dans la console de Google est
+  `apps/web/public/relvo-logo.svg` (ou `relvo-icon-512.png`) — le geste reste celui du
+  dirigeant.
 - **Le repli des libellés se déclenche aussi sur un téléphone étroit**, pas seulement en grands
   caractères. À 390 px de large les quatre noms tiennent en entier, à six pixels l'un de
   l'autre ; à 375 px (iPhone SE, mini), « Conversations » et « Paramètres » se frôleraient à

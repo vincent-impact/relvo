@@ -149,6 +149,24 @@ quatre icônes du dock font exception : elles sont dessinées à part (`layout/d
 remplissage d'une icône (plein = actif, vide = inactif) : c'est la couleur et la forme de la
 puce qui le portent. La ligne de partage est tenue par le test des tokens.
 
+## Le logo
+
+Un **R dessiné, entier**, et une **étoile à cinq branches** centrée sur son coin supérieur
+gauche. L'étoile a la couleur de la lettre et un **liseré de la couleur du fond**, qui la
+détache sans entamer la lettre. Le logo vit **toujours dans son disque** — c'est le disque qui
+donne sa couleur au liseré : violet avec le logo blanc sur un fond clair, blanc avec le logo
+violet sur un fond violet. Il n'existe pas sans disque, ni dans une autre couleur.
+
+Il signe partout où Relvo se montre — le dock, ce que Relvo dit, les parcours, la page
+d'entrée, l'icône du téléphone — de 20 px à la taille de l'icône. **Sous 20 px le R ne se lit
+plus : c'est l'étoile seule qui signe**, à côté d'un mot ou dans une puce, de la couleur du
+texte qu'elle accompagne.
+
+Le tracé n'est écrit qu'à un endroit (`components/layout/relvo-logo.tsx`). Les icônes de
+l'application, la pastille des notifications, le favicon et le fichier vectoriel **se
+génèrent** depuis lui (`pnpm icons`) ; un test tient qu'aucun écran ne redessine le logo et
+qu'il ne reste ni l'ancien, ni une lettre tapée à sa place.
+
 ## La matière : des rayons comptés, une seule ombre
 
 Les **rayons sont comptés**, et chacun a son objet : `--rayon-case` pour une case à cocher ;

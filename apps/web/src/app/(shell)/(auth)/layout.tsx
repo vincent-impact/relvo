@@ -26,7 +26,7 @@ export default function AuthLayout({
         }}
       >
         <div className="flex flex-col items-center pt-6 text-center">
-          <RelvoLogo size={72} variant="mark" className="text-white" />
+          <RelvoLogo size={72} variant="inverted" className="text-relvo" />
           <span className="mt-8 font-heading text-[40px] leading-none font-semibold tracking-[-0.02em] text-white">
             Relvo
           </span>

@@ -357,12 +357,7 @@ function NoteDeRelvo({ note }: { note: string }) {
       className="mx-4 mb-3 rounded-(--rayon-carte) border border-relvo-filet bg-relvo-pale px-3.5 pt-3 pb-3 text-noir shadow-carte"
     >
       <div className="flex items-center gap-2">
-        <RelvoLogo
-          size={22}
-          variant="full"
-          className="text-relvo-clair"
-          title=""
-        />
+        <RelvoLogo size={22} variant="full" className="text-relvo" title="" />
         <span className="libelle text-relvo!">Relvo</span>
       </div>
       <p className="mt-1.5 text-[14px] leading-5 font-light">{note}</p>

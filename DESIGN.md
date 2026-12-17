@@ -325,12 +325,17 @@ est carrée (24 px, coins de 7 px, bord de 2 px `contour`) ; cochée, elle est `
 ### Navigation
 Le dock : en verre, 68 px, coins de 34 px, cinq places — Accueil · Sujets · Relvo ·
 Conversations · Paramètres — icônes au trait fin et libellés entiers. Au centre, le disque
-`relvo` de 52 px. Les onglets d'une page sont soulignés : 46 px, 15 px en 800, un trait `relvo`
+`relvo` de 52 px, qui porte le logo. Les onglets d'une page sont soulignés : 46 px, 15 px en 800, un trait `relvo`
 de 3 px sous l'onglet ouvert.
 
 ### Le bandeau (signature)
 Après un geste, un bandeau `encre` en haut de l'écran dit ce qui vient d'être fait et propose
 « Annuler ». C'est le seul aplat sombre de l'écran.
+
+### Le logo
+Un R entier et une étoile à cinq branches sur son coin supérieur gauche, détachée par un liseré
+de la couleur du fond. Toujours dans son disque : `relvo` avec le logo blanc, ou blanc avec le
+logo `relvo` sur un fond violet. De 20 px à l'icône du téléphone ; en dessous, l'étoile seule.
 
 ## Do's and Don'ts
 

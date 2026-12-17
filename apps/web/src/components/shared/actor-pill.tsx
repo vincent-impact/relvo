@@ -1,13 +1,14 @@
 import type { Actor } from "@relvo/db";
+import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import { cn } from "@/lib/utils";
 
 // Triptyque d'acteurs Moi / Relvo / Externe (invariant produit n°2).
-// Badge avec pastille initiale : M (bleu) / R (violet) / E (ambre).
+// Badge avec pastille : M (bleu) / l'étoile de Relvo (violet) / E (ambre).
 // `system` est rare en UI ; on le rend comme Relvo (voix de l'agent).
 
 const ACTOR_CONFIG: Record<
   Actor,
-  { letter: string; label: string; pill: string; avatar: string }
+  { letter: string | null; label: string; pill: string; avatar: string }
 > = {
   user: {
     letter: "M",
@@ -16,7 +17,7 @@ const ACTOR_CONFIG: Record<
     avatar: "bg-brand",
   },
   ai: {
-    letter: "R",
+    letter: null,
     label: "Relvo",
     pill: "bg-relvo-bg text-relvo",
     avatar: "bg-relvo",
@@ -28,7 +29,7 @@ const ACTOR_CONFIG: Record<
     avatar: "bg-(--amber-600)",
   },
   system: {
-    letter: "R",
+    letter: null,
     label: "Relvo",
     pill: "bg-relvo-bg text-relvo",
     avatar: "bg-relvo",
@@ -60,7 +61,7 @@ export function ActorPill({
           cfg.avatar,
         )}
       >
-        {cfg.letter}
+        {cfg.letter ?? <RelvoEtoile size={10} />}
       </span>
       {label ?? cfg.label}
     </span>

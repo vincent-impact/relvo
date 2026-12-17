@@ -29,7 +29,9 @@ self.addEventListener("push", (event) => {
       tag: charge.tag || undefined,
       renotify: Boolean(charge.tag),
       icon: "/relvo-icon-192.png",
-      badge: "/relvo-icon-96.png",
+      // La pastille : Android n'en garde que la silhouette — le logo seul,
+      // blanc sur transparent, pas la tuile (qui ne laisserait qu'un carré).
+      badge: "/relvo-badge-96.png",
       data: { url: charge.url || "/" },
     }),
   );
@@ -48,7 +50,9 @@ self.addEventListener("notificationclick", (event) => {
         for (const fenetre of fenetres) {
           if ("focus" in fenetre) {
             if ("navigate" in fenetre) {
-              return fenetre.navigate(cible).then((f) => (f || fenetre).focus());
+              return fenetre
+                .navigate(cible)
+                .then((f) => (f || fenetre).focus());
             }
             return fenetre.focus();
           }

@@ -25,8 +25,8 @@ export function Ciel({
           <Link href={SITE_URL} className={s.marque}>
             <RelvoLogo
               size={28}
-              variant="mark"
-              className="text-white"
+              variant="inverted"
+              className="text-relvo"
               title=""
             />
             <strong>Relvo</strong>
