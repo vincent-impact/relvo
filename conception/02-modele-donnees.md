@@ -123,7 +123,8 @@ trou. Une activité créée se pose à la fin ; un nouvel ordre se donne en enti
 
 **Supprimer une activité n'efface rien.** Ce qu'elle porte rejoint une autre activité, que le
 dirigeant choisit : ses dossiers, ses sujets — rangés ou non —, leurs tâches et celles qui
-n'ont pas de sujet, ses instructions, et ses boîtes, qui servent alors l'activité d'arrivée.
+n'ont pas de sujet, ses instructions, ses boîtes, qui servent alors l'activité d'arrivée, et
+ses contacts.
 Il faut donc une autre activité pour recevoir : la dernière d'un compte ne se supprime pas. Un
 dossier qui porte le nom d'un dossier de l'arrivée ne s'y fond pas — il arrive avec, entre
 parenthèses, le nom de l'activité qu'il quitte. Les clés étrangères refusent toute autre voie :
@@ -168,6 +169,15 @@ dupliqué par canal.
 Porte un prénom **nullable** (nul pour une raison sociale) et un nom — ce dernier servant de clé
 de tri et de sectionnement de l'annuaire —, une entreprise, un dossier d'affinité **nullable**
 qui oriente la qualification de ses messages, un statut, la source de sa création, et des notes.
+
+**Un contact est, le plus souvent, d'une activité ; il peut en servir plusieurs**
+(`ContactActivity`). **Relvo pose** le lien d'après la boîte où le contact écrit : une boîte qui
+sert une seule activité la lui donne, et un contact vu sur deux boîtes d'activités différentes
+porte les deux. Une boîte partagée ne dit pas laquelle : rien n'est posé d'après elle. Relvo
+ajoute, il ne retire jamais. **Le dirigeant corrige** — il donne le jeu entier —, et dès lors sa
+version l'emporte : la fiche garde l'instant de la correction, et Relvo n'y touche plus. Chaque
+lien dit qui l'a posé. Le lien part avec le contact ; deux fiches fondues gardent les activités
+des deux.
 
 **Le canal par lequel il nous joint** n'est pas un champ : c'est celui du **dernier message
 reçu** de lui — déduit, jamais saisi, donc jamais faux. La fiche le dit, et c'est la boîte qui

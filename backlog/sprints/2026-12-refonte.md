@@ -269,3 +269,12 @@ la première : dossiers, sujets rangés ou non, tâches, instructions, boîtes. 
 nom arrive renommé du nom de l'activité quittée ; le rang des activités se resserre ; le
 journal garde le compte de ce qui a bougé. `contenuDeLActivite` donne ce que la feuille
 annonce. Neuf tests, dont « aucun sujet ni aucune tâche orphelins ». `02` porte la règle.
+
+### 2026-12-17 — M36.7 : contact ↔ activités
+
+Une table de lien `contact_activities` et l'instant de la correction sur la fiche (migration
+additive). À l'entrée de tout message reçu d'un contact connu, Relvo lui pose l'activité de la
+boîte quand elle n'en sert qu'une — une fois, journalisé ; vu sur deux boîtes, le contact
+porte les deux. Le dirigeant donne le jeu entier et sa version l'emporte. Le lien se lit dans
+les deux sens, suit une fonte de fiches et la suppression d'une activité. Quatorze tests ;
+`02` porte la règle.

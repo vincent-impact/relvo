@@ -424,9 +424,52 @@ export async function fondreLesFichesEnDouble(
           data: { contactId: g.gardee.id },
         });
 
+        // Leurs activités (M36.7) : la fiche gardée les reprend, et la
+        // correction du dirigeant sur l'une d'elles vaut pour la fiche gardée.
+        const [activites, corrigee] = await Promise.all([
+          tx.contactActivity.findMany({
+            where: { contactId: { in: [g.gardee.id, ...fonduesIds] } },
+            orderBy: { createdAt: "asc" },
+            select: { contactId: true, activityId: true, source: true },
+          }),
+          tx.contact.findFirst({
+            where: {
+              id: { in: [g.gardee.id, ...fonduesIds] },
+              activitiesCorrectedAt: { not: null },
+            },
+            orderBy: { activitiesCorrectedAt: "desc" },
+            select: { activitiesCorrectedAt: true },
+          }),
+        ]);
+        const dejaSiennes = new Set(
+          activites
+            .filter((a) => a.contactId === g.gardee.id)
+            .map((a) => a.activityId),
+        );
+        const reprises = activites.filter(
+          (a) =>
+            a.contactId !== g.gardee.id &&
+            !dejaSiennes.has(a.activityId) &&
+            dejaSiennes.add(a.activityId),
+        );
+        if (reprises.length) {
+          await tx.contactActivity.createMany({
+            data: reprises.map((a) => ({
+              contactId: g.gardee.id,
+              activityId: a.activityId,
+              source: a.source,
+            })) as never,
+          });
+        }
+
         await tx.contact.updateMany({
           where: { id: g.gardee.id },
-          data: patch,
+          data: {
+            ...patch,
+            ...(corrigee
+              ? { activitiesCorrectedAt: corrigee.activitiesCorrectedAt }
+              : {}),
+          },
         });
         await tx.contact.deleteMany({ where: { id: deEux } });
 

@@ -30,6 +30,7 @@ import type {
   WhatsAppChatDirectoryPort,
   WhatsAppSenderPort,
 } from "./whatsapp-port";
+import { noterActiviteDuContact } from "./contact-activities";
 import { DomainError, assertFound, isDomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { type TenantCreate } from "./helpers";
@@ -279,6 +280,14 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
       title: incoming ? "Message reçu" : "Message envoyé",
       actor: incoming ? "contact" : "user",
     });
+    // L'activité du contact, d'après la boîte où il vient d'écrire (M36.7).
+    if (incoming && message.senderContactId) {
+      await noterActiviteDuContact(
+        tx as Tx,
+        message.senderContactId,
+        data.channelId,
+      );
+    }
     // Correspondance à l'envoi (M7.10) et marqueur « En attente » (04 §9),
     // dans la même transaction : un sortant coche les tâches de réponse et
     // clôt les brouillons ; un entrant lève l'attente. Sans appel au modèle.

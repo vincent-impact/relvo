@@ -8,7 +8,8 @@ import { slugify } from "./helpers";
 // SUPPRIMER UNE ACTIVITÉ N'EFFACE RIEN (M36.9). Tout ce qu'elle portait rejoint
 // une AUTRE activité, que le dirigeant choisit : ses dossiers, ses sujets —
 // rangés ou non —, leurs tâches et celles qui n'ont pas de sujet, ses
-// instructions, et ses boîtes, qui servent désormais l'activité d'arrivée.
+// instructions, ses boîtes, qui servent désormais l'activité d'arrivée, et
+// ses contacts.
 //
 // Règles tenues ici, et par `test/activite-suppression.test.ts` :
 //   • il faut une activité d'arrivée, une autre : la dernière activité d'un
@@ -155,7 +156,20 @@ export async function deleteActivity(
     }
     await tx.channelActivity.deleteMany({ where: { activityId: quittee.id } });
 
-    // 6. L'activité, puis le rang de celles qui restent.
+    // 6. Les contacts : ceux de l'activité quittée sont de l'arrivée — une fois.
+    const deja = (
+      await tx.contactActivity.findMany({
+        where: { activityId: arrivee.id },
+        select: { contactId: true },
+      })
+    ).map((l) => l.contactId);
+    const { count: contacts } = await tx.contactActivity.updateMany({
+      where: { activityId: quittee.id, contactId: { notIn: deja } },
+      data: { activityId: arrivee.id },
+    });
+    await tx.contactActivity.deleteMany({ where: { activityId: quittee.id } });
+
+    // 7. L'activité, puis le rang de celles qui restent.
     await tx.activity.deleteMany({ where: { id: quittee.id } });
     const restantes = await tx.activity.findMany({
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
@@ -176,6 +190,7 @@ export async function deleteActivity(
       taches,
       instructions,
       boites: liens.length,
+      contacts,
     };
     await logEvent(tx as Tx, {
       entityType: "system",

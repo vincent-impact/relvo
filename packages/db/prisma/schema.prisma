@@ -377,6 +377,7 @@ model Account {
 
   activities           Activity[]
   channelActivities    ChannelActivity[]
+  contactActivities    ContactActivity[]
   folders              Folder[]
   relvoQuestions       RelvoQuestion[]
   pushSubscriptions    PushSubscription[]
@@ -427,6 +428,7 @@ model Activity {
   tasks        Task[]
   channels     ChannelActivity[]
   instructions KnowledgeDocument[]
+  contacts     ContactActivity[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -490,35 +492,39 @@ model Folder {
 // ─────────────────────────────────────────────────────────────
 
 model Contact {
-  id               String        @id @default(uuid()) @db.Uuid
-  accountId        String        @map("account_id") @db.Uuid
-  firstName        String?       @map("first_name")
-  lastName         String        @map("last_name")
-  email            String?
-  phone            String?
+  id                    String        @id @default(uuid()) @db.Uuid
+  accountId             String        @map("account_id") @db.Uuid
+  firstName             String?       @map("first_name")
+  lastName              String        @map("last_name")
+  email                 String?
+  phone                 String?
   // Coordonnées SECONDAIRES (« Email 2… », « Téléphone 2… ») — le primaire reste
   // `email`/`phone` (Email 1 / Téléphone 1). Un contact peut porter plusieurs
   // adresses et numéros (2026-07-28).
-  additionalEmails String[]      @default([]) @map("additional_emails")
-  additionalPhones String[]      @default([]) @map("additional_phones")
-  company          String?
-  jobTitle         String?       @map("job_title")
-  defaultFolderId  String?       @map("default_folder_id") @db.Uuid
-  status           ContactStatus @default(auto)
-  sourceActor      Actor         @map("source_actor")
-  notes            String?       @db.Text
+  additionalEmails      String[]      @default([]) @map("additional_emails")
+  additionalPhones      String[]      @default([]) @map("additional_phones")
+  company               String?
+  jobTitle              String?       @map("job_title")
+  defaultFolderId       String?       @map("default_folder_id") @db.Uuid
+  /// Le dirigeant a CORRIGÉ les activités de ce contact (M36.7) : Relvo n'y
+  /// touche plus, sa version l'emporte sur toutes les réceptions suivantes.
+  activitiesCorrectedAt DateTime?     @map("activities_corrected_at")
+  status                ContactStatus @default(auto)
+  sourceActor           Actor         @map("source_actor")
+  notes                 String?       @db.Text
   /// Rôle écrit par Relvo (fournisseur, client…), corrigeable — la correction l'emporte.
-  role             ContactRole?
+  role                  ContactRole?
   /// Note de Relvo d'une ligne : ton, habitudes de l'interlocuteur. Distincte de
   /// `notes`, qui appartient à l'utilisateur.
-  relvoNote        String?       @map("relvo_note")
-  createdAt        DateTime      @default(now()) @map("created_at")
-  updatedAt        DateTime      @updatedAt @map("updated_at")
+  relvoNote             String?       @map("relvo_note")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
 
-  account          Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  defaultFolder    Folder?         @relation("ContactDefaultFolder", fields: [defaultFolderId], references: [id], onDelete: SetNull)
-  sentMessages     Message[]       @relation("MessageSenderContact")
-  receivedMessages Message[]       @relation("MessageRecipientContact")
+  account          Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  defaultFolder    Folder?           @relation("ContactDefaultFolder", fields: [defaultFolderId], references: [id], onDelete: SetNull)
+  activities       ContactActivity[]
+  sentMessages     Message[]         @relation("MessageSenderContact")
+  receivedMessages Message[]         @relation("MessageRecipientContact")
   relvoQuestions   RelvoQuestion[]
   conversations    Conversation[]
   eventLogs        EventLog[]
@@ -554,6 +560,28 @@ model Channel {
 
   @@index([accountId])
   @@map("channels")
+}
+
+/// CONTACT ↔ ACTIVITÉS (M36.7). Un contact est, le plus souvent, d'une
+/// activité ; il peut en servir plusieurs. `source` dit qui a posé le lien :
+/// Relvo (`ai`), d'après la boîte où le contact écrit, ou le dirigeant
+/// (`user`), qui corrige. Il part avec le contact, et avec l'activité.
+model ContactActivity {
+  id         String   @id @default(uuid()) @db.Uuid
+  accountId  String   @map("account_id") @db.Uuid
+  contactId  String   @map("contact_id") @db.Uuid
+  activityId String   @map("activity_id") @db.Uuid
+  source     Actor
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  account  Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, activityId])
+  @@index([accountId])
+  @@index([activityId])
+  @@map("contact_activities")
 }
 
 /// BOÎTE ↔ ACTIVITÉS, à plusieurs des deux côtés (M36.5). Une boîte e-mail
