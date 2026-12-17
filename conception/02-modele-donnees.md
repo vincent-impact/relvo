@@ -121,8 +121,16 @@ association, la vie personnelle —, pas qu'on ne le connaît pas.
 **Le rang** est l'ordre que l'utilisateur donne à ses activités : de zéro en montant, sans
 trou. Une activité créée se pose à la fin ; un nouvel ordre se donne en entier.
 
-Toute écriture — créer, renommer, recolorer, réordonner — est une méthode du domaine,
-journalisée.
+**Supprimer une activité n'efface rien.** Ce qu'elle porte rejoint une autre activité, que le
+dirigeant choisit : ses dossiers, ses sujets — rangés ou non —, leurs tâches et celles qui
+n'ont pas de sujet, ses instructions, et ses boîtes, qui servent alors l'activité d'arrivée.
+Il faut donc une autre activité pour recevoir : la dernière d'un compte ne se supprime pas. Un
+dossier qui porte le nom d'un dossier de l'arrivée ne s'y fond pas — il arrive avec, entre
+parenthèses, le nom de l'activité qu'il quitte. Les clés étrangères refusent toute autre voie :
+une activité ne part jamais en emportant un sujet, une tâche, un dossier ou une instruction.
+
+Toute écriture — créer, renommer, recolorer, réordonner, supprimer — est une méthode du
+domaine, journalisée.
 
 ## Folder
 

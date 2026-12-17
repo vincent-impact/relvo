@@ -16,6 +16,7 @@ export * from "./reference";
 
 export * from "./activities";
 export * from "./activity-folders";
+export * from "./activity-suppression";
 export * from "./channel-activities";
 export * from "./folders";
 export * from "./knowledge";

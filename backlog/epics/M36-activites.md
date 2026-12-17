@@ -32,7 +32,7 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ |
 | M36.7  | **Contact ↔ activités** : posées par Relvo d'après la messagerie où le contact écrit, corrigibles | Un contact vu sur deux boîtes d'activités différentes porte les deux | ⬜ |
 | M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lira avec M36.6, l'échange avec M36.10, voir « Écarts » |
-| M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | ⬜ [proposé] |
+| M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | 🟡 sur la branche [proposé] — le domaine et ses tests ; la feuille `A-Supprimer` est M45.8, voir « Écarts » |
 | M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ |
 | M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | ⬜ |
 | M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | ⬜ **[ouvert]** — la liste des métiers, leurs dossiers, la palette des couleurs |
@@ -105,6 +105,13 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   activité** (M36.8). La fiche d'un sujet, la réponse préparée et l'échange ouvert sur un
   sujet, oui. La lecture les prendra avec la règle de rangement (M36.6) — elle doit savoir
   quelle activité est concernée —, les outils de l'échange avec M36.10.
+- **Ce que la planche `A-Supprimer` ne dit pas, à confirmer** (M36.9). Elle nomme les
+  dossiers, les sujets et les instructions ; construit en plus : les **tâches sans sujet**
+  suivent, et les **boîtes** de l'activité supprimée servent l'activité d'arrivée — sinon
+  elles resteraient sans activité, et rien ne dirait où ranger ce qu'elles reçoivent. Un
+  **dossier du même nom** qu'un dossier de l'arrivée ne s'y fond pas : il arrive renommé
+  « Clients (Coaching) ». La suppression ne se défait pas : la planche la confirme, elle ne
+  propose pas de bandeau qui annule.
 - **Deux activités ne portent pas le même nom** (M36.1) — l'étude ne le dit pas. Repris de la
   règle des dossiers (M23.1) : Relvo et l'utilisateur désignent une activité par son nom.
 

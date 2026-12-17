@@ -12,6 +12,7 @@ export const EVENT_TYPES = {
   activityCreated: "activity_created",
   activityUpdated: "activity_updated",
   activitiesReordered: "activities_reordered",
+  activityDeleted: "activity_deleted",
   // Folders
   folderCreated: "folder_created",
   folderUpdated: "folder_updated",

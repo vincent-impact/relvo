@@ -261,3 +261,11 @@ autre : douze tests en base, dont celui du contexte, et la couche Domaine le dit
 `02` et `05` portent le domicile et la règle de lecture.
 
 Fait avant M36.6 : la règle de rangement bute sur un cas marqué ouvert, à trancher.
+
+### 2026-12-17 — M36.9 : supprimer une activité n'efface rien
+
+`deleteActivity` demande l'activité d'arrivée et y envoie, d'un seul tenant, ce que portait
+la première : dossiers, sujets rangés ou non, tâches, instructions, boîtes. Un dossier du même
+nom arrive renommé du nom de l'activité quittée ; le rang des activités se resserre ; le
+journal garde le compte de ce qui a bougé. `contenuDeLActivite` donne ce que la feuille
+annonce. Neuf tests, dont « aucun sujet ni aucune tâche orphelins ». `02` porte la règle.
