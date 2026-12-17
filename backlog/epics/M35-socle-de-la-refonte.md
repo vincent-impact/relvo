@@ -29,7 +29,7 @@ ne dessine aucune animation.
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
 | M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | 🟡 sur la branche — « réponse préparée » attend une décision, voir « Écarts » |
-| M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ⬜ |
+| M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ✅ |
 | M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | ⬜ |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
@@ -97,6 +97,13 @@ ne dessine aucune animation.
   (`P-Brouillon`) écrit « Brouillon de Relvo » et « Le brouillon est dans la zone de réponse ».
   M35.7 n'a pas touché au mot : il reste « brouillon » partout, et le test du vocabulaire ne le
   cherche pas. À trancher par le dirigeant.
+- **Le fond à motifs se mesure à l'écran, pas à la zone de défilement** (M35.8). Les planches
+  (`F-Taches`, `F-Conversations`, `F-Documents`, `P-*`) posent le dessin sur l'écran entier ;
+  la page d'une conversation tient encore un en-tête fixe au-dessus de sa zone de défilement.
+  Le motif se cale donc sur le bas de l'écran, à sa hauteur : son fondu est celui des planches
+  sur les deux écrans, et l'ancien ciel, opaque, couvre le haut tant que les en-têtes ne sont
+  pas refaits (M39, M41). Sur la page d'une conversation, l'onglet Sujets a son motif — le
+  tiroir de l'onglet Sujets du dock —, que les planches de la fiche ne montrent pas.
 - **Ce que M35.7 a fait, et ce qu'il a laissé.** Fait : En cours / Terminé / Corbeille,
   Terminer, Mettre à la corbeille, Remettre en cours ; Messageries (la page `/canaux` et tous
   ses messages) ; Assistant (la page `/preferences`) ; conversation ignorée ; les mots que le

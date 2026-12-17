@@ -1,6 +1,7 @@
 "use client";
 
 import { EcranTransition } from "@/components/layout/ecran-transition";
+import { FondMotifs, type Motif } from "@/components/shared/fond-motifs";
 import { useState } from "react";
 import { ChatsCircle, FileText, ListChecks } from "@/components/shared/picto";
 import { SegTabs, type SegTabOption } from "@/components/shared/seg-tabs";
@@ -29,6 +30,12 @@ import { SegTabs, type SegTabOption } from "@/components/shared/seg-tabs";
 // sujet qu'on vient de lire. Un dock est permanent ; celui-là est rare.
 
 export type SubjectTab = "informations" | "conversations" | "documents";
+
+const MOTIF_DE_L_ONGLET: Record<SubjectTab, Motif> = {
+  informations: "taches",
+  conversations: "conversations",
+  documents: "documents",
+};
 
 export function SubjectBody({
   header,
@@ -82,20 +89,24 @@ export function SubjectBody({
   return (
     <>
       <EcranTransition>
-        <main className="entre-ecran min-h-0 flex-1 overflow-y-auto bg-background pb-[calc(92px+env(safe-area-inset-bottom))]">
-          {header}
-          <SegTabs
-            options={options}
-            value={tab}
-            onValueChange={(v) => setTab(v as SubjectTab)}
-            overlap
-            iconOnly
-          />
+        {/* Le fond de la fiche suit l'onglet ouvert ; la zone de défilement
+            passe devant (`relative`). */}
+        <FondMotifs motif={MOTIF_DE_L_ONGLET[tab]}>
+          <main className="entre-ecran relative min-h-0 flex-1 overflow-y-auto pb-[calc(92px+env(safe-area-inset-bottom))]">
+            {header}
+            <SegTabs
+              options={options}
+              value={tab}
+              onValueChange={(v) => setTab(v as SubjectTab)}
+              overlap
+              iconOnly
+            />
 
-          {tab === "informations" ? informationsPane : null}
-          {tab === "conversations" ? conversationsPane : null}
-          {tab === "documents" ? documentsPane : null}
-        </main>
+            {tab === "informations" ? informationsPane : null}
+            {tab === "conversations" ? conversationsPane : null}
+            {tab === "documents" ? documentsPane : null}
+          </main>
+        </FondMotifs>
       </EcranTransition>
     </>
   );

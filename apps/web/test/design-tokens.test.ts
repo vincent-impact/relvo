@@ -204,7 +204,7 @@ describe("design tokens — l'inventaire de 01-tokens.md", () => {
       expect(
         readFileSync(join(ROOT, "src/components/layout", cadre), "utf8"),
         cadre,
-      ).toMatch(/"fond-halos /);
+      ).toMatch(/"fond-halos[ "]/);
     }
     for (const halo of ["--halo-violet", "--halo-bleu", "--halo-peche"]) {
       expect(/--fond-halos:[^;]+;/.exec(rendu)?.[0], halo).toContain(

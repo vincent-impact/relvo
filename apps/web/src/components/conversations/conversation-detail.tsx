@@ -804,6 +804,14 @@ export function ConversationDetail({
 
       <Screen
         entree
+        // Le fond de la page suit l'onglet ouvert.
+        motif={
+          onglet === "fil"
+            ? "conversations"
+            : onglet === "taches"
+              ? "taches"
+              : "sujets"
+        }
         bottomInset={
           composerLa || selection ? composerHeight : onglet === "fil" ? 64 : 24
         }

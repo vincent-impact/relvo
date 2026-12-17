@@ -213,6 +213,8 @@ peut agir — qui est violet.
 - La couleur d'une tranche, d'un point, d'une icône est celle de l'**activité**
 - Le rouge est rare : « en retard », et un geste qui efface
 - Une case à cocher est carrée, partout
+- Sur la fiche d'un sujet et la page d'une conversation, l'icône de l'onglet ouvert en motif gris
+  très clair derrière le contenu, effacé vers le haut
 
 ## Colors
 

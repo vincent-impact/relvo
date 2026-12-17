@@ -241,6 +241,14 @@ porte l'information de provenance. Les bulles restent réservées aux messages c
 messagerie, aux couleurs des acteurs : la mienne bleue à droite, celle d'un tiers ambre pâle à
 gauche. Relvo n'a pas de bulle, il a un bloc.
 
+**Le fond à motifs dit l'onglet ouvert** (`shared/fond-motifs`). Sur la fiche d'un sujet et la
+page d'une conversation — les deux écrans à onglets où l'on reste —, l'icône de l'onglet ouvert
+est répétée en grand, penchée, en gris très clair, derrière le contenu : tâches, conversations,
+documents, sujets. Il change avec l'onglet, **ne défile pas**, et s'efface vers le haut de
+l'écran, où le titre et les onglets se lisent sur un fond nu. Il enveloppe la zone de
+défilement, qui devient transparente et passe devant lui ; un lecteur d'écran ne le reçoit pas.
+**Aucun autre écran ne le porte** — un test (`apps/web/test/fond-motifs.test.ts`) le tient.
+
 **Un composant rendu par Relvo est le même que celui de l'écran.** Une carte de sujet affiché
 dans un échange avec l'agent est identique à celle de la liste — c'est ce qui rend l'agent
 crédible comme surface d'action, et ce qui garantit qu'un seul correctif suffit.

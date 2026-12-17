@@ -163,3 +163,12 @@ domaine — pas le code — et refuse les anciens mots. Les états gardent leur 
 
 « Brouillon » n'a pas bougé : la planche `P-Brouillon` et les spécifications se contredisent,
 la question est posée. L'item reste ouvert sur ce mot.
+
+### 2026-12-17 — M35.8 : le fond à motifs
+
+La fiche d'un sujet et la page d'une conversation portent, derrière leur contenu, l'icône de
+l'onglet ouvert répétée en gris très clair : tâches, conversations, documents, sujets. Le motif
+change avec l'onglet, ne défile pas, et s'efface vers le haut de l'écran. Une seule pièce
+(`shared/fond-motifs`) enveloppe la zone de défilement des deux écrans ; un test tient son
+dessin, son fondu, les deux écrans qui le portent — et qu'aucun autre ne le pose. Vérifié à
+l'écran : les trois onglets de la fiche, les trois de la conversation, la fiche défilée.
