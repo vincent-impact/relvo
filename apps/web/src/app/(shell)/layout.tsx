@@ -4,6 +4,7 @@ import { NavVisibilityProvider } from "@/components/layout/nav-visibility";
 import { OverscrollGuard } from "@/components/layout/overscroll-guard";
 import { ViewportHeight } from "@/components/layout/viewport-height";
 import { Providers } from "@/components/providers";
+import { FeuilleDeTacheHote } from "@/components/subject/feuille-de-tache";
 import { Toaster } from "@/components/ui/sonner";
 import { fontClassNames } from "../fonts";
 import "../globals.css";
@@ -87,7 +88,9 @@ export default function ShellLayout({
         <OverscrollGuard />
         <LandscapeGuard />
         <Providers>
-          <NavVisibilityProvider>{children}</NavVisibilityProvider>
+          <NavVisibilityProvider>
+            <FeuilleDeTacheHote>{children}</FeuilleDeTacheHote>
+          </NavVisibilityProvider>
         </Providers>
         <Toaster />
       </body>

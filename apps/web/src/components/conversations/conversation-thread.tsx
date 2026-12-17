@@ -6,7 +6,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { EmailMessage } from "@/components/conversations/email-message";
 import { MessageBubble } from "@/components/shared/message-bubble";
-import { TaskSheet } from "@/components/subject/task-sheet";
+import { useFeuilleDeTache } from "@/components/subject/feuille-de-tache";
 import type { TaskItemData } from "@/lib/task-item-data";
 import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
 import { folderVisual } from "@/lib/folders";
@@ -202,9 +202,8 @@ function TacheDuFil({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [faite, setFaite] = useState(task.status === "done");
-  const [ouverte, setOuverte] = useState(false);
-  function basculer() {
-    const suivant = !faite;
+  const ouvrirLaFeuille = useFeuilleDeTache();
+  function basculer(suivant = !faite) {
     setFaite(suivant);
     startTransition(async () => {
       const res = suivant
@@ -225,7 +224,7 @@ function TacheDuFil({
           type="button"
           aria-label={faite ? "Remettre à faire" : "Marquer comme faite"}
           disabled={pending}
-          onClick={basculer}
+          onClick={() => basculer()}
           className={cn(
             "relative grid size-[20px] flex-none place-items-center rounded-full border-2 transition-colors before:absolute before:-inset-3 before:content-['']",
             faite
@@ -237,7 +236,7 @@ function TacheDuFil({
         </button>
         <button
           type="button"
-          onClick={() => setOuverte(true)}
+          onClick={() => ouvrirLaFeuille(task, { done: faite, basculer })}
           className={cn(
             "min-w-0 truncate text-left text-[13.5px] font-medium",
             faite ? "text-gris line-through" : "text-relvo",
@@ -257,15 +256,6 @@ function TacheDuFil({
         </span>
       </div>
       {children}
-      {ouverte ? (
-        <TaskSheet
-          open
-          onOpenChange={setOuverte}
-          task={task}
-          done={faite}
-          onToggle={basculer}
-        />
-      ) : null}
     </div>
   );
 }

@@ -209,11 +209,25 @@ ou « Décider › », un lien violet dont la zone de toucher dépasse le mot. �
 n'est que dans la feuille ; il n'y a plus de bouton sous la tâche, ni de canal sur la ligne.
 Faite, l'intitulé est barré, le liseré et le badge s'estompent.
 
-**La feuille d'une tâche se lit sans libellé.** Son en-tête est un ciel : le sujet en pastille,
-le titre en grand, la case à cocher. La date et l'heure sont deux tuiles — vides, un pictogramme
-et un « + » ; posées, la valeur en gros sous le mot du jour. Ce que Relvo en dit est dans son
-bloc ; la conversation d'où elle vient est une ligne à pictogramme, qui ouvre le message. Un mot
-ne reste que là où le geste ne se devine pas : « Supprimer », « Répondre ».
+**La feuille d'une tâche se lit sans libellé.** C'est une feuille du bas. En tête, **où la
+tâche se range** : une pastille — un disque à la couleur de l'activité, qui porte l'icône du
+dossier quand le sujet en a un, le chemin en petit (« Le Comptoir › Clients ») et le sujet
+dessous — puis deux boutons ronds, le crayon et la croix. Dessous, la case et l'intitulé en
+grand. La date et l'heure sont **deux lignes d'un même bloc violet pâle**, chacune avec sa
+corbeille ; vides, elles disent « Ajouter une date », « Ajouter une heure ». Toucher la date
+déplie **le calendrier du mois** sous elle : le jour choisi est un disque violet, et un point
+marque les jours qui portent déjà une tâche — rouge quand elles sont en retard. Toucher l'heure
+déplie **deux molettes**, les minutes de cinq en cinq, et un bouton « OK » ; tant que l'un des
+deux est ouvert, la feuille ne montre que lui. Puis **ce que Relvo en dit**, dans son bloc, avec
+dessous par qui et par où la tâche est arrivée (« Karim Benali · WhatsApp », « Chloé Martin ·
+rh@ ») ; sans phrase de Relvo, cette provenance se lit seule, hors du bloc. Enfin **un seul
+bouton principal**, celui de son action — « Ouvrir le message », « Décider » ou « Répondre » ;
+une tâche posée à la main n'en a pas — et « Supprimer la tâche », en rouge. Retirer la date
+laisse la feuille ouverte et le dit dans un bandeau, qui annule.
+
+**La feuille d'une tâche est unique, posée au-dessus des listes.** Une ligne ne porte pas sa
+feuille, elle demande à l'ouvrir (`subject/feuille-de-tache.tsx`) : une tâche qui quitte sa
+liste sous le doigt — sa date retirée, elle passe dans « À faire » — garde sa feuille ouverte.
 
 **Le geste dépend de la surface, jamais du canal.** C'est la contrepartie de la règle
 précédente : ce qui change d'un canal à l'autre est le **rendu** et le **geste**, jamais le

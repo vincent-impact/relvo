@@ -204,6 +204,39 @@ export async function getOverdueTasks(
   });
 }
 
+/** Ce qu'un jour porte : une tâche en retard l'emporte sur une tâche prévue. */
+export type ChargeDUnJour = "retard" | "prevu";
+
+/**
+ * Les jours qui portent une tâche ouverte, entre deux jours inclus
+ * (« AAAA-MM-JJ ») : le point sous un jour du calendrier (M38.3, M38.6). Rouge
+ * quand le jour est passé — ses tâches sont en retard —, violet sinon.
+ */
+export async function joursDeTaches(
+  db: TenantDb,
+  opts: { du: string; au: string; now?: Date },
+): Promise<Record<string, ChargeDUnJour>> {
+  const { start } = dayBounds(opts.now ?? new Date());
+  const taches = await db.task.findMany({
+    where: {
+      status: TaskStatus.open,
+      startDate: {
+        gte: new Date(`${opts.du}T00:00:00.000Z`),
+        lte: new Date(`${opts.au}T00:00:00.000Z`),
+      },
+    },
+    select: { startDate: true },
+    distinct: ["startDate"],
+  });
+  const jours: Record<string, ChargeDUnJour> = {};
+  for (const t of taches) {
+    if (!t.startDate) continue;
+    jours[t.startDate.toISOString().slice(0, 10)] =
+      t.startDate < start ? "retard" : "prevu";
+  }
+  return jours;
+}
+
 /** Au-delà, la liste « À faire » s'arrête : le retrait à deux mois la tient bien en deçà. */
 export const A_FAIRE_MAX = 500;
 
@@ -238,6 +271,20 @@ export type EnrichedTask = {
   folderSlug: string | null;
   /** La couleur choisie pour le premier niveau du dossier, ou null. */
   folderColor: string | null;
+  /**
+   * Où elle se range, en clair : « Le Comptoir », « Le Comptoir › Clients » —
+   * l'activité et le dossier de son sujet, sinon son activité. La tête de sa
+   * feuille (M38.3).
+   */
+  rangement: string | null;
+  /**
+   * Par qui et par où elle est arrivée (M38.3) : la personne de la
+   * conversation de son message d'origine — le titre du fil quand ils sont
+   * plusieurs —, et « WhatsApp » ou la boîte e-mail en court (« rh@ »). Rien
+   * pour une tâche posée à la main.
+   */
+  expediteur: string | null;
+  boite: string | null;
   /** L'icône du DOSSIER où le sujet est rangé ; rien pour un sujet sans dossier. */
   folderIcon: string | null;
   /** Le sujet est rangé dans un dossier — son badge en porte l'icône (M38.1). */
@@ -334,10 +381,12 @@ export async function enrichTasks(
     resolveReplyTargets(db, tasks),
     resolveSourceConversations(db, tasks),
   ]);
+  // Les conversations qu'une tâche touche : la sienne, et celle de son
+  // message d'origine.
   const conversationIds = [
     ...new Set(
       tasks
-        .map((t) => t.conversationId)
+        .flatMap((t) => [t.conversationId, sources.get(t.id)])
         .filter((id): id is string => id != null),
     ),
   ];
@@ -348,7 +397,7 @@ export async function enrichTasks(
           id: true,
           title: true,
           contactId: true,
-          channel: { select: { type: true } },
+          channel: { select: { type: true, identifier: true } },
         },
       })
     : [];
@@ -385,6 +434,11 @@ export async function enrichTasks(
     const manuelle = task.sourceActor === Actor.user && !task.messageId;
     const repondreDans = replyTargets.get(task.id) ?? null;
     const messageDOrigine = sources.has(task.id) ? task.messageId : null;
+    // Par où elle est arrivée : la conversation de son message, sinon la
+    // sienne. Celle où l'on répond n'en dit rien : on peut répondre ailleurs.
+    const origine = manuelle
+      ? undefined
+      : convById.get(sources.get(task.id) ?? task.conversationId ?? "");
     return {
       task,
       manuelle,
@@ -404,6 +458,16 @@ export async function enrichTasks(
       // Le rail d'une tâche : la couleur du premier niveau du dossier (M23.4).
       folderSlug: dossier?.slug ?? null,
       folderColor: dossier?.color ?? null,
+      rangement: dossier?.path ?? null,
+      expediteur: origine
+        ? ((origine.contactId ? nameById.get(origine.contactId) : null) ??
+          origine.title)
+        : null,
+      boite: origine
+        ? origine.channel.type === ChannelType.email
+          ? `${origine.channel.identifier.split("@")[0]}@`
+          : "WhatsApp"
+        : null,
       folderIcon: dossier?.icon ?? null,
       inFolder: (dossier?.chainIds.length ?? 0) > 0,
       contactName: s

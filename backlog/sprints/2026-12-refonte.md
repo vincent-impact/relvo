@@ -18,7 +18,9 @@
 > propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
 > passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
 > le dirigeant. Restent M37.7 (après M46.9) et M37.8
-> (le retrait de l'ancien arbre, après le passage de tous). Le journal ci-dessous dit chaque
+> (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
+> en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3) ;
+> la suite est « Nouvelle tâche » (M38.4), puis l'accueil. Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -435,4 +437,18 @@ de tâches n'est plus une carte. Le domaine donne l'icône du dossier et, sans s
 de la conversation ; la fiche d'un sujet, qui montait ses lignes à la main, lit la projection
 commune. Vingt tests côté rendu, deux d'intégration. Vérifié à l'écran sur les trois
 listes du Calendrier. Le design system et l'invariant n° 31 disent la nouvelle ligne.
+
+### 2026-12-17 — M38.3 : la feuille d'une tâche
+
+`TaskSheet` récrit d'après les planches `V-Tache-Feuille*` : une feuille du bas — où la tâche se
+range en tête, la case et l'intitulé, la date et l'heure sur deux lignes avec leur corbeille,
+ce que Relvo en dit avec sa provenance, un seul bouton (l'action de M38.2), « Supprimer la
+tâche ». Le calendrier du mois se déplie sous la date, avec un point sous les jours qui portent
+une tâche ; deux molettes sous l'heure. Retirer la date retire l'heure et le dit dans un
+bandeau qui annule. La feuille n'est plus portée par sa ligne : un hôte unique, dans la
+coquille, la garde ouverte quand la tâche quitte sa liste. Le domaine donne le rangement en
+clair, la provenance (la conversation du message d'origine) et les jours chargés. Sept tests de
+calcul, treize de rendu, trois d'intégration. Vérifié à l'écran sur le jeu de démonstration :
+ouverture, calendrier, molettes, heure posée, date retirée puis rendue par « Annuler » — la
+tâche d'essai est revenue à son état.
 

@@ -509,9 +509,14 @@ comme incomplète. Le brief de l'accueil la
 compte comme les autres, et ce qui attend une réponse sans sujet attend dans sa conversation.
 
 **Sa feuille ne modifie que le titre, la date et l'heure**, et chaque changement s'enregistre
-aussitôt. Le reste se lit : son sujet, sa conversation, ce que Relvo en dit, le message d'où elle
-vient. Une tâche née d'un message ne change pas de sujet dans sa feuille — c'est l'affectation
-de ses messages qui la déplace (§7) ; une tâche posée à la main garde ce choix.
+aussitôt. Le reste se lit : où elle se range — l'activité, le dossier, le sujet —, ce que Relvo
+en dit, par qui et par où elle est arrivée. Une tâche née d'un message ne change pas de sujet
+dans sa feuille — c'est l'affectation de ses messages qui la déplace (§7) ; une tâche posée à la
+main garde ce choix. **Une heure ne tient pas sans son jour** : retirer la date retire l'heure,
+et poser une heure sur une tâche sans date la pose aujourd'hui. Une tâche sans date est « à
+faire ». **Sa provenance est la conversation de son message d'origine**, sinon la sienne : la
+personne de cette conversation — le nom du fil quand ils sont plusieurs — et sa boîte ; la
+conversation où l'on répond n'en dit rien, et une tâche posée à la main n'en a pas.
 
 **Une tâche porte une seule action, dérivée de son état** (`domain/tache-action.ts`) : **ouvrir
 le message** quand elle est née d'un message et que rien d'autre n'est attendu ; **décider**

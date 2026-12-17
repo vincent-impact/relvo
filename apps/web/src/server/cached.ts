@@ -63,8 +63,9 @@ export const TENANT_DATA_TAG = "tenant-data";
 // rendez-vous du Calendrier, CachedFolderRow (+ instructions/documents/
 // openSubjects, − sub).
 // v20 = TaskItemData (+ action : l'action unique d'une tâche, M38.2) ; v21 =
-// TaskItemData (+ folderIcon, inFolder, createdAt : la ligne d'une tâche, M38.1).
-const CACHE_V = "v21";
+// TaskItemData (+ folderIcon, inFolder, createdAt : la ligne d'une tâche, M38.1) ;
+// v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3).
+const CACHE_V = "v23";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 

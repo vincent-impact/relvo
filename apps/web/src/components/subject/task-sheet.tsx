@@ -3,51 +3,44 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { ChevronRight, Plus, Search, X } from "lucide-react";
 import {
   ArrowBendUpLeft,
-  CalendarBlank,
-  ChatsCircle,
-  Clock,
-  Envelope,
+  ArrowsSplit,
+  Chat,
   PencilSimple,
-  Trash,
-  WhatsappLogo,
 } from "@/components/shared/picto";
-import { RelvoBlock, RelvoSentence } from "@/components/shared/relvo-block";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { BlocDateHeure } from "@/components/subject/tache-date-heure";
 import { listSubjectOptionsAction } from "@/server/actions/subjects";
 import { deleteTaskAction, updateTaskAction } from "@/server/actions/tasks";
 import { folderVisual } from "@/lib/folders";
-import { libelleDuCanal } from "@/lib/canal";
 import { type TaskItemData } from "@/lib/task-item-data";
 import { cn } from "@/lib/utils";
-import { jourDecale, jourParis } from "@relvo/db/temps";
+import { jourParis } from "@relvo/db/temps";
 
-// LA FEUILLE D'UNE TÂCHE (M33.1) — elle s'ouvre sur l'essentiel, et se lit
-// sans libellé. EN TÊTE, le ciel : le sujet en pastille, le crayon, la croix,
-// puis la case et le titre en grand. DESSOUS, deux TUILES : la date et l'heure.
-// Vides, elles ne portent qu'un pictogramme et un « + » ; posées, elles disent
-// la valeur en gros. Trois choses se modifient — le titre, la date, l'heure —
-// et chaque changement s'enregistre aussitôt : il n'y a pas de bouton
-// d'enregistrement. Le reste se LIT : ce que Relvo en dit, dans son bloc, et la
-// conversation d'où elle vient, en une ligne qui ouvre le message. Une tâche
-// née d'un message suit son message : elle ne change pas de sujet ici (c'est
-// l'onglet Sujets de la conversation qui affecte). Une tâche posée à la main,
-// elle, garde le choix de son sujet — sa pastille ouvre le choix.
+// LA FEUILLE D'UNE TÂCHE (M38.3, planches `V-Tache-Feuille*`) — une feuille du
+// bas, qui se lit sans libellé. EN TÊTE, où elle se range : l'activité et son
+// dossier, le sujet dessous ; le crayon, la croix. Puis la case et l'intitulé
+// en grand. DESSOUS, la date et l'heure, chacune sur sa ligne avec sa
+// corbeille (`BlocDateHeure`). Puis ce que Relvo en dit, et par qui et par où
+// elle est arrivée. ENFIN son action, LA SEULE (M38.2) : ouvrir le message,
+// décider, répondre — une tâche posée à la main n'en a pas.
+//
+// Trois choses se modifient — l'intitulé, la date, l'heure — et chaque
+// changement s'enregistre aussitôt : il n'y a pas de bouton d'enregistrement.
+// Une tâche née d'un message suit son message : elle ne change pas de sujet
+// ici. Une tâche posée à la main garde le choix de son sujet — sa pastille
+// l'ouvre.
 
 type SubjectOption = {
   id: string;
@@ -57,49 +50,28 @@ type SubjectOption = {
   folderColor: string | null;
 };
 
-/** « Aujourd'hui », « Demain », sinon le jour de la semaine : « jeudi ». */
-function motDuJour(date: string): string {
-  const today = jourParis(new Date());
-  if (date === today) return "Aujourd'hui";
-  if (date === jourParis(jourDecale(new Date(), 1))) return "Demain";
-  return new Date(`${date}T00:00:00.000Z`).toLocaleDateString("fr-FR", {
-    weekday: "long",
-    timeZone: "UTC",
-  });
-}
+type Rangee = {
+  id: string;
+  title: string;
+  folderSlug: string | null;
+  folderColor: string | null;
+  folderIcon: string | null;
+  inFolder: boolean;
+  rangement: string | null;
+};
 
-/** « 10 déc. ». */
-function jourEtMois(date: string): string {
-  return new Date(`${date}T00:00:00.000Z`).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
-}
+/** Ce qui s'écrit pour une date (« AAAA-MM-JJ ») et une heure (« HH:MM »), ou leur absence. */
+const patchDeDate = (date: string, heure: string) => ({
+  startDate: date ? new Date(`${date}T00:00:00.000Z`) : null,
+  startTime: date && heure ? new Date(`${date}T${heure}:00.000Z`) : null,
+});
 
-/** Le moment de la journée d'une heure « HH:MM ». */
-function momentDe(time: string): string {
-  const h = Number(time.slice(0, 2));
-  return h < 12 ? "Matin" : h < 18 ? "Après-midi" : "Soir";
-}
-
-/** Un disque posé sur le ciel : le crayon, la croix. */
-const DISQUE_CIEL =
-  "pressable relative grid size-9 flex-none place-items-center rounded-full bg-white/16 text-white before:absolute before:-inset-1 before:content-['']";
-/** La pastille du sujet, sur le ciel. */
-const PASTILLE_CIEL =
-  "flex h-9 min-w-0 items-center gap-2 rounded-(--rayon-pilule) bg-white/16 pr-2.5 pl-3 text-[13.5px] font-medium text-white";
-/** Une tuile, vide : un pictogramme et un « + », rien à lire. */
-const TUILE_VIDE =
-  "relative flex h-[76px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-(--rayon-carte) border-[1.5px] border-dashed border-relvo/40 bg-relvo-pale text-relvo";
-/** Une tuile, posée : le mot du haut, la valeur en gros. */
-const TUILE_POSEE =
-  "relative flex h-[76px] min-w-0 flex-1 flex-col justify-center gap-1 rounded-(--rayon-carte) border border-(--filet) bg-white px-3.5 text-left shadow-carte";
-const MOT_DE_TUILE =
-  "flex items-center gap-1.5 text-[11.5px] leading-none font-semibold tracking-[0.06em] uppercase";
-const VALEUR_DE_TUILE =
-  "truncate font-heading text-[26px] leading-[26px] font-semibold text-noir";
-const CHAMP_DE_TUILE = "absolute inset-0 size-full cursor-pointer opacity-0";
+/** Un bouton rond de la feuille : le crayon, la croix. */
+const ROND =
+  "grid size-11 flex-none place-items-center rounded-full bg-fond-puce text-encre-feuille";
+/** La pastille de tête : où la tâche se range. */
+const PASTILLE =
+  "mr-auto flex h-11 min-w-0 items-center gap-2 rounded-full bg-fond-puce pr-3.5 pl-1.5 text-left text-encre-feuille";
 
 export function TaskSheet({
   open,
@@ -124,18 +96,18 @@ export function TaskSheet({
   const [editingTitle, setEditingTitle] = useState(false);
   const [date, setDate] = useState(task.startDate ?? "");
   const [time, setTime] = useState(task.startTime ?? "");
-  const [subject, setSubject] = useState<{
-    id: string;
-    title: string;
-    folderSlug: string | null;
-    folderColor: string | null;
-  } | null>(
+  // Un calendrier ou des molettes sont ouverts : la feuille ne montre qu'eux.
+  const [edition, setEdition] = useState(false);
+  const [subject, setSubject] = useState<Rangee | null>(
     task.subjectId && task.subjectTitle
       ? {
           id: task.subjectId,
           title: task.subjectTitle,
           folderSlug: task.folderSlug ?? null,
           folderColor: task.folderColor ?? null,
+          folderIcon: task.folderIcon ?? null,
+          inFolder: task.inFolder ?? false,
+          rangement: task.rangement ?? null,
         }
       : null,
   );
@@ -175,21 +147,40 @@ export function TaskSheet({
     });
   }
 
+  /**
+   * Pose la date et l'heure. Sans date, pas d'heure : retirer le jour retire
+   * l'heure avec, et un bandeau le dit — « Annuler » les remet toutes deux.
+   */
   function poserLaDate(nouvelle: string, heure: string) {
     const avant = { date, time };
     const h = nouvelle ? heure : "";
+    if (nouvelle === avant.date && h === avant.time) return;
     setDate(nouvelle);
     setTime(h);
-    enregistrer(
-      {
-        startDate: nouvelle ? new Date(`${nouvelle}T00:00:00.000Z`) : null,
-        startTime: nouvelle && h ? new Date(`${nouvelle}T${h}:00.000Z`) : null,
-      },
-      () => {
-        setDate(avant.date);
-        setTime(avant.time);
-      },
-    );
+    enregistrer(patchDeDate(nouvelle, h), () => {
+      setDate(avant.date);
+      setTime(avant.time);
+    });
+    if (avant.date && !nouvelle) {
+      toast(avant.time ? "Date et heure supprimées" : "Date supprimée", {
+        description: "La tâche passe dans « À faire ».",
+        action: {
+          label: "Annuler",
+          // Le bandeau survit à la feuille : son geste ne dépend pas d'elle.
+          onClick: () => {
+            setDate(avant.date);
+            setTime(avant.time);
+            void updateTaskAction(
+              task.id,
+              patchDeDate(avant.date, avant.time),
+            ).then((res) => {
+              if (res.ok) router.refresh();
+              else toast.error(res.message);
+            });
+          },
+        },
+      });
+    }
   }
 
   function choisirLeSujet(o: SubjectOption | null) {
@@ -201,6 +192,10 @@ export function TaskSheet({
             title: o.title,
             folderSlug: o.folderSlug,
             folderColor: o.folderColor,
+            // Le chemin et l'icône reviennent avec la ligne, au rafraîchissement.
+            folderIcon: null,
+            inFolder: false,
+            rangement: null,
           }
         : null,
     );
@@ -230,22 +225,6 @@ export function TaskSheet({
   }
 
   const from = encodeURIComponent(pathname);
-  const decisions = task.decisions ?? [];
-  const aDecider = !done && decisions.some((d) => d.reponse === null);
-  const replyHref =
-    task.replyConversationId && !done
-      ? `/conversations/${task.replyConversationId}?repondre=${task.id}&from=${from}`
-      : null;
-  const messageHref = task.sourceConversationId
-    ? `/conversations/${task.sourceConversationId}?${new URLSearchParams({
-        ...(task.sourceMessageId ? { message: task.sourceMessageId } : {}),
-        from: pathname,
-      }).toString()}`
-    : null;
-  const canal = libelleDuCanal(task.conversationCanal);
-  const conversationHref = task.conversationId
-    ? `/conversations/${task.conversationId}?from=${from}`
-    : null;
   const filtered = (options ?? []).filter((o) => {
     const q = query.trim().toLowerCase();
     return (
@@ -255,358 +234,313 @@ export function TaskSheet({
     );
   });
   const enRetard = !!date && !done && date < jourParis(new Date());
-  const relvo = task.sourceActor === "ai" ? task.relvo : null;
-  const pastille = subject
-    ? folderVisual({ slug: subject.folderSlug, color: subject.folderColor })
-        .color
+
+  // Où elle se range : le disque à la couleur de l'activité — avec l'icône du
+  // dossier quand le sujet en a un —, le chemin, le sujet.
+  const visuel = subject
+    ? folderVisual({
+        slug: subject.folderSlug,
+        color: subject.folderColor,
+        icon: subject.folderIcon,
+      })
     : null;
-  // La ligne de la conversation : elle ouvre le message quand il y en a un,
-  // sinon la conversation.
-  const origineHref = messageHref ?? conversationHref;
-  const PictoDuCanal =
-    task.conversationCanal === "whatsapp"
-      ? WhatsappLogo
-      : task.conversationCanal === "email"
-        ? Envelope
-        : ChatsCircle;
-  const origineTitre = task.conversationTitle ?? "Voir le message";
-  const origineDetail = task.conversationTitle
-    ? [canal, messageHref ? "voir le message" : null]
-        .filter(Boolean)
-        .join(" · ")
-    : null;
-  const origine = (
+  const Icone = visuel?.icon;
+  const rangee = subject ? (
     <>
       <span
         aria-hidden
-        className="grid size-10 flex-none place-items-center rounded-full bg-relvo-pale text-relvo"
+        className="grid size-8 flex-none place-items-center rounded-full text-white"
+        style={{ background: visuel?.color }}
       >
-        <PictoDuCanal className="size-5" />
+        {subject.inFolder && Icone ? <Icone className="size-4" /> : null}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="truncate text-[15px] font-semibold text-noir">
-          {origineTitre}
-        </span>
-        {origineDetail ? (
-          <span className="truncate text-[13px] text-gris">
-            {origineDetail}
+      <span className="min-w-0">
+        {subject.rangement ? (
+          <span className="block truncate text-[11px] leading-[14px] font-bold text-discret">
+            {subject.rangement}
           </span>
         ) : null}
+        <span className="block truncate text-[13px] leading-[17px] font-extrabold">
+          {subject.title}
+        </span>
       </span>
     </>
-  );
-  const LIGNE_ORIGINE =
-    "flex items-center gap-3 rounded-(--rayon-carte) border border-(--filet) px-3 py-2.5";
+  ) : null;
+  const nomDeLaRangee = subject
+    ? [subject.rangement, subject.title].filter(Boolean).join(" : ")
+    : undefined;
+
+  // Ce que Relvo en dit, et par qui et par où elle est arrivée.
+  const relvo = task.sourceActor === "ai" ? (task.relvo ?? null) : null;
+  const arrivee =
+    [task.expediteur, task.boite].filter(Boolean).join(" · ") || null;
+
+  // Son action, la seule. Décider et répondre se font dans la conversation où
+  // l'on répond ; ouvrir le message y mène, au message.
+  const action = done
+    ? null
+    : (task.action === "repondre" || task.action === "decider") &&
+        task.replyConversationId
+      ? {
+          mot: task.action === "decider" ? "Décider" : "Répondre",
+          Picto: task.action === "decider" ? ArrowsSplit : ArrowBendUpLeft,
+          href: `/conversations/${task.replyConversationId}?repondre=${task.id}&from=${from}`,
+        }
+      : task.action === "ouvrir-le-message" && task.sourceConversationId
+        ? {
+            mot: "Ouvrir le message",
+            Picto: Chat,
+            href: `/conversations/${task.sourceConversationId}?${new URLSearchParams(
+              {
+                ...(task.sourceMessageId
+                  ? { message: task.sourceMessageId }
+                  : {}),
+                from: pathname,
+              },
+            ).toString()}`,
+          }
+        : null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      {/* Une seule colonne, bornée à la largeur de la feuille : un titre de
-          sujet long se tronque, une phrase de Relvo revient à la ligne — rien
-          ne pousse la feuille hors de l'écran. Trop haute, elle défile. */}
-      <DialogContent
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      {/* Une seule colonne, bornée à la largeur de la feuille : un nom de sujet
+          long se tronque, une phrase de Relvo revient à la ligne. Trop haute,
+          elle défile. */}
+      <SheetContent
+        side="bottom"
         showCloseButton={false}
-        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0"
+        className="overflow-y-auto"
       >
-        {/* EN TÊTE, le ciel : le sujet, le crayon, la croix ; puis la case et
-            le titre. Les trois étoiles du signe n'y sont pas : dans un en-tête
-            si serré, elles tomberaient entre deux mots du titre. */}
-        <div className="ciel flex flex-col gap-3.5 px-3.5 pt-3.5 pb-5 after:hidden">
-          <div className="flex items-center gap-2">
-            {task.manuelle ? (
-              <button
-                type="button"
-                onClick={ouvrirLeChoix}
-                aria-expanded={picking}
-                className={PASTILLE_CIEL}
-              >
-                {subject ? (
-                  <span
-                    aria-hidden
-                    className="size-[9px] flex-none rounded-full ring-[1.5px] ring-white"
-                    style={{ background: pastille ?? undefined }}
-                  />
-                ) : (
-                  <Plus className="size-4 flex-none" strokeWidth={2.4} />
-                )}
-                <span className="truncate">
-                  {subject ? subject.title : "Ajouter à un sujet"}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "size-4 flex-none transition-transform",
-                    picking && "rotate-180",
-                  )}
-                  strokeWidth={2.2}
-                />
-              </button>
-            ) : subject ? (
-              <Link
-                href={`/sujets/${subject.id}?from=${from}`}
-                className={PASTILLE_CIEL}
-              >
-                <span
-                  aria-hidden
-                  className="size-[9px] flex-none rounded-full ring-[1.5px] ring-white"
-                  style={{ background: pastille ?? undefined }}
-                />
-                <span className="truncate">{subject.title}</span>
-                <ChevronRight className="size-4 flex-none" strokeWidth={2.2} />
-              </Link>
-            ) : null}
-            <span className="flex-1" />
-            {editingTitle ? null : (
-              <button
-                type="button"
-                onClick={() => setEditingTitle(true)}
-                aria-label="Modifier l'intitulé"
-                className={DISQUE_CIEL}
-              >
-                <PencilSimple className="size-[18px]" />
-              </button>
-            )}
-            <DialogClose aria-label="Fermer" className={DISQUE_CIEL}>
-              <X className="size-[18px]" strokeWidth={2.2} />
-            </DialogClose>
-          </div>
+        <SheetDescription className="sr-only">
+          Le détail de la tâche : son intitulé, sa date, son heure.
+        </SheetDescription>
 
-          <div className="flex items-start gap-3">
+        {/* EN TÊTE : où elle se range, le crayon, la croix. */}
+        <div className="flex items-center gap-2">
+          {task.manuelle ? (
             <button
               type="button"
-              aria-label={done ? "Remettre à faire" : "Marquer comme faite"}
-              onClick={onToggle}
+              onClick={ouvrirLeChoix}
+              aria-expanded={picking}
+              aria-label={nomDeLaRangee}
               className={cn(
-                "relative grid size-[30px] flex-none place-items-center rounded-full border-[2.5px] border-white transition-colors before:absolute before:-inset-[7px] before:content-['']",
-                done ? "bg-white text-relvo" : "text-transparent",
+                PASTILLE,
+                !subject &&
+                  "border-[1.5px] border-dashed border-contour-doux bg-transparent pl-3 text-[13px] font-bold text-discret",
               )}
             >
-              <Check className="size-4" strokeWidth={3.2} />
-            </button>
-            {editingTitle ? (
-              <>
-                <DialogTitle className="sr-only">{saved}</DialogTitle>
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  onBlur={validerLeTitre}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") e.currentTarget.blur();
-                  }}
-                  autoFocus
-                  aria-label="Intitulé de la tâche"
-                  className="min-w-0 flex-1 border-b-2 border-white bg-transparent pb-0.5 font-heading text-[25px] leading-[30px] font-semibold text-white outline-none"
-                />
-              </>
-            ) : (
-              <DialogTitle
-                className={cn(
-                  "min-w-0 flex-1 text-left font-heading text-[25px] leading-[30px] font-semibold wrap-anywhere text-white",
-                  done && "text-white/70 line-through",
-                )}
-              >
-                {title}
-              </DialogTitle>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3.5 p-4">
-          {/* Le choix du sujet d'une tâche posée à la main : sous l'en-tête,
-              là où sa pastille l'a ouvert. */}
-          {picking ? (
-            <div className="overflow-hidden rounded-(--rayon-carte) border border-(--filet) bg-white shadow-carte">
-              <div className="flex items-center gap-2 border-b border-(--filet) px-3 py-2.5">
-                <Search
-                  className="size-4 flex-none text-gris"
-                  strokeWidth={2}
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Rechercher un sujet…"
-                  className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none"
-                />
-              </div>
-              <div className="max-h-[200px] overflow-y-auto">
-                {subject ? (
-                  <>
-                    <Link
-                      href={`/sujets/${subject.id}?from=${from}`}
-                      className="flex w-full items-center gap-1 border-b border-(--filet) px-3.5 py-2.5 text-[13.5px] font-medium text-relvo"
-                    >
-                      Ouvrir le sujet
-                      <ChevronRight className="size-4" strokeWidth={2.2} />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => choisirLeSujet(null)}
-                      className="flex w-full items-center border-b border-(--filet) px-3.5 py-2.5 text-left text-[13.5px] text-gris"
-                    >
-                      Aucun sujet
-                    </button>
-                  </>
-                ) : null}
-                {options === null ? (
-                  <p className="px-3.5 py-3 text-[13px] text-gris">
-                    Chargement…
-                  </p>
-                ) : filtered.length === 0 ? (
-                  <p className="px-3.5 py-3 text-[13px] text-gris">
-                    Aucun sujet trouvé.
-                  </p>
-                ) : (
-                  filtered.slice(0, 50).map((o) => (
-                    <button
-                      key={o.id}
-                      type="button"
-                      onClick={() => choisirLeSujet(o)}
-                      className="flex w-full items-center gap-2 border-b border-(--filet) px-3.5 py-2.5 text-left text-[13.5px] last:border-b-0"
-                    >
-                      <span
-                        aria-hidden
-                        className="size-2 flex-none rounded-full"
-                        style={{
-                          background: folderVisual({
-                            slug: o.folderSlug,
-                            color: o.folderColor,
-                          }).color,
-                        }}
-                      />
-                      <span className="truncate font-medium">{o.title}</span>
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-          ) : null}
-
-          {/* La date et l'heure : deux tuiles, qui s'enregistrent en
-              changeant. Sans date, l'heure attend. */}
-          <div className="flex items-center gap-2.5">
-            <label className={date ? TUILE_POSEE : TUILE_VIDE}>
-              {date ? (
+              {rangee ?? (
                 <>
-                  <span
-                    className={cn(
-                      MOT_DE_TUILE,
-                      enRetard ? "text-urgent" : "text-relvo",
-                    )}
-                  >
-                    <CalendarBlank className="size-[15px] flex-none" />
-                    <span className="truncate">
-                      {enRetard ? "En retard" : motDuJour(date)}
-                    </span>
-                  </span>
-                  <span className={VALEUR_DE_TUILE}>{jourEtMois(date)}</span>
-                </>
-              ) : (
-                <>
-                  <CalendarBlank className="size-[30px]" />
-                  <Plus className="size-[18px]" strokeWidth={2.4} />
+                  <Plus className="size-4 flex-none" strokeWidth={2.4} />
+                  Ajouter à un sujet
                 </>
               )}
+            </button>
+          ) : subject ? (
+            <Link
+              href={`/sujets/${subject.id}?from=${from}`}
+              aria-label={nomDeLaRangee}
+              onClick={() => onOpenChange(false)}
+              className={PASTILLE}
+            >
+              {rangee}
+            </Link>
+          ) : (
+            <span className="mr-auto" />
+          )}
+          {editingTitle ? null : (
+            <button
+              type="button"
+              onClick={() => setEditingTitle(true)}
+              aria-label="Modifier l'intitulé"
+              className={ROND}
+            >
+              <PencilSimple className="size-5" />
+            </button>
+          )}
+          <SheetClose aria-label="Fermer" className={ROND}>
+            <X className="size-5" strokeWidth={2.4} />
+          </SheetClose>
+        </div>
+
+        {/* La case et l'intitulé. */}
+        <div className="flex items-start gap-1.5">
+          <span className="-ml-2 grid size-11 flex-none place-items-center">
+            <Checkbox
+              checked={done}
+              onCheckedChange={onToggle}
+              aria-label={done ? "Remettre à faire" : "Marquer comme faite"}
+              className="size-7 rounded-[8px] after:-inset-2"
+            />
+          </span>
+          {editingTitle ? (
+            <>
+              <SheetTitle className="sr-only">{saved}</SheetTitle>
               <input
-                type="date"
-                value={date}
-                aria-label={date ? "Date de la tâche" : "Ajouter une date"}
-                onClick={(e) => e.currentTarget.showPicker?.()}
-                onChange={(e) => poserLaDate(e.target.value, time)}
-                className={CHAMP_DE_TUILE}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                onBlur={validerLeTitre}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                autoFocus
+                aria-label="Intitulé de la tâche"
+                className="mt-[7px] min-w-0 flex-1 border-b-2 border-relvo bg-transparent text-[24px] leading-[30px] font-extrabold tracking-[-0.02em] text-encre-feuille outline-none"
               />
-            </label>
-            {date ? (
-              <label className={time ? TUILE_POSEE : TUILE_VIDE}>
-                {time ? (
-                  <>
-                    <span className={cn(MOT_DE_TUILE, "text-relvo")}>
-                      <Clock className="size-[15px] flex-none" />
-                      <span className="truncate">{momentDe(time)}</span>
-                    </span>
-                    <span className={VALEUR_DE_TUILE}>{time}</span>
-                  </>
-                ) : (
-                  <>
-                    <Clock className="size-[30px]" />
-                    <Plus className="size-[18px]" strokeWidth={2.4} />
-                  </>
-                )}
-                <input
-                  type="time"
-                  value={time}
-                  aria-label={time ? "Heure de la tâche" : "Ajouter une heure"}
-                  onClick={(e) => e.currentTarget.showPicker?.()}
-                  onChange={(e) => poserLaDate(date, e.target.value)}
-                  className={CHAMP_DE_TUILE}
-                />
-              </label>
-            ) : (
-              <span aria-hidden className={cn(TUILE_VIDE, "opacity-45")}>
-                <Clock className="size-[30px]" />
-                <Plus className="size-[18px]" strokeWidth={2.4} />
-              </span>
-            )}
-            {date ? (
-              <button
-                type="button"
-                onClick={() => poserLaDate("", "")}
-                aria-label="Retirer la date"
-                className="relative grid size-10 flex-none place-items-center rounded-full bg-(--fond-puce) text-gris before:absolute before:-inset-0.5 before:content-['']"
-              >
-                <X className="size-[17px]" strokeWidth={2.2} />
-              </button>
-            ) : null}
-          </div>
+            </>
+          ) : (
+            <SheetTitle
+              className={cn(
+                "min-w-0 flex-1 pt-[7px] text-left text-[24px] leading-[30px] wrap-anywhere",
+                done && "text-discret line-through",
+              )}
+            >
+              {title}
+            </SheetTitle>
+          )}
+        </div>
 
-          {/* Ce que Relvo en dit, dans son bloc. */}
-          {relvo ? (
-            <RelvoBlock className="shadow-none">
-              {relvo.raison ? (
-                <RelvoSentence className="wrap-anywhere">
-                  {relvo.raison}
-                </RelvoSentence>
-              ) : null}
-              {relvo.provenance ? (
-                <p className="mt-1 text-[12.5px] leading-[17px] wrap-anywhere text-gris">
-                  {relvo.provenance}
-                </p>
-              ) : null}
-            </RelvoBlock>
-          ) : null}
-
-          {/* D'où elle vient : la conversation, en une ligne qui ouvre le
-              message. */}
-          {origineHref ? (
-            <Link href={origineHref} className={cn(LIGNE_ORIGINE, "pressable")}>
-              {origine}
-              <ChevronRight
-                className="size-[18px] flex-none text-(--gris-clair)"
+        {/* Le choix du sujet d'une tâche posée à la main : sous l'en-tête, là
+            où sa pastille l'a ouvert. */}
+        {picking ? (
+          <div className="overflow-hidden rounded-(--rayon-ligne) bg-fond-puce">
+            <div className="flex h-11 items-center gap-2 border-b border-filet px-3.5">
+              <Search
+                className="size-4 flex-none text-discret"
                 strokeWidth={2.2}
               />
-            </Link>
-          ) : task.conversationTitle ? (
-            <div className={LIGNE_ORIGINE}>{origine}</div>
-          ) : null}
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Rechercher un sujet…"
+                aria-label="Rechercher un sujet"
+                className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-discret"
+              />
+            </div>
+            <div className="max-h-[220px] overflow-y-auto">
+              {subject ? (
+                <>
+                  <Link
+                    href={`/sujets/${subject.id}?from=${from}`}
+                    onClick={() => onOpenChange(false)}
+                    className="flex h-11 w-full items-center gap-1 border-b border-filet px-3.5 text-[14px] font-bold text-relvo-texte"
+                  >
+                    Ouvrir le sujet
+                    <ChevronRight className="size-4" strokeWidth={2.4} />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => choisirLeSujet(null)}
+                    className="flex h-11 w-full items-center border-b border-filet px-3.5 text-left text-[14px] text-discret"
+                  >
+                    Aucun sujet
+                  </button>
+                </>
+              ) : null}
+              {options === null ? (
+                <p className="px-3.5 py-3 text-[13px] text-discret">
+                  Chargement…
+                </p>
+              ) : filtered.length === 0 ? (
+                <p className="px-3.5 py-3 text-[13px] text-discret">
+                  Aucun sujet trouvé.
+                </p>
+              ) : (
+                filtered.slice(0, 50).map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => choisirLeSujet(o)}
+                    className="flex h-11 w-full items-center gap-2.5 border-b border-filet px-3.5 text-left text-[14px] last:border-b-0"
+                  >
+                    <span
+                      aria-hidden
+                      className="size-2.5 flex-none rounded-full"
+                      style={{
+                        background: folderVisual({
+                          slug: o.folderSlug,
+                          color: o.folderColor,
+                        }).color,
+                      }}
+                    />
+                    <span className="truncate font-bold">{o.title}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        ) : null}
 
-          {replyHref ? (
-            <Link
-              href={replyHref}
-              className="pressable flex h-11 items-center justify-center gap-2 rounded-(--rayon-pilule) bg-relvo text-[14.5px] font-medium text-white"
+        {/* La date et l'heure : elles s'enregistrent en changeant. */}
+        <BlocDateHeure
+          date={date}
+          time={time}
+          enRetard={enRetard}
+          onChange={poserLaDate}
+          onEdition={setEdition}
+        />
+
+        {edition ? null : (
+          <>
+            {/* Ce que Relvo en dit ; dessous, par qui et par où elle est
+                arrivée. */}
+            {relvo?.raison ? (
+              <section
+                aria-label="Relvo"
+                className="rounded-(--rayon-ligne) bg-relvo-voile px-3.5 py-3"
+              >
+                <p className="text-[12px] leading-[18px] font-extrabold text-relvo-texte">
+                  Relvo
+                </p>
+                <p className="text-[14px] leading-5 wrap-anywhere text-encre-feuille">
+                  {relvo.raison}
+                </p>
+                {relvo.provenance ? (
+                  <p className="text-[12px] leading-[18px] wrap-anywhere text-discret">
+                    {relvo.provenance}
+                  </p>
+                ) : null}
+                {arrivee ? (
+                  <p className="mt-1.5 text-[12px] leading-[18px] wrap-anywhere text-discret">
+                    {arrivee}
+                  </p>
+                ) : null}
+              </section>
+            ) : arrivee ? (
+              // Sans phrase de Relvo, la provenance se dit seule, hors de son
+              // bloc : ce violet pâle est sa voix.
+              <p className="px-3.5 text-[12px] leading-[18px] wrap-anywhere text-discret">
+                {arrivee}
+              </p>
+            ) : null}
+
+            {action ? (
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    href={action.href}
+                    onClick={() => onOpenChange(false)}
+                  />
+                }
+                className="font-extrabold"
+              >
+                <action.Picto aria-hidden className="size-5" />
+                {action.mot}
+              </Button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={supprimer}
+              disabled={pending}
+              className="h-11 self-center px-4 text-[14px] font-bold text-urgent disabled:opacity-60"
             >
-              <ArrowBendUpLeft className="size-4" />
-              {aDecider ? "Décider et répondre" : "Répondre"}
-            </Link>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={supprimer}
-            disabled={pending}
-            className="flex h-11 items-center gap-1.5 self-center px-3.5 text-[14px] font-medium text-urgent disabled:opacity-60"
-          >
-            <Trash className="size-[17px]" />
-            Supprimer
-          </button>
-        </div>
-      </DialogContent>
-    </Dialog>
+              Supprimer la tâche
+            </button>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -83,6 +83,9 @@ export const ArrowsMerge = plein(P.ArrowsMerge, "ArrowsMerge");
 // La fiche, les tâches, les marqueurs
 export const ListChecks = plein(P.ListChecks, "ListChecks");
 export const ChatsCircle = plein(P.ChatsCircle, "ChatsCircle");
+/** Les actions d'une tâche (M38.3) : ouvrir le message, décider. */
+export const Chat = plein(P.Chat, "Chat");
+export const ArrowsSplit = plein(P.ArrowsSplit, "ArrowsSplit");
 export const FileText = plein(P.FileText, "FileText");
 /** Une pièce qu'on ouvre (recette R18) : le classeur, « Ouvrir avec… », « Télécharger ». */
 export const Table = plein(P.Table, "Table");

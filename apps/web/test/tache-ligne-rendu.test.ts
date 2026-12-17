@@ -15,7 +15,11 @@ vi.mock("@/server/actions/tasks", () => ({
   completeTaskAction: async () => ({ ok: true }),
   reopenTaskAction: async () => ({ ok: true }),
 }));
-vi.mock("@/components/subject/task-sheet", () => ({ TaskSheet: () => null }));
+
+// La feuille s'ouvre par son hôte, dans la coquille : ici, il n'y en a pas.
+vi.mock("@/components/subject/feuille-de-tache", () => ({
+  useFeuilleDeTache: () => () => {},
+}));
 
 const { TaskItem } = await import("@/components/subject/task-item");
 

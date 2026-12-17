@@ -8,7 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { folderVisual } from "@/lib/folders";
 import { ancienneteDe, echeanceDeLigne } from "@/lib/tache-ligne";
 import { type TaskItemData } from "@/lib/task-item-data";
-import { TaskSheet } from "@/components/subject/task-sheet";
+import { useFeuilleDeTache } from "@/components/subject/feuille-de-tache";
 import { Checkbox } from "@/components/ui/checkbox";
 import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
 import { cn } from "@/lib/utils";
@@ -64,11 +64,10 @@ export function TaskItem({
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
-  const [open, setOpen] = useState(false);
+  const ouvrirLaFeuille = useFeuilleDeTache();
   const [done, setDone] = useState(task.status === "done");
 
-  function toggle() {
-    const next = !done;
+  function toggle(next = !done) {
     setDone(next); // optimiste
     onStatusChange?.(task.id, next ? "done" : "open");
     startTransition(async () => {
@@ -119,7 +118,7 @@ export function TaskItem({
   return (
     <>
       <div
-        onClick={() => setOpen(true)}
+        onClick={() => ouvrirLaFeuille(task, { done, basculer: toggle })}
         className="verre flex cursor-pointer overflow-hidden rounded-(--rayon-ligne) active:bg-white/70"
       >
         <span
@@ -232,16 +231,6 @@ export function TaskItem({
           </div>
         </div>
       </div>
-
-      {open ? (
-        <TaskSheet
-          open
-          onOpenChange={setOpen}
-          task={task}
-          done={done}
-          onToggle={toggle}
-        />
-      ) : null}
     </>
   );
 }

@@ -31,7 +31,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | ------ | ---- | ---------- | ---- |
 | M38.1  | **La ligne d'une tâche** : liseré à la couleur de l'activité ; intitulé avec la date ou l'heure à sa droite ; dessous le sujet en badge (teinte de l'activité, icône du dossier) ou le contact en texte, l'ancienneté, et le lien « Répondre › » ou « Décider › ». Un seul composant pour toutes les pages (invariant n° 31) | `V-Tache-Formes` est reproduite ; la zone de toucher du lien fait 44 px | 🟡 sur la branche — `TaskItem` récrit, ses sept usages, les règles d'échéance et d'ancienneté ; rendu vérifié contre la planche sur le Calendrier d'aujourd'hui, que M38.5 et M38.6 remplacent ; voir « Écarts » |
 | M38.2  | **Une tâche, une action** : dérivée de son état — ouvrir le message, décider, répondre ; aucune pour une tâche ajoutée à la main. Après le choix dans la conversation, elle devient « Répondre » | La règle est une fonction pure, testée sur les quatre cas | 🟡 sur la branche — la règle (`domain/tache-action.ts`), la tâche enrichie qui la porte ; la ligne la montre avec M38.1, la feuille avec M38.3 |
-| M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | ⬜ |
+| M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | 🟡 sur la branche — `TaskSheet` récrit en feuille du bas, le bloc date et heure (`tache-date-heure.tsx`) avec son calendrier et ses molettes, l'hôte unique de la feuille ; vérifié à l'écran contre les planches de la feuille (ouverte, date, heure, sans date, supprimée) ; « Nouvelle » est M38.4 ; voir « Écarts » |
 | M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | ⬜ |
 | M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | ⬜ |
 | M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | ⬜ |
@@ -74,3 +74,20 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
   dossiers types viennent avec M36.12.
 - **Une tâche sans sujet ni conversation n'écrit rien sous son intitulé**, sinon son
   ancienneté (M38.1).
+- **La feuille est unique, dans la coquille** (M38.3) : une ligne ne porte plus sa feuille.
+  La planche `V-Tache-Feuille-Supprimee` montre la feuille ouverte sous son bandeau alors que la
+  tâche vient de quitter sa liste ; portée par sa ligne, elle se fermait avec elle.
+- **Ce que les planches de la feuille ne montrent pas** (M38.3), construit ainsi : l'intitulé se
+  modifie en place, sous le crayon ; une date passée s'écrit en rouge ; dans le calendrier,
+  aujourd'hui est cerclé quand il n'est pas le jour choisi ; l'heure proposée est la prochaine
+  demi-heure, et une minute posée entre deux pas de cinq reste sur la molette ; retirer une
+  date sans heure dit « Date supprimée » ; retirer l'heure seule ne dit rien ; une tâche faite
+  n'a plus de bouton d'action.
+- **La ligne « D'après … » reste sous la phrase de Relvo** (M38.3) quand la tâche en porte une
+  (M7.20) ; les planches ne montrent que la phrase et la provenance.
+- **Sans phrase de Relvo, la provenance se lit seule**, hors du bloc violet (M38.3) : ce bloc est
+  sa voix, il ne s'ouvre pas pour un nom.
+- **« Décider » mène à la conversation où l'on répond** (M38.3), comme le lien de la ligne : le
+  choix s'y fait, puis la tâche devient « Répondre ».
+- **Une tâche posée à la main choisit son sujet par sa pastille** (M38.3), comme depuis M33.1 ;
+  la planche `V-Tache-Feuille-Nouvelle` le montre pour la création, pas pour une tâche qui existe.

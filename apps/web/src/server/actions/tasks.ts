@@ -8,6 +8,7 @@ import {
   completeTask,
   createTask,
   deleteTask,
+  joursDeTaches,
   reopenTask,
   updateTask,
 } from "@relvo/db";
@@ -23,6 +24,19 @@ function revalidateTasks() {
   revalidatePath("/calendrier");
   revalidatePath("/sujets/[id]", "page"); // onglet Tâches de la fiche Sujet
   revalidateTenantData();
+}
+
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Les jours qui portent une tâche ouverte, entre deux jours inclus : les points
+ * du calendrier d'une feuille de tâche (M38.3). Une lecture — rien à invalider.
+ */
+export async function joursDeTachesAction(du: string, au: string) {
+  if (!JOUR.test(du) || !JOUR.test(au)) {
+    return { ok: false as const, message: "Jours illisibles." };
+  }
+  return domainAction((db) => joursDeTaches(db, { du, au }));
 }
 
 export async function createTaskAction(input: CreateTaskInput) {
