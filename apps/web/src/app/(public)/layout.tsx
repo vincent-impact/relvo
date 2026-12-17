@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fontClassNames } from "../fonts";
+import { fontClassNamesSite } from "../fonts";
 import "../globals.css";
 
 // Layout RACINE des pages PUBLIQUES — le groupe `(public)`.
@@ -26,7 +26,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${fontClassNames} h-full antialiased`}>
+    <html lang="fr" className={`${fontClassNamesSite} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

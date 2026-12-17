@@ -119,50 +119,40 @@ ce qui dit « c'est Relvo qui parle » n'est pas la teinte seule mais **le bloc 
 des étoiles** : nouvelles, résumé, brouillon, question. C'est la convention que l'utilisateur
 apprend sans qu'on la lui explique, et le fil identitaire à soigner en priorité.
 
-## 5. La direction en place : « Lettrage d'artisan »
+## 5. La direction en place : « Verre »
 
-Le monde du **camion lettré et de la vitrine de l'artisan** : l'entreprise se reconnaît à sa
-bande de couleur et à ses gros chiffres. Une direction se juge d'abord sur un socle que le
-dirigeant a verrouillé, puis sur ce que son monde y apporte.
+Un écran **calme et clair**, qu'on lit d'un coup d'œil en plein service : un fond doux, des
+surfaces en verre posées dessus, une encre presque noire, et **le violet de Relvo pour tout ce
+qui se touche**. La matière s'efface ; ce qui reste à l'œil, c'est le texte, et ce sur quoi on
+peut agir.
 
-**Le socle, commun à toute direction future :**
+**Ce que la direction pose :**
 
-- un **header en dégradé** qui fond vers le blanc de l'écran de travail, jamais une barre qui
-  s'arrête net ;
-- des **zones en cartes** délimitées, posées sur blanc, une ombre portée douce, jamais une carte
-  dans une carte ;
-- un **dock noir flottant**, décollé du bas, le bouton Relvo plein et coloré au centre ;
-- une **police fine**, les graisses réservées aux titres et aux chiffres ;
-- des **icônes pleines** ;
-- de la **couleur assumée**, qui a un rôle ;
-- l'assistant dans des **blocs à part**.
+- **Le fond à trois halos.** Un lilas très clair éclairé de trois halos pastel — violet, bleu,
+  pêche. Il tient à l'écran : la page défile par-dessus. Du CSS, jamais une image.
+- **Le verre.** Une carte, une ligne de liste, le dock sont un blanc translucide à liseré
+  blanc, le fond flouté derrière. Le verre ne porte pas d'ombre.
+- **Une seule police, Manrope.** Le texte est régulier, un titre et un chiffre sont très gras :
+  la hiérarchie se lit à la graisse et au corps, jamais à un changement de police.
+- **Ce qui se touche est violet.** Un seul style de bouton principal, en aplat violet ; un lien
+  est violet ; une case cochée est violette. Un **onglet est souligné**, pour ne pas ressembler
+  à un bouton.
+- **La couleur dit l'activité.** Une tranche, un point, une icône à la couleur de l'activité ;
+  le dossier se reconnaît à son icône, pas à une couleur.
+- **Le dock en verre**, à cinq places, flottant, chaque onglet avec son icône au trait fin et
+  son libellé écrit en entier ; au centre, le disque violet de Relvo et son logo.
+- **La feuille du bas**, blanche, pour le détail d'une tâche, une création, une confirmation,
+  des filtres ; et le **bandeau sombre** qui suit un geste et propose « Annuler ».
+- **La case carrée**, à coins arrondis, sur tous les écrans.
+- **Le fond à motifs** de la fiche d'un sujet et de la page d'une conversation : l'icône de
+  l'onglet ouvert, en grand, répétée en gris très clair, presque absente en haut.
+- **Les dessins à main levée** des parcours : un trait d'encre et des aplats décalés, comme un
+  coloriage qui dépasse.
+- **Le rouge est rare** : « en retard », et un geste qui efface. Il ne dit jamais « arrivé ».
 
-**Ce que le monde apporte, et seulement ça** — typographie, palette, densité, un geste :
-
-- **Le ciel étoilé.** Le header est un ciel à la tombée de la nuit : violet nuit en haut, violet
-  de Relvo, puis le blanc. Quelques points fins et trois étoiles à quatre branches, celles du
-  signe, qui s'effacent vers le bas. Du CSS, jamais une image. Sur la connexion, le ciel prend
-  près de la moitié de l'écran et le signe y flotte.
-- **La bande de dossier.** Chaque carte de sujet et chaque ligne de liste porte sur sa tranche
-  gauche la bande pleine de son dossier de premier niveau, et le chemin du dossier en capitales condensées de la
-  même couleur. Une bande par carte, sur la tranche : multipliées, les bandes font un camion de
-  foire.
-- **Les gros chiffres.** Les indicateurs, les horaires et les délais sont en condensé, gros
-  comme un numéro de téléphone sur un camion ; le texte courant est fin. Une seule famille, deux
-  dessins.
-- **L'état se lit à la forme**, pas seulement à la couleur : urgent est une pastille pleine, en
-  attente une pastille cerclée, en retard un horaire barré.
-- **La sélection se montre par un cerclage** : l'indicateur actif est un chiffre cerclé, à
-  distance de son libellé, jamais un remplissage qui efface la couleur.
-- **Chaque phrase de Relvo pointe sa preuve** : le sujet, la tâche ou le message dont elle parle
-  est un lien sous la phrase.
-- **« En attente de vous » se feuillette** : des cartes à faire défiler horizontalement, une par
-  sujet, avec le contact, l'enjeu, depuis quand, et le geste — la seule exception voulue à
-  « une liste est une suite de lignes dans une carte ».
-
-**Ce que la direction refuse** : le relief nacré, le verre, le grain, le fond pierre, le ruban
-décoratif, le cerclage de l'onglet actif du dock, un bouton de l'utilisateur en violet pâle, un
-compteur à zéro affiché.
+**Ce que la direction refuse** : une ombre sous le verre, un dégradé sur un bouton, un second
+style de bouton principal, un onglet en aplat, une case ronde, une seconde police, le rouge
+pour signaler une nouveauté, une couleur d'activité en texte, un compteur à zéro affiché.
 
 ## 6. Contraintes sémantiques verrouillées — à respecter, pas à réinventer
 
@@ -269,7 +259,7 @@ voici les pièces **signature**, celles qui portent l'identité :
 | Figé | Libre — le terrain de jeu d'une direction |
 |---|---|
 | La disposition : cinq places, Relvo au centre, menu latéral, accueil en brief, Calendrier | Hauteur du header, forme des chiffres, anatomie d'une ligne, ce qu'une zone montre en premier |
-| Le socle : dégradé vers le blanc, cartes, dock noir flottant, police fine, icônes pleines, couleur assumée, Relvo en bloc à part | Typographie, palette, densité, et **un** geste signature |
+| Le violet de Relvo pour ce qui se touche, le contraste du texte à 4,5:1, la zone de toucher de 44 px | Le fond, la matière, la typographie, la densité |
 | Les rôles sémantiques de couleur (Moi / Relvo / Externe, urgent, validé, en attente) et le violet livrée et voix | Température et saturation des teintes, la palette de domaines |
 | Le bouton Relvo, seul objet coloré du dock, dans son axe, le dock soulevé autour | Sa matière, tant qu'elle reste plate |
 | Le statut à trois valeurs, les marqueurs dérivés, la rareté de l'urgent | La forme des pastilles |

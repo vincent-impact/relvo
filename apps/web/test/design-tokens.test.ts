@@ -3,85 +3,95 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Le design system est tenu par un TEST, pas par la vigilance
-// (conception/design-system/00-brief-da.md §8, 01-tokens.md). Trois choses sont
-// gardées ici :
+// (conception/design-system/00-brief-da.md §8, 01-tokens.md). Ce qui est gardé :
 //   1. l'INVENTAIRE : chaque famille de tokens que 01-tokens.md nomme existe
 //      dans globals.css, sous le nom que la doc emploie ;
-//   2. la MATIÈRE écartée ne revient pas : ni Geist, ni verre, ni grain, ni
-//      pierre comme valeur vivante ;
-//   3. AUCUNE couleur en dur dans un composant neuf : la liste des fichiers qui
-//      en portent encore est un cliquet — elle ne peut que rétrécir.
+//   2. la MATIÈRE : une famille de police, un fond à trois halos, du verre ;
+//   3. le CONTRASTE : un texte tient 4,5:1 sur les fonds où il a le droit de se
+//      poser, un trait 3:1 ;
+//   4. L'ANCIEN RENDU ne regagne pas de terrain : le nombre de fichiers qui le
+//      lisent encore ne peut que baisser ;
+//   5. AUCUNE couleur en dur dans un composant neuf.
 
 const ROOT = resolve(import.meta.dirname, "..");
 const css = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
 
+// `:root` tient en deux blocs : le rendu, puis l'ancien rendu.
+const MARQUE_ANCIEN = "L'ANCIEN RENDU ═";
+const debutRoot = css.indexOf(":root {");
+const debutAncien = css.indexOf(MARQUE_ANCIEN, debutRoot);
+const finRoot = css.indexOf("\n}\n", debutAncien);
+const rendu = css.slice(debutRoot, debutAncien);
+const ancien = css.slice(debutAncien, finRoot);
+
 const tokensAttendus = [
-  // la livrée
-  "--nuit",
+  // le violet de Relvo
   "--relvo",
-  "--relvo-clair",
+  "--relvo-texte",
+  "--nuit",
   "--relvo-pale",
+  "--relvo-voile",
   "--relvo-filet",
-  "--ciel",
-  "--ciel-bas",
-  "--ciel-queue",
-  "--ciel-plein",
-  "--etoiles",
-  "--etoile-signe",
-  "--degrade-relvo",
-  "--degrade-disque",
-  // les acteurs
-  "--actor-me",
-  "--actor-relvo",
-  "--actor-ext",
-  "--actor-ext-fond",
-  // les domaines : bande + texte, pour chaque clé stockée sur un Folder
-  ...[
-    "blue",
-    "teal",
-    "green",
-    "lime",
-    "amber",
-    "orange",
-    "red",
-    "purple",
-    "pink",
-    "neutre",
-  ].flatMap((k) => [`--domaine-${k}`, `--domaine-${k}-texte`]),
+  // l'encre et ses gris
+  "--encre",
+  "--encre-feuille",
+  "--secondaire",
+  "--discret",
+  "--indication",
+  "--contour",
+  "--contour-doux",
+  "--filet",
+  "--filet-fort",
+  "--filet-plein",
+  "--fond-puce",
+  "--blanc",
+  // le fond et ses trois halos
+  "--fond",
+  "--halo-violet",
+  "--halo-bleu",
+  "--halo-peche",
+  "--fond-halos",
+  // le verre
+  "--verre",
+  "--verre-lisere",
+  "--verre-flou",
+  "--voile",
+  // les activités
+  "--activite-sarcelle",
+  "--activite-rose",
+  "--activite-bleu",
   // les états
   "--urgent",
+  "--urgent-texte",
   "--fait",
-  "--attente",
+  "--fait-fond",
+  "--fait-texte",
+  "--attente-fond",
   "--attente-texte",
+  // le Bilan
+  "--bilan-pression",
+  "--bilan-avance",
+  "--bilan-etoile",
+  // les dessins à main levée
+  "--dessin-lilas",
+  "--dessin-sable",
+  "--dessin-papier",
   // les fichiers
   "--fichier-pdf",
   "--fichier-tableur",
   "--fichier-document",
   "--fichier-presentation",
-  // le noir, les gris, le blanc
-  "--noir",
-  "--gris",
-  "--gris-clair",
-  "--filet",
-  "--fond-enfonce",
-  "--fond-puce",
-  "--blanc",
   // les rayons comptés
-  "--rayon-petit",
-  "--rayon-bouton-ciel",
-  "--rayon-option",
-  "--rayon-sous-carte",
+  "--rayon-case",
+  "--rayon-champ",
+  "--rayon-bloc",
+  "--rayon-ligne",
   "--rayon-carte",
   "--rayon-feuille",
   "--rayon-dock",
   "--rayon-pilule",
-  // les ombres
-  "--ombre-carte",
-  "--ombre-feuille",
-  "--ombre-dock",
-  "--ombre-disque",
-  "--ombre-haut",
-  "--ombre-pressed",
+  // l'ombre
+  "--ombre-souleve",
   // le chrome mobile
   "--dock-h",
   "--dock-marge",
@@ -89,9 +99,6 @@ const tokensAttendus = [
   "--dock-etire",
   "--bar-h",
   "--tab-h",
-  // la typographie
-  "--font-barlow",
-  "--font-barlow-condensed",
   // le mouvement : cinq durées, trois courbes
   "--dur-presse",
   "--dur-court",
@@ -103,28 +110,60 @@ const tokensAttendus = [
   "--courbe-feuille",
 ];
 
+const declare = (bloc: string, token: string) =>
+  new RegExp(`(^|[\\s;])${token}\\s*:`, "m").test(bloc);
+
+/** La valeur hexadécimale d'un token du rendu. */
+function hex(token: string): string {
+  const m = new RegExp(`(^|[\\s;])${token}:\\s*(#[0-9a-fA-F]{6})\\b`, "m").exec(
+    rendu,
+  );
+  if (!m) throw new Error(`${token} n'a pas de valeur hexadécimale`);
+  return m[2];
+}
+
+const canaux = (h: string) =>
+  [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
+function luminance(h: string): number {
+  const [r, g, b] = canaux(h).map((c) =>
+    c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contraste(a: string, b: string): number {
+  const [haut, bas] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (haut + 0.05) / (bas + 0.05);
+}
+
+/** Une couleur posée à `part` sur un fond : ce que l'œil reçoit. */
+function pose(dessus: string, fond: string, part: number): string {
+  const [d, f] = [canaux(dessus), canaux(fond)];
+  return `#${d
+    .map((c, i) =>
+      Math.round((c * part + f[i] * (1 - part)) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
 describe("design tokens — l'inventaire de 01-tokens.md", () => {
-  it("déclare chaque token que la doc nomme", () => {
-    const manquants = tokensAttendus.filter(
-      (t) =>
-        !new RegExp(
-          `(^|[\\s(,;])${t.replace(/[-]/g, "\\-")}\\s*[:)]`,
-          "m",
-        ).test(css),
+  it("déclare chaque token que la doc nomme, dans le rendu et pas dans l'ancien", () => {
+    expect(debutAncien, "le bloc de l'ancien rendu est balisé").toBeGreaterThan(
+      debutRoot,
     );
-    expect(manquants).toEqual([]);
+    expect(tokensAttendus.filter((t) => !declare(rendu, t))).toEqual([]);
+    expect(tokensAttendus.filter((t) => declare(ancien, t))).toEqual([]);
   });
 
-  it("expose la matière en utilitaires : ciel, chiffre, domaine, bande, cercle", () => {
+  it("expose la matière en utilitaires : verre, fond, chiffre, libellé", () => {
     for (const cls of [
-      ".ciel",
-      ".ciel-queue",
+      ".verre",
+      ".fond-halos",
       ".chiffre",
-      ".domaine",
       ".libelle",
-      ".bande-carte",
-      ".bande-ligne",
-      ".cercle-actif",
       ".pressable:active",
       // le mouvement : les primitives et le mode réduit
       "@keyframes apparait",
@@ -148,26 +187,126 @@ describe("design tokens — l'inventaire de 01-tokens.md", () => {
     );
   });
 
-  it("ne garde rien de la matière écartée comme valeur vivante", () => {
+  it("tient la matière du rendu : un fond à trois halos, du verre flouté", () => {
     expect(css).not.toMatch(/--font-geist/);
-    expect(css).not.toMatch(/backdrop-filter/);
     expect(css).not.toMatch(/feTurbulence/);
-    // la pierre n'existe plus qu'en alias du blanc
-    expect(css).toMatch(/--stone:\s*var\(--blanc\)/);
-    // le fond de l'écran est blanc
-    expect(css).toMatch(/--background:\s*var\(--blanc\)/);
-    // aucun domaine n'est violet (la clé « purple » rend autre chose que la livrée)
-    const purple = /--domaine-purple:\s*([^;]+);/.exec(css)?.[1]?.trim();
-    expect(purple).toBeDefined();
-    expect(purple).not.toBe("#4a3fb5");
-    expect(purple).not.toBe("#6d5df5");
+    // le fond uni est le lilas clair ; les trois halos sont posés par le cadre
+    // de l'écran et par sa zone de défilement
+    expect(css).toMatch(/--background:\s*var\(--fond\)/);
+    expect(css).toMatch(
+      /\.fond-halos\s*\{\s*background:\s*var\(--fond-halos\);\s*\}/,
+    );
+    for (const cadre of ["mobile-frame.tsx", "screen.tsx"]) {
+      expect(
+        readFileSync(join(ROOT, "src/components/layout", cadre), "utf8"),
+        cadre,
+      ).toMatch(/"fond-halos /);
+    }
+    for (const halo of ["--halo-violet", "--halo-bleu", "--halo-peche"]) {
+      expect(/--fond-halos:[^;]+;/.exec(rendu)?.[0], halo).toContain(
+        `var(${halo})`,
+      );
+    }
+    // le verre : un fond translucide, un liseré, et le flou — les deux écritures
+    const verre = /\.verre\s*\{[^}]*\}/.exec(css)?.[0] ?? "";
+    expect(verre).toMatch(/background:\s*var\(--verre\)/);
+    expect(verre).toMatch(/border:\s*1px solid var\(--verre-lisere\)/);
+    expect(verre).toMatch(
+      /-webkit-backdrop-filter:\s*blur\(var\(--verre-flou\)\)/,
+    );
+    expect(verre).toMatch(/[^-]backdrop-filter:\s*blur\(var\(--verre-flou\)\)/);
+    // le verre ne porte pas d'ombre
+    expect(verre).not.toMatch(/box-shadow/);
+    // une couleur d'activité n'est jamais le violet de Relvo
+    for (const a of ["sarcelle", "rose", "bleu"]) {
+      expect(hex(`--activite-${a}`).toLowerCase()).not.toBe(hex("--relvo"));
+    }
   });
 
-  it("charge une seule famille, en deux dessins", () => {
+  it("charge une seule famille pour l'application", () => {
     const fonts = readFileSync(join(ROOT, "src/app/fonts.ts"), "utf8");
-    expect(fonts).toMatch(/Barlow_Semi_Condensed/);
-    expect(fonts).toMatch(/\bBarlow\b/);
+    expect(fonts).toMatch(/export const fontClassNames = manrope\.variable;/);
     expect(fonts).not.toMatch(/Geist/);
+    for (const role of ["sans", "heading", "numeric"]) {
+      expect(css).toMatch(
+        new RegExp(`--font-${role}:\\s*var\\(--font-manrope\\)`),
+      );
+    }
+  });
+});
+
+describe("design tokens — le contraste", () => {
+  // Le verre posé sur chacun des trois halos : le fond le plus teinté qu'un
+  // texte puisse rencontrer sous une carte.
+  const halos = ["--halo-violet", "--halo-bleu", "--halo-peche"].map(hex);
+  const blanc = hex("--blanc");
+  const verres = halos.map((h) => pose(blanc, h, 0.55));
+  const partout = [hex("--fond"), ...halos, ...verres, blanc];
+
+  it("un texte tient 4,5:1 sur les fonds où il a le droit de se poser", () => {
+    const cas: [string, string[]][] = [
+      // l'encre, le secondaire, un lien, le rouge : partout
+      ["--encre", partout],
+      ["--encre-feuille", partout],
+      ["--secondaire", partout],
+      ["--relvo-texte", partout],
+      ["--urgent", partout],
+      ["--urgent-texte", partout],
+      // une précision : sur le verre et le blanc, jamais à nu sur un halo
+      ["--discret", [...verres, blanc]],
+      // un texte d'exemple : dans un champ blanc
+      ["--indication", [blanc]],
+      // un lien sur un fond violet pâle
+      ["--relvo-texte", [hex("--relvo-pale"), hex("--relvo-voile")]],
+      // une étiquette d'état : son texte sur son fond
+      ["--fait-texte", [hex("--fait-fond")]],
+      ["--attente-texte", [hex("--attente-fond")]],
+    ];
+    const faibles = cas.flatMap(([texte, fonds]) =>
+      fonds
+        .filter((f) => contraste(hex(texte), f) < 4.5)
+        .map(
+          (f) => `${texte} sur ${f} : ${contraste(hex(texte), f).toFixed(2)}`,
+        ),
+    );
+    expect(faibles).toEqual([]);
+  });
+
+  it("le blanc tient 4,5:1 sur une action pleine", () => {
+    for (const plein of ["--relvo", "--urgent"]) {
+      expect(contraste(blanc, hex(plein)), plein).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("un trait tient 3:1 sur le fond et sur le blanc", () => {
+    for (const fond of [hex("--fond"), blanc]) {
+      expect(contraste(hex("--contour"), fond)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+// L'ancien rendu — le ciel, les domaines, le noir du dock — vit encore dans les
+// écrans pas reconstruits. Ses tokens sont ceux que `:root` déclare sous sa
+// marque. Le cliquet : le nombre de fichiers qui en lisent un ne peut que
+// baisser ; quand il baisse, on abaisse le plafond dans le même commit.
+const ANCIEN_RENDU_FICHIERS_MAX = 90;
+
+describe("design tokens — l'ancien rendu ne regagne pas de terrain", () => {
+  it("le nombre de fichiers qui lisent un token de l'ancien rendu ne monte pas", () => {
+    const anciens = [...ancien.matchAll(/(?:^|[\s;])(--[a-z0-9-]+)\s*:/gm)].map(
+      (m) => m[1],
+    );
+    expect(anciens.length).toBeGreaterThan(0);
+    const lit = new RegExp(
+      `(${anciens.map((a) => a.replace(/-/g, "\\-")).join("|")})(?![a-z0-9-])`,
+    );
+    const lecteurs = [...fichiersSource(join(ROOT, "src"))]
+      .filter((p) => !p.endsWith("globals.css"))
+      .filter((p) => lit.test(readFileSync(p, "utf8")));
+    expect(
+      lecteurs.length,
+      "plus haut : un fichier de plus lit l'ancien rendu ; plus bas : il a reculé, abaisser le plafond",
+    ).toBe(ANCIEN_RENDU_FICHIERS_MAX);
   });
 });
 

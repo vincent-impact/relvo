@@ -99,3 +99,14 @@ Réponse du dirigeant, le même jour : **M49.1 ne se construit pas à part** —
 simplifié par la refonte, la répétition part avec M40.2. Il reste à M49 deux phrases à rendre
 vraies (M49.4, M49.5, à trancher) et le logo de la console Google (M49.7, après M35.6).
 
+### 2026-12-17 — M35.2 : les tokens du rendu « Verre »
+
+Premier commit de la branche `refonte`. `globals.css` porte le rendu en tête de `:root` et
+l'ancien rendu sous une marque ; l'application charge Manrope, le site garde Barlow ; le fond à
+trois halos est posé sur le cadre de l'écran et sur sa zone de défilement. Le test des tokens
+est récrit : inventaire, matière, **contraste calculé** (le texte à 4,5:1 sur le fond, sur
+chaque halo, sur le verre posé sur chaque halo et sur le blanc), et un cliquet sur l'ancien
+rendu — quatre-vingt-dix fichiers le lisent encore. `01-tokens.md`, la direction du brief et
+`DESIGN.md` sont récrits. Vérifié : types, lint, les tests de l'application, le build, et le
+rendu à l'écran, au format téléphone : l'accueil, Sujets, Conversations, la connexion, le site. Ce que l'item a trouvé est dans l'épique M35,
+« Écarts ».

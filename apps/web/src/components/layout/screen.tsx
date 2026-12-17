@@ -39,7 +39,10 @@ export function Screen({
         // `overflow-x-hidden` : l'entrée de la droite déborde de 16 px pendant
         // un quart de seconde, et un conteneur en `auto` offrirait ce débord au
         // défilement.
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-background"
+        // `fond-halos` : le fond tient à la boîte de la zone de défilement, pas
+        // à son contenu — les halos restent en place quand la page défile — et
+        // il est opaque, ce qu'il faut à un écran qui glisse sur un autre.
+        className="fond-halos min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
       >
         <div
           className={cn(entree && "entre-ecran", className)}

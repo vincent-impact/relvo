@@ -5,30 +5,60 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   DOMICILE DES VALEURS du design system — direction « Lettrage d'artisan ».
+   DOMICILE DES VALEURS du design system — rendu « Verre ».
    Ce que chaque famille SIGNIFIE est écrit dans conception/design-system/01-tokens.md ;
    ici, les valeurs. L'inventaire est tenu par apps/web/test/design-tokens.test.ts :
    un token ajouté sans intention écrite est un token qui sera réinventé ailleurs.
+
+   Deux blocs dans `:root`. Le premier est le rendu : c'est lui qu'un écran
+   construit aujourd'hui consomme. Le second, « L'ANCIEN RENDU », ne sert qu'aux
+   écrans pas encore reconstruits ; il ne se réintroduit nulle part, et le test
+   compte les fichiers qui le lisent encore — ce compte ne peut que baisser.
    ───────────────────────────────────────────────────────────────────────────── */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Une famille, deux dessins : Barlow (texte) et Barlow Semi Condensed 600
-     (chiffres, horaires, délais, titres). `font-heading` et `font-numeric` sont
-     le MÊME dessin condensé : un titre et un chiffre se lisent de la même voix. */
-  --font-sans: var(--font-barlow);
-  --font-heading: var(--font-barlow-condensed);
-  --font-numeric: var(--font-barlow-condensed);
+  /* Une seule famille, un seul dessin : Manrope. Le texte, les titres et les
+     chiffres se distinguent par la graisse et le corps, jamais par la police. */
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-manrope);
+  --font-numeric: var(--font-manrope);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* La livrée — bg-relvo / text-relvo / border-relvo ; -clair, -pale, -filet, -nuit */
+  /* Le violet — bg-relvo (une action pleine), text-relvo-texte (un lien),
+     bg-relvo-pale / bg-relvo-voile (un fond), border-relvo-filet */
   --color-relvo: var(--relvo);
+  --color-relvo-texte: var(--relvo-texte);
   --color-relvo-nuit: var(--nuit);
   --color-relvo-clair: var(--relvo-clair);
   --color-relvo-pale: var(--relvo-pale);
+  --color-relvo-voile: var(--relvo-voile);
   --color-relvo-filet: var(--relvo-filet);
+
+  /* L'encre et ses gris — text-encre, text-secondaire, text-discret,
+     text-indication (un texte d'exemple dans un champ), border-contour */
+  --color-encre: var(--encre);
+  --color-encre-feuille: var(--encre-feuille);
+  --color-secondaire: var(--secondaire);
+  --color-discret: var(--discret);
+  --color-indication: var(--indication);
+  --color-contour: var(--contour);
+  --color-contour-doux: var(--contour-doux);
+  --color-filet: var(--filet);
+  --color-filet-fort: var(--filet-fort);
+  --color-filet-plein: var(--filet-plein);
+  --color-fond: var(--fond);
+  --color-fond-puce: var(--fond-puce);
+  --color-verre: var(--verre);
+  --color-verre-lisere: var(--verre-lisere);
+  --color-voile: var(--voile);
+
+  /* Les activités : la couleur d'une tranche, d'un liseré, d'un point. */
+  --color-activite-sarcelle: var(--activite-sarcelle);
+  --color-activite-rose: var(--activite-rose);
+  --color-activite-bleu: var(--activite-bleu);
   /* Ancien nom, même rôle : le fond du bloc de Relvo. */
   --color-relvo-bg: var(--relvo-pale);
 
@@ -40,10 +70,14 @@
   --color-actor-ext: var(--actor-ext);
   --color-actor-ext-fond: var(--actor-ext-fond);
 
-  /* Les états */
+  /* Les états : le plein, et pour une étiquette son fond et son texte */
   --color-urgent: var(--urgent);
+  --color-urgent-texte: var(--urgent-texte);
   --color-fait: var(--fait);
+  --color-fait-fond: var(--fait-fond);
+  --color-fait-texte: var(--fait-texte);
   --color-attente: var(--attente);
+  --color-attente-fond: var(--attente-fond);
   --color-attente-texte: var(--attente-texte);
 
   /* Le noir et les gris */
@@ -80,19 +114,20 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* Rayons COMPTÉS : 6 petit contrôle · 8 bouton d'icône sur le ciel · 12 option
-     de formulaire · 14 sous-carte · 18 carte · 20 feuille · 32 dock (pilule).
-     Au-delà, l'objet redevient un jouet ; seul ce qui est rond par nature est rond. */
-  --radius-sm: var(--rayon-petit);
-  --radius-md: var(--rayon-bouton-ciel);
-  --radius-lg: var(--rayon-option);
-  --radius-xl: var(--rayon-sous-carte);
-  --radius-2xl: var(--rayon-carte);
+  /* Rayons COMPTÉS : 7 case à cocher · 14 champ, bouton d'icône · 16 bloc
+     dans une feuille, ligne « Ajouter » · 18 ligne en verre, bandeau · 20 carte,
+     case chiffrée · 28 feuille du bas. Un bouton et le dock sont des pilules. */
+  --radius-sm: var(--rayon-case);
+  --radius-md: var(--rayon-champ);
+  --radius-lg: var(--rayon-champ);
+  --radius-xl: var(--rayon-bloc);
+  --radius-2xl: var(--rayon-ligne);
   --radius-3xl: var(--rayon-carte);
   --radius-4xl: var(--rayon-feuille);
 
   /* Ombres exposées en utilitaires : shadow-carte, shadow-dock, shadow-disque,
      shadow-haut (une barre ancrée en bas projette vers le haut), shadow-pressed. */
+  --shadow-souleve: var(--ombre-souleve);
   --shadow-carte: var(--ombre-carte);
   --shadow-feuille: var(--ombre-feuille);
   --shadow-dock: var(--ombre-dock);
@@ -118,12 +153,188 @@
 }
 
 :root {
-  /* ── La livrée : trois violets, un ciel ─────────────────────────────────── */
-  --nuit: #231b63; /* le haut du ciel : jamais ailleurs que dans un dégradé */
-  --relvo: #4a3fb5; /* le violet de Relvo : texte signé, liens, cercle actif */
+  /* ══ LE RENDU « VERRE » ═══════════════════════════════════════════════════
+     Un fond clair à trois halos, des surfaces en verre posées dessus, une
+     encre, un violet. Les valeurs sont celles des planches de la refonte. */
+
+  /* ── Le violet de Relvo : ce qui se touche est violet ───────────────────── */
+  --relvo: #4a3fb5; /* une action pleine, une case cochée, l'onglet ouvert ; blanc dessus */
+  --relvo-texte: #3a2fa0; /* un lien, un mot qui se touche : le violet qui tient sur le verre */
+  --nuit: #231b63; /* un lien sous le doigt, la teinte d'une ombre portée */
+  --relvo-pale: #e6e1fb; /* le fond d'une étiquette violette, d'un avatar à initiales */
+  --relvo-voile: #efebff; /* le fond le plus clair d'un bloc violet */
+  --relvo-filet: #c9c2f2; /* le bord d'un bloc violet */
+
+  /* ── L'encre et ses gris ────────────────────────────────────────────────── */
+  --encre: #1b1a24; /* le texte, les traits d'icône, le bandeau d'un geste */
+  --encre-feuille: #16151d; /* le texte posé sur le blanc d'une feuille */
+  --secondaire: #4d4f60; /* le texte secondaire : tient 4,5:1 sur tous les fonds */
+  --discret: #5f6170; /* une provenance, une précision — sur le verre et le blanc */
+  --indication: #6b6c7b; /* un texte d'exemple dans un champ — sur le blanc seulement */
+  --contour: #8a8998; /* le bord d'un champ, d'une case : un trait, jamais un texte */
+  --contour-doux: #a9a7bd; /* un pointillé, un chevron, un jour hors du mois */
+  --filet: rgb(27 26 36 / 0.08); /* entre deux lignes */
+  --filet-fort: rgb(27 26 36 / 0.14); /* sous une rangée d'onglets */
+  --filet-plein: #e4e3ec; /* un bord sur le blanc d'une feuille */
+  --fond-puce: #f1f0f6; /* une puce neutre, un bouton rond dans une feuille */
+  --blanc: #ffffff;
+
+  /* ── Le fond : trois halos pastel sur un lilas très clair ───────────────── */
+  --fond: #f4f2fa;
+  --halo-violet: #ddd4ff; /* en haut à gauche */
+  --halo-bleu: #cfe4ff; /* en haut à droite */
+  --halo-peche: #ffdccb; /* en bas */
+  --fond-halos:
+    radial-gradient(
+      120% 55% at 0% 0%,
+      var(--halo-violet) 0%,
+      rgb(221 212 255 / 0) 62%
+    ),
+    radial-gradient(
+      110% 50% at 100% 12%,
+      var(--halo-bleu) 0%,
+      rgb(207 228 255 / 0) 60%
+    ),
+    radial-gradient(
+      120% 55% at 60% 100%,
+      var(--halo-peche) 0%,
+      rgb(255 220 203 / 0) 62%
+    ),
+    var(--fond);
+
+  /* ── Le verre : une carte, une ligne, le dock ───────────────────────────── */
+  --verre: rgb(255 255 255 / 0.55);
+  --verre-lisere: rgb(255 255 255 / 0.85);
+  --verre-flou: 16px;
+  --voile: rgb(22 21 45 / 0.42); /* derrière une feuille du bas */
+
+  /* ── Les activités : la couleur vient de l'activité, jamais du dossier.
+     Les trois des planches ; la palette proposée à l'utilisateur reste à
+     fixer. Une couleur d'activité est une tranche, un liseré, un point —
+     jamais un texte. ──────────────────────────────────────────────────────── */
+  --activite-sarcelle: #0f9f8f;
+  --activite-rose: #c2417a;
+  --activite-bleu: #2f6fde;
+
+  /* ── Les états : le plein, puis le fond et le texte d'une étiquette ─────── */
+  --urgent: #b3261e; /* en retard, urgent, un geste qui efface — jamais « arrivé » */
+  --urgent-texte: #8c1d18;
+  --fait: #1e8e5a; /* fait, relié */
+  --fait-fond: #d6f1e1;
+  --fait-texte: #125c37;
+  --attente-fond: #fde5c4; /* en attente d'un tiers, à relier */
+  --attente-texte: #854700;
+
+  /* ── Le Bilan : trois couleurs qui ne servent qu'à lui ──────────────────── */
+  --bilan-pression: #d9822b; /* ce qui arrive, l'écart quand on est dépassé */
+  --bilan-avance: #2a9d6a; /* l'écart quand on devance */
+  --bilan-etoile: #e0a100; /* une semaine finie sans retard */
+
+  /* ── Les dessins à main levée des parcours ──────────────────────────────── */
+  --dessin-lilas: #cfc8ff;
+  --dessin-sable: #f2d2b0;
+  --dessin-papier: #fffdf4;
+
+  /* ── Rayons comptés ─────────────────────────────────────────────────────── */
+  --rayon-case: 7px;
+  --rayon-champ: 14px;
+  --rayon-bloc: 16px;
+  --rayon-ligne: 18px;
+  --rayon-carte: 20px;
+  --rayon-feuille: 28px;
+  --rayon-dock: 34px;
+  --rayon-pilule: 999px;
+
+  /* ── Ombres : le verre n'en porte pas. Une seule, pour ce qu'on soulève. ── */
+  --ombre-souleve:
+    0 16px 36px rgb(35 27 99 / 0.3), 0 2px 6px rgb(35 27 99 / 0.12);
+
+  /* ── Les fichiers : la couleur que tout le monde connaît à un type ──────── */
+  --fichier-pdf: #d93025; /* le rouge d'un PDF */
+  --fichier-tableur: #1a7f43; /* le vert d'un classeur */
+  --fichier-document: #2b5fc7; /* le bleu d'un document de traitement de texte */
+  --fichier-presentation: #c8511b; /* l'orange d'une présentation */
+
+  /* ── Le chrome mobile ───────────────────────────────────────────────────── */
+  --dock-h: 54px; /* la pilule */
+  --dock-marge: 14px; /* son décollement du bas et des bords */
+  --disque-relvo: 62px; /* le disque violet, dans l'axe de la pilule */
+  --dock-etire: 10px; /* ce que la pilule se soulève autour du disque, en haut et en bas
+     (la courbe vit dans bottom-tab-bar.tsx, DockFabric, calée sur --dock-h) */
+  --bar-h: 64px; /* le composer, ancré, qui remplace le dock */
+  --tab-h: calc(
+    var(--dock-h) + var(--dock-marge)
+  ); /* réservation sous une page */
+
+  /* ── Le mouvement : cinq durées, trois courbes ────────────────────────── */
+  --dur-presse: 120ms; /* le retour d'un appui : on le sent, on ne le voit pas */
+  --dur-court: 160ms; /* une couleur, un survol, un badge, une puce */
+  --dur-moyen: 240ms; /* une feuille, un menu, un écran poussé, une liste qui arrive */
+  --dur-ecran: 400ms; /* un écran entier qui glisse : il traverse toute la largeur, on doit le voir passer */
+  --dur-accompagnement: 480ms; /* la SEULE durée qu'on a le droit de voir : premiers pas, carte vivante */
+  --courbe-sortie: cubic-bezier(
+    0.23,
+    1,
+    0.32,
+    1
+  ); /* entrer, sortir : vite d'abord */
+  --courbe-deplacement: cubic-bezier(
+    0.77,
+    0,
+    0.175,
+    1
+  ); /* se déplacer à l'écran */
+  --courbe-feuille: cubic-bezier(
+    0.32,
+    0.72,
+    0,
+    1
+  ); /* une feuille qui monte, à la manière d'iOS */
+
+  /* ── shadcn : les rôles sémantiques du registre, mappés sur la matière ───── */
+  /* le fond uni ; les halos sont posés par `.fond-halos` */
+  --background: var(--fond);
+  --foreground: var(--encre);
+  --card: var(--blanc);
+  --card-foreground: var(--encre-feuille);
+  --popover: var(--blanc);
+  --popover-foreground: var(--encre-feuille);
+  /* primary = le violet de Relvo, en aplat : un seul style de bouton principal */
+  --primary: var(--relvo);
+  --primary-foreground: var(--blanc);
+  --secondary: var(--fond-puce);
+  --secondary-foreground: var(--encre);
+  --muted: var(--fond-puce);
+  --muted-foreground: var(--secondaire);
+  --accent: var(--fond-puce);
+  --accent-foreground: var(--encre);
+  --destructive: var(--urgent);
+  --border: var(--filet);
+  --input: var(--filet-fort); /* le bord d'un champ du registre, et son voile */
+  --ring: var(--relvo);
+  --chart-1: var(--relvo);
+  --chart-2: var(--bilan-pression);
+  --chart-3: var(--bilan-avance);
+  --chart-4: var(--bilan-etoile);
+  --chart-5: var(--secondaire);
+  --radius: var(--rayon-champ);
+  --sidebar: var(--nuit);
+  --sidebar-foreground: var(--blanc);
+  --sidebar-primary: var(--relvo);
+  --sidebar-primary-foreground: var(--blanc);
+  --sidebar-accent: rgb(255 255 255 / 0.1);
+  --sidebar-accent-foreground: var(--blanc);
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: var(--relvo);
+
+  /* ══ L'ANCIEN RENDU ═══════════════════════════════════════════════════════
+     Le ciel, les étoiles, les dégradés, les acteurs en couleur, les domaines,
+     le noir du dock, les ombres portées. Lu par les écrans pas encore
+     reconstruits, et par eux seuls : chaque écran refait en sort, et le bloc
+     disparaît avec le dernier. Un composant neuf n'y touche pas. */
+
+  /* ── Le ciel et ses violets ─────────────────────────────────────────────── */
   --relvo-clair: #6d5df5; /* le bas du ciel, le haut d'un dégradé de bouton */
-  --relvo-pale: #f2f0ff; /* le fond du bloc de Relvo */
-  --relvo-filet: #e3dffb; /* le bord du bloc de Relvo */
   /* Le ciel, comme sur les planches de la direction : nuit, le violet de
      Relvo vers 40 % de la hauteur du header, le violet clair en bas — et le
      fondu vers le blanc ne se fait PAS dans le header : il se fait SOUS ce qui
@@ -143,15 +354,15 @@
     var(--relvo-clair) calc(100% - 24px),
     var(--ciel-bas) 100%
   );
-  /* La queue : 150 px, la pente des planches (le violet clair atteint le blanc
-     150 px sous le header), avec un arrêt intermédiaire pour que le blanc
-     arrive franchement. */
+  /* La queue : 150 px, avec un arrêt intermédiaire. Elle finit TRANSPARENTE :
+     le fond de l'écran n'est plus un blanc uni mais trois halos, et un ciel qui
+     finirait sur une couleur pleine laisserait une marche sous lui. */
   --ciel-queue-h: 150px;
   --ciel-queue: linear-gradient(
     180deg,
     var(--ciel-bas) 0,
     #c5befb 56px,
-    #ffffff 150px
+    rgb(197 190 251 / 0) 150px
   );
   /* Le ciel PLEIN des diapositives de première connexion : tout l'écran,
      sans fondu — il n'y a encore rien de blanc à rejoindre. */
@@ -293,80 +504,29 @@
   --domaine-neutre: #9ca3af;
   --domaine-neutre-texte: #6b7280;
 
-  /* ── Les états : la forme d'abord, la couleur confirme ──────────────────── */
-  --urgent: #e03131; /* pastille pleine ; en retard : l'horaire barré */
-  --fait: #1f9d55; /* coche sur disque, titre barré ; « connecté » */
+  /* ── La pastille d'attente d'avant ──────────────────────────────────────── */
   --attente: #f5b400; /* pastille cerclée */
-  --attente-texte: #9a6f00;
 
-  /* ── Les fichiers : la couleur que tout le monde connaît à un type ──────── */
-  --fichier-pdf: #d93025; /* le rouge d'un PDF */
-  --fichier-tableur: #1a7f43; /* le vert d'un classeur */
-  --fichier-document: #2b5fc7; /* le bleu d'un document de traitement de texte */
-  --fichier-presentation: #c8511b; /* l'orange d'une présentation */
-
-  /* ── Le noir, les gris, le blanc ────────────────────────────────────────── */
-  --noir: #111111; /* le texte courant et le dock */
-  --gris: #6b7280; /* texte secondaire, ≥ 4.5:1 sur blanc */
-  --gris-clair: #b8bcc8; /* chevrons, filets d'icône — jamais du texte */
-  --filet: rgb(17 17 17 / 0.07); /* entre deux lignes, autour d'une carte */
+  /* ── Le noir et les gris d'avant, posés sur l'encre ─────────────────────── */
+  --noir: var(--encre); /* le texte courant et le dock d'avant */
+  --gris: var(--secondaire);
+  /* chevrons, filets d'icône — jamais du texte */
+  --gris-clair: var(--contour-doux);
   --fond-enfonce: #f7f7fa; /* une ligne lue ou faite, enfoncée dans sa carte */
-  --fond-puce: #f1f2f6; /* puce neutre, champ de saisie */
-  --blanc: #ffffff;
 
-  /* ── Rayons comptés ─────────────────────────────────────────────────────── */
+  /* ── Les rayons d'avant ─────────────────────────────────────────────────── */
   --rayon-petit: 6px;
   --rayon-bouton-ciel: 8px;
   --rayon-option: 12px;
   --rayon-sous-carte: 14px;
-  --rayon-carte: 18px;
-  --rayon-feuille: 20px;
-  --rayon-dock: 32px;
-  --rayon-pilule: 999px;
 
-  /* ── Ombres : une ombre portée douce a un décalage ET un flou ───────────── */
+  /* ── Les ombres portées d'avant ─────────────────────────────────────────── */
   --ombre-carte: 0 6px 16px rgb(17 17 17 / 0.08);
   --ombre-feuille: 0 12px 32px rgb(17 17 17 / 0.14);
   --ombre-dock: 0 10px 24px rgb(17 17 17 / 0.28);
   --ombre-disque: 0 6px 14px rgb(17 17 17 / 0.35);
   --ombre-haut: 0 -1px 0 var(--filet), 0 -8px 24px rgb(17 17 17 / 0.06);
   --ombre-pressed: 0 2px 6px rgb(17 17 17 / 0.08);
-
-  /* ── Le chrome mobile ───────────────────────────────────────────────────── */
-  --dock-h: 54px; /* la pilule */
-  --dock-marge: 14px; /* son décollement du bas et des bords */
-  --disque-relvo: 62px; /* le disque violet, dans l'axe de la pilule */
-  --dock-etire: 10px; /* ce que la pilule se soulève autour du disque, en haut et en bas
-     (la courbe vit dans bottom-tab-bar.tsx, DockFabric, calée sur --dock-h) */
-  --bar-h: 64px; /* le composer, ancré, qui remplace le dock */
-  --tab-h: calc(
-    var(--dock-h) + var(--dock-marge)
-  ); /* réservation sous une page */
-
-  /* ── Le mouvement : cinq durées, trois courbes ────────────────────────── */
-  --dur-presse: 120ms; /* le retour d'un appui : on le sent, on ne le voit pas */
-  --dur-court: 160ms; /* une couleur, un survol, un badge, une puce */
-  --dur-moyen: 240ms; /* une feuille, un menu, un écran poussé, une liste qui arrive */
-  --dur-ecran: 400ms; /* un écran entier qui glisse : il traverse toute la largeur, on doit le voir passer */
-  --dur-accompagnement: 480ms; /* la SEULE durée qu'on a le droit de voir : premiers pas, carte vivante */
-  --courbe-sortie: cubic-bezier(
-    0.23,
-    1,
-    0.32,
-    1
-  ); /* entrer, sortir : vite d'abord */
-  --courbe-deplacement: cubic-bezier(
-    0.77,
-    0,
-    0.175,
-    1
-  ); /* se déplacer à l'écran */
-  --courbe-feuille: cubic-bezier(
-    0.32,
-    0.72,
-    0,
-    1
-  ); /* une feuille qui monte, à la manière d'iOS */
 
   /* ── Anciens noms, migration des composants en cours : ALIAS vers la matière
      retenue, pour que l'application rende déjà dans la direction. Un alias ne
@@ -382,7 +542,7 @@
   --border-light: var(--filet);
   --text-primary: var(--noir);
   --text-secondary: var(--gris);
-  --text-tertiary: #707582; /* ≥ 4.5:1 sur blanc, à la limite : du secondaire en plus clair */
+  --text-tertiary: var(--discret);
   --elev-1: var(--ombre-carte);
   --elev-2: var(--ombre-carte);
   --elev-3: var(--ombre-feuille);
@@ -418,49 +578,13 @@
   --folder-legal: var(--domaine-blue);
   --folder-ops: var(--domaine-teal);
   --folder-clients: var(--domaine-red);
-
-  /* ── shadcn : les rôles sémantiques du registre, mappés sur la matière ───── */
-  --background: var(--blanc); /* le fond de l'écran de travail est BLANC */
-  --foreground: var(--noir);
-  --card: var(--blanc);
-  --card-foreground: var(--noir);
-  --popover: var(--blanc);
-  --popover-foreground: var(--noir);
-  /* primary = la livrée : un bouton principal est violet (dégradé dans les
-     composants signature, aplat dans les primitives du registre) */
-  --primary: var(--relvo);
-  --primary-foreground: var(--blanc);
-  --secondary: var(--fond-puce);
-  --secondary-foreground: var(--noir);
-  --muted: var(--fond-enfonce);
-  --muted-foreground: var(--gris);
-  --accent: var(--fond-puce);
-  --accent-foreground: var(--noir);
-  --destructive: var(--urgent);
-  --border: var(--filet);
-  --input: var(--filet);
-  --ring: var(--relvo);
-  --chart-1: var(--relvo-clair);
-  --chart-2: var(--relvo);
-  --chart-3: var(--nuit);
-  --chart-4: var(--gris);
-  --chart-5: var(--gris-clair);
-  --radius: var(--rayon-option);
-  --sidebar: var(--nuit);
-  --sidebar-foreground: var(--blanc);
-  --sidebar-primary: var(--relvo);
-  --sidebar-primary-foreground: var(--blanc);
-  --sidebar-accent: rgb(255 255 255 / 0.1);
-  --sidebar-accent-foreground: var(--blanc);
-  --sidebar-border: rgb(255 255 255 / 0.1);
-  --sidebar-ring: var(--relvo);
 }
 
 /* L'application est CLAIRE SEULEMENT (PITFALLS.md #51) : le bloc `.dark` n'est
    jamais activé, il n'existe que pour les primitives du registre qui le citent. */
 .dark {
-  --background: var(--blanc);
-  --foreground: var(--noir);
+  --background: var(--fond);
+  --foreground: var(--encre);
 }
 
 @layer base {
@@ -469,7 +593,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-weight: 300;
+    font-weight: 400;
   }
   html {
     @apply font-sans;
@@ -477,11 +601,12 @@
   h1,
   h2,
   h3 {
-    font-weight: 600;
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
   strong,
   b {
-    font-weight: 500;
+    font-weight: 700;
   }
 }
 
@@ -499,6 +624,27 @@
 
 /* ── Utilitaires de matière (règles NON-layered : elles passent devant les
    utilitaires Tailwind quand elles sont combinées) ───────────────────────── */
+
+/* Le verre : une carte, une ligne de liste, le dock. Blanc à 55 %, un liseré
+   blanc, le fond flouté derrière. Il ne porte pas d'ombre : c'est le fond qui
+   lui donne son relief. */
+.verre {
+  background: var(--verre);
+  border: 1px solid var(--verre-lisere);
+  -webkit-backdrop-filter: blur(var(--verre-flou));
+  backdrop-filter: blur(var(--verre-flou));
+}
+
+/* Le fond à trois halos. Il se pose sur le CADRE de l'écran et sur sa zone de
+   défilement, jamais sur le contenu : le fond d'une zone de défilement tient à
+   sa boîte, les halos restent donc en place quand la page défile. Il est
+   opaque — un écran qui glisse par-dessus un autre le recouvre. */
+.fond-halos {
+  background: var(--fond-halos);
+}
+
+/* ── L'ANCIEN RENDU, en utilitaires : le ciel, la bande, le cerclage. Même
+   règle que ses tokens — un écran refait n'en pose plus. ──────────────────── */
 
 /* Le ciel : à poser sur le header, `position: relative` et rogné. Le dégradé
    couvre l'élément ; les étoiles et les trois étoiles du signe sont deux
@@ -548,11 +694,11 @@
   pointer-events: none;
 }
 
-/* Le chiffre : condensé, gras, tabulaire. À poser sur un indicateur, un
-   horaire, un délai, un compte. */
+/* Le chiffre : très gras, tabulaire. À poser sur un compteur, un horaire, un
+   délai. (Rendu « Verre » : il n'a pas de police à lui.) */
 .chiffre {
   font-family: var(--font-numeric);
-  font-weight: 600;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }

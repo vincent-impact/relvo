@@ -3,87 +3,106 @@
 > **Domicile des valeurs : [`apps/web/src/app/globals.css`](../../apps/web/src/app/globals.css).**
 > Ce fichier ne recopie pas la liste des variables — il dit **ce que chaque famille signifie** et
 > **ce qu'elle interdit**. Un token créé sans intention écrite ici est un token qui sera
-> réinventé ailleurs. La direction en place est « Lettrage d'artisan »
-> ([`00-brief-da.md`](00-brief-da.md) §5) ; les tokens sont tenus par un test, pas par la
-> vigilance.
+> réinventé ailleurs. Le rendu en place est « Verre »
+> ([`00-brief-da.md`](00-brief-da.md) §5) ; les tokens sont tenus par un test
+> (`apps/web/test/design-tokens.test.ts`), pas par la vigilance.
 
-## Le principe : la couleur est un signal, et la livrée est violette
+## Le principe : un fond doux, du verre, et le violet pour ce qui se touche
 
 Relvo s'adresse à des dirigeants qui ouvrent l'app entre deux services, en pleine lumière, à une
-main, et qui la retrouvent posés au bureau. Une interface bariolée y devient illisible ; une
-interface grise à un accent y devient un aplat sans repère. **La couleur a donc toujours un
-rôle** : la livrée dit « vous êtes dans Relvo », les acteurs disent qui parle, les domaines
-disent de quoi il s'agit, les états disent ce qui presse. Tout le reste est blanc, noir, ou gris.
+main, et qui la retrouvent posés au bureau. L'écran est donc **calme** : un fond clair à trois
+halos, des surfaces en verre posées dessus, une encre presque noire. **La couleur a toujours un
+rôle** : le violet dit « ceci se touche », la couleur d'une activité dit de quoi il s'agit, le
+rouge dit ce qui est en retard ou ce qui efface. Tout le reste est encre, gris, verre.
 
-Corollaire tenu partout : **la rareté comme signal** — une pastille urgente sur une ou deux sujets
-sur vingt-quatre vaut plus que vingt badges colorés.
+Deux corollaires tenus partout. **Ce qui se touche est violet** — un lien, une action, une case
+cochée, l'onglet ouvert — et ce qui est violet se touche : le violet n'habille rien. **La rareté
+est le signal** : une étiquette rouge sur une ou deux lignes vaut plus que vingt badges colorés.
 
-## La livrée — trois violets, un ciel
-
-Le violet est la couleur de Relvo, produit et assistant. Il vient en trois valeurs, toujours du
-plus sombre au plus clair, de haut en bas :
+## Le violet de Relvo
 
 | Token | Rôle |
 |---|---|
-| `--nuit` | le haut du ciel, violet nuit profond : jamais ailleurs que dans un dégradé |
-| `--relvo` | le violet de Relvo : texte signé, liens de Relvo, cercle d'un indicateur actif |
-| `--relvo-clair` | le bas du ciel, le haut d'un dégradé de bouton |
-| `--relvo-pale` et `--relvo-filet` | le fond et le bord du **bloc de Relvo** |
+| `--relvo` | une **action pleine** : le bouton principal, une case cochée, le souligné de l'onglet ouvert, le disque du dock. Le texte posé dessus est blanc |
+| `--relvo-texte` | un **lien**, un mot qui se touche : le violet qui tient le contraste sur le verre et sur le fond |
+| `--nuit` | un lien sous le doigt, et la teinte de l'ombre de ce qu'on soulève |
+| `--relvo-pale` | le fond d'une étiquette violette, d'un avatar à initiales, d'un compte |
+| `--relvo-voile` | le fond le plus clair d'un bloc violet : une proposition, une action à prendre |
+| `--relvo-filet` | le bord d'un bloc violet |
 
-**Le ciel** (`--ciel`) est le dégradé du header : `--nuit` en haut, `--relvo` tenu sur presque
-toute la hauteur, puis `--relvo-clair` et le blanc de l'écran de travail dans les derniers
-pixels seulement, **ancrés au bas du header** quelle que soit sa hauteur : un texte blanc posé
-dans le ciel est toujours sur le violet de Relvo, et seule la carte qui chevauche le bas voit
-le ciel fondre derrière elle. Il ne s'arrête jamais net : il fond. Il
-porte un **champ d'étoiles** (`--etoiles`) : une quinzaine de points fins et trois étoiles à
-quatre branches, celles du signe, posés en dégradés radiaux et masqués vers le bas. C'est du
-CSS ; aucune image. Sur la connexion, le ciel prend près de la moitié de l'écran.
+**Il n'y a qu'un style de bouton principal** : un aplat `--relvo`, texte blanc. Pas de dégradé.
+Un onglet n'est jamais un aplat violet : il est **souligné**, pour ne pas ressembler à un
+bouton.
 
-**Les dégradés de violet sont permis** sur ce qui est de Relvo ou de la livrée — le bouton
-central, l'action principale, une jauge, un interrupteur activé — et sur rien d'autre. Un
-dégradé va du clair au sombre, dans le sens de la lumière.
+## L'encre et ses gris
 
-⚠️ **Un bloc violet pâle signé des étoiles, c'est Relvo qui parle.** Comme le chrome est violet,
-la teinte seule ne dit plus l'acteur ; le bloc le dit. Un bouton de l'utilisateur n'est jamais
-sur `--relvo-pale`.
+Chaque gris a un rôle **et un fond où il a le droit de se poser** : c'est ce qui tient le
+contraste d'un texte à 4,5:1, et le test le vérifie.
 
-## Le triptyque d'acteurs — le seul code couleur que l'utilisateur doit apprendre
+| Token | Rôle | Où |
+|---|---|---|
+| `--encre` | le texte, les traits d'icône, le fond du bandeau qui suit un geste | partout |
+| `--encre-feuille` | le texte posé sur le blanc d'une feuille du bas | sur le blanc |
+| `--secondaire` | le texte secondaire | partout |
+| `--discret` | une provenance, une précision | sur le verre et sur le blanc — jamais à nu sur un halo |
+| `--indication` | le texte d'exemple d'un champ | dans un champ blanc seulement |
+| `--contour` | le bord d'un champ, d'une case à cocher | **un trait, jamais un texte** |
+| `--contour-doux` | un pointillé, un chevron, un jour hors du mois | un trait ou un signe qu'on n'a pas besoin de lire |
+| `--filet`, `--filet-fort` | entre deux lignes ; sous une rangée d'onglets | sur le verre |
+| `--filet-plein`, `--fond-puce` | un bord et une puce neutre | sur le blanc d'une feuille |
 
-Chaque chose affichée vient de quelqu'un, et ce quelqu'un a une couleur, la même partout :
-bulles, pastilles de journal, avatars.
+## Le fond — trois halos
 
-| Acteur | UI | Couleur | Token |
-|---|---|---|---|
-| L'utilisateur | **Moi** | bleu | `--actor-me` |
-| L'agent | **Relvo** | violet, en bloc pâle signé | `--actor-relvo` → `--relvo` |
-| Un tiers | **Externe** | ambre, en fond pâle et texte foncé | `--actor-ext`, `--actor-ext-fond` |
+Le fond de l'écran est un lilas très clair (`--fond`) éclairé par **trois halos pastel** : violet
+en haut à gauche, bleu en haut à droite, pêche en bas (`--fond-halos`). C'est du CSS ; aucune
+image. Il se pose par `.fond-halos` sur le **cadre** de l'écran et sur sa zone de défilement,
+jamais sur le contenu : les halos tiennent à l'écran, la page défile par-dessus. Il est opaque —
+un écran qui glisse sur un autre le recouvre.
 
-Une bulle de l'utilisateur est bleue, à droite ; une bulle d'un tiers est ambre pâle, à gauche ;
-Relvo n'a pas de bulle, il a un bloc.
+## Le verre
 
-## Les domaines — une bande, et le texte qui va avec
+Une carte, une ligne de liste, le dock sont **en verre** (`.verre`) : un blanc translucide
+(`--verre`), un liseré blanc (`--verre-lisere`), et le fond flouté derrière (`--verre-flou`).
+**Le verre ne porte pas d'ombre** : c'est le fond qui lui donne son relief.
 
-Un domaine porte une couleur ; le sujet qui lui appartient l'hérite, et la tâche qui appartient
-à le sujet l'hérite à son tour. C'est ce qui rend une liste à plat lisible sans lire les titres.
+Une **feuille du bas** n'est pas en verre : elle est **blanche**, opaque, coins de
+`--rayon-feuille`, posée sur un voile sombre (`--voile`) ; son texte est `--encre-feuille`. Le
+**bandeau** qui suit un geste et propose « Annuler » est le seul aplat d'encre de l'écran.
 
-Chaque domaine a **deux tokens** : la **bande** (`--domaine-<nom>`), pleine et vive, posée sur la
-tranche gauche d'une carte ou d'une ligne — à l'intérieur de la surface, jamais au bord de
-l'écran — et le **texte** (`--domaine-<nom>-texte`), plus sombre, qui tient le contraste sur
-blanc pour le nom du domaine en capitales condensées. On ne prend jamais la couleur de bande
-pour du texte.
+## Les activités — la couleur de ce dont il s'agit
 
-La palette de domaines est distincte de la livrée : aucun domaine n'est violet.
+Une activité porte une couleur ; ses dossiers, ses sujets et ses tâches l'héritent. La couleur
+vient **de l'activité, jamais du dossier**, qui se reconnaît à son icône.
+
+Trois couleurs existent : `--activite-sarcelle`, `--activite-rose`, `--activite-bleu`. **Une
+couleur d'activité est un aplat, un liseré, un point ou une icône — jamais un texte** : aucune
+ne tient 4,5:1 sur le fond. Une étiquette d'activité est la couleur très éclaircie, et son texte
+est à l'encre. **Aucune activité n'est violette** : le violet se touche.
 
 ## Les états
 
-`--urgent` (rouge) pour ce qui presse et ce qui est en retard — jamais sur le titre d'un sujet,
-où l'urgence se dit en gras · `--fait` (vert) pour ce qui est
-fait ou connecté · `--attente` (ambre) pour ce qui attend un tiers. Ces trois-là ne servent qu'à
-ça : ils ne sont jamais empruntés pour de la mise en forme.
+| Token | Rôle |
+|---|---|
+| `--urgent`, `--urgent-texte` | **en retard**, urgent, et un geste qui efface. Le rouge ne dit jamais « arrivé » ni « nouveau » |
+| `--fait`, `--fait-fond`, `--fait-texte` | ce qui est fait, relié, ou proposé à terminer |
+| `--attente-fond`, `--attente-texte` | ce qui attend un tiers, ce qui reste à relier |
 
-**L'état se lit à la forme avant la couleur** : urgent est une pastille **pleine**, en attente
-une pastille **cerclée**, en retard un horaire **barré**, fait une coche sur disque violet et un
-titre barré. Un daltonien lit l'écran.
+« En attente » et « À terminer ? » s'écrivent en **étiquette** : un fond pâle et son texte
+foncé, qui se lisent ensemble. « En retard » s'écrit en rouge. Ces couleurs ne servent qu'à ça :
+elles ne sont jamais empruntées pour de la mise en forme. **L'état se dit par un mot**, la
+couleur confirme : un daltonien lit l'écran.
+
+## Le Bilan
+
+`--bilan-pression` (ce qui arrive, et l'écart quand on est dépassé), `--bilan-avance` (l'écart
+quand on devance), `--bilan-etoile` (une semaine finie sans retard). Elles ne servent qu'au
+Bilan et à ses graphiques.
+
+## Les dessins à main levée
+
+Les parcours sont illustrés de dessins au trait : l'encre pour le trait, et des aplats
+**décalés** du trait, comme un coloriage qui dépasse — `--dessin-lilas`, `--dessin-sable`, sur
+`--dessin-papier`. Ces trois teintes ne sortent pas des dessins.
 
 ## Les fichiers — la couleur qu'on leur connaît déjà
 
@@ -93,39 +112,28 @@ pour les quatre que tout le monde identifie à leur couleur, cette couleur — `
 (orange) —, l'icône dans la teinte, sa puce dans la même teinte très éclaircie. Une image, un
 son, une vidéo, une archive, un fichier inconnu gardent la puce grise : leur forme suffit, et un
 arc-en-ciel n'apprendrait plus rien. Ces couleurs ne servent qu'à ça ; ce ne sont ni celles des
-domaines ni celles des états, même quand elles leur ressemblent.
-
-## La sélection — un cerclage
-
-Un indicateur actif (Sujets, Calendrier, Conversations, Contacts) est un chiffre **cerclé** d'un
-trait `--relvo`, à distance de son libellé ; jamais un remplissage, qui effacerait la couleur.
-Dans le dock, l'onglet actif se lit au blanc plein et à la graisse du libellé ; il n'est jamais
-cerclé. Une puce de filtre active est noire sur blanc.
-
-## Le noir — le dock et le texte
-
-`--noir` est le texte courant et le **dock** : une pilule noire flottante, décollée du bas et
-des bords, à cinq places, dont les icônes pleines sont blanches. Le noir ne sert à rien d'autre
-de grand : pas de header noir, pas de carte noire.
+activités ni celles des états, même quand elles leur ressemblent.
 
 ## La typographie
 
-Une seule famille en deux dessins, chargée via `next/font` :
+**Une seule famille, Manrope** (`--font-sans`), chargée via `next/font`. Le texte, les titres et
+les chiffres se distinguent par la **graisse** et le corps, jamais par la police :
 
-| Rôle | Famille | Pourquoi |
-|---|---|---|
-| Texte courant, libellés, interface | **Barlow** 300 / 400 / 500 (`--font-sans`) | Dérivée du lettrage routier : fine, large, lisible en plein soleil. La graisse 300 est le texte, 400 le titre d'une ligne, 500 un libellé qui porte |
-| Chiffres, horaires, délais, titres | **Barlow Semi Condensed** 600 (`--font-condensed`) | Les gros chiffres du camion : un indicateur, un horaire, un titre de sujet sont condensés et gras, le reste fin. Chiffres tabulaires |
+| Graisse | Rôle |
+|---|---|
+| 400 | le texte courant |
+| 600 | un libellé, un repère |
+| 700 | ce qui porte : le titre d'une ligne, un nom |
+| 800 | un titre, un chiffre, le bouton principal, l'onglet |
 
-Les titres ne dépassent pas la graisse 600 ; le nom d'un domaine est en 600 condensé, 11 px,
-interlettré — 12,5 px sur la ligne de sujet, qui se lit debout. Aucun texte fonctionnel sous
-11 px, hors libellé du dock. **Sous 14 px, jamais la
-graisse fine** : à 11 ou 12 px, la 300 s'efface en plein soleil, c'est la 400 qui tient. Un
-chiffre n'est jamais plus gros que le titre de la page : l'activité se lit au corps d'un
-indicateur, et ce qui attend le dirigeant garde le plus gros titre sous le ciel.
+Un titre est en 800, resserré (`-0.02em`). Un chiffre qui se compare à un autre — un compteur,
+un horaire — est **tabulaire** (`.chiffre`). Le texte courant est à 15 px. Sous 12 px ne vivent
+que des **repères** — le libellé d'un onglet du dock, une graduation, des initiales —, jamais
+une phrase. L'échelle de corps est **mobile d'abord** : calibrée pour un écran d'environ
+390 px, le desktop en hérite sans la remonter.
 
-L'échelle de corps est **mobile d'abord** : calibrée pour un écran d'environ 390 px, le desktop
-en hérite sans la remonter.
+Le site (`relvo.net`) garde sa propre typographie, dans sa feuille : il ne suit pas le rendu de
+l'application.
 
 ## Les icônes — des pictogrammes pleins, des glyphes en trait
 
@@ -138,37 +146,32 @@ quatre icônes du dock sont dessinées à part, telles qu'elles ont été valid�
 remplissage d'une icône (plein = actif, vide = inactif) : c'est la couleur et la forme de la
 puce qui le portent. La ligne de partage est tenue par le test des tokens.
 
-## La matière : blanc, cartes, une ombre portée
+## La matière : des rayons comptés, une seule ombre
 
-Le fond de l'écran de travail est **blanc** ; le ciel fond dedans. Une zone est une **carte**
-(`--surface`) : blanche, coins de `--rayon-carte` (18 px), un filet à peine visible, et une
-**ombre portée douce** (`--ombre-carte`) avec un décalage et un flou — jamais un halo sans
-décalage, jamais une ombre dure. Une sous-carte dans un bloc de Relvo (un sujet cité) prend un
-rayon plus petit (`--rayon-sous-carte`, 14 px) et un filet, pas d'ombre : **pas de carte dans
-une carte** avec deux ombres.
+Les **rayons sont comptés**, et chacun a son objet : `--rayon-case` pour une case à cocher ;
+`--rayon-champ` pour un champ et un bouton d'icône ; `--rayon-bloc` pour un bloc dans une
+feuille et la ligne « Ajouter » ; `--rayon-ligne` pour une ligne en verre et le bandeau ;
+`--rayon-carte` pour une carte et une case chiffrée ; `--rayon-feuille` pour les coins hauts
+d'une feuille du bas ; `--rayon-dock` pour le dock. Un bouton est une **pilule**
+(`--rayon-pilule`). Seul ce qui est rond par nature (un point, un avatar, le disque de Relvo)
+est rond ; **une case à cocher est carrée**, à coins arrondis, sur tous les écrans.
 
-**Une liste = une carte** : les lignes vivent dans une carte unique, séparées par un filet
-(`--filet`), jamais nues sur le fond et jamais une carte par ligne. Exception voulue : « En
-attente de vous » est une suite de cartes à feuilleter, une par sujet.
+**Le verre ne projette pas d'ombre** — ni carte, ni ligne, ni dock. L'ombre est réservée à ce
+qui se détache de la page : `--ombre-souleve` pour une ligne qu'on tient et qu'on déplace.
 
-Le **bloc de Relvo** est une carte sur `--relvo-pale` bordée de `--relvo-filet`, avec le signe
-et un libellé en capitales `--relvo`.
+**Une zone de toucher fait 44 px** au moins, même quand ce qu'elle porte est plus petit : la
+zone d'un lien dépasse son texte.
 
-Le **dock** porte `--rayon-dock` (32 px, pilule) et une ombre portée vers le bas, puisqu'il
-flotte ; le **composer** d'une conversation, lui, est ancré et projette son ombre vers le haut.
-Le **bouton Relvo** est un disque `--rayon-rond` en dégradé de violet, plus haut que le dock,
-qui en déborde en haut et en bas dans son axe ; la pilule **se soulève autour de lui**
-(`--dock-etire`) en courbe douce, comme un tissu tendu, et son ombre suit cette silhouette : le
-disque est dans la barre, pas posé dessus. Le badge rouge est repoussé hors du bord.
+**Ce qui se presse s'enfonce** (`.pressable`). Un aplat de couleur n'est jamais le seul signal
+d'un état.
 
-Il n'y a **ni verre, ni grain, ni relief** : le produit est plat, et c'est la couleur qui fait
-la hiérarchie. Les **rayons sont comptés** : pilule (`--rayon-pilule`) pour une puce, un bouton
-et le dock ; 18 pour une carte ; 14 pour une sous-carte ; 12 pour une option de formulaire ;
-8 pour un petit bouton d'icône sur le ciel. Au-delà, l'objet redevient un jouet. Seul ce qui est
-rond par nature (pastilles, avatars, disque Relvo, case à cocher) est rond.
+## L'ancien rendu
 
-**Ce qui se presse s'enfonce** (`.pressable`) : 1 px de translation et l'ombre portée qui se
-raccourcit. Un aplat de couleur n'est jamais le seul signal d'un état.
+Les écrans qui n'ont pas encore été reconstruits lisent un second jeu de tokens — le ciel et ses
+étoiles, les couleurs d'acteur et de domaine, le noir du dock, les ombres de carte —, rangé à
+part dans `globals.css` sous sa marque. **Un composant neuf n'y touche pas.** Le test compte les
+fichiers qui le lisent encore : ce compte ne peut que baisser, et le bloc disparaît avec le
+dernier.
 
 ## Le mouvement — court, et il sort vite
 

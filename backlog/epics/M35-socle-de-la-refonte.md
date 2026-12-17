@@ -23,7 +23,7 @@ ne dessine aucune animation.
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M35.1 | **L'étude au dépôt.** `backlog/etudes/refonte/` porte les spécifications, le backlog, les décisions, l'inventaire des planches et les maquettes ; `ecarts-et-propositions.md` porte les décisions datées. **Livré** à l'enregistrement | L'étude est lisible depuis le dépôt ; `CLAUDE.md` y renvoie | ✅ |
-| M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ⬜ |
+| M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ✅ sur la branche `refonte` (2026-12-17) |
 | M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | ⬜ |
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ⬜ |
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
@@ -46,5 +46,26 @@ ne dessine aucune animation.
 - **Retirer le menu retire l'entrée du backoffice** (M21.1). Son nouvel emplacement est
   **[ouvert]** (M44.2) : à trancher avant que M35.5 parte, ou l'administrateur n'atteint plus
   `/admin` qu'en tapant l'adresse.
+- **Le rendu bascule d'un coup, les écrans un par un** (M35.2). La police, le fond à halos et
+  les rôles du registre valent dès maintenant pour tout l'écran ; le ciel, les couleurs de
+  domaine et d'acteur, le noir du dock restent lisibles sous une marque « ancien rendu » dans
+  `globals.css`, pour les écrans pas encore refaits. Le test compte les fichiers qui les lisent
+  (quatre-vingt-dix au départ) : chaque item qui refait un écran abaisse ce plafond, et la
+  refonte n'est finie qu'à zéro. Entre-temps un ancien écran se lit en Manrope sur le nouveau
+  fond — c'est l'état de la branche, pas un état à livrer.
+- **Trois valeurs des planches ne tiennent pas 4,5:1 en texte**, et ne sont donc des tokens que
+  pour un trait : le gris des bords de champ (`--contour`, que les planches emploient aussi pour
+  le texte d'exemple d'un champ), le gris des jours hors du mois (`--contour-doux`), et les
+  trois couleurs d'activité. Le texte d'exemple prend `--indication`, qui tient ; à vérifier
+  champ par champ en construisant M35.3.
+- **Les couleurs d'acteur disparaissent des planches** : dans un fil, la bulle du dirigeant est
+  en violet plein et celle d'un tiers en verre — ni bleu ni ambre. Le brief (§4, « Trois
+  acteurs, un code couleur ») et l'invariant n° 2 se récrivent avec M42, qui construit le fil.
+- **Le brief n'est récrit qu'à moitié** : sa direction (§5) est « Verre » ; ses contraintes
+  sémantiques (§6 : statuts, domaines) et ses pièces signature (§7) suivent les items qui les
+  construisent — M35.3, M35.7, M36.
+- **Le fichier compagnon de `DESIGN.md`** (`apps/web/.impeccable/design.json`) décrivait neuf
+  composants de l'ancien rendu : retiré avec M35.2, à régénérer quand M35.3 aura livré les
+  composants communs.
 - **L'invariant n° 2** (badges Moi / Relvo / Externe) et la règle « ce qui brille, c'est Relvo »
   (M18, M19) ne sont pas cités par l'étude : à vérifier sur les planches en construisant M35.3.
