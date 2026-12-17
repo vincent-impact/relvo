@@ -149,8 +149,8 @@ activité est un dossier de cet arbre : il porte un **père** — seul « Géné
 n'en a pas —, une description, une couleur et une icône nullables, et son identifiant lisible
 est unique **par père**. La profondeur de l'arbre est bornée par un test du domaine. La
 **chaîne** d'un dossier — de la racine à lui — est ce que lit la couche Domaine du contexte
-(`05 §10.1`) ; son **premier niveau** sous Général est ce que lisent le Calendrier et ses
-pastilles. La **portée** d'un dossier est lui et ses fils, jamais un frère. Un dossier est
+(`05 §10.1`) ; son **premier niveau** sous Général est ce que lisent les couleurs d'une tâche et
+d'une ligne. La **portée** d'un dossier est lui et ses fils, jamais un frère. Un dossier est
 donc **soit dans l'arbre, soit dans une activité**, jamais les deux, et rien ne se range d'un
 monde dans l'autre. Le comportement de la suppression fait foi dans `04 §10`.
 

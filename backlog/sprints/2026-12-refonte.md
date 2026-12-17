@@ -20,8 +20,8 @@
 > le dirigeant. Restent M37.7 (après M46.9) et M37.8
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
 > en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
-> « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5) ; la
-> suite est le calendrier sous « Aujourd'hui » (M38.6). Le journal ci-dessous dit chaque
+> « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
+> calendrier (M38.6) ; la suite est « À faire » et « En retard » (M38.7). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -476,4 +476,19 @@ Calendrier montre la même pièce en semaine et garde le mois, jusqu'à M38.6. C
 règle, trois de rendu ; le cliquet de l'ancien rendu descend de deux fichiers. Vérifié à
 l'écran sur la démo, les trois listes. Ce que le domaine calculait pour le brief reste, sans
 lecteur : à trancher avec le dirigeant (écarts de l'épique).
+
+### 2026-12-17 — M38.6 : le calendrier sous « Aujourd'hui »
+
+Le calendrier n'a plus de page : il vit sur l'accueil, d'après `V-Jour`, `V-Jour-Autre` et
+`V-Jour-Mois*`. Une semaine de sept jours qui glisse d'un doigt, ou un mois entre deux
+chevrons ; aujourd'hui plein, un autre jour cerclé, un point sous les jours qui portent encore
+des tâches ; dessous, les tâches du jour choisi. Quand la page défile, la semaine reste collée
+sur sa bande de verre et le mois se replie en semaine ; sa poignée le rouvre. Le serveur charge
+un mois et ses semaines voisines, l'adresse garde le mois regardé. `/calendrier` et `/planning`
+ramènent à l'accueil ; la page, sa grille du mois et son bouton d'ajout sont retirés.
+L'invariant n° 15 est périmé, le n° 44 le remplace. Six tests de la règle, un de rendu ; le
+cliquet de l'ancien rendu descend encore de deux fichiers. Vérifié à l'écran sur la démo : les
+deux vues, un autre jour, la semaine glissée, le mois suivant, le repli et la poignée, le
+retour à aujourd'hui, les redirections. Le glisser d'une tâche sur un jour n'a pas été rejoué
+à l'écran : il est repris par M38.9.
 

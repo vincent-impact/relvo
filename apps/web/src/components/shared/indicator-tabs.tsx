@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 // IndicatorTabs — LA carte d'indicateurs qui agit comme SÉLECTEUR : Sujets,
-// Calendrier, Conversations, Contacts. Chaque cellule porte son compteur ET
+// Conversations, Contacts. Chaque cellule porte son compteur ET
 // agit comme un onglet. L'indicateur actif est un chiffre CERCLÉ, à distance de
 // son libellé (design-system/01-tokens, « La sélection — un cerclage ») ; jamais
 // un remplissage, qui ferait un aplat et effacerait un chiffre rouge. La carte

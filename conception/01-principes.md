@@ -155,17 +155,20 @@ n'est pas un assistant qu'on garde.
 ## 9. Le calendrier matérialise la dimension temporelle du travail
 
 Une tâche n'est pas seulement « ce qu'il reste à faire » : c'est aussi quelque chose qui se
-positionne dans le temps. Relvo l'expose sur **deux surfaces complémentaires** — une **semaine**
-sur la page des actions, un **mois** sur une page dédiée — avec un code couleur par dossier de premier niveau et la
-replanification par glissement.
+positionne dans le temps. Le calendrier n'existe qu'à un endroit : **sur l'accueil, sous
+« Aujourd'hui »** — une **semaine** à faire glisser, ou un **mois**, et dessous les tâches du
+jour choisi. Une tâche y porte la couleur de son activité, et se replanifie par glissement.
 
-**Pourquoi deux surfaces et pas une.** La semaine répond à « qu'est-ce qui m'attend ? » ; le mois
-répond à « quand est-ce que je peux caser ça ? ». Ce sont deux questions différentes, posées à
-des moments différents. Une seule surface obligerait l'une des deux à être mal servie.
+**Pourquoi deux vues, au même endroit.** La semaine répond à « qu'est-ce qui m'attend ? » ; le
+mois répond à « quand est-ce que je peux caser ça ? ». Deux questions, posées à des moments
+différents — mais sur les mêmes tâches : une page à part pour le mois obligeait à quitter sa
+liste pour regarder plus loin. Le mois se replie en une semaine dès qu'on fait défiler la
+liste, pour lui laisser l'écran.
 
-Le retard se gère **dans le semainier** — on remonte les jours passés pour traiter ou replanifier
-— plutôt que dans une liste dédiée : une pile de tâches en retard qu'on ne peut que regarder
-décourage, un jour qu'on peut faire glisser se traite.
+Le retard se lit à deux endroits : dans sa liste, « En retard », et **sur le calendrier**, où
+un jour passé qui porte encore des tâches a son point rouge — on y remonte pour traiter ou
+replanifier. Une pile de tâches en retard qu'on ne peut que regarder décourage ; une tâche
+qu'on peut faire glisser sur un jour se traite.
 
 ## 10. Relvo aide aussi à prendre du recul
 
@@ -341,8 +344,7 @@ mot dit ce que le geste fait vraiment.
 
 14. Une tâche porte **quatre champs de date optionnels**. La deadline vit dans les champs de
     début ; les champs de fin expriment une durée.
-15. **Deux surfaces calendaires** : la semaine sur la page des actions, le mois sur une page
-    dédiée. Couleur par dossier de **premier niveau**, replanification par glissement.
+15. *Périmé — voir le n° 44.*
 
 **Dossiers et connaissances**
 
@@ -424,3 +426,6 @@ mot dit ce que le geste fait vraiment.
 43. L'**accueil est la page des tâches** : trois cases chiffrées — Aujourd'hui, À faire, En
     retard —, **une seule liste à la fois**. Chaque case compte ce que sa liste montre. Il ne
     porte rien d'autre : ce que Relvo a à dire passe par son bouton.
+44. **Le calendrier n'existe que sur l'accueil, sous « Aujourd'hui »** : une semaine à faire
+    glisser, ou un mois, et dessous les tâches du jour choisi. Il n'a pas de page à lui. Une
+    tâche s'y replanifie par glissement.

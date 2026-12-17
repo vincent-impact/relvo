@@ -56,7 +56,6 @@ function revaliderLAffectation(conversationId: string, subjectIds: string[]) {
   revalidatePath(`/conversations/${conversationId}`);
   revalidatePath("/conversations");
   revalidatePath("/fil");
-  revalidatePath("/calendrier");
   revalidateTenantData();
 }
 

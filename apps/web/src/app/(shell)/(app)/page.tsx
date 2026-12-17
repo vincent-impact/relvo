@@ -2,21 +2,23 @@ import { Suspense } from "react";
 import { AccueilTaches } from "@/components/home/accueil-taches";
 import { Screen } from "@/components/layout/screen";
 import { PollRefresh } from "@/components/shared/poll-refresh";
-import { salutation } from "@/lib/accueil";
+import {
+  fenetreDuMois,
+  jourPlus,
+  moisDemande,
+  salutation,
+} from "@/lib/accueil";
 import { cachedAgendaTasks, cachedTaskFeed } from "@/server/cached";
 import { requireAccount } from "@/server/auth-context";
-import {
-  FUSEAU,
-  calendrierParis,
-  jourDecale,
-  jourParis,
-} from "@relvo/db/temps";
+import { FUSEAU, calendrierParis, jourParis } from "@relvo/db/temps";
 
 // ACCUEIL — CE QU'IL Y A À FAIRE (M38.5, invariant n° 43, planches `V-*`). La
 // date, « Bonjour Prénom », puis trois cases chiffrées qui ouvrent chacune sa
 // liste, une seule à la fois : Aujourd'hui · À faire · En retard. L'accueil
 // est la page des tâches ; rien d'autre ne s'y montre — ce que Relvo a à dire
-// passe par son bouton, dans le dock.
+// passe par son bouton, dans le dock. Le calendrier n'existe que sous
+// « Aujourd'hui » (M38.6, invariant n° 44) : l'adresse porte le mois regardé
+// (`?m=AAAA-MM`) quand ce n'est pas celui d'aujourd'hui.
 //
 // ⚠️ Rien n'est généré ici : les trois listes se lisent des tâches, et chaque
 // case compte ce que sa liste montre (`lib/accueil.ts`).
@@ -24,36 +26,45 @@ import {
 // PERF : le salut s'affiche aussitôt ; les tâches arrivent dans un <Suspense>,
 // servies depuis le cache serveur en formes plates.
 
-// La fenêtre de la semaine à faire glisser, en jours autour d'aujourd'hui.
-const AVANT = 21;
-const APRES = 21;
-
-async function Taches({ accountId }: { accountId: string }) {
+async function Taches({
+  accountId,
+  demande,
+}: {
+  accountId: string;
+  demande: string | undefined;
+}) {
   const now = new Date();
   // Le jour CIVIL FRANÇAIS, pas le jour UTC : entre minuit et deux heures du
   // matin, les deux diffèrent et l'accueil daterait tout de la veille
   // (`temps.ts`, PITFALLS #55). C'est aussi la clé de cache du jour.
   const todayKey = jourParis(now);
-  const debut = jourDecale(now, -AVANT);
-  const jours = AVANT + 1 + APRES;
-  const fin = new Date(debut);
-  fin.setUTCDate(fin.getUTCDate() + jours);
+  // Le mois regardé, ses semaines entières et une de plus de chaque côté.
+  const mois = moisDemande(demande, todayKey);
+  const { du, au } = fenetreDuMois(mois);
+  const jour = (cle: string) => `${cle}T00:00:00.000Z`;
+  const dansLaFenetre = todayKey >= du && todayKey <= au;
 
-  const [tasksByDay, feed] = await Promise.all([
-    cachedAgendaTasks(
-      accountId,
-      debut.toISOString(),
-      fin.toISOString(),
-      todayKey,
-    ),
+  const [tasksByDay, aujourdhui, feed] = await Promise.all([
+    cachedAgendaTasks(accountId, jour(du), jour(jourPlus(au, 1)), todayKey),
+    // « Aujourd'hui » compte aujourd'hui, même quand on regarde un autre mois.
+    dansLaFenetre
+      ? null
+      : cachedAgendaTasks(
+          accountId,
+          jour(todayKey),
+          jour(jourPlus(todayKey, 1)),
+          todayKey,
+        ),
     cachedTaskFeed(accountId, todayKey),
   ]);
 
   return (
     <AccueilTaches
       tasksByDay={tasksByDay}
-      rangeStartKey={debut.toISOString().slice(0, 10)}
-      rangeDays={jours}
+      duJour={(aujourdhui ?? tasksByDay)[todayKey] ?? []}
+      mois={mois}
+      du={du}
+      au={au}
       todayKey={todayKey}
       overdue={feed.overdue}
       aFaire={feed.aFaire}
@@ -80,8 +91,12 @@ function TachesSquelette() {
   );
 }
 
-export default async function AccueilPage() {
-  const account = await requireAccount();
+export default async function AccueilPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ m?: string }>;
+}) {
+  const [account, { m }] = await Promise.all([requireAccount(), searchParams]);
   const now = new Date();
   const date = now.toLocaleDateString("fr-FR", {
     weekday: "long",
@@ -106,7 +121,7 @@ export default async function AccueilPage() {
       </header>
 
       <Suspense fallback={<TachesSquelette />}>
-        <Taches accountId={account.id} />
+        <Taches accountId={account.id} demande={m} />
       </Suspense>
     </Screen>
   );

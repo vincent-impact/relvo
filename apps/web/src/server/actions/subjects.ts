@@ -170,7 +170,6 @@ function revaliderLaFusion() {
   revalidateSubjects();
   revalidatePath("/conversations");
   revalidatePath("/conversations/[id]", "page");
-  revalidatePath("/calendrier");
 }
 
 /** Fusionne deux sujets : le plus récent passe dans le plus ancien. Rend de quoi annuler. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AgendaWeek } from "@/components/calendrier/agenda-week";
+import { CalendrierDuJour } from "@/components/home/calendrier-du-jour";
 import { CasesDeTaches } from "@/components/home/cases-de-taches";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
@@ -13,8 +13,8 @@ import type { TaskItemData } from "@/lib/task-item-data";
 // L'ACCUEIL, CE QU'IL Y A À FAIRE (M38.5, invariant n° 43) — trois cases
 // chiffrées qui agissent comme des onglets, et UNE SEULE liste à la fois, lue
 // partout de la même façon (`TaskItem`) :
-//  - Aujourd'hui : la semaine, et les tâches du jour choisi. Un rendez-vous s'y
-//                  lit à son heure.
+//  - Aujourd'hui : le calendrier — une semaine ou un mois — et les tâches du
+//                  jour choisi. Un rendez-vous s'y lit à son heure.
 //  - À faire     : les tâches ouvertes SANS DATE, les plus récentes d'abord ;
 //                  poser une date fait sortir la tâche de la liste.
 //  - En retard   : les tâches dont la date est passée, de la plus récente à la
@@ -27,15 +27,21 @@ const A_FAIRE_VISIBLES = 30;
 
 export function AccueilTaches({
   tasksByDay,
-  rangeStartKey,
-  rangeDays,
+  duJour,
+  mois,
+  du,
+  au,
   todayKey,
   overdue,
   aFaire,
 }: {
+  /** Les tâches datées de ce que le serveur a chargé : un mois et ses abords. */
   tasksByDay: Record<string, TaskItemData[]>;
-  rangeStartKey: string;
-  rangeDays: number;
+  /** Celles d'aujourd'hui, même quand on regarde un autre mois. */
+  duJour: TaskItemData[];
+  mois: string;
+  du: string;
+  au: string;
   todayKey: string;
   overdue: TaskItemData[];
   aFaire: TaskItemData[];
@@ -47,7 +53,7 @@ export function AccueilTaches({
   const autres = aFaire.length - visibles.length;
 
   const compteurs = compteursDesCases({
-    duJour: tasksByDay[todayKey] ?? [],
+    duJour,
     aFaire,
     enRetard: overdue,
   });
@@ -62,12 +68,15 @@ export function AccueilTaches({
         />
       </div>
 
-      <div className="flex flex-col px-4 pt-2.5">
+      {/* `overflow-anchor` : le mois qui se replie raccourcit la page ; le
+          navigateur ne doit pas rattraper ce saut de lui-même. */}
+      <div className="flex flex-col px-4 pt-2.5 [overflow-anchor:none]">
         {ouverte === "aujourdhui" ? (
-          <AgendaWeek
+          <CalendrierDuJour
             initialTasksByDay={tasksByDay}
-            rangeStartKey={rangeStartKey}
-            rangeDays={rangeDays}
+            mois={mois}
+            du={du}
+            au={au}
             todayKey={todayKey}
             aFaire={aFaire.length}
           />

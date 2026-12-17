@@ -20,14 +20,13 @@ import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 // Server Actions de l'ÉCHANGE avec Relvo : défaire un geste depuis son bloc
 // dans le fil (M10.10), répondre à une question de Relvo ou l'écarter (M18.9).
 // La logique vit dans le domaine ; ici la session, et le cache à invalider —
-// le badge du bouton, l'accueil, le Calendrier, les sujets.
+// le badge du bouton, l'accueil, les sujets.
 
 export async function annulerGesteAction(annulation: Annulation) {
   const result = await domainAction((db) => defaireGeste(db, annulation));
   if (result.ok) {
     revalidatePath("/");
     revalidatePath("/fil");
-    revalidatePath("/calendrier");
     revalidatePath("/memoire");
     revalidatePath("/sujets/[id]", "page");
     revalidateTenantData();

@@ -96,6 +96,17 @@ rouge dès qu'il compte. Une seule liste se lit dessous, et la case compte ce qu
 montre. Une liste vide se dit d'une ligne en verre (`ListeVide`) : ce qui est vrai, puis où
 regarder — jamais une illustration.
 
+**Le calendrier de l'accueil** (`CalendrierDuJour`, planches `V-Jour`, `V-Jour-Autre`,
+`V-Jour-Mois`) vit sous « Aujourd'hui », et nulle part ailleurs. Une rangée dit le mois et
+porte l'interrupteur en verre **Semaine · Mois**. La **semaine** est une rangée de sept jours
+qui glisse d'un doigt ; le **mois**, une grille du lundi au dimanche entre deux chevrons, avec
+une poignée dessous. **Aujourd'hui est plein, au violet de Relvo ; un autre jour choisi est
+cerclé** ; un point sous un jour qui porte encore des tâches, rouge quand il est passé. Dessous,
+le nom du jour, ce qu'il reste, « Ajouter une tâche », puis ses tâches. Quand la page défile,
+la semaine **reste collée** en haut, sur une bande de verre ; le mois, lui, **se replie** en
+une semaine — celle du jour choisi — et c'est sa poignée qui le rouvre. La miniature d'une
+tâche qu'on glisse sur un jour est une pilule blanche, soulevée et un peu penchée.
+
 **Un arbre est une liste dont les lignes s'indentent, dans la même carte unique.** La racine
 en tête de carte, sur le fond enfoncé ; chaque branche décalée d'un cran par niveau, reliée à
 son père par un trait de sa couleur de premier niveau, la bande plus fine en descendant. Une

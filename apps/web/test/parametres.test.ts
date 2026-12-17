@@ -138,12 +138,19 @@ describe("Paramètres — le menu latéral ne revient pas", () => {
     expect(restes).toEqual([]);
   });
 
-  it("laisse le Calendrier atteignable sans onglet : l'accueil y mène, sa flèche en revient", () => {
-    expect(lire("src/components/calendrier/agenda-week.tsx")).toContain(
-      'href="/calendrier?vue=mois"',
+  it("le calendrier n'a plus de page : il vit sur l'accueil, et son ancienne adresse y ramène", () => {
+    expect(existsSync(join(ROOT, "src/app/(shell)/(app)/calendrier"))).toBe(
+      false,
     );
-    expect(lire("src/app/(shell)/(app)/calendrier/page.tsx")).toMatch(
-      /<RelvoHeader\s+back="\/"/,
+    const config = lire("next.config.ts");
+    expect(config).toContain(
+      '{ source: "/calendrier", destination: "/", permanent: true }',
+    );
+    expect(config).toContain(
+      '{ source: "/planning", destination: "/", permanent: true }',
+    );
+    expect(lire("src/components/home/accueil-taches.tsx")).toContain(
+      "<CalendrierDuJour",
     );
   });
 });

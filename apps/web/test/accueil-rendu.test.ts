@@ -3,12 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { TaskItemData } from "@/lib/task-item-data";
 
-// L'ACCUEIL EN TROIS CASES, ce qu'il écrit (M38.5, planches `V-Jour`,
+// L'ACCUEIL EN TROIS CASES, ce qu'il écrit (M38.5, M38.6 ; planches `V-Jour`,
 // `V-Jour-Vide`). Rendu hors navigateur : les trois cases, leurs chiffres, la
-// liste du jour et sa première ligne. Les gestes se vérifient à l'écran.
+// semaine du jour, la liste du jour et sa première ligne. Les gestes — la
+// semaine qui glisse, le mois, le repli au défilement — se vérifient à l'écran.
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: () => {} }),
+  useRouter: () => ({ refresh: () => {}, replace: () => {} }),
   usePathname: () => "/",
 }));
 vi.mock("@/server/actions/tasks", () => ({
@@ -50,12 +51,15 @@ function rendre(listes: {
   duJour?: TaskItemData[];
   aFaire?: TaskItemData[];
   enRetard?: TaskItemData[];
+  parJour?: Record<string, TaskItemData[]>;
 }) {
   return renderToStaticMarkup(
     createElement(AccueilTaches, {
-      tasksByDay: { [JOUR]: listes.duJour ?? [] },
-      rangeStartKey: "2031-03-10",
-      rangeDays: 7,
+      tasksByDay: { [JOUR]: listes.duJour ?? [], ...listes.parJour },
+      duJour: listes.duJour ?? [],
+      mois: "2031-03",
+      du: "2031-02-17",
+      au: "2031-04-13",
       todayKey: JOUR,
       overdue: listes.enRetard ?? [],
       aFaire: listes.aFaire ?? [],
@@ -103,5 +107,34 @@ describe("l'accueil en trois cases", () => {
     expect(html).toContain("Rien de prévu aujourd&#x27;hui.");
     expect(html).toContain("2 tâches vous attendent dans « À faire ».");
     expect(rendre({})).not.toContain("vous attend");
+  });
+
+  it("sous « Aujourd'hui », la semaine du jour : sept jours, aujourd'hui dit et marqué", () => {
+    const html = rendre({
+      duJour: [tache("a"), tache("b")],
+      parJour: {
+        "2031-03-11": [tache("c", { startDate: "2031-03-11" })],
+        "2031-03-15": [tache("d", { startDate: "2031-03-15" })],
+      },
+    });
+    expect(html).toContain("Mars 2031");
+    // Le 14 mars 2031 est un vendredi : la semaine va du lundi 10 au dimanche 16.
+    const jours = [...html.matchAll(/aria-label="([^"]+)"[^>]*aria-pressed/g)]
+      .map((m) => m[1]!)
+      .filter((l) => /^(Lun|Mar|Mer|Jeu|Ven|Sam|Dim)/.test(l));
+    expect(jours).toEqual([
+      "Lundi 10, aucune tâche",
+      "Mardi 11, 1 tâche en retard",
+      "Mercredi 12, aucune tâche",
+      "Jeudi 13, aucune tâche",
+      "Vendredi 14, aujourd&#x27;hui, 2 tâches",
+      "Samedi 15, 1 tâche",
+      "Dimanche 16, aucune tâche",
+    ]);
+    expect(html).toMatch(/aria-label="Vendredi 14[^"]*" aria-current="date"/);
+    // Les deux vues se choisissent ; le mois n'est pas ouvert d'office.
+    expect(html).toContain("Semaine");
+    expect(html).toContain("Mois");
+    expect(html).not.toContain("Mois précédent");
   });
 });

@@ -539,7 +539,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
             </>
           }
           voir={{
-            href: t.subjectId ? `/sujets/${t.subjectId}` : "/calendrier",
+            href: t.subjectId ? `/sujets/${t.subjectId}` : "/",
             label: "Voir",
           }}
           annulation={sortie.annulation}

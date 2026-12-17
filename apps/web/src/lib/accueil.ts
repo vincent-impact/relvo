@@ -3,6 +3,8 @@
 // retard. Chaque case compte CE QUE SA LISTE MONTRE, rien d'autre : un chiffre
 // au-dessus d'une liste qui n'en a pas autant ferait douter de l'application.
 
+import { grilleDuMois, moisDe } from "@/lib/tache-date";
+
 export type CaseDeTaches = "aujourdhui" | "afaire" | "retard";
 
 export const CASES_DE_TACHES: { cle: CaseDeTaches; mot: string }[] = [
@@ -49,4 +51,91 @@ export function renvoiVersAFaire(aFaire: number): string | null {
   return aFaire === 1
     ? "1 tâche vous attend dans « À faire »."
     : `${aFaire} tâches vous attendent dans « À faire ».`;
+}
+
+// ── Le calendrier sous « Aujourd'hui » (M38.6, invariant n° 44) ──────────────
+// Une semaine à faire glisser, ou un mois. Un jour est « AAAA-MM-JJ », un mois
+// « AAAA-MM », lus en UTC : des jours de calendrier, pas des instants.
+
+/** Le jour d'après, ou d'avant, à `n` jours. */
+export function jourPlus(jour: string, n: number): string {
+  const d = new Date(`${jour}T00:00:00.000Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Les sept jours de la semaine d'un jour, du lundi au dimanche. */
+export function semaineDe(jour: string): string[] {
+  const d = new Date(`${jour}T00:00:00.000Z`);
+  const lundi = jourPlus(jour, -((d.getUTCDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => jourPlus(lundi, i));
+}
+
+/**
+ * Ce que l'accueil charge pour un mois : ses semaines entières, et une semaine
+ * de plus de chaque côté — la semaine voisine a déjà ses points quand on la
+ * fait glisser.
+ */
+export function fenetreDuMois(mois: string): { du: string; au: string } {
+  const grille = grilleDuMois(mois);
+  return {
+    du: jourPlus(grille[0]!.jour, -7),
+    au: jourPlus(grille[grille.length - 1]!.jour, 7),
+  };
+}
+
+/** Le mois que l'adresse demande (`?m=AAAA-MM`), sinon celui d'aujourd'hui. */
+export function moisDemande(
+  demande: string | undefined,
+  aujourdhui: string,
+): string {
+  if (demande && /^\d{4}-(0[1-9]|1[0-2])$/.test(demande)) return demande;
+  return moisDe(aujourdhui);
+}
+
+/** L'adresse d'un mois : le mois d'aujourd'hui n'en porte pas. */
+export const adresseDuMois = (mois: string, aujourdhui: string) =>
+  mois === moisDe(aujourdhui) ? "/" : `/?m=${mois}`;
+
+/** Le jour choisi en arrivant sur un mois : aujourd'hui s'il y est, sinon le premier. */
+export const jourAuDepart = (mois: string, aujourdhui: string) =>
+  moisDe(aujourdhui) === mois ? aujourdhui : `${mois}-01`;
+
+/** Le point d'un jour : rouge quand ce qui reste est passé, violet sinon. */
+export type ChargeDuJour = "retard" | "prevu" | null;
+
+export function chargeDuJour(
+  taches: { status: string }[] | undefined,
+  jour: string,
+  aujourdhui: string,
+): ChargeDuJour {
+  if (!taches || restantesDe(taches) === 0) return null;
+  return jour < aujourdhui ? "retard" : "prevu";
+}
+
+/**
+ * Ce qu'un lecteur d'écran dit d'un jour : « Lundi 14, 1 tâche en retard »,
+ * « Mardi 15, aujourd'hui », « Vendredi 18, 1 tâche, sélectionné ».
+ */
+export function libelleDuJour(
+  jour: string,
+  etat: { aujourdhui: string; choisi: string; restantes: number },
+): string {
+  const d = new Date(`${jour}T00:00:00.000Z`);
+  const nom = d.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  const mots = [nom.charAt(0).toUpperCase() + nom.slice(1)];
+  if (jour === etat.aujourdhui) mots.push("aujourd'hui");
+  if (etat.restantes > 0) {
+    const n = etat.restantes;
+    mots.push(
+      `${n} tâche${n > 1 ? "s" : ""}${jour < etat.aujourdhui ? " en retard" : ""}`,
+    );
+  } else if (jour !== etat.aujourdhui) mots.push("aucune tâche");
+  if (jour === etat.choisi && jour !== etat.aujourdhui)
+    mots.push("sélectionné");
+  return mots.join(", ");
 }

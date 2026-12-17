@@ -34,7 +34,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | 🟡 sur la branche — `TaskSheet` récrit en feuille du bas, le bloc date et heure (`tache-date-heure.tsx`) avec son calendrier et ses molettes, l'hôte unique de la feuille ; vérifié à l'écran contre les planches de la feuille (ouverte, date, heure, sans date, supprimée) ; « Nouvelle » est M38.4 ; voir « Écarts » |
 | M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | 🟡 sur la branche — la feuille « Nouvelle tâche » (`nouvelle-tache.tsx`) d'après `V-Tache-Feuille-Nouvelle`, la règle (`lib/tache-nouvelle.ts`) et ce que le domaine propose (`activitesPourUneTache`) ; les trois règles testées et vérifiées à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
 | M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | 🟡 |
-| M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | ⬜ |
+| M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | 🟡 |
 | M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | ⬜ |
 | M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | ⬜ |
 | M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | ⬜ |
@@ -127,3 +127,23 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
   cinquante-là, ce que sa liste montre. Les sous-titres, l'ordre et le plafond sont M38.7.
 - **La progression de la semaine et la carte « Reliez votre première boîte »** ne sont pas sur
   l'accueil (M38.5) : elles attendent M47 et M46 (M38.10, M38.11).
+- **L'invariant n° 14 n'est pas récrit** (M38.6) : l'item le cite avec le n° 15, mais il parle
+  des quatre champs de date d'une tâche, que le schéma porte toujours et que le calendrier de
+  l'accueil ne change pas. Le n° 15 est périmé, le **n° 44** le remplace.
+- **Aujourd'hui est plein, un autre jour choisi est cerclé — en mois comme en semaine**
+  (M38.6). `V-Jour-Autre` le montre pour la semaine ; les planches du mois ne montrent
+  qu'aujourd'hui choisi. Le calendrier de la feuille d'une tâche garde sa règle à lui : le jour
+  choisi plein, aujourd'hui cerclé fin.
+- **Faire glisser la semaine choisit le même jour de la semaine voisine** (M38.6) ; changer de
+  mois par un chevron choisit aujourd'hui s'il y est, sinon le premier du mois. Les planches
+  ne le disent pas.
+- **L'adresse garde le mois regardé** (`?m=AAAA-MM`), pas la vue ni le jour (M38.6) : revenir
+  sur l'accueil ramène à la semaine d'aujourd'hui.
+- **Le mois replié par le défilement le reste**, même revenu en haut de la page (M38.6) : seule
+  sa poignée le rouvre, comme l'étude l'écrit — et elle ramène en haut, où le mois tient
+  l'écran. La poignée replie aussi le mois sans défiler.
+- **La semaine reste collée en haut dès M38.6**, sur sa bande de verre, comme le montre
+  `V-Jour-Charge-Defile` ; les trois cases réduites en pastilles au-dessus d'elle sont M38.8.
+- **La miniature d'une tâche qu'on glisse** suit déjà `V-Glisser` (M38.6) ; le reste du geste —
+  la place laissée en pointillé, la semaine qui apparaît depuis « À faire », le bandeau qui
+  annule — est M38.9.

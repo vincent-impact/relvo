@@ -231,8 +231,8 @@ voici les pièces **signature**, celles qui portent l'identité :
   **Le composant le plus important du produit.**
 - La **tâche** : présentation unique partout — horaire en condensé à gauche, titre, sujet, case
   ronde quand elle se coche.
-- L'**indicateur** cerclé quand il est actif, contextuel par page : tâches sur le Calendrier,
-  sujets sur Sujets, jamais les deux lentilles sur un même écran.
+- L'**indicateur** cerclé quand il est actif, contextuel par page : les sujets sur Sujets ; sur
+  l'accueil, les trois cases des tâches en tiennent lieu.
 - La **carte de liste** : les lignes vivent dans une carte unique, séparées par un filet, jamais
   une carte par ligne.
 - La **pastille d'acteur**, les **pastilles d'état** (pleine, cerclée, barrée), la **pastille de

@@ -24,7 +24,6 @@ import { sujetDeTache } from "@/server/sujet-de-tache";
 function revalidateTasks() {
   revalidatePath("/");
   revalidatePath("/fil");
-  revalidatePath("/calendrier");
   revalidatePath("/sujets/[id]", "page"); // onglet Tâches de la fiche Sujet
   revalidateTenantData();
 }

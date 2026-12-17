@@ -498,7 +498,7 @@ n'en porte pas.
 datée** (date sans heure), **flottante** (sans date). Le marqueur **En retard** est dérivé —
 tâche ouverte à échéance passée, à la granularité du jour ; une flottante n'est jamais en retard.
 
-**Une tâche sans date a sa place.** Le Calendrier lit les tâches par trois lentilles —
+**Une tâche sans date a sa place.** L'accueil lit les tâches par trois listes —
 aujourd'hui, à faire, en retard. « À faire » liste toutes les tâches ouvertes sans date, les plus
 récentes d'abord ; poser une date en fait sortir la tâche. Un rendez-vous du jour se lit dans
 « aujourd'hui », à son heure.
