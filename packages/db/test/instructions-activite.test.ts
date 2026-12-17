@@ -149,18 +149,18 @@ describe("ce que la base refuse", () => {
     ).rejects.toThrow(/knowledge_documents_un_domicile/);
   });
 
-  it("une connaissance déposée sur une activité", async () => {
+  it("accepte une connaissance sur une activité : elle y a son domicile (M36.13)", async () => {
     const c = await decor("instr-b2@relvo.test");
 
-    await expect(
-      prisma.knowledgeDocument.create({
-        data: {
-          ...ligne(c.account.id),
-          kind: "file",
-          activityId: c.comptoir.id,
-        },
-      }),
-    ).rejects.toThrow(/knowledge_documents_instruction_d_activite/);
+    const doc = await prisma.knowledgeDocument.create({
+      data: {
+        ...ligne(c.account.id),
+        kind: "file",
+        activityId: c.comptoir.id,
+      },
+    });
+
+    expect(doc.activityId).toBe(c.comptoir.id);
   });
 
   it("supprimer une activité qui porte des instructions", async () => {

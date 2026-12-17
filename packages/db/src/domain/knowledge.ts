@@ -7,7 +7,7 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import { assertActivite } from "./activities";
-import { assertFound } from "./errors";
+import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
 
@@ -98,6 +98,19 @@ export async function createNote(
   const data = createNoteSchema.parse(input);
   return db.$transaction(async (tx) => {
     if (data.activityId) await assertActivite(tx as Tx, data.activityId);
+    // Dans le modèle des activités, un dossier ne porte rien (M36.13).
+    if (data.folderId) {
+      const dossier = await tx.folder.findFirst({
+        where: { id: data.folderId },
+        select: { activityId: true },
+      });
+      if (dossier?.activityId) {
+        throw new DomainError(
+          "VALIDATION",
+          "Dans une activité, une instruction s'écrit sur l'activité, pas sur un dossier.",
+        );
+      }
+    }
     const note = await tx.knowledgeDocument.create({
       data: {
         folderId: data.folderId ?? null,

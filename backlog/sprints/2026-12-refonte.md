@@ -302,3 +302,11 @@ passe de trois teintes à huit (planche `B-Activite-2`), traduite depuis les cl�
 style. Six tests en base, six côté application ; `02`, `01-tokens.md` et `DESIGN.md` à jour.
 
 Non vu à l'écran : aucun compte local n'a d'activité avant la migration (M37).
+
+### 2026-12-17 — M36.13 : les connaissances rejoignent l'activité
+
+Tranché par le dirigeant : instructions et connaissances d'un sous-dossier rejoignent son
+activité, et seules les instructions comptent dans cette mise à jour. La vérification qui
+réservait l'activité aux instructions est levée ; dans une activité, un dossier ne porte plus
+rien — une instruction ne s'y écrit pas, et ce qu'il porterait encore rejoint l'activité à sa
+suppression, au lieu de la bloquer.

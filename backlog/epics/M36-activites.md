@@ -36,23 +36,11 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ après M37, d'accord avec le dirigeant (2026-12-17) — le banc d'essai de l'échange tourne sur le jeu de démonstration, qui n'a d'activités qu'une fois migré |
 | M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | 🟡 sur la branche — la projection commune, les listes qui la lisent, la palette du rendu ; la couleur des dossiers de l'ancien arbre part avec lui (M37.8), voir « Écarts » |
 | M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | 🟡 — **la palette est tranchée** (2026-12-17 : les huit couleurs de `B-Activite-2`, construites en M36.1 et M36.11) ; restent **[ouvert]** la liste des métiers et leurs dossiers types, pour M46.4 |
-| M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ⬜ **[ouvert]** |
+| M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ✅ 2026-12-17 — elles rejoignent l'activité ; seules les instructions comptent dans cette mise à jour |
 
 **À trancher avant de construire.**
 
-- **M36.13**, la première des sept décisions de l'étude, et elle bloque M37 : où vivent les
-  **connaissances** déposées sur un dossier (l'onglet Connaissances de M27.5, la lecture de M11,
-  l'invariant n° 18), et que deviennent les **instructions d'un sous-dossier**.
-- **M36.12** : la liste des métiers avec leurs dossiers types, et la palette des couleurs
-  d'activité (les planches n'en montrent que trois : sarcelle, rose, bleu).
-- **M36.6**, la règle de rangement. Décidé : une boîte qui sert une activité y range tout ;
-  une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. **Deux cas
-  ne sont pas tranchés**, et la réception ne peut pas rester sans réponse devant eux :
-  1. sur une boîte partagée, le message dont **rien ne dit** l'activité (spéc. §2, « Ce que le
-     modèle ne dit pas encore », qui le pose pour WhatsApp) ;
-  2. une boîte qui **ne sert aucune activité** — signalée (M36.5) —, quand un message y arrive.
-  S'y ajoute ce qui guide le choix d'un **dossier** dans l'activité, maintenant que le dossier
-  n'a plus de description : lié à M36.13.
+- **M36.12** : la liste des métiers avec leurs dossiers types (la palette est tranchée).
 
 **Écarts relevés à la construction** :
 
@@ -69,10 +57,10 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   l'ancien arbre (un père), soit dans une activité (pas de père) : la base refuse tout le
   reste, et rien ne se range d'un monde dans l'autre. Le domaine des activités a ses fonctions
   (`domain/activity-folders.ts`) ; celles de l'arbre (`domain/folders.ts`) ne changent pas.
-- **Supprimer un dossier d'activité qui porte des instructions ou des connaissances est
-  refusé** (M36.2) — la base les effacerait avec lui, et leur domicile n'est pas tranché
-  (M36.13). Ses sujets, eux, redeviennent « sans dossier ». La **description** d'un dossier
-  n'est pas reprise par le dossier d'activité : même question, même item.
+- **Dans une activité, un dossier ne porte rien** (M36.2, M36.13). Une instruction ne s'y
+  écrit pas ; ce qu'un dossier porterait encore — venu de l'ancien arbre — rejoint son
+  activité quand on le supprime. Ses sujets redeviennent « sans dossier ». La **description**
+  d'un dossier n'est pas reprise : son nom guide le rangement.
 - **« Un compte a au moins une activité » ne se pose pas en base** (M36.1). Un compte neuf n'en
   a aucune entre son inscription et le parcours « Créer une activité » (M46.4), un compte
   existant aucune avant sa migration (M37). La règle se tient donc à deux endroits : on ne
@@ -103,8 +91,6 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 - **Les dossiers qu'un canal « oriente » (`folder_ids`) ne sont pas repris** (M36.5) : le lien
   aux activités les remplace. La colonne reste tant que l'ancien arbre vit ; son retrait
   n'est inscrit nulle part — à ajouter à M37.8, qui retire cet arbre.
-- **Seule une instruction vit sur une activité** (M36.8) : la base refuse d'y poser une
-  connaissance déposée, dont le domicile n'est pas tranché (M36.13).
 - **Les instructions qui valent partout restent sur « Général »** (M36.8). L'étude les dit
   « hors de tout dossier, sur la page de Relvo » : c'est ce que voit le dirigeant depuis M28.
   En base, elles gardent « Général » pour domicile — ce que devient ce dossier est un des cas

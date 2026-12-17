@@ -752,11 +752,12 @@ Document de référence chargé par l'utilisateur pour enrichir le contexte de R
 **Il a un domicile, et un seul : un dossier, ou une activité.** Le domicile détermine sa
 portée. Sur le dossier « Général », il vaut partout : il est chargé pour **tous** les sujets.
 Sur une **activité**, il est chargé pour les sujets de cette activité, rangés ou non dans un
-dossier, et jamais pour ceux d'une autre — et seule une **instruction** vit sur une activité.
-Sur un dossier de l'ancien arbre, il vaut pour les sujets de ce dossier et de ses fils, tant
-que ces sujets n'ont pas d'activité. Une activité ne se supprime pas en emportant ses
-instructions : la clé le refuse. La base tient le domicile par deux vérifications (dernière
-section).
+dossier, et jamais pour ceux d'une autre. **Dans une activité, un dossier ne porte rien** :
+instructions et connaissances sont sur l'activité, et ce qu'un dossier porterait encore la
+rejoint quand il est supprimé. Sur un dossier de l'ancien arbre, il vaut pour les sujets de ce
+dossier et de ses fils, tant que ces sujets n'ont pas d'activité. Une activité ne se supprime
+pas en emportant ce qu'elle porte : la clé le refuse. La base tient le domicile par une
+vérification (dernière section).
 
 Deux natures, portées par un énuméré :
 
@@ -872,7 +873,6 @@ que le test lit.
 | `messages_rattachement` | `messages` | trigger : la preuve d'un rattachement (chemin, lien cité ou chose commune) suit le sujet du message — toute écriture qui change ce sujet sans la récrire l'efface, y compris l'effacement du sujet |
 | `relvo_questions_scope_target_check` | `relvo_questions` | vérification : une question a exactement une cible, celle de sa portée |
 | `knowledge_documents_un_domicile` | `knowledge_documents` | vérification : un dossier ou une activité — jamais les deux, jamais aucun |
-| `knowledge_documents_instruction_d_activite` | `knowledge_documents` | vérification : sur une activité, seulement une instruction |
 | `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — il a un père, ou une activité ; seul « Général » n'a ni l'un ni l'autre |
 | `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père, et n'est pas « Général » |
 | `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — on ne range rien sous lui, et un dossier qui a des fils n'entre pas dans une activité |

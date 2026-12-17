@@ -258,22 +258,17 @@ export async function moveFolderToActivity(
  * redeviennent « sans dossier » dans leur activité ; un contact ou une boîte
  * qui le citaient ne le citent plus.
  *
- * Refusé tant qu'il porte des instructions ou des connaissances : la base les
- * effacerait avec lui, et leur domicile dans le modèle des activités n'est pas
- * tranché (M36.13) — on ne perd pas ce qu'on ne sait pas où ranger.
+ * Ce qu'il porterait encore — une instruction, une connaissance venues de
+ * l'ancien arbre — REJOINT SON ACTIVITÉ (M36.13) : la base l'effacerait avec
+ * lui, et rien ne se perd.
  */
 export async function deleteFolderInActivity(db: TenantDb, id: string) {
   return db.$transaction(async (tx) => {
     const dossier = await dossierDActivite(tx as Tx, id);
-    const portees = await tx.knowledgeDocument.count({
+    const portees = await tx.knowledgeDocument.updateMany({
       where: { folderId: id },
+      data: { folderId: null, activityId: dossier.activityId },
     });
-    if (portees > 0) {
-      throw new DomainError(
-        "INVALID_STATE",
-        "Ce dossier porte encore des instructions ou des connaissances : il ne se supprime pas.",
-      );
-    }
 
     const [sujets, contacts] = await Promise.all([
       tx.subject.updateMany({
@@ -305,6 +300,7 @@ export async function deleteFolderInActivity(db: TenantDb, id: string) {
       actor: "user",
       metadata: {
         activityId: dossier.activityId,
+        versLActivite: { connaissances: portees.count },
         sansDossier: {
           sujets: sujets.count,
           contacts: contacts.count,

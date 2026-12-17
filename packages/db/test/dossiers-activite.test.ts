@@ -315,26 +315,43 @@ describe("supprimer un dossier d'activité", () => {
     ]);
   });
 
-  it("refuse tant que le dossier porte une instruction : rien ne se perd", async () => {
-    const { db, comptoir } = await deuxActivites("porte-d@relvo.test");
+  it("ce qu'il porterait encore rejoint son activité : rien ne se perd", async () => {
+    const { account, db, comptoir } = await deuxActivites("porte-d@relvo.test");
     const rh = await createFolderInActivity(db, {
       activityId: comptoir.id,
       name: "RH",
     });
-    await createNote(db, {
-      folderId: rh.id,
-      name: "Congés",
-      content: "Toute demande de congé passe par moi.",
+    // Une instruction restée sur le dossier — ce que l'ancien arbre laisse.
+    const instruction = await prisma.knowledgeDocument.create({
+      data: {
+        accountId: account.id,
+        folderId: rh.id,
+        kind: "note",
+        name: "Congés",
+        content: "Toute demande de congé passe par moi.",
+        createdByActor: "user",
+      },
     });
 
-    await expect(deleteFolderInActivity(db, rh.id)).rejects.toMatchObject({
-      code: "INVALID_STATE",
+    await deleteFolderInActivity(db, rh.id);
+
+    expect(
+      await prisma.knowledgeDocument.findUniqueOrThrow({
+        where: { id: instruction.id },
+        select: { folderId: true, activityId: true },
+      }),
+    ).toEqual({ folderId: null, activityId: comptoir.id });
+  });
+
+  it("une instruction ne s'écrit pas sur un dossier d'une activité", async () => {
+    const { db, comptoir } = await deuxActivites("porte-e@relvo.test");
+    const rh = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "RH",
     });
-    expect(
-      await prisma.folder.findUnique({ where: { id: rh.id } }),
-    ).not.toBeNull();
-    expect(
-      await prisma.knowledgeDocument.count({ where: { folderId: rh.id } }),
-    ).toBe(1);
+
+    await expect(
+      createNote(db, { folderId: rh.id, name: "Congés" }),
+    ).rejects.toThrow(/sur l'activité/);
   });
 });
