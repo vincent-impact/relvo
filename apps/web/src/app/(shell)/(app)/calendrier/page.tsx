@@ -143,9 +143,13 @@ async function PlanningGrid({
       time: formatTime(t.startTime),
       // La couleur de BANDE du domaine, la même que sur toute ligne du
       // produit : celle de son PREMIER NIVEAU (M23.4).
+      // La tâche porte son activité (M36.4) : la couleur la suit, sujet ou non.
       color: folderVisual({
-        slug: presentationDe(tree, t.subject?.folderId)?.slug ?? null,
-        color: presentationDe(tree, t.subject?.folderId)?.color ?? null,
+        slug:
+          presentationDe(tree, t.subject?.folderId, t.activityId)?.slug ?? null,
+        color:
+          presentationDe(tree, t.subject?.folderId, t.activityId)?.color ??
+          null,
       }).color,
       subjectId: t.subject?.id ?? null,
       dayKey: t.startDate!.toISOString().slice(0, 10),

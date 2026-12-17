@@ -113,7 +113,11 @@ activité par son nom ; deux homonymes ne se désigneraient plus.
 
 **La couleur est une clé de la palette des activités**, que le domaine tient
 (`domain/activities.ts`) ; les valeurs vivent avec le rendu. Aucune n'est violette : le violet
-est à Relvo.
+est à Relvo. **Tout ce qui a une activité en porte la couleur** : ce qu'on montre d'un sujet
+ou d'une tâche — rangé dans un dossier ou non, avec ou sans sujet — prend la couleur de son
+activité, son chemin se lit « Activité › Dossier », et son icône est celle du dossier. La
+couleur d'un dossier ne sert plus qu'à ce qui n'a pas d'activité. Une seule projection le
+porte (`presentationDe`), et les listes la lisent toutes.
 
 **Le métier** est un texte court. Nul, il dit que l'activité n'est pas un métier — une
 association, la vie personnelle —, pas qu'on ne le connaît pas.

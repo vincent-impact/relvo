@@ -32,8 +32,13 @@ colors:
   verre-lisere: "rgb(255 255 255 / 0.85)"
   voile: "rgb(22 21 45 / 0.42)"
   activite-sarcelle: "#0f9f8f"
-  activite-rose: "#c2417a"
   activite-bleu: "#2f6fde"
+  activite-ocre: "#c98a00"
+  activite-rose: "#c2417a"
+  activite-ardoise: "#5b6b8c"
+  activite-brun: "#8a5a3c"
+  activite-cyan: "#1b8fb8"
+  activite-olive: "#6e8b1f"
   urgent: "#b3261e"
   urgent-texte: "#8c1d18"
   fait: "#1e8e5a"
@@ -227,7 +232,8 @@ Le sens de chaque famille est écrit dans `01-tokens.md`.
 - `relvo-pale`, `relvo-voile`, `relvo-filet` : les fonds et le bord d'un bloc violet.
 
 ### Secondary — les activités
-`activite-sarcelle`, `activite-rose`, `activite-bleu`. Un aplat, un liseré, un point, une icône ;
+`activite-sarcelle`, `activite-bleu`, `activite-ocre`, `activite-rose`, `activite-ardoise`,
+`activite-brun`, `activite-cyan`, `activite-olive`. Un aplat, un liseré, un point, une icône ;
 **jamais un texte**. Une étiquette d'activité est la couleur très éclaircie avec un texte à
 l'encre.
 

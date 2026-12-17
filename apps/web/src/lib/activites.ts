@@ -1,0 +1,37 @@
+// LA PALETTE DES ACTIVITÉS, côté rendu (M36.11). La couleur est à l'activité,
+// et tout ce qui s'y range la porte : le point d'une tâche, la tranche d'un
+// sujet, la puce d'une conversation. Un dossier n'a pas de couleur.
+//
+// Les CLÉS sont celles que le domaine stocke (`COULEURS_ACTIVITE`, dans
+// `@relvo/db`) ; les TEINTES vivent dans `globals.css` (`--activite-<nom>`), où
+// elles portent leur nom du design system. `test/activites-couleurs.test.ts`
+// tient les trois alignés : une clé du domaine sans teinte, ou une teinte sans
+// clé, casse le test.
+//
+// ⚠️ Une couleur d'activité est un aplat, un liseré, un point, une icône —
+// JAMAIS un texte : aucune ne tient 4,5:1 sur le fond (`01-tokens.md`).
+
+export const COULEURS_ACTIVITE_CSS = {
+  teal: "var(--activite-sarcelle)",
+  blue: "var(--activite-bleu)",
+  ochre: "var(--activite-ocre)",
+  pink: "var(--activite-rose)",
+  slate: "var(--activite-ardoise)",
+  brown: "var(--activite-brun)",
+  cyan: "var(--activite-cyan)",
+  olive: "var(--activite-olive)",
+} as const;
+
+export type CleCouleurActivite = keyof typeof COULEURS_ACTIVITE_CSS;
+
+/** La couleur d'une activité, depuis sa clé ; `null` si la clé n'est pas de la palette. */
+export function couleurActivite(key?: string | null): string | null {
+  return key && Object.hasOwn(COULEURS_ACTIVITE_CSS, key)
+    ? COULEURS_ACTIVITE_CSS[key as CleCouleurActivite]
+    : null;
+}
+
+/** Cette couleur CSS est-elle celle d'une activité ? */
+export function estCouleurDActivite(couleur: string): boolean {
+  return couleur.startsWith("var(--activite-");
+}

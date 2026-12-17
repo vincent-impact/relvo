@@ -55,14 +55,20 @@ export async function listSubjectOptionsAction() {
       db.subject.findMany({
         where: { status: { notIn: ["validated", "closed"] } },
         orderBy: [{ lastActivityAt: "desc" }],
-        select: { id: true, reference: true, title: true, folderId: true },
+        select: {
+          id: true,
+          reference: true,
+          title: true,
+          folderId: true,
+          activityId: true,
+        },
         take: 100,
       }),
       loadFolderTree(db),
     ]);
     return subjects.map((s) => {
       // La couleur du premier niveau du dossier (M23.4).
-      const dossier = presentationDe(tree, s.folderId);
+      const dossier = presentationDe(tree, s.folderId, s.activityId);
       return {
         id: s.id,
         reference: s.reference,

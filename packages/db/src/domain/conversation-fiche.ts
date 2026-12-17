@@ -162,6 +162,7 @@ export async function getConversationFiche(
             title: true,
             status: true,
             folderId: true,
+            activityId: true,
           },
         }),
         loadFolderTree(db),
@@ -216,7 +217,7 @@ export async function getConversationFiche(
           ? c.interlocutorRaw
           : numeroLisible(c.interlocutorRaw),
     sujets: sujets.map((s) => {
-      const p = tree ? presentationDe(tree, s.folderId) : null;
+      const p = tree ? presentationDe(tree, s.folderId, s.activityId) : null;
       return {
         id: s.id,
         reference: s.reference,

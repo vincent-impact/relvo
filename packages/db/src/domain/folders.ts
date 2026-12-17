@@ -74,23 +74,44 @@ export type FolderNode = {
   icon: string | null;
 };
 
-export type FolderTree = Map<string, FolderNode>;
+/** Une activité telle que l'arbre la porte : de quoi nommer et colorer (M36.11). */
+export type ActiviteDeLArbre = {
+  id: string;
+  name: string;
+  slug: string;
+  color: string;
+};
+
+/**
+ * Les dossiers du compte, par identifiant — et ses ACTIVITÉS, à côté
+ * (M36.11) : c'est d'elles que vient la couleur de tout ce qui a une activité.
+ */
+export type FolderTree = Map<string, FolderNode> & {
+  activites?: Map<string, ActiviteDeLArbre>;
+};
 
 export async function loadFolderTree(db: TenantDb | Tx): Promise<FolderTree> {
-  const rows = await db.folder.findMany({
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      parentId: true,
-      activityId: true,
-      isDefault: true,
-      isActive: true,
-      color: true,
-      icon: true,
-    },
-  });
-  return new Map(rows.map((r) => [r.id, r]));
+  const [rows, activites] = await Promise.all([
+    db.folder.findMany({
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        parentId: true,
+        activityId: true,
+        isDefault: true,
+        isActive: true,
+        color: true,
+        icon: true,
+      },
+    }),
+    db.activity.findMany({
+      select: { id: true, name: true, slug: true, color: true },
+    }),
+  ]);
+  const tree: FolderTree = new Map(rows.map((r) => [r.id, r]));
+  tree.activites = new Map(activites.map((a) => [a.id, a]));
+  return tree;
 }
 
 /** La chaîne des dossiers, RACINE EN PREMIER, le dossier lui-même en dernier. */
@@ -172,12 +193,44 @@ export type DossierPresentation = {
   icon: string | null;
   /** Les identifiants de la chaîne, Général exclu, du premier niveau au dossier. */
   chainIds: string[];
+  /** L'activité, quand ce qu'on présente en a une : `color` est alors la sienne. */
+  activite?: { id: string; name: string };
 };
 
+/**
+ * Ce qu'on montre d'un RANGEMENT : son nom, son chemin, sa couleur, son icône.
+ *
+ * LA COULEUR SUIT L'ACTIVITÉ (M36.11). Dès que ce qu'on présente a une
+ * activité — celle qu'on passe (un sujet, une tâche, même sans dossier), sinon
+ * celle du dossier —, la couleur est celle de l'activité, le chemin se lit
+ * « Activité › Dossier », l'icône est celle du dossier (aucune sans dossier),
+ * et `topId` est l'activité : c'est par elle qu'on regroupe. La couleur d'un
+ * dossier ne sert plus qu'à ce qui n'a pas d'activité : l'ancien arbre, où
+ * elle est celle du premier niveau.
+ */
 export function presentationDe(
   tree: FolderTree,
   id: string | null | undefined,
+  activityId?: string | null,
 ): DossierPresentation | null {
+  const range = id ? (tree.get(id) ?? null) : null;
+  const activite = tree.activites?.get(activityId ?? range?.activityId ?? "");
+  if (activite) {
+    // Un dossier d'une AUTRE activité ne se montre pas : la base ne le permet
+    // pas, la projection ne l'invente pas.
+    const dossier = range?.activityId === activite.id ? range : null;
+    return {
+      id: dossier?.id ?? activite.id,
+      name: dossier?.name ?? activite.name,
+      path: dossier ? `${activite.name} › ${dossier.name}` : activite.name,
+      topId: activite.id,
+      slug: activite.slug,
+      color: activite.color,
+      icon: dossier?.icon ?? null,
+      chainIds: dossier ? [dossier.id] : [],
+      activite: { id: activite.id, name: activite.name },
+    };
+  }
   if (!id) return null;
   const chaine = chaineDe(tree, id).filter((f) => !f.isDefault);
   const dossier = chaine[chaine.length - 1];

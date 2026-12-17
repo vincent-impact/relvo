@@ -34,7 +34,7 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lira avec M36.6, l'échange avec M36.10, voir « Écarts » |
 | M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | 🟡 sur la branche [proposé] — le domaine et ses tests ; la feuille `A-Supprimer` est M45.8, voir « Écarts » |
 | M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ |
-| M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | ⬜ |
+| M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | 🟡 sur la branche — la projection commune, les listes qui la lisent, la palette du rendu ; la couleur des dossiers de l'ancien arbre part avec lui (M37.8), voir « Écarts » |
 | M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | ⬜ **[ouvert]** — la liste des métiers, leurs dossiers, la palette des couleurs |
 | M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ⬜ **[ouvert]** |
 
@@ -120,6 +120,16 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 - **La correction du dirigeant l'emporte pour de bon** (M36.7) : après elle, Relvo ne pose
   plus rien sur ce contact, même une activité nouvelle. `Contact.default_folder_id` reste en
   place pour l'ancien arbre ; M37 le lit pour ranger.
+- **« Aucune couleur de dossier ne subsiste » se tient en deux temps** (M36.11). Dès
+  maintenant, tout ce qui a une activité en porte la couleur — sujets, tâches, puces et fil
+  d'une conversation, Calendrier, brief. La couleur d'un dossier ne sert plus qu'aux comptes
+  sans activité ; sa colonne et sa palette partent avec l'ancien arbre (M37.8). Rien n'a pu
+  être vu à l'écran : aucun compte local n'a d'activité avant la migration (M37).
+- **La palette du rendu complète celle du design system** (M36.11) : les trois teintes
+  posées avec le rendu Verre deviennent huit, celles de la planche `B-Activite-2`, sous leurs
+  noms du design system (sarcelle, bleu, ocre, rose, ardoise, brun, cyan, olive). Elle reste
+  à confirmer avec M36.12. Une couleur d'activité n'est jamais un texte : les écrans d'avant,
+  qui écrivaient le nom d'un dossier à sa couleur, l'écrivent à l'encre pour une activité.
 - **Deux activités ne portent pas le même nom** (M36.1) — l'étude ne le dit pas. Repris de la
   règle des dossiers (M23.1) : Relvo et l'utilisateur désignent une activité par son nom.
 

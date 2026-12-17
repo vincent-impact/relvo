@@ -76,7 +76,10 @@ deux textes ont leur teinte (`--bandeau-texte`, `--bandeau-action`), qui ne sert
 Une activité porte une couleur ; ses dossiers, ses sujets et ses tâches l'héritent. La couleur
 vient **de l'activité, jamais du dossier**, qui se reconnaît à son icône.
 
-Trois couleurs existent : `--activite-sarcelle`, `--activite-rose`, `--activite-bleu`. **Une
+La palette, dans l'ordre où elle se propose : `--activite-sarcelle`, `--activite-bleu`,
+`--activite-ocre`, `--activite-rose`, `--activite-ardoise`, `--activite-brun`,
+`--activite-cyan`, `--activite-olive`. Le domaine stocke la clé de l'activité, le rendu la
+traduit (`lib/activites.ts`), et un test tient les deux inventaires ensemble. **Une
 couleur d'activité est un aplat, un liseré, un point ou une icône — jamais un texte** : aucune
 ne tient 4,5:1 sur le fond. Une étiquette d'activité est la couleur très éclaircie, et son texte
 est à l'encre. **Aucune activité n'est violette** : le violet se touche.

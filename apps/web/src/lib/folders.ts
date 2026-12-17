@@ -14,6 +14,7 @@ import {
   Users,
   Wrench,
 } from "@/components/shared/picto";
+import { couleurActivite, estCouleurDActivite } from "@/lib/activites";
 
 // Présentation des domaines (« domaines de la mémoire de Relvo ») : couleur de
 // rail/icône et glyphe (Direction B, règle « colour = domain »).
@@ -83,14 +84,23 @@ const BY_SLUG: Record<string, { color: string; icon: Picto }> = {
 
 const FALLBACK = { color: "var(--domaine-neutre)", icon: Folder };
 
-/** La variante TEXTE d'une couleur de bande : `var(--domaine-x)` → `var(--domaine-x-texte)`. */
+/**
+ * La variante TEXTE d'une couleur de bande : `var(--domaine-x)` →
+ * `var(--domaine-x-texte)`. Une couleur d'ACTIVITÉ n'est jamais un texte
+ * (`01-tokens.md`) : son nom s'écrit à l'encre.
+ */
 export function folderTextColor(color: string): string {
+  if (estCouleurDActivite(color)) return "var(--encre)";
   return color.replace(/^var\((--domaine-[a-z]+)\)$/, "var($1-texte)");
 }
 
-/** Couleur résolue depuis une clé de palette (ou null si inconnue/absente). */
+/**
+ * Couleur résolue depuis une clé de palette (ou null si inconnue/absente). Une
+ * clé que la palette des dossiers n'a pas est une couleur d'ACTIVITÉ (M36.11) :
+ * ce qu'on présente a une activité, et sa couleur est la sienne.
+ */
 export function folderColorFromKey(key?: string | null): string | null {
-  return key ? (COLOR_BY_KEY[key] ?? null) : null;
+  return key ? (COLOR_BY_KEY[key] ?? couleurActivite(key)) : null;
 }
 
 type FolderLike = {

@@ -63,8 +63,13 @@ const tokensAttendus = [
   "--bandeau-action",
   // les activités
   "--activite-sarcelle",
-  "--activite-rose",
   "--activite-bleu",
+  "--activite-ocre",
+  "--activite-rose",
+  "--activite-ardoise",
+  "--activite-brun",
+  "--activite-cyan",
+  "--activite-olive",
   // les états
   "--urgent",
   "--urgent-texte",

@@ -706,6 +706,8 @@ export type ConversationListItem = {
     title: string;
     folderSlug: string | null;
     folderColor: string | null;
+    /** Transitoire : l'activité du sujet, lue puis retirée par `avecSujetsEtNoms`. */
+    activityId?: string | null;
   }[];
   /** Ce qu'elle est : avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
   genre: "personne" | "groupe" | "fil";
@@ -747,7 +749,13 @@ const CONVERSATION_ITEM_INCLUDE = {
   subjects: {
     select: {
       subject: {
-        select: { id: true, title: true, status: true, folderId: true },
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          folderId: true,
+          activityId: true,
+        },
       },
     },
   },
@@ -896,9 +904,10 @@ async function avecSujetsEtNoms(
     for (const it of items) {
       it.sujets = it.sujets.map((s) => {
         // `folderSlug` porte encore l'identifiant du dossier (`toConversationListItem`).
-        const p = presentationDe(tree, s.folderSlug);
+        const { activityId, ...sujet } = s;
+        const p = presentationDe(tree, s.folderSlug, activityId);
         return {
-          ...s,
+          ...sujet,
           folderSlug: p?.slug ?? null,
           folderColor: p?.color ?? null,
         };
@@ -973,6 +982,8 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
         id: s.subject.id,
         title: s.subject.title,
         folderSlug: s.subject.folderId,
+        // L'activité du sujet, le temps de poser sa couleur (M36.11).
+        activityId: s.subject.activityId,
         folderColor: null,
       })),
     genre:
@@ -1409,6 +1420,7 @@ const CONVERSATION_MESSAGE_INCLUDE = {
       id: true,
       reference: true,
       title: true,
+      activityId: true,
       folder: { select: { id: true } },
     },
   },
@@ -1530,8 +1542,12 @@ export async function getConversationThread(
 
   const tree = await loadFolderTree(db);
   // Le chemin du dossier et la couleur de son premier niveau (M23.4).
-  const dossierDe = (f: { id: string } | null): DossierDuFil => {
-    const p = presentationDe(tree, f?.id);
+  // … ou la couleur de l'activité du sujet, dossier ou non (M36.11).
+  const dossierDe = (
+    f: { id: string } | null,
+    activityId?: string | null,
+  ): DossierDuFil => {
+    const p = presentationDe(tree, f?.id, activityId);
     return p
       ? { name: p.path, slug: p.slug, color: p.color, icon: p.icon }
       : null;
@@ -1646,7 +1662,7 @@ export async function getConversationThread(
             id: m.subject.id,
             reference: m.subject.reference,
             title: m.subject.title,
-            folder: dossierDe(m.subject.folder),
+            folder: dossierDe(m.subject.folder, m.subject.activityId),
           }
         : null,
       attachments: m.attachments.map(pieceDeFil),

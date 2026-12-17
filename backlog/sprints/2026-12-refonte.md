@@ -278,3 +278,15 @@ boîte quand elle n'en sert qu'une — une fois, journalisé ; vu sur deux boît
 porte les deux. Le dirigeant donne le jeu entier et sa version l'emporte. Le lien se lit dans
 les deux sens, suit une fonte de fiches et la suppression d'une activité. Quatorze tests ;
 `02` porte la règle.
+
+### 2026-12-17 — M36.11 : les couleurs suivent l'activité
+
+La projection que toutes les listes lisent (`presentationDe`) prend la couleur de l'activité
+dès que ce qu'elle présente en a une : un sujet rangé ou non, une tâche avec ou sans sujet,
+les puces et le fil d'une conversation, le Calendrier, le brief. Le chemin se lit « Activité ›
+Dossier », l'icône est celle du dossier. Côté rendu, la palette des activités du design system
+passe de trois teintes à huit (planche `B-Activite-2`), traduite depuis les clés du domaine
+(`lib/activites.ts`) ; un test tient ensemble le domaine, la traduction et la feuille de
+style. Six tests en base, six côté application ; `02`, `01-tokens.md` et `DESIGN.md` à jour.
+
+Non vu à l'écran : aucun compte local n'a d'activité avant la migration (M37).

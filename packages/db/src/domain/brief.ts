@@ -289,11 +289,17 @@ export async function getSubjectsAwaitingUser(
           priority: true,
           contactIds: true,
           folderId: true,
+          activityId: true,
         },
       },
     },
   });
   const tree = await loadFolderTree(db);
+  // La couleur suit l'activité du sujet (M36.11).
+  const rangementDe = (s: {
+    folderId: string | null;
+    activityId: string | null;
+  }) => presentationDe(tree, s.folderId, s.activityId);
 
   const bySubject = new Map<string, (typeof tasks)[number]>();
   for (const t of tasks) {
@@ -367,9 +373,9 @@ export async function getSubjectsAwaitingUser(
     contactName: nameOf.get(t.subject!.contactIds[0] ?? "") ?? null,
     contactCompany: companyOf.get(t.subject!.contactIds[0] ?? "") ?? null,
     // Le chemin du dossier et la couleur de son premier niveau (M23.4).
-    folderName: presentationDe(tree, t.subject!.folderId)?.path ?? null,
-    folderSlug: presentationDe(tree, t.subject!.folderId)?.slug ?? null,
-    folderColor: presentationDe(tree, t.subject!.folderId)?.color ?? null,
+    folderName: rangementDe(t.subject!)?.path ?? null,
+    folderSlug: rangementDe(t.subject!)?.slug ?? null,
+    folderColor: rangementDe(t.subject!)?.color ?? null,
   }));
   const deConversation: AwaitingSubject[] = [...parConversation.values()].map(
     (t) => ({

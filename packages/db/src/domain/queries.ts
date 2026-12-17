@@ -303,6 +303,7 @@ export async function enrichTasks(
         priority: true,
         contactIds: true,
         folderId: true,
+        activityId: true,
       },
     }),
     loadFolderTree(db),
@@ -341,7 +342,13 @@ export async function enrichTasks(
       ? convById.get(task.conversationId)
       : undefined;
     const firstContactId = s?.contactIds[0];
-    const dossier = presentationDe(tree, s?.folderId);
+    // La couleur suit l'activité (M36.11) : celle du sujet, sinon celle de la
+    // tâche — une tâche sans sujet a la sienne.
+    const dossier = presentationDe(
+      tree,
+      s?.folderId,
+      s?.activityId ?? task.activityId,
+    );
     return {
       task,
       subjectId: task.subjectId,
@@ -472,7 +479,7 @@ export async function enrichSubjects(
   const nameById = new Map(contacts.map((c) => [c.id, contactDisplayName(c)]));
 
   return subjects.map((subject) => {
-    const folder = presentationDe(tree, subject.folderId);
+    const folder = presentationDe(tree, subject.folderId, subject.activityId);
     const subTasks = tasks.filter((t) => t.subjectId === subject.id);
     const openTasks = subTasks.filter((t) => t.status === TaskStatus.open);
     const aiOpenTasks = openTasks.filter((t) => t.sourceActor === Actor.ai);

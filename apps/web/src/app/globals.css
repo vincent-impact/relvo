@@ -59,8 +59,13 @@
 
   /* Les activités : la couleur d'une tranche, d'un liseré, d'un point. */
   --color-activite-sarcelle: var(--activite-sarcelle);
-  --color-activite-rose: var(--activite-rose);
   --color-activite-bleu: var(--activite-bleu);
+  --color-activite-ocre: var(--activite-ocre);
+  --color-activite-rose: var(--activite-rose);
+  --color-activite-ardoise: var(--activite-ardoise);
+  --color-activite-brun: var(--activite-brun);
+  --color-activite-cyan: var(--activite-cyan);
+  --color-activite-olive: var(--activite-olive);
   /* Ancien nom, même rôle : le fond du bloc de Relvo. */
   --color-relvo-bg: var(--relvo-pale);
 
@@ -217,12 +222,18 @@
   --bandeau-action: #cfc8ff; /* « Annuler » */
 
   /* ── Les activités : la couleur vient de l'activité, jamais du dossier.
-     Les trois des planches ; la palette proposée à l'utilisateur reste à
-     fixer. Une couleur d'activité est une tranche, un liseré, un point —
-     jamais un texte. ──────────────────────────────────────────────────────── */
+     La palette de la planche `B-Activite-2`, dans l'ordre où elle se
+     propose ; les clés stockées se traduisent dans `lib/activites.ts`. Une
+     couleur d'activité est une tranche, un liseré, un point — jamais un
+     texte. Aucune n'est violette. ─────────────────────────────────────────── */
   --activite-sarcelle: #0f9f8f;
-  --activite-rose: #c2417a;
   --activite-bleu: #2f6fde;
+  --activite-ocre: #c98a00;
+  --activite-rose: #c2417a;
+  --activite-ardoise: #5b6b8c;
+  --activite-brun: #8a5a3c;
+  --activite-cyan: #1b8fb8;
+  --activite-olive: #6e8b1f;
 
   /* ── Les états : le plein, puis le fond et le texte d'une étiquette ─────── */
   --urgent: #b3261e; /* en retard, urgent, un geste qui efface — jamais « arrivé » */

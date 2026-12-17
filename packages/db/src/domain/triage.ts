@@ -155,6 +155,7 @@ export async function getSenderProfile(
               waitingForReply: true,
               lastActivityAt: true,
               folderId: true,
+              activityId: true,
             },
           },
         },
@@ -177,7 +178,7 @@ export async function getSenderProfile(
   // Le dossier habituel, par son chemin (M23.5).
   const parDomaine = new Map<string, number>();
   for (const s of sujets.values()) {
-    const chemin = presentationDe(tree, s.folderId)?.path;
+    const chemin = presentationDe(tree, s.folderId, s.activityId)?.path;
     if (chemin) parDomaine.set(chemin, (parDomaine.get(chemin) ?? 0) + 1);
   }
   const domaineHabituel =
