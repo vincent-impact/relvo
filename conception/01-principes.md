@@ -113,8 +113,8 @@ Moi / Relvo / Externe structure la lecture de l'activité dans toute la platefor
 
 Le journal n'est pas un mécanisme technique de traçabilité : c'est ce qui permet à l'utilisateur
 de **comprendre d'un coup d'œil qui agit dans son système**. Il n'a pas d'écran à lui : il
-nourrit ce qui se lit ailleurs — les dernières nouvelles de l'accueil, ce qui a bougé dans un
-sujet, la source d'une tâche — et garde la trace des décisions prises sur un sujet.
+nourrit ce qui se lit ailleurs — ce qui a bougé dans un sujet, la source d'une tâche — et garde
+la trace des décisions prises sur un sujet.
 
 ## 8. Les Dossiers sont la mémoire de Relvo
 
@@ -196,19 +196,17 @@ SaaS de bureau — une barre latérale leur est étrangère. En revanche, ils di
 quotidiennement avec un assistant. On n'a donc rien à leur apprendre : l'app **est** une
 conversation, augmentée de vues structurées quand on veut creuser.
 
-### L'accueil est un brief, pas un chat
+### L'accueil dit ce qu'il y a à faire
 
-La page d'atterrissage répond à « qu'est-ce qui m'attend ? » en trente secondes, en **quatre
-zones**, dans cet ordre : les **dernières nouvelles** de Relvo — ce qu'il a fait depuis la
-dernière visite, et ce qu'il attend de l'utilisateur —, l'**activité** des sept derniers jours en
-trois chiffres, les **tâches du jour**, et les **sujets en attente** d'une réponse ou d'une
-décision. C'est le **premier tour de parole de Relvo**, rendu en cartes — pas une page muette, et
-pas non plus un chat vide qui attendrait une question. Les nouvelles vivent dans le header, dans
-la voix de Relvo ; elles portent un résumé et **au plus deux suggestions**, qui ouvrent
-l'échange, jamais une liste de raccourcis. Chaque zone est une porte vers une vue ; l'accueil ne
-duplique aucune vue et ne porte pas de barre d'indicateurs. La page des tâches est le
-**Calendrier**. Le brief est aussi **poussé** : une notification à l'heure d'ouverture, avec les
-compteurs du jour — « deux réponses attendues, une urgence ». Un calcul, aucune génération.
+La page d'atterrissage répond à « qu'est-ce qui m'attend ? » d'un coup d'œil : la date, un
+bonjour, puis **trois cases chiffrées** — **Aujourd'hui**, **À faire**, **En retard** — qui
+ouvrent chacune sa liste, **une seule à la fois**. « Aujourd'hui » montre la semaine et les
+tâches du jour choisi ; « À faire », les tâches sans date ; « En retard », celles dont la date
+est passée. Chaque case compte ce que sa liste montre, et une tâche s'y lit comme partout.
+« Ajouter une tâche » est la première ligne des listes où l'on en pose une. **L'accueil est la
+page des tâches** : rien d'autre ne s'y montre, et ce que Relvo a à dire passe par son bouton,
+au centre du dock. Le jour est aussi **poussé** : une notification à l'heure d'ouverture, avec
+les compteurs du jour — « deux réponses attendues, une urgence ». Un calcul, aucune génération.
 
 ### Quatre vues, un centre
 
@@ -397,13 +395,11 @@ mot dit ce que le geste fait vraiment.
 
 **Disposition**
 
-34. L'**accueil est un brief en quatre zones** — dernières nouvelles, activité, tâches du jour,
-    sujets en attente — qui ne duplique aucune vue et ne porte aucune barre d'indicateurs. Le
-    **Calendrier** est la page des tâches.
+34. *Périmé — voir le n° 43.*
 35. *Périmé — voir le n° 40.*
 36. **Relvo parle en premier** : ce qu'il attend de l'utilisateur est une `RelvoQuestion`
-    persistée, qui porte le badge du bouton, la notification et la ligne de l'accueil. Le
-    dialogue reste éphémère ; les questions et leurs réponses persistent.
+    persistée, qui porte le badge du bouton et la notification. Le dialogue reste éphémère ;
+    les questions et leurs réponses persistent.
 37. **Deux familles de chiffres, jamais mêlées** : ce que Relvo a fait (cumulatif) et où en est
     l'utilisateur (flux). Aucun « temps gagné » estimé, nulle part.
 38. **L'usage d'inférence se montre en pourcentage du plafond, jamais en euros.**
@@ -425,3 +421,6 @@ mot dit ce que le geste fait vraiment.
     **« Général »**, qui les porte, est auto-créé, **purement documentaire**, **non
     supprimable**, et ne contient **jamais** de sujet. Tant qu'un sujet n'a pas d'activité, ce
     sont les instructions de la chaîne de ses dossiers qui tiennent ce rôle.
+43. L'**accueil est la page des tâches** : trois cases chiffrées — Aujourd'hui, À faire, En
+    retard —, **une seule liste à la fois**. Chaque case compte ce que sa liste montre. Il ne
+    porte rien d'autre : ce que Relvo a à dire passe par son bouton.

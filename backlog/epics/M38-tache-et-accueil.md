@@ -33,7 +33,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.2  | **Une tâche, une action** : dérivée de son état — ouvrir le message, décider, répondre ; aucune pour une tâche ajoutée à la main. Après le choix dans la conversation, elle devient « Répondre » | La règle est une fonction pure, testée sur les quatre cas | 🟡 sur la branche — la règle (`domain/tache-action.ts`), la tâche enrichie qui la porte ; la ligne la montre avec M38.1, la feuille avec M38.3 |
 | M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | 🟡 sur la branche — `TaskSheet` récrit en feuille du bas, le bloc date et heure (`tache-date-heure.tsx`) avec son calendrier et ses molettes, l'hôte unique de la feuille ; vérifié à l'écran contre les planches de la feuille (ouverte, date, heure, sans date, supprimée) ; « Nouvelle » est M38.4 ; voir « Écarts » |
 | M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | 🟡 sur la branche — la feuille « Nouvelle tâche » (`nouvelle-tache.tsx`) d'après `V-Tache-Feuille-Nouvelle`, la règle (`lib/tache-nouvelle.ts`) et ce que le domaine propose (`activitesPourUneTache`) ; les trois règles testées et vérifiées à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
-| M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | ⬜ |
+| M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | 🟡 |
 | M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | ⬜ |
 | M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | ⬜ |
 | M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | ⬜ |
@@ -104,3 +104,26 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 - **Pas de mise au point d'office sur l'intitulé** (M38.4) : dans une feuille du bas, le clavier
   d'un téléphone la recouvre en s'ouvrant. La planche dessine le champ cerclé de violet ; il
   l'est, au repos comme au toucher.
+- **L'accueil ne montre plus que les tâches** (M38.5), comme l'étude et les planches `V-*` :
+  les dernières nouvelles, l'activité sur sept jours, « en attente de vous », la carte de la
+  lecture du courrier et l'invitation aux notifications en sortent. Les notifications se règlent
+  dans la page Assistant ; l'avancement d'une lecture se lit dans son échange, par le bouton de
+  Relvo. L'**invariant n° 34** est périmé, le **n° 43** le remplace ; le **n° 36** est corrigé
+  en place — une question de Relvo porte le badge du bouton et la notification, plus « la ligne
+  de l'accueil » : l'étude ne le listait pas parmi les invariants touchés.
+- **Ce que le domaine calcule encore sans que rien ne le lise** (M38.5) : les dernières
+  nouvelles, l'activité sur sept jours, les suggestions, les sujets en attente et le dernier
+  passage sur l'accueil (`domain/brief.ts`, la colonne du compte). Ils ne sont ni retirés ni
+  remis ailleurs : l'étude ne dit pas où va « en attente de vous », et c'est au dirigeant de le
+  dire. Seuls les compteurs du matin gardent un lecteur, la notification.
+- **Le salut connaît l'heure** (M38.5) : « Bonsoir » à partir de dix-huit heures, comme avant ;
+  l'item et les planches écrivent « Bonjour ».
+- **La semaine et le mois ne sont pas encore ceux des planches** (M38.5) : sous « Aujourd'hui »,
+  la semaine reste le rail d'avant et un lien « Mois » mène à la page Calendrier, qui montre en
+  semaine la pièce même de l'accueil — jusqu'à M38.6, qui porte le calendrier sur l'accueil et
+  retire la page.
+- **« À faire » et « En retard » gardent leurs listes d'avant** (M38.5) : trente tâches puis
+  « N autres tâches… », cinquante retards au plus — la case « En retard » compte donc ces
+  cinquante-là, ce que sa liste montre. Les sous-titres, l'ordre et le plafond sont M38.7.
+- **La progression de la semaine et la carte « Reliez votre première boîte »** ne sont pas sur
+  l'accueil (M38.5) : elles attendent M47 et M46 (M38.10, M38.11).

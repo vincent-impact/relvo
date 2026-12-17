@@ -74,10 +74,9 @@ Deux invariants gouvernent chaque écran. Ils ne sont pas négociables, ils orie
    l'**échange** avec Relvo, une surface plein écran atteinte depuis le **bouton central du
    dock**, présent au même endroit sur toutes les pages. Les écrans structurés sont des
    *destinations* où l'on creuse — pas le centre de gravité.
-2. **Mobile-first, agent au centre.** L'**Accueil** est un **brief** en quatre zones, dans cet
-   ordre : *Dernières nouvelles* (dans la voix de Relvo, avec sa question en attente), *Activité*,
-   *Aujourd'hui*, *En attente de vous*. Il ne duplique aucune vue et ne porte aucune barre
-   d'indicateurs. La page des **tâches** est le **Calendrier**.
+2. **Mobile-first, agent au centre.** L'**Accueil** est la page des **tâches** : la date, un
+   bonjour, trois cases chiffrées — *Aujourd'hui*, *À faire*, *En retard* — et une seule liste
+   à la fois. Rien d'autre ne s'y montre : ce que Relvo a à dire passe par son bouton.
 
 **La disposition est tranchée** et ne se rouvre pas dans une direction artistique :
 
@@ -91,7 +90,7 @@ Deux invariants gouvernent chaque écran. Ils ne sont pas négociables, ils orie
   central, le composer n'existe que dans l'échange et dans une conversation, où il prend la
   place du dock.
 - **Relvo parle en premier** : ce qu'il attend de l'utilisateur est une question persistée, qui
-  porte le badge du bouton, la notification et la ligne de l'accueil ; elle se répond dans
+  porte le badge du bouton et la notification ; elle se répond dans
   l'échange, par un formulaire.
 
 Une direction qui veut contester un de ces points le fait **explicitement**, par une entrée du
@@ -225,12 +224,11 @@ voici les pièces **signature**, celles qui portent l'identité :
 **Le chrome**
 - Le **dock** noir flottant à cinq places et le **bouton Relvo** en son centre — l'élément
   signature du produit.
-- Le **ciel** du header et, sur l'accueil, le **bloc des nouvelles** dans la voix de Relvo.
+- Le **ciel** du header, et l'accueil **sans ciel** : la date, un bonjour, trois cases chiffrées.
 
 **Les lignes et les cartes — réutilisées dans les écrans ET dans l'échange**
 - La **ligne de sujet** : bande de dossier, chemin du dossier, titre, qui attend quoi, depuis quand.
   **Le composant le plus important du produit.**
-- La **carte d'attente** : contact, enjeu, geste, à feuilleter sur l'accueil.
 - La **tâche** : présentation unique partout — horaire en condensé à gauche, titre, sujet, case
   ronde quand elle se coche.
 - L'**indicateur** cerclé quand il est actif, contextuel par page : tâches sur le Calendrier,
@@ -255,7 +253,7 @@ voici les pièces **signature**, celles qui portent l'identité :
 
 | Figé | Libre — le terrain de jeu d'une direction |
 |---|---|
-| La disposition : cinq places, Relvo au centre, la page Paramètres, accueil en brief, Calendrier | Hauteur du header, forme des chiffres, anatomie d'une ligne, ce qu'une zone montre en premier |
+| La disposition : cinq places, Relvo au centre, la page Paramètres, l'accueil en trois cases | Hauteur du header, forme des chiffres, anatomie d'une ligne, ce qu'une zone montre en premier |
 | Le violet de Relvo pour ce qui se touche, le contraste du texte à 4,5:1, la zone de toucher de 44 px | Le fond, la matière, la typographie, la densité |
 | Les rôles sémantiques de couleur (Moi / Relvo / Externe, urgent, validé, en attente) et le violet livrée et voix | Température et saturation des teintes, la palette de domaines |
 | Le bouton Relvo, seul objet coloré du dock, dans son axe, le dock soulevé autour | Sa matière, tant qu'elle reste plate |
@@ -276,7 +274,7 @@ voici les pièces **signature**, celles qui portent l'identité :
 - **L'application elle-même**, avec le compte de démonstration : les captures du point zéro, au
   format téléphone, en mode sombre émulé — l'iPhone du dirigeant est en mode sombre et l'app est
   claire seulement, c'est là que les dérives se voient.
-- **Trois écrans héros** d'abord — **Accueil** (la vitrine de l'identité et la voix de Relvo),
+- **Trois écrans héros** d'abord — **Accueil** (la vitrine de l'identité, la ligne d'une tâche),
   **Sujets** (la ligne de sujet, brique centrale), **Échange** (l'âme agent) — puis **tous les
   écrans** : une direction qui ne tient pas sur les trois premiers ne tiendra pas ailleurs, et
   une direction validée sur trois écrans se vérifie sur les seize autres.

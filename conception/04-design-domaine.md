@@ -505,8 +505,8 @@ récentes d'abord ; poser une date en fait sortir la tâche. Un rendez-vous du j
 
 **Une tâche sans sujet se situe par la personne de sa conversation** : là où une tâche nomme son
 sujet, elle nomme son contact — sa fiche, sinon le nom de la conversation. Rien ne la signale
-comme incomplète. Le brief de l'accueil la
-compte comme les autres, et ce qui attend une réponse sans sujet attend dans sa conversation.
+comme incomplète. L'accueil la compte et la montre comme les autres, et ce qui attend une
+réponse sans sujet attend dans sa conversation.
 
 **Sa feuille ne modifie que le titre, la date et l'heure**, et chaque changement s'enregistre
 aussitôt. Le reste se lit : où elle se range — l'activité, le dossier, le sujet —, ce que Relvo
@@ -727,7 +727,7 @@ main et du rattrapage, avec pour portée le contact, le dossier, le sujet ou le 
 concerne. Elle devient **répondue** quand l'utilisateur y répond — sur la fiche, ou dans
 l'échange par le formulaire —, la réponse étant écrite dans la fiche, dans l'objet du compte ou
 dans une instruction, dans la même transaction ; ou **écartée** d'un geste. Tant qu'une question
-est ouverte, le bouton Relvo porte un badge et l'accueil la montre. Une question écartée n'est
+est ouverte, le bouton Relvo porte un badge. Une question écartée n'est
 pas reposée. Une question n'entre jamais dans l'agenda.
 
 ### KnowledgeDocument

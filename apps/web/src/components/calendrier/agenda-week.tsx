@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -21,8 +23,11 @@ import type { TaskItemData } from "@/lib/task-item-data";
 import { updateTaskAction } from "@/server/actions/tasks";
 import { folderVisual } from "@/lib/folders";
 import { cn } from "@/lib/utils";
-import { ZoneHeading } from "@/components/shared/zone-heading";
 import { setSelectedDay } from "@/components/calendrier/selected-day";
+import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { ListeVide } from "@/components/shared/liste-vide";
+import { NouvelleTache } from "@/components/subject/nouvelle-tache";
+import { motDesRestantes, renvoiVersAFaire, restantesDe } from "@/lib/accueil";
 
 // Semainier (Accueil, onglet « Agenda ») — RAIL de jours qui glisse librement de
 // gauche à droite (scroll horizontal natif, sans chevrons), AUJOURD'HUI centré au
@@ -133,11 +138,14 @@ export function AgendaWeek({
   rangeStartKey,
   rangeDays,
   todayKey,
+  aFaire,
 }: {
   initialTasksByDay: WeekData;
   rangeStartKey: string; // 1er jour de la fenêtre (UTC)
   rangeDays: number; // nb de jours couverts par le rail
   todayKey: string;
+  /** Combien de tâches attendent sans date : ce qu'on dit sous une journée vide. */
+  aFaire: number;
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -145,6 +153,7 @@ export function AgendaWeek({
   const [tasksByDay, setTasksByDay] = useState<WeekData>(initialTasksByDay);
   const [selected, setSelected] = useState(todayKey);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [ajout, setAjout] = useState(false);
 
   // Re-synchronise avec le serveur après un `router.refresh` (ex. l'heure d'une
   // tâche modifiée via la modale doit apparaître SANS changer de page). Pattern
@@ -258,12 +267,28 @@ export function AgendaWeek({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
-      <div className="pt-0.5 pb-1.5">
+      <div className="flex flex-col pb-1.5">
+        {/* Le mois du jour choisi ; la vue du mois est encore une page. */}
+        <div className="flex h-11 items-center justify-between px-1">
+          <span className="text-[15px] font-extrabold text-encre first-letter:uppercase">
+            {new Date(`${selectedDesc.key}T00:00:00.000Z`).toLocaleDateString(
+              "fr-FR",
+              { month: "long", year: "numeric", timeZone: "UTC" },
+            )}
+          </span>
+          <Link
+            href="/calendrier?vue=mois"
+            className="flex h-11 items-center gap-0.5 px-1 text-[13px] font-bold text-relvo-texte"
+          >
+            Mois
+            <ChevronRight aria-hidden className="size-4" strokeWidth={2.4} />
+          </Link>
+        </div>
         {/* Rail de jours — glisse librement (scroll horizontal), aujourd'hui
             centré. Chaque jour = zone de dépôt. */}
         <div
           ref={railRef}
-          className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-3 pt-1 pb-2 [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 flex [scrollbar-width:none] gap-1 overflow-x-auto px-3 pt-1 pb-2 [&::-webkit-scrollbar]:hidden"
         >
           {days.map((d) => (
             <DayCell
@@ -287,32 +312,53 @@ export function AgendaWeek({
           ))}
         </div>
 
-        <div className="pt-3">
-          <ZoneHeading
-            label={
-              selectedDesc.isToday ? "Aujourd'hui" : selectedDesc.longLabel
-            }
-            hint={
-              dayTasks.length > 0
-                ? `${dayTasks.filter((t) => t.status !== "done").length} restante${dayTasks.filter((t) => t.status !== "done").length > 1 ? "s" : ""}`
-                : undefined
-            }
-          />
+        {/* Le jour choisi : son nom, ce qu'il reste ; « Ajouter une tâche » en
+            première ligne ; ses tâches. */}
+        <div className="flex items-baseline justify-between px-1 pt-3.5 pb-1.5">
+          <h2 className="text-[13px] leading-[18px] font-extrabold text-secondaire">
+            {selectedDesc.isToday ? "Aujourd'hui" : selectedDesc.longLabel}
+          </h2>
+          {restantesDe(dayTasks) > 0 ? (
+            <span className="text-[12px] leading-[18px] text-secondaire">
+              {motDesRestantes(restantesDe(dayTasks))}
+            </span>
+          ) : null}
         </div>
+        <LigneAjouter onClick={() => setAjout(true)} className="mb-1.5">
+          Ajouter une tâche
+        </LigneAjouter>
         {dayTasks.length === 0 ? (
-          // Le même état vide que l'accueil : une carte, pas un texte nu.
-          <div className="mx-4 rounded-(--rayon-carte) border border-(--filet) bg-white px-4 py-3.5 text-[14px] font-light text-gris shadow-carte">
-            {selectedDesc.isToday
-              ? "Rien de prévu aujourd'hui."
-              : "Rien de prévu ce jour-là."}
-          </div>
+          <ListeVide
+            titre={
+              selectedDesc.isToday
+                ? "Rien de prévu aujourd'hui."
+                : "Rien de prévu ce jour-là."
+            }
+            detail={renvoiVersAFaire(aFaire)}
+          />
         ) : (
-          <ListeDeTaches className="mx-4">
+          <ListeDeTaches>
             {dayTasks.map((t) => (
               <DayTaskRow key={t.id} task={t} onStatusChange={setTaskStatus} />
             ))}
           </ListeDeTaches>
         )}
+        {selectedDesc.isToday ? null : (
+          <button
+            type="button"
+            onClick={() => setSelected(todayKey)}
+            className="mt-1.5 h-11 self-start px-1 text-[14px] font-bold text-relvo-texte"
+          >
+            Revenir à aujourd’hui
+          </button>
+        )}
+        {ajout ? (
+          <NouvelleTache
+            open
+            onOpenChange={setAjout}
+            initial={{ date: selectedDesc.key }}
+          />
+        ) : null}
       </div>
 
       {/* Miniature de drag — TAILLE FIXE (indépendante du texte) : pastille de

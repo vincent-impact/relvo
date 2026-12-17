@@ -139,8 +139,8 @@ describe("Paramètres — le menu latéral ne revient pas", () => {
   });
 
   it("laisse le Calendrier atteignable sans onglet : l'accueil y mène, sa flèche en revient", () => {
-    expect(lire("src/components/home/brief-panels.tsx")).toContain(
-      'href="/calendrier"',
+    expect(lire("src/components/calendrier/agenda-week.tsx")).toContain(
+      'href="/calendrier?vue=mois"',
     );
     expect(lire("src/app/(shell)/(app)/calendrier/page.tsx")).toMatch(
       /<RelvoHeader\s+back="\/"/,

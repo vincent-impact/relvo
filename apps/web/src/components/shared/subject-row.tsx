@@ -39,7 +39,7 @@ export type SubjectRowData = {
   /** Tâches terminées / total → progression. */
   taskDone: number;
   taskTotal: number;
-  /** Suggestions Relvo en attente — utilisé par le brief de l'Accueil (pas la ligne). */
+  /** Suggestions Relvo en attente — la ligne ne les montre pas. */
   suggestionCount: number;
   unreadCount: number;
   waitingForReply: boolean;

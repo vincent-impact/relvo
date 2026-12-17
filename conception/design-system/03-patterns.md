@@ -32,14 +32,14 @@ ouvert** ([`02-composants.md`](02-composants.md), « Rendu et fond »).
 
 L'en-tête est un **ciel** : un dégradé violet, qui porte **une seule rangée** — le titre de la
 page, gros, et à sa droite les boutons propres à la page ; sur un écran poussé, la flèche
-retour précède le titre. Le qualificatif se lit au-dessus (la date sur
-l'accueil, le dossier sur une fiche) ou en dessous, en petites capitales. Un titre long — une
+retour précède le titre. Le qualificatif se lit au-dessus (le dossier sur une fiche) ou en
+dessous, en petites capitales. Un titre long — une
 fiche, une conversation — replie sur deux lignes **à droite de la flèche**, jamais sous elle :
 une rangée de boutons seule au-dessus du titre est un étage de plus sur chaque écran poussé. La
 rangée respire sous la barre d'état du téléphone : collée à l'heure et à la batterie, elle
 étouffe.
 
-Le ciel est court sur une page de liste, un peu plus haut sur l'accueil et sur une fiche dont
+Le ciel est court sur une page de liste, un peu plus haut sur une fiche dont
 il porte la bande du dossier et les onglets, et prend près de la moitié de l'écran sur la
 connexion. **Il ne s'arrête jamais net** : il finit sur le violet clair, et c'est **sous** ce
 qui suit — la première carte, un en-tête de zone, le bloc de Relvo — que le violet s'éteint

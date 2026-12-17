@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeaderSwitch } from "@/components/layout/header-switch";
 import { RelvoHeader } from "@/components/layout/relvo-header";
 import { Screen } from "@/components/layout/screen";
-import { WeekView } from "@/components/calendrier/week-view";
+import { AccueilTaches } from "@/components/home/accueil-taches";
 import {
   PlanningMonth,
   type PlanningCell,
@@ -19,10 +19,11 @@ import { getTenantDb, requireAccountId } from "@/server/auth-context";
 import { loadFolderTree, presentationDe } from "@relvo/db";
 import { calendrierParis, jourDecale, jourParis } from "@relvo/db/temps";
 
-// Calendrier — LA page des tâches (invariant 34), sous un segmented Semaine /
-// Mois posé dans le header, sur la ligne du titre. La vue vit dans l'URL (`?vue=mois`, `?m=AAAA-MM`).
-//  • Semaine : la barre d'indicateurs des tâches (Aujourd'hui · À faire ·
-//    En retard) et le semainier slidable avec drag-and-drop (ex-accueil).
+// Calendrier — la vue du MOIS, tant que l'accueil ne la porte pas (M38.6), sous
+// un segmented Semaine / Mois posé dans le header, sur la ligne du titre. La vue
+// vit dans l'URL (`?vue=mois`, `?m=AAAA-MM`).
+//  • Semaine : les trois cases et leurs listes, la pièce même de l'accueil
+//    (invariant n° 43).
 //  • Mois : la grille pleine largeur, tâches datées colorées par domaine,
 //    drag-and-drop d'un jour à l'autre (ex-/planning).
 //
@@ -78,7 +79,7 @@ async function WeekTabs({ accountId }: { accountId: string }) {
   ]);
 
   return (
-    <WeekView
+    <AccueilTaches
       tasksByDay={tasksByDay}
       rangeStartKey={rangeStart.toISOString().slice(0, 10)}
       rangeDays={rangeDays}

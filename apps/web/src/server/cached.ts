@@ -1,19 +1,12 @@
 import "server-only";
 import { revalidateTag, unstable_cache, updateTag } from "next/cache";
 import {
-  type BriefActivity,
-  type BriefNews,
-  type BriefSuggestion,
   countUnsortedConversations,
   enrichSubjects,
   enrichTasks,
   listSubjectsByStatus,
-  getBriefActivity,
-  getBriefNews,
-  getBriefSuggestions,
   getOverdueTasks,
   getUntriagedTasks,
-  getSubjectsAwaitingUser,
   tenantDb,
   getDefaultFolder,
   listFolderOptions,
@@ -377,72 +370,5 @@ export const cachedFolders = unstable_cache(
     }));
   },
   ["folders-chips", CACHE_V],
-  CACHE,
-);
-
-// ── Le brief de l'accueil (M18, invariant 34) — un calcul, jamais une génération ──
-// Les nouvelles sont bornées par le dernier passage (`sinceISO` dans la clé) ;
-// l'activité et les suggestions par le jour (`dayISO`), comme les tâches.
-
-export type CachedNews = Omit<BriefNews, "since"> & { since: string | null };
-
-export const cachedBriefNews = unstable_cache(
-  async (accountId: string, sinceISO: string | null): Promise<CachedNews> => {
-    const news = await getBriefNews(
-      tenantDb(accountId),
-      sinceISO ? new Date(sinceISO) : null,
-    );
-    return { ...news, since: sinceISO };
-  },
-  ["brief-news", CACHE_V],
-  CACHE,
-);
-
-export const cachedBriefActivity = unstable_cache(
-  (accountId: string, dayISO: string): Promise<BriefActivity> =>
-    getBriefActivity(tenantDb(accountId), new Date(dayISO)),
-  ["brief-activity", CACHE_V],
-  CACHE,
-);
-
-export const cachedBriefSuggestions = unstable_cache(
-  (accountId: string, dayISO: string): Promise<BriefSuggestion[]> =>
-    getBriefSuggestions(tenantDb(accountId), new Date(dayISO)),
-  ["brief-suggestions", CACHE_V],
-  CACHE,
-);
-
-export type CachedAwaitingSubject = {
-  id: string;
-  reference: string;
-  title: string;
-  urgent: boolean;
-  awaiting: "reply" | "decision";
-  /** « YYYY-MM-DD » ou null. */
-  dueDate: string | null;
-  /** ISO. */
-  since: string;
-  contactName: string | null;
-  contactCompany: string | null;
-  folderName: string | null;
-  folderSlug: string | null;
-  folderColor: string | null;
-  /** Ce qui attend n'a pas de sujet : `id` est alors celui de sa conversation. */
-  conversationId: string | null;
-};
-
-export const cachedAwaitingSubjects = unstable_cache(
-  async (accountId: string): Promise<CachedAwaitingSubject[]> => {
-    // Une de plus que l'accueil n'en montre : il sait ainsi s'il y en a d'autres.
-    const rows = await getSubjectsAwaitingUser(tenantDb(accountId), {
-      limit: 6,
-    });
-    return rows.map((r) => ({
-      ...r,
-      dueDate: r.dueDate ? r.dueDate.toISOString().slice(0, 10) : null,
-      since: r.since.toISOString(),
-    }));
-  },
-  ["brief-awaiting", CACHE_V],
   CACHE,
 );

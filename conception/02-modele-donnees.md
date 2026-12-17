@@ -95,10 +95,6 @@ administrateur le rallume : personne n'a d'interrupteur à trouver pour que Relv
 L'utilisateur le règle dans ses préférences ; un administrateur peut le couper à tout moment,
 et l'état ne change jamais que par la méthode du domaine qui le journalise.
 
-Il porte enfin le **dernier passage sur l'accueil**, qui borne « depuis votre dernière
-visite » dans les dernières nouvelles (`05 §11.12`) : le résumé compte ce que le journal a
-enregistré depuis, et l'horodatage avance quand l'accueil est vu.
-
 ## Activité (`Activity`)
 
 Ce que le dirigeant **mène** : une entreprise, un magasin, une association, sa vie
@@ -804,7 +800,7 @@ horodatages de question et de réponse.
 ⚠️ **Une question n'est jamais une tâche.** Elle vit sur la fiche où on y répond et dans
 l'échange, où Relvo la pose en formulaire ; jamais dans l'agenda, où elle serait exactement la
 tâche artificielle que le produit refuse. Tant qu'une question est ouverte, elle porte le badge
-du bouton Relvo et la ligne de l'accueil. La réponse devient un champ de la fiche, un objet du
+du bouton Relvo. La réponse devient un champ de la fiche, un objet du
 compte ou une instruction ; la question elle-même n'est jamais injectée dans les prompts.
 
 ## PushSubscription

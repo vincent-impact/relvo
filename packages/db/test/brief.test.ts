@@ -13,7 +13,7 @@ import {
   visitHome,
 } from "../src/index";
 
-// Le brief de l'accueil est un CALCUL (01 §11, invariant 34) : ce test tient
+// Le brief est un CALCUL (`domain/brief.ts`) : ce test tient
 // les règles écrites dans `domain/brief.ts` — le comptage borné par le dernier
 // passage, l'ordre et le plafond des suggestions, la sélection des sujets qui
 // attendent l'utilisateur, et la fenêtre de visite qui n'avance pas à chaque

@@ -84,12 +84,17 @@ conversation, un contact se rendent en ligne, séparées par un filet, dans une 
 blanche unique (`ListPanel`) posée sur le fond blanc de l'écran. Des cartes empilées avec leurs
 marges et leurs ombres divisent par deux le nombre d'éléments visibles à l'écran — sur un produit
 dont le travail est de *trier*, c'est le mauvais arbitrage. Une ligne pose `data-list-row` sur
-sa racine : c'est ce qui retire le filet de la dernière. **Deux exceptions, voulues.** « En
-attente de vous », sur l'accueil, est une suite de cartes à feuilleter horizontalement, une par
-sujet, parce que chacune porte le contact, l'enjeu, depuis quand, et le geste — ce qu'une ligne
-ne peut pas porter. Et **une tâche est une ligne en verre à elle seule** (`TaskItem`, planche
+sa racine : c'est ce qui retire le filet de la dernière. **Une exception, voulue** : **une
+tâche est une ligne en verre à elle seule** (`TaskItem`, planche
 `V-Tache-Formes`) : elle se coche, se glisse sur un jour, porte son liseré — une suite de
 tâches est une suite de lignes en verre (`ListeDeTaches`), jamais une carte autour.
+
+**Les trois cases de l'accueil sont des onglets, pas des indicateurs** (`CasesDeTaches`,
+planche `V-Jour`). Chacune porte son pictogramme, son chiffre et son mot ; celle qui est
+ouverte est pleine, au violet de Relvo, les deux autres en verre ; « En retard » s'écrit en
+rouge dès qu'il compte. Une seule liste se lit dessous, et la case compte ce que cette liste
+montre. Une liste vide se dit d'une ligne en verre (`ListeVide`) : ce qui est vrai, puis où
+regarder — jamais une illustration.
 
 **Un arbre est une liste dont les lignes s'indentent, dans la même carte unique.** La racine
 en tête de carte, sur le fond enfoncé ; chaque branche décalée d'un cran par niveau, reliée à
@@ -163,7 +168,7 @@ noire ; l'onglet ouvert du dock se lit au violet, à la graisse du mot et au tra
 jamais à un cerclage.
 
 **Le bloc de Relvo est un composant, pas une recette.** `RelvoBlock` est la seule façon de
-rendre la voix de l'agent — les nouvelles de l'accueil, un état vide qui guide, une question,
+rendre la voix de l'agent — un état vide qui guide, une question,
 l'avancement d'une lecture. Trois formes y vivent, qui se consomment telles quelles dans un
 écran comme dans l'échange : la **phrase** (`RelvoSentence`) et son lien fléché ; l'**étape-
 formulaire** (`EtapeFormulaire`) — une question courte, deux à quatre réponses complètes en

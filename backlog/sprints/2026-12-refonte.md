@@ -20,7 +20,8 @@
 > le dirigeant. Restent M37.7 (après M46.9) et M37.8
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
 > en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
-> « Nouvelle tâche » qui propose l'activité (M38.4) ; la suite est l'accueil (M38.5). Le journal ci-dessous dit chaque
+> « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5) ; la
+> suite est le calendrier sous « Aujourd'hui » (M38.6). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -463,4 +464,16 @@ utilisée — celle de la dernière tâche posée à la main. La pastille et le 
 communs aux deux feuilles. Quatre tests d'intégration, six de la règle, trois de rendu.
 Vérifié à l'écran sur la démo avec deux activités d'essai, retirées ensuite : la dernière
 utilisée revient pré-choisie, un sujet fige la rangée, une seule activité la masque.
+
+### 2026-12-17 — M38.5 : l'accueil en trois cases
+
+L'accueil devient la page des tâches, d'après `V-Jour`, `V-AFaire` et `V-Retard` : plus de
+ciel, la date, le salut, trois cases chiffrées — Aujourd'hui, À faire, En retard — et une seule
+liste à la fois, « Ajouter une tâche » en première ligne. Chaque case compte ce que sa liste
+montre (`lib/accueil.ts`). Les quatre zones du brief sortent, avec leurs composants et leur
+cache ; l'invariant n° 34 est périmé, le n° 43 le remplace, le n° 36 est corrigé. La page
+Calendrier montre la même pièce en semaine et garde le mois, jusqu'à M38.6. Cinq tests de la
+règle, trois de rendu ; le cliquet de l'ancien rendu descend de deux fichiers. Vérifié à
+l'écran sur la démo, les trois listes. Ce que le domaine calculait pour le brief reste, sans
+lecteur : à trancher avec le dirigeant (écarts de l'épique).
 

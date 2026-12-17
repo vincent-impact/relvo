@@ -13,13 +13,15 @@ import type { TenantDb } from "../tenant";
 import { countUnsortedConversations } from "./conversations";
 import { EVENT_TYPES } from "./events";
 
-// Le brief de l'accueil (01 §11, invariant 34) — UN CALCUL, JAMAIS UNE
-// GÉNÉRATION. Tout ce qui s'affiche sur l'accueil se compte dans le journal ou
-// se déduit de règles écrites ici ; le modèle ne travaille qu'une fois
-// l'échange ouvert. Quatre zones : les dernières nouvelles (ce que Relvo a fait
-// depuis le dernier passage, et ce qu'il attend), l'activité sur sept jours, les
-// tâches du jour (servies par les requêtes du Calendrier) et les sujets en
-// attente de l'utilisateur.
+// Le brief — UN CALCUL, JAMAIS UNE GÉNÉRATION. Tout se compte dans le journal
+// ou se déduit de règles écrites ici ; le modèle ne travaille qu'une fois
+// l'échange ouvert.
+//
+// ⚠️ L'accueil est la page des tâches (M38.5, invariant n° 43) : il ne lit plus
+// rien d'ici. Seuls les compteurs du matin (`getMorningCounters`) ont un
+// lecteur, la notification. Les dernières nouvelles, l'activité sur sept jours,
+// les suggestions, les sujets en attente et le dernier passage sur l'accueil
+// n'en ont plus : leur sort se décide avec le dirigeant (épique M38, écarts).
 
 /** Ce que Relvo a fait depuis le dernier passage — compté dans le journal. */
 export type BriefNews = {

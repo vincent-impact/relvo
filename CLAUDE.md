@@ -176,7 +176,7 @@ relvo/
 
 > ⚠️ **Cette table décrit la cible** tranchée le 2026-09-20 (`ecarts`, « La disposition
 > générale »), livrée par l'épique **M18**. **En place** : le dock, la page Paramètres, le header, l'accueil
-> en brief, le Calendrier, les Dossiers, l'Usage, les redirections, le badge du bouton
+> des tâches (M38.5), le Calendrier, les Dossiers, l'Usage, les redirections, le badge du bouton
 > Relvo et la `RelvoQuestion` élargie (M10), la notification push — un abonnement par appareil
 > dans Préférences, le brief du matin, les questions nées hors écran et chaque sujet né de la lecture à
 > réception (M12.7, M12.9, M12.10). ⚠️ Le **Bilan** est retiré tant qu'il n'est pas relié au
@@ -185,7 +185,7 @@ relvo/
 
 | Route | Écran | Nav |
 |---|---|---|
-| `/` | **Accueil** — brief en quatre zones : dernières nouvelles (header) · activité · aujourd'hui · en attente de vous | onglet |
+| `/` | **Accueil** — la page des **tâches** (M38.5) : la date, « Bonjour Prénom », puis trois cases chiffrées qui ouvrent chacune sa liste, une seule à la fois — Aujourd'hui (la semaine et les tâches du jour choisi) · À faire (sans date) · En retard ; « Ajouter une tâche » en première ligne ; chaque case compte ce que sa liste montre (`lib/accueil.ts`) ; rien d'autre ne s'y montre | onglet |
 | `/calendrier` | **Calendrier** — la page des **tâches** : indicateurs, semaine ou mois | onglet |
 | `/fil` | **Sujets** — **une page, deux vues** (M28) que l'interrupteur du ciel choisit et que l'appareil retient (`?vue=`, sinon le cookie, sinon Dossiers) : **Sujets**, la liste à plat ; **Dossiers**, l'arbre complet — une carte par dossier de premier niveau, « Sans dossier » en tête, le nom entre, la flèche à droite plie (état retenu sur l'appareil, l'arbre arrive replié), la pastille violette d'un dossier compte ses sujets qui **ont bougé** (nouveaux, ou tâches changées en votre absence — `domain/queries.ts`, `aBouge`), jamais un total ; la dernière ligne d'une branche dépliée est « Ajouter dans <dossier> » (une feuille du bas : un sujet ou un dossier, un nom) ; un sujet ou un dossier se **glisse** dans un autre dossier (maintien au doigt, tirer à la souris ; les interdits dans `lib/arbre-depot.ts` ; un toast annule). Dans les deux vues, un sujet se termine ou part à la corbeille d'un **balayage**, et les indicateurs cliquables agissent de la même façon ; **tous** les sujets sont chargés ; le « + » crée ce que la vue montre | onglet |
 | `/conversations` · `/conversations/[id]` | **Conversations** — **seule surface d'affichage et de réponse** d'un fil. La liste se lit par **rang** (M32.1) : à traiter (une tâche ouverte tient à la conversation) · à classer (toutes les autres) · ignorées — des **totaux**, qui ne tombent pas à la visite ; un sélecteur fin croise le canal, la nature et la présence d'un sujet en cours (`?filtre=`, `?canal=`, `?nature=`, `?sujet=`) ; une ligne porte un badge de couleur par sujet en cours. **La page d'une conversation** (M32) : l'en-tête dit à qui l'on parle, une zone de lecture pose le rang, la nature et l'actualité sur le ciel, puis trois onglets — Fil · Tâches · **Sujets, le seul endroit où l'on affecte** (délier, avec un toast qui annule ; attacher des messages choisis — `domain/affectation.ts`) ; dans le fil, une ligne de couleur longe les messages d'un même sujet, et un e-mail se déplie et se replie ; le composer est celui du fil — absent des onglets Tâches et Sujets, et d'une conversation ignorée | onglet |
