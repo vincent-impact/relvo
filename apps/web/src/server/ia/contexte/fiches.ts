@@ -157,7 +157,9 @@ export function briefCompte(b: BriefCompte): string {
   );
   return [
     `# Aujourd'hui sur le compte`,
-    `Sujets ouverts : ${b.sujetsOuverts} · tâches du jour : ${b.tachesDuJour} · en retard : ${b.tachesEnRetard} · conversations à trier : ${b.conversationsATrier}`,
+    `Sujets ouverts : ${b.sujetsOuverts} · conversations à trier : ${b.conversationsATrier}`,
+    // Les trois cases de l'accueil, puis ce que leurs lignes proposent.
+    `Tâches — aujourd'hui : ${b.tachesDuJour} · à faire, sans date : ${b.tachesSansDate} · en retard : ${b.tachesEnRetard} · à répondre : ${b.reponsesAttendues} · à décider : ${b.decisionsAPrendre}`,
     `Messages reçus : ${b.messagesRecusAujourdhui} aujourd'hui · ${b.messagesRecus7j} sur sept jours`,
     `## Sujets urgents`,
     urgents.length ? urgents.join("\n") : `Aucun.`,

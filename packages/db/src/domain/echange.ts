@@ -27,7 +27,13 @@ import {
 import { deleteActivity } from "./activity-suppression";
 import { deleteFolder, moveFolder } from "./folders";
 import { createNote, deleteNote, updateNote } from "./knowledge";
-import { getKpis } from "./queries";
+import {
+  LISTE_DE_TACHES_MAX,
+  actionsDesTaches,
+  compterLesTaches,
+  getKpis,
+} from "./queries";
+import type { ActionDeTache } from "./tache-action";
 import { formatSubjectReference } from "./reference";
 import { cleNumero } from "./telephone";
 import {
@@ -80,8 +86,13 @@ import {
 export type BriefProjection = {
   sujetsOuverts: number;
   sujetsUrgents: { reference: string; titre: string; enAttente: boolean }[];
+  /** Les trois cases de l'accueil : aujourd'hui, sans date, en retard. */
   tachesDuJour: number;
+  tachesSansDate: number;
   tachesEnRetard: number;
+  /** Les tâches dont l'action est « Répondre », et « Décider » (M38.2). */
+  reponsesAttendues: number;
+  decisionsAPrendre: number;
   conversationsATrier: number;
   /** Messages reçus depuis minuit, heure française. */
   messagesRecusAujourdhui: number;
@@ -111,37 +122,32 @@ export async function getBriefProjection(
   db: TenantDb,
   now: Date = new Date(),
 ): Promise<BriefProjection> {
-  const [kpis, urgents, enRetard, recusAujourdhui, recus7j] = await Promise.all(
-    [
-      getKpis(db, { now }),
-      db.subject.findMany({
-        where: { status: SubjectStatus.open, priority: Priority.urgent },
-        select: { reference: true, title: true, waitingForReply: true },
-        orderBy: { lastActivityAt: "desc" },
-        take: BRIEF_URGENT_MAX,
-      }),
-      db.task.count({
-        where: {
-          status: TaskStatus.open,
-          startDate: { lt: debutDuJourParis(now) },
-        },
-      }),
-      // « Reçu aujourd'hui » commence à minuit à Paris (PITFALLS #55), sur
-      // l'horodatage de réception — pas sur l'instant d'ingestion.
-      db.message.count({
-        where: {
-          direction: MessageDirection.incoming,
-          receivedAt: { gte: instantDebutJourParis(jourParis(now)) },
-        },
-      }),
-      db.message.count({
-        where: {
-          direction: MessageDirection.incoming,
-          receivedAt: { gte: new Date(now.getTime() - 7 * 86_400_000) },
-        },
-      }),
-    ],
-  );
+  const [kpis, urgents, taches, recusAujourdhui, recus7j] = await Promise.all([
+    getKpis(db, { now }),
+    db.subject.findMany({
+      where: { status: SubjectStatus.open, priority: Priority.urgent },
+      select: { reference: true, title: true, waitingForReply: true },
+      orderBy: { lastActivityAt: "desc" },
+      take: BRIEF_URGENT_MAX,
+    }),
+    // Les tâches se comptent comme sur l'accueil, par le même calcul que la
+    // notification du matin (M38.12).
+    compterLesTaches(db, now),
+    // « Reçu aujourd'hui » commence à minuit à Paris (PITFALLS #55), sur
+    // l'horodatage de réception — pas sur l'instant d'ingestion.
+    db.message.count({
+      where: {
+        direction: MessageDirection.incoming,
+        receivedAt: { gte: instantDebutJourParis(jourParis(now)) },
+      },
+    }),
+    db.message.count({
+      where: {
+        direction: MessageDirection.incoming,
+        receivedAt: { gte: new Date(now.getTime() - 7 * 86_400_000) },
+      },
+    }),
+  ]);
   return {
     sujetsOuverts: kpis.openSubjects,
     sujetsUrgents: urgents.map((s) => ({
@@ -149,8 +155,11 @@ export async function getBriefProjection(
       titre: s.title,
       enAttente: s.waitingForReply,
     })),
-    tachesDuJour: kpis.tasksToday,
-    tachesEnRetard: enRetard,
+    tachesDuJour: taches.aujourdhui,
+    tachesSansDate: taches.aFaire,
+    tachesEnRetard: taches.enRetard,
+    reponsesAttendues: taches.aRepondre,
+    decisionsAPrendre: taches.aDecider,
     conversationsATrier: kpis.unsortedConversations,
     messagesRecusAujourdhui: recusAujourdhui,
     messagesRecus7j: recus7j,
@@ -1036,6 +1045,14 @@ export type RechercheTaches = {
   /** `ouvertes` (défaut) ou `faites`. */
   statut?: "ouvertes" | "faites" | null;
   subjectId?: string | null;
+  /** Les tâches d'une activité : celles de ses sujets, et les siennes sans sujet. */
+  activityId?: string | null;
+  /**
+   * Celles qui portent cette action (M38.2) — ce que leur ligne propose :
+   * « Répondre », « Décider », ou seulement « Ouvrir le message ». Ne vaut que
+   * pour des tâches ouvertes : une tâche faite n'a plus d'action.
+   */
+  action?: ActionDeTache | null;
   limite?: number;
 };
 
@@ -1076,12 +1093,27 @@ export async function searchTasks(
     );
   }
   const enRetard = !faites && args.enRetard === true;
+  const parAction = faites ? null : (args.action ?? null);
   const rows = await db.task.findMany({
     where: {
       status: faites ? TaskStatus.done : TaskStatus.open,
       ...(args.subjectId ? { subjectId: args.subjectId } : {}),
       ...(args.type ? { kind: args.type } : {}),
       AND: [
+        ...(args.activityId
+          ? [
+              {
+                OR: [
+                  { activityId: args.activityId },
+                  { subject: { is: { activityId: args.activityId } } },
+                ],
+              },
+            ]
+          : []),
+        // Une tâche posée à la main n'a aucune action.
+        ...(parAction
+          ? [{ NOT: { sourceActor: Actor.user, messageId: null } }]
+          : []),
         ...motsDe(args.recherche).map((mot) => ({
           OR: [{ title: contient(mot) }, { description: contient(mot) }],
         })),
@@ -1099,9 +1131,13 @@ export async function searchTasks(
             { startTime: { sort: "asc", nulls: "last" } },
             { createdAt: "desc" },
           ],
-    take,
+    // L'action se dérive, elle ne se filtre pas en base : on lit large, on
+    // garde celles qui la portent, puis on coupe.
+    take: parAction ? LISTE_DE_TACHES_MAX : take,
   });
-  return rows;
+  if (!parAction) return rows;
+  const actions = await actionsDesTaches(db, rows);
+  return rows.filter((t) => actions.get(t.id) === parAction).slice(0, take);
 }
 
 /** Sujets rendus au plus par une recherche de l'échange. */

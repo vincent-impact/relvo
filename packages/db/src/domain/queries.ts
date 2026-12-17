@@ -345,6 +345,104 @@ export async function resolveSourceConversations(
   return sources;
 }
 
+/** Posée à la main, sans message d'origine : elle n'a aucune action (M38.2). */
+const estManuelle = (task: Pick<Task, "sourceActor" | "messageId">) =>
+  task.sourceActor === Actor.user && !task.messageId;
+
+/** L'action d'une tâche, une fois résolus le fil où elle se répond et son message. */
+function actionDe(
+  task: Pick<Task, "status" | "sourceActor" | "messageId" | "metadata">,
+  repondreDans: string | null,
+  messageDOrigine: string | null,
+): ActionDeTache | null {
+  return actionDeLaTache({
+    ouverte: task.status === TaskStatus.open,
+    manuelle: estManuelle(task),
+    decisionsRestantes: readTaskDecisions(task.metadata).filter(
+      (d) => d.reponse === null,
+    ).length,
+    repondreDans,
+    messageDOrigine,
+  });
+}
+
+/**
+ * L'ACTION de chaque tâche (M38.2), en lot : `taskId → action`. La même
+ * dérivation que `enrichTasks`, sans le reste de la ligne — pour ce qui compte
+ * ou filtre par action (la notification du matin, l'échange) sans rien montrer.
+ */
+export async function actionsDesTaches(
+  db: TenantDb,
+  tasks: readonly Task[],
+): Promise<Map<string, ActionDeTache | null>> {
+  const actions = new Map<string, ActionDeTache | null>();
+  if (tasks.length === 0) return actions;
+  const [replyTargets, sources] = await Promise.all([
+    resolveReplyTargets(db, tasks),
+    resolveSourceConversations(db, tasks),
+  ]);
+  for (const task of tasks) {
+    actions.set(
+      task.id,
+      actionDe(
+        task,
+        replyTargets.get(task.id) ?? null,
+        sources.has(task.id) ? task.messageId : null,
+      ),
+    );
+  }
+  return actions;
+}
+
+/**
+ * CE QUE LES TÂCHES COMPTENT (M38.12) — les trois cases de l'accueil, et ce
+ * qui attend le dirigeant d'après l'action de chaque ligne. Un seul calcul
+ * pour la notification du matin et pour l'échange : ils disent ce que l'écran
+ * montre, parce qu'ils lisent les filtres de ses listes et la règle de son
+ * lien « Répondre › » ou « Décider › ».
+ */
+export type CompteDesTaches = {
+  /** La case « Aujourd'hui » : les tâches ouvertes du jour. */
+  aujourdhui: number;
+  /** La case « À faire » : les tâches ouvertes sans date. */
+  aFaire: number;
+  /** La case « En retard » : les tâches ouvertes dont la date est passée. */
+  enRetard: number;
+  /** Les tâches dont l'action est « Répondre ». */
+  aRepondre: number;
+  /** Les tâches dont l'action est « Décider ». */
+  aDecider: number;
+};
+
+export async function compterLesTaches(
+  db: TenantDb,
+  now: Date = new Date(),
+): Promise<CompteDesTaches> {
+  const { start, next } = dayBounds(now);
+  const ouverte = { status: TaskStatus.open };
+  const [aujourdhui, aFaire, enRetard, quiAgissent] = await Promise.all([
+    db.task.count({
+      where: { ...ouverte, startDate: { gte: start, lt: next } },
+    }),
+    db.task.count({ where: { ...ouverte, startDate: null } }),
+    db.task.count({ where: { ...ouverte, startDate: { lt: start } } }),
+    // Une tâche posée à la main n'a aucune action : inutile de la résoudre.
+    db.task.findMany({
+      where: {
+        ...ouverte,
+        NOT: { sourceActor: Actor.user, messageId: null },
+      },
+    }),
+  ]);
+  let aRepondre = 0;
+  let aDecider = 0;
+  for (const action of (await actionsDesTaches(db, quiAgissent)).values()) {
+    if (action === "repondre") aRepondre += 1;
+    else if (action === "decider") aDecider += 1;
+  }
+  return { aujourdhui, aFaire, enRetard, aRepondre, aDecider };
+}
+
 export async function enrichTasks(
   db: TenantDb,
   tasks: Task[],
@@ -435,7 +533,7 @@ export async function enrichTasks(
       s?.folderId,
       s?.activityId ?? task.activityId,
     );
-    const manuelle = task.sourceActor === Actor.user && !task.messageId;
+    const manuelle = estManuelle(task);
     const repondreDans = replyTargets.get(task.id) ?? null;
     const messageDOrigine = sources.has(task.id) ? task.messageId : null;
     // Par où elle est arrivée : la conversation de son message, sinon la
@@ -446,15 +544,7 @@ export async function enrichTasks(
     return {
       task,
       manuelle,
-      action: actionDeLaTache({
-        ouverte: task.status === TaskStatus.open,
-        manuelle,
-        decisionsRestantes: readTaskDecisions(task.metadata).filter(
-          (d) => d.reponse === null,
-        ).length,
-        repondreDans,
-        messageDOrigine,
-      }),
+      action: actionDe(task, repondreDans, messageDOrigine),
       subjectId: task.subjectId,
       subjectTitle: s?.title ?? "",
       subjectReference: s?.reference ?? "",

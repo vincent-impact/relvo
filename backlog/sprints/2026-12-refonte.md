@@ -19,10 +19,12 @@
 > passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
 > le dirigeant. Restent M37.7 (après M46.9) et M37.8
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
-> en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
+> construite** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
 > calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
-> d'une tâche (M38.9) ; reste le brief du matin et l'échange (M38.12). Le journal ci-dessous dit chaque
+> d'une tâche (M38.9), le brief du matin et l'échange (M38.12). Restent M38.10, qui attend le
+> Bilan (M47), et M38.11, qui attend les parcours (M46) ; l'épique porte ses écarts, à rendre
+> au dirigeant avant M39. Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -523,4 +525,14 @@ Les pièces du geste sont communes aux deux listes (`home/glisser.tsx`), et ses 
 ceux de la page Sujets. Trois tests de la règle, trois de rendu. Joué à la souris dans un
 navigateur, sur la démo, depuis le jour et depuis « À faire », « Annuler » compris — la démo
 est revenue à son état ; le geste au doigt reste à essayer sur le téléphone.
+
+### 2026-12-17 — M38.12 : le brief du matin et l'échange connaissent la nouvelle tâche
+
+Un seul compte des tâches dans le domaine (`compterLesTaches`) : les trois cases de l'accueil,
+et ce qui attend le dirigeant d'après l'action de chaque ligne. La notification du matin et le
+brief de l'échange le lisent tous deux ; un test le compare aux listes que l'accueil charge.
+`list_tasks` cherche par action et par activité, `get_kpis` rend les trois cases dans leurs
+mots, et la consigne de l'échange dit la tâche comme l'écran — une activité, une seule action,
+nommée « Répondre », « Décider » ou « Ouvrir le message ». Six tests du domaine, deux de
+l'application. Le banc `eval:echange` reste à rejouer avant la mise en production.
 

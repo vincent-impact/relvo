@@ -535,6 +535,13 @@ ce que devient « décider » une fois le choix fait. Le choix se prend dans la 
 dans la tâche. Une tâche ajoutée à la main n'a aucune action, une tâche faite non plus. La règle
 est pure : l'écran, le brief et l'échange la lisent au même endroit.
 
+**Ce qui attend le dirigeant se compte par cette action, une fois par tâche.** La notification
+du matin et l'échange annoncent autant de réponses attendues et de décisions à prendre que les
+listes montrent de liens « Répondre › » et « Décider › » ; leurs compteurs de tâches sont ceux
+des trois cases de l'accueil. Un seul calcul les sert (`compterLesTaches`) : une tâche posée à
+la main n'y attend rien, quel que soit son type, et une tâche sans sujet y compte comme les
+autres.
+
 La **source** (`Relvo` ou `Moi`) est un attribut historique permanent : elle reste lisible pour
 toute la vie de la tâche.
 

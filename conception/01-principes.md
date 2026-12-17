@@ -209,7 +209,9 @@ est passée. Chaque case compte ce que sa liste montre, et une tâche s'y lit co
 « Ajouter une tâche » est la première ligne des listes où l'on en pose une. **L'accueil est la
 page des tâches** : rien d'autre ne s'y montre, et ce que Relvo a à dire passe par son bouton,
 au centre du dock. Le jour est aussi **poussé** : une notification à l'heure d'ouverture, avec
-les compteurs du jour — « deux réponses attendues, une urgence ». Un calcul, aucune génération.
+les compteurs du jour — « deux réponses attendues, une urgence ». Elle ouvre l'accueil et dit
+ce qu'il montre : ses chiffres sont ceux des cases, et de ce que leurs lignes proposent. Un
+calcul, aucune génération.
 
 ### Quatre vues, un centre
 

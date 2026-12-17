@@ -53,8 +53,9 @@ export const BUDGETS: Record<Profil, Record<Couche, number>> = {
   },
   // L'échange (M10) : la couche Produit porte en plus le socle de l'échange ;
   // la Situation est le brief et la fiche de la page, trois messages au plus.
+  // Relevé avec le socle de l'échange, du bloc sur la tâche (M38.12).
   echange: {
-    produit: 4_550,
+    produit: 4_670,
     compte: 1_600,
     domaine: 3_500,
     situation: 3_000,

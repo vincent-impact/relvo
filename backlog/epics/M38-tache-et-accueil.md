@@ -40,7 +40,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | 🟡 |
 | M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
 | M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | ⬜ — les parcours sont M46 |
-| M38.12 | **Le brief du matin et l'échange connaissent la nouvelle tâche** (activité, action unique, tâche sans sujet) | La notification et les outils de l'échange disent la même chose que l'écran | ⬜ |
+| M38.12 | **Le brief du matin et l'échange connaissent la nouvelle tâche** (activité, action unique, tâche sans sujet) | La notification et les outils de l'échange disent la même chose que l'écran | 🟡 sur la branche — un seul compte des tâches (`compterLesTaches`) pour la notification et l'échange, testé contre les listes de l'accueil ; `list_tasks` cherche par action et par activité ; la consigne de l'échange dit la tâche avec les mots de l'écran ; voir « Écarts » |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -174,3 +174,19 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
   montre. Elles se déplacent depuis leur jour, sur le calendrier.
 - **Le geste a été joué à la souris**, dans un navigateur (M38.9) ; au doigt, il reste à
   essayer sur le téléphone.
+- **« Réponses attendues » et « décisions à prendre » se comptent par tâche, plus par sujet**
+  (M38.12) : la notification du matin en annonçait une par sujet, d'après le type de la tâche —
+  une tâche posée à la main de type « répondre » y comptait, alors que sa ligne ne propose rien.
+  Elle compte maintenant les tâches dont la ligne propose « Répondre › » ou « Décider › ». Le
+  chiffre du matin peut donc monter sur un sujet qui porte plusieurs réponses.
+- **« À faire » ne se dit pas dans la notification du matin** (M38.12) : elle garde ses
+  compteurs du jour — aujourd'hui, en retard —, ceux des cases. Les tâches sans date sont un
+  stock : les annoncer ferait sonner chaque matin un compte qui n'a rien de daté. L'échange,
+  lui, donne les trois cases. À ajouter d'un mot si le dirigeant le veut.
+- **« Une urgence » reste dans la notification** (M38.12) alors que l'accueil ne montre plus
+  les sujets urgents : `01` la cite, la page Sujets les met en tête.
+- **La consigne de l'échange a grossi d'un bloc** (M38.12) — la tâche de l'écran —, et son
+  budget de jetons avec. **Le banc `eval:echange` n'a pas été rejoué** : il appelle le modèle,
+  et reste à passer avant la mise en production.
+- **Deux phrases de `05` étaient restées de l'ancien accueil** (M38.12) : « l'accueil dit la
+  lecture du courrier en premier » — retirée, il ne la montre plus depuis M38.5.

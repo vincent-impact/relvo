@@ -162,8 +162,13 @@ export type ContactContexte = {
 export type BriefCompte = {
   sujetsOuverts: number;
   sujetsUrgents: readonly SujetResume[];
+  /** Les trois cases de l'accueil : aujourd'hui, sans date, en retard. */
   tachesDuJour: number;
+  tachesSansDate: number;
   tachesEnRetard: number;
+  /** Les tâches dont l'action est « Répondre », et « Décider ». */
+  reponsesAttendues: number;
+  decisionsAPrendre: number;
   conversationsATrier: number;
   /** Messages reçus depuis minuit (heure française), et sur sept jours. */
   messagesRecusAujourdhui: number;

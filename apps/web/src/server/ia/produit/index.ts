@@ -44,8 +44,10 @@ export const BUDGET_PRODUIT = {
    * pas une réponse — la personne d'abord, ne montrer que ce qui répond.
    * Relevé d'un second : écrire à quelqu'un — une conversation suffit, un
    * brouillon se dépose, un message ne part que sur la demande du dirigeant.
+   * Relevé d'un troisième (M38.12) : la tâche de l'écran — une activité, une
+   * seule action, les mots des trois cases de l'accueil.
    */
-  echange: 950,
+  echange: 1_050,
 } as const;
 
 export function coucheProduit(secteurs: readonly Secteur[]): string {

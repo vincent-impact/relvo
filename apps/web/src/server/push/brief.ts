@@ -1,10 +1,17 @@
 import type { MorningCounters } from "@relvo/db";
 import type { NotificationRelvo } from "./regles";
 
-// LE BRIEF DU MATIN (M12.7) — la phrase de la notification, depuis les
+// LE BRIEF DU MATIN (M12.7, M38.12) — la phrase de la notification, depuis les
 // compteurs du domaine. Module PUR, tenu par `test/push.test.ts`. « Deux
-// réponses attendues, une urgence » (01 §11) : les zéros se taisent, et quand
-// tout est à zéro, Relvo se tait — pas de notification pour dire « rien ».
+// réponses attendues, une urgence » : les zéros se taisent, et quand tout est
+// à zéro, Relvo se tait — pas de notification pour dire « rien ».
+//
+// Elle ouvre l'accueil et dit ce qu'il montre : « tâches aujourd'hui » et « en
+// retard » sont les chiffres de ses cases ; une réponse attendue, une décision
+// à prendre, c'est une tâche dont la ligne propose « Répondre › » ou
+// « Décider › » — une par tâche, jamais une par sujet. « À faire », les tâches
+// sans date, ne s'y dit pas : le matin pousse le jour, pas ce qui n'a pas de
+// jour.
 
 function n(count: number, singulier: string, pluriel: string): string {
   return `${count} ${count > 1 ? pluriel : singulier}`;

@@ -213,7 +213,7 @@ describe("le brief du matin (M12.7) — une phrase, ou le silence", async () => 
     openQuestions: 0,
   };
 
-  it("les zéros se taisent, les pluriels sont justes, l'ordre est celui de l'accueil", () => {
+  it("les zéros se taisent, les pluriels sont justes, ce qui attend passe avant ce qui est daté", () => {
     expect(
       phraseDuMatin({
         ...zero,

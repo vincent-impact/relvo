@@ -11,6 +11,7 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { countUnsortedConversations } from "./conversations";
+import { compterLesTaches } from "./queries";
 import { EVENT_TYPES } from "./events";
 
 // Le brief — UN CALCUL, JAMAIS UNE GÉNÉRATION. Tout se compte dans le journal
@@ -451,21 +452,24 @@ export async function visitHome(
 }
 
 /**
- * Les compteurs du BRIEF DU MATIN (M12.7) — ce que la notification du matin
- * dit, et rien de plus : un calcul sur les mêmes requêtes que l'accueil et le
- * Calendrier, aucune génération. Les sujets qui attendent sont comptés UNE
- * fois chacun, la décision l'emportant sur la réponse, comme sur l'accueil.
+ * Les compteurs du BRIEF DU MATIN (M12.7, M38.12) — ce que la notification du
+ * matin dit, et rien de plus : un calcul, aucune génération. Elle ouvre
+ * l'accueil, et dit ce qu'il montre : les tâches se comptent par les filtres de
+ * ses listes, et ce qui attend le dirigeant par L'ACTION de chaque tâche — le
+ * lien « Répondre › » ou « Décider › » de sa ligne (`compterLesTaches`). Une
+ * tâche posée à la main n'attend donc rien ici, quel que soit son type, et une
+ * tâche sans sujet compte comme les autres.
  */
 export type MorningCounters = {
-  /** Sujets ouverts qui attendent une réponse du dirigeant. */
+  /** Tâches ouvertes dont l'action est « Répondre ». */
   awaitingReplies: number;
-  /** Sujets ouverts qui attendent une décision du dirigeant. */
+  /** Tâches ouvertes dont l'action est « Décider ». */
   awaitingDecisions: number;
   /** Sujets ouverts marqués urgents. */
   urgentSubjects: number;
-  /** Tâches ouvertes du jour — rendez-vous et tâches datées. */
+  /** Tâches ouvertes du jour — la case « Aujourd'hui » de l'accueil. */
   tasksToday: number;
-  /** Tâches ouvertes dont l'échéance est passée. */
+  /** Tâches ouvertes dont l'échéance est passée — la case « En retard ». */
   overdueTasks: number;
   /** Questions de Relvo qui attendent une réponse. */
   openQuestions: number;
@@ -475,55 +479,19 @@ export async function getMorningCounters(
   db: TenantDb,
   now: Date = new Date(),
 ): Promise<MorningCounters> {
-  const start = debutDuJourParis(now);
-  const next = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-  const open = { status: TaskStatus.open };
-  const [waiting, urgentSubjects, tasksToday, overdueTasks, openQuestions] =
-    await Promise.all([
-      db.task.findMany({
-        where: {
-          ...open,
-          kind: { in: [TaskKind.reply, TaskKind.decision] },
-          OR: [
-            { subject: { is: { status: SubjectStatus.open } } },
-            {
-              subjectId: null,
-              conversation: { is: { status: ConversationStatus.active } },
-            },
-          ],
-        },
-        select: { kind: true, subjectId: true, conversationId: true },
-      }),
-      db.subject.count({
-        where: { status: SubjectStatus.open, priority: "urgent" },
-      }),
-      db.task.count({
-        where: { ...open, startDate: { gte: start, lt: next } },
-      }),
-      db.task.count({ where: { ...open, startDate: { lt: start } } }),
-      db.relvoQuestion.count({ where: { status: QuestionStatus.open } }),
-    ]);
-  const bySubject = new Map<string, "reply" | "decision">();
-  for (const t of waiting) {
-    // Une attente par sujet ; sans sujet, une par conversation (M33.5).
-    const cle = t.subjectId ?? t.conversationId;
-    if (!cle) continue;
-    const current = bySubject.get(cle);
-    if (t.kind === TaskKind.decision || !current)
-      bySubject.set(cle, t.kind === TaskKind.decision ? "decision" : "reply");
-  }
-  let awaitingReplies = 0;
-  let awaitingDecisions = 0;
-  for (const kind of bySubject.values()) {
-    if (kind === "decision") awaitingDecisions += 1;
-    else awaitingReplies += 1;
-  }
+  const [taches, urgentSubjects, openQuestions] = await Promise.all([
+    compterLesTaches(db, now),
+    db.subject.count({
+      where: { status: SubjectStatus.open, priority: "urgent" },
+    }),
+    db.relvoQuestion.count({ where: { status: QuestionStatus.open } }),
+  ]);
   return {
-    awaitingReplies,
-    awaitingDecisions,
+    awaitingReplies: taches.aRepondre,
+    awaitingDecisions: taches.aDecider,
     urgentSubjects,
-    tasksToday,
-    overdueTasks,
+    tasksToday: taches.aujourdhui,
+    overdueTasks: taches.enRetard,
     openQuestions,
   };
 }

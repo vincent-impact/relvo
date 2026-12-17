@@ -19,6 +19,9 @@ import {
   estimerJetons,
   SOCLE_ECHANGE,
 } from "@/server/ia/produit";
+import { LIBELLE_ACTION_DE_TACHE } from "@relvo/db/tache-action";
+import { CASES_DE_TACHES } from "@/lib/accueil";
+import { briefCompte } from "@/server/ia/contexte/fiches";
 import {
   bornesPeriode,
   DEBUT_CONTEXTE,
@@ -63,7 +66,10 @@ const brief: BriefCompte = {
     titre: `Sujet urgent numéro ${i + 1} avec un titre de longueur ordinaire`,
   })),
   tachesDuJour: 3,
+  tachesSansDate: 6,
   tachesEnRetard: 2,
+  reponsesAttendues: 4,
+  decisionsAPrendre: 1,
   conversationsATrier: 4,
   messagesRecusAujourdhui: 3,
   messagesRecus7j: 21,
@@ -737,5 +743,25 @@ describe("l'historique rejoué repart en clair — sans ancre du fournisseur (PI
     const texte = corps.input.find((i) => i.role === "assistant")!;
     expect(texte).not.toHaveProperty("id");
     expect(corps.input.some((i) => i.type === "reasoning")).toBe(false);
+  });
+});
+
+// L'ÉCHANGE DIT LA TÂCHE COMME L'ÉCRAN (M38.12) : ses mots sont ceux de la
+// ligne et de l'accueil, ses nombres ceux des trois cases.
+
+describe("l'échange connaît la tâche de l'écran", () => {
+  it("ses consignes nomment les trois actions et les trois cases avec les mots de l'écran", () => {
+    for (const mot of Object.values(LIBELLE_ACTION_DE_TACHE)) {
+      expect(SOCLE_ECHANGE, mot).toContain(`« ${mot} »`);
+    }
+    for (const { mot } of CASES_DE_TACHES) {
+      expect(SOCLE_ECHANGE, mot).toContain(`« ${mot} »`);
+    }
+  });
+
+  it("le brief du compte porte les trois cases, puis ce que leurs lignes proposent", () => {
+    expect(briefCompte(brief)).toContain(
+      "Tâches — aujourd'hui : 3 · à faire, sans date : 6 · en retard : 2 · à répondre : 4 · à décider : 1",
+    );
   });
 });

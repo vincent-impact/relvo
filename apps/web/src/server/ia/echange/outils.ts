@@ -66,7 +66,9 @@ import {
   reorderActivities,
   resoudreRangement,
   type RangementDit,
+  ACTIONS_DE_TACHE,
 } from "@relvo/db";
+import { motDeLaCase } from "@/lib/accueil";
 import {
   type SubjectRowData,
   toSubjectRowData,
@@ -884,13 +886,15 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
 
     list_tasks: tool({
       description:
-        "Les tâches du dirigeant et ses rendez-vous. `periode` : aujourd_hui, demain, semaine (d'aujourd'hui à dimanche), en_retard, sans_date (« à faire » : les tâches sans échéance), sujet (toutes celles d'un sujet). Une tâche sans sujet porte le nom de sa conversation (`conversationTitle`). Pour « lundi », « la semaine prochaine », « en novembre » : des jours explicites `depuis` / `jusquAu` (AAAA-MM-JJ, calculés depuis la date du jour du contexte), qui l'emportent sur la période. Sans période ni jours : toutes les tâches ouvertes, par échéance, les sans-date en dernier. `statut` faites : ce qui a été coché, les jours portant alors sur le jour où la tâche a été faite (« qu'est-ce que j'ai fait hier »). `type` : call = appeler, reply = répondre, decision, check = vérifier, follow_up = relancer, inform, other. `recherche` : des mots du titre. Un sujet désigné (référence ou titre) limite à ses tâches. Les identifiants rendus servent à modifier, cocher ou supprimer une tâche ensuite.",
+        "Les tâches du dirigeant et ses rendez-vous, telles que l'accueil les montre. `periode` : aujourd_hui, demain, semaine (d'aujourd'hui à dimanche), en_retard, sans_date (« À faire » : les tâches sans date), sujet (toutes celles d'un sujet). Chaque tâche rendue dit où elle se range (`rangement` : son activité, puis le dossier de son sujet), ce qu'elle propose (`action` : repondre, decider, ouvrir-le-message — une seule, ou rien pour une tâche que le dirigeant a posée lui-même) et, sans sujet, la personne qu'elle concerne (`contactName`). `action` : seulement celles qui portent cette action — « à qui je dois répondre » (repondre), « qu'est-ce que j'ai à décider » (decider) ; c'est elle, et non `type`, qui dit ce qui est attendu du dirigeant. `activite` : seulement les tâches d'une activité, par son nom. Pour « lundi », « la semaine prochaine », « en novembre » : des jours explicites `depuis` / `jusquAu` (AAAA-MM-JJ, calculés depuis la date du jour du contexte), qui l'emportent sur la période. Sans période ni jours : toutes les tâches ouvertes, par échéance, les sans-date en dernier. `statut` faites : ce qui a été coché, les jours portant alors sur le jour où la tâche a été faite (« qu'est-ce que j'ai fait hier »). `type`, la nature de la tâche : call = appeler, reply = répondre, decision, check = vérifier, follow_up = relancer, inform, other. `recherche` : des mots du titre. Un sujet désigné (référence ou titre) limite à ses tâches. Les identifiants rendus servent à modifier, cocher ou supprimer une tâche ensuite.",
       inputSchema: z.object({
         periode: z.enum(PERIODES_TACHES).nullable(),
         depuis: z.string().regex(DATE_NUE).nullable(),
         jusquAu: z.string().regex(DATE_NUE).nullable(),
         statut: z.enum(["ouvertes", "faites"]).nullable(),
         type: z.enum(TYPES_TACHE).nullable(),
+        action: z.enum(ACTIONS_DE_TACHE).nullable(),
+        activite: z.string().nullable(),
         recherche: z.string().nullable(),
         ...designation,
         limite: z.number().int().min(1).max(30).nullable(),
@@ -901,6 +905,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
         jusquAu,
         statut,
         type,
+        action,
+        activite: nomActivite,
         recherche,
         limite,
         ...args
@@ -912,6 +918,14 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             if ("message" in cible) return introuvable(cible.message);
             subjectId = cible.id;
           }
+          // Une activité dite : ses tâches, avec ou sans sujet. Un compte qui
+          // n'a pas d'activités n'en a aucune à nommer.
+          let activityId: string | null = null;
+          if (nomActivite?.trim() && ctx.activites) {
+            const r = await activiteDite(nomActivite, "chercher");
+            if (!("activite" in r)) return introuvable(r.message);
+            activityId = r.activite.id;
+          }
           const bornes = bornesPeriode(periode, ctx.now, { depuis, jusquAu });
           const rows = await searchTasks(
             db,
@@ -921,6 +935,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               type,
               statut,
               subjectId,
+              activityId,
+              action,
               limite: limite ?? 20,
             },
             ctx.now,
@@ -938,7 +954,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
 
     get_kpis: tool({
       description:
-        "Les compteurs du jour : sujets ouverts, urgentes, tâches du jour, en retard, conversations à trier, messages reçus aujourd'hui et sur sept jours. Pour une question chiffrée.",
+        "Les compteurs du jour : sujets ouverts, urgents, les trois compteurs de tâches de l'accueil (aujourd'hui, à faire sans date, en retard), les réponses attendues et les décisions à prendre, conversations à trier, messages reçus aujourd'hui et sur sept jours. Pour une question chiffrée.",
       inputSchema: z.object({}),
       execute: async (): Promise<SortieOutil> => {
         try {
@@ -948,8 +964,13 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             lignes: [
               { libelle: "Sujets ouverts", valeur: b.sujetsOuverts },
               { libelle: "Sujets urgents", valeur: b.sujetsUrgents.length },
-              { libelle: "Tâches aujourd'hui", valeur: b.tachesDuJour },
-              { libelle: "Tâches en retard", valeur: b.tachesEnRetard },
+              // Les trois cases de l'accueil, dans leurs mots, puis ce que
+              // leurs lignes proposent.
+              { libelle: motDeLaCase("aujourdhui"), valeur: b.tachesDuJour },
+              { libelle: motDeLaCase("afaire"), valeur: b.tachesSansDate },
+              { libelle: motDeLaCase("retard"), valeur: b.tachesEnRetard },
+              { libelle: "Réponses attendues", valeur: b.reponsesAttendues },
+              { libelle: "Décisions à prendre", valeur: b.decisionsAPrendre },
               {
                 libelle: "Conversations à trier",
                 valeur: b.conversationsATrier,

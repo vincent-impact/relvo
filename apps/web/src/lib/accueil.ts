@@ -13,6 +13,10 @@ export const CASES_DE_TACHES: { cle: CaseDeTaches; mot: string }[] = [
   { cle: "retard", mot: "En retard" },
 ];
 
+/** Le mot d'une case — celui que l'écran, la notification et l'échange disent. */
+export const motDeLaCase = (cle: CaseDeTaches) =>
+  CASES_DE_TACHES.find((c) => c.cle === cle)!.mot;
+
 /**
  * Les trois compteurs, d'après les trois listes que l'accueil montre.
  * « Aujourd'hui » compte ce qui RESTE à faire du jour : une tâche cochée reste
