@@ -329,10 +329,37 @@ export async function annulerFusion(
         trace.absorbe as typeof trace.absorbe & {
           accountId?: string;
         };
+      // Son activité (M36.3) : la sienne si elle existe encore, sinon celle du
+      // sujet gardé — et son dossier seulement s'il est toujours de la même.
+      const sonActivite = (trace.absorbe as { activityId?: string | null })
+        .activityId;
+      const activite = sonActivite
+        ? await tx.activity.findFirst({
+            where: { id: sonActivite },
+            select: { id: true },
+          })
+        : null;
+      const activityId =
+        activite?.id ??
+        (
+          await tx.subject.findFirst({
+            where: { id: garde.id },
+            select: { activityId: true },
+          })
+        )?.activityId ??
+        null;
+      const dossier = trace.absorbe.folderId
+        ? await tx.folder.findFirst({
+            where: { id: trace.absorbe.folderId },
+            select: { id: true, activityId: true },
+          })
+        : null;
       await tx.subject.create({
         data: {
           ...ligne,
-          folderId: await existe("folder", trace.absorbe.folderId),
+          activityId,
+          folderId:
+            dossier && dossier.activityId === activityId ? dossier.id : null,
           sourceChannelId: await existe(
             "channel",
             trace.absorbe.sourceChannelId,

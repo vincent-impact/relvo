@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
+import { SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import { listActivities } from "./activities";
 import { DomainError, assertFound } from "./errors";
@@ -86,9 +87,13 @@ async function dossierDActivite(tx: Tx, id: string) {
   return { ...dossier, activityId: dossier.activityId };
 }
 
-/** Les activités du compte, dans leur ordre, chacune avec ses dossiers par nom. */
+/**
+ * Les activités du compte, dans leur ordre ; chacune avec ses dossiers par nom
+ * et, à côté d'eux, « sans dossier » — un état normal, dans chaque activité.
+ * `enCours` compte les sujets en cours : ceux du dossier, ceux qui n'en ont pas.
+ */
 export async function listActivityTree(db: TenantDb | Tx) {
-  const [activites, dossiers] = await Promise.all([
+  const [activites, dossiers, parRangement] = await Promise.all([
     listActivities(db),
     db.folder.findMany({
       where: { activityId: { not: null } },
@@ -101,10 +106,22 @@ export async function listActivityTree(db: TenantDb | Tx) {
         activityId: true,
       },
     }),
+    db.subject.groupBy({
+      by: ["activityId", "folderId"],
+      where: { activityId: { not: null }, status: SubjectStatus.open },
+      _count: { _all: true },
+    }),
   ]);
+  const enCours = (activityId: string, folderId: string | null) =>
+    parRangement.find(
+      (g) => g.activityId === activityId && g.folderId === folderId,
+    )?._count._all ?? 0;
   return activites.map((activite) => ({
     ...activite,
-    dossiers: dossiers.filter((d) => d.activityId === activite.id),
+    dossiers: dossiers
+      .filter((d) => d.activityId === activite.id)
+      .map((d) => ({ ...d, enCours: enCours(activite.id, d.id) })),
+    sansDossier: { enCours: enCours(activite.id, null) },
   }));
 }
 
@@ -208,6 +225,9 @@ export async function moveFolderToActivity(
     if (arrivee.id === dossier.activityId) return dossier;
     await assertNomLibre(tx as Tx, arrivee.id, dossier.slug);
 
+    // Ses sujets le suivent : c'est la base qui les emmène
+    // (`folders_sujets_suivent_l_activite`), on ne fait que les compter.
+    const sujets = await tx.subject.count({ where: { folderId: id } });
     const { count } = await tx.folder.updateMany({
       where: { id },
       data: { activityId: arrivee.id },
@@ -220,7 +240,12 @@ export async function moveFolderToActivity(
       title: `Dossier « ${dossier.name} » passé dans ${arrivee.name}`,
       actor: "user",
       metadata: avecOrigine(
-        { from: dossier.activityId, to: arrivee.id, activite: arrivee.name },
+        {
+          from: dossier.activityId,
+          to: arrivee.id,
+          activite: arrivee.name,
+          sujets,
+        },
         origine,
       ),
     });

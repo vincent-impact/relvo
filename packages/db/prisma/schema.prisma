@@ -420,8 +420,9 @@ model Activity {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  account Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  folders Folder[]
+  account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  folders  Folder[]
+  subjects Subject[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -839,6 +840,13 @@ model Subject {
   situationWaitingFor   String?                  @map("situation_waiting_for")
   situationDeadline     DateTime?                @map("situation_deadline") @db.Date
   situationUpdatedAt    DateTime?                @map("situation_updated_at")
+  /// L'ACTIVITÉ du sujet (M36.3). Dès que son compte a une activité, un sujet
+  /// en a une (trigger `subjects_activite_requise`) ; son dossier, s'il en a
+  /// un, est de la même (trigger `subjects_dossier_de_l_activite`). Nulle
+  /// seulement tant que le compte n'a aucune activité. Une activité ne se
+  /// supprime jamais avec ses sujets : le domaine les envoie ailleurs avant
+  /// (Restrict).
+  activityId            String?                  @map("activity_id") @db.Uuid
   /// Nom libre posé quand aucun domaine existant ne convient ; c'est de
   /// l'accumulation de ces propositions que naît un domaine (04 §10).
   proposedFolder        String?                  @map("proposed_folder")
@@ -856,6 +864,7 @@ model Subject {
 
   account              Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
   folder               Folder?               @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  activity             Activity?             @relation(fields: [activityId], references: [id], onDelete: Restrict)
   sourceChannel        Channel?              @relation(fields: [sourceChannelId], references: [id], onDelete: SetNull)
   procheDe             Subject?              @relation("SubjectProcheDe", fields: [procheDeId], references: [id], onDelete: SetNull)
   prochesDeLui         Subject[]             @relation("SubjectProcheDe")
@@ -875,6 +884,7 @@ model Subject {
   @@index([accountId, status])
   @@index([accountId, priority])
   @@index([accountId, folderId])
+  @@index([accountId, activityId])
   @@index([procheDeId])
   @@index([searchVector], type: Gin)
   @@map("subjects")

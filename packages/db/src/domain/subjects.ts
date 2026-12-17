@@ -40,6 +40,18 @@ const PRIORITY_LABELS: Record<Priority, string> = {
 };
 
 /** Nom lisible d'un dossier (ou « Aucun ») pour les libellés de journal. */
+async function activityLabel(
+  tx: Tx,
+  activityId: string | null,
+): Promise<string> {
+  if (!activityId) return "Aucune";
+  const a = await tx.activity.findFirst({
+    where: { id: activityId },
+    select: { name: true },
+  });
+  return a?.name ?? "Aucune";
+}
+
 async function folderLabel(tx: Tx, folderId: string | null): Promise<string> {
   if (!folderId) return "Aucun";
   const folder = await tx.folder.findFirst({
@@ -67,11 +79,25 @@ async function describeSubjectChanges(
     summary: string | null;
     description: string | null;
     folderId: string | null;
+    activityId: string | null;
     contactIds: string[];
   },
   data: UpdateSubjectInput,
 ): Promise<SubjectChange[]> {
   const changes: SubjectChange[] = [];
+
+  if (data.activityId !== undefined && data.activityId !== current.activityId) {
+    const from = await activityLabel(tx, current.activityId);
+    const to = await activityLabel(tx, data.activityId);
+    changes.push({
+      title: `Activité modifiée : ${from} → ${to}`,
+      metadata: {
+        field: "activity",
+        from: current.activityId,
+        to: data.activityId,
+      },
+    });
+  }
 
   if (data.title !== undefined && data.title !== current.title) {
     changes.push({
@@ -163,6 +189,8 @@ export const createSubjectSchema = z.object({
   summary: z.string().trim().max(5000).optional().nullable(),
   description: z.string().trim().max(5000).optional().nullable(),
   folderId: z.uuid().optional().nullable(),
+  /** L'activité (M36.3). Sans elle : celle du dossier, sinon la seule du compte. */
+  activityId: z.uuid().optional().nullable(),
   contactIds: z.array(z.uuid()).optional().default([]),
   status: z.enum(SubjectStatus).optional(),
   priority: z.enum(Priority).optional(),
@@ -176,6 +204,8 @@ export const updateSubjectSchema = z.object({
   summary: z.string().trim().max(5000).optional().nullable(),
   description: z.string().trim().max(5000).optional().nullable(),
   folderId: z.uuid().optional().nullable(),
+  /** Changer d'activité (M36.3) : une activité ne se retire pas, elle se remplace. */
+  activityId: z.uuid().optional(),
   contactIds: z.array(z.uuid()).optional(),
 });
 
@@ -194,6 +224,72 @@ async function assertFolderAssignable(db: Tx, folderId: string) {
       "Le dossier « Général » est documentaire : aucun sujet ne peut y être rangée.",
     );
   }
+  return folder;
+}
+
+// ─────────────────────────────────────────────────────────────
+// L'ACTIVITÉ D'UN SUJET (M36.3)
+// ─────────────────────────────────────────────────────────────
+//
+// Tout sujet a une activité dès que son compte en a une ; son dossier, s'il en
+// a un, est de la même. La base le tient (`subjects_activite_requise`,
+// `subjects_dossier_de_l_activite`) ; ici on RÉSOUT, pour ne jamais lui
+// présenter un sujet bancal :
+//   • un dossier d'activité donne son activité au sujet ;
+//   • sinon l'activité nommée ;
+//   • sinon la seule du compte — et s'il en a plusieurs, il faut le dire.
+// Un compte sans aucune activité (pas encore passé aux activités) garde des
+// sujets sans activité, rangés dans l'ancien arbre.
+
+async function assertActivite(tx: Tx, id: string) {
+  return assertFound(
+    await tx.activity.findFirst({ where: { id }, select: { id: true } }),
+    "Activité",
+  ).id;
+}
+
+/** L'activité d'un sujet qu'on crée. */
+async function activiteALaCreation(
+  tx: Tx,
+  nommee: string | null | undefined,
+  dossier: { activityId: string | null } | null,
+): Promise<string | null> {
+  if (dossier?.activityId) {
+    if (nommee && nommee !== dossier.activityId) {
+      throw new DomainError(
+        "VALIDATION",
+        "Ce dossier appartient à une autre activité.",
+      );
+    }
+    return dossier.activityId;
+  }
+  if (nommee) {
+    if (dossier) {
+      throw new DomainError(
+        "VALIDATION",
+        "Ce dossier n'appartient pas à cette activité.",
+      );
+    }
+    return assertActivite(tx, nommee);
+  }
+  const duCompte = await tx.activity.findMany({
+    select: { id: true },
+    take: 2,
+  });
+  if (duCompte.length === 0) return null;
+  if (dossier) {
+    throw new DomainError(
+      "VALIDATION",
+      "Ce dossier n'appartient à aucune activité.",
+    );
+  }
+  if (duCompte.length > 1) {
+    throw new DomainError(
+      "VALIDATION",
+      "Activité requise : ce compte en a plusieurs.",
+    );
+  }
+  return duCompte[0]!.id;
 }
 
 export async function getSubject(db: TenantDb, id: string) {
@@ -239,7 +335,14 @@ async function createSubjectOnce(
   origine?: Origine,
 ): Promise<Awaited<ReturnType<typeof getSubject>>> {
   return db.$transaction(async (tx) => {
-    if (data.folderId) await assertFolderAssignable(tx as Tx, data.folderId);
+    const dossier = data.folderId
+      ? await assertFolderAssignable(tx as Tx, data.folderId)
+      : null;
+    const activityId = await activiteALaCreation(
+      tx as Tx,
+      data.activityId,
+      dossier,
+    );
 
     const now = new Date();
     const reference = data.reference ?? (await nextSubjectReference(tx as Tx));
@@ -250,6 +353,7 @@ async function createSubjectOnce(
         summary: data.summary ?? null,
         description: data.description ?? null,
         folderId: data.folderId ?? null,
+        activityId,
         contactIds: data.contactIds,
         ...(data.status ? { status: data.status } : {}),
         ...(data.priority ? { priority: data.priority } : {}),
@@ -285,11 +389,35 @@ export async function updateSubject(
 ) {
   const data = updateSubjectSchema.parse(input);
   return db.$transaction(async (tx) => {
-    if (data.folderId) await assertFolderAssignable(tx as Tx, data.folderId);
+    const dossier = data.folderId
+      ? await assertFolderAssignable(tx as Tx, data.folderId)
+      : null;
     const current = assertFound(
       await tx.subject.findFirst({ where: { id } }),
       "Sujet",
     );
+
+    // L'activité et le dossier bougent ENSEMBLE (M36.3) : ranger dans un
+    // dossier d'une autre activité y emmène le sujet ; changer d'activité le
+    // sort d'un dossier qui n'est pas de la nouvelle — il y est « sans dossier ».
+    if (dossier) {
+      if (data.activityId && data.activityId !== dossier.activityId) {
+        throw new DomainError(
+          "VALIDATION",
+          "Ce dossier appartient à une autre activité.",
+        );
+      }
+      if (dossier.activityId) data.activityId = dossier.activityId;
+      else if (current.activityId) {
+        throw new DomainError(
+          "VALIDATION",
+          "Ce dossier n'appartient à aucune activité.",
+        );
+      }
+    } else if (data.activityId && data.activityId !== current.activityId) {
+      await assertActivite(tx as Tx, data.activityId);
+      if (data.folderId === undefined && current.folderId) data.folderId = null;
+    }
 
     // On calcule les changements AVANT d'écraser les valeurs, pour pouvoir
     // journaliser chaque champ avec son ancienne et sa nouvelle valeur.
@@ -304,6 +432,9 @@ export async function updateSubject(
           ? { description: data.description }
           : {}),
         ...(data.folderId !== undefined ? { folderId: data.folderId } : {}),
+        ...(data.activityId !== undefined
+          ? { activityId: data.activityId }
+          : {}),
         ...(data.contactIds !== undefined
           ? { contactIds: data.contactIds }
           : {}),

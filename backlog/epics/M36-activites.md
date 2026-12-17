@@ -25,8 +25,8 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
 | M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | 🟡 sur la branche — l'entité, son domaine et ses tests ; « un compte en a au moins une » se tient à la suppression (M36.9) et à la création du compte (M46.4, M37), voir « Écarts » |
-| M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | 🟡 sur la branche — le dossier d'activité, ses refus en base, l'invariant n° 41 ; « sans dossier » se lit avec M36.3, qui donne son activité au sujet |
-| M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | ⬜ |
+| M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | 🟡 sur la branche — le dossier d'activité, ses refus en base, l'invariant n° 41 ; « sans dossier » se lit de l'arbre des activités depuis M36.3 |
+| M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; rien n'appelle encore la création avec une activité (M36.6, M36.10, M40), voir « Écarts » |
 | M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | ⬜ |
 | M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | ⬜ |
 | M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ |
@@ -69,6 +69,19 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   a aucune entre son inscription et le parcours « Créer une activité » (M46.4), un compte
   existant aucune avant sa migration (M37). La règle se tient donc à deux endroits : on ne
   supprime pas la dernière (M36.9), et rien ne se range sans activité (M36.3, M36.4).
+- **« Un sujet sans activité est impossible » vaut pour un compte qui a une activité**
+  (M36.3). La base le refuse à partir de là, à la fin de la transaction — c'est ce qui laisse
+  la migration (M37) créer les activités puis y ranger les sujets d'un seul tenant. Un compte
+  d'avant garde ses sujets sans activité jusqu'à son passage.
+- **Créer un sujet sans dire son activité ne passe que si le compte n'en a qu'une** (M36.3).
+  À plusieurs, le domaine refuse de deviner : la lecture du courrier (M36.6), l'échange
+  (M36.10) et l'écran de création (M40) devront la nommer. Tant qu'aucun compte n'a
+  d'activité, rien ne change pour eux.
+- **Changer un sujet d'activité le sort de son dossier** (M36.3) — l'étude dit que le dossier
+  est de la même activité, pas ce que devient le dossier au changement. Il arrive « sans
+  dossier » dans la nouvelle ; le journal dit les deux mouvements.
+- **Annuler une fusion rend au sujet son activité** (M36.3), et son dossier seulement s'il est
+  toujours de cette activité ; si elle a disparu entre-temps, il prend celle du sujet gardé.
 - **Deux activités ne portent pas le même nom** (M36.1) — l'étude ne le dit pas. Repris de la
   règle des dossiers (M23.1) : Relvo et l'utilisateur désignent une activité par son nom.
 

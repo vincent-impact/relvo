@@ -214,3 +214,19 @@ une autre activité, supprimer (les sujets restent, « sans dossier »). L'ancie
 côté, sans mélange, jusqu'à la migration des comptes. Invariant n° 16 périmé, récrit sous le
 n° 41 ; `02` porte les deux mondes et les deux nouvelles contraintes, que le test du catalogue
 tient. Onze tests.
+
+### 2026-12-17 — M36.3 : le sujet porte son activité
+
+Une colonne `activity_id` sur le sujet (migration additive) et trois garde-fous en base : le
+dossier d'un sujet est de son activité, un dossier qui change d'activité emmène ses sujets, et
+un sujet a une activité dès que son compte en a une — vérifié à la fin de la transaction, pour
+que le passage d'un compte se fasse d'un seul tenant. Le domaine résout avant la base :
+l'activité du dossier, sinon celle qu'on nomme, sinon la seule du compte ; à plusieurs, il
+refuse de deviner. Ranger dans un dossier d'une autre activité y emmène le sujet ; changer
+d'activité le sort de son dossier ; le journal dit chaque mouvement. L'arbre des activités
+compte les sujets en cours de chaque dossier et ceux « sans dossier ». Annuler une fusion rend
+au sujet son activité. Vingt-trois tests ; `02` porte la règle et les trois contraintes.
+
+Rien n'appelle encore la création avec une activité : la lecture (M36.6), l'échange (M36.10)
+et l'écran (M40) viendront. Aucun compte n'ayant d'activité avant sa migration, l'application
+d'aujourd'hui ne change pas.

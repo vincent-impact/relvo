@@ -425,9 +425,19 @@ Contrainte d'unicité sur le couple (sujet, conversation).
 Entité centrale du produit.
 
 Porte une **référence** lisible générée automatiquement, un **titre**, un **résumé** et une
-**description**, un **dossier** nullable, un **set de contacts**, un **statut** de cycle de vie à
-trois valeurs, une **priorité** à deux valeurs, un marqueur d'attente de réponse, le canal
-d'origine, et l'acteur qui l'a créée.
+**description**, son **activité**, un **dossier** nullable, un **set de contacts**, un **statut**
+de cycle de vie à trois valeurs, une **priorité** à deux valeurs, un marqueur d'attente de
+réponse, le canal d'origine, et l'acteur qui l'a créée.
+
+**Un sujet porte son activité ; son dossier, s'il en a un, est de la même.** Le dossier est
+facultatif — « sans dossier » est un état normal, dans chaque activité — et l'activité ne l'est
+pas : dès que le compte a une activité, un sujet sans activité est refusé. Les deux bougent
+ensemble : ranger un sujet dans un dossier d'une autre activité l'y emmène, le passer dans une
+autre activité le sort de son dossier, et un dossier qui change d'activité emmène ses sujets.
+La base tient ces règles (dernière section) ; le domaine résout avant elle — l'activité
+du dossier, sinon celle qu'on nomme, sinon la seule du compte — et refuse de deviner entre
+plusieurs. Une activité ne se supprime pas en emportant ses sujets : la clé le refuse. Un compte
+qui n'a encore aucune activité garde des sujets sans activité, rangés dans l'ancien arbre.
 
 Elle porte aussi une **situation** en champs courts — où on en est, de qui on attend quoi —
 maintenue par Relvo à chaque lecture, avec l'horodatage de sa dernière mise à jour ; la prochaine
@@ -822,6 +832,9 @@ que le test lit.
 | `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — il a un père, ou une activité ; seul « Général » n'a ni l'un ni l'autre |
 | `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père, et n'est pas « Général » |
 | `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — on ne range rien sous lui, et un dossier qui a des fils n'entre pas dans une activité |
+| `folders_sujets_suivent_l_activite` | `folders` | trigger : un dossier qui change d'activité emmène ses sujets |
+| `subjects_dossier_de_l_activite` | `subjects` | trigger : le dossier d'un sujet appartient à l'activité du sujet — un sujet sans activité ne se range que dans l'ancien arbre |
+| `subjects_activite_requise` | `subjects` | trigger de contrainte, vérifié à la fin de la transaction : un sujet a une activité dès que son compte en a une |
 | `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |
 
 ### Comment cette liste reste vraie
