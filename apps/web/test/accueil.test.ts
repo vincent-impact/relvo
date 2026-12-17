@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   adresseDuMois,
+  bandeauDuGlisser,
   chargeDuJour,
   compteursDesCases,
+  consigneDuGlisser,
+  deplacerDansLesJours,
   fenetreDuMois,
   jourAuDepart,
+  jourDit,
   libelleDuJour,
   moisDemande,
   motDesAutres,
@@ -155,5 +159,65 @@ describe("le repli d'une longue liste", () => {
       visibles: [1, 2, 3],
       autres: 0,
     });
+  });
+});
+
+// GLISSER UNE TÂCHE SUR UN JOUR (M38.9) — la consigne, le bandeau, le déplacement.
+
+describe("glisser une tâche sur un jour", () => {
+  it("la consigne dit où ira la tâche ; sans jour sous le doigt, ce qu'il faut faire", () => {
+    expect(consigneDuGlisser("deplacer", "2026-12-17")).toBe(
+      "Relâchez pour déplacer au jeudi 17",
+    );
+    expect(consigneDuGlisser("dater", "2026-12-16")).toBe(
+      "Relâchez pour dater au mercredi 16",
+    );
+    expect(consigneDuGlisser("deplacer", null)).toBe(
+      "Glissez sur un jour pour déplacer",
+    );
+    expect(consigneDuGlisser("dater", null)).toBe(
+      "Glissez sur un jour pour dater",
+    );
+  });
+
+  it("le bandeau dit ce qui vient d'être fait ; le premier du mois se dit « 1er »", () => {
+    expect(bandeauDuGlisser("deplacer", "2026-12-17")).toBe(
+      "Tâche déplacée au jeudi 17",
+    );
+    expect(bandeauDuGlisser("dater", "2026-12-16")).toBe(
+      "Tâche datée au mercredi 16",
+    );
+    expect(jourDit("2027-01-01")).toBe("vendredi 1er");
+  });
+
+  it("la tâche quitte son jour, prend sa place à son heure dans l'autre, et son retard suit sa date", () => {
+    const devis = { id: "devis", startTime: "11:00", overdue: false };
+    const parJour = {
+      "2026-12-15": [{ id: "rdv", startTime: "10:30", overdue: false }, devis],
+      "2026-12-17": [
+        { id: "matin", startTime: "09:00", overdue: false },
+        { id: "soir", startTime: "18:00", overdue: false },
+      ],
+    };
+    const apres = deplacerDansLesJours(parJour, devis, {
+      de: "2026-12-15",
+      vers: "2026-12-17",
+      aujourdhui: "2026-12-15",
+    });
+    expect(apres["2026-12-15"]!.map((t) => t.id)).toEqual(["rdv"]);
+    expect(apres["2026-12-17"]!.map((t) => t.id)).toEqual([
+      "matin",
+      "devis",
+      "soir",
+    ]);
+    // L'état d'avant n'est pas touché : c'est lui qu'on remet si le serveur refuse.
+    expect(parJour["2026-12-15"]).toHaveLength(2);
+
+    const versHier = deplacerDansLesJours(parJour, devis, {
+      de: "2026-12-15",
+      vers: "2026-12-14",
+      aujourdhui: "2026-12-15",
+    });
+    expect(versHier["2026-12-14"]![0]!.overdue).toBe(true);
   });
 });

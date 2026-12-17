@@ -116,7 +116,13 @@ export function AccueilTaches({
           />
         ) : null}
 
-        {ouverte === "afaire" ? <ListeAFaire taches={aFaire} /> : null}
+        {ouverte === "afaire" ? (
+          <ListeAFaire
+            taches={aFaire}
+            todayKey={todayKey}
+            parJour={tasksByDay}
+          />
+        ) : null}
         {ouverte === "retard" ? <ListeEnRetard taches={overdue} /> : null}
       </div>
     </>

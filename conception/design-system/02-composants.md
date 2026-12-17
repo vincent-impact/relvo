@@ -105,6 +105,16 @@ sur une ligne, la même liste ouverte, le même geste. Sous « Aujourd'hui », l
 juste dessous, sur sa propre bande. Le dock ne bouge pas. Un repère posé dans la page dit quand
 une bande se colle (`usePasseLeHaut`) ; rien ne se déplace quand elle arrive.
 
+**Une tâche se glisse sur un jour** (`home/glisser.tsx`, planches `V-Glisser`,
+`V-Glisser-AFaire`, `V-Glisser-Depose`). Un appui long la soulève : **sa place reste, en
+pointillé** ; une miniature — la case et l'intitulé, sur une pilule blanche un peu penchée —
+suit le doigt, **sous lui**, pour laisser voir le jour qu'il survole ; ce jour **s'allume**,
+cerclé et teinté de violet. **La consigne dit où ira la tâche** — « Relâchez pour déplacer au
+jeudi 17 » — à la place du mois le temps du geste. Depuis « À faire », où il n'y a pas de
+calendrier, **la semaine apparaît** sur une carte blanche soulevée, et le geste **date** la
+tâche. Lâchée, le bandeau le dit, nomme la tâche, et **annule**. Les tâches en retard ne se
+prennent pas dans leur liste : on les replanifie depuis leur jour, sur le calendrier.
+
 **Le calendrier de l'accueil** (`CalendrierDuJour`, planches `V-Jour`, `V-Jour-Autre`,
 `V-Jour-Mois`) vit sous « Aujourd'hui », et nulle part ailleurs. Une rangée dit le mois et
 porte l'interrupteur en verre **Semaine · Mois**. La **semaine** est une rangée de sept jours

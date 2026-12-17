@@ -37,7 +37,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | 🟡 |
 | M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | 🟡 |
 | M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | 🟡 |
-| M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | ⬜ |
+| M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | 🟡 |
 | M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
 | M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | ⬜ — les parcours sont M46 |
 | M38.12 | **Le brief du matin et l'échange connaissent la nouvelle tâche** (activité, action unique, tâche sans sujet) | La notification et les outils de l'échange disent la même chose que l'écran | ⬜ |
@@ -161,3 +161,16 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 - **Ce qui défile sous les bandes collées se devine** (M38.8), comme sous le dock : c'est le
   verre des planches, tel quel. À juger sur le téléphone ; un verre plus dense pour une bande
   collée serait un token de plus.
+- **Avant qu'un jour soit sous le doigt, la consigne dit quoi faire** (M38.9) : « Glissez sur
+  un jour pour déplacer », « … pour dater ». Les planches ne montrent que le jour survolé.
+- **Depuis « À faire », la semaine qui apparaît est celle d'aujourd'hui** (M38.9), comme sur
+  `V-Glisser-AFaire`, jours passés compris ; elle ne glisse pas pendant le geste. Dater plus
+  loin se fait par la feuille de la tâche.
+- **« Annuler » d'une tâche datée lui retire sa date** (M38.9) : elle revient dans « À faire ».
+- **Le glisser prend les capteurs de la page Sujets** (M38.9), éprouvés au doigt : un maintien
+  un peu plus long qu'avant, et le téléphone vibre quand la tâche se soulève. La page ne
+  défile pas pendant le geste.
+- **Les tâches en retard ne se prennent pas dans leur liste** (M38.9) : aucune planche ne le
+  montre. Elles se déplacent depuis leur jour, sur le calendrier.
+- **Le geste a été joué à la souris**, dans un navigateur (M38.9) ; au doigt, il reste à
+  essayer sur le téléphone.

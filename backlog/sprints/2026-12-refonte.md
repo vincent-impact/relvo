@@ -21,8 +21,8 @@
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
 > en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
-> calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8) ; la suite
-> est le glisser d'une tâche (M38.9). Le journal ci-dessous dit chaque
+> calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
+> d'une tâche (M38.9) ; reste le brief du matin et l'échange (M38.12). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -512,4 +512,15 @@ sert les deux bandes (`hooks/use-passe-le-haut.ts`) : il porte son seuil en CSS,
 téléphone comprise, et rien ne se déplace quand une bande arrive. Un test de rendu. Vérifié à
 l'écran sur la démo : les pastilles sur les trois listes, la semaine et le mois replié dessous,
 le changement de liste depuis les pastilles, le retour en haut.
+
+### 2026-12-17 — M38.9 : glisser une tâche sur un jour
+
+Un appui long soulève une tâche, d'après `V-Glisser`, `V-Glisser-AFaire` et `V-Glisser-Depose` :
+sa place reste en pointillé, une miniature suit le doigt, le jour survolé s'allume et la
+consigne dit où elle ira. Depuis la liste d'un jour le geste déplace ; depuis « À faire », la
+semaine apparaît sur une carte et le geste date. Lâchée, un bandeau nomme la tâche et annule.
+Les pièces du geste sont communes aux deux listes (`home/glisser.tsx`), et ses capteurs sont
+ceux de la page Sujets. Trois tests de la règle, trois de rendu. Joué à la souris dans un
+navigateur, sur la démo, depuis le jour et depuis « À faire », « Annuler » compris — la démo
+est revenue à son état ; le geste au doigt reste à essayer sur le téléphone.
 

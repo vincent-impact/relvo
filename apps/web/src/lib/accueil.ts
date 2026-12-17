@@ -157,3 +157,57 @@ export function libelleDuJour(
     mots.push("sélectionné");
   return mots.join(", ");
 }
+
+// ── Glisser une tâche sur un jour (M38.9) ────────────────────────────────────
+// Depuis la liste d'un jour, le geste DÉPLACE ; depuis « À faire », il DATE.
+
+export type GesteDuGlisser = "deplacer" | "dater";
+
+/** « jeudi 17 », « vendredi 1er » : un jour, dit dans une phrase. */
+export function jourDit(jour: string): string {
+  const d = new Date(`${jour}T00:00:00.000Z`);
+  const nom = d.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+  const n = d.getUTCDate();
+  return `${nom} ${n === 1 ? "1er" : n}`;
+}
+
+/** Ce que la consigne dit pendant le geste : où ira la tâche si on la lâche. */
+export function consigneDuGlisser(
+  geste: GesteDuGlisser,
+  vers: string | null,
+): string {
+  const verbe = geste === "dater" ? "dater" : "déplacer";
+  return vers
+    ? `Relâchez pour ${verbe} au ${jourDit(vers)}`
+    : `Glissez sur un jour pour ${verbe}`;
+}
+
+/** Ce que le bandeau dit ensuite : « Tâche déplacée au jeudi 17 ». */
+export const bandeauDuGlisser = (geste: GesteDuGlisser, vers: string) =>
+  `Tâche ${geste === "dater" ? "datée" : "déplacée"} au ${jourDit(vers)}`;
+
+/**
+ * Une tâche passe d'un jour à un autre, dans ce que l'accueil a chargé. Elle
+ * prend sa place à son heure ; « en retard » suit sa nouvelle date — vers
+ * aujourd'hui ou plus tard la marque tombe, vers le passé elle revient.
+ */
+export function deplacerDansLesJours<
+  T extends { id: string; startTime?: string | null; overdue?: boolean },
+>(
+  parJour: Record<string, T[]>,
+  tache: T,
+  trajet: { de: string; vers: string; aujourdhui: string },
+): Record<string, T[]> {
+  const suivant = { ...parJour };
+  suivant[trajet.de] = (suivant[trajet.de] ?? []).filter(
+    (t) => t.id !== tache.id,
+  );
+  suivant[trajet.vers] = [
+    ...(suivant[trajet.vers] ?? []).filter((t) => t.id !== tache.id),
+    { ...tache, overdue: trajet.vers < trajet.aujourdhui },
+  ].sort((a, b) => (a.startTime ?? "").localeCompare(b.startTime ?? ""));
+  return suivant;
+}

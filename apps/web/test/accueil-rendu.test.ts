@@ -8,6 +8,8 @@ import type { TaskItemData } from "@/lib/task-item-data";
 // semaine du jour, la liste du jour et sa première ligne. Les gestes — la
 // semaine qui glisse, le mois, le repli au défilement — se vérifient à l'écran.
 
+// Le vibreur parle au téléphone : ici, il n'y en a pas.
+vi.mock("@/lib/haptique", () => ({ vibrer: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {}, replace: () => {} }),
   usePathname: () => "/",
@@ -27,6 +29,7 @@ vi.mock("@/components/subject/nouvelle-tache", () => ({
 
 const { AccueilTaches } = await import("@/components/home/accueil-taches");
 const { PastillesDeTaches } = await import("@/components/home/cases-de-taches");
+const { Consigne, Miniature } = await import("@/components/home/glisser");
 const { ListeAFaire, ListeEnRetard } =
   await import("@/components/home/listes-de-taches");
 
@@ -152,7 +155,7 @@ describe("les listes « À faire » et « En retard »", () => {
 
   it("« À faire » dit ce qu'elle montre, puis « Ajouter une tâche », puis les tâches", () => {
     const html = renderToStaticMarkup(
-      createElement(ListeAFaire, { taches: sansDate(3) }),
+      createElement(ListeAFaire, { taches: sansDate(3), todayKey: JOUR }),
     );
     const titre = html.indexOf("Sans date, les plus récentes d’abord");
     const ajouter = html.indexOf("Ajouter une tâche");
@@ -165,7 +168,7 @@ describe("les listes « À faire » et « En retard »", () => {
 
   it("une longue liste montre trente tâches, puis « 17 autres tâches… »", () => {
     const html = renderToStaticMarkup(
-      createElement(ListeAFaire, { taches: sansDate(47) }),
+      createElement(ListeAFaire, { taches: sansDate(47), todayKey: JOUR }),
     );
     expect(html).toContain("Tâche s30<");
     expect(html).not.toContain("Tâche s31<");
@@ -174,7 +177,7 @@ describe("les listes « À faire » et « En retard »", () => {
 
   it("vide, « À faire » le dit et garde sa ligne d'ajout", () => {
     const html = renderToStaticMarkup(
-      createElement(ListeAFaire, { taches: [] }),
+      createElement(ListeAFaire, { taches: [], todayKey: JOUR }),
     );
     expect(html).toContain("Rien à faire sans date.");
     expect(html).toContain(
@@ -233,5 +236,60 @@ describe("les trois cases, réduites en pastilles", () => {
     ]);
     // Elles prennent le nom du groupe : les cases, sorties de l'écran, se taisent.
     expect(html).toContain('aria-label="Vos tâches"');
+  });
+});
+
+// GLISSER UNE TÂCHE SUR UN JOUR (M38.9 ; planches `V-Glisser*`). Le geste se
+// joue à l'écran ; ici, ce qui se prend et ce que le geste écrit.
+
+describe("glisser une tâche sur un jour", () => {
+  const prenables = (html: string) =>
+    (html.match(/aria-roledescription="draggable"/g) ?? []).length;
+
+  it("les tâches du jour et celles de « À faire » se prennent ; celles en retard, non", () => {
+    expect(prenables(rendre({ duJour: [tache("a"), tache("b")] }))).toBe(2);
+    expect(
+      prenables(
+        renderToStaticMarkup(
+          createElement(ListeAFaire, {
+            taches: [tache("s1", { startDate: null })],
+            todayKey: JOUR,
+          }),
+        ),
+      ),
+    ).toBe(1);
+    expect(
+      prenables(
+        renderToStaticMarkup(
+          createElement(ListeEnRetard, {
+            taches: [tache("r1", { startDate: "2031-03-12", overdue: true })],
+          }),
+        ),
+      ),
+    ).toBe(0);
+  });
+
+  it("au repos, ni consigne ni semaine dans « À faire » : elles n'apparaissent que le temps du geste", () => {
+    const html = renderToStaticMarkup(
+      createElement(ListeAFaire, {
+        taches: [tache("s1", { startDate: null })],
+        todayKey: JOUR,
+      }),
+    );
+    expect(html).not.toContain('role="status"');
+    expect(html).not.toContain("Glissez sur un jour");
+  });
+
+  it("la consigne s'annonce, et la miniature porte l'intitulé", () => {
+    const consigne = renderToStaticMarkup(
+      createElement(Consigne, { geste: "dater", vers: "2031-03-12" }),
+    );
+    expect(consigne).toContain('role="status"');
+    expect(consigne).toContain("Relâchez pour dater au mercredi 12");
+    expect(
+      renderToStaticMarkup(
+        createElement(Miniature, { titre: "Envoyer le devis traiteur" }),
+      ),
+    ).toContain("Envoyer le devis traiteur");
   });
 });

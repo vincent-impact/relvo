@@ -502,7 +502,9 @@ tâche ouverte à échéance passée, à la granularité du jour ; une flottante
 aujourd'hui, à faire, en retard. « À faire » liste toutes les tâches ouvertes sans date, les plus
 récentes d'abord ; poser une date en fait sortir la tâche. « En retard » liste toutes celles
 dont la date est passée, de la plus récente à la plus ancienne. Aucune des deux ne s'arrête à
-une coupe : la case de l'accueil compte sa liste. Un rendez-vous du jour se lit dans
+une coupe : la case de l'accueil compte sa liste. Glisser une tâche sur un jour change sa date,
+et elle seule : son heure, son sujet et son état restent ; depuis « À faire », c'est lui donner
+une date. Un rendez-vous du jour se lit dans
 « aujourd'hui », à son heure.
 
 **Une tâche sans sujet se situe par la personne de sa conversation** : là où une tâche nomme son

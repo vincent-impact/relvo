@@ -1,19 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { toast } from "sonner";
+import { HAUT_DES_PASTILLES } from "@/components/home/cases-de-taches";
+import {
+  Consigne,
+  type EtatDuJour,
+  JourDeSemaine,
+  Miniature,
+  TacheGlissable,
+  sousLeDoigt,
+  useGlisser,
+} from "@/components/home/glisser";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { NouvelleTache } from "@/components/subject/nouvelle-tache";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
-import { motDesAutres, repliDe } from "@/lib/accueil";
+import {
+  bandeauDuGlisser,
+  motDesAutres,
+  repliDe,
+  semaineDe,
+} from "@/lib/accueil";
 import type { TaskItemData } from "@/lib/task-item-data";
+import { updateTaskAction } from "@/server/actions/tasks";
 
 // « À FAIRE » ET « EN RETARD » (M38.7 ; planches `V-AFaire`, `V-AFaire-Vide`,
 // `V-AFaire-Beaucoup`, `V-Retard`, `V-Retard-Vide`). Deux listes de l'accueil,
 // les mêmes lignes que partout :
 //  - À faire   : les tâches ouvertes SANS DATE, les plus récentes d'abord ;
 //                « Ajouter une tâche » en première ligne. Une tâche sans date
-//                est toujours visible ici — nulle part elle ne se perd.
+//                est toujours visible ici — nulle part elle ne se perd. Elle
+//                se DATE en la glissant sur un jour : la semaine apparaît le
+//                temps du geste (M38.9, planche `V-Glisser-AFaire`).
 //  - En retard : celles dont la date est passée, de la plus récente à la plus
 //                ancienne ; on n'y ajoute rien.
 // Une longue liste montre ses premières tâches, puis « N autres tâches… ».
@@ -28,15 +49,26 @@ function SousTitre({ children }: { children: React.ReactNode }) {
 }
 
 /** Les tâches d'une liste, repliées au-delà des premières. */
-function Taches({ taches }: { taches: TaskItemData[] }) {
+function Taches({
+  taches,
+  glissables = false,
+}: {
+  taches: TaskItemData[];
+  /** Elles se prennent d'un appui long, pour être glissées sur un jour. */
+  glissables?: boolean;
+}) {
   const [toutes, setToutes] = useState(false);
   const { visibles, autres } = repliDe(taches, toutes);
   return (
     <>
       <ListeDeTaches>
-        {visibles.map((t) => (
-          <TaskItem key={t.id} task={t} flat />
-        ))}
+        {visibles.map((t) =>
+          glissables ? (
+            <TacheGlissable key={t.id} task={t} />
+          ) : (
+            <TaskItem key={t.id} task={t} flat />
+          ),
+        )}
       </ListeDeTaches>
       {autres > 0 ? (
         <button
@@ -51,24 +83,115 @@ function Taches({ taches }: { taches: TaskItemData[] }) {
   );
 }
 
-export function ListeAFaire({ taches }: { taches: TaskItemData[] }) {
+const date = (jour: string) => new Date(`${jour}T00:00:00.000Z`);
+
+export function ListeAFaire({
+  taches,
+  todayKey,
+  parJour = {},
+}: {
+  taches: TaskItemData[];
+  todayKey: string;
+  /** Les tâches datées déjà chargées : les points de la semaine où l'on date. */
+  parJour?: Record<string, TaskItemData[]>;
+}) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const [ajout, setAjout] = useState(false);
+  // Celles qu'on vient de dater : elles quittent la liste sans attendre le
+  // serveur, et y reviennent s'il refuse ou si l'on annule.
+  const [parties, setParties] = useState<ReadonlySet<string>>(new Set());
+  const retenir = (id: string, partie: boolean) =>
+    setParties((avant) => {
+      const suivant = new Set(avant);
+      if (partie) suivant.add(id);
+      else suivant.delete(id);
+      return suivant;
+    });
+
+  // ── Glisser une tâche sur un jour : elle prend cette date ─────────────────
+  function dater(id: string, vers: string) {
+    const task = taches.find((t) => t.id === id);
+    if (!task) return;
+    retenir(id, true); // optimiste
+    startTransition(async () => {
+      const res = await updateTaskAction(id, { startDate: date(vers) });
+      if (!res.ok) {
+        toast.error(res.message);
+        retenir(id, false);
+        return;
+      }
+      router.refresh();
+      toast(bandeauDuGlisser("dater", vers), {
+        description: task.title,
+        action: {
+          label: "Annuler",
+          onClick: () => {
+            void updateTaskAction(id, {
+              startDate: null,
+              startTime: null,
+            }).then((r) => {
+              if (!r.ok) return void toast.error(r.message);
+              retenir(id, false);
+              router.refresh();
+            });
+          },
+        },
+      });
+    });
+  }
+  const glisser = useGlisser(dater);
+
+  const restantes = taches.filter((t) => !parties.has(t.id));
+  const prise =
+    glisser.pris != null ? taches.find((t) => t.id === glisser.pris) : null;
+  const etat: EtatDuJour = { aujourdhui: todayKey, choisi: null, parJour };
+
   return (
-    <>
+    // Un `id` stable, pour l'hydratation (PITFALLS #62).
+    <DndContext id="a-faire" {...glisser.contexte}>
+      {/* Le temps du geste, la semaine apparaît par-dessus le haut de la
+          liste, sous les pastilles si la page a défilé — sans rien déplacer. */}
+      {glisser.pris ? (
+        <div
+          className="sticky z-20 h-0"
+          style={{ top: `calc(${HAUT_DES_PASTILLES} + 8px)` }}
+        >
+          <div className="absolute -inset-x-1.5 top-0 rounded-(--rayon-carte) bg-white px-1.5 pt-2 pb-3 shadow-souleve">
+            <Consigne
+              geste="dater"
+              vers={glisser.survol}
+              className="mb-0.5 pl-2.5"
+            />
+            <div className="grid grid-cols-7 gap-1">
+              {semaineDe(todayKey).map((jour) => (
+                <JourDeSemaine key={jour} jour={jour} etat={etat} />
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <SousTitre>Sans date, les plus récentes d’abord</SousTitre>
       <LigneAjouter onClick={() => setAjout(true)} className="mb-1.5">
         Ajouter une tâche
       </LigneAjouter>
-      {taches.length === 0 ? (
+      {restantes.length === 0 ? (
         <ListeVide
           titre="Rien à faire sans date."
           detail="Les tâches que Relvo relève dans vos messages arrivent ici."
         />
       ) : (
-        <Taches taches={taches} />
+        <div className="flex flex-col" onClickCapture={glisser.garde}>
+          <Taches taches={restantes} glissables />
+        </div>
       )}
       {ajout ? <NouvelleTache open onOpenChange={setAjout} /> : null}
-    </>
+
+      <DragOverlay modifiers={[sousLeDoigt]}>
+        {prise ? <Miniature titre={prise.title} /> : null}
+      </DragOverlay>
+    </DndContext>
   );
 }
 
