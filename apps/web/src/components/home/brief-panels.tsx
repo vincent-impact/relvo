@@ -26,7 +26,7 @@ import type { CachedAwaitingSubject } from "@/server/cached";
 export function ActivityPanel({ activity }: { activity: BriefActivity }) {
   const cells = [
     { value: activity.messagesReceived, label: "messages reçus" },
-    { value: activity.subjectsClosed, label: "sujets fermés" },
+    { value: activity.subjectsClosed, label: "sujets terminés" },
     { value: activity.tasksDone, label: "tâches faites" },
   ];
   return (

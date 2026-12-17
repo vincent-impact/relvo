@@ -270,7 +270,7 @@ function LigneSujet({
   const mot = termine
     ? null
     : row.resolutionSuggested
-      ? { relvo: true, label: "à valider" }
+      ? { relvo: true, label: "à terminer" }
       : row.isNew
         ? { relvo: true, label: "nouveau" }
         : row.waitingForReply

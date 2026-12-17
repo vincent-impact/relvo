@@ -128,7 +128,7 @@ export default async function CompteAdminPage({
         <section>
           <ZoneHeading label="Activité" />
           <ListPanel>
-            <Ligne label="Sujets ouverts">{compte.openSubjects}</Ligne>
+            <Ligne label="Sujets en cours">{compte.openSubjects}</Ligne>
             <Ligne
               label="Questions ouvertes"
               tone={compte.openQuestions ? "attente" : undefined}
@@ -166,7 +166,7 @@ export default async function CompteAdminPage({
 
         <section>
           <ZoneHeading
-            label="Canaux"
+            label="Messageries"
             hint={
               compte.channels.length ? `${compte.channels.length}` : undefined
             }
@@ -206,7 +206,7 @@ export default async function CompteAdminPage({
             </ListPanel>
           ) : (
             <p className="px-4 text-[14px] font-light text-gris">
-              Aucun canal connecté.
+              Aucune messagerie reliée.
             </p>
           )}
         </section>

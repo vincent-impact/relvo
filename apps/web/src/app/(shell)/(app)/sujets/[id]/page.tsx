@@ -207,7 +207,6 @@ export default async function SujetPage({
             // Avec qui on dialogue (retour du 2026-09-16) : le domaine dit de
             // quoi on parle, l'interlocuteur dit avec qui — les deux en tête.
             contacts={contacts}
-            reference={subject.reference}
             // Ce que Relvo conclut : le bandeau de résolution remplace le chip
             // « À valider ? » qui décorait le hero sans rien pouvoir déclencher.
             resolutionSuggested={
@@ -279,13 +278,13 @@ export default async function SujetPage({
               hasHeroChips ? (
                 <span className="inline-flex items-center gap-2.5">
                   {subject.status === "validated" ? (
-                    <HeroChip>Validé</HeroChip>
+                    <HeroChip>Terminé</HeroChip>
                   ) : subject.status === "closed" ? (
-                    // Un sujet fermé s'efface trente jours après (le
+                    // Un sujet à la corbeille s'efface trente jours après (le
                     // nettoyage) : la fiche dit quand, tant qu'il est encore
-                    // temps de le rouvrir.
+                    // temps de le remettre en cours.
                     <HeroChip>
-                      Fermé
+                      À la corbeille
                       {NETTOYAGE_ACTIF && subject.closedAt
                         ? ` · effacé le ${new Date(
                             subject.closedAt.getTime() +

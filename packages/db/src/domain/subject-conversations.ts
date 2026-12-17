@@ -309,7 +309,7 @@ export async function extendSubjectToConversation(
         account: { select: { email: true } },
       },
     }),
-    "Canal",
+    "Messagerie",
   );
 
   // Objet de la conversation email : celui saisi, sinon le titre du sujet (c'est

@@ -38,9 +38,9 @@ const PRIORITIES: { value: Priority; label: string }[] = [
 ];
 
 const STATUSES: { value: SubjectStatus; label: string }[] = [
-  { value: "open", label: "Ouvert" },
-  { value: "validated", label: "Validé" },
-  { value: "closed", label: "Fermé" },
+  { value: "open", label: "En cours" },
+  { value: "validated", label: "Terminé" },
+  { value: "closed", label: "Corbeille" },
 ];
 
 function FieldLabel({ children }: { children: React.ReactNode }) {

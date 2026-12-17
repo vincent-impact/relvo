@@ -29,9 +29,9 @@ const TRANSITIONS: Record<SubjectStatus, SubjectStatus[]> = {
 // CE QUI a changé et de quelle valeur vers quelle valeur, jamais un « modifié »
 // opaque. Le domaine ne dépend pas de l'UI : ces maps y sont donc dupliquées.
 const STATUS_LABELS: Record<SubjectStatus, string> = {
-  open: "Ouvert",
-  validated: "Validé",
-  closed: "Fermé",
+  open: "En cours",
+  validated: "Terminé",
+  closed: "Corbeille",
 };
 
 const PRIORITY_LABELS: Record<Priority, string> = {
@@ -532,7 +532,7 @@ export async function suggestResolution(
       subjectId: subject.id,
       messageId: meta?.messageId ?? null,
       eventType: EVENT_TYPES.resolutionSuggested,
-      title: `Relvo suggère de valider ${subject.reference}`,
+      title: `Relvo suggère de terminer ${subject.reference}`,
       description: meta?.reason ?? null,
       actor: "ai",
     });
@@ -577,8 +577,8 @@ export async function revokeResolutionSuggestion(
       eventType: EVENT_TYPES.resolutionRevoked,
       title:
         meta?.by === "user"
-          ? `Suggestion de valider ${subject.reference} écartée`
-          : `Relvo retire sa suggestion de valider ${subject.reference}`,
+          ? `Suggestion de terminer ${subject.reference} écartée`
+          : `Relvo retire sa suggestion de terminer ${subject.reference}`,
       description: meta?.reason ?? null,
       actor: meta?.by === "user" ? "user" : "ai",
     });

@@ -93,8 +93,8 @@ export default function SitePage() {
             boîte. Il n’utilise ces données que pour vous rendre ce service :
             elles ne servent ni à de la publicité ni à entraîner un modèle, et
             personne d’autre ne les lit. Vous retirez cet accès à tout moment,
-            depuis la page Canaux de Relvo ou depuis les paramètres de votre
-            compte Google. Le détail est dans la{" "}
+            depuis la page Messageries de Relvo ou depuis les paramètres de
+            votre compte Google. Le détail est dans la{" "}
             <Link href={`${SITE_URL}/confidentialite`}>
               politique de confidentialité
             </Link>

@@ -28,7 +28,7 @@ ne dessine aucune animation.
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ✅ sur la branche — voir « Écarts » |
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
-| M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ⬜ |
+| M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | 🟡 sur la branche — « réponse préparée » attend une décision, voir « Écarts » |
 | M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ⬜ |
 | M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | ⬜ |
 
@@ -91,6 +91,27 @@ ne dessine aucune animation.
   L'invariant n° 35 nomme encore l'ancien ordre : M35.7 le récrit. Le disque porte encore les
   étoiles : le logo retenu est M35.6. La bande sombre de la barre d'état (`themeColor`) reste
   tant que les en-têtes portent l'ancien ciel.
+- **« Brouillon » ou « réponse préparée » : la planche et les spécifications ne disent pas la
+  même chose — [ouvert].** Les spécifications remplacent « Brouillon » par « Réponse préparée »
+  (§1, et le Bilan compte des « réponses préparées ») ; la planche de la zone de réponse
+  (`P-Brouillon`) écrit « Brouillon de Relvo » et « Le brouillon est dans la zone de réponse ».
+  M35.7 n'a pas touché au mot : il reste « brouillon » partout, et le test du vocabulaire ne le
+  cherche pas. À trancher par le dirigeant.
+- **Ce que M35.7 a fait, et ce qu'il a laissé.** Fait : En cours / Terminé / Corbeille,
+  Terminer, Mettre à la corbeille, Remettre en cours ; Messageries (la page `/canaux` et tous
+  ses messages) ; Assistant (la page `/preferences`) ; conversation ignorée ; les mots que le
+  journal, les erreurs du domaine et Relvo lui-même emploient ; les invariants n° 7 et 35,
+  périmés, récrits sous les n° 39 et 40 ; `01` §11 et §13. Laissé : **« Activité »** — le mot
+  n'a pas d'ancien mot à chercher, il arrive avec son modèle et ses écrans (M36) ; les
+  **adresses** (`/canaux`, `/preferences`) — elles changent avec M35.5 et M44 ; `02` à `05`,
+  où les états gardent leur nom de modèle (`ouvert`, `validé`, `fermé`), ce que `01` §13 dit.
+- **La consigne commune de Relvo a changé d'une phrase** (les mots de l'état d'un sujet), dans
+  le budget de jetons existant — la messagerie n'y est pas entrée, faute de place : Relvo
+  nomme déjà « WhatsApp » ou « l'e-mail ». Les douze cas écrits de la lecture repassent
+  (12 sur 12) ; l'échange n'a pas été réévalué sur le jeu de démonstration.
+- **La politique de confidentialité et le site** disent les mêmes engagements avec les
+  nouveaux mots (« mettez à la corbeille », « terminé », « la page Messageries ») : à relire
+  par le dirigeant, ce sont des textes publics.
 - **Le logo, là où les planches ne le montrent pas.** Les planches posent toujours le logo
   dans un disque violet, de 20 à 72 px. Deux cas n'y sont pas, et M35.6 les a tranchés au plus
   près : **sous 20 px** (une puce « Lu », le mot « Relvo » d'une ligne, la pastille d'un

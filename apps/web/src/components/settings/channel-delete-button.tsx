@@ -64,13 +64,13 @@ export function ChannelRemoveLink({
         className="mx-auto mt-6 flex h-11 items-center gap-1.5 px-3 text-[13px] font-medium text-urgent"
       >
         <Trash className="size-[15px]" />
-        Retirer un canal…
+        Retirer une messagerie…
       </button>
 
       <Dialog open={choosing} onOpenChange={setChoosing}>
         <DialogContent className="gap-3 p-5">
           <DialogHeader>
-            <DialogTitle>Quel canal retirer ?</DialogTitle>
+            <DialogTitle>Quelle messagerie retirer ?</DialogTitle>
           </DialogHeader>
           <div className="overflow-hidden rounded-(--rayon-carte) border border-(--filet)">
             {channels.map((ch) => (
@@ -105,9 +105,9 @@ export function ChannelRemoveLink({
           <AlertDialogHeader>
             <AlertDialogTitle>Retirer « {target?.name} » ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Les messages et pièces jointes reçus par ce canal seront effacés
-              de Relvo, et le compte sera déconnecté. Cette action ne se défait
-              pas.
+              Les messages et pièces jointes reçus par cette messagerie seront
+              effacés de Relvo, et le compte sera déconnecté. Cette action ne se
+              défait pas.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

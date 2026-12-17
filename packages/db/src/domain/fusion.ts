@@ -111,7 +111,7 @@ export async function fusionnerSujets(
       ) {
         throw new DomainError(
           "INVALID_STATE",
-          "Un sujet fermé ne se fusionne pas.",
+          "Un sujet à la corbeille ne se fusionne pas.",
         );
       }
       const plusAncien =

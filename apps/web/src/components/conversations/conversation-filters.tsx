@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 // filtre. Rendu HORS du <Suspense> de la liste → il s'affiche immédiatement.
 
 const CANAUX: { value: ConversationChannelSlug; label: string }[] = [
-  { value: "tous", label: "Tous les canaux" },
+  { value: "tous", label: "Toutes les messageries" },
   { value: "email", label: "E-mail" },
   { value: "whatsapp", label: "WhatsApp" },
 ];
@@ -178,7 +178,7 @@ export function ConversationFilters({
         className="flex gap-2 px-4 pt-3 pb-0.5"
       >
         <PuceChoix
-          repos="Canal"
+          repos="Messagerie"
           icon={PICTO_DU_CANAL[channel]}
           value={channel}
           neutre="tous"

@@ -183,7 +183,7 @@ export function ConversationDetail({
 
   const isEmail = channelType === "email";
   const ChannelIcon = CHANNEL_ICON[channelType] ?? Envelope;
-  const channelLabel = CHANNEL_LABEL[channelType] ?? "Canal";
+  const channelLabel = CHANNEL_LABEL[channelType] ?? "Messagerie";
   const ignoree = fiche.rang === "ignoree";
   const aPlusieurs = fiche.genre !== "personne";
 
@@ -1009,7 +1009,7 @@ export function ConversationDetail({
         onLink={() => {
           setChoisirLeSujet(false);
           if (subjects.length === 0) {
-            toast.info("Aucun sujet ouvert où attacher ces messages.");
+            toast.info("Aucun sujet en cours où attacher ces messages.");
             return;
           }
           setShowPicker(true);

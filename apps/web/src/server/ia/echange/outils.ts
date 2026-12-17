@@ -695,9 +695,9 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               : args.filtre === "en_attente"
                 ? "Sujets en attente"
                 : args.statut === "validees"
-                  ? "Sujets validés"
+                  ? "Sujets terminés"
                   : args.statut === "fermees"
-                    ? "Sujets fermés"
+                    ? "Sujets à la corbeille"
                     : args.statut === "toutes"
                       ? "Sujets"
                       : "Sujets ouverts";
@@ -1512,7 +1512,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
 
     update_subject_status: tool({
       description:
-        "Change l'état d'un sujet à la demande du dirigeant : validee = le travail est fait ; fermee = on la range sans la valider ; rouverte = elle repart. Jamais de ta propre initiative.",
+        "Change l'état d'un sujet à la demande du dirigeant : validee = le terminer (c'est fait) ; fermee = le mettre à la corbeille ; rouverte = le remettre en cours. Jamais de ta propre initiative.",
       inputSchema: z.object({
         ...designation,
         statut: z.enum(["validee", "fermee", "rouverte"]),
@@ -1538,10 +1538,10 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             sujet: (await lignesAffaires([cible.id]))[0]!,
             geste:
               statut === "validee"
-                ? "validée"
+                ? "terminé"
                 : statut === "fermee"
-                  ? "fermée"
-                  : "rouverte",
+                  ? "mis à la corbeille"
+                  : "remis en cours",
             annulation: {
               type: "statut",
               id: cible.id,

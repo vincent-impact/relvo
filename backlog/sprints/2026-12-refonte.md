@@ -150,3 +150,16 @@ pastille de notification se régénèrent depuis le tracé (`pnpm icons`) ; le m
 version à fond perdu pour Android. Un test tient le tout : un seul tracé, plus d'ancien logo,
 plus de lettre tapée, rien d'entier sous 20 px. Vérifié à l'écran : l'accueil, Sujets, la
 connexion.
+
+### 2026-12-17 — M35.7 : le vocabulaire
+
+Un sujet est en cours, terminé ou à la corbeille ; on le termine, on le met à la corbeille, on
+le remet en cours. La page des canaux s'appelle Messageries, celle des préférences Assistant ;
+une conversation n'est plus « en sourdine », elle est ignorée. Les mots sont ceux des planches
+(`S-Liste`, `S-Geste-*`, `S-Termines-Vide`, `F-A-Terminer`, `F-Corbeille`). Le journal, les
+erreurs du domaine et la consigne de Relvo suivent. Les invariants n° 7 et 35 sont périmés,
+récrits sous les n° 39 et 40. Un test lit tous les textes des écrans, des actions et du
+domaine — pas le code — et refuse les anciens mots. Les états gardent leur nom dans le code.
+
+« Brouillon » n'a pas bougé : la planche `P-Brouillon` et les spécifications se contredisent,
+la question est posée. L'item reste ouvert sur ce mot.

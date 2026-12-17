@@ -67,7 +67,7 @@ async function appel<T>(
     throw new DomainError(
       "INVALID_STATE",
       refus
-        ? "Google refuse l'accès à cette boîte : reconnectez-la depuis la page Canaux."
+        ? "Google refuse l'accès à cette boîte : reconnectez-la depuis la page Messageries."
         : "Google n'a pas répondu. Réessayez dans un instant.",
       // `channelUnhealthy` : le domaine bascule le canal « en erreur » et la
       // page Canaux montre « Reconnecter » (comme chez l'agrégateur).

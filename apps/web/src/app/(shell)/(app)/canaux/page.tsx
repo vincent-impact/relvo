@@ -37,7 +37,7 @@ import {
 } from "@relvo/db";
 import type { TenantDb } from "@relvo/db";
 
-export const metadata: Metadata = { title: "Canaux — Relvo" };
+export const metadata: Metadata = { title: "Messageries — Relvo" };
 
 // Canaux — page du menu (M18) : les boîtes e-mail et messageries connectées,
 // leur état, le rattrapage du courrier récent, et la connexion d'un canal.
@@ -305,7 +305,7 @@ export default async function CanauxPage({
   return (
     <Screen>
       <RelvoHeader
-        title="Canaux"
+        title="Messageries"
         subtitle="Vos boîtes e-mail et messageries"
         className="pb-5"
       />

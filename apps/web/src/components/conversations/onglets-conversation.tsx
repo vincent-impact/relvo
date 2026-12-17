@@ -164,7 +164,7 @@ export function OngletSujets({
                 {s.title}
               </div>
               <div className="mt-0.5 text-[12px] text-gris">
-                {s.status === "validated" ? "Validé" : "Ouvert"} ·{" "}
+                {s.status === "validated" ? "Terminé" : "En cours"} ·{" "}
                 {pluriel(s.messages, "message")} · {pluriel(s.taches, "tâche")}
               </div>
             </Link>

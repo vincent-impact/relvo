@@ -210,7 +210,7 @@ export function RepartitionDesPieces({ mesure }: { mesure: MesureDuStockage }) {
       </section>
 
       <section>
-        <ZoneHeading label="Par canal" />
+        <ZoneHeading label="Par messagerie" />
         <ListPanel>
           <Ligne label="WhatsApp">
             {poidsEtPart(pieces.parCanal.whatsapp, total)}

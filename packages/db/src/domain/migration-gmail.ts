@@ -84,7 +84,7 @@ async function canalMigrable(
         },
       },
     }),
-    "Canal",
+    "Messagerie",
   );
   if (channel.type !== ChannelType.email) {
     throw new DomainError(
@@ -198,7 +198,7 @@ export async function migrateChannelToGmail(
   if (channel.identifier.trim().toLowerCase() !== adresse) {
     throw new DomainError(
       "CONFLICT",
-      `Ce canal est relié à ${channel.identifier} : reconnectez la même boîte, ou reliez l'autre à part.`,
+      `Cette messagerie est reliée à ${channel.identifier} : reconnectez la même boîte, ou reliez l'autre à part.`,
     );
   }
   const autre = await db.channelConfig.findFirst({
@@ -233,7 +233,7 @@ export async function migrateChannelToGmail(
           } as Prisma.InputJsonValue,
         },
       });
-      ensureAffected(count, "Configuration de canal");
+      ensureAffected(count, "Configuration de messagerie");
       await tx.channel.updateMany({
         where: { id: channelId },
         data: { identifier: adresse, name: adresse },

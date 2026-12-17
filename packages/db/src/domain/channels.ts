@@ -65,7 +65,7 @@ export async function createChannel(db: TenantDb, input: CreateChannelInput) {
       entityType: "system",
       entityId: channel.id,
       eventType: EVENT_TYPES.channelCreated,
-      title: `Canal « ${channel.name} » connecté`,
+      title: `Messagerie « ${channel.name} » reliée`,
       actor: "user",
     });
     return channel;
@@ -121,7 +121,7 @@ export async function prepareChannelConnection(
     throw new DomainError(
       "CONFLICT",
       data.type === ChannelType.whatsapp
-        ? "Un canal WhatsApp est déjà connecté. Supprimez-le pour en connecter un autre."
+        ? "WhatsApp est déjà relié. Retirez-le pour en relier un autre."
         : `Dix boîtes e-mail sont déjà reliées à ce compte. Supprimez-en une pour en relier une autre.`,
     );
   }
@@ -184,10 +184,13 @@ export async function completeChannelConnection(
       where: { id: channelId },
       include: { config: true },
     }),
-    "Canal",
+    "Messagerie",
   );
   if (!channel.config) {
-    throw new DomainError("INVALID_STATE", "Ce canal n'a pas été préparé.");
+    throw new DomainError(
+      "INVALID_STATE",
+      "Cette messagerie n'a pas été préparée.",
+    );
   }
   if (
     channel.config.externalAccountId &&
@@ -195,7 +198,7 @@ export async function completeChannelConnection(
   ) {
     throw new DomainError(
       "CONFLICT",
-      `Ce canal est relié à ${channel.identifier} : reconnectez la même boîte, ou reliez l'autre à part.`,
+      `Cette messagerie est reliée à ${channel.identifier} : reconnectez la même boîte, ou reliez l'autre à part.`,
     );
   }
   const autre = await db.channelConfig.findFirst({
@@ -221,7 +224,7 @@ export async function completeChannelConnection(
             Prisma.DbNull) as Prisma.InputJsonValue,
         },
       });
-      ensureAffected(count, "Configuration de canal");
+      ensureAffected(count, "Configuration de messagerie");
       await tx.channel.updateMany({
         where: { id: channelId },
         data: { identifier: data.identifier, name: data.identifier },
@@ -239,7 +242,7 @@ export async function completeChannelConnection(
           where: { id: channelId },
           include: { config: true },
         }),
-        "Canal",
+        "Messagerie",
       );
     });
   } catch (err) {
@@ -269,7 +272,7 @@ export async function completeChannelConnection(
 export async function deleteChannel(db: TenantDb, id: string) {
   const channel = assertFound(
     await db.channel.findFirst({ where: { id }, include: { config: true } }),
-    "Canal",
+    "Messagerie",
   );
   const externalAccountId = channel.config?.externalAccountId ?? null;
   const provider = channel.config?.provider ?? null;
@@ -282,7 +285,7 @@ export async function deleteChannel(db: TenantDb, id: string) {
       entityType: "system",
       entityId: id,
       eventType: EVENT_TYPES.channelDeleted,
-      title: `Canal « ${channel.name} » supprimé`,
+      title: `Messagerie « ${channel.name} » retirée`,
       actor: "user",
     });
     // Une conversation qui TRAVERSE les boîtes (M30.1 : avec une personne,
@@ -331,7 +334,7 @@ export async function deleteChannel(db: TenantDb, id: string) {
       });
     }
     const { count } = await tx.channel.deleteMany({ where: { id } });
-    ensureAffected(count, "Canal");
+    ensureAffected(count, "Messagerie");
     return { id, externalAccountId, provider, connectionData };
   });
 }
@@ -350,7 +353,7 @@ export async function upsertChannelConfig(
   // Garantit que le canal appartient au compte (sinon NOT_FOUND).
   assertFound(
     await db.channel.findFirst({ where: { id: channelId } }),
-    "Canal",
+    "Messagerie",
   );
 
   const existing = await db.channelConfig.findFirst({ where: { channelId } });
@@ -373,10 +376,10 @@ export async function upsertChannelConfig(
             : {}),
         },
       });
-      ensureAffected(count, "Configuration de canal");
+      ensureAffected(count, "Configuration de messagerie");
       config = assertFound(
         await tx.channelConfig.findFirst({ where: { channelId } }),
-        "Configuration de canal",
+        "Configuration de messagerie",
       );
     } else {
       config = await tx.channelConfig.create({
@@ -396,7 +399,7 @@ export async function upsertChannelConfig(
       entityType: "system",
       entityId: channelId,
       eventType: EVENT_TYPES.channelConfigUpdated,
-      title: "Configuration de canal mise à jour",
+      title: "Configuration de messagerie mise à jour",
       actor: "system",
       metadata: { status: config.status },
     });
@@ -439,6 +442,6 @@ export async function setChannelConfigStatus(
     where: { channelId },
     data: { status, ...(lastSyncAt ? { lastSyncAt } : {}) },
   });
-  ensureAffected(count, "Configuration de canal");
+  ensureAffected(count, "Configuration de messagerie");
   return { channelId, status };
 }

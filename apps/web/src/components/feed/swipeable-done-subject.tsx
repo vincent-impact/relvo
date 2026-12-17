@@ -24,7 +24,7 @@ import {
 // réouverture — sans ce swipe, un sujet validé aurait été enfermé pour de bon.
 // Le geste précède donc le retrait : il ne le suit pas.
 //
-// ⚠️ Vocabulaire imposé (invariant n°7) : « Remettre », jamais « Réouvrir ».
+// ⚠️ Vocabulaire imposé (invariant n° 39) : « Remettre », jamais « Réouvrir ».
 // « Fermer » est une suppression DOUCE ; « Supprimer » est la seule destruction,
 // et n'existe que sur un sujet déjà terminal.
 //
@@ -50,7 +50,7 @@ export function SwipeableDoneSubject({
     startTransition(async () => {
       const res = await reopenSubjectAction(subjectId);
       if (res.ok) {
-        toast.success("Sujet remis");
+        toast.success("Sujet remis en cours");
         router.refresh();
       } else {
         toast.error(res.message);

@@ -83,10 +83,10 @@ export function DeleteAccount({
               Supprimer définitivement ce compte ?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Ses canaux seront déconnectés chez l&apos;agrégateur, puis tout ce
-              qu&apos;il contient — sujets, conversations, messages, pièces
-              jointes, documents, journal — sera effacé. Il n&apos;y a pas de
-              corbeille. Pour confirmer, retapez son adresse :{" "}
+              Ses messageries seront déconnectées chez l&apos;agrégateur, puis
+              tout ce qu&apos;il contient — sujets, conversations, messages,
+              pièces jointes, documents, journal — sera effacé. Il n&apos;y a
+              pas de corbeille. Pour confirmer, retapez son adresse :{" "}
               <span className="font-medium text-noir">{email}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>

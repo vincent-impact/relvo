@@ -91,7 +91,7 @@ export function ConversationTriageDialog({
             hint={
               hasSubjects
                 ? "Les attacher à un sujet déjà suivi."
-                : "Aucun sujet ouvert pour l'instant."
+                : "Aucun sujet en cours pour l'instant."
             }
             onSelect={() => pick(onLink)}
           />

@@ -27,7 +27,7 @@ function toSendError(
   return invalidCreds
     ? new DomainError(
         "INVALID_STATE",
-        `Le canal ${canal} n'est plus connecté à Relvo (identifiants invalides). Reconnecte-le depuis la page Canaux du menu.`,
+        `${canal === "WhatsApp" ? "WhatsApp" : "La boîte e-mail"} n'est plus ${canal === "WhatsApp" ? "relié" : "reliée"} à Relvo. À reconnecter depuis la page Messageries.`,
         // Marqueur pour que le domaine bascule le canal en « erreur » (la
         // pastille cesse d'afficher « Connecté » et le bouton Reconnecter sort).
         { details: { channelUnhealthy: true } },
@@ -55,7 +55,7 @@ function toHostedAuthError(error: unknown): DomainError {
       )
     : new DomainError(
         "INVALID_STATE",
-        "Impossible d'ouvrir la connexion du canal. Réessaie dans un instant.",
+        "Impossible de relier cette messagerie. Réessayez dans un instant.",
       );
 }
 

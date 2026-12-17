@@ -78,7 +78,7 @@ const CHANNEL: Record<string, { label: string; icon: Picto }> = {
 // d'écran. Ce public vit dans ces deux applications et lit l'enveloppe et le
 // logo sans mot ; le mot prenait soixante pixels à l'aperçu.
 function ChannelTag({ type }: { type: string }) {
-  const c = CHANNEL[type] ?? { label: "Canal", icon: Envelope };
+  const c = CHANNEL[type] ?? { label: "Messagerie", icon: Envelope };
   const Icon = c.icon;
   return (
     <span

@@ -40,10 +40,11 @@ type Tagged = { row: SubjectRowData; basket: "ouvert" | "done" };
 // ouverts, eux, sont dans la voix de Relvo (ci-dessous) : c'est lui qui les
 // remplit, et c'est lui qui dit par où commencer quand rien n'est arrivé.
 const EMPTY: Record<SubjectTab, string> = {
-  ouverts: "Aucun sujet ouvert.",
+  ouverts: "Aucun sujet en cours.",
   valides:
-    "Aucun sujet validé. Glissez un sujet ouvert vers la droite pour le valider.",
-  fermes: "Aucun sujet fermé. Glissez un sujet vers la gauche pour le fermer.",
+    "Aucun sujet terminé. Glissez un sujet vers la droite pour le terminer.",
+  fermes:
+    "La corbeille est vide. Glissez un sujet vers la gauche pour l'y mettre.",
 };
 
 // Onglet initial déduit de l'URL. `?urgent=1` / `?nouveau=1` (anciens liens)

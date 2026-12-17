@@ -166,7 +166,7 @@ export default async function StockagePage() {
             <Ligne label="Conversations e-mail qui ne garderaient rien">
               {nombre(nettoyage.bilan.conversationsEmail)}
             </Ligne>
-            <Ligne label="Sujets fermés depuis trente jours">
+            <Ligne label="Sujets à la corbeille depuis trente jours">
               {nombre(nettoyage.bilan.sujetsFermes)}
             </Ligne>
             <Ligne label="Comptes concernés">
@@ -179,7 +179,7 @@ export default async function StockagePage() {
           </ListPanel>
           <p className="mt-3 px-4 text-[12.5px] leading-[17px] font-light text-gris">
             {NETTOYAGE_ACTIF
-              ? "Ce que le passage de demain matin retirera. Ce qu'un sujet porte reste ; un sujet validé ne s'efface jamais."
+              ? "Ce que le passage de demain matin retirera. Ce qu'un sujet porte reste ; un sujet terminé ne s'efface jamais."
               : "Ce que le nettoyage retirerait s'il était armé. Rien n'est effacé tant qu'il est à l'arrêt."}
           </p>
         </section>

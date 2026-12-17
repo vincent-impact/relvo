@@ -34,7 +34,7 @@ export function ChannelConnectButton({
       type="button"
       onClick={run}
       disabled={pending}
-      aria-label={`Connecter le canal ${channelName}`}
+      aria-label={`Relier la messagerie ${channelName}`}
       className="pressable relative inline-flex h-9 flex-none items-center rounded-(--rayon-pilule) px-3 text-[12px] font-medium text-white before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] disabled:opacity-50"
       style={{ background: "var(--degrade-relvo)" }}
     >

@@ -53,7 +53,7 @@ export const PHRASES = {
   indisponible:
     "Je ne peux pas répondre pour l'instant : l'assistant n'est pas configuré sur ce compte.",
   desactive:
-    "L'assistant est désactivé dans vos préférences. Réactivez-le pour que je puisse vous répondre.",
+    "L'assistant est coupé (page Assistant). Réactivez-le pour que je puisse vous répondre.",
   tropLong:
     "Cet échange est devenu trop long pour moi. Commencez-en un nouveau, je vous suis.",
   erreur: "Je n'ai pas pu répondre. Réessayez dans un instant.",

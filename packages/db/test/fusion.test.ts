@@ -209,7 +209,7 @@ describe("deux sujets proches", () => {
         subjectId: ancien.subjectId,
         autreId: autre.id,
       }),
-    ).rejects.toThrow(/fermé/);
+    ).rejects.toThrow(/corbeille/);
   });
 
   it("la fusion s'annule : le sujet absorbé renaît tel qu'il était, avec ce qui venait de lui", async () => {

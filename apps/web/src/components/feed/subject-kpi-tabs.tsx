@@ -23,9 +23,9 @@ export function SubjectKpiTabs({
       value={active}
       onChange={onChange}
       tabs={[
-        { key: "ouverts", label: "ouverts", count: counts.ouverts },
-        { key: "valides", label: "validés", count: counts.valides },
-        { key: "fermes", label: "fermés", count: counts.fermes },
+        { key: "ouverts", label: "en cours", count: counts.ouverts },
+        { key: "valides", label: "terminés", count: counts.valides },
+        { key: "fermes", label: "corbeille", count: counts.fermes },
       ]}
     />
   );

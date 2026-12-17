@@ -99,7 +99,7 @@ describe("prepareChannelConnection", () => {
     await connecter(wa.channel.id, "acc_wa");
     await expect(
       prepareChannelConnection(db, { type: "whatsapp", name: "WhatsApp" }),
-    ).rejects.toThrow(/WhatsApp est déjà connecté/);
+    ).rejects.toThrow(/WhatsApp est déjà relié/);
   });
 
   it("refuse la onzième boîte e-mail, pas la dixième", async () => {

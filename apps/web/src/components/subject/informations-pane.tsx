@@ -105,7 +105,6 @@ export function InformationsPane({
   contacts = [],
   tasks,
   subjectTitle,
-  reference,
   resolutionSuggested = false,
   proche = null,
 }: {
@@ -120,8 +119,6 @@ export function InformationsPane({
   /** Les tâches du sujet, la plus récente en tête — la page principale les porte. */
   tasks: TaskItemData[];
   subjectTitle: string;
-  /** Référence du sujet — le bandeau de résolution la nomme. */
-  reference: string;
   /** Relvo pense que le sujet est réglé → bandeau de résolution. */
   resolutionSuggested?: boolean;
   /** « Proche de » un autre sujet (M32.13) — la ligne et ses deux gestes. */
@@ -322,9 +319,7 @@ export function InformationsPane({
       {proche}
 
       {/* 2 bis. Ce que Relvo conclut — RARE, donc fort (cf. ResolutionBanner). */}
-      {resolutionSuggested ? (
-        <ResolutionBanner subjectId={subjectId} reference={reference} />
-      ) : null}
+      {resolutionSuggested ? <ResolutionBanner subjectId={subjectId} /> : null}
 
       {/* 3. Tâches — sur la page principale : le sujet, c'est ce qu'il reste à faire */}
       <section>

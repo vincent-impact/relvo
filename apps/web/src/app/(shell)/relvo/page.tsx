@@ -16,12 +16,12 @@ const PROMPTS = {
   general: [
     "Qu'est-ce qui est urgent aujourd'hui ?",
     "Quelles sont mes tâches cette semaine ?",
-    "Quelles sujets attendent une réponse ?",
+    "Quels sujets attendent une réponse ?",
   ],
   fil: [
     "Qu'est-ce qui est urgent aujourd'hui ?",
-    "Quelles sujets attendent une réponse ?",
-    "Range mes sujets ouverts par priorité",
+    "Quels sujets attendent une réponse ?",
+    "Range mes sujets en cours par priorité",
   ],
   subject: [
     "Résume-moi ce sujet",

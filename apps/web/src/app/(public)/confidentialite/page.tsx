@@ -170,7 +170,7 @@ export default function ConfidentialitePage() {
             </div>
             <p>
               Vous retirez cet accès à tout moment : en supprimant la boîte
-              depuis la page Canaux de Relvo, ou depuis les{" "}
+              depuis la page Messageries de Relvo, ou depuis les{" "}
               <a
                 href="https://myaccount.google.com/permissions"
                 rel="noreferrer"
@@ -263,8 +263,8 @@ export default function ConfidentialitePage() {
                 que ce sujet existe. Un message qu’aucun sujet ne porte est
                 effacé de Relvo trente jours après sa réception, avec ses pièces
                 jointes — il reste dans votre boîte ou sur votre téléphone, que
-                Relvo ne modifie pas. Un sujet que vous fermez sans le valider
-                est effacé trente jours après sa fermeture ; un sujet validé est
+                Relvo ne modifie pas. Un sujet que vous mettez à la corbeille
+                est effacé trente jours plus tard ; un sujet terminé est
                 conservé. Les photos, vidéos et documents reçus par messagerie
                 ne sont copiés dans Relvo que lorsqu’un sujet les porte ou que
                 vous les ouvrez ; les autres restent chez le fournisseur de
@@ -274,7 +274,7 @@ export default function ConfidentialitePage() {
             <p>
               {NETTOYAGE_ACTIF
                 ? "Pour le reste, tant que votre compte existe."
-                : "Tant que votre compte existe. Relvo ne supprime rien de lui-même : un sujet fermé reste consultable, un message rangé reste rangé."}{" "}
+                : "Tant que votre compte existe. Relvo ne supprime rien de lui-même : un sujet à la corbeille reste consultable, un message rangé reste rangé."}{" "}
               Quand vous supprimez une boîte, les messages qui en venaient et
               leurs pièces jointes sont effacés. Quand vous demandez la
               suppression de votre compte, ou que nous le fermons à la fin de

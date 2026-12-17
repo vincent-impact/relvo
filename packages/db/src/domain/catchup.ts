@@ -60,12 +60,12 @@ export async function requestChannelCatchup(
       where: { id: data.channelId },
       select: { id: true, type: true, accountId: true },
     }),
-    "Canal",
+    "Messagerie",
   );
   if (channel.type !== ChannelType.email) {
     throw new DomainError(
       "VALIDATION",
-      "Le rattrapage ne couvre que les canaux e-mail.",
+      "Le rattrapage ne couvre que les boîtes e-mail.",
     );
   }
   const ouvert = await db.channelCatchup.findFirst({
@@ -446,7 +446,7 @@ export async function finishCatchup(
         : outcome.status === "capped"
           ? "Rattrapage arrêté au plafond"
           : "Rattrapage interrompu",
-    description: `${updated.messagesImported} message${updated.messagesImported > 1 ? "s" : ""} lu${updated.messagesImported > 1 ? "s" : ""}, ${updated.subjectsOpened} sujet${updated.subjectsOpened > 1 ? "s" : ""} ouvert${updated.subjectsOpened > 1 ? "s" : ""}, ${updated.conversationsIgnored} mise${updated.conversationsIgnored > 1 ? "s" : ""} en sourdine · ${updated.costEur.toFixed(4)} €`,
+    description: `${updated.messagesImported} message${updated.messagesImported > 1 ? "s" : ""} lu${updated.messagesImported > 1 ? "s" : ""}, ${updated.subjectsOpened} sujet${updated.subjectsOpened > 1 ? "s" : ""} ouvert${updated.subjectsOpened > 1 ? "s" : ""}, ${updated.conversationsIgnored} ignorée${updated.conversationsIgnored > 1 ? "s" : ""} · ${updated.costEur.toFixed(4)} €`,
     actor: Actor.ai,
     metadata: {
       channelId: updated.channelId,

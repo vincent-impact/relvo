@@ -144,7 +144,7 @@ export async function createMessage(db: TenantDb, input: CreateMessageInput) {
         config: { select: { provider: true } },
       },
     }),
-    "Canal",
+    "Messagerie",
   );
 
   // L'interlocuteur est l'AUTRE, quel que soit le sens du message : l'expéditeur
@@ -849,13 +849,13 @@ export async function sendEmailReply(
       where: { id: data.channelId },
       include: { config: true },
     }),
-    "Canal",
+    "Messagerie",
   );
   const externalAccountId = channel.config?.externalAccountId;
   if (!externalAccountId) {
     throw new DomainError(
       "INVALID_STATE",
-      "Ce canal n'est pas connecté : impossible d'envoyer un email.",
+      "Cette messagerie n'est pas reliée : impossible d'envoyer un e-mail.",
     );
   }
 
@@ -1026,12 +1026,12 @@ export async function sendWhatsAppReply(
       where: { id: data.channelId },
       include: { config: true },
     }),
-    "Canal",
+    "Messagerie",
   );
   if (!channel.config?.externalAccountId) {
     throw new DomainError(
       "INVALID_STATE",
-      "Ce canal n'est pas connecté : impossible d'envoyer un message.",
+      "Cette messagerie n'est pas reliée : impossible d'envoyer un message.",
     );
   }
 

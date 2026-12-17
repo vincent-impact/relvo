@@ -78,8 +78,8 @@ export function AccountRow({
                 <span>{pluriel(compte.openSubjects, "sujet", "sujets")}</span>
                 <span>
                   {compte.channels.length === 0
-                    ? "aucun canal"
-                    : `${canauxOk}/${compte.channels.length} ${compte.channels.length > 1 ? "canaux" : "canal"}`}
+                    ? "aucune messagerie"
+                    : `${canauxOk}/${compte.channels.length} ${compte.channels.length > 1 ? "messageries" : "messagerie"}`}
                   {boites > 1 ? ` · ${boites} boîtes` : ""}
                   {canauxKo ? (
                     <span className="text-urgent"> · {canauxKo} en erreur</span>

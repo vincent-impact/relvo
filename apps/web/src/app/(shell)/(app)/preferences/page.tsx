@@ -6,7 +6,7 @@ import { PreferencesToggles } from "@/components/settings/preferences-toggles";
 import { requireAccount } from "@/server/auth-context";
 import { clePubliquePush } from "@/server/push/envoyer";
 
-export const metadata: Metadata = { title: "Préférences — Relvo" };
+export const metadata: Metadata = { title: "Assistant — Relvo" };
 
 // Préférences — page du menu (M18) : ce que Relvo fait de lui-même sur le
 // compte — l'interrupteur de l'assistant —, et ce qu'il peut faire sur cet
@@ -17,7 +17,7 @@ export default async function PreferencesPage() {
   return (
     <Screen>
       <RelvoHeader
-        title="Préférences"
+        title="Assistant"
         subtitle="Ce que Relvo fait de lui-même"
         className="pb-9"
       />

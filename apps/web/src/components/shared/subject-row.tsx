@@ -72,7 +72,7 @@ export function SubjectRow({
   const right: { kind: "relvo" | "neutre"; label: string } | null = done
     ? null
     : data.resolutionSuggested
-      ? { kind: "relvo", label: "à valider" }
+      ? { kind: "relvo", label: "à terminer" }
       : isNew
         ? { kind: "relvo", label: "nouveau" }
         : data.waitingForReply

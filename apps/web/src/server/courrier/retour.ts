@@ -19,7 +19,7 @@ export const MOTIFS_DE_RETOUR = {
     "Relvo a besoin de lire la boîte et d’y répondre : cochez les deux autorisations proposées par Google.",
   "deja-reliee": "Cette boîte est déjà reliée à Relvo.",
   "autre-boite":
-    "Ce n’est pas la même boîte : reconnectez celle de ce canal, ou reliez l’autre à part.",
+    "Ce n’est pas la même boîte : reconnectez celle de cette messagerie, ou reliez l’autre à part.",
   google: "Google n’a pas répondu. Réessayez dans un instant.",
   perdu: "La connexion a expiré en route. Recommencez depuis le bouton.",
   fournisseur: "La connexion de la boîte a échoué.",

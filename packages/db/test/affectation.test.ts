@@ -453,7 +453,7 @@ describe("attacher", () => {
         messageIds: [m1.id],
         subjectId: ferme.id,
       }),
-    ).rejects.toThrow(/fermé/);
+    ).rejects.toThrow(/corbeille/);
 
     const valide = await createSubject(c.db, {
       title: "Palette",

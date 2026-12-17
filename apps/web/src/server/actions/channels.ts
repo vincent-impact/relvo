@@ -77,12 +77,12 @@ export async function reconnectChannelAction(
         config: { select: { externalAccountId: true, provider: true } },
       },
     });
-    if (!channel) throw new DomainError("NOT_FOUND", "Canal introuvable.");
+    if (!channel) throw new DomainError("NOT_FOUND", "Messagerie introuvable.");
     const externalAccountId = channel.config?.externalAccountId;
     if (!externalAccountId) {
       throw new DomainError(
         "INVALID_STATE",
-        "Ce canal n'a jamais été connecté — utilisez « Connecter ».",
+        "Cette messagerie n'a jamais été reliée — utilisez « Relier ».",
       );
     }
     return { externalAccountId, provider: channel.config?.provider ?? null };
@@ -114,7 +114,7 @@ export async function reconnectChannelAction(
   } catch (error) {
     // Erreur remontée du fournisseur (ex. 401 identifiants Unipile) → toast, pas 500.
     if (isDomainError(error)) return err(error.code, error.message);
-    return err("INVALID_STATE", "La reconnexion du canal a échoué.");
+    return err("INVALID_STATE", "La reconnexion de la messagerie a échoué.");
   }
 }
 
@@ -136,11 +136,11 @@ export async function reprendreConnexionAction(
       where: { id: channelId },
       include: { config: true },
     });
-    if (!channel) throw new DomainError("NOT_FOUND", "Canal introuvable.");
+    if (!channel) throw new DomainError("NOT_FOUND", "Messagerie introuvable.");
     if (!isNeverConnected(channel)) {
       throw new DomainError(
         "INVALID_STATE",
-        "Ce canal est déjà connecté — utilisez « Reconnecter ».",
+        "Cette messagerie est déjà reliée — utilisez « Reconnecter ».",
       );
     }
     return { type: channel.type };
@@ -163,7 +163,7 @@ export async function reprendreConnexionAction(
     return ok({ url });
   } catch (error) {
     if (isDomainError(error)) return err(error.code, error.message);
-    return err("INVALID_STATE", "La connexion du canal a échoué.");
+    return err("INVALID_STATE", "La messagerie n'a pas pu être reliée.");
   }
 }
 
@@ -195,7 +195,7 @@ export async function migrerBoiteAction(
         config: { select: { externalAccountId: true, provider: true } },
       },
     });
-    if (!channel) throw new DomainError("NOT_FOUND", "Canal introuvable.");
+    if (!channel) throw new DomainError("NOT_FOUND", "Messagerie introuvable.");
     if (channel.type !== "email" || !channel.config?.externalAccountId) {
       throw new DomainError(
         "INVALID_STATE",

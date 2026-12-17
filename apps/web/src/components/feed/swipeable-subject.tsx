@@ -15,11 +15,11 @@ import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { cn } from "@/lib/utils";
 import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
 
-// Fermer se défait trente jours durant, puis le sujet s'efface (le nettoyage) :
-// le geste le dit au moment où il est fait, pas trente jours après.
+// La corbeille se défait trente jours durant, puis le sujet s'efface (le
+// nettoyage) : le geste le dit au moment où il est fait, pas trente jours après.
 const SUJET_FERME = NETTOYAGE_ACTIF
-  ? "Sujet fermé — il sera effacé dans trente jours"
-  : "Sujet fermé";
+  ? "À la corbeille pour trente jours"
+  : "À la corbeille";
 
 // Carte-sujet swipable :
 //  - glisser → DROITE = Valider (fond vert, libellé à gauche)
@@ -32,7 +32,7 @@ const SUJET_FERME = NETTOYAGE_ACTIF
 //
 // ⚠️ GARDE-FOU « tâches non terminées » (2026-09-07, retour bêta) : terminer un
 // sujet dont des tâches restent ouvertes fait DISPARAÎTRE du travail encore à
-// faire — et un sujet est le seul endroit où vivent ces tâches (invariant n°7).
+// faire — et un sujet est le seul endroit où vivent ces tâches (invariant n° 39).
 // Le geste ouvre donc d'abord une confirmation, qui NOMME le reste à faire.
 // Deux garde-fous, hérités de la règle « une confirmation sans information se
 // clique sans être lue » (invariant n°8) :
@@ -101,7 +101,7 @@ export function SwipeableSubject({
     startTransition(async () => {
       const res = await validateSubjectAction(subjectId);
       if (!res.ok) return rollback(res.message);
-      toast.success("Sujet validé");
+      toast.success("Sujet terminé");
       router.refresh();
     });
   }
@@ -277,7 +277,7 @@ export function SwipeableSubject({
         >
           <Check className="size-[22px]" strokeWidth={2.4} />
           <span className="text-[11px] font-semibold tracking-[0.3px]">
-            Valider
+            Terminer
           </span>
         </div>
         {/* Fond Fermer (rouge) : révélé en glissant à gauche, libellé à droite. */}
@@ -289,7 +289,7 @@ export function SwipeableSubject({
             )}
           >
             <span className="text-[11px] font-semibold tracking-[0.3px]">
-              Fermer
+              Corbeille
             </span>
             <EyeSlash className="size-[22px]" />
           </div>
@@ -316,22 +316,23 @@ export function SwipeableSubject({
         icon={ListChecks}
         title={
           confirm === "close"
-            ? "Fermer malgré les tâches en cours ?"
-            : "Valider malgré les tâches en cours ?"
+            ? "Mettre à la corbeille malgré les tâches à faire ?"
+            : "Terminer malgré les tâches à faire ?"
         }
         description={
           <>
             <span className="font-semibold text-(--text-primary)">
               {openTasks} tâche{openTasks > 1 ? "s" : ""}
             </span>{" "}
-            {openTasks > 1 ? "ne sont pas terminées" : "n'est pas terminée"} sur
-            ce sujet.{" "}
+            {openTasks > 1 ? "restent à faire" : "reste à faire"} dans ce sujet.{" "}
             {confirm === "close"
-              ? "La fermer les retirera de vos actions."
-              : "La valider les retirera de vos actions."}
+              ? "Le mettre à la corbeille les retirera de vos actions."
+              : "Le terminer les retirera de vos actions."}
           </>
         }
-        confirmLabel={confirm === "close" ? "Fermer quand même" : "Valider"}
+        confirmLabel={
+          confirm === "close" ? "Mettre à la corbeille" : "Terminer le sujet"
+        }
         onConfirm={confirmed}
       />
     </div>

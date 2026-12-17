@@ -435,7 +435,7 @@ export async function attacherMessages(
   if (existant?.status === SubjectStatus.closed) {
     throw new DomainError(
       "INVALID_STATE",
-      "Un sujet fermé ne reçoit plus de messages.",
+      "Un sujet à la corbeille ne reçoit plus de messages.",
     );
   }
   const sujet =

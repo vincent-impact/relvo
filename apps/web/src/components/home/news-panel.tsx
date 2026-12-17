@@ -46,12 +46,12 @@ export function newsSentence(news: CachedNews, hasChannels = true): string {
     );
   if (news.conversationsMuted > 0)
     parts.push(
-      `mis ${plural(news.conversationsMuted, "conversation", "conversations")} en sourdine`,
+      `ignoré ${plural(news.conversationsMuted, "conversation", "conversations")}`,
     );
 
   const origin = news.since
     ? "Depuis votre dernière visite"
-    : "Depuis la connexion de vos canaux";
+    : "Depuis que vos messageries sont reliées";
   // « de mon côté » : la phrase compte ce que Relvo a FAIT, pas l'état du
   // compte — sans ça, suivie de « 88 tâches en retard », elle se contredit.
   if (parts.length === 0) {

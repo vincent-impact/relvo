@@ -22,17 +22,10 @@ import {
 // Sans lui, la fiche d'un sujet dont tout est fait est un cul-de-sac : elle
 // affiche des tâches barrées et ne propose aucune suite.
 //
-// « Pas encore » retire la suggestion (le sujet reste ouvert) plutôt que de la
+// « Pas encore » retire la suggestion (le sujet reste en cours) plutôt que de la
 // masquer localement : masquée, elle reviendrait au prochain chargement.
 
-export function ResolutionBanner({
-  subjectId,
-  reference,
-}: {
-  subjectId: string;
-  /** Référence du sujet — nommée dans les messages de confirmation. */
-  reference: string;
-}) {
+export function ResolutionBanner({ subjectId }: { subjectId: string }) {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -40,7 +33,7 @@ export function ResolutionBanner({
     startTransition(async () => {
       const res = await validateSubjectAction(subjectId);
       if (res.ok) {
-        toast.success(`${reference} validé`);
+        toast.success("Sujet terminé");
         router.refresh();
       } else {
         toast.error(res.message);
@@ -67,7 +60,7 @@ export function ResolutionBanner({
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <p className="text-[14px] leading-5 font-light text-noir">
           Les tâches sont faites et rien n’est arrivé depuis.{" "}
-          <span className="text-gris">Ce sujet est-il réglé ?</span>
+          <span className="text-gris">Vous pouvez terminer ce sujet.</span>
         </p>
         <div className="flex gap-2">
           <button
@@ -77,7 +70,7 @@ export function ResolutionBanner({
             className="pressable inline-flex h-[34px] items-center rounded-(--rayon-pilule) px-4 text-[13px] font-medium text-white disabled:opacity-60"
             style={{ background: "var(--degrade-relvo)" }}
           >
-            Valider le sujet
+            Terminer le sujet
           </button>
           <button
             type="button"

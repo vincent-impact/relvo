@@ -212,15 +212,15 @@ compteurs du jour — « deux réponses attendues, une urgence ». Un calcul, au
 
 ### Quatre vues, un centre
 
-La barre d'onglets porte cinq places, et rien de plus : **Accueil · Calendrier · Relvo · Sujets
-· Conversations**. Relvo est au centre, plus gros, sans libellé : c'est le seul objet coloré du
-dock, plus haut que lui et autour duquel le dock se soulève, et il est sous le pouce. L'échange proprement dit est une **surface plein écran**,
+La barre d'onglets porte cinq places, et rien de plus : **Accueil · Sujets · Relvo ·
+Conversations · Paramètres**. Relvo est au centre, sans libellé : c'est le seul aplat de couleur
+du dock, et il est sous le pouce. L'échange proprement dit est une **surface plein écran**,
 atteinte depuis ce bouton, présent au même endroit sur toutes les pages, et qui transmet le
 contexte de la page d'origine. Quand Relvo attend une réponse, le bouton porte un badge.
 
 Tout ce qu'on ouvre moins d'une fois par jour vit dans un **menu latéral**, ouvert depuis la
-gauche du header : les Contacts, puis les Canaux, le Profil, les
-Préférences, l'Usage, et la Recherche en dernier, comme une action. Un écran de configuration n'a
+gauche du header : les Contacts, puis les Messageries, le Profil,
+l'Assistant, l'Usage, et la Recherche en dernier, comme une action. Un écran de configuration n'a
 pas sa place dans une barre qu'on regarde trente fois par jour.
 
 ### La prise en main est le premier échange, pas un tutoriel
@@ -277,8 +277,12 @@ mot dit ce que le geste fait vraiment.
 
 | On dit | On ne dit pas | Parce que |
 |---|---|---|
-| **ouvrir** / **fermer** un sujet | créer / supprimer | Un sujet est un espace de travail, pas un enregistrement |
-| **Fermer** / **Fermées** / **Remettre** | Supprimer / Corbeille / Restaurer | Rien n'est détruit — autant que le mot le dise |
+| **ouvrir** un sujet, le **terminer** | créer / valider | Un sujet est un espace de travail, pas un enregistrement ; on le termine quand le travail est fait |
+| **En cours** / **Terminé** / **Corbeille** | Ouvert / Validé / Fermé | Trois états, trois mots de tous les jours. Dans `02` et `04`, ils gardent leur nom de modèle — `ouvert`, `validé`, `fermé` |
+| **mettre à la corbeille** / **remettre en cours** | fermer / supprimer / restaurer / rouvrir | Ce qu'on écarte s'efface au bout de trente jours : « corbeille » le dit, et dit aussi qu'on peut encore l'en sortir |
+| **Messagerie** | Canal | Une boîte e-mail, WhatsApp : ce par quoi les messages arrivent, avec le mot que tout le monde emploie |
+| **Assistant** | Préférences | La page règle ce que fait Relvo, pas l'application |
+| conversation **ignorée** | en sourdine | Elle ne reçoit plus rien : « sourdine » laissait croire qu'elle continuait |
 | **attacher** / **délier** des messages | rattacher un fil | Un sujet prend des messages, jamais une conversation entière |
 | **Interlocuteur** | Destinataire | Un fil a deux sens |
 | **échange** avec Relvo | conversation | « Conversation » désigne une entité du modèle : le fil avec un tiers |
@@ -313,9 +317,7 @@ mot dit ce que le geste fait vraiment.
    messages ne sont portés par aucun sujet. *(`triage_hint` n'est plus alimenté ; le champ est conservé pour l'historique.)*
 6. Une **tâche est rattachée à le sujet, pas à un utilisateur**. Sa source (Relvo / Moi) est
    visible et permanente. L'affectation à une personne est reportée.
-7. **Statut = cycle de vie à 3 valeurs exclusives** (`ouvert` / `validé` / `fermé`). « Fermer »
-   est une **suppression douce**, jamais une destruction, et un sujet fermé n'est **jamais
-   purgée**. → détail : `04 §9`.
+7. *Périmé — voir le n° 39.*
 8. **Priorité à 2 valeurs**, drapeau urgent **rare** — la rareté est le signal. Le geste de swipe
    dépend de la **surface**, jamais du canal. → détail : `04 §4` et `04 §7`.
 9. Le **brouillon de Relvo vit dans le composer**, jamais affiché comme un message du fil, et
@@ -399,12 +401,17 @@ mot dit ce que le geste fait vraiment.
 34. L'**accueil est un brief en quatre zones** — dernières nouvelles, activité, tâches du jour,
     sujets en attente — qui ne duplique aucune vue et ne porte aucune barre d'indicateurs. Le
     **Calendrier** est la page des tâches.
-35. **Cinq places dans la barre d'onglets** : Accueil, Calendrier, Relvo au centre, Sujets,
-    Conversations. Tout le reste vit dans le menu latéral. Une entrée ne s'ajoute pas à la barre,
-    elle en remplace une.
+35. *Périmé — voir le n° 40.*
 36. **Relvo parle en premier** : ce qu'il attend de l'utilisateur est une `RelvoQuestion`
     persistée, qui porte le badge du bouton, la notification et la ligne de l'accueil. Le
     dialogue reste éphémère ; les questions et leurs réponses persistent.
 37. **Deux familles de chiffres, jamais mêlées** : ce que Relvo a fait (cumulatif) et où en est
     l'utilisateur (flux). Aucun « temps gagné » estimé, nulle part.
 38. **L'usage d'inférence se montre en pourcentage du plafond, jamais en euros.**
+39. **Un sujet est en cours, terminé ou à la corbeille** — trois états exclusifs. **Terminer**
+    dit que le travail est fait : le sujet se garde, et il se remet en cours de lui-même si une
+    tâche y naît. **Mettre à la corbeille** écarte sans détruire sur le moment : le sujet se
+    remet en cours pendant trente jours, puis il s'efface. → détail : `04 §9` et `04 §11`.
+40. **Cinq places dans la barre d'onglets** : Accueil, Sujets, Relvo au centre, Conversations,
+    Paramètres. Une entrée ne s'ajoute pas à la barre, elle en remplace une ; ce qu'on ouvre
+    moins d'une fois par jour n'y a pas sa place.

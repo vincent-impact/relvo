@@ -34,7 +34,7 @@ export function ChannelReconnectButton({
       type="button"
       onClick={run}
       disabled={pending}
-      aria-label={`Reconnecter le canal ${channelName}`}
+      aria-label={`Reconnecter la messagerie ${channelName}`}
       className="pressable relative inline-flex h-9 flex-none items-center rounded-(--rayon-pilule) border border-(--filet) bg-white px-3 text-[12px] font-medium text-noir shadow-carte before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] disabled:opacity-50"
     >
       {pending ? "Ouverture…" : "Reconnecter"}
