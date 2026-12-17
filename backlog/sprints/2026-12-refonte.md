@@ -63,7 +63,7 @@ Dans l'ordre où cela bloque :
 | --- | --- | --- |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
 | La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
-| Les cas de migration sans destination ; un message reçu avant la migration | M37.4, M37.5 | la mise en production |
+| Les instructions qui valent partout, une fois « Général » disparu : en écrit-on de nouvelles, et où vivent-elles ? | M42 | la page de l'échange, l'invariant n° 42 |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
 | « Supprimer pour de bon » un sujet terminé | M39.7 | la règle « seul le nettoyage efface » |
 | Le choix de l'objet en répondant par e-mail à une personne | M42.5 | — |

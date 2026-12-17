@@ -3106,6 +3106,38 @@ et quand aucune preuve ne départage, la première activité de la boîte, dans 
 dirigeant. Ce qui guide le choix d'un **dossier** dans l'activité est son nom : la description
 d'un dossier n'est pas reprise.
 
+### La migration se fait compte par compte, au cas par cas — quatre réponses
+
+**`tranché`** par le dirigeant · Le 2026-12-17, au compte rendu de l'épique M36. Ces réponses
+précisent « La migration des comptes existants » et ferment M37.4.
+
+- **Un dossier principal qui n'est pas une entreprise** (« Personnel », « Fournisseurs »)
+  **devient une activité, ou entre dans une activité** : cela se décide au cas par cas, à la
+  migration de chaque compte.
+- **Le dossier « Général » disparaît, ses instructions avec lui.** Tant pis pour ce qui s'y
+  perd.
+- **Une boîte est partagée quand elle est reliée à deux activités** — il n'y a pas de seuil.
+  À la migration d'un compte, si presque tous ses sujets vont dans une activité et quelques-uns
+  dans une autre, on rassemblera probablement tout dans la même : au cas par cas, là encore.
+- **Tout migrer le plus vite possible** après la mise en production. Si des messages se
+  perdent entre-temps, tant pis.
+
+**Ce que ces réponses changent, tel que c'est construit** (lecture du concepteur, à confirmer) :
+
+- **Le passage n'est plus automatique à la première ouverture** (M37.5). La règle propose, la
+  simulation montre, le dirigeant ajuste — tel dossier principal entre dans telle activité,
+  telle boîte ne sert que telle activité —, puis le passage s'exécute compte par compte, par
+  script, avec ces ajustements. Rien ne migre de soi-même.
+- **Le filet du matin ne migre personne** (M37.6) : un passage sans regard contredit « au cas
+  par cas ». Il devient un relevé des comptes qui restent à passer.
+- **Les instructions de « Général » sont gardées dans l'instantané** (M37.1), relisibles ; rien
+  ne les reprend.
+
+**Ce que la réponse sur « Général » laisse ouvert** : l'étude dit que les instructions qui
+valent partout « restent sur la page de Relvo » (invariant n° 42). Celles d'aujourd'hui
+partent ; reste à dire si le dirigeant pourra en écrire de nouvelles, et où elles vivent — à
+trancher avec la page de l'échange (M42).
+
 ### L'étude de la refonte entre au dépôt
 
 **`tranché`** par le dirigeant · Le 2026-12-17, à l'enregistrement. Vérifié d'abord : le dépôt
@@ -3137,9 +3169,8 @@ construit autour. Rien ne se devine.
 
 1. **Les connaissances et les instructions des sous-dossiers** (M36.13, avant M37) —
    **tranché le 2026-12-17** : elles rejoignent l'activité.
-2. **Les cas de migration sans destination** (M37.4) : un dossier principal qui n'est pas une
-   entreprise, un sujet sans dossier venu d'un WhatsApp partagé, le dossier « Général », le
-   seuil d'une boîte partagée.
+2. **Les cas de migration sans destination** (M37.4) — **tranché le 2026-12-17** : au cas par
+   cas, à la migration de chaque compte ; « Général » disparaît.
 3. **La liste des métiers** avec leurs dossiers types (M36.12) ; **la palette** des couleurs
    d'activité est **tranchée le 2026-12-17** : celle de la planche `B-Activite-2`.
 4. **Les définitions du Bilan** (M47.1) : ce que compte chaque mesure, l'étoile, les seuils des
@@ -3160,7 +3191,8 @@ l'écran « E-mail vérifié » (M48.5).
 - **La description d'un dossier**, que Relvo lit aujourd'hui pour ranger : la refonte n'a plus
   de fiche de dossier (M36) — construit sans elle, le nom du dossier guide (2026-12-17).
 - **Un message reçu par un compte pas encore migré**, entre la mise en production et sa
-  première ouverture : dans quelle activité se range-t-il (M37.5) ?
+  première ouverture (M37.5) — **tranché le 2026-12-17** : tout migre au plus vite, et ce qui
+  se perd entre-temps se perd.
 - **« En attente de vous »** et la ligne d'une question de Relvo, que l'accueil en trois cases
   ne porte plus (M38, invariant n° 36).
 - **Le choix de l'objet** en répondant par e-mail à une personne, et « Nouvel objet »
