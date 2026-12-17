@@ -3074,6 +3074,38 @@ ne porte que ce qui est retenu.
 - **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
   pictogramme change quand la planche de son écran le montre autrement.
 
+### Les activités : le rangement, les connaissances, la palette — quatre réponses
+
+**`tranché`** par le dirigeant · Le 2026-12-17, au compte rendu de l'épique M36.
+
+- **La règle de rangement se complète de preuves** (M36.6). Sur une boîte partagée, quand le
+  contenu ne suffit pas à dire l'activité d'un message, l'algorithme **tranche** d'après des
+  indices : **le contact** qui l'envoie — un contact a une activité privilégiée —, **le
+  contenu**, et **l'appartenance des sujets précédents de la conversation**. Il ne laisse
+  jamais un message sans activité.
+- **Les instructions d'un sous-dossier rejoignent l'activité de ce sous-dossier** (M36.13,
+  M37). **Les connaissances aussi, pour le moment** : elles n'ont jamais servi, et ne sont pas
+  déployées dans cette mise à jour — **seules les instructions comptent**. M11 reste en
+  attente ; la refonte ne lui donne pas d'écran.
+- **La palette est celle de la planche `B-Activite-2`**, huit couleurs (M36.12). À la
+  migration, un dossier principal dont la couleur n'y est pas prend **la couleur la plus
+  proche** (M37). Les dossiers types par métier restent à écrire (M36.12, pour M46.4).
+- **Les outils de l'échange en « Activité › Dossier » se construisent après la migration**
+  (M36.10, après M37) : leur banc d'essai tourne sur le jeu de démonstration, qui n'a
+  d'activités qu'une fois migré.
+
+**Validés avec elles**, les choix faits à la construction là où l'étude se taisait : changer un
+sujet d'activité le sort de son dossier ; à la suppression d'une activité, les tâches sans
+sujet, les boîtes et les contacts suivent, un dossier du même nom arrive renommé du nom de
+l'activité quittée, et le geste ne se défait pas ; une boîte partagée ne donne pas d'activité à
+un contact ; les instructions qui valent partout restent, en base, sur « Général ».
+
+**Ce que la réponse sur le rangement ne dit pas, et qui est construit ainsi** : une boîte qui
+ne sert aucune activité range parmi **toutes** les activités du compte, par les mêmes preuves ;
+et quand aucune preuve ne départage, la première activité de la boîte, dans l'ordre du
+dirigeant. Ce qui guide le choix d'un **dossier** dans l'activité est son nom : la description
+d'un dossier n'est pas reprise.
+
 ### L'étude de la refonte entre au dépôt
 
 **`tranché`** par le dirigeant · Le 2026-12-17, à l'enregistrement. Vérifié d'abord : le dépôt
@@ -3103,13 +3135,13 @@ construit autour. Rien ne se devine.
 
 **Les sept décisions que l'étude attend**, dans l'ordre où elles bloquent :
 
-1. **Les connaissances et les instructions des sous-dossiers** (M36.13, avant M37) : le nouveau
-   modèle n'a ni onglet Connaissances ni instructions de dossier.
+1. **Les connaissances et les instructions des sous-dossiers** (M36.13, avant M37) —
+   **tranché le 2026-12-17** : elles rejoignent l'activité.
 2. **Les cas de migration sans destination** (M37.4) : un dossier principal qui n'est pas une
    entreprise, un sujet sans dossier venu d'un WhatsApp partagé, le dossier « Général », le
    seuil d'une boîte partagée.
-3. **La liste des métiers** avec leurs dossiers types, et **la palette** des couleurs
-   d'activité (M36.12).
+3. **La liste des métiers** avec leurs dossiers types (M36.12) ; **la palette** des couleurs
+   d'activité est **tranchée le 2026-12-17** : celle de la planche `B-Activite-2`.
 4. **Les définitions du Bilan** (M47.1) : ce que compte chaque mesure, l'étoile, les seuils des
    quatre verdicts.
 5. **La fiche d'un contact** (M44.7) : ce qu'elle montre de sa conversation et de ses sujets.
@@ -3126,7 +3158,7 @@ l'écran « E-mail vérifié » (M48.5).
 **Ce que la lecture du dépôt ajoute** — l'étude n'en dit rien, et chacun demande une réponse :
 
 - **La description d'un dossier**, que Relvo lit aujourd'hui pour ranger : la refonte n'a plus
-  de fiche de dossier (M36).
+  de fiche de dossier (M36) — construit sans elle, le nom du dossier guide (2026-12-17).
 - **Un message reçu par un compte pas encore migré**, entre la mise en production et sa
   première ouverture : dans quelle activité se range-t-il (M37.5) ?
 - **« En attente de vous »** et la ligne d'une question de Relvo, que l'accueil en trois cases

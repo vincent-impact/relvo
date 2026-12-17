@@ -62,9 +62,7 @@ Dans l'ordre où cela bloque :
 | Ce qui bloque | Item | Bloque |
 | --- | --- | --- |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
-| Sur une boîte partagée, l'activité d'un message quand rien ne dit laquelle ; et sur une boîte qui ne sert aucune activité | M36.6 | la réception dans le monde des activités, la fin de M36 |
-| Les connaissances, les instructions et la description d'un sous-dossier | M36.13 | M37 |
-| La liste des métiers, leurs dossiers types, la palette des couleurs | M36.12 | M46.4 |
+| La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
 | Les cas de migration sans destination ; un message reçu avant la migration | M37.4, M37.5 | la mise en production |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
 | « Supprimer pour de bon » un sujet terminé | M39.7 | la règle « seul le nettoyage efface » |

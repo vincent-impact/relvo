@@ -31,7 +31,9 @@ le passage est une méthode du domaine, journalisée.
   Où va un sujet sans dossier venu d'un WhatsApp qui sert plusieurs activités ? Que devient le
   dossier « Général » (invariant n° 17 : racine de l'arbre, non supprimable, jamais de sujet) ?
   À partir de quelle part de sujets une boîte est-elle dite partagée ?
-- **M36.13** d'abord : les instructions et les connaissances des sous-dossiers.
+- **M36.13** — **tranché le 2026-12-17** : les instructions et les connaissances d'un
+  sous-dossier rejoignent l'activité de ce sous-dossier. De même : un dossier principal dont
+  la couleur n'est pas dans la palette prend **la plus proche**.
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
