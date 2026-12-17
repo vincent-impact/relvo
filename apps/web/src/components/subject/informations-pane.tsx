@@ -17,7 +17,7 @@ import { ListPanel } from "@/components/shared/list-panel";
 import { ZoneHeading } from "@/components/shared/zone-heading";
 import { AddTask } from "@/components/subject/add-task";
 import { ResolutionBanner } from "@/components/subject/resolution-banner";
-import { TaskItem } from "@/components/subject/task-item";
+import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import type { TaskItemData } from "@/lib/task-item-data";
 import {
   setSubjectPriorityAction,
@@ -338,11 +338,11 @@ export function InformationsPane({
         {tasks.length === 0 ? (
           <p className="px-1 text-[14px] font-light text-gris">Aucune tâche.</p>
         ) : (
-          <ListPanel className="mx-0">
+          <ListeDeTaches>
             {tasks.map((t) => (
-              <TaskItem key={t.id} meta="date" task={t} />
+              <TaskItem key={t.id} task={t} />
             ))}
-          </ListPanel>
+          </ListeDeTaches>
         )}
         <AddTask
           subjectId={subjectId}

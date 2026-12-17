@@ -9,15 +9,13 @@ import {
   canauxPrioritairesDesContacts,
   listChannels,
   listSubjectConversationRows,
-  resolveReplyTargets,
-  resolveSourceConversations,
+  enrichTasks,
   listFolderOptions,
 } from "@relvo/db";
 import { RelvoHeader } from "@/components/layout/relvo-header";
 import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
 import { ListPanel } from "@/components/shared/list-panel";
 import { SubjectFolderEyebrow } from "@/components/subject/subject-folder-eyebrow";
-import { jourParis } from "@relvo/db/temps";
 import { AcknowledgeOnOpen } from "@/components/subject/acknowledge-on-open";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { DocumentRow } from "@/components/subject/document-row";
@@ -31,7 +29,7 @@ import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
 import { FusionnerAvec, ProcheDe } from "@/components/subject/sujets-proches";
 import { toConversationRowData } from "@/lib/conversation-row";
 import { contactFullName, formatRelative } from "@/lib/display";
-import { relvoTaskInfo, taskDecisionsInfo } from "@/lib/task-item-data";
+import { toTaskItemData } from "@/lib/task-item-data";
 import { getTenantDb } from "@/server/auth-context";
 
 // Fiche Sujet — hero violet (titre éditable + progression), trois onglets
@@ -109,12 +107,9 @@ export default async function SujetPage({
 
   const { subject, contacts, tasks, attachments } = detail;
   const etape = etapeDesTaches(tasks);
-  // Le fil dans lequel chaque tâche se répond d'un appui (M7.7).
-  const [replyTargets, sources] = await Promise.all([
-    resolveReplyTargets(db, tasks),
-    // Le message d'origine de chaque tâche : « Voir le message » (R16).
-    resolveSourceConversations(db, tasks),
-  ]);
+  // Les lignes de tâche, par la projection de toutes les listes : la même
+  // tâche se lit ici comme sur l'accueil (invariant n° 31).
+  const lignesDeTache = (await enrichTasks(db, tasks)).map(toTaskItemData);
   // Contacts joignables pour le dialog « Ajouter une conversation ».
   const addContacts = allContacts.map((c) => ({
     id: c.id,
@@ -125,9 +120,6 @@ export default async function SujetPage({
 
   const rows = conversationRows.map(toConversationRowData);
 
-  // Le retard d'une tâche se dérive ici comme partout (lib/task-item-data) :
-  // une échéance passée sur une tâche ouverte se lit barrée, en rouge.
-  const todayKey = jourParis(new Date());
   const hasHeroChips =
     subject.status === "validated" ||
     subject.status === "closed" ||
@@ -157,31 +149,7 @@ export default async function SujetPage({
             folderId={subject.folderId}
             priority={subject.priority}
             subjectTitle={subject.title}
-            tasks={tasks.map((t) => ({
-              id: t.id,
-              title: t.title,
-              startDate: t.startDate
-                ? t.startDate.toISOString().slice(0, 10)
-                : null,
-              startTime: t.startTime
-                ? t.startTime.toISOString().slice(11, 16)
-                : null,
-              status: t.status,
-              sourceActor: t.sourceActor,
-              overdue:
-                t.status !== "done" &&
-                t.startDate != null &&
-                t.startDate.toISOString().slice(0, 10) < todayKey,
-              subjectId: subject.id,
-              subjectTitle: subject.title,
-              folderSlug:
-                folders.find((f) => f.id === subject.folderId)?.slug ?? null,
-              relvo: relvoTaskInfo(t.metadata),
-              replyConversationId: replyTargets.get(t.id) ?? null,
-              decisions: taskDecisionsInfo(t.metadata),
-              sourceMessageId: sources.has(t.id) ? t.messageId : null,
-              sourceConversationId: sources.get(t.id) ?? null,
-            }))}
+            tasks={lignesDeTache}
             // Ce que Relvo a rédigé à la lecture : le résumé court,
             // affiché tant que l'utilisateur n'a pas écrit le sien.
             relvo={

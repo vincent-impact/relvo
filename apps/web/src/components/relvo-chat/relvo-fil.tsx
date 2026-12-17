@@ -17,7 +17,11 @@ import {
   SubjectRow,
   type SubjectRowData,
 } from "@/components/shared/subject-row";
-import { TaskItem, type TaskItemData } from "@/components/subject/task-item";
+import {
+  ListeDeTaches,
+  TaskItem,
+  type TaskItemData,
+} from "@/components/subject/task-item";
 import type {
   ConversationLigne,
   OutilsRelvoUI,
@@ -396,11 +400,11 @@ function Taches({
 }) {
   if (taches.length === 0) return null;
   return (
-    <SousCarte>
+    <ListeDeTaches className="mt-2.5">
       {taches.map((t) => (
-        <TaskItem key={t.id} task={t} flat={flat} meta="date" />
+        <TaskItem key={t.id} task={t} flat={flat} />
       ))}
-    </SousCarte>
+    </ListeDeTaches>
   );
 }
 

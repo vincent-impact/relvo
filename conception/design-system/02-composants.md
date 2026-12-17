@@ -80,14 +80,16 @@ petit bouton, la croix d'une pastille débordent de leur dessin.
 ## Les règles de composition qui ne se devinent pas
 
 **Une entité de liste est une LIGNE dans UNE carte, pas une carte par ligne.** Un sujet, une
-tâche, une conversation, un contact se rendent en ligne, séparées par un filet, dans une carte
+conversation, un contact se rendent en ligne, séparées par un filet, dans une carte
 blanche unique (`ListPanel`) posée sur le fond blanc de l'écran. Des cartes empilées avec leurs
 marges et leurs ombres divisent par deux le nombre d'éléments visibles à l'écran — sur un produit
 dont le travail est de *trier*, c'est le mauvais arbitrage. Une ligne pose `data-list-row` sur
-sa racine : c'est ce qui retire le filet de la dernière. **Une seule exception, voulue** : « En
+sa racine : c'est ce qui retire le filet de la dernière. **Deux exceptions, voulues.** « En
 attente de vous », sur l'accueil, est une suite de cartes à feuilleter horizontalement, une par
 sujet, parce que chacune porte le contact, l'enjeu, depuis quand, et le geste — ce qu'une ligne
-ne peut pas porter.
+ne peut pas porter. Et **une tâche est une ligne en verre à elle seule** (`TaskItem`, planche
+`V-Tache-Formes`) : elle se coche, se glisse sur un jour, porte son liseré — une suite de
+tâches est une suite de lignes en verre (`ListeDeTaches`), jamais une carte autour.
 
 **Un arbre est une liste dont les lignes s'indentent, dans la même carte unique.** La racine
 en tête de carte, sur le fond enfoncé ; chaque branche décalée d'un cran par niveau, reliée à
@@ -120,9 +122,11 @@ amorce le remplissage.
 de sujet, un sujet cité par Relvo, le bandeau « Suivi dans » d'une conversation portent sur leur
 tranche gauche la bande pleine de leur domaine et son nom en capitales condensées de la même
 couleur. Une seule bande par surface, sur la tranche : deux bandes sur un même objet, ou une
-bande sur une tâche qui a déjà son sujet écrit, font un camion de foire. Une tâche dit son
-domaine plus bas : une **pastille** de sa couleur devant le nom de son sujet, sous le titre —
-c'est elle qui dit d'un coup d'œil qu'un sujet porte la tâche. Dans le fil d'une conversation,
+bande sur un même sujet, font un camion de foire. Une tâche porte la couleur de son activité
+deux fois, à deux rôles : le **liseré** sur sa tranche gauche, et le **badge de son sujet**,
+teinté très clair de la même couleur, le titre du sujet à l'encre, précédé de l'icône du
+dossier où il est rangé — c'est lui qui dit d'un coup d'œil qu'un sujet porte la tâche. Sans
+sujet, la tâche nomme son contact, en texte simple. Dans le fil d'une conversation,
 le sujet se lit à une **ligne** de sa couleur, dans la gouttière gauche, qui part de la pastille
 de son étiquette et longe ses messages. Les icônes du dock, les pastilles d'état et les avatars
 ne portent jamais la couleur d'un domaine.
@@ -192,9 +196,18 @@ de violet, neutre. La phrase qui dit pourquoi une conversation est ignorée se l
 fil, sous les mêmes badges.
 
 **Une présentation unique par entité, partout.** Une tâche se rend de la même façon dans la
-liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le titre du sujet
-apparaît dans la liste à plat, la date disparaît quand le semainier la porte déjà). Deux rendus
+liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le badge du sujet
+apparaît dans la liste à plat ; dans la liste d'un jour, seule l'heure reste à dire). Deux rendus
 d'une même entité divergent en une semaine.
+
+**La ligne d'une tâche se lit en deux lignes.** L'intitulé, avec **son heure ou son jour à sa
+droite** — l'heure d'un rendez-vous se lit plus fort que le jour d'une tâche datée ; en retard,
+un point rouge précède l'intitulé et la date est rouge. Dessous : le badge du sujet ou le
+contact, puis **depuis quand elle attend** quand elle n'a pas de date — une tâche datée ne le
+dit pas, sa date suffit —, et au bout **son action** quand elle se fait ailleurs : « Répondre › »
+ou « Décider › », un lien violet dont la zone de toucher dépasse le mot. « Ouvrir le message »
+n'est que dans la feuille ; il n'y a plus de bouton sous la tâche, ni de canal sur la ligne.
+Faite, l'intitulé est barré, le liseré et le badge s'estompent.
 
 **La feuille d'une tâche se lit sans libellé.** Son en-tête est un ciel : le sujet en pastille,
 le titre en grand, la case à cocher. La date et l'heure sont deux tuiles — vides, un pictogramme

@@ -424,3 +424,15 @@ communes aux deux palettes ; la projection du domaine marque maintenant celle d'
 le rendu lit la bonne palette, et un nom d'activité ne s'écrit plus à sa couleur. Un compte
 sans activité ne change pas.
 
+### 2026-12-17 — M38.1 : la ligne d'une tâche
+
+`TaskItem` récrit d'après `V-Tache-Formes` : une ligne en verre par tâche, le liseré à la
+couleur de l'activité, l'heure ou le jour à droite de l'intitulé, le sujet en badge teinté avec
+l'icône de son dossier — sans sujet, le contact —, l'ancienneté d'une tâche sans date, et au
+bout « Répondre › » ou « Décider › » sur une zone de toucher de 44 px. Ses sept usages le
+prennent (accueil, Calendrier, fiche d'un sujet, page d'une conversation, échange) ; une suite
+de tâches n'est plus une carte. Le domaine donne l'icône du dossier et, sans sujet, la personne
+de la conversation ; la fiche d'un sujet, qui montait ses lignes à la main, lit la projection
+commune. Vingt tests côté rendu, deux d'intégration. Vérifié à l'écran sur les trois
+listes du Calendrier. Le design system et l'invariant n° 31 disent la nouvelle ligne.
+

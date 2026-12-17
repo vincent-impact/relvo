@@ -29,7 +29,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M38.1  | **La ligne d'une tâche** : liseré à la couleur de l'activité ; intitulé avec la date ou l'heure à sa droite ; dessous le sujet en badge (teinte de l'activité, icône du dossier) ou le contact en texte, l'ancienneté, et le lien « Répondre › » ou « Décider › ». Un seul composant pour toutes les pages (invariant n° 31) | `V-Tache-Formes` est reproduite ; la zone de toucher du lien fait 44 px | ⬜ |
+| M38.1  | **La ligne d'une tâche** : liseré à la couleur de l'activité ; intitulé avec la date ou l'heure à sa droite ; dessous le sujet en badge (teinte de l'activité, icône du dossier) ou le contact en texte, l'ancienneté, et le lien « Répondre › » ou « Décider › ». Un seul composant pour toutes les pages (invariant n° 31) | `V-Tache-Formes` est reproduite ; la zone de toucher du lien fait 44 px | 🟡 sur la branche — `TaskItem` récrit, ses sept usages, les règles d'échéance et d'ancienneté ; rendu vérifié contre la planche sur le Calendrier d'aujourd'hui, que M38.5 et M38.6 remplacent ; voir « Écarts » |
 | M38.2  | **Une tâche, une action** : dérivée de son état — ouvrir le message, décider, répondre ; aucune pour une tâche ajoutée à la main. Après le choix dans la conversation, elle devient « Répondre » | La règle est une fonction pure, testée sur les quatre cas | 🟡 sur la branche — la règle (`domain/tache-action.ts`), la tâche enrichie qui la porte ; la ligne la montre avec M38.1, la feuille avec M38.3 |
 | M38.3  | **La feuille d'une tâche** : activité et dossier, sujet, phrase de Relvo, provenance, un seul bouton ; date et heure sur deux lignes avec leur corbeille ; calendrier et molettes ; supprimer la date retire l'heure | Les huit planches `V-Tache-Feuille*` sont couvertes | ⬜ |
 | M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | ⬜ |
@@ -56,3 +56,21 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 - **La liste « À faire »** est longue en production (63 tâches sans date par compte en médiane,
   320 au plus, le 2026-12-01) : M33.3 en montrait trente puis dépliait. `V-AFaire-Beaucoup` fait
   foi sur ce que devient ce repli.
+
+**Écarts de construction** :
+
+- **L'ancienneté ne se lit que sur une tâche sans date** (M38.1). Les spécifications disent
+  « puis l'ancienneté » ; les planches ne la montrent que dans « À faire » (`V-AFaire`,
+  `V-AFaire-Beaucoup`) et sur les deux tâches sans date de `V-Tache-Formes`, jamais sur une
+  tâche datée. Construit ainsi : « 12 min », « 2 h » le jour même, « hier », puis « 4 j ».
+- **Un rendez-vous lu hors de son jour** (M38.1) — dans la liste d'un sujet, par exemple —
+  n'est sur aucune planche : il écrit son jour et son heure (« ven. 18 · 14:00 »), au format
+  d'un jour. Le jour se dit en un mot quand il est proche (hier, aujourd'hui, demain, « ven. 18 »
+  dans la semaine), sinon « 12 déc. ».
+- **Le badge du sujet reste un lien vers sa fiche** (M38.1), comme l'était le titre du sujet
+  sous l'ancienne ligne ; la planche ne dit pas ce qu'il fait au toucher.
+- **Les icônes de dossier sont celles du registre, pleines** (M38.1) ; la planche les dessine
+  au trait. Un dossier sans icône choisie montre le dossier par défaut — les icônes des
+  dossiers types viennent avec M36.12.
+- **Une tâche sans sujet ni conversation n'écrit rien sous son intitulé**, sinon son
+  ancienneté (M38.1).

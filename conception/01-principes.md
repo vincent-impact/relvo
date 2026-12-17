@@ -386,7 +386,8 @@ mot dit ce que le geste fait vraiment.
     jamais deux lentilles sur un écran.
 31. **Présentation unique des tâches partout** : même rendu dans la liste d'un sujet et dans une
     liste à plat, seul le contexte affiché varie. Cocher termine, décocher remet à faire ; le tap
-    ouvre la fiche ; le rail de couleur porte le dossier de premier niveau.
+    ouvre la fiche ; le liseré porte la couleur de l'activité — celle du dossier de premier
+    niveau pour un compte qui n'a pas d'activité.
 32. **Une tâche peut n'avoir aucun sujet** — créée à la volée, ou détachée.
 
 **Suivi de projet**

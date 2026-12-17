@@ -238,7 +238,14 @@ export type EnrichedTask = {
   folderSlug: string | null;
   /** La couleur choisie pour le premier niveau du dossier, ou null. */
   folderColor: string | null;
-  /** Premier contact rattaché au sujet, ou null. */
+  /** L'icône du DOSSIER où le sujet est rangé ; rien pour un sujet sans dossier. */
+  folderIcon: string | null;
+  /** Le sujet est rangé dans un dossier — son badge en porte l'icône (M38.1). */
+  inFolder: boolean;
+  /**
+   * Qui la tâche concerne : le premier contact de son sujet ; sans sujet, la
+   * personne de sa conversation — sa fiche, sinon le nom de la conversation.
+   */
   contactName: string | null;
   /** Tâche datée dont l'échéance est passée (granularité jour). */
   overdue: boolean;
@@ -337,10 +344,30 @@ export async function enrichTasks(
   const conversations = conversationIds.length
     ? await db.conversation.findMany({
         where: { id: { in: conversationIds } },
-        select: { id: true, title: true, channel: { select: { type: true } } },
+        select: {
+          id: true,
+          title: true,
+          contactId: true,
+          channel: { select: { type: true } },
+        },
       })
     : [];
   const convById = new Map(conversations.map((c) => [c.id, c]));
+  // Les personnes des conversations, pour les tâches sans sujet.
+  const autresContacts = [
+    ...new Set(
+      conversations
+        .map((c) => c.contactId)
+        .filter((id): id is string => id != null && !nameById.has(id)),
+    ),
+  ];
+  if (autresContacts.length) {
+    const fiches = await db.contact.findMany({
+      where: { id: { in: autresContacts } },
+      select: { id: true, firstName: true, lastName: true },
+    });
+    for (const c of fiches) nameById.set(c.id, contactDisplayName(c));
+  }
 
   return tasks.map((task) => {
     const s = task.subjectId ? subById.get(task.subjectId) : undefined;
@@ -377,9 +404,16 @@ export async function enrichTasks(
       // Le rail d'une tâche : la couleur du premier niveau du dossier (M23.4).
       folderSlug: dossier?.slug ?? null,
       folderColor: dossier?.color ?? null,
-      contactName: firstContactId
-        ? (nameById.get(firstContactId) ?? null)
-        : null,
+      folderIcon: dossier?.icon ?? null,
+      inFolder: (dossier?.chainIds.length ?? 0) > 0,
+      contactName: s
+        ? firstContactId
+          ? (nameById.get(firstContactId) ?? null)
+          : null
+        : conv
+          ? ((conv.contactId ? nameById.get(conv.contactId) : null) ??
+            conv.title)
+          : null,
       overdue: task.startDate != null && task.startDate < start,
       replyConversationId: repondreDans,
       sourceMessageId: messageDOrigine,

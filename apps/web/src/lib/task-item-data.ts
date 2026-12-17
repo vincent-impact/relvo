@@ -30,6 +30,11 @@ export type TaskItemData = {
    *  la pastille de la tâche. */
   folderSlug?: string | null;
   folderColor?: string | null;
+  /** L'icône du dossier où le sujet est rangé, et s'il l'est : le badge du sujet (M38.1). */
+  folderIcon?: string | null;
+  inFolder?: boolean;
+  /** Quand la tâche est née (ISO) : l'ancienneté d'une tâche sans date. */
+  createdAt?: string;
   /** Pourquoi Relvo propose cette tâche, et d'après quoi (M7.20) — null pour une tâche de l'utilisateur ou sans raison. */
   relvo?: RelvoTaskInfo | null;
   /** Le fil dans lequel la tâche se répond d'un appui (M7.7) — ouvre le composer avec le brouillon de Relvo. */
@@ -107,6 +112,9 @@ export function toTaskItemData(e: EnrichedTask): TaskItemData {
     contactName: e.contactName,
     folderSlug: e.folderSlug,
     folderColor: e.folderColor,
+    folderIcon: e.folderIcon,
+    inFolder: e.inFolder,
+    createdAt: e.task.createdAt.toISOString(),
     relvo: relvoTaskInfo(e.task.metadata),
     replyConversationId: e.replyConversationId,
     decisions: taskDecisionsInfo(e.task.metadata),

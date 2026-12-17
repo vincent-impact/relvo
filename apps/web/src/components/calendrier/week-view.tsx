@@ -6,8 +6,11 @@ import {
   TaskKpiTabs,
   type TaskTab,
 } from "@/components/calendrier/task-kpi-tabs";
-import { TaskItem, type TaskItemData } from "@/components/subject/task-item";
-import { ListPanel } from "@/components/shared/list-panel";
+import {
+  ListeDeTaches,
+  TaskItem,
+  type TaskItemData,
+} from "@/components/subject/task-item";
 
 // La vue SEMAINE du Calendrier (ex-accueil « plan d'action ») — UNE SEULE barre
 // qui fusionne la carte KPI et la barre de tri : trois menus chiffrés qui
@@ -72,7 +75,7 @@ export function WeekView({
         aFaire.length === 0 ? (
           <Empty>Rien à faire sans date.</Empty>
         ) : (
-          <ListPanel className="mt-4">
+          <ListeDeTaches className="mx-4 mt-4">
             {visibles.map((t) => (
               <TaskItem key={t.id} task={t} flat />
             ))}
@@ -80,13 +83,13 @@ export function WeekView({
               <button
                 type="button"
                 onClick={() => setToutes(true)}
-                className="w-full px-3.5 py-3 text-left text-[13px] font-medium text-relvo active:bg-(--fond-puce)"
+                className="min-h-11 px-3.5 text-left text-[13px] font-bold text-relvo-texte active:opacity-70"
               >
                 {autres} autre{autres > 1 ? "s" : ""} tâche
                 {autres > 1 ? "s" : ""}…
               </button>
             ) : null}
-          </ListPanel>
+          </ListeDeTaches>
         )
       ) : null}
 
@@ -94,11 +97,11 @@ export function WeekView({
         overdue.length === 0 ? (
           <Empty>Aucune tâche en retard.</Empty>
         ) : (
-          <ListPanel className="mt-4">
+          <ListeDeTaches className="mx-4 mt-4">
             {overdue.map((t) => (
-              <TaskItem key={t.id} task={t} flat meta="date" />
+              <TaskItem key={t.id} task={t} flat />
             ))}
-          </ListPanel>
+          </ListeDeTaches>
         )
       ) : null}
     </>

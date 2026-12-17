@@ -503,8 +503,9 @@ aujourd'hui, à faire, en retard. « À faire » liste toutes les tâches ouvert
 récentes d'abord ; poser une date en fait sortir la tâche. Un rendez-vous du jour se lit dans
 « aujourd'hui », à son heure.
 
-**Une tâche sans sujet se situe par sa conversation** : là où une tâche nomme son sujet, elle
-nomme sa conversation et son canal. Rien ne la signale comme incomplète. Le brief de l'accueil la
+**Une tâche sans sujet se situe par la personne de sa conversation** : là où une tâche nomme son
+sujet, elle nomme son contact — sa fiche, sinon le nom de la conversation. Rien ne la signale
+comme incomplète. Le brief de l'accueil la
 compte comme les autres, et ce qui attend une réponse sans sujet attend dans sa conversation.
 
 **Sa feuille ne modifie que le titre, la date et l'heure**, et chaque changement s'enregistre

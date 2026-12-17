@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { RelvoEtoile } from "@/components/layout/relvo-logo";
-import { ListPanel } from "@/components/shared/list-panel";
 import { ZoneHeading } from "@/components/shared/zone-heading";
-import { TaskItem } from "@/components/subject/task-item";
+import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import { folderVisual } from "@/lib/folders";
 import type { TaskItemData } from "@/lib/task-item-data";
 import type { BriefActivity } from "@relvo/db";
@@ -87,11 +86,11 @@ export function TodayPanel({ tasks }: { tasks: TaskItemData[] }) {
           <ChevronRight className="size-4 text-(--gris-clair)" />
         </Link>
       ) : (
-        <ListPanel>
+        <ListeDeTaches className="mx-4">
           {tasks.map((t) => (
-            <TaskItem key={t.id} task={t} flat meta="time" />
+            <TaskItem key={t.id} task={t} flat dansSonJour />
           ))}
-        </ListPanel>
+        </ListeDeTaches>
       )}
     </section>
   );

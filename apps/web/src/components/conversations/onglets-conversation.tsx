@@ -5,8 +5,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { TaskItem, type TaskItemData } from "@/components/subject/task-item";
-import { ListPanel } from "@/components/shared/list-panel";
+import {
+  ListeDeTaches,
+  TaskItem,
+  type TaskItemData,
+} from "@/components/subject/task-item";
 import { Switch } from "@/components/ui/switch";
 import {
   annulerDeliaisonAction,
@@ -59,11 +62,11 @@ export function OngletTaches({ taches }: { taches: TaskItemData[] }) {
           Tout est fait.
         </p>
       ) : (
-        <ListPanel>
+        <ListeDeTaches className="mx-4">
           {visibles.map((t) => (
-            <TaskItem key={t.id} task={t} flat meta="mot" dansSaConversation />
+            <TaskItem key={t.id} task={t} flat dansSaConversation />
           ))}
-        </ListPanel>
+        </ListeDeTaches>
       )}
     </div>
   );

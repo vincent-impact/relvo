@@ -16,12 +16,11 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { toast } from "sonner";
-import { TaskItem } from "@/components/subject/task-item";
+import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import type { TaskItemData } from "@/lib/task-item-data";
 import { updateTaskAction } from "@/server/actions/tasks";
 import { folderVisual } from "@/lib/folders";
 import { cn } from "@/lib/utils";
-import { ListPanel } from "@/components/shared/list-panel";
 import { ZoneHeading } from "@/components/shared/zone-heading";
 import { setSelectedDay } from "@/components/calendrier/selected-day";
 
@@ -124,7 +123,7 @@ function DayTaskRow({
       {...attributes}
       className={cn("touch-pan-y", isDragging && "opacity-30")}
     >
-      <TaskItem task={task} flat meta="time" onStatusChange={onStatusChange} />
+      <TaskItem task={task} flat dansSonJour onStatusChange={onStatusChange} />
     </div>
   );
 }
@@ -308,11 +307,11 @@ export function AgendaWeek({
               : "Rien de prévu ce jour-là."}
           </div>
         ) : (
-          <ListPanel>
+          <ListeDeTaches className="mx-4">
             {dayTasks.map((t) => (
               <DayTaskRow key={t.id} task={t} onStatusChange={setTaskStatus} />
             ))}
-          </ListPanel>
+          </ListeDeTaches>
         )}
       </div>
 
