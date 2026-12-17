@@ -120,6 +120,8 @@ const EN_COURS: Record<keyof OutilsRelvoUI, string> = {
   create_message_draft: "Je prépare la réponse",
   send_message: "J'envoie le message",
   list_folders: "Je regarde vos dossiers",
+  create_activity: "Je crée l'activité",
+  move_activity: "Je déplace l'activité",
   create_folder: "Je crée le dossier",
   move_folder: "Je range le dossier",
   move_subject: "Je range le sujet",
@@ -281,53 +283,94 @@ function Memoire({ connaissances }: { connaissances: ConnaissanceTrouvee[] }) {
   if (connaissances.length === 0) return null;
   return (
     <SousCarte>
-      {connaissances.map((k) => (
-        <Link
-          key={k.id}
-          href={`/memoire/${k.folderId}`}
-          data-list-row
-          className="block border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
-        >
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[14.5px] font-medium text-noir">
-              {k.titre}
+      {connaissances.map((k) => {
+        const contenu = (
+          <>
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="truncate text-[14.5px] font-medium text-noir">
+                {k.titre}
+              </span>
+              <span className="flex-none text-[12px] font-normal text-gris">
+                {k.domaine}
+                {!k.active ? " · désactivée" : ""}
+              </span>
             </span>
-            <span className="flex-none text-[12px] font-normal text-gris">
-              {k.domaine}
-              {!k.active ? " · désactivée" : ""}
-            </span>
-          </span>
-          {k.contenu ? (
-            <span className="line-clamp-2 text-[12.5px] leading-4 font-normal text-gris">
-              {k.contenu}
-            </span>
-          ) : null}
-        </Link>
-      ))}
+            {k.contenu ? (
+              <span className="line-clamp-2 text-[12.5px] leading-4 font-normal text-gris">
+                {k.contenu}
+              </span>
+            ) : null}
+          </>
+        );
+        // Ce qu'une ACTIVITÉ porte n'a pas encore de page où mener.
+        return k.folderId ? (
+          <Link
+            key={k.id}
+            href={`/memoire/${k.folderId}`}
+            data-list-row
+            className="block border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
+          >
+            {contenu}
+          </Link>
+        ) : (
+          <div
+            key={k.id}
+            data-list-row
+            className="block border-b border-(--filet) px-3.5 py-2.5"
+          >
+            {contenu}
+          </div>
+        );
+      })}
     </SousCarte>
   );
 }
 
-/** Les dossiers du compte, en arbre : l'indentation dit la profondeur. */
+/**
+ * Les dossiers du compte, en arbre : l'indentation dit la profondeur. Dans un
+ * compte passé aux activités, chaque ACTIVITÉ ouvre ses dossiers — elle se
+ * lit en gras et ne mène nulle part : sa page n'existe pas encore.
+ */
 function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
   if (dossiers.length === 0) return null;
   return (
     <SousCarte>
-      {dossiers.map((d) => (
-        <Link
-          key={d.id}
-          href={`/memoire/${d.id}`}
-          className="flex items-center gap-2 border-b border-(--filet) px-3.5 py-2 text-[13.5px] last:border-b-0 active:bg-(--fond-enfonce)"
-          style={{ paddingLeft: `${14 + (d.profondeur - 1) * 16}px` }}
-        >
-          <span className="min-w-0 flex-1 truncate text-noir">{d.nom}</span>
-          {d.affairesOuvertes > 0 ? (
-            <span className="chiffre flex-none text-[12px] text-gris">
-              {d.affairesOuvertes}
+      {dossiers.map((d) => {
+        const ligne =
+          "flex items-center gap-2 border-b border-(--filet) px-3.5 py-2 text-[13.5px] last:border-b-0";
+        const style = { paddingLeft: `${14 + (d.profondeur - 1) * 16}px` };
+        const contenu = (
+          <>
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate text-noir",
+                d.activite && "font-medium",
+              )}
+            >
+              {d.nom}
             </span>
-          ) : null}
-        </Link>
-      ))}
+            {d.affairesOuvertes > 0 ? (
+              <span className="chiffre flex-none text-[12px] text-gris">
+                {d.affairesOuvertes}
+              </span>
+            ) : null}
+          </>
+        );
+        return d.activite ? (
+          <div key={d.id} className={ligne} style={style}>
+            {contenu}
+          </div>
+        ) : (
+          <Link
+            key={d.id}
+            href={`/memoire/${d.id}`}
+            className={cn(ligne, "active:bg-(--fond-enfonce)")}
+            style={style}
+          >
+            {contenu}
+          </Link>
+        );
+      })}
     </SousCarte>
   );
 }
@@ -607,10 +650,27 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
               {sortie.geste === "créée" ? ` dans ${sortie.domaine}` : ""}.
             </>
           }
-          voir={{
-            href: `/memoire/${sortie.folderId}`,
-            label: "Voir dans les Dossiers",
-          }}
+          voir={
+            sortie.folderId
+              ? {
+                  href: `/memoire/${sortie.folderId}`,
+                  label: "Voir dans les Dossiers",
+                }
+              : null
+          }
+          annulation={sortie.annulation}
+        />
+      );
+    case "activite":
+      return (
+        <BlocAction
+          phrase={
+            <>
+              Activité <span className="font-medium">« {sortie.nom} »</span>{" "}
+              {sortie.geste}.
+            </>
+          }
+          voir={null}
           annulation={sortie.annulation}
         />
       );

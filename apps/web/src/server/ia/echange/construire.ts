@@ -90,6 +90,8 @@ export async function construireTour(
     accountId: entree.accountId,
     now,
     subjectId: page.subjectId,
+    // Le compte est passé aux activités dès que son contexte en nomme (M36.10).
+    activites: (projection.compte.activites?.length ?? 0) > 0,
     brouillon: options.brouillon,
     envoyer: options.envoyer,
     onEcriture: () => {

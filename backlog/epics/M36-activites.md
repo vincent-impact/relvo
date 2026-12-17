@@ -31,9 +31,9 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | 🟡 sur la branche — le lien, ses deux lectures, le signal ; l'écran qui le montre est M45.4, la réception qui le lit M36.6 |
 | M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | 🟡 sur la branche — la règle et ses preuves (réponse du dirigeant du 2026-12-17), la lecture qui nomme l'activité sur une boîte partagée, le contact qui apprend du rangement ; **banc : 7 cas sur 7 rangés dans la bonne activité, sur trois passes**, et les douze cas de la lecture inchangés ; non vu sur un compte réel avant M37, voir « Écarts » |
 | M36.7  | **Contact ↔ activités** : posées par Relvo d'après la messagerie où le contact écrit, corrigibles | Un contact vu sur deux boîtes d'activités différentes porte les deux | 🟡 sur la branche — le lien, la pose à la réception, la correction ; l'écran est M43, voir « Écarts » |
-| M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lit depuis M36.6, l'échange les lira avec M36.10, voir « Écarts » |
+| M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lit depuis M36.6, l'échange les lit depuis M36.10, voir « Écarts » |
 | M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | 🟡 sur la branche [proposé] — le domaine et ses tests ; la feuille `A-Supprimer` est M45.8, voir « Écarts » |
-| M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ après M37, d'accord avec le dirigeant (2026-12-17) — le banc d'essai de l'échange tourne sur le jeu de démonstration, qui n'a d'activités qu'une fois migré |
+| M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | 🟡 sur la branche — la palette de l'échange dans les deux mondes, deux outils neufs (`create_activity`, `move_activity`), le contexte qui décrit le compte par ses activités, chaque geste qui se défait ; essayé contre le modèle sur le jeu de démonstration passé aux activités ; les écrans de l'activité viennent après (M45), voir « Écarts » |
 | M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | 🟡 sur la branche — la projection commune, les listes qui la lisent, la palette du rendu ; la couleur des dossiers de l'ancien arbre part avec lui (M37.8), voir « Écarts » |
 | M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | 🟡 — **la palette est tranchée** (2026-12-17 : les huit couleurs de `B-Activite-2`, construites en M36.1 et M36.11) ; restent **[ouvert]** la liste des métiers et leurs dossiers types, pour M46.4 |
 | M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ✅ 2026-12-17 — elles rejoignent l'activité ; seules les instructions comptent dans cette mise à jour |
@@ -145,6 +145,24 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   noms du design system (sarcelle, bleu, ocre, rose, ardoise, brun, cyan, olive). Elle reste
   à confirmer avec M36.12. Une couleur d'activité n'est jamais un texte : les écrans d'avant,
   qui écrivaient le nom d'un dossier à sa couleur, l'écrivent à l'encre pour une activité.
+- **« Chaque opération de l'interface a son outil » se tient à ce que l'interface sait
+  faire** (M36.10). L'échange liste, crée, ordonne les activités, crée un dossier dans une
+  activité et le change d'activité, range un sujet. Il ne **renomme** ni ne **supprime** une
+  activité ou un dossier — l'échange ne le faisait pas dans l'ancien arbre, et la
+  suppression d'une activité se confirme sur sa feuille (`A-Supprimer`, M45.8). Les liens
+  **boîte ↔ activités** et **contact ↔ activités** n'ont pas d'outil non plus : leurs écrans
+  (M45.4, M43) ne sont pas construits. À reprendre avec M45.
+- **Relvo demande l'activité plutôt que de la deviner** (M36.10). Dans un compte à plusieurs
+  activités, « crée une tâche : rappeler le plombier » ou « retiens que… », dits hors d'un
+  sujet, ne se rangent pas d'eux-mêmes : Relvo demande dans quelle activité. Une instruction
+  n'a plus de domicile « partout » depuis la disparition de « Général » (M37) — ce que
+  deviennent les instructions qui valent partout reste à trancher avec M42.
+- **Une activité ne mène nulle part depuis l'échange** (M36.10) : dans le fil, sa ligne et
+  une instruction d'activité ne sont pas des liens — la page d'une activité est M45.
+- **Le jeu d'évaluation de l'échange a deux fichiers** (M36.10) : le jeu d'origine, écrit pour
+  l'arbre des dossiers, et `jeu/echange/activites.jsonl` pour un compte passé aux activités.
+  Sur un compte à deux activités, deux cas du premier (une tâche, une instruction sans
+  activité dite) rendent une question au lieu d'un outil : c'est la règle du dessus.
 - **Deux activités ne portent pas le même nom** (M36.1) — l'étude ne le dit pas. Repris de la
   règle des dossiers (M23.1) : Relvo et l'utilisateur désignent une activité par son nom.
 

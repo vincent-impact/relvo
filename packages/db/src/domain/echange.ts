@@ -17,7 +17,14 @@ import { Prisma, type Subject, type Task } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
 import { cancelAction } from "./actions";
 import { trouverContactParNumero } from "./contacts";
+import { DomainError } from "./errors";
 import type { Origine } from "./events";
+import { listActivities, reorderActivities } from "./activities";
+import {
+  deleteFolderInActivity,
+  moveFolderToActivity,
+} from "./activity-folders";
+import { deleteActivity } from "./activity-suppression";
 import { deleteFolder, moveFolder } from "./folders";
 import { createNote, deleteNote, updateNote } from "./knowledge";
 import { getKpis } from "./queries";
@@ -1109,6 +1116,8 @@ export type RechercheAffaires = {
   /** Celles qui attendent une réponse (marqueur « en attente »). */
   enAttente?: boolean | null;
   folderId?: string | null;
+  /** Les sujets d'une activité (M36.10), rangés dans un dossier ou non. */
+  activityId?: string | null;
   contactId?: string | null;
   /** Des jours civils français, bornes incluses, sur la DERNIÈRE ACTIVITÉ. */
   depuis?: string | null;
@@ -1141,6 +1150,7 @@ export async function searchSubjects(
       ...(args.urgentes ? { priority: Priority.urgent } : {}),
       ...(args.enAttente ? { waitingForReply: true } : {}),
       ...(args.folderId ? { folderId: args.folderId } : {}),
+      ...(args.activityId ? { activityId: args.activityId } : {}),
       ...(args.contactId ? { contactIds: { has: args.contactId } } : {}),
       ...(args.depuis || args.jusquAu
         ? {
@@ -1176,6 +1186,8 @@ export type RechercheMemoire = {
   /** Des mots du titre, du contenu, du résumé ou de l'étiquette. */
   recherche?: string | null;
   folderId?: string | null;
+  /** Ce qu'une activité porte (M36.10). */
+  activityId?: string | null;
   /** `instructions` (les règles du dirigeant), `documents` (ce qu'il a déposé), ou les deux. */
   genre?: "instructions" | "documents" | null;
   limite?: number;
@@ -1185,8 +1197,11 @@ export type ConnaissanceTrouvee = {
   id: string;
   genre: "instruction" | "document";
   titre: string;
+  /** Le nom du dossier qui la porte — ou de l'activité (M36.10). */
   domaine: string;
-  folderId: string;
+  /** Nul quand c'est une activité qui la porte. */
+  folderId: string | null;
+  activityId: string | null;
   /** false : l'instruction est désactivée, Relvo ne l'applique pas. */
   active: boolean;
   /** Le contenu d'une instruction (borné) ; le résumé de Relvo pour un document. */
@@ -1209,8 +1224,13 @@ export async function searchKnowledge(
   const take = Math.min(Math.max(args.limite ?? 10, 1), SEARCH_KNOWLEDGE_MAX);
   const rows = await db.knowledgeDocument.findMany({
     where: {
-      folder: { is: { isActive: true } },
+      // Ce qu'un dossier actif porte, ou ce qu'une activité porte.
+      OR: [
+        { folder: { is: { isActive: true } } },
+        { activityId: { not: null } },
+      ],
       ...(args.folderId ? { folderId: args.folderId } : {}),
+      ...(args.activityId ? { activityId: args.activityId } : {}),
       ...(args.genre === "instructions"
         ? { kind: KnowledgeKind.note }
         : args.genre === "documents"
@@ -1238,12 +1258,13 @@ export async function searchKnowledge(
       absorptionStatus: true,
       folderId: true,
       folder: { select: { name: true } },
+      activityId: true,
+      activity: { select: { name: true } },
     },
   });
-  // Le filtre ne garde que ce qu'un DOSSIER porte : les instructions d'une
-  // activité (M36.8) ne se cherchent pas encore d'ici.
   return rows.flatMap((k): ConnaissanceTrouvee[] => {
-    if (!k.folder || !k.folderId) return [];
+    const domicile = k.folder?.name ?? k.activity?.name;
+    if (!domicile) return [];
     const note = k.kind === KnowledgeKind.note;
     const texte = (note ? k.content : k.aiSummary)?.replace(/\s+/g, " ").trim();
     return [
@@ -1251,8 +1272,9 @@ export async function searchKnowledge(
         id: k.id,
         genre: note ? "instruction" : "document",
         titre: k.name,
-        domaine: k.folder.name,
+        domaine: domicile,
         folderId: k.folderId,
+        activityId: k.activityId,
         active: k.absorptionStatus === AbsorptionStatus.read,
         contenu: texte
           ? texte.length > EXTRAIT_MEMOIRE_MAX
@@ -1350,6 +1372,22 @@ export const annulationSchema = z.discriminatedUnion("type", [
     type: z.literal("affaire-rangee"),
     id: z.uuid(),
     precedent: z.uuid().nullable(),
+    /** L'activité d'avant (M36.10), quand le sujet en avait une. */
+    activite: z.uuid().optional(),
+    a: horodatage,
+  }),
+  // Les activités (M36.10) : une activité créée se retire, un ordre revient,
+  // un dossier retourne dans son activité.
+  z.object({ type: z.literal("activite"), id: z.uuid(), a: horodatage }),
+  z.object({
+    type: z.literal("activites-ordre"),
+    precedent: z.array(z.uuid()),
+    a: horodatage,
+  }),
+  z.object({
+    type: z.literal("dossier-change-d-activite"),
+    id: z.uuid(),
+    precedent: z.uuid(),
     a: horodatage,
   }),
   z.object({
@@ -1361,7 +1399,9 @@ export const annulationSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("note-supprimee"),
     precedent: z.object({
-      folderId: z.uuid(),
+      /** Son domicile : un dossier, ou une activité (M36.10). */
+      folderId: z.uuid().nullable().optional(),
+      activityId: z.uuid().nullable().optional(),
       name: z.string(),
       content: z.string().nullable(),
     }),
@@ -1450,15 +1490,48 @@ export async function defaireGeste(
     case "note":
       await deleteNote(db, g.id, CHAT);
       return { fait: "Instruction retirée." };
-    case "dossier":
-      await deleteFolder(db, g.id);
+    case "dossier": {
+      const dossier = await db.folder.findFirst({
+        where: { id: g.id },
+        select: { activityId: true },
+      });
+      if (dossier?.activityId) await deleteFolderInActivity(db, g.id);
+      else await deleteFolder(db, g.id);
       return { fait: "Dossier retiré." };
+    }
+    case "activite": {
+      // Une activité se retire VERS une autre : la première qui n'est pas elle.
+      const autre = (await listActivities(db)).find((x) => x.id !== g.id);
+      if (!autre) {
+        throw new DomainError(
+          "INVALID_STATE",
+          "Un compte garde au moins une activité.",
+        );
+      }
+      await deleteActivity(db, { id: g.id, versActivityId: autre.id }, CHAT);
+      return { fait: "Activité retirée." };
+    }
+    case "activites-ordre":
+      await reorderActivities(db, g.precedent);
+      return { fait: "Ordre des activités remis comme avant." };
+    case "dossier-change-d-activite":
+      await moveFolderToActivity(db, g.id, g.precedent, CHAT);
+      return { fait: "Dossier remis dans son activité." };
     case "dossier-deplace":
       await moveFolder(db, g.id, g.precedent, CHAT);
       return { fait: "Dossier remis à sa place." };
     case "affaire-rangee":
-      await updateSubject(db, g.id, { folderId: g.precedent }, CHAT);
-      return { fait: "Sujet remis dans son dossier." };
+      await updateSubject(
+        db,
+        g.id,
+        {
+          // L'activité d'abord : son dossier d'avant est le sien.
+          ...(g.activite && !g.precedent ? { activityId: g.activite } : {}),
+          folderId: g.precedent,
+        },
+        CHAT,
+      );
+      return { fait: "Sujet remis à sa place." };
     case "note-modifiee":
       await updateNote(
         db,
@@ -1471,7 +1544,8 @@ export async function defaireGeste(
       await createNote(
         db,
         {
-          folderId: g.precedent.folderId,
+          folderId: g.precedent.folderId ?? null,
+          activityId: g.precedent.activityId ?? null,
           name: g.precedent.name,
           content: g.precedent.content,
         },

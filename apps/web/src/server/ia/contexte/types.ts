@@ -19,6 +19,11 @@ export type CompteContexte = {
   secteurs: readonly Secteur[];
   /** Les dossiers du compte par leur chemin, en ordre d'arbre, Général exclu (M23.5). */
   domaines: readonly DomaineResume[];
+  /**
+   * Les ACTIVITÉS du compte, dans leur ordre, chacune avec ses dossiers par
+   * nom (M36.10). Présent quand le compte en a : il se décrit alors par elles.
+   */
+  activites?: readonly ActiviteResume[];
   /** Instructions de « Général » — transversales, chargées pour tous les sujets. */
   instructionsGenerales: readonly InstructionContexte[];
   /** Préférences observées, recalculées depuis le journal (`02`, Account). */
@@ -26,6 +31,13 @@ export type CompteContexte = {
 };
 
 export type DomaineResume = { nom: string; description: string | null };
+
+export type ActiviteResume = {
+  nom: string;
+  /** Ce qu'elle fait, en quelques mots — nul quand ce n'est pas un métier. */
+  metier: string | null;
+  dossiers: readonly string[];
+};
 
 export type SujetResume = {
   reference: string;

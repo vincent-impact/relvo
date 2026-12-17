@@ -10,9 +10,9 @@
 > activités (M36.5), la règle de rangement à la réception (M36.6), contact ↔ activités
 > (M36.7), les instructions sur l'activité (M36.8), la suppression qui n'efface rien (M36.9),
 > les couleurs qui suivent l'activité (M36.11), le domicile des connaissances (M36.13).
-> **Restent dans M36** : les outils de l'échange (M36.10) — leur banc d'essai tourne sur le jeu
-> de démonstration, que la migration a fait passer — ; et les dossiers types par métier
-> (M36.12), ouverts, qui ne bloquent que M46.4. **M37, la migration des comptes, a ses outils** :
+> **L'échange parle et agit en « Activité › Dossier »** (M36.10), essayé contre le modèle sur
+> le jeu de démonstration local, que la migration a fait passer. **Reste dans M36** : les
+> dossiers types par métier (M36.12), ouverts, qui ne bloquent que M46.4. **M37, la migration des comptes, a ses outils** :
 > l'instantané (M37.1), la règle et ses ajustements (M37.2, M37.4), la simulation (M37.3), le
 > passage (M37.5), le relevé de ce qui reste à passer (M37.6), et le dossier d'analyse d'où se
 > propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
@@ -388,3 +388,22 @@ la règle ferait seule ; `--titres` y ajoute les titres des sujets. Rien n'est �
 fichier s'écrit hors du dépôt. Rendu vérifié sur l'instantané gardé du jeu de démonstration.
 Les ajustements restent les trois d'origine : ils s'étendront selon les cartes.
 
+### 2026-12-17 — M36.10 : Relvo parle et agit en « Activité › Dossier »
+
+Construit après M37, comme convenu : le jeu de démonstration local n'a d'activités qu'une fois
+passé. Dans un compte organisé en activités, les outils de l'échange prennent le sens du
+modèle : un rangement se dit par le nom d'une activité, « Activité › Dossier » ou le nom d'un
+dossier seul à le porter, et un nom ambigu rend ses candidats (`domain/rangement-dit.ts`) ;
+lister rend les activités et leurs dossiers ; un dossier se crée dans une activité et en
+change ; un sujet prend une activité ou un dossier ; une tâche sans sujet, un sujet, une
+instruction prennent l'activité nommée, sinon la seule du compte — à plusieurs, Relvo demande.
+Deux outils neufs, cachés aux comptes sans activité : créer une activité, changer leur ordre.
+Le contexte du tour décrit le compte par ses activités ; chaque geste se défait. Un compte
+sans activité garde ses outils et son préfixe au caractère près.
+
+Essayé sur la démo locale passée aux activités : les outils appelés à la main, puis contre le
+modèle — les neuf cas de `jeu/echange/activites.jsonl` appellent le bon outil ; sur le jeu
+d'origine, à deux activités, la tâche et l'instruction sans activité dite rendent une
+question, comme voulu. Rendu vérifié dans le fil : la liste, une activité créée, « Annuler ».
+La démo est revenue à son état d'avant l'essai. Écarts à l'épique : ni renommer ni supprimer,
+pas d'outil pour les liens boîte et contact avant leurs écrans.

@@ -365,6 +365,39 @@ describe("profils et budgets", () => {
     expect(c).not.toContain("## Sujets ouverts");
   });
 
+  it("un compte passé aux activités se décrit par elles, dans l'ordre du dirigeant, et plus par un arbre de dossiers (M36.10)", () => {
+    const c = contexteBrouillon({
+      compte: {
+        ...compte,
+        activites: [
+          {
+            nom: "Tasty Crousty",
+            metier: "restauration rapide",
+            dossiers: ["Fournisseurs", "RH"],
+          },
+          { nom: "Coaching", metier: null, dossiers: [] },
+        ],
+      },
+      domaine,
+      sujet,
+      contact,
+      tache: sujet.taches[1],
+      instant,
+    }).couches.compte;
+
+    expect(c).toContain("## Activités du compte");
+    expect(c).not.toContain("## Dossiers du compte");
+    expect(c).toContain(
+      "- Tasty Crousty (restauration rapide) — dossiers : Fournisseurs, RH",
+    );
+    expect(c).toContain("- Coaching — aucun dossier");
+    // L'ordre est celui que le dirigeant a donné, jamais l'alphabet.
+    expect(c.indexOf("- Tasty Crousty")).toBeLessThan(c.indexOf("- Coaching"));
+    expect(c).toContain("« Activité › Dossier »");
+    // Un compte qui n'en a pas garde son préfixe au caractère près (#49).
+    expect(contextes.brouillon.couches.compte).not.toContain("Activités");
+  });
+
   it("est déterministe : dossiers par nom, messages par date", () => {
     const p = contextes.brouillon.prompt;
     expect(p.indexOf("- Fournisseurs")).toBeLessThan(p.indexOf("- RH"));

@@ -47,6 +47,12 @@ export type SheetAccountProjection = {
   messageries: string[];
   secteurs: ("food" | "construction" | "other")[];
   domaines: { nom: string; description: string | null }[];
+  /**
+   * Les ACTIVITÉS du compte, dans leur ordre, chacune avec ses dossiers par
+   * nom (M36.10). Présent quand le compte en a : c'est alors par elles qu'il
+   * se décrit, et `domaines` porte les mêmes dossiers en « Activité › Dossier ».
+   */
+  activites?: { nom: string; metier: string | null; dossiers: string[] }[];
   instructionsGenerales: { titre: string; contenu: string }[];
   preferencesObservees: string | null;
 };
@@ -307,7 +313,7 @@ export async function loadAccountProjection(
   const niveaux = chaine.filter((f) => !f.isDefault);
   const nomParDossier = new Map(chaine.map((f) => [f.id, f.name]));
 
-  const [knowledge, mailboxes, activite] = await Promise.all([
+  const [knowledge, mailboxes, activite, activites] = await Promise.all([
     // Les connaissances LUES de « Général » et de la chaîne du sujet (05 §10.2).
     db.knowledgeDocument.findMany({
       where: {
@@ -349,7 +355,26 @@ export async function loadAccountProjection(
           },
         })
       : null,
+    // Les activités du compte, dans leur ordre, avec leurs dossiers par nom —
+    // un ordre déterministe, le cache en dépend.
+    db.activity.findMany({
+      orderBy: [{ position: "asc" }, { id: "asc" }],
+      select: {
+        name: true,
+        metier: true,
+        folders: {
+          where: { isActive: true },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          select: { name: true },
+        },
+      },
+    }),
   ]);
+  // Les dossiers d'une activité par nom, à la française : le tri de la base
+  // range les accents après le reste, et le cache veut un ordre stable.
+  for (const a of activites) {
+    a.folders.sort((x, y) => x.name.localeCompare(y.name, "fr"));
+  }
 
   const instructionsGenerales = knowledge
     .filter((k) => k.folder?.isDefault && k.kind === KnowledgeKind.note)
@@ -368,13 +393,30 @@ export async function loadAccountProjection(
       entreprise: null,
       messageries: mailboxes.map((c) => c.identifier),
       secteurs: account.sectors,
-      // Les dossiers du compte par leur CHEMIN, en ordre d'arbre (M23.5).
-      domaines: arbreOrdonne(tree)
-        .filter((f) => tree.get(f.id)?.isActive)
-        .map((f) => ({
-          nom: f.path,
-          description: tree.get(f.id)?.description ?? null,
-        })),
+      // Les dossiers du compte par leur CHEMIN, en ordre d'arbre (M23.5) —
+      // « Activité › Dossier » dès que le compte a des activités.
+      domaines: activites.length
+        ? activites.flatMap((a) =>
+            a.folders.map((d) => ({
+              nom: `${a.name} › ${d.name}`,
+              description: null,
+            })),
+          )
+        : arbreOrdonne(tree)
+            .filter((f) => tree.get(f.id)?.isActive)
+            .map((f) => ({
+              nom: f.path,
+              description: tree.get(f.id)?.description ?? null,
+            })),
+      ...(activites.length
+        ? {
+            activites: activites.map((a) => ({
+              nom: a.name,
+              metier: a.metier,
+              dossiers: a.folders.map((d) => d.name),
+            })),
+          }
+        : {}),
       instructionsGenerales,
       preferencesObservees: account.observedPreferences,
     },

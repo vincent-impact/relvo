@@ -135,8 +135,28 @@ export function enteteCompte(
 }
 
 /**
+ * Les ACTIVITÉS d'un compte qui en a (M36.10), à la place de ses dossiers :
+ * dans leur ordre — celui du dirigeant —, chacune avec ses dossiers. Le bloc
+ * dit aussi la règle du rangement, que le socle écrit encore pour l'arbre.
+ */
+function blocActivites(activites: NonNullable<CompteContexte["activites"]>) {
+  return [
+    `## Activités du compte`,
+    `Ce compte est organisé en ACTIVITÉS — les entreprises et les projets du dirigeant. Tout sujet, toute tâche appartient à une activité. Dans une activité, un sujet peut se ranger dans un dossier, sur UN SEUL niveau : il s'écrit « Activité › Dossier ». Un dossier ne contient pas d'autre dossier, et une instruction s'écrit pour une activité, pas pour un dossier.`,
+    ...activites.map(
+      (a) =>
+        `- ${a.nom}${a.metier ? ` (${a.metier})` : ""} — ${
+          a.dossiers.length
+            ? `dossiers : ${a.dossiers.join(", ")}`
+            : `aucun dossier`
+        }`,
+    ),
+  ];
+}
+
+/**
  * Couche Compte (brouillon, échange) : identité, préférences, dossiers par
- * leur chemin, instructions générales.
+ * leur chemin — ou activités —, instructions générales.
  */
 export function coucheCompteComplete(compte: CompteContexte): string {
   const domaines = trierParNom(compte.domaines)
@@ -153,11 +173,15 @@ export function coucheCompteComplete(compte: CompteContexte): string {
         ]
       : []),
     ``,
-    `## Dossiers du compte`,
-    domaines.length
-      ? `Les dossiers du dirigeant, par leur chemin (un dossier rangé dans un autre s'écrit « Père › Fils »).`
-      : `Ce compte n'a encore aucun dossier.`,
-    ...domaines,
+    ...(compte.activites?.length
+      ? blocActivites(compte.activites)
+      : [
+          `## Dossiers du compte`,
+          domaines.length
+            ? `Les dossiers du dirigeant, par leur chemin (un dossier rangé dans un autre s'écrit « Père › Fils »).`
+            : `Ce compte n'a encore aucun dossier.`,
+          ...domaines,
+        ]),
     ``,
     `## Instructions générales`,
     blocInstructions(compte.instructionsGenerales),
