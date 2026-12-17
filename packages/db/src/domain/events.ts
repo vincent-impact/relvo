@@ -13,6 +13,8 @@ export const EVENT_TYPES = {
   activityUpdated: "activity_updated",
   activitiesReordered: "activities_reordered",
   activityDeleted: "activity_deleted",
+  /** Le compte est passé de l'arbre des dossiers aux activités (M37.5) — le relevé du rangement en métadonnée, l'instantané en référence. */
+  comptePasseAuxActivites: "account_moved_to_activities",
   // Folders
   folderCreated: "folder_created",
   folderUpdated: "folder_updated",

@@ -682,6 +682,15 @@ qui se range par défaut, ce qui ne passe pas — sans rien écrire. Il nomme de
 boîtes, jamais un sujet ni un contact. C'est en le lisant que le dirigeant décide des
 ajustements du compte.
 
+**Le passage est d'un seul tenant, et il se décide.** Rien ne migre de lui-même, ni à
+l'ouverture de l'application ni par un cron : un compte passe quand on le passe, après sa
+simulation. L'instantané est pris et gardé, le plan calculé de lui, puis les activités naissent
+et tout ce que le compte porte y entre, dans une même transaction — ou tout passe, ou rien n'a
+bougé. Il est sans retour, et journalisé. Passer deux fois le même compte ne range rien de
+nouveau : ce qui serait resté sans activité rejoint la première. Un compte qui a déjà des
+activités et encore son arbre est refusé : ce mélange ne se range pas par règle
+(`domain/migration-passage.ts`).
+
 ### RelvoQuestion
 
 Une question naît **ouverte** à l'ouverture d'un sujet par la lecture, ou à une étape de la prise en

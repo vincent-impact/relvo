@@ -352,3 +352,16 @@ plan avec ce que le dirigeant décide ; `--production` lit par le rôle en lectu
 Essayée sur le jeu de démonstration local : six dossiers principaux qui ne sont pas des
 entreprises — le cas même des ajustements —, fondus en une activité par un fichier de six
 lignes. Aucun compte réel n'a été simulé.
+
+### 2026-12-17 — M37.5 : le passage
+
+`activites:migrer <e-mail>` passe un compte, d'un seul tenant (`migrerLeCompte`) : l'instantané
+gardé, les activités créées, les instructions portées à l'activité, les dossiers profonds
+remontés puis supprimés, les dossiers gardés entrés dans leur activité — leurs sujets et leurs
+tâches suivent par les triggers de M36 —, les boîtes et les contacts reliés, « Général »
+supprimé. Idempotent, journalisé, refusé sur un compte qui mélange déjà les deux mondes.
+
+Essayé sur le jeu de démonstration local, avec ses ajustements : aucun sujet ni tâche sans
+activité, plus aucun dossier hors activité ; les dix-neuf pages de l'application répondent.
+« Mes instructions » s'y affiche vide. **Le compte de démonstration local est donc passé** ;
+`pnpm db:seed` le ramène à l'ancien arbre.

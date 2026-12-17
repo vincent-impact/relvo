@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
   compteEstAPasser,
+  createActivity,
   createChannel,
   createContact,
   createFolder,
   createNote,
   createSubject,
   createTask,
+  dernierInstantane,
+  migrerLeCompte,
   prisma,
   simulerLeRangement,
   tenantDb,
 } from "../src/index";
 
-// LA SIMULATION DU PASSAGE D'UN COMPTE AUX ACTIVITÉS (M37.3) — elle rend le
-// relevé du rangement, et n'écrit rien.
+// LE PASSAGE D'UN COMPTE AUX ACTIVITÉS (M37.3, M37.5) — la simulation n'écrit
+// rien, le passage applique le même plan d'un seul tenant.
 
 async function decor(email: string) {
   const account = await prisma.account.create({
@@ -135,5 +138,212 @@ describe("simulerLeRangement", () => {
     expect(releve.perdu.instructionsDeGeneral).toBe(1);
     expect(await etat(c.account.id)).toEqual(avant);
     expect(await compteEstAPasser(c.db)).toBe(true);
+  });
+});
+
+describe("migrerLeCompte", () => {
+  it("range tout le compte d'un seul tenant : activités, dossiers, sujets, tâches, instructions, boîtes, contacts", async () => {
+    const c = await decor("passage-b1@relvo.test");
+
+    const bilan = await migrerLeCompte(c.db);
+
+    expect(bilan.dejaPasse).toBe(false);
+    const activites = await c.db.activity.findMany({
+      orderBy: { position: "asc" },
+    });
+    expect(activites.map((a) => [a.name, a.color, a.position])).toEqual([
+      ["Épinay", "pink", 0],
+      ["Coaching", "blue", 1],
+    ]);
+    const [epinay, coaching] = activites as [
+      (typeof activites)[number],
+      (typeof activites)[number],
+    ];
+
+    // Un seul dossier reste : « RH », dans l'activité, sans père. « Général »,
+    // les dossiers principaux et « Recrutement » ont disparu.
+    const dossiers = await c.db.folder.findMany();
+    expect(
+      dossiers.map((d) => [d.id, d.name, d.activityId, d.parentId, d.slug]),
+    ).toEqual([[c.rh.id, "RH", epinay.id, null, "rh"]]);
+    expect(await compteEstAPasser(c.db)).toBe(false);
+
+    // Chaque sujet a son activité ; celui du dossier profond est remonté.
+    const sujets = new Map(
+      (await c.db.subject.findMany()).map((s) => [s.id, s]),
+    );
+    const lieu = (id: string) => [
+      sujets.get(id)?.activityId,
+      sujets.get(id)?.folderId,
+    ];
+    expect(lieu(c.sujets.direct.id)).toEqual([epinay.id, null]);
+    expect(lieu(c.sujets.rh.id)).toEqual([epinay.id, c.rh.id]);
+    expect(lieu(c.sujets.profond.id)).toEqual([epinay.id, c.rh.id]);
+    expect(lieu(c.sujets.coaching.id)).toEqual([coaching.id, null]);
+    expect(lieu(c.sujets.sansDossier.id)).toEqual([epinay.id, null]);
+
+    // La tâche d'un sujet le suit ; la tâche sans sujet va par défaut.
+    const taches = new Map((await c.db.task.findMany()).map((t) => [t.id, t]));
+    expect(taches.get(c.tacheDuSujet.id)?.activityId).toBe(epinay.id);
+    expect(taches.get(c.tacheSeule.id)?.activityId).toBe(epinay.id);
+
+    // L'instruction du dossier profond rejoint l'activité ; celle de
+    // « Général » est partie avec lui.
+    const instructions = await c.db.knowledgeDocument.findMany();
+    expect(instructions.map((k) => [k.id, k.activityId, k.folderId])).toEqual([
+      [c.conges.id, epinay.id, null],
+    ]);
+
+    // La boîte sert l'activité de ses sujets ; le contact, celle de son dossier.
+    expect(
+      (await c.db.channelActivity.findMany()).map((l) => [
+        l.channelId,
+        l.activityId,
+      ]),
+    ).toEqual([[c.boite.id, epinay.id]]);
+    expect(
+      (await c.db.contactActivity.findMany()).map((l) => [
+        l.contactId,
+        l.activityId,
+        l.source,
+      ]),
+    ).toEqual([[c.karim.id, epinay.id, "ai"]]);
+    // Son dossier habituel a suivi le dossier qui a absorbé le sien.
+    expect(
+      (await c.db.contact.findFirst({ where: { id: c.karim.id } }))
+        ?.defaultFolderId,
+    ).toBe(c.rh.id);
+  });
+
+  it("garde l'instantané, avec ce qui ne passe pas, et journalise le passage", async () => {
+    const c = await decor("passage-b2@relvo.test");
+
+    const bilan = await migrerLeCompte(c.db, { noms: { Épinay: "Tasty" } });
+
+    const garde = await dernierInstantane(c.db);
+    expect(bilan).toMatchObject({ dejaPasse: false, instantaneId: garde?.id });
+    expect(garde?.appliedAt).toBeInstanceOf(Date);
+    expect(garde?.ajustements).toEqual({ noms: { Épinay: "Tasty" } });
+    // L'instruction de « Général » ne vit plus qu'ici.
+    expect(
+      garde?.instantane.connaissances.find((k) => k.id === c.partout.id)
+        ?.contenu,
+    ).toBe("Le froid presse toujours.");
+    expect(garde?.bilan).toMatchObject({
+      releve: { perdu: { instructionsDeGeneral: 1 } },
+      rattrapes: { sujets: 0, taches: 0 },
+    });
+
+    const journal = await c.db.eventLog.findFirst({
+      where: { eventType: "account_moved_to_activities" },
+    });
+    expect(journal?.entityId).toBe(garde?.id);
+    expect(journal?.metadata).toMatchObject({
+      activites: [
+        { nom: "Tasty", sujets: 4, dossiers: 1 },
+        { nom: "Coaching", sujets: 1, dossiers: 0 },
+      ],
+    });
+  });
+
+  it("applique les ajustements : un dossier principal entre dans une activité, la boîte ne sert que celle dite", async () => {
+    const c = await decor("passage-b3@relvo.test");
+
+    await migrerLeCompte(c.db, {
+      fondre: { Coaching: "Épinay" },
+      boites: { "epinay@tastycrousty.test": ["Épinay"] },
+    });
+
+    const activites = await c.db.activity.findMany();
+    expect(activites.map((a) => a.name)).toEqual(["Épinay"]);
+    const dossiers = await c.db.folder.findMany({ orderBy: { name: "asc" } });
+    expect(dossiers.map((d) => [d.id, d.name, d.activityId])).toEqual([
+      [c.coaching.id, "Coaching", activites[0]!.id],
+      [c.rh.id, "RH", activites[0]!.id],
+    ]);
+    expect(
+      (await c.db.subject.findFirst({ where: { id: c.sujets.coaching.id } }))
+        ?.folderId,
+    ).toBe(c.coaching.id);
+  });
+
+  it("est idempotent : un compte déjà passé ne se range pas deux fois", async () => {
+    const c = await decor("passage-b4@relvo.test");
+    await migrerLeCompte(c.db);
+    const apres = await etat(c.account.id);
+
+    const encore = await migrerLeCompte(c.db);
+
+    expect(encore).toEqual({
+      dejaPasse: true,
+      rattrapes: { sujets: 0, taches: 0 },
+    });
+    expect(await etat(c.account.id)).toEqual(apres);
+  });
+
+  it("un ajustement refusé n'écrit rien", async () => {
+    const c = await decor("passage-b5@relvo.test");
+    const avant = await etat(c.account.id);
+
+    await expect(
+      migrerLeCompte(c.db, { fondre: { Inconnu: "Épinay" } }),
+    ).rejects.toThrow(/aucun dossier principal/);
+
+    expect(await etat(c.account.id)).toEqual(avant);
+    expect(await compteEstAPasser(c.db)).toBe(true);
+  });
+
+  it("refuse un compte qui a déjà des activités et encore son arbre", async () => {
+    const c = await decor("passage-b6@relvo.test");
+    const vierge = await prisma.account.create({
+      data: {
+        email: "passage-b6-vierge@relvo.test",
+        firstName: "Awa",
+        lastName: "Vierge",
+      },
+    });
+    await prisma.folder.create({
+      data: {
+        accountId: vierge.id,
+        name: "Général",
+        slug: "general",
+        isDefault: true,
+      },
+    });
+    const db = tenantDb(vierge.id);
+    await createActivity(db, { name: "Déjà là", color: "teal" });
+
+    await expect(migrerLeCompte(db)).rejects.toThrow(/déjà des activités/);
+    // … et l'autre compte n'a pas bougé.
+    expect(await compteEstAPasser(c.db)).toBe(true);
+  });
+
+  it("un compte sans aucun dossier reçoit une activité, à nommer", async () => {
+    const account = await prisma.account.create({
+      data: {
+        email: "passage-b7@relvo.test",
+        firstName: "Awa",
+        lastName: "Seul",
+      },
+    });
+    await prisma.folder.create({
+      data: {
+        accountId: account.id,
+        name: "Général",
+        slug: "general",
+        isDefault: true,
+      },
+    });
+    const db = tenantDb(account.id);
+    const sujet = await createSubject(db, { title: "Devis du four" });
+
+    await migrerLeCompte(db, { activiteParDefaut: "Tasty Crousty" });
+
+    const [activite] = await db.activity.findMany();
+    expect(activite?.name).toBe("Tasty Crousty");
+    expect(
+      (await db.subject.findFirst({ where: { id: sujet.id } }))?.activityId,
+    ).toBe(activite?.id);
+    expect(await db.folder.count()).toBe(0);
   });
 });

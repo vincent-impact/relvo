@@ -23,6 +23,7 @@
     "contacts:fondre": "node --env-file=.env.local --import tsx scripts/contacts/fondre.ts",
     "nettoyage:simuler": "node --env-file=.env.local --import tsx scripts/nettoyage/simuler.ts",
     "activites:simuler": "node --env-file=.env.local --import tsx scripts/activites/simuler.ts",
+    "activites:migrer": "node --env-file=.env.local --import tsx scripts/activites/migrer.ts",
     "boites:migrer": "node --env-file=.env.local --import tsx scripts/gmail/migrer.ts",
     "icons": "node scripts/generate-icons.mjs"
   },
