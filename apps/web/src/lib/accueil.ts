@@ -53,6 +53,24 @@ export function renvoiVersAFaire(aFaire: number): string | null {
     : `${aFaire} tâches vous attendent dans « À faire ».`;
 }
 
+// ── « À faire » et « En retard » (M38.7) ─────────────────────────────────────
+
+/** Ce qu'une longue liste montre d'abord ; le reste se déplie d'un toucher. */
+export const LISTE_VISIBLE = 30;
+
+/** Les premières tâches d'une liste, et combien attendent derrière. */
+export function repliDe<T>(
+  taches: T[],
+  toutes: boolean,
+): { visibles: T[]; autres: number } {
+  const visibles = toutes ? taches : taches.slice(0, LISTE_VISIBLE);
+  return { visibles, autres: taches.length - visibles.length };
+}
+
+/** « 1 autre tâche… », « 17 autres tâches… ». */
+export const motDesAutres = (n: number) =>
+  `${n} autre${n > 1 ? "s" : ""} tâche${n > 1 ? "s" : ""}…`;
+
 // ── Le calendrier sous « Aujourd'hui » (M38.6, invariant n° 44) ──────────────
 // Une semaine à faire glisser, ou un mois. Un jour est « AAAA-MM-JJ », un mois
 // « AAAA-MM », lus en UTC : des jours de calendrier, pas des instants.

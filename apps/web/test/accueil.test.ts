@@ -7,8 +7,10 @@ import {
   jourAuDepart,
   libelleDuJour,
   moisDemande,
+  motDesAutres,
   motDesRestantes,
   renvoiVersAFaire,
+  repliDe,
   salutation,
   semaineDe,
 } from "../src/lib/accueil";
@@ -131,5 +133,27 @@ describe("la semaine et le mois de l'accueil", () => {
     expect(libelleDuJour("2026-12-18", { ...etat, restantes: 2 })).toBe(
       "Vendredi 18, 2 tâches, sélectionné",
     );
+  });
+});
+
+// « À FAIRE » ET « EN RETARD » (M38.7) — une longue liste se replie.
+
+describe("le repli d'une longue liste", () => {
+  const liste = Array.from({ length: 47 }, (_, i) => i);
+
+  it("montre les trente premières, et dit combien attendent derrière", () => {
+    const { visibles, autres } = repliDe(liste, false);
+    expect(visibles).toEqual(liste.slice(0, 30));
+    expect(autres).toBe(17);
+    expect(motDesAutres(autres)).toBe("17 autres tâches…");
+    expect(motDesAutres(1)).toBe("1 autre tâche…");
+  });
+
+  it("dépliée, elle les montre toutes ; courte, elle n'a rien à déplier", () => {
+    expect(repliDe(liste, true)).toEqual({ visibles: liste, autres: 0 });
+    expect(repliDe([1, 2, 3], false)).toEqual({
+      visibles: [1, 2, 3],
+      autres: 0,
+    });
   });
 });

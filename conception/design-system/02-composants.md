@@ -94,7 +94,9 @@ planche `V-Jour`). Chacune porte son pictogramme, son chiffre et son mot ; celle
 ouverte est pleine, au violet de Relvo, les deux autres en verre ; « En retard » s'écrit en
 rouge dès qu'il compte. Une seule liste se lit dessous, et la case compte ce que cette liste
 montre. Une liste vide se dit d'une ligne en verre (`ListeVide`) : ce qui est vrai, puis où
-regarder — jamais une illustration.
+regarder — jamais une illustration. « À faire » et « En retard » disent d'abord, en petit, ce
+qu'elles montrent et dans quel ordre (`ListeAFaire`, `ListeEnRetard`) ; une longue liste
+montre ses premières tâches, puis un lien « N autres tâches… » qui la déplie.
 
 **Le calendrier de l'accueil** (`CalendrierDuJour`, planches `V-Jour`, `V-Jour-Autre`,
 `V-Jour-Mois`) vit sous « Aujourd'hui », et nulle part ailleurs. Une rangée dit le mois et

@@ -57,8 +57,9 @@ export const TENANT_DATA_TAG = "tenant-data";
 // openSubjects, − sub).
 // v20 = TaskItemData (+ action : l'action unique d'une tâche, M38.2) ; v21 =
 // TaskItemData (+ folderIcon, inFolder, createdAt : la ligne d'une tâche, M38.1) ;
-// v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3).
-const CACHE_V = "v23";
+// v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3) ;
+// v24 = « En retard » sans coupe à cinquante (M38.7).
+const CACHE_V = "v24";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 
@@ -137,7 +138,7 @@ export const cachedTaskFeed = unstable_cache(
     const db = tenantDb(accountId);
     const now = new Date(dayISO);
     const [overdueTasks, sansDate] = await Promise.all([
-      getOverdueTasks(db, { now, limit: 50 }),
+      getOverdueTasks(db, { now }),
       getUntriagedTasks(db),
     ]);
     const [overdue, aFaire] = await Promise.all([

@@ -194,13 +194,13 @@ export async function getOverdueTasks(
   opts: { now?: Date; limit?: number } = {},
 ) {
   const { start } = dayBounds(opts.now ?? new Date());
-  // Échéance la PLUS RÉCENTE d'abord, jusqu'à la plus ancienne (onglet « En
-  // retard » de l'Accueil, 2026-07-24) : on traite d'abord ce qui vient de
-  // passer, on remonte vers les vieux retards.
+  // De la plus récente à la plus ancienne : on traite d'abord ce qui vient de
+  // passer, on remonte vers les vieux retards. TOUTES — la case « En retard »
+  // de l'accueil compte cette liste, elle ne peut pas s'arrêter à une coupe.
   return db.task.findMany({
     where: { status: TaskStatus.open, startDate: { lt: start } },
     orderBy: [{ startDate: "desc" }, { startTime: "desc" }],
-    take: opts.limit ?? 50,
+    take: opts.limit ?? LISTE_DE_TACHES_MAX,
   });
 }
 
@@ -237,8 +237,12 @@ export async function joursDeTaches(
   return jours;
 }
 
-/** Au-delà, la liste « À faire » s'arrête : le retrait à deux mois la tient bien en deçà. */
-export const A_FAIRE_MAX = 500;
+/**
+ * Au-delà, une liste de l'accueil s'arrête — « À faire » comme « En retard ».
+ * Un garde-fou, pas une coupe : le retrait à deux mois tient « À faire » bien en
+ * deçà, et la case de l'accueil compte ce que sa liste montre (invariant n° 43).
+ */
+export const LISTE_DE_TACHES_MAX = 500;
 
 /**
  * « À FAIRE » (M33.3) : toutes les tâches ouvertes SANS DATE, les plus récentes
@@ -251,7 +255,7 @@ export async function getUntriagedTasks(
   return db.task.findMany({
     where: { status: TaskStatus.open, startDate: null },
     orderBy: [{ createdAt: "desc" }],
-    take: opts.limit ?? A_FAIRE_MAX,
+    take: opts.limit ?? LISTE_DE_TACHES_MAX,
   });
 }
 

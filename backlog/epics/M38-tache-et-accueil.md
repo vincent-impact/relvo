@@ -35,7 +35,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.4  | **« Nouvelle tâche » propose l'activité** : dernière utilisée pré-choisie, celle du sujet si l'on en choisit un, rangée masquée avec une seule activité | Les trois règles sont testées | 🟡 sur la branche — la feuille « Nouvelle tâche » (`nouvelle-tache.tsx`) d'après `V-Tache-Feuille-Nouvelle`, la règle (`lib/tache-nouvelle.ts`) et ce que le domaine propose (`activitesPourUneTache`) ; les trois règles testées et vérifiées à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
 | M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | 🟡 |
 | M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | 🟡 |
-| M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | ⬜ |
+| M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | 🟡 |
 | M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | ⬜ |
 | M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | ⬜ |
 | M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
@@ -147,3 +147,9 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 - **La miniature d'une tâche qu'on glisse** suit déjà `V-Glisser` (M38.6) ; le reste du geste —
   la place laissée en pointillé, la semaine qui apparaît depuis « À faire », le bandeau qui
   annule — est M38.9.
+- **« En retard » se replie comme « À faire »** (M38.7) : trente tâches, puis « N autres
+  tâches… ». `V-AFaire-Beaucoup` le montre pour « À faire » (quarante-sept tâches, dix-sept
+  derrière le lien) ; aucune planche ne montre une longue liste de retards.
+- **La coupe à cinquante des retards est levée** (M38.7) : la case comptait cinquante quand il
+  y en avait davantage. Les deux listes partagent un seul garde-fou, très au-delà de ce qu'un
+  compte porte.

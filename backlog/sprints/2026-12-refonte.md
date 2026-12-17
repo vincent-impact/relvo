@@ -21,7 +21,8 @@
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
 > en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
-> calendrier (M38.6) ; la suite est « À faire » et « En retard » (M38.7). Le journal ci-dessous dit chaque
+> calendrier (M38.6), « À faire » et « En retard » (M38.7) ; la suite est le défilement
+> (M38.8). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -491,4 +492,14 @@ cliquet de l'ancien rendu descend encore de deux fichiers. Vérifié à l'écran
 deux vues, un autre jour, la semaine glissée, le mois suivant, le repli et la poignée, le
 retour à aujourd'hui, les redirections. Le glisser d'une tâche sur un jour n'a pas été rejoué
 à l'écran : il est repris par M38.9.
+
+### 2026-12-17 — M38.7 : « À faire » et « En retard »
+
+Les deux listes disent d'abord ce qu'elles montrent — « Sans date, les plus récentes d'abord »,
+« De la plus récente à la plus ancienne » —, d'après `V-AFaire`, `V-AFaire-Beaucoup` et
+`V-Retard`. Une longue liste montre trente tâches, puis « N autres tâches… ». La coupe à
+cinquante des retards est levée : la case compte toute sa liste. Les listes sont deux pièces à
+part (`home/listes-de-taches.tsx`). Quatre tests d'intégration — toute tâche sans date est
+dans « À faire », les retards ne s'arrêtent pas à cinquante —, deux de la règle, cinq de rendu.
+Vérifié à l'écran sur la démo, les deux listes.
 

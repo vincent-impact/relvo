@@ -26,6 +26,8 @@ vi.mock("@/components/subject/nouvelle-tache", () => ({
 }));
 
 const { AccueilTaches } = await import("@/components/home/accueil-taches");
+const { ListeAFaire, ListeEnRetard } =
+  await import("@/components/home/listes-de-taches");
 
 const JOUR = "2031-03-14";
 
@@ -136,5 +138,66 @@ describe("l'accueil en trois cases", () => {
     expect(html).toContain("Semaine");
     expect(html).toContain("Mois");
     expect(html).not.toContain("Mois précédent");
+  });
+});
+
+// « À FAIRE » ET « EN RETARD » (M38.7 ; planches `V-AFaire*`, `V-Retard*`).
+
+describe("les listes « À faire » et « En retard »", () => {
+  const sansDate = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      tache(`s${i + 1}`, { startDate: null }),
+    );
+
+  it("« À faire » dit ce qu'elle montre, puis « Ajouter une tâche », puis les tâches", () => {
+    const html = renderToStaticMarkup(
+      createElement(ListeAFaire, { taches: sansDate(3) }),
+    );
+    const titre = html.indexOf("Sans date, les plus récentes d’abord");
+    const ajouter = html.indexOf("Ajouter une tâche");
+    const premiere = html.indexOf("Tâche s1");
+    expect(titre).toBeGreaterThan(-1);
+    expect(ajouter).toBeGreaterThan(titre);
+    expect(premiere).toBeGreaterThan(ajouter);
+    expect(html).not.toContain("autres tâches");
+  });
+
+  it("une longue liste montre trente tâches, puis « 17 autres tâches… »", () => {
+    const html = renderToStaticMarkup(
+      createElement(ListeAFaire, { taches: sansDate(47) }),
+    );
+    expect(html).toContain("Tâche s30<");
+    expect(html).not.toContain("Tâche s31<");
+    expect(html).toContain("17 autres tâches…");
+  });
+
+  it("vide, « À faire » le dit et garde sa ligne d'ajout", () => {
+    const html = renderToStaticMarkup(
+      createElement(ListeAFaire, { taches: [] }),
+    );
+    expect(html).toContain("Rien à faire sans date.");
+    expect(html).toContain(
+      "Les tâches que Relvo relève dans vos messages arrivent ici.",
+    );
+    expect(html).toContain("Ajouter une tâche");
+  });
+
+  it("« En retard » dit son ordre, et l'on n'y ajoute rien", () => {
+    const html = renderToStaticMarkup(
+      createElement(ListeEnRetard, {
+        taches: [tache("r1", { startDate: "2031-03-12", overdue: true })],
+      }),
+    );
+    expect(html).toContain("De la plus récente à la plus ancienne");
+    expect(html).toContain("Tâche r1");
+    expect(html).not.toContain("Ajouter une tâche");
+  });
+
+  it("sans retard, une seule ligne le dit", () => {
+    const html = renderToStaticMarkup(
+      createElement(ListeEnRetard, { taches: [] }),
+    );
+    expect(html).toContain("Aucune tâche en retard.");
+    expect(html).not.toContain("De la plus récente");
   });
 });
