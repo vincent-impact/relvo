@@ -3134,8 +3134,10 @@ l'épique qu'il touche, sous « Écarts relevés à l'enregistrement ».
   2026-12-04, comme M30, M31 et M32. M38, M41 et M42 redessinent du livré.
 - **`basculerSiBesoin` et `reprise:simuler`**, donnés pour modèles de la migration (M37), ont
   quitté le dépôt le 2026-12-15 ; ils se lisent sur la branche `ancien-systeme`.
-- **Le document « Relvo — Correctifs à mener dans Claude Code »**, dont dépendent M49.1 et
-  M49.2, n'est pas au dépôt. M49.2 est en partie livré (`b87e34b`).
+- **Le document « Relvo — Correctifs à mener dans Claude Code »** n'est pas au dépôt. Ses
+  correctifs relus dans l'historique : le nom d'expéditeur et « Répondre à » (M49.2) et les
+  contacts en double (M49.3) sont livrés depuis le 2026-12-16 ; **le résumé qui se répète
+  (M49.1) ne l'est pas** — la lecture recopie toujours le résumé dans « où on en est ».
 - **La règle « purement informative »** d'une fiche contact, que l'étude cite dans le code, ne
   s'y trouve pas (M44.7).
 - **Le vocabulaire** vit dans `01` §13, que l'étude ne cite pas : il interdit aujourd'hui

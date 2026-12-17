@@ -48,7 +48,7 @@ Dans l'ordre où cela bloque :
 
 | Ce qui bloque | Item | Bloque |
 | --- | --- | --- |
-| Le document « Relvo — Correctifs à mener dans Claude Code », absent du dépôt | M49.1, M49.2 | le début de M49 |
+| Le résumé répété : le correctif n'est pas dans l'historique, contrairement à M49.2 et M49.3 — le construire, et comment | M49.1 | la fin de M49 |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
 | L'emplacement de l'entrée du backoffice | M44.2 | M35.5, qui retire le menu où elle vit |
 | Les connaissances, les instructions et la description d'un sous-dossier | M36.13 | M37 |
@@ -74,7 +74,9 @@ L'étude a été écrite sur les titres des épiques, au commit `b7fa86b`. Lues 
   qu'elle reprend.
 - **`basculerSiBesoin` et `reprise:simuler`**, modèles cités pour M37, ont quitté le dépôt le
   2026-12-15 ; ils se lisent sur la branche `ancien-systeme`.
-- **M49.2 est en partie livré** par `b87e34b`.
+- **M49.2 et M49.3 sont livrés** depuis le 2026-12-16 (`b87e34b`, `0529be1`, `7bed451`,
+  `cb7c830`, `b7fa86b`), leurs tests passent. **M49.1 ne l'est pas** : le code recopie toujours
+  le résumé dans « où on en est » (`epics/M49-…`, « Écarts »).
 - **Les quatre captures de Google** sont au dépôt en l'état, sur l'accord du dirigeant :
   l'adresse du développeur de l'application se lit sur deux d'entre elles.
 
@@ -86,3 +88,11 @@ Deux commits, aucun code. Le premier porte M12.13 seul : la ligne attendait dans
 rien à voir avec la refonte. Le second dépose l'étude, inscrit ses décisions dans `ecarts`, crée
 les quinze épiques, met le tableau d'ordre à l'état réel (M49.6), ouvre ce sprint et pose le
 renvoi dans `CLAUDE.md`. M35.1 et M49.6 sont livrés par lui. Rien n'est poussé.
+
+### 2026-12-17 — M49 : ce que l'historique porte déjà
+
+Le dirigeant a indiqué que les correctifs du document avaient été appliqués la veille.
+L'historique relu : M49.2 et M49.3 y sont, leurs tests passent (trente-trois dans
+l'application, vingt-huit dans le domaine). M49.1 n'y est pas — aucun commit, et le code
+produit toujours la répétition. Rien n'est construit tant qu'il n'a pas répondu.
+
