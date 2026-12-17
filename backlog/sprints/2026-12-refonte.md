@@ -197,3 +197,11 @@ Vérifié à l'écran : Paramètres, Profil, Messageries.
 
 Les redirections de l'item ne sont pas parties : leurs pages d'arrivée n'existent pas encore
 (M37, M38.6, M44.3, M44.9). Chacune partira avec la page qui la remplace ; l'item reste ouvert.
+
+### 2026-12-17 — M36.1 : l'entité Activité
+
+Une table `activities` (migration additive : rien ne la lit encore) et son domaine : lister,
+créer, renommer, recolorer, dire ou retirer le métier, réordonner — chaque écriture au journal.
+Un nom par compte, une couleur de la palette, un rang sans trou ; onze tests d'intégration.
+La palette est celle de la planche `B-Activite-2` (huit couleurs), le métier un texte libre.
+`02-modele-donnees.md` porte l'entité.

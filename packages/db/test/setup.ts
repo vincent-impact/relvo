@@ -21,6 +21,7 @@ const TABLES = [
   "contacts",
   "knowledge_documents",
   "folders",
+  "activities",
   "accounts",
   "verification_tokens",
   // Outbox de suppression de fichiers (M4.6) : sans ça, la file d'un test

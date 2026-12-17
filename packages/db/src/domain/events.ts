@@ -8,6 +8,10 @@ import type { Tx } from "../tenant";
 
 /** Catalogue des `event_type` émis par le domaine (cf. 02-modele-donnees §11). */
 export const EVENT_TYPES = {
+  // Activités (M36)
+  activityCreated: "activity_created",
+  activityUpdated: "activity_updated",
+  activitiesReordered: "activities_reordered",
   // Folders
   folderCreated: "folder_created",
   folderUpdated: "folder_updated",

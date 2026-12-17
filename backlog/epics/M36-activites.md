@@ -24,7 +24,7 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | ⬜ |
+| M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | 🟡 sur la branche — l'entité, son domaine et ses tests ; « un compte en a au moins une » se tient à la suppression (M36.9) et à la création du compte (M46.4, M37), voir « Écarts » |
 | M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | ⬜ |
 | M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | ⬜ |
 | M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | ⬜ |
@@ -45,6 +45,24 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   l'invariant n° 18), et que deviennent les **instructions d'un sous-dossier**.
 - **M36.12** : la liste des métiers avec leurs dossiers types, et la palette des couleurs
   d'activité (les planches n'en montrent que trois : sarcelle, rose, bleu).
+
+**Écarts relevés à la construction** :
+
+- **La palette et les métiers sont sur les planches du parcours** (M36.1, M36.12).
+  L'enregistrement de l'épique disait que les planches ne montrent que trois couleurs : c'est
+  vrai de `A-*`, pas de `B-Activite-2`, qui en propose **huit**, nommées — vert d'eau, bleu,
+  ocre, rose, ardoise, brun, cyan, olive. `B-Activite-3` liste **douze métiers**, « Un autre
+  métier… » et « Ce n'est pas un métier ». M36.1 prend ces huit couleurs pour palette (les clés
+  `teal`, `blue`, `ochre`, `pink`, `slate`, `brown`, `cyan`, `olive`) et garde le métier en
+  texte libre. **Reste ouvert dans M36.12** : les dossiers types de chaque métier, et ce que
+  devient à la migration une couleur de dossier que la palette n'a pas — rouge, vert, prune,
+  ambre (M37 : « une activité garde sa couleur »).
+- **« Un compte a au moins une activité » ne se pose pas en base** (M36.1). Un compte neuf n'en
+  a aucune entre son inscription et le parcours « Créer une activité » (M46.4), un compte
+  existant aucune avant sa migration (M37). La règle se tient donc à deux endroits : on ne
+  supprime pas la dernière (M36.9), et rien ne se range sans activité (M36.3, M36.4).
+- **Deux activités ne portent pas le même nom** (M36.1) — l'étude ne le dit pas. Repris de la
+  règle des dossiers (M23.1) : Relvo et l'utilisateur désignent une activité par son nom.
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 

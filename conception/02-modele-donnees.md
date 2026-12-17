@@ -99,6 +99,31 @@ Il porte enfin le **dernier passage sur l'accueil**, qui borne « depuis votre d
 visite » dans les dernières nouvelles (`05 §11.12`) : le résumé compte ce que le journal a
 enregistré depuis, et l'horodatage avance quand l'accueil est vu.
 
+## Activité (`Activity`)
+
+Ce que le dirigeant **mène** : une entreprise, un magasin, une association, sa vie
+personnelle. C'est le rang au-dessus des dossiers, et c'est lui qui porte la **couleur**.
+
+Porte un nom, un identifiant lisible dérivé du nom, une couleur, un métier **nullable** et un
+rang.
+
+**Un nom par compte.** L'identifiant lisible est unique dans le compte : deux activités ne
+portent pas le même nom, à la casse et aux accents près. Relvo et l'utilisateur désignent une
+activité par son nom ; deux homonymes ne se désigneraient plus.
+
+**La couleur est une clé de la palette des activités**, que le domaine tient
+(`domain/activities.ts`) ; les valeurs vivent avec le rendu. Aucune n'est violette : le violet
+est à Relvo.
+
+**Le métier** est un texte court. Nul, il dit que l'activité n'est pas un métier — une
+association, la vie personnelle —, pas qu'on ne le connaît pas.
+
+**Le rang** est l'ordre que l'utilisateur donne à ses activités : de zéro en montant, sans
+trou. Une activité créée se pose à la fin ; un nouvel ordre se donne en entier.
+
+Toute écriture — créer, renommer, recolorer, réordonner — est une méthode du domaine,
+journalisée.
+
 ## Folder
 
 Un **dossier** : conteneur métier qui regroupe les sujets d'un périmètre, les documents de

@@ -375,6 +375,7 @@ model Account {
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
+  activities           Activity[]
   folders              Folder[]
   relvoQuestions       RelvoQuestion[]
   pushSubscriptions    PushSubscription[]
@@ -394,6 +395,36 @@ model Account {
   knowledgeDocuments   KnowledgeDocument[]
 
   @@map("accounts")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 1 bis. Activity — ce que le dirigeant mène : une entreprise, un magasin,
+// une association, « Personnel ». Le rang au-dessus des dossiers.
+// ─────────────────────────────────────────────────────────────
+
+model Activity {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  name      String
+  /// Le nom, normalisé : deux activités d'un compte ne portent pas le même.
+  slug      String
+  /// La couleur de l'activité — une clé de sa palette (`COULEURS_ACTIVITE`,
+  /// domain/activities.ts). C'est l'activité qui porte la couleur ; un dossier
+  /// porte une icône.
+  color     String
+  /// Son métier, s'il y en a un. Nul : « ce n'est pas un métier » (une
+  /// association, la vie personnelle).
+  metier    String?
+  /// Son rang parmi les activités du compte, de 0 en montant, sans trou.
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, slug])
+  @@index([accountId, position])
+  @@map("activities")
 }
 
 // ─────────────────────────────────────────────────────────────
