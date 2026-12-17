@@ -24,6 +24,7 @@
     "nettoyage:simuler": "node --env-file=.env.local --import tsx scripts/nettoyage/simuler.ts",
     "activites:simuler": "node --env-file=.env.local --import tsx scripts/activites/simuler.ts",
     "activites:migrer": "node --env-file=.env.local --import tsx scripts/activites/migrer.ts",
+    "activites:a-passer": "node --env-file=.env.local --import tsx scripts/activites/a-passer.ts",
     "boites:migrer": "node --env-file=.env.local --import tsx scripts/gmail/migrer.ts",
     "icons": "node scripts/generate-icons.mjs"
   },

@@ -10,10 +10,14 @@
 > activités (M36.5), la règle de rangement à la réception (M36.6), contact ↔ activités
 > (M36.7), les instructions sur l'activité (M36.8), la suppression qui n'efface rien (M36.9),
 > les couleurs qui suivent l'activité (M36.11), le domicile des connaissances (M36.13).
-> **Restent dans M36** : les outils de l'échange (M36.10), à construire après la migration
-> (M37) — leur banc d'essai tourne sur le jeu de démonstration, qu'elle fera passer — ; et les
-> dossiers types par métier (M36.12), ouverts, qui ne bloquent que M46.4. **La suite est M37**,
-> la migration des comptes. Le journal ci-dessous dit chaque item ; l'épique dit ses écarts.
+> **Restent dans M36** : les outils de l'échange (M36.10) — leur banc d'essai tourne sur le jeu
+> de démonstration, que la migration a fait passer — ; et les dossiers types par métier
+> (M36.12), ouverts, qui ne bloquent que M46.4. **M37, la migration des comptes, a ses outils** :
+> l'instantané (M37.1), la règle et ses ajustements (M37.2, M37.4), la simulation (M37.3), le
+> passage (M37.5), le relevé de ce qui reste à passer (M37.6). **Aucun compte réel n'est simulé
+> ni passé** : chaque passe se décide avec le dirigeant. Restent M37.7 (après M46.9) et M37.8
+> (le retrait de l'ancien arbre, après le passage de tous). Le journal ci-dessous dit chaque
+> item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
@@ -25,8 +29,8 @@
 > ▶ **L'ordre.** M49 d'abord, **sur la branche principale** : elle ne dépend pas de la refonte.
 > Puis une branche longue, **`refonte`**, ouverte à partir de M35 : M35 → M36 (le verrou) → le
 > reste selon le chemin critique de `product-backlog.md`. **Une seule mise en production**, à la
-> fin ; chaque compte migre alors à sa première ouverture (M37) et voit le parcours « Ce qui
-> change » (M46.9).
+> fin ; chaque compte est alors passé aux activités, un à un, par script et après sa simulation
+> (M37), et voit le parcours « Ce qui change » (M46.9).
 >
 > ▶ **Un item, un commit**, conforme à la Definition of Done : typage et lint à zéro, le
 > comportement couvert par un test, la migration et `conception/02` dans le même commit, tout
@@ -365,3 +369,9 @@ Essayé sur le jeu de démonstration local, avec ses ajustements : aucun sujet n
 activité, plus aucun dossier hors activité ; les dix-neuf pages de l'application répondent.
 « Mes instructions » s'y affiche vide. **Le compte de démonstration local est donc passé** ;
 `pnpm db:seed` le ramène à l'ancien arbre.
+
+### 2026-12-17 — M37.6 : le relevé de ce qui reste à passer
+
+Un compte est à passer tant qu'il a un dossier de l'arbre. `comptesAPasser` les relève, du plus
+chargé au moins chargé ; le cron du matin en journalise le compte, `activites:a-passer` les
+liste. Aucun des deux ne migre : le filet prévu par l'étude est devenu un relevé.

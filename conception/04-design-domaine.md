@@ -691,6 +691,9 @@ nouveau : ce qui serait resté sans activité rejoint la première. Un compte qu
 activités et encore son arbre est refusé : ce mélange ne se range pas par règle
 (`domain/migration-passage.ts`).
 
+**Ce qui reste à passer se relève.** Un compte est à passer tant qu'il a un dossier de l'arbre ;
+le cron du matin compte ces comptes, une commande les liste. Ni l'un ni l'autre ne migre.
+
 ### RelvoQuestion
 
 Une question naît **ouverte** à l'ouverture d'un sujet par la lecture, ou à une étape de la prise en

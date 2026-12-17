@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   compteEstAPasser,
+  comptesAPasser,
   createActivity,
   createChannel,
   createContact,
@@ -15,8 +16,9 @@ import {
   tenantDb,
 } from "../src/index";
 
-// LE PASSAGE D'UN COMPTE AUX ACTIVITÉS (M37.3, M37.5) — la simulation n'écrit
-// rien, le passage applique le même plan d'un seul tenant.
+// LE PASSAGE D'UN COMPTE AUX ACTIVITÉS (M37.3, M37.5, M37.6) — la simulation
+// n'écrit rien, le passage applique le même plan d'un seul tenant, et ce qui
+// reste à passer se relève.
 
 async function decor(email: string) {
   const account = await prisma.account.create({
@@ -345,5 +347,27 @@ describe("migrerLeCompte", () => {
       (await db.subject.findFirst({ where: { id: sujet.id } }))?.activityId,
     ).toBe(activite?.id);
     expect(await db.folder.count()).toBe(0);
+  });
+});
+
+describe("comptesAPasser", () => {
+  it("relève les comptes qui ont encore leur arbre, et eux seuls", async () => {
+    const reste = await decor("passage-c1@relvo.test");
+    const passe = await decor("passage-c2@relvo.test");
+    await migrerLeCompte(passe.db);
+
+    const releve = await comptesAPasser();
+
+    expect(releve.map((c) => c.email)).toContain("passage-c1@relvo.test");
+    expect(releve.map((c) => c.email)).not.toContain("passage-c2@relvo.test");
+    expect(releve.find((c) => c.id === reste.account.id)).toEqual({
+      id: reste.account.id,
+      email: "passage-c1@relvo.test",
+      actif: true,
+      // Sans « Général ».
+      dossiers: 4,
+      sujets: 5,
+      boites: 1,
+    });
   });
 });

@@ -1,5 +1,6 @@
 import type { Prisma } from "../generated/prisma/client";
 import { Actor } from "../generated/prisma/enums";
+import { prisma } from "../index";
 import type { TenantDb, Tx } from "../tenant";
 import { DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
@@ -17,12 +18,12 @@ import {
   type ReleveDuRangement,
 } from "./migration-regle";
 
-// LE PASSAGE D'UN COMPTE AUX ACTIVITÉS (M37.3, M37.5) — la simulation, qui
-// n'écrit rien, et le passage, qui applique le même plan d'un seul tenant.
+// LE PASSAGE D'UN COMPTE AUX ACTIVITÉS (M37.3, M37.5, M37.6) — la simulation,
+// qui n'écrit rien, et le passage, qui applique le même plan d'un seul tenant.
 //
 // LE PASSAGE SE DÉCIDE, compte par compte : on simule, le dirigeant ajuste,
 // on passe. Rien ne migre de lui-même — ni à l'ouverture de l'application, ni
-// par un cron.
+// par un cron ; ce qui reste à passer se RELÈVE (`comptesAPasser`).
 //
 // UNE TRANSACTION : l'instantané est pris et gardé, le plan calculé de lui,
 // puis les activités naissent et tout ce que le compte porte y entre. Un
@@ -312,4 +313,52 @@ export async function migrerLeCompte(
     },
     { timeout: 120_000, maxWait: 15_000 },
   );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Le relevé de ce qui reste à passer (M37.6)
+// ─────────────────────────────────────────────────────────────
+
+export type CompteAPasser = {
+  id: string;
+  email: string;
+  /** Activé : un dirigeant s'en sert. */
+  actif: boolean;
+  dossiers: number;
+  sujets: number;
+  boites: number;
+};
+
+/**
+ * Les comptes qui ont encore leur arbre de dossiers, du plus chargé au moins
+ * chargé. Hors tenant : c'est une lecture d'exploitation, pour qui passe les
+ * comptes un à un — elle ne migre personne.
+ */
+export async function comptesAPasser(): Promise<CompteAPasser[]> {
+  const comptes = await prisma.account.findMany({
+    where: { folders: { some: { activityId: null } } },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      email: true,
+      activatedAt: true,
+      _count: {
+        select: {
+          folders: { where: { activityId: null, isDefault: false } },
+          subjects: true,
+          channels: true,
+        },
+      },
+    },
+  });
+  return comptes
+    .map((c) => ({
+      id: c.id,
+      email: c.email,
+      actif: c.activatedAt !== null,
+      dossiers: c._count.folders,
+      sujets: c._count.subjects,
+      boites: c._count.channels,
+    }))
+    .sort((a, b) => b.sujets - a.sujets);
 }
