@@ -8,6 +8,14 @@ import { cn } from "@/lib/utils";
 // faire · En retard. Chacune porte son compteur ET ouvre sa liste : une seule
 // à la fois. La case ouverte est pleine, violette ; les deux autres sont en
 // verre. Le retard se voit toujours : son chiffre est rouge dès qu'il y en a.
+//
+// Quand la page défile, les cases sortent et se réduisent en trois PASTILLES
+// collées en haut, sur une bande de verre (M38.8, planches
+// `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup`) : le chiffre et le mot sur une
+// ligne, la même case ouverte, le même geste.
+
+/** La hauteur de la bande des pastilles, encoche du téléphone comprise. */
+export const HAUT_DES_PASTILLES = "calc(env(safe-area-inset-top) + 70px)";
 
 const PICTOS = {
   aujourdhui: CalendarBlank,
@@ -57,6 +65,46 @@ export function CasesDeTaches({
                 {mot}
               </span>
             </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function PastillesDeTaches({
+  ouverte,
+  onOuvrir,
+  compteurs,
+}: {
+  ouverte: CaseDeTaches;
+  onOuvrir: (c: CaseDeTaches) => void;
+  compteurs: Record<CaseDeTaches, number>;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Vos tâches"
+      className="verre grid grid-cols-[1.15fr_1fr_1fr] gap-1.5 border-x-0 border-t-0 px-4 pb-[11px]"
+      style={{ paddingTop: "calc(env(safe-area-inset-top) + 14px)" }}
+    >
+      {CASES_DE_TACHES.map(({ cle, mot }) => {
+        const prise = cle === ouverte;
+        return (
+          <button
+            key={cle}
+            type="button"
+            aria-pressed={prise}
+            onClick={() => onOuvrir(cle)}
+            className={cn(
+              "flex h-11 items-center justify-center gap-1.5 rounded-full",
+              prise ? "bg-relvo text-white" : "verre text-encre",
+            )}
+          >
+            <span className="chiffre text-[15px] font-extrabold">
+              {compteurs[cle]}
+            </span>
+            <span className="text-[12px] font-bold">{mot}</span>
           </button>
         );
       })}

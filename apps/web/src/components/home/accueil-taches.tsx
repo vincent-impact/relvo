@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CalendrierDuJour } from "@/components/home/calendrier-du-jour";
-import { CasesDeTaches } from "@/components/home/cases-de-taches";
+import {
+  CasesDeTaches,
+  HAUT_DES_PASTILLES,
+  PastillesDeTaches,
+} from "@/components/home/cases-de-taches";
 import { ListeAFaire, ListeEnRetard } from "@/components/home/listes-de-taches";
+import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
 import { type CaseDeTaches, compteursDesCases } from "@/lib/accueil";
 import type { TaskItemData } from "@/lib/task-item-data";
 
@@ -49,13 +54,51 @@ export function AccueilTaches({
     enRetard: overdue,
   });
 
+  // Les cases sortent par le haut : elles se réduisent en pastilles collées.
+  const repere = useRef<HTMLDivElement | null>(null);
+  const reduit = usePasseLeHaut(repere);
+
+  /** Ouvrir une liste ; depuis les pastilles, elle commence juste sous elles. */
+  function ouvrir(c: CaseDeTaches) {
+    const zone = zoneDe(repere.current);
+    if (reduit && zone && repere.current) {
+      zone.scrollTop +=
+        repere.current.getBoundingClientRect().top -
+        zone.getBoundingClientRect().top +
+        1;
+    }
+    setOuverte(c);
+  }
+
   return (
     <>
-      <div className="px-5 pt-4">
+      {/* Sans hauteur : collé en haut dès que la page défile, il porte la
+          bande des pastilles par-dessus la liste, sans rien déplacer. */}
+      <div className="sticky top-0 z-20 h-0">
+        {reduit ? (
+          <div className="absolute inset-x-0 top-0">
+            <PastillesDeTaches
+              ouverte={ouverte}
+              onOuvrir={ouvrir}
+              compteurs={compteurs}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="relative px-5 pt-4" inert={reduit}>
         <CasesDeTaches
           ouverte={ouverte}
-          onOuvrir={setOuverte}
+          onOuvrir={ouvrir}
           compteurs={compteurs}
+        />
+        {/* Le repère : il sort par le haut quand le bas des cases arrive
+            sous la bande des pastilles. */}
+        <div
+          ref={repere}
+          aria-hidden
+          className="absolute inset-x-0"
+          style={{ bottom: HAUT_DES_PASTILLES }}
         />
       </div>
 

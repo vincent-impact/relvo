@@ -24,10 +24,12 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { toast } from "sonner";
+import { HAUT_DES_PASTILLES } from "@/components/home/cases-de-taches";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { NouvelleTache } from "@/components/subject/nouvelle-tache";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
+import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
 import {
   adresseDuMois,
   chargeDuJour,
@@ -55,8 +57,9 @@ import { updateTaskAction } from "@/server/actions/tasks";
 //  - La semaine glisse d'un doigt : trois semaines côte à côte, celle du milieu
 //    à l'écran ; arrivé sur une voisine, on choisit le même jour de cette
 //    semaine-là et le rail se recentre, sans que rien ne bouge à l'œil.
-//  - Quand la page défile, la semaine reste collée en haut ; le mois, lui, se
-//    REPLIE en une semaine — celle du jour choisi — et sa poignée le rouvre.
+//  - Quand la page défile, la semaine reste collée en haut, sous les pastilles
+//    des trois cases ; le mois, lui, se REPLIE en une semaine — celle du jour
+//    choisi — et sa poignée le rouvre.
 //  - Le serveur charge un mois et ses semaines voisines (`fenetreDuMois`) ;
 //    sortir de ce mois change l'adresse (`?m=`), et le jour choisi reste ici.
 //  - Une tâche se déplace sur un jour par un appui long, puis en la glissant :
@@ -345,6 +348,9 @@ function TacheDuJour({
 
 type Vue = "semaine" | "mois";
 
+/** Où la semaine se colle : sous la bande des pastilles, à huit points d'elle. */
+const SOUS_LES_PASTILLES = `calc(${HAUT_DES_PASTILLES} + 8px)`;
+
 export function CalendrierDuJour({
   initialTasksByDay,
   mois,
@@ -369,7 +375,6 @@ export function CalendrierDuJour({
   const [choisi, setChoisi] = useState(() => jourAuDepart(mois, todayKey));
   const [vue, setVue] = useState<Vue>("semaine");
   const [replie, setReplie] = useState(false);
-  const [colle, setColle] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [ajout, setAjout] = useState(false);
 
@@ -403,34 +408,14 @@ export function CalendrierDuJour({
   }
 
   // ── Le défilement : la semaine reste collée, le mois se replie ─────────────
+  // Le mois ne se replie qu'en PASSANT sous les pastilles ; revenu en haut, il
+  // reste replié — c'est sa poignée qui le rouvre.
   const sentinelle = useRef<HTMLDivElement | null>(null);
-  const bande = useRef<HTMLDivElement | null>(null);
-  const etaitColle = useRef(false);
-  useEffect(() => {
-    const zone = sentinelle.current?.closest("main");
-    if (!zone) return;
-    const lire = () => {
-      const repere = sentinelle.current;
-      const el = bande.current;
-      if (!repere || !el) return;
-      const haut =
-        zone.getBoundingClientRect().top +
-        (Number.parseFloat(getComputedStyle(el).top) || 0);
-      const estColle = repere.getBoundingClientRect().top < haut - 0.5;
-      if (estColle === etaitColle.current) return;
-      etaitColle.current = estColle;
-      setColle(estColle);
-      // Le mois ne se replie qu'en PASSANT sous le haut de l'écran ; revenu en
-      // haut, il reste replié — c'est sa poignée qui le rouvre.
-      if (estColle) setReplie(true);
-    };
-    zone.addEventListener("scroll", lire, { passive: true });
-    return () => zone.removeEventListener("scroll", lire);
-  }, []);
+  const colle = usePasseLeHaut(sentinelle, () => setReplie(true));
 
   function deplier() {
     // Le mois rouvert tient presque l'écran : on le rend en haut de la page.
-    sentinelle.current?.closest("main")?.scrollTo({ top: 0 });
+    zoneDe(sentinelle.current)?.scrollTo({ top: 0 });
     setReplie(false);
   }
 
@@ -575,24 +560,23 @@ export function CalendrierDuJour({
           </div>
         </div>
 
-        {/* Ce repère passe sous le haut de l'écran : la bande est collée. */}
-        <div ref={sentinelle} aria-hidden />
+        {/* Ce repère passe sous les pastilles : la bande est collée. */}
         <div
-          ref={bande}
+          ref={sentinelle}
+          aria-hidden
+          className="relative"
+          style={{ top: `calc(-1 * ${SOUS_LES_PASTILLES})` }}
+        />
+        <div
           className={cn(enSemaine && "sticky z-10")}
-          style={
-            enSemaine
-              ? { top: "calc(env(safe-area-inset-top) + 8px)" }
-              : undefined
-          }
+          style={enSemaine ? { top: SOUS_LES_PASTILLES } : undefined}
         >
-          {/* Collée, la bande prend son verre, d'un bord à l'autre de l'écran
-              et jusque sous l'heure du téléphone — sans rien déplacer. */}
+          {/* Collée, la bande prend son verre, d'un bord à l'autre de l'écran,
+              sous celle des pastilles — sans rien déplacer. */}
           {colle && enSemaine ? (
             <div
               aria-hidden
-              className="verre pointer-events-none absolute -inset-x-4 -bottom-2.5 border-x-0 border-t-0"
-              style={{ top: "calc(-1 * (env(safe-area-inset-top) + 8px))" }}
+              className="verre pointer-events-none absolute -inset-x-4 -top-2 -bottom-2.5 border-x-0 border-t-0"
             />
           ) : null}
           <div className="relative">

@@ -98,6 +98,13 @@ regarder — jamais une illustration. « À faire » et « En retard » disent d
 qu'elles montrent et dans quel ordre (`ListeAFaire`, `ListeEnRetard`) ; une longue liste
 montre ses premières tâches, puis un lien « N autres tâches… » qui la déplie.
 
+**Quand l'accueil défile, les trois cases se réduisent en pastilles** (`PastillesDeTaches`,
+planches `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup`) : le bonjour sort de l'écran, et les
+cases reviennent en trois pilules sur une bande de verre collée en haut — le chiffre et le mot
+sur une ligne, la même liste ouverte, le même geste. Sous « Aujourd'hui », la semaine se colle
+juste dessous, sur sa propre bande. Le dock ne bouge pas. Un repère posé dans la page dit quand
+une bande se colle (`usePasseLeHaut`) ; rien ne se déplace quand elle arrive.
+
 **Le calendrier de l'accueil** (`CalendrierDuJour`, planches `V-Jour`, `V-Jour-Autre`,
 `V-Jour-Mois`) vit sous « Aujourd'hui », et nulle part ailleurs. Une rangée dit le mois et
 porte l'interrupteur en verre **Semaine · Mois**. La **semaine** est une rangée de sept jours

@@ -36,7 +36,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.5  | **L'accueil en trois cases** : Aujourd'hui · À faire · En retard, une liste à la fois ; « Bonjour Prénom » ; « Ajouter une tâche » en première ligne. Invariant n° 34 réécrit | Les compteurs et les listes viennent des mêmes fonctions | 🟡 |
 | M38.6  | **Le calendrier sous « Aujourd'hui »** : semaine à faire glisser, ou mois ; en mois, les tâches du jour choisi ; au défilement, le mois se replie en semaine. Invariants n° 14 et 15 réécrits | `V-Jour-Mois*` couvertes ; la page Calendrier n'existe plus | 🟡 |
 | M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | 🟡 |
-| M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | ⬜ |
+| M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | 🟡 |
 | M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | ⬜ |
 | M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
 | M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | ⬜ — les parcours sont M46 |
@@ -153,3 +153,11 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 - **La coupe à cinquante des retards est levée** (M38.7) : la case comptait cinquante quand il
   y en avait davantage. Les deux listes partagent un seul garde-fou, très au-delà de ce qu'un
   compte porte.
+- **Changer de liste depuis les pastilles ramène au début de cette liste** (M38.8), juste sous
+  elles ; si elle est courte, la page remonte et les cases reviennent. Les planches ne montrent
+  pas ce geste.
+- **Les pastilles n'écrivent pas le retard en rouge** (M38.8) : les planches les montrent à
+  l'encre, la case ouverte seule en violet.
+- **Ce qui défile sous les bandes collées se devine** (M38.8), comme sous le dock : c'est le
+  verre des planches, tel quel. À juger sur le téléphone ; un verre plus dense pour une bande
+  collée serait un token de plus.

@@ -21,8 +21,8 @@
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
 > en cours** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
-> calendrier (M38.6), « À faire » et « En retard » (M38.7) ; la suite est le défilement
-> (M38.8). Le journal ci-dessous dit chaque
+> calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8) ; la suite
+> est le glisser d'une tâche (M38.9). Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -502,4 +502,14 @@ cinquante des retards est levée : la case compte toute sa liste. Les listes son
 part (`home/listes-de-taches.tsx`). Quatre tests d'intégration — toute tâche sans date est
 dans « À faire », les retards ne s'arrêtent pas à cinquante —, deux de la règle, cinq de rendu.
 Vérifié à l'écran sur la démo, les deux listes.
+
+### 2026-12-17 — M38.8 : le défilement
+
+Quand l'accueil défile, le bonjour sort et les trois cases se réduisent en pastilles, sur une
+bande de verre collée en haut, d'après `V-Jour-Charge-Defile` et `V-AFaire-Beaucoup` ; la
+semaine se colle juste dessous. Le dock ne bougeait déjà plus. Un seul repère de défilement
+sert les deux bandes (`hooks/use-passe-le-haut.ts`) : il porte son seuil en CSS, encoche du
+téléphone comprise, et rien ne se déplace quand une bande arrive. Un test de rendu. Vérifié à
+l'écran sur la démo : les pastilles sur les trois listes, la semaine et le mois replié dessous,
+le changement de liste depuis les pastilles, le retour en haut.
 

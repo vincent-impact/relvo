@@ -26,6 +26,7 @@ vi.mock("@/components/subject/nouvelle-tache", () => ({
 }));
 
 const { AccueilTaches } = await import("@/components/home/accueil-taches");
+const { PastillesDeTaches } = await import("@/components/home/cases-de-taches");
 const { ListeAFaire, ListeEnRetard } =
   await import("@/components/home/listes-de-taches");
 
@@ -199,5 +200,38 @@ describe("les listes « À faire » et « En retard »", () => {
     );
     expect(html).toContain("Aucune tâche en retard.");
     expect(html).not.toContain("De la plus récente");
+  });
+});
+
+// LE DÉFILEMENT (M38.8 ; planches `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup`) :
+// les trois cases réduites en pastilles. Qu'elles se collent se vérifie à l'écran.
+
+describe("les trois cases, réduites en pastilles", () => {
+  it("gardent le chiffre, le mot et la case ouverte, sur une ligne", () => {
+    const html = renderToStaticMarkup(
+      createElement(PastillesDeTaches, {
+        ouverte: "afaire",
+        onOuvrir: () => {},
+        compteurs: { aujourdhui: 8, afaire: 47, retard: 1 },
+      }),
+    );
+    const pastilles = [
+      ...html.matchAll(
+        /<button[^>]*aria-pressed="(true|false)"[\s\S]*?<\/button>/g,
+      ),
+    ].map(
+      (m) =>
+        `${m[0]
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()}${m[1] === "true" ? " *" : ""}`,
+    );
+    expect(pastilles).toEqual([
+      "8 Aujourd&#x27;hui",
+      "47 À faire *",
+      "1 En retard",
+    ]);
+    // Elles prennent le nom du groupe : les cases, sorties de l'écran, se taisent.
+    expect(html).toContain('aria-label="Vos tâches"');
   });
 });
