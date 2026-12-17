@@ -101,7 +101,6 @@ const tokensAttendus = [
   "--dock-h",
   "--dock-marge",
   "--disque-relvo",
-  "--dock-etire",
   "--bar-h",
   "--tab-h",
   // le mouvement : cinq durées, trois courbes
@@ -294,7 +293,7 @@ describe("design tokens — le contraste", () => {
 // écrans pas reconstruits. Ses tokens sont ceux que `:root` déclare sous sa
 // marque. Le cliquet : le nombre de fichiers qui en lisent un ne peut que
 // baisser ; quand il baisse, on abaisse le plafond dans le même commit.
-const ANCIEN_RENDU_FICHIERS_MAX = 87;
+const ANCIEN_RENDU_FICHIERS_MAX = 84;
 
 describe("design tokens — l'ancien rendu ne regagne pas de terrain", () => {
   it("le nombre de fichiers qui lisent un token de l'ancien rendu ne monte pas", () => {

@@ -264,11 +264,9 @@
   --fichier-presentation: #c8511b; /* l'orange d'une présentation */
 
   /* ── Le chrome mobile ───────────────────────────────────────────────────── */
-  --dock-h: 54px; /* la pilule */
-  --dock-marge: 14px; /* son décollement du bas et des bords */
-  --disque-relvo: 62px; /* le disque violet, dans l'axe de la pilule */
-  --dock-etire: 10px; /* ce que la pilule se soulève autour du disque, en haut et en bas
-     (la courbe vit dans bottom-tab-bar.tsx, DockFabric, calée sur --dock-h) */
+  --dock-h: 68px; /* le dock, une pilule en verre */
+  --dock-marge: 16px; /* son décollement du bas et des bords */
+  --disque-relvo: 52px; /* le disque violet, au centre du dock */
   --bar-h: 64px; /* le composer, ancré, qui remplace le dock */
   --tab-h: calc(
     var(--dock-h) + var(--dock-marge)
@@ -867,6 +865,28 @@
     transform: translateY(-2px);
   }
 }
+/* Les ondes du dock : tant que Relvo lit le courrier, deux anneaux partent du
+   disque, l'un après l'autre, et s'éteignent en s'éloignant. Opacité et
+   transform seulement. En mouvement réduit, les anneaux restent posés. */
+@keyframes onde-dock {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.ondes-dock > * {
+  animation: onde-dock 1800ms var(--courbe-sortie) infinite;
+}
+.ondes-dock > :nth-child(2) {
+  animation-delay: 320ms;
+}
 .apparait {
   animation: apparait var(--dur-moyen) var(--courbe-sortie) both;
 }
@@ -925,8 +945,8 @@
    `--chute-y`, mesurés sur le bouton) : un impact violet y pulse au tempo des
    étoiles, et des ONDES en partent — trois vagues décalées d'un souffle, qui
    s'étalent jusqu'en haut de l'écran et s'éteignent en s'éloignant, comme
-   dans l'eau. « Relvo travaille » respire, « Relvo écoute » ondule : les deux
-   seules boucles du produit, au même tempo. Opacité et transform seulement ;
+   dans l'eau. « Relvo travaille » respire (ou, sur le dock, fait partir deux
+   anneaux du disque), « Relvo écoute » ondule : les seules boucles du produit. Opacité et transform seulement ;
    la vague est un anneau dégradé dont l'épaisseur grandit avec elle. */
 .voile-ecoute {
   /* Un voile violet translucide : la page recule, elle ne disparaît pas. */
@@ -1079,6 +1099,9 @@
   .respire > * {
     animation: none;
     opacity: 0.6;
+  }
+  .ondes-dock > :nth-child(n) {
+    animation: none;
   }
   /* L'écoute reste lisible : l'impact pulse en opacité, sans grandir ; les
      ondes ne partent pas. */

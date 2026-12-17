@@ -1,79 +1,62 @@
-// Les icônes PLEINES du dock — Accueil, Calendrier, Sujets, Conversations — telles
-// que les planches de la direction « Lettrage d'artisan » les dessinent et que
-// le dirigeant les a validées (« en accord avec les icônes des menus »). Elles
-// sont dessinées ici ; tous les autres pictogrammes viennent de
-// `shared/picto.tsx` (Phosphor, graisse « fill »), et lucide ne sert qu'aux
-// glyphes. Une seule graisse : `fill="currentColor"`, 22 px.
+// Les icônes du dock — Accueil, Sujets, Conversations, Paramètres — au trait
+// fin, telles que les planches du rendu les dessinent. Le trait s'épaissit sur
+// l'onglet ouvert (1,8 → 2,2) : c'est, avec la couleur et la graisse du
+// libellé, ce qui le désigne. 24 px, bouts ronds, jamais de remplissage.
 
-type IconProps = { className?: string };
+type IconProps = { className?: string; ouvert?: boolean };
 
-export function HouseIcon({ className }: IconProps) {
+function Trait({
+  ouvert = false,
+  className,
+  children,
+}: IconProps & { children: React.ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="currentColor"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={ouvert ? 2.2 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
       className={className}
     >
-      <path d="M12 3.2 2.8 11h2.6v9.2h5.2v-6h2.8v6h5.2V11h2.6z" />
+      {children}
     </svg>
   );
 }
 
-export function CalendarIcon({ className }: IconProps) {
+export function HouseIcon(props: IconProps) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M4 5.5h16a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z" />
-      <path d="M3 10.5h18" stroke="var(--noir)" strokeWidth="1.8" />
-      <path
-        d="M7.5 3v4.5M16.5 3v4.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <Trait {...props}>
+      <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />
+    </Trait>
   );
 }
 
-export function SubjectsIcon({ className }: IconProps) {
+export function SubjectsIcon(props: IconProps) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      {/* La corbeille à courrier des sujets (M27.1) : le dossier est le dessin
-          des dossiers, il ne dit pas deux choses. */}
-      <path d="M4 3.5h16a1 1 0 0 1 1 1V11h-4.6l-1.4 2.6H9L7.6 11H3V4.5a1 1 0 0 1 1-1z" />
-      <path d="M3 12.6h4l1.4 2.6h7.2l1.4-2.6h4V19a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z" />
-    </svg>
+    <Trait {...props}>
+      <path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4.5a3.5 3.5 0 0 0 7 0H20" />
+    </Trait>
   );
 }
 
-export function ConversationsIcon({ className }: IconProps) {
+export function ConversationsIcon(props: IconProps) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v8a1.5 1.5 0 0 1-1.5 1.5H8l-4 3.5V4.5z" />
-      <path d="M19 8h.5A1.5 1.5 0 0 1 21 9.5V21l-3.6-3H11a1.5 1.5 0 0 1-1.5-1.5V16h7A2.5 2.5 0 0 0 19 13.5z" />
-    </svg>
+    <Trait {...props}>
+      <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-5 4v-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+    </Trait>
+  );
+}
+
+export function SettingsIcon(props: IconProps) {
+  return (
+    <Trait {...props}>
+      <path d="M10.21 5.34L10.63 2.80L13.37 2.80L13.79 5.34L15.45 6.02L17.53 4.52L19.48 6.47L17.98 8.55L18.66 10.21L21.20 10.63L21.20 13.37L18.66 13.79L17.98 15.45L19.48 17.53L17.53 19.48L15.45 17.98L13.79 18.66L13.37 21.20L10.63 21.20L10.21 18.66L8.55 17.98L6.47 19.48L4.52 17.53L6.02 15.45L5.34 13.79L2.80 13.37L2.80 10.63L5.34 10.21L6.02 8.55L4.52 6.47L6.47 4.52L8.55 6.02Z" />
+      <circle cx="12" cy="12" r="3.1" />
+    </Trait>
   );
 }

@@ -126,3 +126,16 @@ rendu descend à quatre-vingt-sept fichiers.
 ⚠️ Le serveur local a servi une feuille périmée pendant la vérification (`PITFALLS.md` #76) :
 vider `apps/web/.next/dev` avant de juger d'une règle de `globals.css`.
 
+### 2026-12-17 — M35.4 : le dock à cinq places
+
+Accueil · Sujets · Relvo · Conversations · Paramètres, en verre, aux mesures de la planche
+(`V-Jour`, `R-Dock`) : 68 px de haut, décollé de 16, colonnes en miroir, icônes au trait qui
+s'épaissit sur l'onglet ouvert, noms entiers à 10,5 px. Le disque est plat ; la pastille rouge
+compte les échanges qui attendent, deux anneaux partent de lui quand Relvo lit ; toucher ouvre
+l'échange, maintenir dicte, comme avant. Les places et la règle du repli sont dans
+`lib/dock.ts`, tenues par un test qui rend aussi la barre. Mesuré à l'écran : à 390 px les noms
+tiennent en entier ; à 375 et 320 px, et en grands caractères, « Conv. » et « Params. ». Le
+plafond de l'ancien rendu descend à quatre-vingt-quatre fichiers.
+
+⚠️ Le flou du dock ne prenait pas : son parent portait le calque de transition de vue
+(`PITFALLS.md` #90, écrit). Un verre se juge avec du contenu derrière.

@@ -1050,3 +1050,19 @@ porte déjà son adresse ou son numéro : elle a pu naître **après** le messag
 standard, et le numéro lu dans une signature se pose sur les deux fiches. Deux fiches ne se
 fondent que si leurs noms s'accordent en plus (`memePersonne`) ; ce qui partage sans s'accorder
 reste deux fiches.
+
+### #90 — Un calque de transition de vue sur le parent d'un verre : le flou ne floute plus rien
+
+**Symptôme** : une barre en verre (`.verre`, `backdrop-filter`) laisse lire **net** le contenu
+qui défile dessous. Le style calculé dit pourtant `blur(16px)`, et la même classe floute très
+bien ailleurs.
+
+**Cause** : un `view-transition-name` posé sur un **ancêtre** du verre en fait la racine de son
+arrière-plan. Le flou ne voit plus que ce que cet ancêtre peint derrière lui — rien, s'il est
+transparent — et plus la page. Il en va de même d'un ancêtre qui porte un `filter`, une
+opacité sous 1, un masque ou un autre `backdrop-filter`.
+
+**Règle** : **le calque de transition se pose sur l'élément en verre lui-même, jamais sur un
+parent qui l'enveloppe** (le dock : `layout/bottom-tab-bar.tsx`). Un écran entier peut porter
+un calque — il peint son propre fond, et ses cartes en verre floutent ce fond-là. Un verre se
+juge **avec du contenu derrière** : sur un fond uni, le défaut ne se voit pas.

@@ -25,7 +25,7 @@ ne dessine aucune animation.
 | M35.1 | **L'étude au dépôt.** `backlog/etudes/refonte/` porte les spécifications, le backlog, les décisions, l'inventaire des planches et les maquettes ; `ecarts-et-propositions.md` porte les décisions datées. **Livré** à l'enregistrement | L'étude est lisible depuis le dépôt ; `CLAUDE.md` y renvoie | ✅ |
 | M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ✅ sur la branche `refonte` (2026-12-17) |
 | M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | 🟡 sur la branche `refonte` (2026-12-17) — les dix pièces existent et sont testées ; huit servent un écran, **le bouton de filtres et la pastille de filtre posé attendent leur premier écran** (M39, M41) |
-| M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ⬜ |
+| M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ✅ sur la branche — voir « Écarts » |
 | M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ⬜ — voir « Écarts » : l'entrée du backoffice |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ⬜ |
 | M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ⬜ |
@@ -80,9 +80,21 @@ ne dessine aucune animation.
   écrans pas reconstruits : le test les compte, le compte ne monte pas.
 - **Les icônes changent de famille, et l'étude ne le dit pas.** Les planches sont dessinées au
   trait fin partout ; l'application rend des pictogrammes pleins (`shared/picto.tsx`, règle de
-  M19 tenue par un test). L'étude ne le pose que pour le dock (M35.4). Lecture retenue : la
-  planche fait foi, les pictogrammes passent au trait avec M35.4, d'un seul geste dans
-  `picto.tsx` — **à confirmer par le dirigeant avant M35.4**.
+  M19 tenue par un test). L'étude ne le pose que pour le dock (M35.4), et M35.4 n'a changé que
+  lui : ses quatre icônes sont au trait, `picto.tsx` reste plein. Lecture proposée : la planche
+  fait foi, les pictogrammes passent au trait d'un seul geste dans `picto.tsx` — **à confirmer
+  par le dirigeant**, c'est une règle de M19 qu'il a verrouillée.
+- **Ce que M35.4 laisse en suspens.** « Paramètres » mène à `/parametres`, qui redirige
+  aujourd'hui vers le Profil : la page arrive avec M44.1, et l'onglet reste ouvert sur les
+  pages qu'elle remplacera (Profil, Préférences, Canaux, Usage, Contacts, Recherche). Le
+  Calendrier n'a plus d'onglet : jusqu'à M35.5 et M38, il ne s'atteint que par son adresse.
+  L'invariant n° 35 nomme encore l'ancien ordre : M35.7 le récrit. Le disque porte encore les
+  étoiles : le logo retenu est M35.6. La bande sombre de la barre d'état (`themeColor`) reste
+  tant que les en-têtes portent l'ancien ciel.
+- **Le repli des libellés se déclenche aussi sur un téléphone étroit**, pas seulement en grands
+  caractères. À 390 px de large les quatre noms tiennent en entier, à six pixels l'un de
+  l'autre ; à 375 px (iPhone SE, mini), « Conversations » et « Paramètres » se frôleraient à
+  trois pixels : ils se replient. La règle est une réserve de quatre pixels dans la colonne.
 - **L'installateur du registre ajoute une dépendance parasite** (`cn`, un paquet sans rapport)
   et importe `cn` depuis elle : retirée à la main, l'import remis sur `@/lib/utils`. À refaire à
   chaque `shadcn add`.

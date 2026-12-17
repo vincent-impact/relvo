@@ -3,9 +3,9 @@
 import { usePathname } from "next/navigation";
 import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 
-// Le dock — la SEULE barre d'onglets, noire et flottante : décollée du bas et
+// Le dock — la SEULE barre d'onglets, en verre et flottante : décollée du bas et
 // des bords de `--dock-marge`, au-dessus de la zone sûre iOS. Le padding-bas
-// du <Screen> réserve sa hauteur et le débord du disque.
+// du <Screen> réserve sa hauteur.
 //
 // Le dock cède la place sur le DÉTAIL d'une conversation (`/conversations/x`),
 // où le composer de réponse ou les boutons « Ignorer » / « Ouvrir un sujet »
@@ -29,9 +29,6 @@ export function AppDock({
     <div
       className="absolute inset-x-(--dock-marge) z-20"
       style={{
-        // Le dock ne bouge pas pendant qu'un écran entre ou repart (M28.4) :
-        // il a son propre calque dans la transition, au-dessus des écrans.
-        viewTransitionName: "dock",
         bottom: "calc(var(--dock-marge) + env(safe-area-inset-bottom))",
       }}
     >

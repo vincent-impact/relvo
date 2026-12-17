@@ -24,7 +24,7 @@ Aucun comportement desktop n'est requis pour qu'une vue soit fonctionnelle. C'es
 ## Le cadre : le ciel en haut, le dock en bas
 
 Chaque écran est encadré par la **livrée** — le ciel en haut, qui fond vers le blanc de l'écran
-de travail, et le dock noir flottant en bas. Ce qui se trouve entre les deux appartient à
+de travail, et le dock en verre flottant en bas. Ce qui se trouve entre les deux appartient à
 l'utilisateur, sur fond blanc, en cartes.
 
 Le **ciel** porte **une seule rangée** : le titre de la page, gros et condensé, et à sa droite
@@ -49,13 +49,24 @@ l'on sait de la personne en une ligne (rôle, entreprise). Sous le ciel, ce que 
 l'interlocuteur dans son bloc, puis la fiche entière, chaque champ nommé, « Non renseigné »
 quand il manque : une fiche qui ne montrait que le numéro semblait vide.
 
-Le **dock** est une pilule noire décollée du bas et des bords, à cinq places, **fixe** : il ne
-se masque pas au défilement — un élément de navigation qui disparaît est un élément qu'on
-cherche. L'accès à Relvo vit **en son centre**, à la même place sur toutes les pages, un disque
-violet qui déborde du dock en haut et en bas, la pilule se soulevant autour de lui en courbe
-douce, sans libellé ; il porte un badge quand Relvo attend une réponse. Le
-dock est présent sur les pages à onglet et les pages du menu, et sur la fiche d'un sujet ; il
-**cède la place au composer** dans une conversation et dans l'échange, où l'on écrit.
+Le **dock** est une pilule **en verre** décollée du bas et des bords, **fixe** : il ne se
+masque pas au défilement — un élément de navigation qui disparaît est un élément qu'on cherche.
+Il a **cinq places**, et une entrée ne s'y ajoute pas, elle en remplace une : Accueil · Sujets ·
+Relvo · Conversations · Paramètres (`lib/dock.ts`). Chaque onglet porte une icône au trait fin
+et son nom **écrit en entier** ; l'onglet ouvert se lit à trois choses à la fois — le violet, la
+graisse du mot, le trait de l'icône qui s'épaissit. Les colonnes sont **en miroir** autour du
+centre, les deux mots longs dans les colonnes larges. Quand un nom ne tient plus dans la sienne
+avec sa réserve — un téléphone étroit, des grands caractères —, « Conversations » et
+« Paramètres » se replient **ensemble** en « Conv. » et « Params. » : deux abréviations côte à
+côte se lisent, un mot coupé non ; le nom dit au lecteur d'écran reste entier.
+
+L'accès à Relvo vit **au centre**, à la même place sur toutes les pages : un disque violet,
+plat, sans libellé — le seul aplat du dock. Il dit deux choses, qui se cumulent : une
+**pastille rouge** compte les échanges de Relvo qui attendent une réponse (des échanges, pas
+des questions), et des **ondes** partent de lui tant que Relvo lit le courrier. On le touche
+pour ouvrir l'échange, on le maintient pour parler. Le dock est présent sur les pages à onglet
+et les pages du menu, et sur la fiche d'un sujet ; il **cède la place au composer** dans une
+conversation et dans l'échange, où l'on écrit.
 
 Le **menu latéral** s'ouvre depuis le burger, à droite du header, et glisse depuis la gauche
 par-dessus la page assombrie.

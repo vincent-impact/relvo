@@ -191,9 +191,8 @@ components:
 > régénère.
 >
 > Les couleurs, la typographie, les rayons et le mouvement sont **relevés du code**, comme les
-> pièces communes (`02-composants.md`, « Les pièces communes »). Le dock est **relevé des
-> planches** du rendu ([`backlog/etudes/refonte/maquettes/`](backlog/etudes/refonte/maquettes/)),
-> qui font foi sur le rendu, tant qu'il n'est pas reconstruit.
+> pièces communes (`02-composants.md`, « Les pièces communes ») et le dock
+> (`03-patterns.md`, « Le cadre »).
 
 ## Overview
 

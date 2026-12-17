@@ -155,7 +155,8 @@ brouillerait le code couleur des dossiers. Le rouge reste à ce qui est en retar
 pastille cerclée, en retard un horaire barré, fait une coche sur disque et un titre barré. La
 couleur confirme, la forme suffit. **La sélection est un cerclage** : l'indicateur actif d'une
 page est un chiffre cerclé, à distance de son libellé ; une puce de filtre active est pleine et
-noire ; l'onglet actif du dock se lit au blanc plein et à la graisse, jamais à un cerclage.
+noire ; l'onglet ouvert du dock se lit au violet, à la graisse du mot et au trait de son icône,
+jamais à un cerclage.
 
 **Le bloc de Relvo est un composant, pas une recette.** `RelvoBlock` est la seule façon de
 rendre la voix de l'agent — les nouvelles de l'accueil, un état vide qui guide, une question,

@@ -13,18 +13,16 @@ import { useDictee } from "@/hooks/use-dictee";
 import { SEUIL_MAINTIEN_MS, urlEchangeDicte } from "@/lib/echanges-regles";
 import { cn } from "@/lib/utils";
 
-// Le bouton Relvo — centre du dock, SEUL objet coloré du dock (design-system/
-// 01-tokens, « Le bouton Relvo »). Un disque plat en dégradé de violet, les
-// étoiles blanches, plus grand que la pilule : il en déborde en haut et en bas,
-// dans son axe, et la pilule se SOULÈVE autour de lui en courbe douce, comme un
-// tissu tendu (DockFabric, bottom-tab-bar) — il est DANS la barre, pas posé
-// dessus. Ce qui le désigne, c'est la couleur, pas un relief ni une ombre. Sa
-// matière vit ICI et nulle part ailleurs — si un second objet du dock se colore
-// ou se met à briller, on perd « ce qui se détache, c'est Relvo ».
+// Le bouton Relvo — centre du dock, SEUL aplat violet du dock. Un disque
+// plat, sans dégradé ni ombre : c'est sa couleur qui le désigne. Sa matière vit
+// ICI et nulle part ailleurs.
 //
-// Le badge porte le nombre de questions de Relvo en attente (`RelvoQuestion`,
-// invariant 36), compté par le layout de l'application (M18.9, livré par M10).
-// Il est repoussé hors du bord pour ne jamais masquer les petites étoiles.
+// Il dit deux choses, qui se cumulent :
+//   - une PASTILLE ROUGE compte les ÉCHANGES de Relvo qui attendent une
+//     réponse (`RelvoQuestion`, invariant 36) — des échanges, pas des questions ;
+//   - des ONDES partent de lui tant que Relvo lit le courrier (`.ondes-dock`) :
+//     le travail se voit d'où qu'on soit. Aucune pastille alors, s'il n'attend
+//     rien.
 //
 // Page-aware (invariant 26) : le bouton ouvre l'échange plein écran en
 // transmettant la page d'origine (`?from=`) pour le chip de contexte, les
@@ -38,21 +36,16 @@ import { cn } from "@/lib/utils";
 // l'échange s'ouvre sur un NOUVEL échange avec la dictée déjà posée en premier
 // tour. Un maintien trop court, un micro refusé : la phrase du crochet, en
 // toast, et rien d'autre ne bouge. Sans micro sur l'appareil, le disque n'est
-// qu'un bouton. Le badge ne change pas.
-//
-// Quand Relvo LIT le courrier (rattrapage en cours), les étoiles RESPIRENT
-// (`.respire`, le seul mouvement qui dit « Relvo travaille ») : le travail se
-// voit d'où qu'on soit, sans ouvrir la page des canaux. Le disque, lui, ne
-// change pas — c'est sa couleur qui le désigne, pas un mouvement.
+// qu'un bouton. La pastille ne change pas.
 
 export function RelvoDockButton({
   pending = 0,
   reading = false,
   className,
 }: {
-  /** Questions de Relvo en attente d'une réponse — 0 = pas de badge. */
+  /** Échanges de Relvo qui attendent une réponse — 0 = pas de pastille. */
   pending?: number;
-  /** Relvo lit le courrier en ce moment : les étoiles respirent. */
+  /** Relvo lit le courrier en ce moment : des ondes partent du disque. */
   reading?: boolean;
   className?: string;
 }) {
@@ -121,9 +114,7 @@ export function RelvoDockButton({
   }
 
   const label = [
-    pending > 0
-      ? `Parler à Relvo, ${pending} question${pending > 1 ? "s" : ""} en attente`
-      : "Parler à Relvo",
+    pending > 0 ? `Parler à Relvo, ${attente(pending)}` : "Parler à Relvo",
     d.disponible ? "maintenir pour dicter" : null,
     reading ? "Relvo lit votre courrier" : null,
   ]
@@ -131,41 +122,57 @@ export function RelvoDockButton({
     .join(" — ");
 
   return (
-    <button
-      ref={disque}
-      type="button"
-      onPointerDown={appui}
-      onPointerUp={() => fin(false)}
-      onPointerCancel={() => fin(true)}
-      onContextMenu={(e) => e.preventDefault()}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          router.push(href);
-        }
-      }}
-      aria-label={enregistre ? "Relâchez pour envoyer" : label}
-      aria-busy={ecoute || undefined}
-      className={cn(
-        "relative grid size-(--disque-relvo) flex-none place-items-center rounded-full text-white transition-transform duration-(--dur-presse) select-none [-webkit-touch-callout:none] active:translate-y-px active:scale-[0.97]",
-        "touch-none",
-        enregistre && "scale-110 active:scale-110",
-        className,
-      )}
-      style={{ background: "var(--degrade-disque)" }}
-    >
-      <svg viewBox="116 104 296 296" width="30" height="30" aria-hidden="true">
-        <g
-          fill="currentColor"
-          className={cn((reading || enregistre || ecoute) && "respire")}
+    <span className={cn("relative size-(--disque-relvo) flex-none", className)}>
+      {/* Les ondes : deux anneaux qui respirent autour du disque. */}
+      {reading ? (
+        <span aria-hidden className="ondes-dock pointer-events-none">
+          <span className="absolute -inset-[7px] rounded-full border-2 border-relvo/40" />
+          <span className="absolute -inset-[14px] rounded-full border-2 border-relvo/16" />
+        </span>
+      ) : null}
+      <button
+        ref={disque}
+        type="button"
+        onPointerDown={appui}
+        onPointerUp={() => fin(false)}
+        onPointerCancel={() => fin(true)}
+        onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            router.push(href);
+          }
+        }}
+        aria-label={enregistre ? "Relâchez pour envoyer" : label}
+        aria-busy={ecoute || undefined}
+        className={cn(
+          "relative grid size-full place-items-center rounded-full bg-relvo text-white transition-transform duration-(--dur-presse) select-none [-webkit-touch-callout:none] active:translate-y-px active:scale-[0.97]",
+          "touch-none",
+          enregistre && "scale-110 active:scale-110",
+        )}
+      >
+        <svg
+          viewBox="116 104 296 296"
+          width="28"
+          height="28"
+          aria-hidden="true"
         >
-          {RELVO_LOGO_PATHS.stars.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
-      </svg>
+          <g
+            fill="currentColor"
+            className={cn((enregistre || ecoute) && "respire")}
+          >
+            {RELVO_LOGO_PATHS.stars.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </g>
+        </svg>
+      </button>
       {pending > 0 ? (
-        <span className="chiffre absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-noir bg-urgent px-1 text-[10px] text-white">
+        <span
+          role="img"
+          aria-label={attente(pending)}
+          className="chiffre absolute -top-[5px] -right-[7px] flex h-[22px] min-w-[22px] items-center justify-center rounded-full border-2 border-white bg-urgent px-1.5 text-[12px] text-white"
+        >
           {pending}
         </span>
       ) : null}
@@ -176,6 +183,13 @@ export function RelvoDockButton({
         dureeMaxS={d.dureeMaxS}
         origine={origine}
       />
-    </button>
+    </span>
   );
+}
+
+/** « 1 échange attend votre réponse », « 2 échanges attendent votre réponse ». */
+export function attente(n: number): string {
+  return n > 1
+    ? `${n} échanges attendent votre réponse`
+    : `${n} échange attend votre réponse`;
 }

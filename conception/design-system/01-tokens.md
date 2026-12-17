@@ -141,8 +141,9 @@ l'application.
 
 Un **pictogramme** (un cerveau, une enveloppe, une prise, un dossier) est **plein** : c'est le socle
 que le dirigeant a verrouillé, et un trait de deux pixels au milieu d'icônes pleines se voit.
-Tous viennent de `components/shared/picto.tsx`, qui pose la graisse une fois pour toutes ; les
-quatre icônes du dock sont dessinées à part, telles qu'elles ont été validées. Un **glyphe**
+Tous viennent de `components/shared/picto.tsx`, qui pose la graisse une fois pour toutes. Les
+quatre icônes du dock font exception : elles sont dessinées à part (`layout/dock-icons.tsx`),
+**au trait fin**, et leur trait s'épaissit sur l'onglet ouvert. Un **glyphe**
 (chevron, croix, plus, coche, flèche de rotation, loader) n'a pas de version pleine parce qu'il
 *est* un trait : lucide les fournit, et rien d'autre. Un état ne se dit jamais par le
 remplissage d'une icône (plein = actif, vide = inactif) : c'est la couleur et la forme de la
@@ -220,11 +221,12 @@ propriétés qui ne redessinent pas la page :
   maintien a pris.
 - **Une nouvelle se pose** (`.arrive`) : un chiffre qui change, une nouvelle qui se pose,
   descend de 4 px sur la durée d'accompagnement. **Relvo travaille** (`.respire`) : trois
-  points qui respirent. **Relvo écoute** (`.voile-ecoute`) : quand on maintient un disque pour
+  points qui respirent ; sur le dock, où il n'y a pas la place de trois points, deux anneaux
+  partent du disque et s'éteignent en s'éloignant (`.ondes-dock`). **Relvo écoute** (`.voile-ecoute`) : quand on maintient un disque pour
   parler, la page entière se met à l'écoute — le disque qu'on tient est le point de chute, un
   impact violet y pulse au tempo des étoiles et des ondes en partent, qui s'étalent jusqu'en haut
-  de l'écran et s'éteignent en s'éloignant, comme dans l'eau. Ce sont les deux seules boucles du
-  produit, et elles battent ensemble.
+  de l'écran et s'éteignent en s'éloignant, comme dans l'eau. Ce sont les seules boucles du
+  produit.
 
 Le mouvement **réduit** du téléphone est respecté : moins et plus doux, pas zéro — ce qui aide
 à comprendre (un fondu) reste, ce qui se déplace ne se déplace plus.

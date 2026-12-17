@@ -201,9 +201,9 @@ relvo/
 | `/(auth)/*` | Tunnel d'authentification — l'inscription est libre, **l'accès s'ouvre quand un administrateur valide la demande** (`/inscription/attente`) | — |
 | `relvo.net` · `/confidentialite` · `/conditions` | **Le site** (M24.10) — un autre **hôte** du même déployable : la présentation (`(public)/site`, réécrite depuis `/` sur cet hôte), la politique de confidentialité et les conditions, à l'adresse déclarée à Google. Sur `app.relvo.net`, ces chemins renvoient au site ; sur `relvo.net`, tout autre chemin renvoie à l'application (`lib/hotes.ts`, `next.config.ts`) | hors-nav, sans session |
 
-**Navigation** : barre d'onglets basse, fixe, violette, **cinq places** : Accueil · Calendrier ·
-**Relvo** (bouton central, disque violet qui déborde du dock des deux côtés, le dock se soulevant autour de lui, badge = le nombre d'échanges de Relvo qui attendent une réponse) ·
-Sujets · Conversations. Le **menu latéral** (burger, discret, à droite du header) porte Contacts, Canaux, Profil,
+**Navigation** : barre d'onglets basse, fixe, en verre, **cinq places** (`lib/dock.ts`) : Accueil · Sujets ·
+**Relvo** (bouton central, disque violet ; pastille rouge = le nombre d'échanges de Relvo qui attendent une réponse ; des ondes tant qu'il lit le courrier) ·
+Conversations · Paramètres — des noms écrits en entier, qui se replient ensemble en « Conv. » et « Params. » quand ils ne tiennent plus. Le **menu latéral** (burger, discret, à droite du header) porte Contacts, Canaux, Profil,
 Préférences, Usage, Rechercher. **Toute page du menu porte le burger** ; la flèche retour est
 réservée aux écrans poussés (fiches, création) : elle fait **repartir l'écran vers la droite**, et une fiche ouverte depuis la page Sujets **entre de la droite** (`layout/ecran-transition.tsx`, les transitions de vue — `experimental.viewTransition`). Les boutons de page se posent **à droite**.
 
