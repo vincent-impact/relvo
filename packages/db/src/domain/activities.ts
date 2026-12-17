@@ -214,3 +214,48 @@ export async function reorderActivities(db: TenantDb, ids: string[]) {
     return listActivities(tx as Tx);
   });
 }
+
+// ─────────────────────────────────────────────────────────────
+// L'ACTIVITÉ DE CE QU'ON RANGE (M36.3, M36.4)
+// ─────────────────────────────────────────────────────────────
+//
+// Un sujet, une tâche ont une activité dès que leur compte en a une. Quand
+// rien d'autre ne la donne (le dossier d'un sujet, le sujet d'une tâche), on la
+// résout ici : celle qu'on nomme, sinon la SEULE du compte. À plusieurs, on ne
+// devine pas. Un compte sans aucune activité n'en donne pas.
+
+/** L'activité nommée existe, dans ce compte. */
+export async function assertActivite(tx: Tx, id: string): Promise<string> {
+  return assertFound(
+    await tx.activity.findFirst({ where: { id }, select: { id: true } }),
+    "Activité",
+  ).id;
+}
+
+/** La seule activité du compte ; `null` s'il n'en a aucune ; refus s'il en a plusieurs. */
+export async function seuleActivite(tx: Tx): Promise<string | null> {
+  const duCompte = await tx.activity.findMany({
+    select: { id: true },
+    take: 2,
+  });
+  if (duCompte.length > 1) {
+    throw new DomainError(
+      "VALIDATION",
+      "Activité requise : ce compte en a plusieurs.",
+    );
+  }
+  return duCompte[0]?.id ?? null;
+}
+
+/** Le nom d'une activité, pour le journal. */
+export async function nomDeLActivite(
+  tx: Tx,
+  id: string | null,
+): Promise<string> {
+  if (!id) return "Aucune";
+  const a = await tx.activity.findFirst({
+    where: { id },
+    select: { name: true },
+  });
+  return a?.name ?? "Aucune";
+}

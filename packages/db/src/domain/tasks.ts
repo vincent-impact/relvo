@@ -8,6 +8,7 @@ import {
   TaskStatus,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
+import { assertActivite, nomDeLActivite, seuleActivite } from "./activities";
 import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
@@ -97,6 +98,11 @@ export const createTaskSchema = z
   .object({
     // Une tâche peut ne pas avoir de sujet (créée depuis l'Accueil « Actions »).
     subjectId: z.uuid().optional().nullable(),
+    /**
+     * L'activité d'une tâche SANS sujet (M36.4). Sans elle : la seule du
+     * compte. Avec un sujet, la tâche a la sienne — on ne la donne pas.
+     */
+    activityId: z.uuid().optional().nullable(),
     messageId: z.uuid().optional().nullable(),
     title: z.string().trim().min(1, "Titre requis").max(300),
     description: z.string().trim().max(5000).optional().nullable(),
@@ -120,6 +126,8 @@ export const updateTaskSchema = z
     completionMode: z.enum(CompletionMode).optional(),
     // Réassignation : un uuid pour (r)attacher, null pour détacher le sujet.
     subjectId: z.uuid().optional().nullable(),
+    /** Changer l'activité d'une tâche sans sujet (M36.4). */
+    activityId: z.uuid().optional(),
     ...dateFields,
   })
   .refine((d) => !(d.endDate && d.startDate === null), {
@@ -181,6 +189,28 @@ export async function listTasks(
   return toPage(rows, limit);
 }
 
+/**
+ * L'activité d'une tâche (M36.4) : celle de son sujet ; sinon celle qu'on
+ * nomme ; sinon la seule du compte. La base pose de toute façon celle du sujet
+ * (`tasks_activite_du_sujet`) — ici on refuse en clair ce qui la contredit.
+ */
+async function activiteDeLaTache(
+  tx: Tx,
+  sujet: { activityId: string | null } | null,
+  nommee: string | null | undefined,
+): Promise<string | null> {
+  if (sujet) {
+    if (nommee && nommee !== sujet.activityId) {
+      throw new DomainError(
+        "VALIDATION",
+        "Une tâche a l'activité de son sujet.",
+      );
+    }
+    return sujet.activityId;
+  }
+  return nommee ? assertActivite(tx, nommee) : seuleActivite(tx);
+}
+
 export async function createTask(
   db: TenantDb,
   input: CreateTaskInput,
@@ -189,12 +219,20 @@ export async function createTask(
 ) {
   const data = createTaskSchema.parse(input);
   return db.$transaction(async (tx) => {
-    if (data.subjectId) {
-      assertFound(
-        await tx.subject.findFirst({ where: { id: data.subjectId } }),
-        "Sujet",
-      );
-    }
+    const sujet = data.subjectId
+      ? assertFound(
+          await tx.subject.findFirst({
+            where: { id: data.subjectId },
+            select: { activityId: true },
+          }),
+          "Sujet",
+        )
+      : null;
+    const activityId = await activiteDeLaTache(
+      tx as Tx,
+      sujet,
+      data.activityId,
+    );
     // La conversation de la tâche est celle de son message (M30.4) — un
     // message du compte, lu ici : jamais une valeur de l'appelant.
     const message = data.messageId
@@ -209,6 +247,7 @@ export async function createTask(
     const task = await tx.task.create({
       data: {
         subjectId: data.subjectId ?? null,
+        activityId,
         messageId: data.messageId ?? null,
         conversationId: message?.conversationId ?? null,
         title: data.title,
@@ -258,12 +297,36 @@ export async function updateTask(
 ) {
   const data = updateTaskSchema.parse(input);
   return db.$transaction(async (tx) => {
+    const avant = assertFound(
+      await tx.task.findFirst({
+        where: { id },
+        select: { subjectId: true, activityId: true },
+      }),
+      "Tâche",
+    );
     // Réassignation de sujet : valider la cible si on (r)attache.
-    if (data.subjectId) {
-      assertFound(
-        await tx.subject.findFirst({ where: { id: data.subjectId } }),
-        "Sujet",
-      );
+    const sujetId =
+      data.subjectId !== undefined ? data.subjectId : avant.subjectId;
+    const sujet = sujetId
+      ? assertFound(
+          await tx.subject.findFirst({
+            where: { id: sujetId },
+            select: { activityId: true },
+          }),
+          "Sujet",
+        )
+      : null;
+    // L'activité (M36.4) : celle du sujet tant qu'il y en a un ; une tâche
+    // qu'on détache garde la sienne ; sans sujet, on peut la changer.
+    if (sujet) {
+      if (data.activityId && data.activityId !== sujet.activityId) {
+        throw new DomainError(
+          "VALIDATION",
+          "Une tâche a l'activité de son sujet.",
+        );
+      }
+    } else if (data.activityId) {
+      await assertActivite(tx as Tx, data.activityId);
     }
     const { count } = await tx.task.updateMany({
       where: { id },
@@ -277,6 +340,7 @@ export async function updateTask(
           ? { completionMode: data.completionMode }
           : {}),
         ...(data.subjectId !== undefined ? { subjectId: data.subjectId } : {}),
+        ...(!sujet && data.activityId ? { activityId: data.activityId } : {}),
         ...(data.startDate !== undefined ? { startDate: data.startDate } : {}),
         ...(data.startTime !== undefined ? { startTime: data.startTime } : {}),
         ...(data.endDate !== undefined ? { endDate: data.endDate } : {}),
@@ -298,6 +362,26 @@ export async function updateTask(
       actor: "user",
       metadata: avecOrigine(null, origine),
     });
+    // Le changement d'activité se dit à part, comme pour un sujet — qu'il
+    // vienne d'un choix ou d'un sujet qu'on lui donne.
+    if (task.activityId !== avant.activityId) {
+      const de = await nomDeLActivite(tx as Tx, avant.activityId);
+      const vers = await nomDeLActivite(tx as Tx, task.activityId);
+      await logEvent(tx as Tx, {
+        entityType: "task",
+        entityId: task.id,
+        taskId: task.id,
+        subjectId: task.subjectId,
+        eventType: EVENT_TYPES.taskUpdated,
+        title: `Activité modifiée : ${de} → ${vers}`,
+        description: task.title,
+        actor: "user",
+        metadata: avecOrigine(
+          { field: "activity", from: avant.activityId, to: task.activityId },
+          origine,
+        ),
+      });
+    }
     return task;
   });
 }
@@ -618,6 +702,8 @@ const instant = z.iso.datetime().nullable();
 export const taskSnapshotSchema = z.object({
   id: z.uuid(),
   subjectId: z.uuid().nullable(),
+  /** Absente des instantanés pris avant les activités. */
+  activityId: z.uuid().nullable().optional(),
   messageId: z.uuid().nullable(),
   conversationId: z.uuid().nullable(),
   title: z.string(),
@@ -649,6 +735,7 @@ function snapshotOfTask(
   return {
     id: task.id,
     subjectId: task.subjectId,
+    activityId: task.activityId,
     messageId: task.messageId,
     conversationId: task.conversationId,
     title: task.title,
@@ -727,11 +814,27 @@ export async function restoreTask(db: TenantDb, id: string, origine?: Origine) {
           })
         : null,
     ]);
+    // Son activité (M36.4) : avec un sujet, la base pose celle du sujet. Sans
+    // sujet, la sienne si elle existe encore ; sinon la première du compte —
+    // une activité supprimée a envoyé ce qu'elle portait dans une autre.
+    const activite = s.subjectId
+      ? null
+      : ((s.activityId
+          ? await tx.activity.findFirst({
+              where: { id: s.activityId },
+              select: { id: true },
+            })
+          : null) ??
+        (await tx.activity.findFirst({
+          orderBy: { position: "asc" },
+          select: { id: true },
+        })));
     const date = (v: string | null) => (v ? new Date(v) : null);
     const task = await tx.task.create({
       data: {
         id: s.id,
         subjectId: s.subjectId,
+        activityId: activite?.id ?? null,
         messageId: message?.id ?? null,
         conversationId: conversation?.id ?? null,
         title: s.title,

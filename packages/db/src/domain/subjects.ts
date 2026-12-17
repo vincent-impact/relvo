@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
 import { Actor, Priority, SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
+import { assertActivite, nomDeLActivite, seuleActivite } from "./activities";
 import { contactDisplayName } from "./contacts";
 import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
@@ -40,18 +41,6 @@ const PRIORITY_LABELS: Record<Priority, string> = {
 };
 
 /** Nom lisible d'un dossier (ou « Aucun ») pour les libellés de journal. */
-async function activityLabel(
-  tx: Tx,
-  activityId: string | null,
-): Promise<string> {
-  if (!activityId) return "Aucune";
-  const a = await tx.activity.findFirst({
-    where: { id: activityId },
-    select: { name: true },
-  });
-  return a?.name ?? "Aucune";
-}
-
 async function folderLabel(tx: Tx, folderId: string | null): Promise<string> {
   if (!folderId) return "Aucun";
   const folder = await tx.folder.findFirst({
@@ -87,8 +76,8 @@ async function describeSubjectChanges(
   const changes: SubjectChange[] = [];
 
   if (data.activityId !== undefined && data.activityId !== current.activityId) {
-    const from = await activityLabel(tx, current.activityId);
-    const to = await activityLabel(tx, data.activityId);
+    const from = await nomDeLActivite(tx, current.activityId);
+    const to = await nomDeLActivite(tx, data.activityId);
     changes.push({
       title: `Activité modifiée : ${from} → ${to}`,
       metadata: {
@@ -241,13 +230,6 @@ async function assertFolderAssignable(db: Tx, folderId: string) {
 // Un compte sans aucune activité (pas encore passé aux activités) garde des
 // sujets sans activité, rangés dans l'ancien arbre.
 
-async function assertActivite(tx: Tx, id: string) {
-  return assertFound(
-    await tx.activity.findFirst({ where: { id }, select: { id: true } }),
-    "Activité",
-  ).id;
-}
-
 /** L'activité d'un sujet qu'on crée. */
 async function activiteALaCreation(
   tx: Tx,
@@ -272,24 +254,17 @@ async function activiteALaCreation(
     }
     return assertActivite(tx, nommee);
   }
-  const duCompte = await tx.activity.findMany({
-    select: { id: true },
-    take: 2,
-  });
-  if (duCompte.length === 0) return null;
   if (dossier) {
-    throw new DomainError(
-      "VALIDATION",
-      "Ce dossier n'appartient à aucune activité.",
-    );
+    // Un dossier de l'ancien arbre : il ne vaut que pour un compte sans activité.
+    if (await tx.activity.findFirst({ select: { id: true } })) {
+      throw new DomainError(
+        "VALIDATION",
+        "Ce dossier n'appartient à aucune activité.",
+      );
+    }
+    return null;
   }
-  if (duCompte.length > 1) {
-    throw new DomainError(
-      "VALIDATION",
-      "Activité requise : ce compte en a plusieurs.",
-    );
-  }
-  return duCompte[0]!.id;
+  return seuleActivite(tx);
 }
 
 export async function getSubject(db: TenantDb, id: string) {

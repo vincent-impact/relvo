@@ -602,6 +602,12 @@ Unité de travail **du sujet**, pas de l'utilisateur.
 
 - **`subject_id` — nullable.** Une tâche peut exister sans sujet : créée à la volée, ou détachée.
   La clé étrangère reste en cascade — supprimer un sujet supprime ses tâches rattachées.
+- **`activity_id` — l'activité de la tâche, même sans sujet.** Dans un sujet, c'est celle du
+  sujet : la base la pose elle-même et la fait suivre quand le sujet change d'activité, quand
+  la tâche change de sujet — personne ne la recopie. Sans sujet, c'est celle qu'on lui donne,
+  sinon la seule du compte ; à plusieurs, le domaine refuse de deviner. Une tâche détachée de
+  son sujet garde son activité. Comme pour un sujet, elle est requise dès que le compte a une
+  activité, et une activité ne se supprime pas en emportant ses tâches.
 - **`message_id` — nullable.** Le message qui a fait naître la tâche. Il se vide quand le message
   est effacé : la tâche reste.
 - **`conversation_id` — nullable.** **Une tâche née d'un message porte sa conversation** : celle
@@ -835,6 +841,9 @@ que le test lit.
 | `folders_sujets_suivent_l_activite` | `folders` | trigger : un dossier qui change d'activité emmène ses sujets |
 | `subjects_dossier_de_l_activite` | `subjects` | trigger : le dossier d'un sujet appartient à l'activité du sujet — un sujet sans activité ne se range que dans l'ancien arbre |
 | `subjects_activite_requise` | `subjects` | trigger de contrainte, vérifié à la fin de la transaction : un sujet a une activité dès que son compte en a une |
+| `subjects_taches_suivent_l_activite` | `subjects` | trigger : un sujet qui change d'activité emmène ses tâches |
+| `tasks_activite_du_sujet` | `tasks` | trigger : la tâche d'un sujet a l'activité de ce sujet — la base la pose, quoi qu'on écrive |
+| `tasks_activite_requise` | `tasks` | trigger de contrainte, vérifié à la fin de la transaction : une tâche a une activité dès que son compte en a une |
 | `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |
 
 ### Comment cette liste reste vraie

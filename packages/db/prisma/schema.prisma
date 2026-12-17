@@ -423,6 +423,7 @@ model Activity {
   account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
   folders  Folder[]
   subjects Subject[]
+  tasks    Task[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -785,15 +786,15 @@ model Conversation {
 // ─────────────────────────────────────────────────────────────
 
 model SubjectConversation {
-  id               String   @id @default(uuid()) @db.Uuid
-  accountId        String   @map("account_id") @db.Uuid
-  subjectId        String   @map("subject_id") @db.Uuid
-  conversationId   String   @map("conversation_id") @db.Uuid
-  createdAt        DateTime @default(now()) @map("created_at")
+  id             String   @id @default(uuid()) @db.Uuid
+  accountId      String   @map("account_id") @db.Uuid
+  subjectId      String   @map("subject_id") @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
 
-  account        Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  subject        Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  account      Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  subject      Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@unique([subjectId, conversationId])
   @@index([accountId])
@@ -975,17 +976,17 @@ model Message {
   createdAt          DateTime                 @default(now()) @map("created_at")
   updatedAt          DateTime                 @updatedAt @map("updated_at")
 
-  account          Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  conversation     Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  subject          Subject?              @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  channel          Channel               @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  senderContact    Contact?              @relation("MessageSenderContact", fields: [senderContactId], references: [id], onDelete: SetNull)
-  recipientContact Contact?              @relation("MessageRecipientContact", fields: [recipientContactId], references: [id], onDelete: SetNull)
+  account          Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  conversation     Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  subject          Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  channel          Channel       @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  senderContact    Contact?      @relation("MessageSenderContact", fields: [senderContactId], references: [id], onDelete: SetNull)
+  recipientContact Contact?      @relation("MessageRecipientContact", fields: [recipientContactId], references: [id], onDelete: SetNull)
   attachments      Attachment[]
   tasks            Task[]
   actions          Action[]
   eventLogs        EventLog[]
-  lastMessageOf    Conversation?         @relation("ConversationLastMessage")
+  lastMessageOf    Conversation? @relation("ConversationLastMessage")
 
   // Idempotence des webhooks : un provider rejoue ses livraisons. Un même
   // (canal, id externe) ne peut créer qu'un seul Message. NB : Postgres autorise
@@ -1099,6 +1100,11 @@ model Task {
   /// l'appelant. La tâche la GARDE quand son message disparaît. Nulle pour une
   /// tâche créée à la main, sans message.
   conversationId   String?        @map("conversation_id") @db.Uuid
+  /// L'ACTIVITÉ de la tâche (M36.4) : celle de son sujet — la base la pose
+  /// (trigger `tasks_activite_du_sujet`) et la fait suivre —, sinon celle
+  /// qu'on lui donne. Requise dès que le compte a une activité (trigger
+  /// `tasks_activite_requise`).
+  activityId       String?        @map("activity_id") @db.Uuid
   title            String
   description      String?        @db.Text
   sourceActor      Actor          @map("source_actor")
@@ -1119,11 +1125,13 @@ model Task {
   subject      Subject?      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   message      Message?      @relation(fields: [messageId], references: [id], onDelete: SetNull)
   conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  activity     Activity?     @relation(fields: [activityId], references: [id], onDelete: Restrict)
   actions      Action[]
   eventLogs    EventLog[]
 
   @@index([accountId])
   @@index([accountId, subjectId])
+  @@index([accountId, activityId])
   @@index([accountId, status])
   @@index([accountId, startDate])
   @@index([accountId, conversationId, status])

@@ -27,7 +27,7 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | 🟡 sur la branche — l'entité, son domaine et ses tests ; « un compte en a au moins une » se tient à la suppression (M36.9) et à la création du compte (M46.4, M37), voir « Écarts » |
 | M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | 🟡 sur la branche — le dossier d'activité, ses refus en base, l'invariant n° 41 ; « sans dossier » se lit de l'arbre des activités depuis M36.3 |
 | M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; rien n'appelle encore la création avec une activité (M36.6, M36.10, M40), voir « Écarts » |
-| M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | ⬜ |
+| M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; « déduite » (de la boîte du message) arrive avec M36.5 et M36.6, voir « Écarts » |
 | M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | ⬜ |
 | M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ |
 | M36.7  | **Contact ↔ activités** : posées par Relvo d'après la messagerie où le contact écrit, corrigibles | Un contact vu sur deux boîtes d'activités différentes porte les deux | ⬜ |
@@ -82,6 +82,13 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   dossier » dans la nouvelle ; le journal dit les deux mouvements.
 - **Annuler une fusion rend au sujet son activité** (M36.3), et son dossier seulement s'il est
   toujours de cette activité ; si elle a disparu entre-temps, il prend celle du sujet gardé.
+- **L'activité d'une tâche sans sujet ne se déduit pas encore** (M36.4). Elle se nomme, ou
+  c'est la seule du compte ; à plusieurs, le domaine refuse. La déduction — la tâche née d'un
+  message prend l'activité de la boîte qui l'a reçu — attend le lien boîte ↔ activités
+  (M36.5) et la règle de rangement (M36.6).
+- **Une tâche détachée de son sujet garde son activité** (M36.4) ; rendue après une
+  suppression, elle retrouve la sienne — celle de son sujet d'aujourd'hui si elle en a un, et
+  la première du compte si la sienne a disparu entre-temps.
 - **Deux activités ne portent pas le même nom** (M36.1) — l'étude ne le dit pas. Repris de la
   règle des dossiers (M23.1) : Relvo et l'utilisateur désignent une activité par son nom.
 

@@ -230,3 +230,14 @@ au sujet son activité. Vingt-trois tests ; `02` porte la règle et les trois co
 Rien n'appelle encore la création avec une activité : la lecture (M36.6), l'échange (M36.10)
 et l'écran (M40) viendront. Aucun compte n'ayant d'activité avant sa migration, l'application
 d'aujourd'hui ne change pas.
+
+### 2026-12-17 — M36.4 : la tâche porte son activité
+
+Une colonne `activity_id` sur la tâche (migration additive). Dans un sujet, la base pose
+elle-même l'activité du sujet et la fait suivre — le sujet qui change d'activité, la tâche qui
+change de sujet, une fusion. Sans sujet, la tâche a celle qu'on lui donne, sinon la seule du
+compte ; à plusieurs, le domaine refuse de deviner. Requise dès que le compte a une activité,
+comme pour un sujet. Le journal dit un changement d'activité ; une tâche rendue après une
+suppression retrouve la sienne. Dix-neuf tests ; `02` porte le champ et les trois contraintes.
+
+La déduction d'après la boîte du message attend M36.5 et M36.6.
