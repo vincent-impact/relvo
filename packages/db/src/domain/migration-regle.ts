@@ -510,6 +510,8 @@ export type ReleveDuRangement = {
   /** Ce qui ne passe pas. */
   perdu: {
     instructionsDeGeneral: number;
+    /** Les fichiers déposés dans « Général » : la ligne part, et son fichier avec elle. */
+    fichiersDeGeneral: number;
     descriptions: number;
     questions: number;
   };
@@ -536,6 +538,8 @@ export function releveDuRangement(
     return n;
   };
   const gardes = new Set(plan.dossiers.map((d) => d.id));
+  const parties = new Set(plan.connaissancesPerdues);
+  const perdues = instantane.connaissances.filter((k) => parties.has(k.id));
   const disparus = plan.supprimes
     .map((id) => dossierDe.get(id))
     .filter((d): d is NonNullable<typeof d> => !!d);
@@ -587,9 +591,12 @@ export function releveDuRangement(
       remontes: plan.dossiers.reduce((n, d) => n + d.absorbes.length, 0),
     },
     perdu: {
-      instructionsDeGeneral: plan.connaissancesPerdues.length,
-      descriptions: instantane.dossiers.filter((d) => d.description?.trim())
-        .length,
+      instructionsDeGeneral: perdues.filter((k) => k.genre === "note").length,
+      fichiersDeGeneral: perdues.filter((k) => k.genre === "file").length,
+      // Un dossier gardé garde la sienne ; celle de « Général » n'était pas du dirigeant.
+      descriptions: disparus.filter(
+        (d) => !d.parDefaut && d.description?.trim(),
+      ).length,
       questions: disparus.reduce((n, d) => n + d.questions, 0),
     },
   };

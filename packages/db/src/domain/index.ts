@@ -22,6 +22,7 @@ export * from "./contact-activities";
 export * from "./rangement-activite";
 export * from "./migration-instantane";
 export * from "./migration-regle";
+export * from "./migration-passage";
 export * from "./folders";
 export * from "./knowledge";
 export * from "./contacts";

@@ -343,3 +343,12 @@ activité, une boîte ne sert que telles activités, une activité change de nom
 désigne rien est refusé. Vingt-deux tests sur les arbres décrits par le dirigeant ; le
 classement des couleurs proches est recalculé des teintes du rendu par un test.
 
+### 2026-12-17 — M37.3 : la simulation
+
+`activites:simuler <e-mail>` lit un compte et imprime le relevé de son rangement, sans rien
+écrire : les activités prévues et leur couleur, leurs dossiers, la part des sujets de chaque
+boîte par activité, ce qui se range par défaut, ce qui ne passe pas. `--ajustements` rejoue le
+plan avec ce que le dirigeant décide ; `--production` lit par le rôle en lecture seule.
+Essayée sur le jeu de démonstration local : six dossiers principaux qui ne sont pas des
+entreprises — le cas même des ajustements —, fondus en une activité par un fichier de six
+lignes. Aucun compte réel n'a été simulé.

@@ -660,9 +660,10 @@ sujet **sans dossier** suit sa boîte ; si elle ne dit pas l'activité, son cont
 range **par défaut** — là où sa boîte a le plus de sujets, sinon dans la première activité —,
 et le relevé du rangement le compte : c'est ce que le dirigeant regarde avant de valider.
 
-**Ce qui ne passe pas.** **« Général » disparaît**, ses instructions avec lui ; les descriptions
-des dossiers ne sont pas reprises, et les questions de Relvo qui tenaient à un dossier disparu
-tombent avec lui. L'instantané du compte les garde (`02-modele-donnees.md`).
+**Ce qui ne passe pas.** **« Général » disparaît**, ses instructions avec lui ; un dossier qui
+disparaît — devenu activité, ou remonté dans un autre — perd sa description, et les questions de
+Relvo qui tenaient à lui tombent avec lui. L'instantané du compte les garde
+(`02-modele-donnees.md`).
 
 **Ce que le dirigeant ajuste, compte par compte.** Un dossier principal qui n'est pas une
 entreprise — « Personnel », « Fournisseurs » — **entre dans une activité** au lieu d'en devenir
@@ -674,6 +675,12 @@ ajustement qui ne désigne rien est refusé.
 
 La règle est pure (`domain/migration-regle.ts`) : elle ne lit que l'instantané et les
 ajustements, si bien que la simulation et le passage calculent le même plan.
+
+**Un passage se simule d'abord.** La simulation lit le compte et rend le **relevé** du
+rangement — les activités, leurs dossiers, la part des sujets de chaque boîte par activité, ce
+qui se range par défaut, ce qui ne passe pas — sans rien écrire. Il nomme des dossiers et des
+boîtes, jamais un sujet ni un contact. C'est en le lisant que le dirigeant décide des
+ajustements du compte.
 
 ### RelvoQuestion
 
