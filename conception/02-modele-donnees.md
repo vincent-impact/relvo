@@ -177,8 +177,10 @@ qui oriente la qualification de ses messages, un statut, la source de sa créati
 **Un contact est, le plus souvent, d'une activité ; il peut en servir plusieurs**
 (`ContactActivity`). **Relvo pose** le lien d'après la boîte où le contact écrit : une boîte qui
 sert une seule activité la lui donne, et un contact vu sur deux boîtes d'activités différentes
-porte les deux. Une boîte partagée ne dit pas laquelle : rien n'est posé d'après elle. Relvo
-ajoute, il ne retire jamais. **Le dirigeant corrige** — il donne le jeu entier —, et dès lors sa
+porte les deux. Une boîte partagée ne dit pas laquelle : rien n'est posé d'après elle — c'est
+alors **le rangement** qui le dit : le contact dont Relvo range le message dans un sujet, sur
+preuve, prend l'activité de ce sujet (`04-design-domaine.md` §6). Relvo ajoute, il ne retire
+jamais. **Le dirigeant corrige** — il donne le jeu entier —, et dès lors sa
 version l'emporte : la fiche garde l'instant de la correction, et Relvo n'y touche plus. Chaque
 lien dit qui l'a posé. Le lien part avec le contact ; deux fiches fondues gardent les activités
 des deux.
@@ -235,8 +237,9 @@ personne extérieure qui peut écrire sur n'importe lequel de ces canaux.
 WhatsApp : on donne parfois la même adresse pour mener plusieurs activités. Le lien est à
 plusieurs des deux côtés et se lit dans les deux sens : les activités d'une boîte, les boîtes
 d'une activité et ce qu'elles servent aussi. Une boîte qui en sert plusieurs est **partagée** ;
-une boîte qui n'en sert aucune, dans un compte qui a des activités, est **signalée** — rien ne
-dit où ranger ce qu'elle reçoit. Une activité sans boîte n'est pas bloquée. Le lien n'est que le
+une boîte qui n'en sert aucune, dans un compte qui a des activités, est **signalée** — ce
+qu'elle reçoit se range parmi toutes les activités du compte, sur preuve
+(`04-design-domaine.md` §6). Une activité sans boîte n'est pas bloquée. Le lien n'est que le
 lien : **changer les activités d'une boîte ne déplace rien de ce qui est déjà rangé**. Il part
 avec la boîte, et avec l'activité.
 

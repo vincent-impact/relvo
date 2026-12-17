@@ -27,11 +27,11 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.1  | **L'entité Activité** : nom, couleur, métier facultatif, ordre. Un compte en a au moins une. `02-modele-donnees.md` mis à jour | Créer, renommer, recolorer une activité ; contraintes testées | 🟡 sur la branche — l'entité, son domaine et ses tests ; « un compte en a au moins une » se tient à la suppression (M36.9) et à la création du compte (M46.4, M37), voir « Écarts » |
 | M36.2  | **Le dossier à un niveau** : il appartient à une activité, porte un nom et une icône, plus de couleur, plus de père. Invariant n° 16 réécrit | Un dossier dans un dossier est impossible ; « Sans dossier » existe dans chaque activité | 🟡 sur la branche — le dossier d'activité, ses refus en base, l'invariant n° 41 ; « sans dossier » se lit de l'arbre des activités depuis M36.3 |
 | M36.3  | **Le sujet porte son activité** ; le dossier est facultatif et appartient à la même activité | Un sujet sans activité est impossible ; changer de dossier garde la cohérence d'activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; rien n'appelle encore la création avec une activité (M36.6, M36.10, M40), voir « Écarts » |
-| M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; « déduite » (de la boîte du message) arrive avec M36.5 et M36.6, voir « Écarts » |
+| M36.4  | **La tâche porte son activité**, même sans sujet (celle de son sujet, sinon celle choisie ou déduite) | Toute tâche créée par Relvo ou à la main a une activité | 🟡 sur la branche — la colonne, trois garde-fous en base, le domaine qui résout ; « déduite » est la règle de rangement de M36.6, voir « Écarts » |
 | M36.5  | **Boîte ↔ activités, à plusieurs** : une boîte e-mail sert une ou plusieurs activités ; WhatsApp aussi | Les deux sens se lisent du domaine ; une boîte sans activité est signalée | 🟡 sur la branche — le lien, ses deux lectures, le signal ; l'écran qui le montre est M45.4, la réception qui le lit M36.6 |
-| M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | ⬜ à l'arrêt — la règle a deux cas que l'étude ne tranche pas, voir « À trancher » |
+| M36.6  | **La règle de rangement à la réception** : une boîte à une activité y range tout ; une boîte partagée laisse Relvo choisir d'après le contenu, parmi ses activités. `04-design-domaine.md` et `05-ia.md` mis à jour | Banc d'essai : sur une boîte partagée, la part de messages rangés dans la bonne activité est mesurée avant le passage | 🟡 sur la branche — la règle et ses preuves (réponse du dirigeant du 2026-12-17), la lecture qui nomme l'activité sur une boîte partagée, le contact qui apprend du rangement ; **banc : 7 cas sur 7 rangés dans la bonne activité, sur trois passes**, et les douze cas de la lecture inchangés ; non vu sur un compte réel avant M37, voir « Écarts » |
 | M36.7  | **Contact ↔ activités** : posées par Relvo d'après la messagerie où le contact écrit, corrigibles | Un contact vu sur deux boîtes d'activités différentes porte les deux | 🟡 sur la branche — le lien, la pose à la réception, la correction ; l'écran est M43, voir « Écarts » |
-| M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lira avec M36.6, l'échange avec M36.10, voir « Écarts » |
+| M36.8  | **Les instructions sur l'activité.** Relvo lit celles de l'activité concernée et celles qui valent partout. Invariant n° 17 réécrit | Une instruction d'une activité n'influence pas une autre (test du contexte) | 🟡 sur la branche — le domicile, le contexte d'un sujet, l'invariant n° 42 ; la lecture à la réception les lit depuis M36.6, l'échange les lira avec M36.10, voir « Écarts » |
 | M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | 🟡 sur la branche [proposé] — le domaine et ses tests ; la feuille `A-Supprimer` est M45.8, voir « Écarts » |
 | M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | ⬜ après M37, d'accord avec le dirigeant (2026-12-17) — le banc d'essai de l'échange tourne sur le jeu de démonstration, qui n'a d'activités qu'une fois migré |
 | M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | 🟡 sur la branche — la projection commune, les listes qui la lisent, la palette du rendu ; la couleur des dossiers de l'ancien arbre part avec lui (M37.8), voir « Écarts » |
@@ -43,6 +43,27 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 - **M36.12** : la liste des métiers avec leurs dossiers types (la palette est tranchée).
 
 **Écarts relevés à la construction** :
+
+- **La règle de rangement, telle qu'elle est construite** (M36.6). L'étude disait « d'après le
+  contenu » ; le dirigeant y a ajouté le contact et les sujets précédents de la conversation.
+  Ce que sa réponse ne dit pas, et qui est fait ainsi : **l'ordre** — le contenu, puis le
+  contact, puis le dernier sujet de la conversation, puis la première activité de la boîte ;
+  **une boîte sans activité** range parmi toutes celles du compte ; **un contact de deux
+  activités de la boîte** ne prouve rien ; le contact et le dernier sujet sont donnés au
+  modèle comme des faits, si bien que « contenu », au journal, veut dire « Relvo l'a nommée »
+  — les faits sont gardés à côté.
+- **Le contact apprend du rangement** (M36.6, précise M36.7). « Une boîte partagée ne donne
+  pas d'activité à un contact » reste vrai de la boîte ; mais pour qu'un contact soit un
+  indice sur un compte qui n'a qu'une boîte, il prend l'activité du sujet où Relvo range son
+  message, sur preuve — jamais d'après un rangement par défaut.
+- **La consigne commune de la lecture n'a pas bougé** (M36.6). Le champ « activité » et sa
+  consigne ne s'ajoutent que pour une boîte partagée, comme ceux d'un groupe : un compte sans
+  activité, ou une boîte à une activité, lit exactement ce qu'il lisait. La consigne commune
+  parle encore de « dossiers du compte » et d'« instructions d'un dossier » : à relire quand
+  l'ancien arbre part (M37.8).
+- **Mesuré sur des cas écrits, pas sur du courrier réel** (M36.6). Aucun compte n'a d'activité
+  avant M37 : la part rangée dans la bonne activité est celle de sept cas de démonstration.
+  Une passe sur le compte d'un administrateur, une fois migré, reste à faire (M37).
 
 - **La palette et les métiers sont sur les planches du parcours** (M36.1, M36.12).
   L'enregistrement de l'épique disait que les planches ne montrent que trois couleurs : c'est
@@ -70,8 +91,8 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
   la migration (M37) créer les activités puis y ranger les sujets d'un seul tenant. Un compte
   d'avant garde ses sujets sans activité jusqu'à son passage.
 - **Créer un sujet sans dire son activité ne passe que si le compte n'en a qu'une** (M36.3).
-  À plusieurs, le domaine refuse de deviner : la lecture du courrier (M36.6), l'échange
-  (M36.10) et l'écran de création (M40) devront la nommer. Tant qu'aucun compte n'a
+  À plusieurs, le domaine refuse de deviner : la lecture du courrier la tranche (M36.6),
+  l'échange (M36.10) et l'écran de création (M40) devront la nommer. Tant qu'aucun compte n'a
   d'activité, rien ne change pour eux.
 - **Changer un sujet d'activité le sort de son dossier** (M36.3) — l'étude dit que le dossier
   est de la même activité, pas ce que devient le dossier au changement. Il arrive « sans

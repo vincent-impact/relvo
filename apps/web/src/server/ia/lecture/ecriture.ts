@@ -2,7 +2,7 @@ import type { AppliquerLectureInput } from "@relvo/db";
 import { NATURE_EN_BASE } from "../schemas";
 import { PLAFOND_TACHES, retenirTaches } from "../pipeline/proposition";
 import type { CheminLecture, DecisionLecture } from "./decision";
-import type { SortieLecture } from "./schema";
+import type { AvecActivite, SortieLecture } from "./schema";
 
 // DE LA DÉCISION À L'ÉCRITURE (M31.9) — ce que le domaine écrira
 // (`appliquerLecture`) d'une décision de la lecture. PUR : la décision dit où
@@ -40,7 +40,7 @@ export function ecritureDeLecture<
    * message n° k est `montres[k - 1]`. Absent hors d'un groupe.
    */
   montres?: readonly string[];
-  sortie: SortieLecture;
+  sortie: AvecActivite<SortieLecture>;
   decision: DecisionLecture<S, T>;
 }): AppliquerLectureInput {
   const { sortie: s, decision: d } = a;
@@ -107,6 +107,10 @@ export function ecritureDeLecture<
           .filter((id): id is string => !!id)
       : null,
     nature: NATURE_EN_BASE[d.nature],
+    // BOÎTE PARTAGÉE : l'activité que Relvo nomme — un indice, le domaine tranche.
+    ...(s.activite !== undefined
+      ? { activite: nonVide(s.activite)?.slice(0, 200) ?? null }
+      : {}),
     forte: d.forte,
     lienActualite: d.forte ? (nonVide(s.lien)?.slice(0, 500) ?? null) : null,
     rattachement,

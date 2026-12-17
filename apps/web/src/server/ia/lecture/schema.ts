@@ -141,3 +141,28 @@ export const SortieLectureGroupe = z.object({
   taches: z.array(TacheLectureGroupe),
 });
 export type SortieLectureGroupe = z.infer<typeof SortieLectureGroupe>;
+
+// LA SORTIE SUR UNE BOÎTE PARTAGÉE (M36.6) — les mêmes réponses, et une de
+// plus, juste après « creux » : l'activité dont relèvent les messages. Elle
+// n'est demandée que là ; partout ailleurs la sortie est celle d'avant, au
+// champ près.
+
+const ACTIVITE = {
+  /** Le nom de l'activité dont relèvent les messages, parmi celles de la boîte. */
+  activite: z.string().nullable(),
+};
+
+export const SortieLectureActivites = z.object({
+  ...SortieLecture.pick({ creux: true }).shape,
+  ...ACTIVITE,
+  ...SortieLecture.omit({ creux: true }).shape,
+});
+
+export const SortieLectureGroupeActivites = z.object({
+  ...SortieLectureGroupe.pick({ creux: true }).shape,
+  ...ACTIVITE,
+  ...SortieLectureGroupe.omit({ creux: true }).shape,
+});
+
+/** Une sortie de lecture, avec l'activité nommée quand la boîte est partagée. */
+export type AvecActivite<S> = S & { activite?: string | null };

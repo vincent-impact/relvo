@@ -44,7 +44,12 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { lireGroupe, lireMessages } from "../../src/server/ia/lecture/appel";
 import { adresseDeProduction } from "../prod-lecture";
-import { contexteDuCas, jeuSchema, jugerLeCas } from "./lecture/cas";
+import {
+  boitePartagee,
+  contexteDuCas,
+  jeuSchema,
+  jugerLeCas,
+} from "./lecture/cas";
 import { chargerComptes, chargerDonnees } from "./lecture/donnees";
 import { chargerGroupes } from "./lecture/donnees-groupes";
 import { construireEtat } from "./lecture/etat";
@@ -74,10 +79,11 @@ function valeur(nom: string): string | null {
 const present = (nom: string) => process.argv.includes(`--${nom}`);
 
 /** Le vrai modèle, par l'appel même de la lecture (`lireMessages`) — le banc mesure ce qui tournera. */
-const lire: Lire = async ({ compte, contexte }) => {
+const lire: Lire = async ({ compte, contexte, partagee }) => {
   const { sortie, mesure } = await lireMessages({
     compteId: compte,
     contexte,
+    partagee,
     sollicitation: "banc-essai",
   });
   return {
@@ -104,33 +110,56 @@ const lireUnGroupe: LireGroupe = async ({ compte, contexte, lot }) => {
   };
 };
 
-/** Rejoue le jeu de cas écrits contre le modèle. Les noms sont ceux de la démonstration : tout s'imprime. */
+/**
+ * Rejoue les cas écrits contre le modèle : le jeu de la lecture, puis celui
+ * d'une boîte partagée (M36.6), dont on mesure la part rangée dans la bonne
+ * activité. Les noms sont ceux de la démonstration : tout s'imprime.
+ */
 async function jouerLesCas(seuls: string[]): Promise<void> {
-  const jeu = jeuSchema.parse(
-    JSON.parse(readFileSync(resolve(ICI, "jeu/lecture/cas.json"), "utf8")),
+  const jeux = ["cas.json", "boite-partagee.json"].map((f) =>
+    jeuSchema.parse(
+      JSON.parse(readFileSync(resolve(ICI, "jeu/lecture", f), "utf8")),
+    ),
   );
-  const cas = seuls.length
-    ? jeu.cas.filter((c) => seuls.includes(c.id))
-    : jeu.cas;
-  if (!cas.length)
-    throw new RefusDuBanc(`aucun cas ne porte ce nom (${seuls.join(", ")}).`);
+  let joues = 0;
   let justes = 0;
   let eur = 0;
-  for (const c of cas) {
-    const r = await lire({
-      compte: "jeu",
-      contexte: contexteDuCas(jeu, c).contexte,
-    });
-    eur += r.eur;
-    const v = jugerLeCas(jeu, c, r.sortie);
-    if (v.juste) justes++;
-    console.log(
-      `${v.juste ? "✓" : "✗"} ${c.id} — ${v.chemin}${v.sujet ? ` ${v.sujet}` : ""} · ${v.taches} tâche(s)${v.juste ? "" : `\n    ${v.ecarts.join("\n    ")}`}`,
-    );
-    if (!v.juste) console.log(`    le modèle : ${JSON.stringify(r.sortie)}`);
+  /** Les cas d'une boîte partagée : combien, et combien dans la bonne activité. */
+  const activite = { cas: 0, bonne: 0 };
+  for (const jeu of jeux) {
+    const partagee = boitePartagee(jeu);
+    const cas = seuls.length
+      ? jeu.cas.filter((c) => seuls.includes(c.id))
+      : jeu.cas;
+    for (const c of cas) {
+      const r = await lire({
+        compte: partagee ? "jeu-boite-partagee" : "jeu",
+        contexte: contexteDuCas(jeu, c).contexte,
+        partagee,
+      });
+      eur += r.eur;
+      joues++;
+      const v = jugerLeCas(jeu, c, r.sortie);
+      if (v.juste) justes++;
+      if (c.attendu.activite) {
+        activite.cas++;
+        if (v.activite?.nom === c.attendu.activite) activite.bonne++;
+      }
+      console.log(
+        `${v.juste ? "✓" : "✗"} ${c.id} — ${v.chemin}${v.sujet ? ` ${v.sujet}` : ""} · ${v.taches} tâche(s)${c.attendu.activite && v.activite ? ` · ${v.activite.nom} (${v.activite.preuve})` : ""}${v.juste ? "" : `\n    ${v.ecarts.join("\n    ")}`}`,
+      );
+      if (!v.juste) console.log(`    le modèle : ${JSON.stringify(r.sortie)}`);
+    }
   }
-  console.log(`\n${justes}/${cas.length} cas justes · ${eur.toFixed(4)} €`);
-  if (justes < cas.length) process.exitCode = 1;
+  if (!joues)
+    throw new RefusDuBanc(`aucun cas ne porte ce nom (${seuls.join(", ")}).`);
+  console.log(`\n${justes}/${joues} cas justes · ${eur.toFixed(4)} €`);
+  if (activite.cas) {
+    console.log(
+      `Boîte partagée : ${activite.bonne}/${activite.cas} rangés dans la bonne activité.`,
+    );
+  }
+  if (justes < joues) process.exitCode = 1;
 }
 
 /** L'adresse de la base de production en lecture seule — jamais imprimée. */

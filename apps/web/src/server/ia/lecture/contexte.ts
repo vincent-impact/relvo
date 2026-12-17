@@ -112,6 +112,12 @@ export type EntreeContexte<S extends SujetMontre, T extends TacheMontree> = {
   }[];
   taches: readonly T[];
   messages: readonly MessageLu[];
+  /**
+   * BOÎTE PARTAGÉE (M36.6) : ce que le système sait de l'activité, par son
+   * nom — celle dont relève l'interlocuteur, celle du dernier sujet de la
+   * conversation. Donnés comme des faits ; le contenu reste le premier juge.
+   */
+  indicesActivite?: { contact: string | null; sujet: string | null };
   /** L'instant de la lecture (ms) : la date et l'heure données au modèle. */
   at: number;
 };
@@ -226,6 +232,8 @@ export const BUDGET_LECTURE = {
   compte: 2_900,
   /** La consigne d'un groupe, ajoutée aux cinq questions pour lui seul. */
   groupe: 850,
+  /** Celle d'une boîte partagée, ajoutée pour elle seule (M36.6). */
+  activites: 350,
 } as const;
 
 export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
@@ -236,6 +244,8 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   const v: string[] = [];
   const c = e.conversation;
   const groupe = c.genre === "whatsapp-groupe";
+  // La boîte du message sert plusieurs activités : le modèle dit laquelle.
+  const partagee = (e.compte.activites?.length ?? 0) > 1;
   const canal =
     c.genre === "whatsapp"
       ? "WhatsApp"
@@ -280,6 +290,16 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
       montres.push(e.sujetDuFil);
       origine.set(e.sujetDuFil.ref, "fil");
     }
+  }
+  if (partagee && e.indicesActivite?.contact) {
+    faits.push(
+      `${groupe ? "L'auteur de ces messages" : "L'interlocuteur"} relève de l'activité « ${e.indicesActivite.contact} ».`,
+    );
+  }
+  if (partagee && e.indicesActivite?.sujet) {
+    faits.push(
+      `Le dernier sujet de cette conversation relève de l'activité « ${e.indicesActivite.sujet} ».`,
+    );
   }
   if (montres.length) {
     v.push(
@@ -359,7 +379,7 @@ export function contexteLecture<S extends SujetMontre, T extends TacheMontree>(
   });
 
   const couches: Contexte["couches"] = {
-    produit: consignesDeLecture(groupe),
+    produit: consignesDeLecture(groupe, partagee),
     compte: blocCompteLecture(e.compte),
     domaine: "",
     situation: v.join("\n"),

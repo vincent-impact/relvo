@@ -52,7 +52,11 @@ export type LectureAccountProjection = {
   /** Adresses des boîtes et numéros des messageries ACTIFS : c'est « vous ». */
   messageries: string[];
   secteurs: ("food" | "construction" | "other")[];
-  /** Les dossiers actifs par leur CHEMIN, en ordre d'arbre, « Général » exclu. */
+  /**
+   * Les dossiers actifs de l'ancien arbre par leur CHEMIN, en ordre d'arbre,
+   * « Général » exclu. Vide pour un compte qui a des activités : ses dossiers
+   * se lisent avec elles (`indicesDActivite`, M36.6).
+   */
   domaines: { nom: string; description: string | null }[];
   /**
    * Les instructions que le dirigeant a écrites pour tout son compte — les
@@ -79,7 +83,8 @@ export async function getLectureAccount(
       select: { firstName: true, lastName: true, sectors: true },
     }),
     db.folder.findMany({
-      where: { isActive: true },
+      // Les dossiers d'une activité se lisent avec elle (`indicesDActivite`).
+      where: { isActive: true, activityId: null },
       select: {
         id: true,
         name: true,
@@ -105,7 +110,7 @@ export async function getLectureAccount(
       where: {
         kind: KnowledgeKind.note,
         absorptionStatus: AbsorptionStatus.read,
-        folder: { isActive: true },
+        folder: { isActive: true, activityId: null },
       },
       select: {
         name: true,

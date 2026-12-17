@@ -2,13 +2,22 @@ import type { LanguageModel } from "ai";
 import { extract, type ResultatIa } from "../client";
 import { NIVEAU_RETENU } from "../config";
 import { prefixeStable, type Contexte } from "../contexte/profils";
-import { SortieLecture, SortieLectureGroupe } from "./schema";
+import {
+  SortieLecture,
+  SortieLectureActivites,
+  SortieLectureGroupe,
+  SortieLectureGroupeActivites,
+  type AvecActivite,
+} from "./schema";
 
 // UNE LECTURE, UN APPEL (M31.2) — le seul endroit où la lecture sollicite le
 // modèle : le tier de l'extraction (ses sorties écrivent sans revue humaine),
 // le raisonnement minimal, le cache ADRESSÉ par le compte comme tous les
 // autres appels, et la taille de la partie fixe rendue avec la mesure — c'est
 // ce qui rend visible un cache silencieusement cassé (`05 §10.5`).
+//
+// Sur une BOÎTE PARTAGÉE (M36.6), la sortie porte un champ de plus, l'activité :
+// l'appelant le dit (`partagee`), d'après ce que le contexte a assemblé.
 //
 // Reçu ou envoyé, e-mail ou salve : le même appel. Rien n'est écrit ici, ni
 // décision ni journal — l'appelant consigne la mesure et applique la décision
@@ -27,13 +36,15 @@ export async function lireMessages(args: {
   /** Le banc d'essai se nomme lui-même au compteur. */
   sollicitation?: "lecture" | "banc-essai";
   abortSignal?: AbortSignal;
+  /** La boîte sert plusieurs activités : la sortie nomme celle des messages. */
+  partagee?: boolean;
   /** Tests uniquement : un modèle simulé. */
   modele?: LanguageModel;
-}): Promise<ResultatIa<SortieLecture>> {
-  return extract({
+}): Promise<ResultatIa<AvecActivite<SortieLecture>>> {
+  return extract<AvecActivite<SortieLecture>>({
     sollicitation: args.sollicitation ?? "lecture",
-    schema: SortieLecture,
-    nomSchema: "lecture",
+    schema: args.partagee ? SortieLectureActivites : SortieLecture,
+    nomSchema: args.partagee ? "lecture-activites" : "lecture",
     system: args.contexte.system,
     prompt: args.contexte.prompt,
     reasoning: NIVEAU_RETENU.extraction,
@@ -61,13 +72,15 @@ export async function lireGroupe(args: {
   lot?: boolean;
   sollicitation?: "lecture" | "banc-essai";
   abortSignal?: AbortSignal;
+  /** La boîte sert plusieurs activités : la sortie nomme celle des messages. */
+  partagee?: boolean;
   /** Tests uniquement : un modèle simulé. */
   modele?: LanguageModel;
-}): Promise<ResultatIa<SortieLectureGroupe>> {
-  return extract({
+}): Promise<ResultatIa<AvecActivite<SortieLectureGroupe>>> {
+  return extract<AvecActivite<SortieLectureGroupe>>({
     sollicitation: args.sollicitation ?? "lecture",
-    schema: SortieLectureGroupe,
-    nomSchema: "lecture-groupe",
+    schema: args.partagee ? SortieLectureGroupeActivites : SortieLectureGroupe,
+    nomSchema: args.partagee ? "lecture-groupe-activites" : "lecture-groupe",
     system: args.contexte.system,
     prompt: args.contexte.prompt,
     reasoning: NIVEAU_RETENU.extraction,

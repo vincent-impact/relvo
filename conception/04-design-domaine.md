@@ -242,6 +242,39 @@ ne voulait pas de ce sujet. Ce qui arrive ensuite se lit sans lui.
 **Faire taire une source, c'est ignorer la conversation** (§7) — et rien d'autre. Le statut d'un
 sujet ne fait taire personne.
 
+### L'activité de ce qui naît d'un message
+
+Un message qui rejoint un sujet prend l'activité de ce sujet : rien n'est à décider. Ce qui
+**naît** d'une lecture — un sujet qui s'ouvre, une tâche sans sujet — naît dans une activité, et
+c'est **la boîte du message** qui la dit d'abord :
+
+| La boîte du message… | Où naît ce qui naît |
+|---|---|
+| sert **une** activité | dans celle-là, quoi que dise le message |
+| est **partagée**, ou n'en sert **aucune** — on range alors parmi toutes celles du compte | dans celle que les preuves désignent |
+
+**Les preuves, dans l'ordre.** Le **contenu** : l'activité que Relvo nomme en lisant les
+messages. Le **contact** : celui qui écrit relève d'une activité de la boîte — et d'une seule,
+sans quoi il ne prouve rien. Les **sujets précédents** de la conversation : le plus récent
+décide. Le contact et les sujets précédents sont donnés à Relvo comme des faits, pour
+départager un contenu qui ne suffit pas ; ils tranchent seuls quand il ne nomme rien. **Sans
+aucune preuve, la première activité de la boîte**, dans l'ordre du dirigeant.
+
+**Pourquoi la boîte passe avant le contenu.** Le dirigeant a dit ce que sert chaque boîte : une
+boîte qui sert une activité n'a rien à faire deviner, et Relvo n'y est pas interrogé. **Pourquoi
+rien ne naît sans activité.** Un sujet rangé dans la mauvaise activité se voit et se corrige
+d'un geste ; un sujet sans domicile n'apparaît nulle part.
+
+**Le contact apprend du rangement.** Sur une boîte qui ne dit pas l'activité à elle seule, le
+contact dont Relvo range le message dans un sujet prend l'activité de ce sujet — sur preuve
+seulement : un rangement par défaut n'apprend rien. C'est ce qui fait de lui un indice à la
+lecture suivante. Le dirigeant corrige, et sa version l'emporte (`02-modele-donnees.md`).
+
+Le dossier se cherche **dans** l'activité retenue : un nom qui ne désigne aucun de ses dossiers
+laisse le sujet sans dossier. La règle vit dans le domaine (`domain/rangement-activite.ts`) ; le
+journal de la lecture garde l'activité, la preuve qui a tranché et les faits qu'elle avait en
+main. Un compte sans activité n'est pas concerné : l'arbre de ses dossiers range.
+
 ---
 
 ## 7. Valider, fermer, délier, ignorer — des gestes distincts

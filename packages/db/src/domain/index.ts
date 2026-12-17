@@ -19,6 +19,7 @@ export * from "./activity-folders";
 export * from "./activity-suppression";
 export * from "./channel-activities";
 export * from "./contact-activities";
+export * from "./rangement-activite";
 export * from "./folders";
 export * from "./knowledge";
 export * from "./contacts";

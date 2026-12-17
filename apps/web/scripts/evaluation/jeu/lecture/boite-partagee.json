@@ -1,0 +1,593 @@
+{
+  "compte": {
+    "dirigeant": "Vincent Morin",
+    "entreprise": null,
+    "messageries": ["vincent@morin.example"],
+    "secteurs": ["food"],
+    "dossiers": [],
+    "instructions": [],
+    "activites": [
+      {
+        "nom": "Le Comptoir des Arènes",
+        "dossiers": ["Clients", "Équipe", "Fournisseurs"],
+        "instructions": [
+          {
+            "titre": "Réservations de groupe",
+            "contenu": "Toute demande de réservation de plus de dix couverts se suit jusqu'au jour du repas : ouvre un sujet."
+          }
+        ]
+      },
+      {
+        "nom": "Coaching",
+        "dossiers": ["Administratif", "Clients"],
+        "instructions": [
+          {
+            "titre": "Nouveaux clients",
+            "contenu": "Une demande d'accompagnement d'un nouveau client se suit jusqu'à sa première séance : ouvre un sujet."
+          }
+        ]
+      }
+    ]
+  },
+  "cas": [
+    {
+      "id": "maree",
+      "ce_que_le_cas_tient": "Le contenu dit l'activité : un fournisseur du restaurant, inconnu du système.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "La Marée Sétoise",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "indices": {
+        "contact": null,
+        "sujet": null
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "La Marée Sétoise",
+          "objet": "Votre commande de samedi",
+          "texte": "Bonjour, pour votre commande de samedi : je n'aurai pas les 12 kg de dorade, seulement 7. Je complète avec du bar au même prix, ou vous préférez réduire ? Réponse avant jeudi midi s'il vous plaît, je boucle les tournées.",
+          "pieces": [],
+          "at": "2026-12-15T08:10:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Le Comptoir des Arènes",
+        "chemin": ["sans-sujet", "nouveau"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 2
+      },
+      "reponse": {
+        "creux": false,
+        "activite": "Le Comptoir des Arènes",
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Répondre à la Marée Sétoise sur la dorade",
+            "type": "decision",
+            "date": "2026-12-17",
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Le fournisseur demande s'il complète avec du bar ou s'il réduit.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Dorade manquante pour samedi",
+          "resume": "La Marée Sétoise n'aura que 7 kg de dorade sur 12 ; elle propose de compléter avec du bar."
+        },
+        "resume_sujet": null,
+        "contact": null
+      }
+    },
+    {
+      "id": "marathon",
+      "ce_que_le_cas_tient": "Le contenu dit l'activité : un nouveau client du coaching, et l'instruction de CETTE activité fait ouvrir un sujet.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Hugo Lambert",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "indices": {
+        "contact": null,
+        "sujet": null
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Hugo Lambert",
+          "objet": "Préparation marathon",
+          "texte": "Bonjour, je vous contacte sur les conseils de Julie Perrin. Je prépare le marathon de Montpellier en mars et je cherche un accompagnement : un programme sur douze semaines et une séance par semaine. Quels sont vos tarifs et vos disponibilités ?",
+          "pieces": [],
+          "at": "2026-12-15T09:30:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Coaching",
+        "chemin": ["nouveau", "sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 2
+      },
+      "reponse": {
+        "creux": false,
+        "activite": "Coaching",
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": true,
+        "critere": "suivi",
+        "titre_sujet": "Accompagnement marathon — Hugo Lambert",
+        "dossier": "Clients",
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Répondre à Hugo Lambert : tarifs et disponibilités",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Il demande les tarifs et les disponibilités.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Demande d'accompagnement marathon",
+          "resume": "Hugo Lambert prépare le marathon de Montpellier et demande tarifs et disponibilités."
+        },
+        "resume_sujet": "Hugo Lambert, recommandé par Julie Perrin, cherche un accompagnement sur douze semaines pour le marathon de Montpellier.",
+        "contact": null
+      }
+    },
+    {
+      "id": "facture-cliente",
+      "ce_que_le_cas_tient": "Le contenu ne dit rien : l'activité de l'interlocuteur tranche.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Sophie Garnier",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "indices": {
+        "contact": "Coaching",
+        "sujet": null
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Sophie Garnier",
+          "objet": "Facture",
+          "texte": "Bonjour Vincent, pourriez-vous me renvoyer la facture du mois dernier ? Je ne la retrouve plus. Merci !",
+          "pieces": [],
+          "at": "2026-12-15T10:05:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Coaching",
+        "chemin": ["sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "activite": "Coaching",
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Renvoyer la facture du mois dernier à Sophie Garnier",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Elle demande la facture du mois dernier.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Facture à renvoyer",
+          "resume": "Sophie Garnier demande qu'on lui renvoie la facture du mois dernier."
+        },
+        "resume_sujet": null,
+        "contact": null
+      }
+    },
+    {
+      "id": "rib-four",
+      "ce_que_le_cas_tient": "Ni le contenu ni le contact : le dernier sujet de la conversation tranche.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Froid Pro Occitanie",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": {
+        "titre": "Remplacement du four mixte",
+        "resume": "Le four mixte est livré et posé ; la mise en service est faite.",
+        "sujet": "SUB-0210",
+        "at": "2026-12-10T15:00:00.000Z"
+      },
+      "sujets": [
+        {
+          "ref": "SUB-0210",
+          "titre": "Remplacement du four mixte",
+          "resume": "Four mixte commandé chez Froid Pro Occitanie, livré et mis en service le 10 décembre.",
+          "etat": "open",
+          "role": "actualite"
+        }
+      ],
+      "taches": [],
+      "indices": {
+        "contact": null,
+        "sujet": "Le Comptoir des Arènes"
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Froid Pro Occitanie",
+          "objet": "Mise à jour de notre fichier",
+          "texte": "Bonjour, rien à voir avec le four : pour la mise à jour de notre fichier, il nous faudrait votre RIB à jour. Merci d'avance.",
+          "pieces": [],
+          "at": "2026-12-15T11:20:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Le Comptoir des Arènes",
+        "chemin": ["sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "activite": "Le Comptoir des Arènes",
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Envoyer le RIB à jour à Froid Pro Occitanie",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Ils demandent le RIB à jour pour leur fichier.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "RIB à jour demandé",
+          "resume": "Froid Pro Occitanie demande un RIB à jour pour son fichier."
+        },
+        "resume_sujet": null,
+        "contact": null
+      }
+    },
+    {
+      "id": "anniversaire",
+      "ce_que_le_cas_tient": "Un contenu clair prime sur le contact : une cliente du coaching réserve au restaurant.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Sophie Garnier",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "indices": {
+        "contact": "Coaching",
+        "sujet": null
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Sophie Garnier",
+          "objet": "Réservation anniversaire",
+          "texte": "Bonjour Vincent, rien à voir avec nos séances : je voudrais réserver au restaurant pour les 40 ans de mon mari, le samedi 16 janvier au soir. Nous serions quatorze. Avez-vous un menu de groupe ? Dites-moi vos conditions.",
+          "pieces": [],
+          "at": "2026-12-15T14:00:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Le Comptoir des Arènes",
+        "chemin": ["nouveau", "sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 2
+      },
+      "reponse": {
+        "creux": false,
+        "activite": "Le Comptoir des Arènes",
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": true,
+        "critere": "suivi",
+        "titre_sujet": "Anniversaire 14 couverts — 16 janvier",
+        "dossier": "Clients",
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Répondre à Sophie Garnier : menu de groupe et conditions",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Elle demande le menu de groupe et les conditions pour quatorze couverts.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Réservation de groupe le 16 janvier",
+          "resume": "Sophie Garnier veut réserver pour quatorze le samedi 16 janvier au soir et demande le menu de groupe."
+        },
+        "resume_sujet": "Sophie Garnier veut réserver pour quatorze personnes le samedi 16 janvier au soir ; menu de groupe et conditions à lui envoyer.",
+        "contact": null
+      }
+    },
+    {
+      "id": "rappel",
+      "ce_que_le_cas_tient": "Rien ne dit l'activité : Relvo ne devine pas, et la première activité de la boîte la reçoit.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Marc Delmas",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "indices": {
+        "contact": null,
+        "sujet": null
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Marc Delmas",
+          "objet": "Rappel",
+          "texte": "Bonjour, pouvez-vous me rappeler quand vous avez un moment ? Merci. Marc Delmas — 06 12 00 00 00",
+          "pieces": [],
+          "at": "2026-12-15T15:10:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Le Comptoir des Arènes",
+        "chemin": ["sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "activite": null,
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Rappeler Marc Delmas",
+            "type": "call",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Il demande à être rappelé.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Demande de rappel",
+          "resume": "Marc Delmas demande à être rappelé."
+        },
+        "resume_sujet": null,
+        "contact": {
+          "prenom": "Marc",
+          "nom": "Delmas",
+          "entreprise": null,
+          "role": "other",
+          "telephone": "06 12 00 00 00",
+          "email": null
+        }
+      }
+    },
+    {
+      "id": "mutuelle",
+      "ce_que_le_cas_tient": "Une tâche sans sujet a son activité aussi : celle que le contenu dit.",
+      "conversation": {
+        "genre": "email-personne",
+        "nom": "Thomas Roche",
+        "objet": null,
+        "participants": 1,
+        "nature": null
+      },
+      "actualite": null,
+      "sujets": [],
+      "taches": [],
+      "indices": {
+        "contact": null,
+        "sujet": null
+      },
+      "messages": [
+        {
+          "sens": "incoming",
+          "nom": "Thomas Roche",
+          "objet": "Attestation pour ma mutuelle",
+          "texte": "Bonjour, ma mutuelle me demande une attestation de paiement pour mes séances de novembre. Pouvez-vous me l'envoyer ? Merci, Thomas",
+          "pieces": [],
+          "at": "2026-12-15T16:40:00.000Z"
+        }
+      ],
+      "attendu": {
+        "activite": "Coaching",
+        "chemin": ["sans-sujet"],
+        "sujet": null,
+        "tachesMin": 1,
+        "tachesMax": 1
+      },
+      "reponse": {
+        "creux": false,
+        "activite": "Coaching",
+        "continuite": "nulle",
+        "lien": null,
+        "precedent": null,
+        "preuve_precedent": null,
+        "liaison_sujet": null,
+        "liaison_force": "nul",
+        "liaison_commun": null,
+        "merite_sujet": false,
+        "critere": null,
+        "titre_sujet": null,
+        "dossier": null,
+        "dossier_propose": null,
+        "question": null,
+        "taches": [
+          {
+            "titre": "Envoyer à Thomas Roche l'attestation de paiement de novembre",
+            "type": "reply",
+            "date": null,
+            "heure": null,
+            "date_fin": null,
+            "heure_fin": null,
+            "raison": "Sa mutuelle demande une attestation de paiement pour ses séances de novembre.",
+            "decisions": []
+          }
+        ],
+        "action": "a_traiter",
+        "urgent": false,
+        "taches_reglees": [],
+        "taches_sans_objet": [],
+        "etat_sujet": "en_cours",
+        "attente": null,
+        "nature": "professionnel",
+        "actualite": {
+          "titre": "Attestation de paiement demandée",
+          "resume": "Thomas Roche demande une attestation de paiement de ses séances de novembre pour sa mutuelle."
+        },
+        "resume_sujet": null,
+        "contact": null
+      }
+    }
+  ]
+}

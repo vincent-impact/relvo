@@ -5,6 +5,7 @@ import {
   appliquerLecture,
   avancerLecture,
   getLectureAccount,
+  indicesDActivite,
   getLectureConversation,
   getLectureGroupe,
   ignoreConversation,
@@ -233,27 +234,35 @@ async function lire(
 
   let coutEur = 0;
   try {
-    const [compte, sujetsDuCompte, membres] = await Promise.all([
+    const [compte, sujetsDuCompte, activites, membres] = await Promise.all([
       getLectureAccount(db, accountId),
       listLectureSubjects(db, accountId),
+      // Où ranger ce que cette boîte reçoit, et les indices qui tranchent (M36.6).
+      indicesDActivite(db, {
+        conversationId,
+        messageIds: vivants.map((m) => m.id),
+      }),
       // La taille du groupe sert à dire sa nature : à sa première lecture.
       conv.nature === null
         ? (o.membres ?? ((id) => membresDuGroupe(db, id)))(conversationId)
         : null,
     ]);
-    const { ctx, depart, sujetActu, natureTenue, taches } = assemblerLecture({
-      compte,
-      evenement: { ...ev, messages: vivants },
-      conversation: conv,
-      sujets: sujetsDuCompte,
-      large: avant.large,
-      membres,
-    });
+    const { ctx, depart, sujetActu, natureTenue, taches, partagee } =
+      assemblerLecture({
+        compte,
+        evenement: { ...ev, messages: vivants },
+        conversation: conv,
+        sujets: sujetsDuCompte,
+        large: avant.large,
+        membres,
+        activites,
+      });
 
     const lot = raison === "jour";
     const { sortie, mesure } = await lireGroupe({
       compteId: accountId,
       contexte: ctx.contexte,
+      partagee,
       lot,
       modele: o.modele,
       abortSignal: AbortSignal.timeout(LECTURE_GROUPES.appelMaxMs),

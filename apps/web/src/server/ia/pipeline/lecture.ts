@@ -5,6 +5,7 @@ import {
   appliquerLecture,
   avancerLecture,
   getLectureAccount,
+  indicesDActivite,
   getLectureConversation,
   getLectureEvenement,
   ignoreConversation,
@@ -278,21 +279,29 @@ export async function lireConversation(args: {
     }
 
     // ── La lecture ──
-    const [compte, sujetsDuCompte] = await Promise.all([
+    const [compte, sujetsDuCompte, activites] = await Promise.all([
       getLectureAccount(db, accountId),
       listLectureSubjects(db, accountId),
+      // Où ranger ce que cette boîte reçoit, et les indices qui tranchent (M36.6).
+      indicesDActivite(db, {
+        conversationId,
+        messageIds: ev.messages.map((m) => m.id),
+      }),
     ]);
-    const { ctx, depart, sujetActu, natureTenue, taches } = assemblerLecture({
-      compte,
-      evenement: ev,
-      conversation: conv,
-      sujets: sujetsDuCompte,
-      large: avant.large,
-    });
+    const { ctx, depart, sujetActu, natureTenue, taches, partagee } =
+      assemblerLecture({
+        compte,
+        evenement: ev,
+        conversation: conv,
+        sujets: sujetsDuCompte,
+        large: avant.large,
+        activites,
+      });
 
     const { sortie, mesure } = await lireMessages({
       compteId: accountId,
       contexte: ctx.contexte,
+      partagee,
       lot,
       modele: args.modele,
     });

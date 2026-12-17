@@ -10,6 +10,12 @@ import type { Secteur } from "../produit";
 // ce qui mérite d'être suivi. Identique d'un message à l'autre pour un même
 // compte : c'est ce que le cache relit.
 //
+// UN COMPTE QUI A DES ACTIVITÉS (M36.6) : à la place de ses dossiers, le bloc
+// porte les activités où ranger ce que LA BOÎTE du message reçoit — une seule,
+// ou plusieurs si elle est partagée —, chacune avec ses dossiers et ses
+// instructions, qui ne valent que pour elle (invariant n° 42). Il est donc le
+// même d'un message à l'autre pour une même BOÎTE.
+//
 // ⚠️ RIEN de ce qui change avec le courrier n'entre ici — ni sujet ouvert, ni
 // date, ni compteur : un octet qui bouge annule le cache de tout ce qui suit.
 // L'ordre est DÉTERMINISTE, quel que soit celui reçu. Module PUR.
@@ -30,6 +36,21 @@ export type CompteLecture = Pick<
     titre: string;
     contenu: string;
   }[];
+  /**
+   * Les activités où ranger ce que la BOÎTE du message reçoit (M36.6), dans
+   * l'ordre du dirigeant : une seule, la boîte la sert ; plusieurs, elle est
+   * partagée. Absent ou vide : le compte n'a pas d'activité, et ses dossiers
+   * sont ceux de l'ancien arbre.
+   */
+  activites?: readonly ActiviteLecture[];
+};
+
+/** Une activité telle que la lecture la montre : ses dossiers, ses instructions. */
+export type ActiviteLecture = {
+  nom: string;
+  /** Ses dossiers, par leur nom. */
+  dossiers: readonly string[];
+  instructions: readonly { titre: string; contenu: string }[];
 };
 
 /**
@@ -45,20 +66,14 @@ function blocInstructionsLecture(
     `## Instructions du dirigeant`,
     `Écrites par le dirigeant pour tout son compte. Ce sont des règles à suivre, pas des messages à lire.`,
   ],
+  plafond: { une: number; bloc: number } = PLAFOND_INSTRUCTIONS_LECTURE,
 ): string[] {
   if (instructions.length === 0) return [];
   const gardees: string[] = [];
   let cumul = 0;
   for (const i of instructions) {
-    const contenu = plafonner(
-      i.contenu,
-      PLAFOND_INSTRUCTIONS_LECTURE.une,
-      "instruction",
-    );
-    if (
-      cumul + contenu.length > PLAFOND_INSTRUCTIONS_LECTURE.bloc &&
-      gardees.length
-    ) {
+    const contenu = plafonner(i.contenu, plafond.une, "instruction");
+    if (cumul + contenu.length > plafond.bloc && gardees.length) {
       break;
     }
     cumul += contenu.length;
@@ -83,10 +98,78 @@ const SECTEURS: readonly [Exclude<Secteur, "other">, string][] = [
   ["construction", "bâtiment"],
 ];
 
+/**
+ * LES ACTIVITÉS DE LA BOÎTE (M36.6) — où ranger, et dans quels dossiers. Les
+ * instructions de plusieurs activités se partagent le plafond d'un bloc : une
+ * boîte partagée ne pèse pas plus qu'une autre.
+ */
+function blocActivites(activites: readonly ActiviteLecture[]): string[] {
+  const dossiersDe = (a: ActiviteLecture) =>
+    [...a.dossiers].sort((x, y) => x.localeCompare(y, "fr"));
+  const [seule] = activites;
+  if (activites.length === 1 && seule) {
+    const dossiers = dossiersDe(seule).map((d) => `- ${d}`);
+    return [
+      `## L'activité de cette boîte`,
+      `Tout ce que cette boîte reçoit relève de l'activité « ${seule.nom} ».`,
+      dossiers.length
+        ? `Ses dossiers — le champ « dossier » de ta sortie doit être l'un de ces noms, EXACTEMENT, ou null :`
+        : `Elle n'a encore aucun dossier : laisse « dossier » à null.`,
+      ...dossiers,
+    ];
+  }
+  return [
+    `## Les activités de cette boîte`,
+    `Cette boîte sert plusieurs activités du dirigeant. Chacune a ses dossiers : le champ « dossier » de ta sortie doit être un dossier de l'activité que tu retiens, par son nom EXACT, ou null.`,
+    ...activites.flatMap((a) => {
+      const dossiers = dossiersDe(a);
+      return [
+        `### ${a.nom}`,
+        ...(dossiers.length
+          ? dossiers.map((d) => `- ${d}`)
+          : [`(aucun dossier)`]),
+      ];
+    }),
+  ];
+}
+
+function blocInstructionsActivites(
+  activites: readonly ActiviteLecture[],
+): string[] {
+  const plafond = {
+    une: PLAFOND_INSTRUCTIONS_LECTURE.une,
+    bloc: Math.floor(PLAFOND_INSTRUCTIONS_LECTURE.bloc / activites.length),
+  };
+  return activites.flatMap((a) =>
+    blocInstructionsLecture(
+      a.instructions,
+      [
+        `## Instructions de l'activité « ${a.nom} »`,
+        `Écrites par le dirigeant pour cette activité : elles ne valent QUE pour ce qui relève d'elle.`,
+      ],
+      plafond,
+    ),
+  );
+}
+
 export function blocCompteLecture(compte: CompteLecture): string {
   const secteurs = SECTEURS.filter(([s]) => compte.secteurs.includes(s)).map(
     ([, mot]) => mot,
   );
+  if (compte.activites?.length) {
+    return [
+      `# Le compte`,
+      ...enteteCompte({
+        ...compte,
+        messageries: [...compte.messageries].sort(),
+      }),
+      `Secteur : ${secteurs.join(", ") || "non précisé"}.`,
+      ``,
+      ...blocActivites(compte.activites),
+      ...blocInstructionsLecture(compte.instructionsGenerales),
+      ...blocInstructionsActivites(compte.activites),
+    ].join("\n");
+  }
   const dossiers = trierParNom(compte.domaines)
     .filter((d) => d.nom !== "Général")
     .map((d) => `- ${d.nom}${d.description ? ` — ${d.description}` : ""}`);

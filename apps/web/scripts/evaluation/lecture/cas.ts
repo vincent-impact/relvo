@@ -1,3 +1,4 @@
+import { trancherActivite } from "@relvo/db/rangement-activite";
 import { z } from "zod";
 import {
   CRITERES_OUVERTURE,
@@ -18,6 +19,12 @@ import {
 // porte l'état d'une conversation, le ou les nouveaux messages, la décision
 // attendue — et une RÉPONSE TYPE du modèle, qui permet de vérifier la décision
 // sans appel (les tests), à côté de la passe contre le vrai modèle (`--cas`).
+//
+// UNE BOÎTE PARTAGÉE (M36.6) a son jeu (`jeu/lecture/boite-partagee.json`) :
+// un compte à deux activités sur la même boîte, et pour chaque cas l'activité
+// où ce qui naît doit se ranger — tranchée par la règle du domaine
+// (`trancherActivite`) depuis ce que le modèle nomme et les faits donnés.
+// C'est la mesure que le rangement demande avant de passer en production.
 //
 // Aucune donnée de testeur : les noms sont ceux du jeu de démonstration.
 // Module PUR — le fichier est lu par l'appelant.
@@ -82,7 +89,16 @@ export const casSchema = z.object({
       at: z.iso.datetime(),
     }),
   ),
+  /**
+   * BOÎTE PARTAGÉE : ce que le système sait de l'activité, par son nom — celle
+   * de l'interlocuteur, celle du dernier sujet de la conversation.
+   */
+  indices: z
+    .object({ contact: z.string().nullable(), sujet: z.string().nullable() })
+    .optional(),
   attendu: z.object({
+    /** BOÎTE PARTAGÉE : l'activité où ce qui naît doit se ranger. */
+    activite: z.string().optional(),
     /** Les chemins acceptés. */
     chemin: z.array(z.enum(CHEMINS)).min(1),
     /** La référence du sujet rejoint, ou null quand aucun sujet existant ne doit l'être. */
@@ -94,7 +110,7 @@ export const casSchema = z.object({
     tachesMax: z.number().int(),
   }),
   /** Ce qu'un modèle qui lit bien répondrait — pour tenir la décision sans appel. */
-  reponse: SortieLecture,
+  reponse: SortieLecture.extend({ activite: z.string().nullable().optional() }),
 });
 export type Cas = z.infer<typeof casSchema>;
 
@@ -110,6 +126,18 @@ export const jeuSchema = z.object({
     instructions: z
       .array(z.object({ titre: z.string(), contenu: z.string() }))
       .default([]),
+    /** Les activités de la boîte où tout le jeu se reçoit — plusieurs : elle est partagée. */
+    activites: z
+      .array(
+        z.object({
+          nom: z.string(),
+          dossiers: z.array(z.string()),
+          instructions: z
+            .array(z.object({ titre: z.string(), contenu: z.string() }))
+            .default([]),
+        }),
+      )
+      .optional(),
   }),
   cas: z.array(casSchema),
 });
@@ -149,6 +177,7 @@ export function contexteDuCas(jeu: Jeu, cas: Cas) {
     // Dans l'ordre du fichier : la première est la plus récente.
     taches: cas.taches.map((t, i) => ({ ...t, at: at - i })),
     messages: cas.messages,
+    ...(cas.indices ? { indicesActivite: cas.indices } : {}),
     at,
   });
 }
@@ -161,10 +190,21 @@ export type Verdict = {
   chemin: CheminLecture;
   sujet: string | null;
   taches: number;
+  /** BOÎTE PARTAGÉE : l'activité tranchée, et la preuve qui l'a fait. */
+  activite?: { nom: string; preuve: string };
 };
 
+/** La boîte du jeu sert plusieurs activités : le modèle dit laquelle. */
+export function boitePartagee(jeu: Jeu): boolean {
+  return (jeu.compte.activites?.length ?? 0) > 1;
+}
+
 /** Décide un cas depuis une sortie du modèle, et la confronte à l'attendu. */
-export function jugerLeCas(jeu: Jeu, cas: Cas, sortie: SortieLecture): Verdict {
+export function jugerLeCas(
+  jeu: Jeu,
+  cas: Cas,
+  sortie: SortieLecture & { activite?: string | null },
+): Verdict {
   const c = contexteDuCas(jeu, cas);
   const d: DecisionLecture<SujetDuCas, TacheDuCas> = deciderLecture({
     natureTenue: cas.conversation.nature,
@@ -209,6 +249,22 @@ export function jugerLeCas(jeu: Jeu, cas: Cas, sortie: SortieLecture): Verdict {
       `${d.taches.length} tâche(s), attendu ${a.tachesMin === a.tachesMax ? a.tachesMin : `${a.tachesMin} à ${a.tachesMax}`}`,
     );
   }
+  // L'activité : la règle du domaine, sur ce que le modèle nomme et les faits.
+  const tranchee = trancherActivite({
+    boite: boitePartagee(jeu) ? "partagee" : "une",
+    candidates: (jeu.compte.activites ?? []).map((x) => ({
+      id: x.nom,
+      nom: x.nom,
+    })),
+    nommee: sortie.activite ?? null,
+    duContact: cas.indices?.contact ? [cas.indices.contact] : [],
+    desSujets: cas.indices?.sujet ? [cas.indices.sujet] : [],
+  });
+  if (a.activite && tranchee?.activityId !== a.activite) {
+    ecarts.push(
+      `activité « ${tranchee?.activityId ?? "aucune"} » (${tranchee?.preuve ?? "rien"}), attendu « ${a.activite} »`,
+    );
+  }
   return {
     cas: cas.id,
     juste: ecarts.length === 0,
@@ -216,5 +272,8 @@ export function jugerLeCas(jeu: Jeu, cas: Cas, sortie: SortieLecture): Verdict {
     chemin: d.chemin,
     sujet: rejoint,
     taches: d.taches.length,
+    ...(tranchee
+      ? { activite: { nom: tranchee.activityId, preuve: tranchee.preuve } }
+      : {}),
   };
 }

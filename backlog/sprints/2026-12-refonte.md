@@ -5,15 +5,15 @@
 > ▶ **Où on en est** (2026-12-17). Sur la branche `refonte`, jamais poussée : M35 (le rendu
 > Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — trois items
 > encore ouverts, qui attendent les écrans qui les remplacent), puis **M36, le modèle des
-> activités, à l'arrêt sur les décisions du dirigeant**. Construits et testés, sans écran :
-> l'activité (M36.1), le dossier à un niveau (M36.2), le sujet et la tâche qui portent leur
-> activité (M36.3, M36.4), le lien boîte ↔ activités (M36.5), contact ↔ activités (M36.7), les
-> instructions sur l'activité (M36.8), la suppression qui n'efface rien (M36.9), les couleurs
-> qui suivent l'activité (M36.11). **Restent** : la règle de rangement à la réception (M36.6),
-> qui bute sur un cas ouvert ; les outils de l'échange (M36.10), à construire quand un compte
-> local aura des activités — leur banc d'essai tourne sur le jeu de démonstration, que la
-> migration (M37) fera passer ; M36.12 et M36.13, ouverts. Le journal ci-dessous dit chaque
-> item ; l'épique dit ses écarts.
+> activités, construit et testé sans écran** : l'activité (M36.1), le dossier à un niveau
+> (M36.2), le sujet et la tâche qui portent leur activité (M36.3, M36.4), le lien boîte ↔
+> activités (M36.5), la règle de rangement à la réception (M36.6), contact ↔ activités
+> (M36.7), les instructions sur l'activité (M36.8), la suppression qui n'efface rien (M36.9),
+> les couleurs qui suivent l'activité (M36.11), le domicile des connaissances (M36.13).
+> **Restent dans M36** : les outils de l'échange (M36.10), à construire après la migration
+> (M37) — leur banc d'essai tourne sur le jeu de démonstration, qu'elle fera passer — ; et les
+> dossiers types par métier (M36.12), ouverts, qui ne bloquent que M46.4. **La suite est M37**,
+> la migration des comptes. Le journal ci-dessous dit chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
@@ -310,3 +310,17 @@ activité, et seules les instructions comptent dans cette mise à jour. La véri
 réservait l'activité aux instructions est levée ; dans une activité, un dossier ne porte plus
 rien — une instruction ne s'y écrit pas, et ce qu'il porterait encore rejoint l'activité à sa
 suppression, au lieu de la bloquer.
+
+### 2026-12-17 — M36.6 : la règle de rangement à la réception
+
+Ce qui naît d'une lecture — un sujet, une tâche sans sujet — naît dans une activité. La boîte
+qui en sert une y range tout ; sur une boîte partagée, ou sans activité, les preuves tranchent
+dans l'ordre : ce que Relvo nomme en lisant, le contact, le dernier sujet de la conversation,
+puis la première activité de la boîte (`domain/rangement-activite.ts`). La lecture montre les
+activités de la boîte du message, avec leurs dossiers et leurs instructions, et ne demande
+l'activité au modèle que sur une boîte partagée — la consigne commune n'a pas bougé. Le
+contact prend l'activité du sujet où son message est rangé, sur preuve.
+
+Banc d'essai (`eval:lecture --cas`) : un jeu de sept cas écrits pour une boîte partagée, 7 sur
+7 dans la bonne activité sur trois passes ; les douze cas de la lecture inchangés, 19 sur 19.
+Non mesuré sur du courrier réel : aucun compte n'a d'activité avant M37.

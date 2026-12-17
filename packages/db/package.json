@@ -16,6 +16,10 @@
       "types": "./src/domain/errors.ts",
       "default": "./src/domain/errors.ts"
     },
+    "./rangement-activite": {
+      "types": "./src/domain/rangement-activite.ts",
+      "default": "./src/domain/rangement-activite.ts"
+    },
     "./reprise": {
       "types": "./src/domain/reprise.ts",
       "default": "./src/domain/reprise.ts"

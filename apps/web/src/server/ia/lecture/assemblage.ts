@@ -1,4 +1,5 @@
 import type {
+  IndicesDActivite,
   LectureAccountProjection,
   LectureConversationProjection,
   LectureEvenementProjection,
@@ -23,6 +24,10 @@ import type { NatureLecture } from "./schema";
 // « le même contact », pour la liaison, est l'auteur d'un message — un groupe
 // n'est pas un contact — ; et un groupe sans actualité qui porte un sujet en
 // cours PART de ce sujet, comme un e-mail part du sujet de son fil.
+//
+// LES ACTIVITÉS (M36.6) : quand le compte en a, celles de la boîte du message
+// entrent dans le compte montré, avec leurs dossiers et leurs instructions ;
+// sur une boîte partagée, les indices du domaine deviennent des faits.
 
 /** Un sujet du compte, tel que la lecture le compare et le montre. */
 export type SujetLu = SujetCandidat & SujetMontre & { id: string };
@@ -42,6 +47,8 @@ export function assemblerLecture(a: {
   large: boolean;
   /** GROUPE : combien de membres il compte, quand on le sait. */
   membres?: number | null;
+  /** Les indices du rangement (`indicesDActivite`) — absents pour un compte sans activité. */
+  activites?: IndicesDActivite;
 }) {
   const { evenement: ev, conversation: conv } = a;
   const c = ev.conversation;
@@ -136,8 +143,33 @@ export function assemblerLecture(a: {
     sujetRef: t.sujetRef,
     at: t.at.getTime(),
   }));
+  const candidates = a.activites?.candidates ?? [];
+  const partagee = candidates.length > 1;
+  const nomDe = (id: string | undefined) =>
+    candidates.find((x) => x.id === id)?.nom ?? null;
   const ctx = contexteLecture<SujetLu, TacheLue>({
-    compte: a.compte,
+    compte: candidates.length
+      ? {
+          ...a.compte,
+          activites: candidates.map((x) => ({
+            nom: x.nom,
+            dossiers: x.dossiers.map((d) => d.nom),
+            instructions: x.instructions,
+          })),
+        }
+      : a.compte,
+    ...(partagee && a.activites
+      ? {
+          indicesActivite: {
+            // Un contact de deux activités de la boîte ne prouve rien.
+            contact:
+              a.activites.duContact.length === 1
+                ? nomDe(a.activites.duContact[0])
+                : null,
+            sujet: nomDe(a.activites.desSujets[0]),
+          },
+        }
+      : {}),
     conversation: {
       genre: c.genre,
       nom: aPlusieurs ? c.adresses.join(", ") : c.titre,
@@ -162,5 +194,5 @@ export function assemblerLecture(a: {
     })),
     at,
   });
-  return { ctx, depart, sujetActu, natureTenue, taches, candidats };
+  return { ctx, depart, sujetActu, natureTenue, taches, candidats, partagee };
 }

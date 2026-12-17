@@ -109,9 +109,28 @@ nature — celle du GROUPE, jugée sur son titre, sa taille et ce qui s'y dit : 
 actualite — de quoi le groupe parle en dernier, la chose retenue d'abord.
 contact — toujours null dans un groupe.`;
 
-/** Le message système d'une lecture : les cinq questions, et pour un groupe sa consigne à la suite. */
-export function consignesDeLecture(groupe: boolean): string {
-  return groupe
-    ? `${CONSIGNES_LECTURE}\n\n${CONSIGNE_GROUPE}`
-    : CONSIGNES_LECTURE;
+// LA CONSIGNE D'UNE BOÎTE PARTAGÉE (M36.6) — elle S'AJOUTE, comme celle d'un
+// groupe, quand la boîte du message sert plusieurs activités, et à ces
+// lectures seulement : une boîte qui sert une activité ne demande rien au
+// modèle, le code y range tout. Relvo y nomme l'activité d'après le CONTENU ;
+// les autres indices — le contact, les sujets précédents — lui sont donnés
+// comme des faits, et la règle de rangement du domaine tranche
+// (`@relvo/db`, `trancherActivite`).
+
+// prettier-ignore
+export const CONSIGNE_ACTIVITES = `CETTE BOÎTE SERT PLUSIEURS ACTIVITÉS du dirigeant, données avec le compte. Ce qui suit précise les règles ci-dessus, et prime sur elles.
+activite — le nom EXACT de l'une de ces activités : celle dont relèvent les nouveaux messages. Juge D'ABORD sur ce qu'ils disent — de quoi ils parlent, pour quelle entreprise, quel client, quel métier. Quand le contenu ne suffit pas, les FAITS ÉTABLIS départagent : l'activité dont relève l'interlocuteur, puis celle du dernier sujet de la conversation. Un contenu clair prime sur ces faits : le même interlocuteur peut écrire pour une autre activité. null seulement si ni le contenu ni un fait ne le dit : ne devine pas.
+dossier — à l'ouverture d'un sujet, un dossier de l'activité retenue, par son nom EXACT, jamais celui d'une autre ; sinon null.
+Les INSTRUCTIONS D'UNE ACTIVITÉ ne valent que pour ce qui relève d'elle : n'applique jamais celles d'une autre.`;
+
+/**
+ * Le message système d'une lecture : les cinq questions ; pour un groupe, sa
+ * consigne à la suite ; pour une boîte partagée, la sienne en dernier.
+ */
+export function consignesDeLecture(groupe: boolean, partagee = false): string {
+  return [
+    CONSIGNES_LECTURE,
+    ...(groupe ? [CONSIGNE_GROUPE] : []),
+    ...(partagee ? [CONSIGNE_ACTIVITES] : []),
+  ].join("\n\n");
 }

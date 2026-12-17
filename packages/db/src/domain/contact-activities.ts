@@ -12,7 +12,10 @@ import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 //   • RELVO POSE l'activité d'après la boîte où le contact écrit : une boîte
 //     qui sert une seule activité la lui donne. Vu sur deux boîtes d'activités
 //     différentes, il porte les deux. Relvo AJOUTE, il ne retire jamais ;
-//   • une boîte PARTAGÉE ne dit pas laquelle : rien n'est posé d'après elle ;
+//   • une boîte PARTAGÉE ne dit pas laquelle : rien n'est posé d'après elle.
+//     C'est LE RANGEMENT qui le dit alors (M36.6) : quand Relvo range le
+//     message d'un contact dans un sujet, sur preuve, le contact prend
+//     l'activité de ce sujet — et sert d'indice à la lecture suivante ;
 //   • LE DIRIGEANT CORRIGE : il donne le jeu entier, et sa version l'emporte —
 //     Relvo n'y touche plus, quoi qu'il arrive ensuite.
 // Toute écriture est journalisée.
@@ -114,34 +117,68 @@ export async function noterActiviteDuContact(
   });
   const [seule] = servies;
   if (servies.length !== 1 || !seule) return;
-
-  const contact = await tx.contact.findFirst({
-    where: { id: contactId },
-    select: {
-      activitiesCorrectedAt: true,
-      activities: {
-        where: { activityId: seule.activityId },
-        select: { id: true },
-      },
-    },
+  await poserActiviteDuContact(tx, contactId, seule.activityId, {
+    description: "D'après la boîte où il écrit.",
+    metadata: { channelId },
   });
-  if (!contact || contact.activitiesCorrectedAt || contact.activities.length) {
+}
+
+/**
+ * RELVO POSE l'activité d'un contact d'après LE SUJET où il vient de ranger
+ * son message (M36.6) — sur une boîte qui ne dit pas l'activité à elle seule.
+ * Mêmes réserves : rien si le dirigeant a corrigé ce contact, ou si le lien
+ * existe déjà.
+ */
+export async function noterActiviteDuContactParSujet(
+  tx: Tx,
+  contactId: string,
+  input: { activityId: string; subjectId: string },
+): Promise<void> {
+  await poserActiviteDuContact(tx, contactId, input.activityId, {
+    description: "D'après le sujet où son message est rangé.",
+    metadata: { subjectId: input.subjectId },
+  });
+}
+
+async function poserActiviteDuContact(
+  tx: Tx,
+  contactId: string,
+  activityId: string,
+  trace: { description: string; metadata: Record<string, string> },
+): Promise<void> {
+  const [contact, activite] = await Promise.all([
+    tx.contact.findFirst({
+      where: { id: contactId },
+      select: {
+        activitiesCorrectedAt: true,
+        activities: { where: { activityId }, select: { id: true } },
+      },
+    }),
+    tx.activity.findFirst({
+      where: { id: activityId },
+      select: { name: true },
+    }),
+  ]);
+  if (
+    !contact ||
+    !activite ||
+    contact.activitiesCorrectedAt ||
+    contact.activities.length
+  ) {
     return;
   }
   await tx.contactActivity.createMany({
-    data: [
-      { contactId, activityId: seule.activityId, source: Actor.ai },
-    ] as never,
+    data: [{ contactId, activityId, source: Actor.ai }] as never,
     skipDuplicates: true,
   });
   await logEvent(tx as Tx, {
     entityType: "system",
     entityId: contactId,
     eventType: EVENT_TYPES.contactActivitiesChanged,
-    title: `Contact rattaché à ${seule.activity.name}`,
-    description: "D'après la boîte où il écrit.",
+    title: `Contact rattaché à ${activite.name}`,
+    description: trace.description,
     actor: Actor.ai,
-    metadata: { ajoutee: seule.activityId, channelId },
+    metadata: { ajoutee: activityId, ...trace.metadata },
   });
 }
 

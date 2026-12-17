@@ -50,8 +50,10 @@ export type Lire = (a: {
   compte: string;
   /** L'appel assemblé — la partie fixe en tête, la variable à la fin. */
   contexte: ContexteLecture<unknown, unknown>["contexte"];
+  /** La boîte sert plusieurs activités : la sortie nomme celle des messages (M36.6). */
+  partagee?: boolean;
 }) => Promise<{
-  sortie: SortieLecture;
+  sortie: SortieLecture & { activite?: string | null };
   eur: number;
   jetons: Jetons;
   ms: number;

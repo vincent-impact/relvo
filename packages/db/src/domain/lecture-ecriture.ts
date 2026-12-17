@@ -30,7 +30,17 @@ import {
   splitFullName,
   trouverContactParNumero,
 } from "./contacts";
+import {
+  noterActiviteDuContact,
+  noterActiviteDuContactParSujet,
+} from "./contact-activities";
 import { completeContactByRelvo } from "./fiche-sujet";
+import {
+  dossierDansLActivite,
+  indicesDActivite,
+  trancherActivite,
+  type PreuveDActivite,
+} from "./rangement-activite";
 import {
   createSubject,
   reopenSubject,
@@ -65,7 +75,8 @@ import {
 //     conversation, le résumé du sujet.
 //
 // UN SEUL APPEL, UNE SEULE ÉCRITURE (M31.12) : tout ce que Relvo pose sur un
-// sujet s'écrit ici, de la même lecture — le dossier proposé à sa naissance, sa
+// sujet s'écrit ici, de la même lecture — son activité, tranchée par la règle
+// de rangement (`./rangement-activite`, M36.6), le dossier proposé à sa naissance, sa
 // priorité, l'attente d'un tiers, son résumé qui tient lieu de « où on en
 // est », et la fiche du contact. La prochaine étape et l'échéance ne
 // s'écrivent plus : elles se lisent des tâches ouvertes.
@@ -111,6 +122,11 @@ export const appliquerLectureSchema = z.object({
   designatedMessageIds: z.array(z.uuid()).max(200).nullable().optional(),
   /** La nature que la lecture pose ; null, celle que la conversation tient reste. */
   nature: z.enum(TriageNature).nullable(),
+  /**
+   * BOÎTE PARTAGÉE : l'activité que Relvo nomme en lisant les messages. Un
+   * indice parmi d'autres — la règle de rangement tranche (M36.6).
+   */
+  activite: z.string().trim().max(200).nullable().optional(),
   /** La continuité avec l'actualité est forte ; le lien cité l'accompagne. */
   forte: z.boolean(),
   lienActualite: preuve.nullable(),
@@ -234,6 +250,12 @@ export type AppliquerLectureResult = {
   attente: "posee" | "levee" | null;
   /** La fiche du contact : créée, et les champs que Relvo y a écrits. */
   contact: { id: string; created: boolean; fields: string[] } | null;
+  /**
+   * L'activité de ce qui est né de la lecture — un sujet ouvert, une tâche
+   * sans sujet — et la preuve qui a tranché. Null quand rien n'était à
+   * décider, ou pour un compte sans activité.
+   */
+  activite: { id: string; preuve: PreuveDActivite } | null;
   /** La série de « rien à faire » après cette lecture. */
   noiseStreak: number;
 };
@@ -316,6 +338,7 @@ export async function appliquerLecture(
       senderRaw: true,
       senderName: true,
       senderContactId: true,
+      channelId: true,
       createdAt: true,
       receivedAt: true,
       sentAt: true,
@@ -369,6 +392,7 @@ export async function appliquerLecture(
     status: SubjectStatus;
     contactIds: string[];
     waitingForReply: boolean;
+    activityId: string | null;
     opened: boolean;
   };
   let cible: Cible | null = null;
@@ -389,6 +413,7 @@ export async function appliquerLecture(
           status: true,
           contactIds: true,
           waitingForReply: true,
+          activityId: true,
         },
       })
     : null;
@@ -404,6 +429,26 @@ export async function appliquerLecture(
   );
   const r =
     tousRanges || (designes && aRanger.length === 0) ? null : data.rattachement;
+
+  // L'ACTIVITÉ de ce qui naît de ces messages (M36.6) — lue à la demande, une
+  // fois : un sujet qui s'ouvre, une tâche sans sujet. Ce que Relvo nomme est
+  // un indice : son champ, sinon l'activité en tête du chemin du dossier.
+  let rangement: ReturnType<typeof lireLeRangement> | null = null;
+  async function lireLeRangement() {
+    const indices = await indicesDActivite(db, {
+      conversationId: conversation.id,
+      messageIds: lus.map((m) => m.id),
+    });
+    const chemin = r?.vers === "nouveau" ? r.folderName : null;
+    const choix = trancherActivite({
+      ...indices,
+      nommee:
+        data.activite || (chemin && /[›>/»]/.test(chemin) ? chemin : null),
+    });
+    return { indices, choix };
+  }
+  const leRangement = () => (rangement ??= lireLeRangement());
+  let activite: AppliquerLectureResult["activite"] = null;
   if (dejaRange) {
     cible = { ...dejaRange, summary: dejaRange.summary ?? "", opened: false };
   } else if (
@@ -428,15 +473,34 @@ export async function appliquerLecture(
         status: true,
         contactIds: true,
         waitingForReply: true,
+        activityId: true,
       },
     });
     if (existant) {
       cible = { ...existant, summary: existant.summary ?? "", opened: false };
     } else rattachementEcarte = true;
   } else if (r?.vers === "nouveau") {
-    const dossier = r.folderName
-      ? resoudreDossier(await loadFolderTree(db), r.folderName).dossier
-      : null;
+    const { indices, choix } = await leRangement();
+    // Dans une activité, le dossier se cherche parmi les siens ; sans
+    // activité, dans l'ancien arbre — « Général » ne range rien, un dossier
+    // retiré non plus.
+    let folderId: string | null = null;
+    if (choix) {
+      activite = { id: choix.activityId, preuve: choix.preuve };
+      folderId =
+        dossierDansLActivite(
+          indices.candidates.find((a) => a.id === choix.activityId)?.dossiers ??
+            [],
+          r.folderName,
+        )?.id ?? null;
+    } else if (r.folderName) {
+      const dossier = resoudreDossier(
+        await loadFolderTree(db),
+        r.folderName,
+      ).dossier;
+      folderId =
+        dossier && dossier.isActive && !dossier.isDefault ? dossier.id : null;
+    }
     const proche = r.procheDeId
       ? await db.subject.findFirst({
           where: {
@@ -450,9 +514,8 @@ export async function appliquerLecture(
     const cree = await createSubject(db, {
       title: r.title,
       summary,
-      // « Général » ne range rien, un dossier retiré non plus.
-      folderId:
-        dossier && dossier.isActive && !dossier.isDefault ? dossier.id : null,
+      folderId,
+      ...(choix ? { activityId: choix.activityId } : {}),
       contactIds: conversation.contactId ? [conversation.contactId] : [],
       sourceChannelId: conversation.channelId,
       createdByActor: Actor.ai,
@@ -480,6 +543,7 @@ export async function appliquerLecture(
       status: cree.status,
       contactIds: cree.contactIds,
       waitingForReply: false,
+      activityId: cree.activityId,
       opened: true,
     };
   }
@@ -659,6 +723,8 @@ export async function appliquerLecture(
   const unePersonne =
     conversation.type !== ConversationType.whatsapp_group &&
     conversation.participantsRaw.length < 2;
+  /** L'interlocuteur d'une conversation avec une personne, une fois sa fiche connue. */
+  let interlocuteur: string | null = null;
   if (unePersonne) {
     let contactId = conversation.contactId;
     let created = false;
@@ -712,14 +778,50 @@ export async function appliquerLecture(
             data: { contactIds: [...cible.contactIds, contactId] },
           });
         }
+        // Sa fiche n'existait pas à l'entrée du message : la boîte qui sert
+        // une seule activité la lui donne maintenant (M36.7).
+        await noterActiviteDuContact(db as Tx, contactId, entrant.channelId);
       }
     }
+    interlocuteur = contactId;
     if (contactId) {
       const complete = data.contact
         ? await completeContactByRelvo(db, contactId, data.contact)
         : null;
       if (created || complete) {
         contact = { id: contactId, created, fields: complete?.fields ?? [] };
+      }
+    }
+  }
+
+  // ── Le contact prend l'activité du sujet où son message est rangé (M36.6) :
+  //    quand la boîte ne la dit pas à elle seule, et sur preuve — jamais
+  //    d'après un rangement par défaut, qui ne prouve rien. ──
+  if (cible?.activityId && r && attachedMessageIds.length) {
+    const { indices, choix } = await leRangement();
+    const surPreuve = !cible.opened || (!!choix && choix.preuve !== "ordre");
+    if (
+      (indices.boite === "partagee" || indices.boite === "sans") &&
+      surPreuve
+    ) {
+      const auteurs = await db.message.findMany({
+        where: {
+          id: { in: attachedMessageIds },
+          direction: "incoming",
+          senderContactId: { not: null },
+        },
+        select: { senderContactId: true },
+      });
+      const contacts = new Set(
+        [interlocuteur, ...auteurs.map((m) => m.senderContactId)].filter(
+          (id): id is string => !!id,
+        ),
+      );
+      for (const id of contacts) {
+        await noterActiviteDuContactParSujet(db as Tx, id, {
+          activityId: cible.activityId,
+          subjectId: cible.id,
+        });
       }
     }
   }
@@ -803,8 +905,12 @@ export async function appliquerLecture(
           (attachedMessageIds.includes(sien.id) ||
             sien.subjectId === cible.id)));
     if (dansLeSujet) tachesDuSujet += 1;
+    // Une tâche sans sujet a l'activité que la règle de rangement tranche.
+    const sienne = dansLeSujet ? null : (await leRangement()).choix;
+    if (sienne) activite ??= { id: sienne.activityId, preuve: sienne.preuve };
     const task = await createTask(db, {
       subjectId: dansLeSujet ? cible!.id : null,
+      ...(sienne ? { activityId: sienne.activityId } : {}),
       messageId: (sien ?? messageDesTaches).id,
       title: t.title,
       sourceActor: Actor.ai,
@@ -950,6 +1056,14 @@ export async function appliquerLecture(
       priorityChanged,
       attente,
       contact,
+      // L'activité tranchée, sa preuve, et les faits que la règle avait en main.
+      activite: activite
+        ? {
+            ...activite,
+            duContact: (await leRangement()).indices.duContact,
+            desSujets: (await leRangement()).indices.desSujets,
+          }
+        : null,
       nature: data.nature,
       rienASur: data.rienASur,
       proposal: (data.proposal ?? null) as Prisma.InputJsonValue | null,
@@ -973,6 +1087,7 @@ export async function appliquerLecture(
     priorityChanged,
     attente,
     contact,
+    activite,
     noiseStreak,
   };
 }
