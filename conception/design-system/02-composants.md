@@ -326,6 +326,10 @@ s'enfonce — cerné tant que le sujet ne presse pas, plein et rouge quand il pr
 états, les mêmes étiquettes que sur sa ligne, et à droite depuis quand il est ouvert, ou sa
 durée s'il est terminé. « Nouveau » ne s'y montre pas : ouvrir la fiche, c'est l'avoir vu.
 
+**La fiche défilée garde l'essentiel en haut** (`subject/subject-body`) : une bande en verre —
+la flèche, l'intitulé en une ligne, le bouton des autres actions, puis les trois onglets, les
+mêmes. L'en-tête entier ne se touche plus tant qu'elle est là (`03-patterns`, « Le défilement »).
+
 **Ranger un sujet, c'est choisir parmi les dossiers de son activité** (`subject/ranger-le-sujet`).
 La pastille de tête ouvre la feuille « Ranger dans… » : le nom de l'activité et son point de
 couleur, puis ses dossiers en boutons radio (`shared/choix`, la carte de choix de toutes les

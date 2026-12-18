@@ -717,3 +717,12 @@ bout — ses messages sortent du sujet, rien n'est effacé — ; le bandeau nomm
 annule. `04` ne dit plus qu'on affecte « à un seul endroit ». Le corps de la fiche ne rend plus
 qu'un volet à la fois : React, en développement, réclamait une clé au volet qui se chargeait
 encore. Vérifié à l'écran : le balayage, le bandeau, l'annulation qui remet la conversation.
+
+### 2026-12-18 — M40.9 : la fiche défilée
+
+Quand les onglets de la fiche arrivent en haut de l'écran, une bande en verre s'y colle, d'après
+`F-Defile` : la flèche, l'intitulé en une ligne, le menu, et les trois onglets. Elle paraît là
+où les onglets passaient ; l'en-tête, dessous, ne se touche ni ne se voit. Un onglet court
+ouvert depuis la bande tient sous elle, et la page ne retrouve son en-tête qu'en revenant en
+haut. Vérifié à l'écran : la bande, un changement d'onglet depuis elle, son menu, le retour en
+haut ; la console est propre sur les trois onglets.

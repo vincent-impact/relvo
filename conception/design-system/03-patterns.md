@@ -158,6 +158,11 @@ maintien, pour la même raison.
   lui.
 - **Ce qui part avec la page** : l'en-tête, sur une liste et sur une fiche. Le haut de l'écran
   rend alors toute sa hauteur au contenu.
+- **Ce qui se réduit** : sur la fiche d'un sujet, l'en-tête parti laisse une bande en verre
+  collée en haut — le retour, l'intitulé sur une ligne, les autres actions, et les onglets
+  dessous. Elle paraît quand les onglets arrivent en haut, là où ils passaient : rien ne saute.
+  Un onglet ouvert depuis la bande commence sous elle, même court ; la page ne retrouve son
+  en-tête qu'en revenant en haut.
 - **Ce qui reste en haut** : l'en-tête d'une conversation et de l'échange avec Relvo, où l'on
   doit toujours savoir à qui l'on parle ; le fil défile entre lui et la zone de réponse, et
   reste lisible jusqu'à son dernier message quand la zone de réponse grandit.

@@ -1,5 +1,3 @@
-"use client";
-
 import { AddTask } from "@/components/subject/add-task";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import type { TaskItemData } from "@/lib/task-item-data";
@@ -15,8 +13,11 @@ import { cn } from "@/lib/utils";
 //   4. les TÂCHES : leur avancée en tête, « Ajouter une tâche » en première
 //      ligne, puis les tâches, la plus récente en tête — ce sont elles qui
 //      disent la suite, et chacune dit son contact.
-// La fiche ne porte aucune autre action de statut : terminer, jeter, supprimer
-// vivent dans les gestes de la page Sujets.
+//
+// Composant SERVEUR : il ne fait que disposer. Ce que la page lui passe — le
+// texte, le sujet proche, la fin — se pose ici, du côté où ces éléments sont
+// nés ; un composant client qui range parmi plusieurs enfants ce qui lui
+// arrive du serveur se voit réclamer une clé, en développement.
 
 export function InformationsPane({
   subjectId,

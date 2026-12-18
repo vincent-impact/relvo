@@ -14,6 +14,20 @@ import type { EtatDeSujet } from "@/lib/sujet-ligne";
 export const BOUTON_D_ENTETE =
   "verre grid size-11 flex-none place-items-center rounded-(--rayon-champ) text-encre transition-transform duration-(--dur-presse) active:translate-y-px";
 
+/** La flèche d'une fiche : l'écran repart vers la droite, la page d'avant dessous. */
+export function RetourDeFiche({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label="Retour"
+      className={BOUTON_D_ENTETE}
+      transitionTypes={[ECRAN_RETOUR]}
+    >
+      <ChevronLeft className="size-[22px]" strokeWidth={2.4} />
+    </Link>
+  );
+}
+
 export function FicheEntete({
   retour,
   action,
@@ -45,15 +59,7 @@ export function FicheEntete({
       style={{ paddingTop: "calc(max(env(safe-area-inset-top), 0px) + 14px)" }}
     >
       <div className="flex justify-between">
-        <Link
-          href={retour}
-          aria-label="Retour"
-          className={BOUTON_D_ENTETE}
-          // L'écran repart vers la droite, la page d'avant réapparaît dessous.
-          transitionTypes={[ECRAN_RETOUR]}
-        >
-          <ChevronLeft className="size-[22px]" strokeWidth={2.4} />
-        </Link>
+        <RetourDeFiche href={retour} />
         {action}
       </div>
 

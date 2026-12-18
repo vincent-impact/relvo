@@ -180,6 +180,20 @@ export default async function SujetPage({
     new Date(),
   );
 
+  // Les autres actions du sujet : dans l'en-tête, et dans l'en-tête réduit
+  // quand la fiche a défilé — un seul des deux se touche à la fois. Deux
+  // éléments, pas un seul posé deux fois : le même objet envoyé à deux
+  // endroits arrive au navigateur comme une référence, et React lui réclame
+  // une clé.
+  const menu = () => (
+    <FicheMenu
+      subjectId={subject.id}
+      titre={subject.title}
+      status={subject.status}
+      tachesOuvertes={tachesOuvertes}
+    />
+  );
+
   return (
     <>
       <AcknowledgeOnOpen subjectId={subject.id} />
@@ -187,6 +201,10 @@ export default async function SujetPage({
 
       <SubjectBody
         defaultTab={ongletDemande(tab)}
+        // Ce que l'en-tête réduit reprend, quand la fiche a défilé.
+        retour={backHref}
+        titre={subject.title}
+        menu={menu()}
         tasksCount={tachesOuvertes}
         conversationsCount={rows.length}
         conversationsHasNew={rows.some((r) => r.unreadCount > 0)}
@@ -242,15 +260,7 @@ export default async function SujetPage({
         header={
           <FicheEntete
             retour={backHref}
-            // « Fusionner avec… » : deux sujets que Relvo n'a pas rapprochés.
-            action={
-              <FicheMenu
-                subjectId={subject.id}
-                titre={subject.title}
-                status={subject.status}
-                tachesOuvertes={tachesOuvertes}
-              />
-            }
+            action={menu()}
             rangement={
               <FicheRangement
                 subjectId={subject.id}

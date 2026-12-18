@@ -287,6 +287,38 @@ describe("la feuille du bas", () => {
     expect(corps).toContain("{volets[tab]}");
   });
 
+  it("la fiche défilée : une bande en verre, l'en-tête réduit et les onglets", () => {
+    const corps = lire("src/components/subject/subject-body.tsx");
+    // collée sans hauteur, elle ne déplace rien ; elle ne paraît que défilée
+    expect(corps).toContain('<div className="sticky top-0 z-20 h-0">');
+    expect(corps).toMatch(/\{reduit \? \(\s*<div className="verre /);
+    // le retour, l'intitulé sur une ligne, les autres actions
+    expect(corps).toContain("<RetourDeFiche href={retour} />");
+    expect(corps).toMatch(/<h1 className="[^"]*truncate[^"]*text-\[17px\]/);
+    expect(corps).toContain("{menu}");
+    // les mêmes onglets, écrits une fois
+    expect(corps.match(/<SegTabs/g)).toHaveLength(1);
+    expect(corps.match(/\{rangee\(/g)).toHaveLength(2);
+    // sous la bande, l'en-tête ne se touche ni ne se voit
+    expect(corps).toContain(
+      '<div className={cn(reduit && "invisible")} inert={reduit}>',
+    );
+    // le repère porte son seuil : la hauteur de l'en-tête réduit
+    expect(corps).toContain("style={{ top: `calc(-1 * ${HAUT_REDUIT})` }}");
+    // un onglet court ouvert depuis la bande tient sous elle
+    expect(corps).toContain("aDefile ? { minHeight: VOLET_TENU }");
+    // la flèche de la fiche est écrite une fois, pour l'en-tête et sa réduction
+    const entete = lire("src/components/subject/fiche-entete.tsx");
+    expect(entete).toContain("export function RetourDeFiche(");
+    expect(entete.match(/transitionTypes=\{\[ECRAN_RETOUR\]\}/g)).toHaveLength(
+      1,
+    );
+    // le volet des tâches dispose côté serveur ce que la page lui passe
+    expect(lire("src/components/subject/informations-pane.tsx")).not.toContain(
+      '"use client"',
+    );
+  });
+
   it("« Nouveau sujet » est une feuille : un intitulé, des puces, aucun clavier d'office", () => {
     const feuille = lire("src/components/feed/nouveau-sujet.tsx");
     expect(feuille).toContain('side="bottom"');

@@ -28,7 +28,7 @@ sujet ne sert pas ».
 | M40.6 | **Le menu** : Renommer, Fusionner, Terminer le sujet, Mettre à la corbeille | `F-Menu` | 🟡 sur la branche — le bouton aux trois points ouvre une feuille au nom du sujet (`subject/fiche-menu.tsx`, `gestesDuMenu`) ; terminer et jeter passent par le crochet que le balayage emploie désormais aussi (`hooks/use-fin-de-sujet.ts`) ; renommer se fait dans la feuille, plus sur place ; « Fusionner avec… » quitte l'en-tête |
 | M40.7 | **Ranger** : la même liste que dans l'invite de création, limitée à l'activité du sujet ; changer d'activité reste possible | `F-Ranger` | 🟡 sur la branche — `subject/ranger-le-sujet.tsx` : les dossiers de l'activité du sujet en boutons radio, « Sans dossier » en tête, « Passer dans une autre activité » avec plusieurs activités ; la carte de choix sort de « Nouveau sujet » pour être commune (`shared/choix.tsx`) ; le bandeau annule (`sujetRange`) |
 | M40.8 | **Retirer une conversation du sujet** d'un balayage ; rien n'est effacé ; annulable | `F-Conversation-Retirer`, `F-Conversation-Retiree` | 🟡 sur la branche — la ligne d'une conversation se balaie vers la gauche (`SwipeRow`, fond gris « Retirer ») : `delierConversation`, le bandeau « Conversation retirée du sujet » et son nom, « Annuler » (`annulerDeliaison`) ; sur un sujet en cours seulement |
-| M40.9 | **La fiche défilée** : l'en-tête se réduit, les onglets restent | `F-Defile` | ⬜ |
+| M40.9 | **La fiche défilée** : l'en-tête se réduit, les onglets restent | `F-Defile` | 🟡 sur la branche — `subject/subject-body.tsx` : quand les onglets arrivent en haut (`usePasseLeHaut`), une bande en verre se colle — le retour, l'intitulé en une ligne, le menu, les onglets ; l'en-tête dessous est inerte et masqué ; un onglet court ouvert depuis la bande tient sous elle |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -82,6 +82,14 @@ sujet ne sert pas ».
 - **Ce que le modèle relit d'un sujet change** (M40.2) : le texte une fois au lieu de deux, celui
   de l'utilisateur quand il existe, et plus de « prochaine étape ». `eval:echange` est à
   rejouer avant la mise en production.
+- **La bande ne paraît qu'une fois l'en-tête parti** (M40.9) : entre les deux, la flèche a défilé
+  avec la page, comme sur les autres écrans (`03-patterns`). La planche ne montre que l'état
+  défilé.
+- **Deux menus, un seul qui se touche** (M40.9) : celui de l'en-tête et celui de la bande sont
+  le même composant posé deux fois ; l'en-tête est inerte tant que la bande est là.
+- **Le volet des tâches est rendu côté serveur** (M40.9), et le corps de la fiche ne rend qu'un
+  volet (M40.8) : React, en développement, réclamait une clé à ce qu'un composant client range
+  parmi plusieurs enfants quand cela lui arrive du serveur.
 - **Ce qui sort d'un sujet avec une tâche à faire ouvre un sujet** (M40.8) : c'est la règle du
   geste « délier » ; le bandeau le dit alors sous le nom de la conversation, ce que la planche
   ne montre pas. « Annuler » défait aussi ce sujet.
