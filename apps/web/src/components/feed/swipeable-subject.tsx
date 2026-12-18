@@ -264,15 +264,15 @@ export function SwipeableSubject({
         leaving ? "max-h-0 opacity-0" : "max-h-[600px]",
       )}
     >
-      {/* Pas de coins arrondis : la ligne vit dans UNE carte (ListPanel), qui
-          rogne les fonds de swipe — une ligne arrondie ferait une carte par
-          ligne et laisserait le vert et le rouge transparaître aux jonctions. */}
-      <div className="relative overflow-hidden">
+      {/* La ligne est en VERRE : au repos rien ne se pose derrière elle — un
+          fond de couleur se lirait à travers. Dès qu'elle glisse, elle devient
+          opaque et son fond d'action paraît, aux mêmes coins. */}
+      <div className="relative overflow-hidden rounded-(--rayon-ligne)">
         {/* Fond Valider (vert) : révélé en glissant à droite, libellé à gauche. */}
         <div
           className={cn(
             "absolute inset-0 flex items-center justify-start gap-2 bg-(--green-600) pl-6 text-white",
-            dir < 0 && "hidden",
+            dir <= 0 && "hidden",
           )}
         >
           <Check className="size-[22px]" strokeWidth={2.4} />
@@ -302,7 +302,10 @@ export function SwipeableSubject({
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
           onClick={onClick}
-          className="relative flow-root cursor-pointer touch-pan-y bg-white"
+          className={cn(
+            "relative flow-root cursor-pointer touch-pan-y",
+            dir !== 0 && "rounded-(--rayon-ligne) bg-white",
+          )}
         >
           {children}
         </div>

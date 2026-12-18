@@ -5,6 +5,8 @@ import {
   completeTask,
   createAttachment,
   createTask,
+  effacementDuSujet,
+  enrichSubjects,
   ignoreConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
@@ -421,6 +423,44 @@ describe("l'effacement des sujets fermés", () => {
       where: { id: ecarte.message.id },
     });
     expect(m.subjectId).toBeNull();
+  });
+
+  it("la date qu'une ligne annonce est celle où le nettoyage passe : ni avant, ni après", async () => {
+    const c = await compte();
+    const jete = await sujetSur(c, "Devis sans suite", 70);
+    await closeSubject(c.db, jete.subjectId);
+    await fermeDepuis(jete.subjectId, 29);
+    const termine = await sujetSur(c, "Commande livrée", 70);
+    await validateSubject(c.db, termine.subjectId);
+
+    const sujets = await prisma.subject.findMany({
+      where: { id: { in: [jete.subjectId, termine.subjectId] } },
+    });
+    const lignes = await enrichSubjects(c.db, sujets, NOW);
+    const de = (id: string) => lignes.find((l) => l.subject.id === id)!;
+
+    // Un sujet terminé ne s'efface jamais : il n'annonce rien.
+    expect(de(termine.subjectId).effaceLe).toBeNull();
+    expect(effacementDuSujet(de(termine.subjectId).subject)).toBeNull();
+
+    // Jeté il y a vingt-neuf jours : il lui reste un jour.
+    const effaceLe = de(jete.subjectId).effaceLe!;
+    expect(effaceLe.getTime() - NOW.getTime()).toBe(24 * 60 * 60 * 1000);
+    // La veille de cette date, le passage le laisse ; le lendemain, il l'emporte.
+    const veille = new Date(effaceLe.getTime() - 60_000);
+    const lendemain = new Date(effaceLe.getTime() + 60_000);
+    expect((await simulerLeNettoyage(c.db, veille)).sujetsFermes).toBe(0);
+    expect((await simulerLeNettoyage(c.db, lendemain)).sujetsFermes).toBe(1);
+  });
+
+  it("un sujet dit par où il est arrivé : la boîte de sa conversation, en court", async () => {
+    const c = await compte();
+    const s = await sujetSur(c, "Relance facture", 3);
+    const sujets = await prisma.subject.findMany({
+      where: { id: s.subjectId },
+    });
+    const [ligne] = await enrichSubjects(c.db, sujets, NOW);
+    expect(ligne!.boite).toMatch(/^[^@]+@$/);
   });
 
   it("ne touche ni un sujet fermé récemment, ni un sujet validé, ni un sujet rouvert", async () => {

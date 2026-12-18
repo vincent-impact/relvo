@@ -24,7 +24,7 @@ la construction des dossiers par M45.
 | M39.1  | **Une seule vue, la liste** ; la vue Dossiers et l'interrupteur disparaissent | `/fil?vue=` n'existe plus | 🟡 sur la branche — l'arbre, son glisser-déposer, l'ajout en fin de branche et l'interrupteur sont retirés ; `/dossiers` et `/memoire` retombent sur Sujets |
 | M39.2  | **Les pastilles d'activité** en tête ; la liste et les compteurs suivent ; masquées avec une seule activité | `W-Liste-Activite`, `W-Seule` | 🟡 sur la branche — `PastillesDActivite`, les règles dans `lib/sujets.ts` ; vérifié à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
 | M39.3  | **Trois cases En cours · Terminés · Corbeille**, des totaux | Les compteurs suivent l'activité et les filtres | 🟡 sur la branche — les cases de l'accueil deviennent une forme commune (`shared/cases.tsx`), la page Sujets passe au nouveau rendu : titre, cases, pastilles au défilement, « Ajouter un sujet » en première ligne ; l'activité et les filtres les feront suivre avec M39.2 et M39.5 |
-| M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | ⬜ |
+| M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | 🟡 sur la branche — `SubjectRow` récrite en verre, la même partout (page Sujets, fiche d'un dossier, recherche, échange) ; ses règles dans `lib/sujet-ligne.ts` ; le domaine donne à un sujet sa boîte et la date où la corbeille l'effacera (`effacementDuSujet`, la borne du nettoyage) ; le balayage accepte une ligne en verre |
 | M39.5  | **La recherche « Contact, sujet ou dossier »** et les **filtres** (contact, dossier, état) ; le filtre Dossier seulement quand une activité est choisie ; un dossier trouvé vient avec son activité | `W-Filtres*`, `W-Recherche*`, `W-Contact`, `W-Dossier` | ⬜ |
 | M39.6  | **Les gestes sur En cours** : à droite terminer, à gauche corbeille, annulables ; confirmation s'il reste des tâches, qui dit combien | `S-Geste-*` | ⬜ |
 | M39.7  | **Terminés** : remettre en cours ; supprimer pour de bon, toujours confirmé | `S-Termines*` | ⬜ — voir « Écarts » |
@@ -56,4 +56,19 @@ la construction des dossiers par M45.
   « Toutes ».
 - **Les pastilles d'activité sortent de l'écran avec le titre** quand la page défile (M39.2) :
   `S-Liste-Defile` ne montre que les trois pastilles d'état collées.
+- **Deux étiquettes d'état au plus sur une ligne** (M39.4), dans l'ordre Urgent · À terminer ? ·
+  En attente · Nouveau : `S-Formes` en montre deux au plus et ne dit pas ce qui se passe à
+  trois.
+- **« À terminer ? » suit la proposition de Relvo, la barre verte suit les tâches** (M39.4) : la
+  planche les montre ensemble (« toutes les tâches sont faites »), mais Relvo peut proposer de
+  terminer un sujet dont une tâche reste ouverte — l'étiquette paraît alors sans la barre verte.
+- **La boîte d'un sujet est celle de sa conversation la plus récente** (M39.4), en court :
+  « rh@ », « WhatsApp ». Un sujet créé à la main n'en a pas ; sans contact non plus, la ligne
+  n'écrit rien sous l'intitulé.
+- **« depuis aujourd'hui »** (M39.4) : la planche écrit « depuis ce matin » ; un sujet ouvert
+  l'après-midi dit « depuis aujourd'hui ». L'année s'écrit quand ce n'est plus la même.
+- **Les icônes de dossier restent celles du registre, pleines** (M39.4), comme sur la ligne
+  d'une tâche (M38.1) ; la planche les dessine au trait.
+- **Le dernier jour de la corbeille dit « effacé demain »** (M39.4) : c'est le passage du matin
+  suivant qui emporte le sujet. La planche ne montre que « effacé dans 3 j ».
 

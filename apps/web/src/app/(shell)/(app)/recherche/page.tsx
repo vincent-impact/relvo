@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import { enrichSubjects } from "@relvo/db";
 import { RelvoHeader } from "@/components/layout/relvo-header";
-import { ListPanel } from "@/components/shared/list-panel";
 import { Screen } from "@/components/layout/screen";
 import { SearchBar } from "@/components/search/search-bar";
 import { RowsSkeleton } from "@/components/shared/screen-skeletons";
-import { SubjectRow, toSubjectRowData } from "@/components/shared/subject-row";
+import {
+  ListeDeSujets,
+  SubjectRow,
+  toSubjectRowData,
+} from "@/components/shared/subject-row";
 import { getTenantDb } from "@/server/auth-context";
 
 // Recherche de SUJETS (M9.13, Direction B) — un seul champ dans le hero violet.
@@ -59,11 +62,11 @@ async function SearchResults({ query }: { query: string }) {
   }
 
   return (
-    <ListPanel className="mt-3">
+    <ListeDeSujets className="mx-4 mt-3">
       {rows.map((row) => (
         <SubjectRow key={row.id} data={row} />
       ))}
-    </ListPanel>
+    </ListeDeSujets>
   );
 }
 

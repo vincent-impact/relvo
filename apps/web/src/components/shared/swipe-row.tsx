@@ -36,6 +36,7 @@ export function SwipeRow({
   right,
   onTap,
   gele,
+  verre = false,
   children,
 }: {
   left?: SwipeAction;
@@ -43,6 +44,12 @@ export function SwipeRow({
   onTap?: () => void;
   /** Le geste est gelé (un glisser-déposer tient la ligne) : ni balayage, ni tap. */
   gele?: () => boolean;
+  /**
+   * La ligne est en VERRE (un sujet, M39.4) : au repos rien ne se pose
+   * derrière elle — un fond de couleur se lirait à travers — ; dès qu'elle
+   * glisse, elle devient opaque et son fond d'action paraît, aux mêmes coins.
+   */
+  verre?: boolean;
   children: React.ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -152,7 +159,12 @@ export function SwipeRow({
         leaving ? "max-h-0 opacity-0" : "max-h-[600px]",
       )}
     >
-      <div className="relative overflow-hidden">
+      <div
+        className={cn(
+          "relative overflow-hidden",
+          verre && "rounded-(--rayon-ligne)",
+        )}
+      >
         {/* ⚠️ Les deux fonds occupent le MÊME `inset-0` : sans masquage, celui
             rendu en dernier (le droit) recouvre l'autre en entier. On verrait
             alors sa couleur en glissant à GAUCHE, et son libellé — calé du côté
@@ -179,7 +191,7 @@ export function SwipeRow({
             className={cn(
               "absolute inset-0 flex items-center justify-start gap-2 pl-6 text-white",
               TONE_BG[right.tone],
-              dir < 0 && "hidden",
+              (dir < 0 || (verre && dir === 0)) && "hidden",
             )}
           >
             <right.icon className="size-[22px]" />
@@ -194,7 +206,12 @@ export function SwipeRow({
           onPointerMove={onPointerMove}
           onPointerUp={() => finish(false)}
           onPointerCancel={() => finish(true)}
-          className="relative flow-root touch-pan-y bg-white"
+          className={cn(
+            "relative flow-root touch-pan-y",
+            verre
+              ? dir !== 0 && "rounded-(--rayon-ligne) bg-white"
+              : "bg-white",
+          )}
         >
           {children}
         </div>

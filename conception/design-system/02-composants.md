@@ -79,15 +79,17 @@ petit bouton, la croix d'une pastille débordent de leur dessin.
 
 ## Les règles de composition qui ne se devinent pas
 
-**Une entité de liste est une LIGNE dans UNE carte, pas une carte par ligne.** Un sujet, une
+**Une entité de liste est une LIGNE dans UNE carte, pas une carte par ligne.** Une
 conversation, un contact se rendent en ligne, séparées par un filet, dans une carte
 blanche unique (`ListPanel`) posée sur le fond blanc de l'écran. Des cartes empilées avec leurs
 marges et leurs ombres divisent par deux le nombre d'éléments visibles à l'écran — sur un produit
 dont le travail est de *trier*, c'est le mauvais arbitrage. Une ligne pose `data-list-row` sur
-sa racine : c'est ce qui retire le filet de la dernière. **Une exception, voulue** : **une
+sa racine : c'est ce qui retire le filet de la dernière. **Deux exceptions, voulues** : **une
 tâche est une ligne en verre à elle seule** (`TaskItem`, planche
 `V-Tache-Formes`) : elle se coche, se glisse sur un jour, porte son liseré — une suite de
-tâches est une suite de lignes en verre (`ListeDeTaches`), jamais une carte autour.
+tâches est une suite de lignes en verre (`ListeDeTaches`), jamais une carte autour ; **un
+sujet aussi** (`SubjectRow`, planche `S-Formes`) : il se balaie, et sa tranche de couleur va
+d'un bord à l'autre de sa ligne.
 
 **Trois cases en tête de page sont des onglets, pas des indicateurs** (`shared/cases.tsx`,
 planches `V-Jour`, `S-Liste`). Chacune porte son pictogramme, son chiffre et son mot ; celle
@@ -178,14 +180,30 @@ ne portent jamais la couleur d'un domaine.
 
 **Les chiffres sont gros et condensés, le texte est fin.** Un indicateur, un horaire, un délai,
 un compte à droite d'une ligne sont en condensé gras ; un titre de ligne est en graisse normale,
-une explication en graisse fine. **La ligne de sujet se lit debout** — en voiture, sur un
-chantier : son titre est en 16 px, graisse 500, sur deux lignes au plus, son chiffre en 22 px,
-et elle ne porte **aucun résumé** ; reconnaître un sujet est son seul travail, le contexte vit
-sur la fiche. C'est ce qui permet de lire un écran debout : l'œil attrape
+une explication en graisse fine. C'est ce qui permet de lire un écran debout : l'œil attrape
 les chiffres d'abord. Un même chiffre n'est jamais rendu deux fois sur un écran.
 
-**Sur un sujet, « Urgent · » est en gras devant le titre, jamais en rouge** — le rouge
-brouillerait le code couleur des dossiers. Le rouge reste à ce qui est en retard.
+**La ligne d'un sujet est la même partout** (`SubjectRow`, `shared/subject-row.tsx`) — sur la
+page Sujets, dans la fiche d'un dossier, dans la recherche, dans l'échange. C'est une ligne en
+verre, et une suite de sujets est une suite de lignes séparées, jamais une carte autour
+(`ListeDeSujets`). Sa **tranche** gauche porte la couleur de son activité et, en blanc, l'icône
+de son dossier — la couleur seule quand il n'est rangé dans aucun. Elle écrit son intitulé en
+gras, puis d'où il vient : son contact et la boîte par où il est arrivé. À droite, ses
+**états**, en étiquettes pleines : Urgent, À terminer ?, En attente, Nouveau — deux au plus,
+dans cet ordre. Dessous, la **barre de ses tâches** avec leur compte, et depuis quand il est
+ouvert ; la barre passe au vert quand tout est fait. **Elle ne compte pas les messages et ne
+porte aucun résumé** : reconnaître un sujet est son seul travail, le contexte vit sur la
+fiche. Terminé, il est barré, sa tranche pâlit et il dit quand il l'a été ; à la corbeille, il
+est gris sans être barré et dit ce qu'il lui reste avant d'être effacé — la date que le
+nettoyage appliquera (`effacementDuSujet`), jamais un calcul de l'écran. Ses règles sont pures
+(`lib/sujet-ligne.ts`).
+
+**Une ligne en verre qui se balaie devient opaque le temps du geste** : au repos, rien ne se
+pose derrière elle — un fond de couleur se lirait à travers ; dès qu'elle glisse, elle est
+blanche et son fond d'action paraît, aux mêmes coins.
+
+**Sur un sujet, l'urgence est une étiquette rouge pleine, à droite** — la seule tache rouge de
+la ligne, et elle est rare. La tranche garde la couleur de l'activité.
 
 **L'état se lit à la forme avant la couleur.** Sur une tâche, urgent est une pastille pleine, en attente une
 pastille cerclée, en retard un horaire barré, fait une coche sur disque et un titre barré. La

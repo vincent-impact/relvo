@@ -106,6 +106,22 @@ function sujetAEffacer(horizon: Date): Prisma.SubjectWhereInput {
 }
 
 /**
+ * QUAND un sujet à la corbeille s'effacera : trente jours après y être entré —
+ * le passage du matin qui suit l'emporte. Rien pour un sujet en cours ou
+ * terminé, qui ne s'efface jamais. C'est la même borne que `sujetAEffacer` :
+ * ce que l'écran annonce est ce que le nettoyage fera.
+ */
+export function effacementDuSujet(sujet: {
+  status: SubjectStatus;
+  closedAt: Date | null;
+}): Date | null {
+  if (sujet.status !== SubjectStatus.closed || !sujet.closedAt) return null;
+  return new Date(
+    sujet.closedAt.getTime() + RETENTION_SANS_SUJET_JOURS * 86_400_000,
+  );
+}
+
+/**
  * Un message EXPIRÉ : daté d'avant l'horizon, porté par aucun sujet — ou par
  * un sujet qui s'efface au même passage —, sans pièce rangée dans un sujet qui
  * reste, et qui ne porte aucune tâche ouverte — sauf celle qui se retire au

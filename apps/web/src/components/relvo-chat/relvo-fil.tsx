@@ -14,6 +14,7 @@ import {
 import { CarteVivante } from "@/components/shared/carte-vivante";
 import { MessageBubble } from "@/components/shared/message-bubble";
 import {
+  ListeDeSujets,
   SubjectRow,
   type SubjectRowData,
 } from "@/components/shared/subject-row";
@@ -382,11 +383,11 @@ function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
 function Sujets({ sujets }: { sujets: SubjectRowData[] }) {
   if (sujets.length === 0) return null;
   return (
-    <SousCarte>
+    <ListeDeSujets className="mt-2.5">
       {sujets.map((a) => (
         <SubjectRow key={a.id} data={a} />
       ))}
-    </SousCarte>
+    </ListeDeSujets>
   );
 }
 

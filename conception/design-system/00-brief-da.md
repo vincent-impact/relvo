@@ -183,11 +183,10 @@ on perd « ce qui se détache, c'est Relvo ».
   seulement sur la priorité `urgent` — **la rareté est le signal** : une ou deux sujets sur
   vingt-quatre), **À faire** (tâches ouvertes), **En attente** (pastille cerclée : on attend un
   retour d'un tiers), **En retard** (une échéance dépassée, l'horaire barré en rouge).
-- **Priorité à deux valeurs** : `normal` / `urgent`. Sur un sujet, l'urgence se lit au mot et à la
-  graisse, jamais au rouge : la couleur d'une ligne de sujet est celle de son dossier.
-- **Le non-lu se compte sur la conversation et sur le sujet** : un sujet qui a reçu trois
-  messages a bougé, et elle porte le chiffre partout où elle se rend, en ligne comme en carte —
-  c'est ainsi qu'on le sait sans l'ouvrir.
+- **Priorité à deux valeurs** : `normal` / `urgent`. Sur un sujet, l'urgence est une étiquette
+  rouge pleine à droite de la ligne ; la tranche de la ligne garde la couleur de son activité.
+- **Le non-lu se compte sur la conversation** : la ligne d'un sujet ne compte pas les
+  messages — elle dit où en sont ses tâches.
 - **On n'ignore pas un sujet, on ignore une source** : une conversation est `active` ou
   `ignorée`. Les gestes suivent : sur une ligne de sujet, ← **Fermer** / → **Valider** ; sur une
   ligne de conversation, ← **Ignorer**. Rien n'est détruit, et le vocabulaire le dit.
@@ -225,7 +224,8 @@ voici les pièces **signature**, celles qui portent l'identité :
 - Le **ciel** du header, et l'accueil **sans ciel** : la date, un bonjour, trois cases chiffrées.
 
 **Les lignes et les cartes — réutilisées dans les écrans ET dans l'échange**
-- La **ligne de sujet** : bande de dossier, chemin du dossier, titre, qui attend quoi, depuis quand.
+- La **ligne de sujet** : tranche à la couleur de l'activité avec l'icône du dossier, titre,
+  contact et boîte, ses états à droite, la barre de ses tâches, depuis quand.
   **Le composant le plus important du produit.**
 - La **tâche** : présentation unique partout — horaire en condensé à gauche, titre, sujet, case
   ronde quand elle se coche.

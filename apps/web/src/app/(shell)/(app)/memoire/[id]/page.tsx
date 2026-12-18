@@ -28,7 +28,10 @@ import { FolderDescription } from "@/components/memoire/folder-description";
 import { FolderTree } from "@/components/memoire/folder-tree";
 import { InstructionList } from "@/components/memoire/instruction-list";
 import { TabsSkeleton } from "@/components/shared/screen-skeletons";
-import { toSubjectRowData } from "@/components/shared/subject-row";
+import {
+  ListeDeSujets,
+  toSubjectRowData,
+} from "@/components/shared/subject-row";
 import { SujetsRangeables } from "@/components/memoire/sujets-rangeables";
 import {
   Breadcrumb,
@@ -201,14 +204,17 @@ async function DossierTabs({
                       href={`/sujets/nouveau?dossier=${id}`}
                       label="Ajouter un sujet ici"
                     />
-                    {rows.length > 0 ? (
-                      // Glisser une ligne à droite : « Ranger » (M27.4).
+                  </ListPanel>
+                  {rows.length > 0 ? (
+                    // Une ligne en verre par sujet, sous l'ajout ; la glisser
+                    // à droite : « Ranger » (M27.4).
+                    <ListeDeSujets className="mx-4 mt-1.5">
                       <SujetsRangeables
                         rows={rows}
                         dossiers={memoire.folders.filter((f) => !f.isDefault)}
                       />
-                    ) : null}
-                  </ListPanel>
+                    </ListeDeSujets>
+                  ) : null}
                   {/* L'état vide guide, dans la voix de Relvo, quand c'est Relvo qui
                       remplit (02-composants) — sous la carte, jamais dedans. */}
                   {rows.length === 0 ? (

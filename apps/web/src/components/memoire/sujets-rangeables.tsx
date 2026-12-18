@@ -74,6 +74,7 @@ export function SujetsRangeables({
         <SwipeRow
           key={row.id}
           onTap={() => router.push(`/sujets/${row.id}`)}
+          verre
           right={{
             label: "Ranger",
             icon: Folder,

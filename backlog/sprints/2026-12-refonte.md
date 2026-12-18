@@ -561,3 +561,15 @@ montre avec une seule activité (`W-Seule`). Le fil des sujets porte les activit
 chaque ligne la sienne. Ce qu'on regarde tient dans l'adresse. Cinq tests de plus. Vérifié à
 l'écran avec trois activités d'essai sur la démo locale, posées par le domaine.
 
+### 2026-12-18 — M39.4 : la ligne d'un sujet
+
+`SubjectRow` récrite d'après `S-Formes` : une ligne en verre, la tranche à la couleur de
+l'activité avec l'icône du dossier, le contact et la boîte, les états à droite, la barre des
+tâches et la date d'ouverture ; terminé, barré et daté ; à la corbeille, les jours qui restent.
+Plus de compteur de messages. La même ligne sert la page Sujets, la fiche d'un dossier, la
+recherche et l'échange — partout en lignes séparées, sans carte autour. Le domaine donne à un
+sujet sa boîte et sa date d'effacement, par la borne même du nettoyage. Le balayage accepte
+une ligne en verre ; ses fonds et sa confirmation restent ceux d'avant jusqu'à M39.6. Vingt-cinq
+tests de plus. Vérifié à l'écran sur En cours et Terminés ; la corbeille de la démo est vide,
+sa ligne est tenue par les tests et se verra avec M39.8.
+

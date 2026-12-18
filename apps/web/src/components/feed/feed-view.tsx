@@ -15,13 +15,13 @@ import {
   LigneAjouterContenu,
   ligneAjouterClasses,
 } from "@/components/shared/ligne-ajouter";
-import { ListPanel } from "@/components/shared/list-panel";
 import {
   RELVO_LINK,
   RelvoBlock,
   RelvoSentence,
 } from "@/components/shared/relvo-block";
 import {
+  ListeDeSujets,
   SubjectRow,
   type SubjectRowData,
 } from "@/components/shared/subject-row";
@@ -214,7 +214,9 @@ export function FeedView({
         ) : null}
       </div>
 
-      {liste.length > 0 ? <ListPanel>{liste.map(ligne)}</ListPanel> : null}
+      {liste.length > 0 ? (
+        <ListeDeSujets className="mx-4">{liste.map(ligne)}</ListeDeSujets>
+      ) : null}
     </>
   );
 }

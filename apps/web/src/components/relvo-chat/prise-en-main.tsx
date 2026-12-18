@@ -7,6 +7,7 @@ import {
 } from "@/components/shared/carte-vivante";
 import { RelvoBlock, RelvoSentence } from "@/components/shared/relvo-block";
 import {
+  ListeDeSujets,
   SubjectRow,
   type SubjectRowData,
 } from "@/components/shared/subject-row";
@@ -51,11 +52,11 @@ export function PriseEnMain({
         <RelvoBlock className="pb-2.5" label="Les sujets du moment">
           {phrase ? <RelvoSentence>{phrase}</RelvoSentence> : null}
           {sujets.length > 0 ? (
-            <div className="mt-2.5 overflow-hidden rounded-(--rayon-sous-carte) border border-(--filet) bg-white [&>*:last-child_[data-list-row]]:border-b-0 [&>[data-list-row]:last-child]:border-b-0">
+            <ListeDeSujets className="mt-2.5">
               {sujets.map((a) => (
                 <SubjectRow key={a.id} data={a} />
               ))}
-            </div>
+            </ListeDeSujets>
           ) : null}
           {sujets.length > 0 ? (
             <Link

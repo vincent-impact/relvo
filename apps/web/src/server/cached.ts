@@ -62,7 +62,7 @@ export const TENANT_DATA_TAG = "tenant-data";
 // v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3) ;
 // v24 = « En retard » sans coupe à cinquante (M38.7) ; v25 = le fil des sujets
 // porte les activités, et chaque ligne la sienne (M39.2).
-const CACHE_V = "v25";
+const CACHE_V = "v26";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 

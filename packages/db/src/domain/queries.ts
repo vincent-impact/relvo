@@ -13,6 +13,7 @@ import { contactDisplayName } from "./contacts";
 import { PAS_UNE_TRACE } from "./attachments";
 import { loadFolderTree, presentationDe } from "./folders";
 import { resolveReplyTargets } from "./brouillon";
+import { effacementDuSujet } from "./nettoyage";
 import { actionDeLaTache, type ActionDeTache } from "./tache-action";
 import { readTaskDecisions } from "./tasks";
 import { countUnsortedConversations } from "./conversations";
@@ -345,6 +346,13 @@ export async function resolveSourceConversations(
   return sources;
 }
 
+/** Une boîte, en court : « WhatsApp », ou le début de l'adresse (« rh@ »). */
+function boiteCourte(channel: { type: ChannelType; identifier: string }) {
+  return channel.type === ChannelType.email
+    ? `${channel.identifier.split("@")[0]}@`
+    : "WhatsApp";
+}
+
 /** Posée à la main, sans message d'origine : elle n'a aucune action (M38.2). */
 const estManuelle = (task: Pick<Task, "sourceActor" | "messageId">) =>
   task.sourceActor === Actor.user && !task.messageId;
@@ -557,11 +565,7 @@ export async function enrichTasks(
         ? ((origine.contactId ? nameById.get(origine.contactId) : null) ??
           origine.title)
         : null,
-      boite: origine
-        ? origine.channel.type === ChannelType.email
-          ? `${origine.channel.identifier.split("@")[0]}@`
-          : "WhatsApp"
-        : null,
+      boite: origine ? boiteCourte(origine.channel) : null,
       folderIcon: dossier?.icon ?? null,
       inFolder: (dossier?.chainIds.length ?? 0) > 0,
       contactName: s
@@ -621,6 +625,14 @@ export type EnrichedSubject = {
   folderIcon: string | null;
   /** La chaîne du dossier, Général exclu — ce qui fait répondre au filtre d'un père. */
   folderChainIds: string[];
+  /**
+   * Par où il est arrivé (M39.4) : « WhatsApp », ou la boîte e-mail en court
+   * (« rh@ ») — celle de sa conversation la plus récente. Rien pour un sujet
+   * sans conversation.
+   */
+  boite: string | null;
+  /** Quand il s'effacera, s'il est à la corbeille (`effacementDuSujet`). */
+  effaceLe: Date | null;
   /** Marqueur dérivé « Nouveau » : jamais ouvert, et frais (`estNouveau`). */
   isNew: boolean;
   /** Marqueur dérivé « a bougé » : nouveau, ou ses tâches ont changé en l'absence du dirigeant (`aBouge`). */
@@ -636,53 +648,81 @@ export async function enrichSubjects(
   const ids = subjects.map((s) => s.id);
   const contactIds = [...new Set(subjects.flatMap((s) => s.contactIds))];
 
-  const [contacts, tree, tasks, openActions, attachments, incoming, touchees] =
-    await Promise.all([
-      contactIds.length
-        ? db.contact.findMany({
-            where: { id: { in: contactIds } },
-            select: { id: true, firstName: true, lastName: true },
-          })
-        : Promise.resolve(
-            [] as { id: string; firstName: string | null; lastName: string }[],
-          ),
-      // L'arbre entier, d'un coup : la présentation d'un dossier remonte à
-      // son premier niveau (M23.4).
-      loadFolderTree(db),
-      db.task.findMany({
-        where: { subjectId: { in: ids }, status: { not: TaskStatus.deleted } },
-        select: { subjectId: true, status: true, sourceActor: true },
-      }),
-      db.action.findMany({
-        where: { subjectId: { in: ids }, status: ActionStatus.open },
-        select: { subjectId: true },
-      }),
-      // Les documents d'un sujet sont les pièces de SES MESSAGES, par
-      // référence : on lit le sujet du message, jamais la colonne recopiée
-      // sur la pièce, qui peut avoir dérivé.
-      db.attachment.findMany({
-        where: {
-          message: { is: { subjectId: { in: ids } } },
-          ...PAS_UNE_TRACE,
+  const [
+    contacts,
+    tree,
+    tasks,
+    openActions,
+    attachments,
+    incoming,
+    touchees,
+    liens,
+  ] = await Promise.all([
+    contactIds.length
+      ? db.contact.findMany({
+          where: { id: { in: contactIds } },
+          select: { id: true, firstName: true, lastName: true },
+        })
+      : Promise.resolve(
+          [] as { id: string; firstName: string | null; lastName: string }[],
+        ),
+    // L'arbre entier, d'un coup : la présentation d'un dossier remonte à
+    // son premier niveau (M23.4).
+    loadFolderTree(db),
+    db.task.findMany({
+      where: { subjectId: { in: ids }, status: { not: TaskStatus.deleted } },
+      select: { subjectId: true, status: true, sourceActor: true },
+    }),
+    db.action.findMany({
+      where: { subjectId: { in: ids }, status: ActionStatus.open },
+      select: { subjectId: true },
+    }),
+    // Les documents d'un sujet sont les pièces de SES MESSAGES, par
+    // référence : on lit le sujet du message, jamais la colonne recopiée
+    // sur la pièce, qui peut avoir dérivé.
+    db.attachment.findMany({
+      where: {
+        message: { is: { subjectId: { in: ids } } },
+        ...PAS_UNE_TRACE,
+      },
+      select: { message: { select: { subjectId: true } } },
+    }),
+    db.message.findMany({
+      where: { subjectId: { in: ids }, direction: MessageDirection.incoming },
+      select: { subjectId: true, receivedAt: true },
+    }),
+    // Ce qu'un AUTRE que le dirigeant a écrit sur les tâches du sujet — la
+    // dernière fois, par sujet : le journal porte l'acteur, la tâche non.
+    db.eventLog.groupBy({
+      by: ["subjectId"],
+      where: {
+        subjectId: { in: ids },
+        entityType: "task",
+        actor: { not: Actor.user },
+      },
+      _max: { createdAt: true },
+    }),
+    // Les conversations que chaque sujet porte, la plus récente d'abord : la
+    // première dit par où il est arrivé.
+    db.subjectConversation.findMany({
+      where: { subjectId: { in: ids } },
+      select: {
+        subjectId: true,
+        conversation: {
+          select: {
+            channel: { select: { type: true, identifier: true } },
+          },
         },
-        select: { message: { select: { subjectId: true } } },
-      }),
-      db.message.findMany({
-        where: { subjectId: { in: ids }, direction: MessageDirection.incoming },
-        select: { subjectId: true, receivedAt: true },
-      }),
-      // Ce qu'un AUTRE que le dirigeant a écrit sur les tâches du sujet — la
-      // dernière fois, par sujet : le journal porte l'acteur, la tâche non.
-      db.eventLog.groupBy({
-        by: ["subjectId"],
-        where: {
-          subjectId: { in: ids },
-          entityType: "task",
-          actor: { not: Actor.user },
-        },
-        _max: { createdAt: true },
-      }),
-    ]);
+      },
+      orderBy: { conversation: { lastMessageAt: "desc" } },
+    }),
+  ]);
+  const boiteDe = new Map<string, string>();
+  for (const l of liens) {
+    if (!boiteDe.has(l.subjectId)) {
+      boiteDe.set(l.subjectId, boiteCourte(l.conversation.channel));
+    }
+  }
   const toucheesLe = new Map(
     touchees.map((t) => [t.subjectId, t._max.createdAt ?? null]),
   );
@@ -725,6 +765,8 @@ export async function enrichSubjects(
       folderColor: folder?.color ?? null,
       folderIcon: folder?.icon ?? null,
       folderChainIds: folder?.chainIds ?? [],
+      boite: boiteDe.get(subject.id) ?? null,
+      effaceLe: effacementDuSujet(subject),
       isNew: estNouveau(subject, now),
       moved: aBouge(subject, toucheesLe.get(subject.id) ?? null, now),
     };

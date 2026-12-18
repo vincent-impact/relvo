@@ -81,6 +81,7 @@ export function SwipeableDoneSubject({
           })
         }
         gele={gele}
+        verre
         left={{
           // `keepOnAct` : la ligne revient en place, la confirmation prend le
           // relais — on ne fait jamais disparaître ce qu'on n'a pas encore détruit.

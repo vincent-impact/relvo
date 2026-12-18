@@ -1,20 +1,30 @@
 import Link from "next/link";
 import type { EnrichedSubject } from "@relvo/db";
-import { RelvoEtoile } from "@/components/layout/relvo-logo";
 import { folderVisual } from "@/lib/folders";
+import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
+import {
+  type EtatDeSujet,
+  MOT_ETAT_DE_SUJET,
+  effaceDans,
+  etatsDeLigne,
+  ouvertDepuis,
+  partFaite,
+  termineLe,
+} from "@/lib/sujet-ligne";
 import { cn } from "@/lib/utils";
 
-// SubjectRow — LA ligne de sujet, le composant le plus important du produit
-// (design-system/00-brief-da §7). Son anatomie, direction « Lettrage
-// d'artisan » : la BANDE de son domaine sur la tranche gauche, le nom du
-// domaine en capitales condensées de la même couleur, le titre (précédé de
-// « Urgent · » en GRAS quand la priorité l'est — l'état se lit au mot et à la
-// graisse, jamais au rouge, qui brouillerait le code couleur des dossiers), et
-// à droite un chiffre condensé (non-lus ou tâches) avec ce qu'on
-// attend dessous. Elle se lit DEBOUT, en voiture, sur un chantier (recette de
-// l'alpha, R15, proposition C tranchée puis ramenée d'un cran à l'usage) : le
-// titre en 18 px, graisse 500, sur deux lignes au plus — plus rien ne se coupe —, les chiffres en 22 px, et
-// PAS de résumé : le contexte vit sur la fiche, la ligne sert à reconnaître.
+// SubjectRow — LA ligne d'un sujet, partout la même (M39.4, planche
+// `S-Formes`). Une ligne en verre :
+//   • sa TRANCHE gauche porte la couleur de son activité, et l'icône de son
+//     dossier — rien quand il n'est rangé dans aucun dossier ;
+//   • son intitulé, puis « le contact · la boîte » ;
+//   • à droite, ses ÉTATS : Urgent, À terminer ?, En attente, Nouveau — deux
+//     au plus (`lib/sujet-ligne.ts`) ;
+//   • dessous, la barre de ses tâches avec leur compte, et depuis quand il est
+//     ouvert.
+// Terminé, il est barré et dit quand ; à la corbeille, il dit ce qu'il lui
+// reste. Elle ne compte plus les messages, et ne porte aucun résumé : le
+// contexte vit sur la fiche, la ligne sert à reconnaître.
 
 export type SubjectRowData = {
   id: string;
@@ -22,10 +32,10 @@ export type SubjectRowData = {
   title: string;
   /** Le résumé court — porté pour la fiche et l'échange, jamais écrit sur la ligne (R15). */
   summary?: string | null;
-  /** Les clés de logo du PREMIER NIVEAU du dossier (M23.4) — la bande. */
+  /** Les clés de logo du PREMIER NIVEAU du dossier (M23.4) — la tranche. */
   folderSlug?: string | null;
   folderName?: string | null;
-  /** Le chemin lisible (« Clients › Narbonne ») — ce que la ligne écrit. */
+  /** Le chemin lisible (« Clients › Narbonne »). */
   folderPath?: string | null;
   folderColor?: string | null;
   folderIcon?: string | null;
@@ -33,6 +43,15 @@ export type SubjectRowData = {
   folderChainIds?: string[];
   /** Son activité — ce que la pastille d'activité de la page Sujets filtre (M39.2). */
   activityId?: string | null;
+  /** Son premier contact, et la boîte par où il est arrivé (« rh@ », « WhatsApp »). */
+  contactName?: string | null;
+  boite?: string | null;
+  /** En cours, terminé, ou à la corbeille. */
+  status?: "open" | "validated" | "closed";
+  /** Quand il a été ouvert, terminé ou jeté, et quand la corbeille l'effacera (ISO). */
+  openedAt?: string;
+  closedAt?: string | null;
+  effaceLe?: string | null;
   urgent: boolean;
   /** Marqueur DÉRIVÉ « Nouveau » : jamais ouvert, et frais (domaine, `estNouveau`). */
   isNew: boolean;
@@ -45,8 +64,28 @@ export type SubjectRowData = {
   suggestionCount: number;
   unreadCount: number;
   waitingForReply: boolean;
-  /** Relvo suggère de valider le sujet ; le geste reste au swipe (05 §5.5). */
+  /** Relvo suggère de terminer le sujet ; le geste reste au balayage (05 §5.5). */
   resolutionSuggested: boolean;
+};
+
+/** Une suite de sujets : une ligne en verre chacun, jamais une carte autour. */
+export function ListeDeSujets({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>{children}</div>
+  );
+}
+
+const TEINTE_ETAT: Record<EtatDeSujet, string> = {
+  urgent: "bg-urgent text-white",
+  "a-terminer": "bg-fait-fond text-fait-texte",
+  attente: "bg-attente-fond text-attente-texte",
+  nouveau: "bg-relvo-pale text-relvo-texte",
 };
 
 export function SubjectRow({
@@ -55,104 +94,135 @@ export function SubjectRow({
   linkable = true,
 }: {
   data: SubjectRowData;
+  /** `done` : la ligne d'un sujet terminé ou à la corbeille. */
   tone?: "default" | "done";
-  /** false : le parent gère le tap/swipe (feed swipable) — pas de lien étiré. */
+  /** false : le parent gère le tap/swipe (liste balayable) — pas de lien étiré. */
   linkable?: boolean;
 }) {
-  const { color, text } = folderVisual({
+  const now = new Date();
+  const visuel = folderVisual({
     slug: data.folderSlug,
     color: data.folderColor,
     icon: data.folderIcon,
   });
-  const done = tone === "done";
-  const urgent = data.urgent && !done;
-  const isNew = data.isNew && !done;
-  // Ce que la colonne droite dit sous le chiffre : seulement l'EXCEPTION —
-  // Relvo qui parle (violet, signé) ou un tiers qu'on attend. L'état par
-  // défaut (« à vous », des tâches ouvertes) ne se nomme pas : sous sept lignes
-  // sur neuf, il n'était plus un signal mais du bruit.
-  const right: { kind: "relvo" | "neutre"; label: string } | null = done
+  const Icone = visuel.icon;
+  const dansUnDossier = (data.folderChainIds?.length ?? 0) > 0;
+  const corbeille = data.status === "closed";
+  const range = tone === "done" || data.status === "validated" || corbeille;
+  const etats = range ? [] : etatsDeLigne(data);
+  const provenance = [data.contactName, data.boite].filter(Boolean).join(" · ");
+  // Ce qu'un sujet rangé dit à droite : quand il a été terminé, ou ce qu'il
+  // lui reste à la corbeille — seulement si le nettoyage passe vraiment.
+  const sort = !range
     ? null
-    : data.resolutionSuggested
-      ? { kind: "relvo", label: "à terminer" }
-      : isNew
-        ? { kind: "relvo", label: "nouveau" }
-        : data.waitingForReply
-          ? { kind: "neutre", label: "attend" }
-          : null;
+    : corbeille
+      ? NETTOYAGE_ACTIF
+        ? effaceDans(data.effaceLe ?? null, now)
+        : null
+      : termineLe(data.closedAt ?? null, now);
+  const depuis =
+    !range && data.openedAt ? ouvertDepuis(data.openedAt, now) : null;
+  // Tout est fait : la barre passe au vert — c'est là que Relvo propose de terminer.
+  const tout = data.taskTotal > 0 && data.taskDone >= data.taskTotal;
+
   return (
     <article
       data-list-row
-      className={cn(
-        "relative flex min-h-[70px] items-center gap-3 border-b border-(--filet) py-2.5 pr-3.5 pl-3.5",
-        done && "bg-(--fond-enfonce)",
-      )}
+      className="verre relative overflow-hidden rounded-(--rayon-ligne) py-2.5 pr-3.5 pl-[52px] text-left"
     >
       <span
         aria-hidden
-        className={cn("bande-ligne", done && "opacity-40")}
-        // Plus large et plus haute que sur une ligne de dossier : la ligne de
-        // sujet est plus haute, la bande suit.
-        style={{ background: color, width: 8, height: 48 }}
-      />
+        className={cn(
+          "absolute inset-y-0 left-0 grid w-[38px] place-items-center text-white",
+          range && "opacity-45",
+        )}
+        style={{ background: visuel.color }}
+      >
+        {dansUnDossier ? <Icone className="size-[19px]" /> : null}
+      </span>
 
-      <div className="min-w-0 flex-1">
-        <div
-          className={cn(
-            "domaine truncate text-[12.5px] leading-4",
-            done && "opacity-60",
-          )}
-          style={{ color: text }}
-        >
-          {data.folderPath ??
-            data.folderName ??
-            data.folderSlug ??
-            "Sans dossier"}
-        </div>
-        <h3
-          className={cn(
-            "line-clamp-2 text-[16px] leading-5 font-medium text-noir",
-            done && "text-gris line-through",
-          )}
-        >
-          {urgent ? <span className="font-bold">Urgent · </span> : null}
-          {linkable ? (
-            <Link
-              href={`/sujets/${data.id}`}
-              className="after:absolute after:inset-0 after:content-['']"
-            >
-              {data.title}
-            </Link>
-          ) : (
-            data.title
-          )}
-        </h3>
-      </div>
-
-      <div className="flex flex-none flex-col items-end gap-0.5 text-right">
-        {data.unreadCount > 0 ? (
-          <span className="chiffre grid h-[26px] min-w-[26px] place-items-center rounded-full bg-relvo px-2 text-[14px] text-white">
-            {data.unreadCount}
-          </span>
-        ) : data.taskTotal > 0 && !done ? (
-          <span className="chiffre text-[22px] leading-[24px] text-noir">
-            {data.taskDone}/{data.taskTotal}
-          </span>
-        ) : null}
-        {right ? (
-          <span
+      <div className="flex items-start gap-2.5">
+        <div className="min-w-0 flex-1">
+          <h3
             className={cn(
-              "inline-flex items-center gap-1 text-[12.5px] leading-4",
-              right.kind === "relvo"
-                ? "font-medium text-relvo"
-                : "font-normal text-gris",
+              "text-[15px] leading-5 font-bold",
+              range ? "text-secondaire" : "text-encre",
+              range && !corbeille && "line-through",
             )}
           >
-            {right.kind === "relvo" ? <RelvoEtoile size={10} /> : null}
-            {right.label}
+            {linkable ? (
+              <Link
+                href={`/sujets/${data.id}`}
+                className="after:absolute after:inset-0 after:content-['']"
+              >
+                {data.title}
+              </Link>
+            ) : (
+              data.title
+            )}
+          </h3>
+          {provenance ? (
+            <p className="truncate text-[12px] leading-[18px] text-secondaire">
+              {provenance}
+            </p>
+          ) : null}
+        </div>
+
+        {etats.length > 0 ? (
+          <div className="flex flex-none flex-col items-end gap-1">
+            {etats.map((etat) => (
+              <span
+                key={etat}
+                className={cn(
+                  "flex h-[22px] items-center rounded-full px-[9px] text-[11.5px] font-extrabold whitespace-nowrap",
+                  TEINTE_ETAT[etat],
+                )}
+              >
+                {MOT_ETAT_DE_SUJET[etat]}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        {sort ? (
+          <span className="flex-none text-[12px] leading-5 text-secondaire">
+            {sort}
           </span>
         ) : null}
       </div>
+
+      {range ? null : (
+        <div className="mt-2 flex min-h-4 items-center justify-between gap-2">
+          {data.taskTotal > 0 ? (
+            <span
+              role="img"
+              aria-label={`${data.taskDone} tâche${data.taskDone > 1 ? "s" : ""} faite${data.taskDone > 1 ? "s" : ""} sur ${data.taskTotal}`}
+              className="flex items-center gap-2"
+            >
+              <span className="block h-[5px] w-[110px] rounded-full bg-relvo/18">
+                <span
+                  className={cn(
+                    "block h-[5px] rounded-full",
+                    tout ? "bg-fait" : "bg-relvo",
+                  )}
+                  style={{
+                    width: `${partFaite(data.taskDone, data.taskTotal)}%`,
+                  }}
+                />
+              </span>
+              <span className="chiffre text-[12px] leading-4 font-extrabold text-encre">
+                {data.taskDone}/{data.taskTotal}
+              </span>
+            </span>
+          ) : (
+            <span />
+          )}
+          {depuis ? (
+            <span className="flex-none text-[12px] leading-4 text-secondaire">
+              {depuis}
+            </span>
+          ) : null}
+        </div>
+      )}
     </article>
   );
 }
@@ -171,6 +241,12 @@ export function toSubjectRowData(e: EnrichedSubject): SubjectRowData {
     folderIcon: e.folderIcon,
     folderChainIds: e.folderChainIds,
     activityId: e.subject.activityId,
+    contactName: e.contactNames[0] ?? null,
+    boite: e.boite,
+    status: e.subject.status,
+    openedAt: e.subject.createdAt.toISOString(),
+    closedAt: e.subject.closedAt?.toISOString() ?? null,
+    effaceLe: e.effaceLe?.toISOString() ?? null,
     urgent: e.subject.priority === "urgent",
     isNew: e.isNew,
     moved: e.moved,
