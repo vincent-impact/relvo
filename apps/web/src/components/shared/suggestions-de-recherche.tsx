@@ -6,11 +6,12 @@ import { initialsFor } from "@/lib/display";
 import { folderVisual } from "@/lib/folders";
 import type { Suggestion } from "@/lib/sujets";
 
-// CE QUE LA RECHERCHE PROPOSE (M39.5, planches `W-Recherche`,
-// `W-Recherche-Dossier`) — une carte en verre sous le champ, pendant qu'on
-// tape : des dossiers, des contacts, des sujets. Chaque ligne dit ce qu'elle
-// est, à droite ; un dossier vient avec son activité, à sa couleur. Les règles
-// sont dans `lib/sujets.ts` (`suggestions`).
+// CE QUE LA RECHERCHE PROPOSE (M39.5, M41.3 ; planches `W-Recherche`,
+// `C-Recherche`) — une carte en verre sous le champ, pendant qu'on tape : des
+// dossiers, des contacts, des sujets. Chaque ligne dit ce qu'elle est, à
+// droite ; un dossier vient avec son activité, à sa couleur. La même carte
+// sur la page Sujets et sur la page Conversations ; les règles sont dans
+// `lib/sujets.ts` (`suggestions`).
 
 const TUILE =
   "grid size-[30px] flex-none place-items-center text-[11px] font-extrabold";
@@ -60,7 +61,7 @@ const genreDe = (s: Suggestion) =>
       ? "Contact"
       : "Sujet";
 
-export function SuggestionsDeSujets({
+export function SuggestionsDeRecherche({
   suggestions,
   onChoisir,
 }: {

@@ -293,18 +293,20 @@ export function suggestions(
   texte: string,
   matiere: {
     activites: readonly ActiviteDeSujets[];
-    contacts: readonly ContactDeSujets[];
+    contacts: readonly { id: string; name: string }[];
     sujets: readonly { id: string; title: string }[];
   },
+  /** L'ordre des genres : la page Conversations nomme les sujets avant les contacts. */
+  ordre: readonly Suggestion["genre"][] = ["dossier", "contact", "sujet"],
 ): Suggestion[] {
   const q = normaliser(texte);
   if (q.length < SUGGESTIONS_DES) return [];
   const dossiers = matiere.activites.flatMap((a) =>
     a.dossiers.map((d) => ({ ...d, activite: a })),
   );
-  return [
-    ...lesMeilleurs(dossiers, (d) => d.name, q).map(
-      (d): Suggestion => ({
+  const parGenre: Record<Suggestion["genre"], () => Suggestion[]> = {
+    dossier: () =>
+      lesMeilleurs(dossiers, (d) => d.name, q).map((d) => ({
         genre: "dossier",
         id: d.id,
         nom: d.name,
@@ -314,15 +316,21 @@ export function suggestions(
           name: d.activite.name,
           color: d.activite.color,
         },
-      }),
-    ),
-    ...lesMeilleurs(matiere.contacts, (c) => c.name, q).map(
-      (c): Suggestion => ({ genre: "contact", id: c.id, nom: c.name }),
-    ),
-    ...lesMeilleurs(matiere.sujets, (s) => s.title, q).map(
-      (s): Suggestion => ({ genre: "sujet", id: s.id, nom: s.title }),
-    ),
-  ];
+      })),
+    contact: () =>
+      lesMeilleurs(matiere.contacts, (c) => c.name, q).map((c) => ({
+        genre: "contact",
+        id: c.id,
+        nom: c.name,
+      })),
+    sujet: () =>
+      lesMeilleurs(matiere.sujets, (s) => s.title, q).map((s) => ({
+        genre: "sujet",
+        id: s.id,
+        nom: s.title,
+      })),
+  };
+  return ordre.flatMap((genre) => parGenre[genre]());
 }
 
 /**

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SuggestionsDeSujets } from "@/components/feed/suggestions-de-sujets";
+import { SuggestionsDeRecherche } from "@/components/shared/suggestions-de-recherche";
 import type { Suggestion } from "@/lib/sujets";
 
 // CE QUE LA RECHERCHE PROPOSE (M39.5, planches `W-Recherche`,
@@ -21,7 +21,7 @@ const propositions: Suggestion[] = [
 
 const carte = (liste: Suggestion[]) =>
   renderToStaticMarkup(
-    createElement(SuggestionsDeSujets, {
+    createElement(SuggestionsDeRecherche, {
       suggestions: liste,
       onChoisir: () => {},
     }),

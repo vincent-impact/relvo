@@ -1066,15 +1066,8 @@ export function ignoreOf(c: {
  */
 export async function listConversationItems(
   db: TenantDb,
-  opts: {
+  opts: CriteresDeConversations & {
     filter?: ConversationFilter;
-    channelType?: ChannelType;
-    /** La boîte par où elle est arrivée (M41.5) : une boîte reliée, ou WhatsApp. */
-    boite?: string;
-    /** La nature tenue ; à défaut celle du dernier avis (le sélecteur fin, M32.1). */
-    nature?: TriageNature;
-    /** Avec ou sans sujet en cours (le sélecteur fin). */
-    sujet?: PresenceDeSujet;
     cursor?: string;
     limit?: number;
   } = {},
@@ -1086,10 +1079,7 @@ export async function listConversationItems(
     where: {
       AND: [
         conversationFilterWhere(opts.filter ?? "unsorted"),
-        opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
-        opts.boite ? parBoite(opts.boite) : {},
-        opts.nature ? deNature(opts.nature) : {},
-        opts.sujet ? selonSujet(opts.sujet) : {},
+        ...(await bornesDe(db, opts)),
       ],
     },
     orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
@@ -1119,8 +1109,7 @@ function parBoite(boite: string): Prisma.ConversationWhereInput {
   if (boite === BOITE_WHATSAPP) {
     return { channel: { is: { type: ChannelType.whatsapp } } };
   }
-  // Un identifiant qui n'en est pas un ne trouve rien, il ne casse pas la page.
-  if (!z.uuid().safeParse(boite).success) return { id: { in: [] } };
+  if (!estUnId(boite)) return RIEN;
   return {
     OR: [{ channelId: boite }, { messages: { some: { channelId: boite } } }],
   };
@@ -1157,6 +1146,199 @@ export async function listBoitesDeConversations(
   ];
 }
 
+// ── La recherche de la page (M41.3) ─────────────────────────────────────────
+// On y cherche par contact, par sujet ou par dossier. Ce qu'on tape se compare
+// SANS CASSE NI ACCENT aux noms que le compte connaît — « nim » trouve
+// « Nîmes » — : les contacts à qui l'on parle, les sujets en cours qu'une
+// conversation nourrit, le dossier de ces sujets. Ce que la recherche
+// reconnaît se CHOISIT, et devient un filtre exact.
+
+/** Sans casse ni accent. */
+const sansAccent = (texte: string) =>
+  texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/** Ce que la recherche des conversations reconnaît. */
+export type MatiereDeRecherche = {
+  /** Les contacts à qui l'on parle : une conversation est la leur, ou les compte parmi ses participants. */
+  contacts: { id: string; name: string; company: string | null }[];
+  /** Les sujets en cours qu'une conversation nourrit, avec le nom de leur dossier. */
+  sujets: { id: string; title: string; folderName: string | null }[];
+};
+
+export async function matiereDeRecherche(
+  db: TenantDb,
+): Promise<MatiereDeRecherche> {
+  const [aPlusieurs, sujets] = await Promise.all([
+    db.conversation.findMany({
+      where: { contactIds: { isEmpty: false } },
+      select: { contactIds: true },
+    }),
+    db.subject.findMany({
+      where: { status: SubjectStatus.open, conversations: { some: {} } },
+      select: {
+        id: true,
+        title: true,
+        folder: { select: { name: true } },
+      },
+      orderBy: { openedAt: "desc" },
+    }),
+  ]);
+  const dansUnFil = [...new Set(aPlusieurs.flatMap((c) => c.contactIds))];
+  const contacts = await db.contact.findMany({
+    where: {
+      OR: [{ conversations: { some: {} } }, { id: { in: dansUnFil } }],
+    },
+    select: { id: true, firstName: true, lastName: true, company: true },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+  });
+  return {
+    contacts: contacts.map((c) => ({
+      id: c.id,
+      name: contactDisplayName(c),
+      company: c.company,
+    })),
+    sujets: sujets.map((s) => ({
+      id: s.id,
+      title: s.title,
+      folderName: s.folder?.name ?? null,
+    })),
+  };
+}
+
+/** Les conversations que ce texte trouve : par leur nom, leur contact, un sujet nourri ou son dossier. */
+async function parTexte(
+  db: TenantDb,
+  texte: string,
+): Promise<Prisma.ConversationWhereInput> {
+  const q = sansAccent(texte);
+  if (!q) return {};
+  const { contacts, sujets } = await matiereDeRecherche(db);
+  const porte = (nom: string | null) => !!nom && sansAccent(nom).includes(q);
+  const contactIds = contacts
+    .filter((c) => porte(c.name) || porte(c.company))
+    .map((c) => c.id);
+  const subjectIds = sujets
+    .filter((s) => porte(s.title) || porte(s.folderName))
+    .map((s) => s.id);
+  const brut = texte.trim();
+  return {
+    OR: [
+      // Le nom d'une conversation et l'adresse brute se lisent en base.
+      { title: { contains: brut, mode: "insensitive" } },
+      { interlocutorRaw: { contains: brut, mode: "insensitive" } },
+      ...(contactIds.length > 0
+        ? [
+            { contactId: { in: contactIds } },
+            { contactIds: { hasSome: contactIds } },
+          ]
+        : []),
+      ...(subjectIds.length > 0
+        ? [{ subjects: { some: { subjectId: { in: subjectIds } } } }]
+        : []),
+    ],
+  };
+}
+
+const estUnId = (id: string) => z.uuid().safeParse(id).success;
+/** Un identifiant qui n'en est pas un ne trouve rien, il ne casse pas la page. */
+const RIEN: Prisma.ConversationWhereInput = { id: { in: [] } };
+
+/** Ce qui borne la liste, au-delà de son rang : la même chose pour la liste et ses totaux. */
+export type CriteresDeConversations = {
+  channelType?: ChannelType;
+  /** La boîte par où elle est arrivée (M41.5) : une boîte reliée, ou WhatsApp. */
+  boite?: string;
+  /** La nature tenue ; à défaut celle du dernier avis. */
+  nature?: TriageNature;
+  /** Avec ou sans sujet en cours. */
+  sujet?: PresenceDeSujet;
+  /** Ce qu'on tape dans la recherche (M41.3). */
+  q?: string;
+  /** Avec ce contact : c'est sa conversation, ou il est d'un fil à plusieurs. */
+  contactId?: string;
+  /** Celles qui nourrissent ce sujet. */
+  subjectId?: string;
+  /** Celles qui nourrissent un sujet en cours de ce dossier. */
+  folderId?: string;
+};
+
+async function bornesDe(
+  db: TenantDb,
+  opts: CriteresDeConversations,
+): Promise<Prisma.ConversationWhereInput[]> {
+  const parId = (
+    id: string | undefined,
+    borne: (id: string) => Prisma.ConversationWhereInput,
+  ) => (id ? (estUnId(id) ? borne(id) : RIEN) : {});
+  return [
+    opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
+    opts.boite ? parBoite(opts.boite) : {},
+    opts.nature ? deNature(opts.nature) : {},
+    opts.sujet ? selonSujet(opts.sujet) : {},
+    opts.q ? await parTexte(db, opts.q) : {},
+    parId(opts.contactId, (id) => ({
+      OR: [{ contactId: id }, { contactIds: { has: id } }],
+    })),
+    parId(opts.subjectId, (id) => ({ subjects: { some: { subjectId: id } } })),
+    parId(opts.folderId, (id) => ({
+      subjects: {
+        some: {
+          subject: { is: { status: SubjectStatus.open, folderId: id } },
+        },
+      },
+    })),
+  ];
+}
+
+/**
+ * Le nom de ce qu'un filtre désigne — un contact, un sujet, un dossier —, ou
+ * `null` quand le compte ne l'a pas : la page ne pose pas un filtre qu'elle ne
+ * sait pas nommer.
+ */
+export async function nomsDesFiltres(
+  db: TenantDb,
+  ids: {
+    contact?: string | null;
+    sujet?: string | null;
+    dossier?: string | null;
+  },
+): Promise<{
+  contact: string | null;
+  sujet: string | null;
+  dossier: string | null;
+}> {
+  const id = (v?: string | null) => (v && estUnId(v) ? v : null);
+  const [contact, sujet, dossier] = await Promise.all([
+    id(ids.contact)
+      ? db.contact.findFirst({
+          where: { id: ids.contact! },
+          select: { firstName: true, lastName: true },
+        })
+      : null,
+    id(ids.sujet)
+      ? db.subject.findFirst({
+          where: { id: ids.sujet! },
+          select: { title: true },
+        })
+      : null,
+    id(ids.dossier)
+      ? db.folder.findFirst({
+          where: { id: ids.dossier! },
+          select: { name: true },
+        })
+      : null,
+  ]);
+  return {
+    contact: contact ? contactDisplayName(contact) : null,
+    sujet: sujet?.title ?? null,
+    dossier: dossier?.name ?? null,
+  };
+}
+
 /** Une conversation de cette nature : la nature tenue, sinon celle du dernier avis. */
 function deNature(nature: TriageNature): Prisma.ConversationWhereInput {
   return { OR: [{ nature }, { nature: null, triageNature: nature }] };
@@ -1190,19 +1372,9 @@ export type ConversationRangs = {
  */
 export async function getConversationRangs(
   db: TenantDb,
-  opts: {
-    channelType?: ChannelType;
-    boite?: string;
-    nature?: TriageNature;
-    sujet?: PresenceDeSujet;
-  } = {},
+  opts: CriteresDeConversations = {},
 ): Promise<ConversationRangs> {
-  const borne: Prisma.ConversationWhereInput[] = [
-    opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
-    opts.boite ? parBoite(opts.boite) : {},
-    opts.nature ? deNature(opts.nature) : {},
-    opts.sujet ? selonSujet(opts.sujet) : {},
-  ];
+  const borne = await bornesDe(db, opts);
   const compter = (filter: ConversationFilter) =>
     db.conversation.count({
       where: { AND: [conversationFilterWhere(filter), ...borne] },

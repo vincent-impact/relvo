@@ -755,3 +755,16 @@ et filtres — a ses règles dans `lib/conversations.ts`, lues par la page, la l
 défilement. Les trois cases restent jusqu'à M41.1 ; « Afficher » entrera alors dans la feuille.
 Vérifié à l'écran : la feuille, deux filtres posés, la liste et le compte qui suivent.
 
+### 2026-12-18 — M41.3 : la recherche des conversations
+
+La barre « Contact, sujet ou dossier » se pose à gauche du bouton des filtres, et la carte de ce
+qu'elle reconnaît est celle de la page Sujets, devenue commune
+(`shared/suggestions-de-recherche.tsx`) ; `suggestions` reçoit l'ordre des genres — ici
+dossier, sujet, contact, comme sur `C-Recherche`. La liste n'étant pas chargée en entier, c'est
+la base qui cherche : le texte part vers l'adresse après un court délai, et le domaine le
+compare sans casse ni accent aux contacts à qui l'on parle, aux sujets en cours qu'une
+conversation nourrit et à leur dossier (`matiereDeRecherche`, `parTexte`). Un choix devient un
+filtre exact, posé en pastille (`?contact=`, `?nourrit=`, `?dossier=`) ; la page ne pose que
+ce qu'elle sait nommer (`nomsDesFiltres`). Vérifié à l'écran : la carte pendant la frappe, un
+contact choisi, sa pastille, la liste et les totaux qui suivent.
+

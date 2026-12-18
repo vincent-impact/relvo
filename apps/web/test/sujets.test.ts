@@ -353,6 +353,18 @@ describe("ce que la recherche propose", () => {
       "sujet:Clés du local",
     ]);
   });
+
+  it("l'ordre des genres se choisit : la page Conversations nomme les sujets avant les contacts", () => {
+    expect(
+      suggestions("le", matiere, ["dossier", "sujet", "contact"]).map(
+        (s) => `${s.genre}:${s.nom}`,
+      ),
+    ).toEqual([
+      "sujet:Mariage Lefèvre",
+      "sujet:Clés du local",
+      "contact:Julie Lefèvre",
+    ]);
+  });
 });
 
 describe("ce qu'une liste vide dit", () => {

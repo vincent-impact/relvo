@@ -6,6 +6,9 @@ import {
   ConversationType,
   conversationIdentity,
   countUnsortedConversations,
+  createActivity,
+  createContact,
+  createFolderInActivity,
   createSubject,
   createTask,
   getConversationRangs,
@@ -16,6 +19,8 @@ import {
   listBoitesDeConversations,
   listConversationItems,
   markConversationRead,
+  matiereDeRecherche,
+  nomsDesFiltres,
   prisma,
   reactivateConversation,
   resolveConversation,
@@ -604,6 +609,121 @@ describe("le filtre par boîte (M41.5)", () => {
         .filter((b) => [emailChannel.id, homonyme.id].includes(b.id))
         .map((b) => b.mot),
     ).toEqual(["contact@boites.test", "contact@autre.test"]);
+  });
+});
+
+describe("la recherche de la page (M41.3)", () => {
+  it("par contact, par sujet ou par dossier, sans casse ni accent — et ce qu'elle reconnaît se choisit", async () => {
+    const { emailChannel, db } = await makeAccountWithChannels(
+      "contact@recherche.test",
+    );
+    const mail = async (externalId: string, senderRaw: string, objet: string) =>
+      (
+        await ingestInboundEmail(db, {
+          channelId: emailChannel.id,
+          externalId,
+          senderRaw,
+          recipients: ["contact@recherche.test"],
+          subjectLine: objet,
+          content: "Bonjour.",
+          receivedAt: new Date(),
+        })
+      ).message;
+    // Deux interlocuteurs ont leur fiche, la troisième n'en a pas.
+    await createContact(db, {
+      firstName: "Jérôme",
+      lastName: "Léger",
+      email: "jerome@nimes.test",
+    });
+    await createContact(db, {
+      firstName: "Paul",
+      lastName: "Roux",
+      email: "roux@plomberie.test",
+    });
+    const jerome = await mail("r-1", "jerome@nimes.test", "Bail");
+    const roux = await mail("r-2", "roux@plomberie.test", "Fuite");
+    const seule = await mail("r-3", "anna@ailleurs.test", "Salut");
+    const activite = await createActivity(db, {
+      name: "Le Comptoir",
+      color: "teal",
+    });
+    const dossier = await createFolderInActivity(db, {
+      activityId: activite.id,
+      name: "Clés et accès",
+    });
+    const sujet = await ouvrirSujetSurMessage(db, jerome.id, {
+      title: "Loyer de Nîmes",
+      folderId: dossier.id,
+    });
+    await ouvrirSujetSurMessage(db, roux.id, { title: "Fuite au sous-sol" });
+
+    const trouve = async (
+      criteres: Parameters<typeof listConversationItems>[1],
+    ) =>
+      (
+        await listConversationItems(db, { filter: "a_classer", ...criteres })
+      ).items
+        .map((c) => c.id)
+        .sort();
+
+    // Ce qu'on tape : le nom du contact, l'intitulé du sujet, le nom du dossier.
+    expect(await trouve({ q: "jerome" })).toEqual([jerome.conversationId]);
+    expect(await trouve({ q: "NIMES" })).toEqual([jerome.conversationId]);
+    expect(await trouve({ q: "cles" })).toEqual([jerome.conversationId]);
+    expect(await trouve({ q: "fuite" })).toEqual([roux.conversationId]);
+    expect(await trouve({ q: "introuvable" })).toEqual([]);
+    // Les totaux suivent la recherche, comme la liste.
+    expect((await getConversationRangs(db, { q: "jerome" })).aClasser).toBe(1);
+
+    // Ce que la recherche reconnaît : les contacts à qui l'on parle, les
+    // sujets en cours qu'une conversation nourrit, avec leur dossier.
+    const matiere = await matiereDeRecherche(db);
+    expect(matiere.contacts.map((c) => c.name).sort()).toEqual([
+      "Jérôme Léger",
+      "Paul Roux",
+    ]);
+    expect(matiere.sujets.map((s) => [s.title, s.folderName]).sort()).toEqual([
+      ["Fuite au sous-sol", null],
+      ["Loyer de Nîmes", "Clés et accès"],
+    ]);
+
+    // Un choix devient un filtre exact.
+    const leJerome = matiere.contacts.find((c) => c.name === "Jérôme Léger")!;
+    expect(await trouve({ contactId: leJerome.id })).toEqual([
+      jerome.conversationId,
+    ]);
+    expect(await trouve({ subjectId: sujet.id })).toEqual([
+      jerome.conversationId,
+    ]);
+    expect(await trouve({ folderId: dossier.id })).toEqual([
+      jerome.conversationId,
+    ]);
+    // Un identifiant qui n'en est pas un ne trouve rien, il ne casse rien.
+    expect(await trouve({ contactId: "ailleurs" })).toEqual([]);
+    expect(await trouve({ folderId: "ailleurs" })).toEqual([]);
+    // Sans rien, tout est là.
+    expect(await trouve({})).toEqual(
+      [jerome.conversationId, roux.conversationId, seule.conversationId].sort(),
+    );
+
+    // La page nomme ce qu'elle pose, et rien de ce que le compte n'a pas.
+    expect(
+      await nomsDesFiltres(db, {
+        contact: leJerome.id,
+        sujet: sujet.id,
+        dossier: dossier.id,
+      }),
+    ).toEqual({
+      contact: "Jérôme Léger",
+      sujet: "Loyer de Nîmes",
+      dossier: "Clés et accès",
+    });
+    expect(
+      await nomsDesFiltres(db, {
+        contact: "ailleurs",
+        sujet: "8f6f2a3e-3a0b-4c58-9f1d-0d0c7b1a2e11",
+      }),
+    ).toEqual({ contact: null, sujet: null, dossier: null });
   });
 });
 

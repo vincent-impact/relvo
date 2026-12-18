@@ -21,7 +21,7 @@ puces à la couleur de l'activité.
 | ----- | ---- | ---------- | ---- |
 | M41.1 | **Une seule liste** : toutes les conversations sauf les ignorées ; les cases disparaissent | `C-Liste`, `C-Defile` | ⬜ |
 | M41.2 | **La ligne** : à qui l'on parle, **par quelle boîte**, le dernier message ; la tâche qui attend ; les sujets nourris en puces à la couleur de l'activité | `C-Formes` | 🟡 sur la branche — `conversations/ligne-de-conversation.tsx`, règles dans `lib/conversation-row.ts` (`etiquettesDIgnoree`, `apercuDeLigne`) ; la tâche qui attend vient du domaine (`ConversationListItem.tache`) ; tenu par `conversation-ligne-rendu.test.ts` |
-| M41.3 | **La recherche de la page**, par contact, sujet ou dossier ; elle propose ce qu'elle reconnaît | `C-Recherche`, `C-Recherche-Dossier` | ⬜ |
+| M41.3 | **La recherche de la page**, par contact, sujet ou dossier ; elle propose ce qu'elle reconnaît | `C-Recherche`, `C-Recherche-Dossier` | 🟡 sur la branche — la barre et la carte de la page Sujets (`shared/suggestions-de-recherche.tsx`), l'ordre dossier, sujet, contact ; la base cherche, sans casse ni accent (`matiereDeRecherche`, `listConversationItems({ q, contactId, subjectId, folderId })`) ; un choix devient un filtre posé (`?contact=`, `?nourrit=`, `?dossier=`) ; la règle est dans `04 §8` |
 | M41.4 | **Les filtres** : Afficher (Tout, À traiter, Ignorées), **Boîte**, Nature, Sujet ; posés, ils s'affichent sous la recherche | `C-Filtres`, `C-Filtre-Actif`, `C-A-Traiter`, `C-Ignorees` | 🟡 sur la branche — `conversations/filtres-de-conversations.tsx` : Boîte, Nature, Sujet, posés en pastilles, comptés sur le bouton ; règles dans `lib/conversations.ts` ; les puces d'une feuille de filtres sont communes (`shared/recherche.tsx`). « Afficher » y entre avec M41.1, quand les cases disparaissent |
 | M41.5 | **Le filtre par boîte** : par adresse reliée, plus seulement par canal | Une conversation se retrouve par l'adresse où elle est arrivée | 🟡 sur la branche — dans le domaine : `listConversationItems({ boite })` lit les messages (`parBoite`), `listBoitesDeConversations` donne ce par quoi l'on filtre ; la règle est dans `04 §8` ; la feuille des filtres s'en sert (M41.4) |
 | M41.6 | **Les gestes** : ignorer (confirmation si un sujet s'en nourrit), classer, réactiver une ignorée ; annulables | `C-Geste-*` | ⬜ |
@@ -54,5 +54,11 @@ puces à la couleur de l'activité.
   restreindrait rien.
 - **L'adresse dit `?boite=`**, plus `?canal=` (M41.4) ; l'ancien `?canal=whatsapp` vaut encore la
   messagerie.
+- **Choisir un sujet proposé filtre la liste** (M41.3), il n'ouvre pas sa fiche comme sur la page
+  Sujets : ici on cherche des conversations, et la pastille dit « Sujet : … ».
+- **La recherche ne propose que les sujets en cours** qu'une conversation nourrit, et les
+  contacts à qui l'on parle (M41.3) — rien qui mènerait à une liste vide par construction.
+- **Ce qu'on tape part après un court délai** (M41.3) : la liste n'est pas chargée en entier,
+  c'est la base qui cherche.
 - **Un token de plus** (M41.2) : `--vous-fond` / `--vous-texte`, le bleu de « Ignorée par vous »,
   que le nouveau rendu n'avait pas.

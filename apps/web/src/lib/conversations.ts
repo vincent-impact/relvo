@@ -7,7 +7,8 @@ import type {
 import { NATURE_LABELS } from "@/lib/conversation-row";
 
 // CE QU'ON REGARDE SUR LA PAGE CONVERSATIONS — l'adresse le porte (`?filtre=`,
-// `?boite=`, `?nature=`, `?sujet=`) : la page est linkable, le retour arrière
+// `?boite=`, `?nature=`, `?sujet=`, et pour la recherche `?q=`, `?contact=`,
+// `?nourrit=`, `?dossier=`) : la page est linkable, le retour arrière
 // retrouve la même liste, et c'est la BASE qui filtre — jamais le navigateur
 // sur une liste tronquée par la pagination. Module pur : la page, la feuille
 // des filtres et l'action du défilement lisent les mêmes règles.
@@ -56,23 +57,49 @@ export type FiltresDeConversations = {
   boite: string | null;
   nature: NatureFiltree | null;
   sujet: PresenceDeSujet | null;
+  // Ce que la recherche a fait choisir (M41.3) — un identifiant chacun.
+  /** Avec ce contact. */
+  contact: string | null;
+  /** Celles qui nourrissent ce sujet. */
+  nourrit: string | null;
+  /** Celles qui nourrissent un sujet de ce dossier. */
+  dossier: string | null;
 };
 
 export const AUCUN_FILTRE: FiltresDeConversations = {
   boite: null,
   nature: null,
   sujet: null,
+  contact: null,
+  nourrit: null,
+  dossier: null,
+};
+
+/** Le nom de ce que la recherche a fait choisir — `null` : le compte ne l'a pas. */
+export type NomsDesFiltres = {
+  contact: string | null;
+  sujet: string | null;
+  dossier: string | null;
+};
+
+export const AUCUN_NOM: NomsDesFiltres = {
+  contact: null,
+  sujet: null,
+  dossier: null,
 };
 
 export type RegardSurConversations = {
   rang: RangDeConversations;
   filtres: FiltresDeConversations;
+  /** Ce qu'on tape dans la recherche. */
+  q: string;
 };
 
 /**
  * Ce que l'adresse demande, ramené à ce qui existe : un rang inconnu ouvre
- * « à traiter », une boîte que le compte n'a pas ne filtre rien. L'ancien
- * `?canal=whatsapp` vaut la messagerie.
+ * « à traiter », une boîte que le compte n'a pas ne filtre rien, et un
+ * contact, un sujet ou un dossier que la page ne sait pas nommer non plus.
+ * L'ancien `?canal=whatsapp` vaut la messagerie.
  */
 export function regardDemande(
   demande: {
@@ -81,8 +108,13 @@ export function regardDemande(
     canal?: string | null;
     nature?: string | null;
     sujet?: string | null;
+    q?: string | null;
+    contact?: string | null;
+    nourrit?: string | null;
+    dossier?: string | null;
   },
   boites: readonly BoiteDeConversations[],
+  noms: NomsDesFiltres = AUCUN_NOM,
 ): RegardSurConversations {
   const f = demande.filtre ?? "";
   const boite =
@@ -102,20 +134,38 @@ export function regardDemande(
         demande.sujet === "avec" || demande.sujet === "sans"
           ? demande.sujet
           : null,
+      contact: (noms.contact && demande.contact) || null,
+      nourrit: (noms.sujet && demande.nourrit) || null,
+      dossier: (noms.dossier && demande.dossier) || null,
     },
+    q: demande.q ?? "",
   };
 }
 
 /** Un filtre posé, tel qu'il se lit sous la recherche. */
 export type FiltrePose = { cle: keyof FiltresDeConversations; mot: string };
 
-/** Les filtres posés, dans l'ordre de la feuille — chacun se retire d'un toucher. */
+/**
+ * Les filtres posés — ce que la recherche a fait choisir, puis ceux de la
+ * feuille dans son ordre ; chacun se retire d'un toucher. Ce qu'on tape n'en
+ * est pas un.
+ */
 export function filtresPoses(
   f: FiltresDeConversations,
   boites: readonly BoiteDeConversations[],
+  noms: NomsDesFiltres = AUCUN_NOM,
 ): FiltrePose[] {
   const boite = boites.find((b) => b.id === f.boite);
   return [
+    ...(f.dossier && noms.dossier
+      ? [{ cle: "dossier" as const, mot: `Dossier : ${noms.dossier}` }]
+      : []),
+    ...(f.contact && noms.contact
+      ? [{ cle: "contact" as const, mot: `Contact : ${noms.contact}` }]
+      : []),
+    ...(f.nourrit && noms.sujet
+      ? [{ cle: "nourrit" as const, mot: `Sujet : ${noms.sujet}` }]
+      : []),
     ...(boite ? [{ cle: "boite" as const, mot: boite.mot }] : []),
     ...(f.nature
       ? [{ cle: "nature" as const, mot: motDeNature(f.nature) }]
@@ -132,13 +182,21 @@ export function criteresDe(regard: RegardSurConversations): {
   boite?: string;
   nature?: TriageNature;
   sujet?: PresenceDeSujet;
+  q?: string;
+  contactId?: string;
+  subjectId?: string;
+  folderId?: string;
 } {
-  const { boite, nature, sujet } = regard.filtres;
+  const { boite, nature, sujet, contact, nourrit, dossier } = regard.filtres;
   return {
     filter: RANGS[regard.rang],
     boite: boite ?? undefined,
     nature: nature ? NATURES[nature] : undefined,
     sujet: sujet ?? undefined,
+    q: regard.q.trim() || undefined,
+    contactId: contact ?? undefined,
+    subjectId: nourrit ?? undefined,
+    folderId: dossier ?? undefined,
   };
 }
 
@@ -147,13 +205,24 @@ export function adresseDesConversations(
   regard: RegardSurConversations,
 ): string {
   const q = new URLSearchParams({ filtre: regard.rang });
-  const { boite, nature, sujet } = regard.filtres;
+  const { boite, nature, sujet, contact, nourrit, dossier } = regard.filtres;
   if (boite) q.set("boite", boite);
   if (nature) q.set("nature", nature);
   if (sujet) q.set("sujet", sujet);
+  if (dossier) q.set("dossier", dossier);
+  if (contact) q.set("contact", contact);
+  if (nourrit) q.set("nourrit", nourrit);
+  if (regard.q.trim()) q.set("q", regard.q);
   return `/conversations?${q.toString()}`;
 }
 
 /** « 54 conversations », « 1 conversation », « Aucune conversation ». */
 export const compteDeConversations = (n: number) =>
   n === 0 ? "Aucune conversation" : `${n} conversation${n > 1 ? "s" : ""}`;
+
+/** Ce qu'on tape, ou un filtre : la liste n'est plus toute la liste. */
+export const listeRestreinte = (regard: RegardSurConversations) =>
+  regard.q.trim() !== "" || Object.values(regard.filtres).some(Boolean);
+
+/** Combien de temps après la dernière lettre la recherche part. */
+export const DELAI_DE_RECHERCHE_MS = 250;

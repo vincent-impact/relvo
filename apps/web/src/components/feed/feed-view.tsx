@@ -11,7 +11,7 @@ import {
 import { FiltresDeSujetsSheet } from "@/components/feed/filtres-de-sujets";
 import { NouveauSujet } from "@/components/feed/nouveau-sujet";
 import { PastillesDActivite } from "@/components/feed/pastilles-d-activite";
-import { SuggestionsDeSujets } from "@/components/feed/suggestions-de-sujets";
+import { SuggestionsDeRecherche } from "@/components/shared/suggestions-de-recherche";
 import { SwipeableSubject } from "@/components/feed/swipeable-subject";
 import { SwipeableDoneSubject } from "@/components/feed/swipeable-done-subject";
 import { HAUT_DES_PASTILLES } from "@/components/shared/cases";
@@ -306,7 +306,10 @@ export function FeedView({
       </div>
 
       <div className="flex flex-col px-4 pt-3">
-        <SuggestionsDeSujets suggestions={propositions} onChoisir={choisir} />
+        <SuggestionsDeRecherche
+          suggestions={propositions}
+          onChoisir={choisir}
+        />
 
         {restreinte ? (
           <p className="px-1 pb-2.5 text-[12px] leading-[18px] text-secondaire">

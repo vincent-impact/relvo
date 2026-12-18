@@ -295,7 +295,7 @@ describe("la feuille du bas", () => {
       "src/components/conversations/conversation-filters.tsx",
     );
     expect(regard).toContain("<PastilleFiltre");
-    expect(regard).toContain("<BoutonFiltres poses={poses.length}");
+    expect(regard).toContain("poses={poses.length}");
     expect(regard).toContain("{ scroll: false }");
     // la page, la liste et le défilement lisent les mêmes critères
     for (const lecteur of [
@@ -304,6 +304,25 @@ describe("la feuille du bas", () => {
     ]) {
       expect(lire(lecteur), lecteur).toContain("criteresDe(regard)");
     }
+  });
+
+  it("la recherche est la même sur la page Sujets et sur la page Conversations", () => {
+    const sujets = lire("src/components/feed/feed-view.tsx");
+    const conversations = lire(
+      "src/components/conversations/conversation-filters.tsx",
+    );
+    for (const page of [sujets, conversations]) {
+      // le même champ, les mêmes mots, la même carte de ce qu'elle reconnaît
+      expect(page).toContain("<BarreRecherche");
+      expect(page).toContain('placeholder="Contact, sujet ou dossier"');
+      expect(page).toContain("<SuggestionsDeRecherche");
+    }
+    // ce que la page Conversations reconnaît vient de la même règle
+    const page = lire("src/app/(shell)/(app)/conversations/page.tsx");
+    expect(page).toContain("suggestions(");
+    expect(page).toContain("matiereDeRecherche(db)");
+    // la base cherche : le texte part vers l'adresse après un délai
+    expect(conversations).toContain("DELAI_DE_RECHERCHE_MS");
   });
 
   it("une conversation se retire du sujet d'un balayage, et le bandeau la remet", () => {

@@ -386,6 +386,12 @@ personne, elle traverse les boîtes du compte : elle **porte** celle de son dern
 c'est elle que sa ligne nomme —, et elle **répond** à toutes quand on filtre par boîte. La
 messagerie se filtre d'un bloc, sans distinguer les numéros.
 
+**Une conversation se cherche par ce qu'elle touche** : le contact à qui l'on parle — le sien,
+ou l'un des participants d'un fil —, un sujet en cours qu'elle nourrit, le dossier de ce sujet.
+Ce qu'on tape se compare sans casse ni accent, et ce que la recherche reconnaît se choisit :
+le choix est exact, là où le texte ne fait que rapprocher. Un sujet terminé ou à la corbeille
+ne se propose pas.
+
 **Le rangement ne donne pas de sujet.** Un message entre sans sujet ; c'est la lecture qui dit,
 sur preuve, où il va (`05`) — par e-mail, avec une personne sur la messagerie, dans un groupe.
 
