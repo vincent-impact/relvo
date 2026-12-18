@@ -24,7 +24,7 @@ puces à la couleur de l'activité.
 | M41.3 | **La recherche de la page**, par contact, sujet ou dossier ; elle propose ce qu'elle reconnaît | `C-Recherche`, `C-Recherche-Dossier` | 🟡 sur la branche — la barre et la carte de la page Sujets (`shared/suggestions-de-recherche.tsx`), l'ordre dossier, sujet, contact ; la base cherche, sans casse ni accent (`matiereDeRecherche`, `listConversationItems({ q, contactId, subjectId, folderId })`) ; un choix devient un filtre posé (`?contact=`, `?nourrit=`, `?dossier=`) ; la règle est dans `04 §8` |
 | M41.4 | **Les filtres** : Afficher (Tout, À traiter, Ignorées), **Boîte**, Nature, Sujet ; posés, ils s'affichent sous la recherche | `C-Filtres`, `C-Filtre-Actif`, `C-A-Traiter`, `C-Ignorees` | 🟡 sur la branche — `conversations/filtres-de-conversations.tsx` : Boîte, Nature, Sujet, posés en pastilles, comptés sur le bouton ; règles dans `lib/conversations.ts` ; les puces d'une feuille de filtres sont communes (`shared/recherche.tsx`). « Afficher » y entre avec M41.1, quand les cases disparaissent |
 | M41.5 | **Le filtre par boîte** : par adresse reliée, plus seulement par canal | Une conversation se retrouve par l'adresse où elle est arrivée | 🟡 sur la branche — dans le domaine : `listConversationItems({ boite })` lit les messages (`parBoite`), `listBoitesDeConversations` donne ce par quoi l'on filtre ; la règle est dans `04 §8` ; la feuille des filtres s'en sert (M41.4) |
-| M41.6 | **Les gestes** : ignorer (confirmation si un sujet s'en nourrit), classer, réactiver une ignorée ; annulables | `C-Geste-*` | ⬜ |
+| M41.6 | **Les gestes** : ignorer (confirmation si un sujet s'en nourrit), classer, réactiver une ignorée ; annulables | `C-Geste-*` | 🟡 sur la branche — `conversations/conversation-list.tsx` : gris pour ignorer, violet pour classer et réactiver ; la confirmation est la feuille du bas commune, et sa phrase nomme les sujets (`coutDIgnorer`, `lib/conversations.ts`) ; le bandeau dit le geste, à qui, et l'annule par le geste inverse |
 | M41.7 | **Les états vides** : aucun résultat, rien à traiter | `C-Vide`, `C-Vide-Filtre` | ⬜ |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
@@ -67,5 +67,13 @@ puces à la couleur de l'activité.
   liens `a-classer`, `sans-sujet`, `suivies` y mènent.
 - **Taper dans la recherche quand la page a défilé la ramène sous la rangée collée** (M41.1) :
   c'est là que se lit ce qu'elle propose ; la planche ne dessine pas ce cas.
+- **Annuler une réactivation ignore de nouveau la conversation, par vous** (M41.6) : ce que Relvo
+  a relu en la réactivant reste importé, et elle n'est plus « ignorée par Relvo ». Quand la
+  relecture n'a pas tout retrouvé, le bandeau le dit et ne propose pas d'annuler.
+- **Annuler « Ignorer » est une réactivation** (M41.6) : le journal en garde la trace, et le
+  backoffice la compte parmi les réactivations.
+- **Au-delà de trois sujets, la confirmation compte les autres** (M41.6) : « … et 2 autres » ;
+  la planche n'en montre qu'un.
+- **« Classer » ne s'annule pas** (M41.6) : il mène à l'onglet Sujets, il ne change rien.
 - **Un token de plus** (M41.2) : `--vous-fond` / `--vous-texte`, le bleu de « Ignorée par vous »,
   que le nouveau rendu n'avait pas.

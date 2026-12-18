@@ -780,3 +780,13 @@ nue est la liste entière. La rangée de la recherche se colle en haut au défil
 qu'on y tape. Vérifié à l'écran : la liste, la page défilée, la feuille, « À traiter » et
 « Ignorées » posés, leur ligne de compte.
 
+### 2026-12-18 — M41.6 : les gestes de la liste
+
+Ignorer se découvre sur le gris, classer et réactiver sur le violet, comme sur les planches.
+L'ancienne boîte de dialogue part : la confirmation est la feuille du bas commune, elle ne
+s'ouvre que si un sujet en cours se nourrit de la conversation, et sa phrase le nomme
+(`coutDIgnorer`). Le geste fait, le bandeau dit lequel, à qui, et porte « Annuler » — le geste
+inverse ; la ligne n'est que masquée le temps du geste, et revient à sa place s'il est annulé ou
+n'aboutit pas. Vérifié à l'écran : ignorer et annuler, la feuille et « Garder la conversation »,
+classer, réactiver et annuler.
+

@@ -134,13 +134,15 @@ serveur.
 
 **Un geste se défait, il ne se confirme pas.** Ce qui vient d'être fait s'écrit dans le
 **bandeau** en haut de l'écran, et le bandeau porte de quoi revenir : « Annuler » après avoir
-rangé, délié, fusionné, glissé ; le geste inverse, du même balayage, dans la liste d'à côté.
+rangé, délié, fusionné, glissé, ignoré, réactivé ; le geste inverse, du même balayage, dans la
+liste d'à côté.
 Demander « êtes-vous sûr ? » avant chaque balayage apprendrait à répondre oui sans lire.
 
 **Une confirmation n'apparaît que si elle apprend quelque chose** : terminer un sujet dont des
 tâches restent à faire les ferait disparaître, alors le geste s'arrête et la confirmation en
-dit **le nombre** ; supprimer pour de bon se confirme aussi. Le reste du temps, le balayage ne
-coûte aucun toucher de plus.
+dit **le nombre** ; ignorer une conversation dont un sujet en cours se nourrit le priverait de
+ses messages, alors la confirmation **nomme** ce sujet ; supprimer pour de bon se confirme
+aussi. Le reste du temps, le balayage ne coûte aucun toucher de plus.
 
 **Le bandeau peut proposer la suite, sans l'imposer** : mettre un sujet à la corbeille propose
 d'ignorer aussi sa conversation. Ne rien faire vaut non.

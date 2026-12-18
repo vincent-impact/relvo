@@ -118,6 +118,7 @@ export const FloppyDisk = plein(P.FloppyDisk, "FloppyDisk");
 export const Trash = plein(P.Trash, "Trash");
 export const CheckCircle = plein(P.CheckCircle, "CheckCircle");
 export const EyeSlash = plein(P.EyeSlash, "EyeSlash");
+export const Eye = plein(P.Eye, "Eye");
 export const FolderOpen = plein(P.FolderOpen, "FolderOpen");
 export const ArrowBendUpLeft = plein(P.ArrowBendUpLeft, "ArrowBendUpLeft");
 

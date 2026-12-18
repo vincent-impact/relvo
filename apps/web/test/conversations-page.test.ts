@@ -5,6 +5,7 @@ import {
   NATURES_A_FILTRER,
   adresseDesConversations,
   compteDeConversations,
+  coutDIgnorer,
   criteresDe,
   filtresPoses,
   listeRestreinte,
@@ -254,5 +255,34 @@ describe("la recherche de la page (M41.3)", () => {
   it("la recherche attend la fin de la frappe, sans se faire attendre", () => {
     expect(DELAI_DE_RECHERCHE_MS).toBeGreaterThanOrEqual(150);
     expect(DELAI_DE_RECHERCHE_MS).toBeLessThanOrEqual(400);
+  });
+});
+
+describe("ce que coûte d'ignorer une conversation (M41.6)", () => {
+  const sujets = (...titres: string[]) => titres.map((title) => ({ title }));
+
+  it("aucun sujet ne s'en nourrit : le geste part sans question", () => {
+    expect(coutDIgnorer([])).toBeNull();
+  });
+
+  it("un sujet : la feuille le nomme, et dit que rien n'est supprimé", () => {
+    expect(coutDIgnorer(sujets("Ouverture Nîmes"))).toBe(
+      "Le sujet « Ouverture Nîmes » ne recevra plus ses messages. Rien n'est supprimé.",
+    );
+  });
+
+  it("plusieurs : tous nommés — au-delà de trois, les autres sont comptés", () => {
+    expect(coutDIgnorer(sujets("Bail", "Enseigne"))).toBe(
+      "Les sujets « Bail » et « Enseigne » ne recevront plus ses messages. Rien n'est supprimé.",
+    );
+    expect(coutDIgnorer(sujets("Bail", "Enseigne", "Travaux"))).toBe(
+      "Les sujets « Bail », « Enseigne » et « Travaux » ne recevront plus ses messages. Rien n'est supprimé.",
+    );
+    expect(coutDIgnorer(sujets("Bail", "Enseigne", "Travaux", "Devis"))).toBe(
+      "Les sujets « Bail », « Enseigne », « Travaux » et 1 autre ne recevront plus ses messages. Rien n'est supprimé.",
+    );
+    expect(
+      coutDIgnorer(sujets("Bail", "Enseigne", "Travaux", "Devis", "RIB")),
+    ).toContain("et 2 autres ne recevront plus");
   });
 });

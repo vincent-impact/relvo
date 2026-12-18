@@ -4,7 +4,7 @@ import type {
   PresenceDeSujet,
   TriageNature,
 } from "@relvo/db";
-import { NATURE_LABELS } from "@/lib/conversation-row";
+import { NATURE_LABELS, SUJETS_NOMMES } from "@/lib/conversation-row";
 
 // CE QU'ON REGARDE SUR LA PAGE CONVERSATIONS — l'adresse le porte (`?filtre=`,
 // `?boite=`, `?nature=`, `?sujet=`, et pour la recherche `?q=`, `?contact=`,
@@ -254,3 +254,29 @@ export const listeRestreinte = (regard: RegardSurConversations) =>
 
 /** Combien de temps après la dernière lettre la recherche part. */
 export const DELAI_DE_RECHERCHE_MS = 250;
+
+// LES GESTES (M41.6, planches `C-Geste-*`) : vers la gauche on ignore — ou,
+// quand on affiche les ignorées, on réactive — ; vers la droite on classe.
+
+/**
+ * Ce que coûte d'ignorer une conversation — `null` quand aucun sujet en cours
+ * ne s'en nourrit : le geste part alors sans question. Les sujets sont NOMMÉS,
+ * jamais « un ou plusieurs sujets » ; au-delà de ce qu'une ligne en nomme, on
+ * compte les autres.
+ */
+export function coutDIgnorer(
+  sujets: readonly { title: string }[],
+): string | null {
+  if (sujets.length === 0) return null;
+  const noms = sujets.slice(0, SUJETS_NOMMES).map((s) => `« ${s.title} »`);
+  const fin = "Rien n'est supprimé.";
+  if (sujets.length === 1) {
+    return `Le sujet ${noms[0]} ne recevra plus ses messages. ${fin}`;
+  }
+  const reste = sujets.length - noms.length;
+  const liste =
+    reste > 0
+      ? `${noms.join(", ")} et ${reste} autre${reste > 1 ? "s" : ""}`
+      : `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
+  return `Les sujets ${liste} ne recevront plus ses messages. ${fin}`;
+}

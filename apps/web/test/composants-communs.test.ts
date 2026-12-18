@@ -334,6 +334,33 @@ describe("la feuille du bas", () => {
     ).toContain("phraseDuCompte(total, afficher)");
   });
 
+  it("une conversation s'ignore, se réactive et se classe d'un balayage — et le bandeau annule", () => {
+    const liste = lire("src/components/conversations/conversation-list.tsx");
+    // la ligne commune, en verre : gris pour ignorer, violet pour le reste
+    expect(liste).toContain("<SwipeRow");
+    for (const [mot, ton] of [
+      ["Ignorer", "neutre"],
+      ["Réactiver", "brand"],
+      ["Classer", "brand"],
+    ]) {
+      expect(liste, mot).toMatch(
+        new RegExp(`label: "${mot}",\\s+icon: \\w+,\\s+tone: "${ton}"`),
+      );
+    }
+    // la confirmation est la feuille du bas commune, et seulement quand ça coûte
+    expect(liste).toContain("<FeuilleDeConfirmation");
+    expect(liste).not.toContain("AlertDialog");
+    expect(liste).toContain("coutDIgnorer(data.sujets)");
+    expect(liste).toContain('question="Ignorer cette conversation ?"');
+    expect(liste).toContain('garder="Garder la conversation"');
+    // chaque geste s'annonce, et s'annule par le geste inverse
+    expect(liste).toContain('label: "Annuler"');
+    expect(liste).toMatch(
+      /"Conversation ignorée", data\.title, \(\) =>\s+reactivateConversationAction\(data\.id\)/,
+    );
+    expect(liste).toMatch(/\(\) => ignoreConversationAction\(data\.id\),/);
+  });
+
   it("la recherche est la même sur la page Sujets et sur la page Conversations", () => {
     const sujets = lire("src/components/feed/feed-view.tsx");
     const conversations = lire(
