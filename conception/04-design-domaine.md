@@ -640,7 +640,9 @@ la fiche d'un dossier, en tapant le dossier dans le ciel de la fiche d'un sujet,
 crayon d'un dossier. Un tap range ; un toast annule.
 
 **La page Sujets est une liste, et une seule.** On y travaille, on n'y construit rien : les
-dossiers n'y forment pas un arbre, et rien ne s'y range en le déposant. Un sujet se range
+dossiers n'y forment pas un arbre, et rien ne s'y range en le déposant. Une activité choisie
+restreint la liste et ses trois compteurs à ses sujets ; ce qu'on regarde — l'activité, l'état
+— tient dans l'adresse, pour qu'on y revienne en quittant une fiche. Un sujet se range
 depuis sa fiche ; un dossier se construit depuis la sienne. **Un sujet que le dirigeant crée
 lui-même, il l'a vu** : il n'est ni nouveau, ni allumé.
 

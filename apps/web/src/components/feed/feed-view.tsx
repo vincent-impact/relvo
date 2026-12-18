@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   CasesDeSujets,
   PastillesDeSujets,
 } from "@/components/feed/cases-de-sujets";
+import { PastillesDActivite } from "@/components/feed/pastilles-d-activite";
 import { SwipeableSubject } from "@/components/feed/swipeable-subject";
 import { SwipeableDoneSubject } from "@/components/feed/swipeable-done-subject";
 import { HAUT_DES_PASTILLES } from "@/components/shared/cases";
@@ -26,10 +27,15 @@ import {
 } from "@/components/shared/subject-row";
 import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
 import {
+  type ActiviteDeSujets,
   type CaseDeSujets,
   type ListesDeSujets,
+  activiteRegardee,
+  adresseDesSujets,
   caseDemandee,
   compteursDesSujets,
+  deLActivite,
+  pastillesVisibles,
 } from "@/lib/sujets";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +45,10 @@ import { cn } from "@/lib/utils";
 // la corbeille d'un balayage. Tout est instantané côté client sur les lignes
 // déjà chargées — toutes : rien n'est coupé, et chaque case compte ce que sa
 // liste montre (`lib/sujets.ts`).
+//
+// En tête, les PASTILLES D'ACTIVITÉ (M39.2) : la liste et les trois compteurs
+// suivent celle qu'on choisit. Ce qu'on regarde — l'activité, la case — vit
+// dans l'adresse : revenir d'une fiche ramène au même endroit.
 //
 // Les cases sortent par le haut quand la page défile, et se réduisent en
 // pastilles collées — le même geste que sur l'accueil.
@@ -57,22 +67,35 @@ export function FeedView({
   ouverts,
   valides,
   fermes,
+  activites,
   hasChannels = true,
 }: {
   ouverts: SubjectRowData[];
   valides: SubjectRowData[];
   fermes: SubjectRowData[];
+  /** Les activités du compte, dans leur ordre. */
+  activites: ActiviteDeSujets[];
   /** Aucune boîte reliée : l'état vide mène à Canaux. */
   hasChannels?: boolean;
 }) {
+  // Ce qu'on regarde se lit de l'adresse, et s'y écrit sans recharger la
+  // page : tout est déjà là.
   const params = useSearchParams();
-  const [ouverte, setOuverte] = useState<CaseDeSujets>(() =>
-    caseDemandee(params.get("statut")),
-  );
+  const ouverte = caseDemandee(params.get("statut"));
+  const activite = activiteRegardee(params.get("activite"), activites);
+  const regarder = (
+    regard: Partial<{ ouverte: CaseDeSujets; activite: string | null }>,
+  ) =>
+    window.history.replaceState(
+      null,
+      "",
+      adresseDesSujets({ ouverte, activite, ...regard }),
+    );
+
   const listes: ListesDeSujets<SubjectRowData> = {
-    encours: ouverts,
-    termines: valides,
-    corbeille: fermes,
+    encours: deLActivite(ouverts, activite),
+    termines: deLActivite(valides, activite),
+    corbeille: deLActivite(fermes, activite),
   };
   const compteurs = compteursDesSujets(listes);
   const liste = listes[ouverte];
@@ -90,7 +113,7 @@ export function FeedView({
         zone.getBoundingClientRect().top +
         1;
     }
-    setOuverte(c);
+    regarder({ ouverte: c });
   }
 
   function ligne(row: SubjectRowData) {
@@ -131,7 +154,17 @@ export function FeedView({
         ) : null}
       </div>
 
-      <div className="relative px-5 pt-3.5" inert={reduit}>
+      <div
+        className="relative flex flex-col gap-3.5 px-5 pt-3.5"
+        inert={reduit}
+      >
+        {pastillesVisibles(activites) ? (
+          <PastillesDActivite
+            activites={activites}
+            choisie={activite}
+            onChoisir={(a) => regarder({ activite: a })}
+          />
+        ) : null}
         <CasesDeSujets
           ouverte={ouverte}
           onOuvrir={ouvrir}

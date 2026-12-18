@@ -31,6 +31,8 @@ export type SubjectRowData = {
   folderIcon?: string | null;
   /** La chaîne du dossier, Général exclu : la ligne répond au filtre d'un père. */
   folderChainIds?: string[];
+  /** Son activité — ce que la pastille d'activité de la page Sujets filtre (M39.2). */
+  activityId?: string | null;
   urgent: boolean;
   /** Marqueur DÉRIVÉ « Nouveau » : jamais ouvert, et frais (domaine, `estNouveau`). */
   isNew: boolean;
@@ -168,6 +170,7 @@ export function toSubjectRowData(e: EnrichedSubject): SubjectRowData {
     folderColor: e.folderColor,
     folderIcon: e.folderIcon,
     folderChainIds: e.folderChainIds,
+    activityId: e.subject.activityId,
     urgent: e.subject.priority === "urgent",
     isNew: e.isNew,
     moved: e.moved,

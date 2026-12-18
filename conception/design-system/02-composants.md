@@ -100,6 +100,14 @@ regarder — jamais une illustration. « À faire » et « En retard » disent d
 qu'elles montrent et dans quel ordre (`ListeAFaire`, `ListeEnRetard`) ; une longue liste
 montre ses premières tâches, puis un lien « N autres tâches… » qui la déplie.
 
+**Les pastilles d'activité choisissent ce que la page Sujets montre** (`PastillesDActivite`,
+planches `S-Liste`, `W-Liste-Activite`, `W-Seule`). Au-dessus des cases, « Toutes » puis une
+pastille par activité, une seule choisie : la liste et les trois compteurs la suivent. La
+pastille choisie est pleine — au violet de Relvo pour « Toutes », à la couleur de l'activité
+pour la sienne, son nom en blanc ; les autres sont en verre, un point à leur couleur. Elles
+défilent de côté quand elles ne tiennent pas, et **ne se montrent pas avec une seule
+activité** : il n'y a rien à choisir.
+
 **Quand la page défile, les trois cases se réduisent en pastilles** (planches
 `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup`, `S-Liste-Defile`) : le titre sort de l'écran, et les
 cases reviennent en trois pilules sur une bande de verre collée en haut — le chiffre et le mot

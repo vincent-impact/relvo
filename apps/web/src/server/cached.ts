@@ -4,6 +4,7 @@ import {
   countUnsortedConversations,
   enrichSubjects,
   enrichTasks,
+  listActivities,
   listSubjectsByStatus,
   getOverdueTasks,
   getUntriagedTasks,
@@ -15,6 +16,7 @@ import {
   type SubjectRowData,
   toSubjectRowData,
 } from "@/components/shared/subject-row";
+import type { ActiviteDeSujets } from "@/lib/sujets";
 import { type TaskItemData, toTaskItemData } from "@/lib/task-item-data";
 
 // Cache de données serveur (M9.19, point 3) — Vercel Data Cache, durable et
@@ -58,8 +60,9 @@ export const TENANT_DATA_TAG = "tenant-data";
 // v20 = TaskItemData (+ action : l'action unique d'une tâche, M38.2) ; v21 =
 // TaskItemData (+ folderIcon, inFolder, createdAt : la ligne d'une tâche, M38.1) ;
 // v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3) ;
-// v24 = « En retard » sans coupe à cinquante (M38.7).
-const CACHE_V = "v24";
+// v24 = « En retard » sans coupe à cinquante (M38.7) ; v25 = le fil des sujets
+// porte les activités, et chaque ligne la sienne (M39.2).
+const CACHE_V = "v25";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 
@@ -159,6 +162,8 @@ export type CachedFeed = {
   ouverts: SubjectRowData[];
   valides: SubjectRowData[];
   fermes: SubjectRowData[];
+  /** Les activités du compte, dans leur ordre : les pastilles de la page Sujets (M39.2). */
+  activites: ActiviteDeSujets[];
   /** Conversations actives dont le dernier message n'a pas de sujet (M6bis). */
   unsortedCount: number;
 };
@@ -168,13 +173,19 @@ export const cachedFilFeed = unstable_cache(
     const db = tenantDb(accountId);
     // TOUS les sujets, sans coupe (M28.1) : l'arbre de la vue Dossiers les
     // range tous, et l'indicateur dit le vrai nombre.
-    const [openSubjects, validatedSubjects, closedSubjects, unsortedCount] =
-      await Promise.all([
-        listSubjectsByStatus(db, "open"),
-        listSubjectsByStatus(db, "validated"),
-        listSubjectsByStatus(db, "closed"),
-        countUnsortedConversations(db),
-      ]);
+    const [
+      openSubjects,
+      validatedSubjects,
+      closedSubjects,
+      unsortedCount,
+      activites,
+    ] = await Promise.all([
+      listSubjectsByStatus(db, "open"),
+      listSubjectsByStatus(db, "validated"),
+      listSubjectsByStatus(db, "closed"),
+      countUnsortedConversations(db),
+      listActivities(db),
+    ]);
 
     // Un seul enrichSubjects pour les 3 paniers (6 requêtes batchées), redécoupé
     // par longueur (enrichSubjects préserve l'ordre), puis mappé en formes plates.
@@ -191,6 +202,11 @@ export const cachedFilFeed = unstable_cache(
       valides: rows.slice(openLen, openLen + validatedLen),
       fermes: rows.slice(openLen + validatedLen),
       unsortedCount,
+      activites: activites.map((a) => ({
+        id: a.id,
+        name: a.name,
+        color: a.color,
+      })),
     };
   },
   ["fil-feed", CACHE_V],

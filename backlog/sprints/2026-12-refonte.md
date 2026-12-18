@@ -553,3 +553,11 @@ qui ouvrent chacune sa liste, des pastilles collées quand la page défile, « A
 en première ligne de ce qui est en cours. Les règles sont pures (`lib/sujets.ts`), trois
 tests. Vérifié à l'écran sur la démo. Les lignes gardent leur ancienne forme jusqu'à M39.4.
 
+### 2026-12-18 — M39.2 : les pastilles d'activité
+
+En tête de la page Sujets, « Toutes » puis une pastille par activité, d'après `S-Liste` et
+`W-Liste-Activite` : la liste et les trois compteurs suivent celle qu'on choisit ; rien ne se
+montre avec une seule activité (`W-Seule`). Le fil des sujets porte les activités du compte et
+chaque ligne la sienne. Ce qu'on regarde tient dans l'adresse. Cinq tests de plus. Vérifié à
+l'écran avec trois activités d'essai sur la démo locale, posées par le domaine.
+

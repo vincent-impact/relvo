@@ -22,7 +22,7 @@ la construction des dossiers par M45.
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
 | M39.1  | **Une seule vue, la liste** ; la vue Dossiers et l'interrupteur disparaissent | `/fil?vue=` n'existe plus | 🟡 sur la branche — l'arbre, son glisser-déposer, l'ajout en fin de branche et l'interrupteur sont retirés ; `/dossiers` et `/memoire` retombent sur Sujets |
-| M39.2  | **Les pastilles d'activité** en tête ; la liste et les compteurs suivent ; masquées avec une seule activité | `W-Liste-Activite`, `W-Seule` | ⬜ |
+| M39.2  | **Les pastilles d'activité** en tête ; la liste et les compteurs suivent ; masquées avec une seule activité | `W-Liste-Activite`, `W-Seule` | 🟡 sur la branche — `PastillesDActivite`, les règles dans `lib/sujets.ts` ; vérifié à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
 | M39.3  | **Trois cases En cours · Terminés · Corbeille**, des totaux | Les compteurs suivent l'activité et les filtres | 🟡 sur la branche — les cases de l'accueil deviennent une forme commune (`shared/cases.tsx`), la page Sujets passe au nouveau rendu : titre, cases, pastilles au défilement, « Ajouter un sujet » en première ligne ; l'activité et les filtres les feront suivre avec M39.2 et M39.5 |
 | M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | ⬜ |
 | M39.5  | **La recherche « Contact, sujet ou dossier »** et les **filtres** (contact, dossier, état) ; le filtre Dossier seulement quand une activité est choisie ; un dossier trouvé vient avec son activité | `W-Filtres*`, `W-Recherche*`, `W-Contact`, `W-Dossier` | ⬜ |
@@ -51,4 +51,9 @@ la construction des dossiers par M45.
   place, sur décision du dirigeant.
 - **Entre M39.1 et M45, rien ne montre tous les dossiers d'un compte** : la fiche d'un dossier
   reste, on y arrive par un sujet. La page Activités (M45) reprend la construction.
+- **L'adresse garde ce qu'on regarde** (M39.2) : `?activite=` et `?statut=`, écrits sans
+  recharger la page. L'étude ne le dit pas ; sans cela, revenir d'une fiche ramènerait à
+  « Toutes ».
+- **Les pastilles d'activité sortent de l'écran avec le titre** quand la page défile (M39.2) :
+  `S-Liste-Defile` ne montre que les trois pastilles d'état collées.
 

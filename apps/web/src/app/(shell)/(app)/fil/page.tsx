@@ -14,10 +14,9 @@ import { cachedChannelCount, cachedFilFeed } from "@/server/cached";
 // servie depuis le cache serveur en formes plates.
 
 async function FilFeed({ accountId }: { accountId: string }) {
-  const [{ ouverts, valides, fermes }, channels] = await Promise.all([
-    cachedFilFeed(accountId),
-    cachedChannelCount(accountId),
-  ]);
+  const [{ ouverts, valides, fermes, activites }, channels] = await Promise.all(
+    [cachedFilFeed(accountId), cachedChannelCount(accountId)],
+  );
 
   return (
     <div className="apparait">
@@ -25,6 +24,7 @@ async function FilFeed({ accountId }: { accountId: string }) {
         ouverts={ouverts}
         valides={valides}
         fermes={fermes}
+        activites={activites}
         hasChannels={channels > 0}
       />
     </div>
