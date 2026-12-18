@@ -23,8 +23,14 @@
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
 > calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
 > d'une tâche (M38.9), le brief du matin et l'échange (M38.12). Restent M38.10, qui attend le
-> Bilan (M47), et M38.11, qui attend les parcours (M46) ; l'épique porte ses écarts, à rendre
-> au dirigeant avant M39. Le journal ci-dessous dit chaque
+> Bilan (M47), et M38.11, qui attend les parcours (M46) ; ses choix sont validés par le
+> dirigeant. **M39, Sujets, l'espace de travail, est construite** : une seule vue (M39.1), les
+> pastilles d'activité (M39.2), les trois cases (M39.3), la ligne d'un sujet (M39.4), la
+> recherche et les filtres (M39.5), les gestes sur « En cours » (M39.6), les terminés (M39.7),
+> la corbeille à trente jours (M39.8), « Nouveau sujet » (M39.9), les états vides (M39.10) ;
+> l'épique porte ses écarts, **à rendre au dirigeant avant M40** — deux sont à trancher : la
+> proposition d'ignorer la conversation sur le bandeau de la corbeille, et ce que comptent les
+> cases quand un filtre est posé. Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -77,6 +83,8 @@ Dans l'ordre où cela bloque :
 | La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
 | Les instructions qui valent partout, une fois « Général » disparu : en écrit-on de nouvelles, et où vivent-elles ? | M42 | la page de l'échange, l'invariant n° 42 |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
+| Le bandeau de la corbeille : « Annuler » seul, ou la proposition d'ignorer la conversation quand le sujet en porte une active | M39.6 | — construit en attendant : les deux, selon le cas |
+| Les compteurs des cases quand un filtre est posé : l'activité seule (planches) ou l'activité et les filtres (backlog de l'étude) | M39.3, M39.5 | — construit sur les planches |
 | Le choix de l'objet en répondant par e-mail à une personne | M42.5 | — |
 | La durée de conservation de l'historique des échanges | M43.3 | — |
 | La fiche d'un contact | M44.7 | — |
