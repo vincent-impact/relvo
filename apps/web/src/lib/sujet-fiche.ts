@@ -85,6 +85,26 @@ export function etatsDeFiche(sujet: {
   );
 }
 
+// ── Ce que Relvo propose (M40.4, planche `F-A-Terminer`) ──
+
+/**
+ * Relvo propose de terminer un sujet EN COURS quand TOUT est fait : sa
+ * proposition tient, et plus aucune tâche n'est ouverte. Une tâche ajoutée
+ * depuis la met en sommeil — la fiche ne dit pas « tout est fait » devant une
+ * tâche à faire.
+ */
+export function proposeDeTerminer(sujet: {
+  status: string;
+  resolutionSuggested: boolean;
+  tachesOuvertes: number;
+}): boolean {
+  return (
+    sujet.status === "open" &&
+    sujet.resolutionSuggested &&
+    sujet.tachesOuvertes === 0
+  );
+}
+
 // ── Les trois onglets (M40.3, planches `F-Taches`, `F-Conversations`, `F-Documents`) ──
 
 export type OngletDeFiche = "informations" | "conversations" | "documents";

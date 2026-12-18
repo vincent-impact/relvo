@@ -7,6 +7,7 @@ import {
   finDeFiche,
   ongletDemande,
   ongletsDeFiche,
+  proposeDeTerminer,
   nomDuRangement,
   provenanceDeFiche,
   rangementDeFiche,
@@ -247,5 +248,29 @@ describe("les trois onglets de la fiche", () => {
     expect(ongletDemande("documents")).toBe("documents");
     expect(ongletDemande("journal")).toBe("informations");
     expect(ongletDemande(undefined)).toBe("informations");
+  });
+});
+
+describe("Relvo propose de terminer", () => {
+  const sujet = {
+    status: "open",
+    resolutionSuggested: true,
+    tachesOuvertes: 0,
+  };
+
+  it("quand il l'a proposé et que tout est fait", () => {
+    expect(proposeDeTerminer(sujet)).toBe(true);
+  });
+
+  it("jamais devant une tâche à faire, ni sans proposition", () => {
+    expect(proposeDeTerminer({ ...sujet, tachesOuvertes: 1 })).toBe(false);
+    expect(proposeDeTerminer({ ...sujet, resolutionSuggested: false })).toBe(
+      false,
+    );
+  });
+
+  it("jamais sur un sujet terminé ou à la corbeille", () => {
+    expect(proposeDeTerminer({ ...sujet, status: "validated" })).toBe(false);
+    expect(proposeDeTerminer({ ...sujet, status: "closed" })).toBe(false);
   });
 });

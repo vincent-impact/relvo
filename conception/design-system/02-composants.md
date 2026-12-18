@@ -337,7 +337,14 @@ d'onglet pour le journal. **Tâches** : d'abord **le texte du sujet, un seul**
 ouvre la feuille « Ce que Relvo en dit », où ce qu'on écrit **remplace** son texte sur ce
 sujet, ce que la feuille dit sous le champ ; la carte est alors signée « Votre texte », et
 vider le champ rend la parole à Relvo. Un sujet sans texte invite à le décrire, d'une ligne
-« Ajouter ». Puis leur avancée en tête — le mot, la barre, « 2/5 » —,
+« Ajouter ». **Ce que Relvo propose a toujours la même forme** (`subject/fiche-propose`) : une
+phrase, puis deux gestes sur une ligne — celui qu'il propose en bouton plein, l'autre en lien.
+Quand tout est fait, il propose de **terminer**, à la suite de son texte : « Terminer le
+sujet », que le bandeau annule, ou « Pas encore », qui retire la proposition ; si le texte
+montré est celui de l'utilisateur, la proposition prend sa propre carte, signée « Relvo » — il
+ne parle pas dans le texte d'un autre. Un **sujet proche** a la sienne, sous le texte : « Ce
+sujet ressemble à « … ». », l'intitulé ouvrant l'autre sujet, puis « Fusionner » ou « Ce n'est
+pas lié ». Puis leur avancée en tête — le mot, la barre, « 2/5 » —,
 « Ajouter une tâche » en première ligne, puis les tâches, qui disent leur contact : le sujet,
 on y est. **Conversations** : « Ajouter une conversation » en première ligne, puis une ligne en
 verre par conversation — les initiales dans un disque violet pâle, le nom et le moment, la

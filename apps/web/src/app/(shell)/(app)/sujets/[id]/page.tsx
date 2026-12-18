@@ -25,7 +25,10 @@ import { InformationsPane } from "@/components/subject/informations-pane";
 import { SubjectBody } from "@/components/subject/subject-body";
 import { SubjectConversationsList } from "@/components/subject/subject-conversations-list";
 import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
-import { FusionnerAvec, ProcheDe } from "@/components/subject/sujets-proches";
+import {
+  FusionnerAvec,
+  SujetProche,
+} from "@/components/subject/sujets-proches";
 import { toConversationRowData } from "@/lib/conversation-row";
 import { couleurActivite } from "@/lib/activites";
 import { contactFullName, formatRelative } from "@/lib/display";
@@ -35,6 +38,7 @@ import {
   etatsDeFiche,
   finDeFiche,
   ongletDemande,
+  proposeDeTerminer,
   provenanceDeFiche,
   rangementDeFiche,
 } from "@/lib/sujet-fiche";
@@ -123,6 +127,13 @@ export default async function SujetPage({
     boites: boitesDuSujet,
   } = detail;
   const texte = texteDuSujet(subject);
+  // Relvo propose de terminer : son étiquette en tête et ses deux gestes sous
+  // son texte disent la même chose, d'après la même règle.
+  const aTerminer = proposeDeTerminer({
+    status: subject.status,
+    resolutionSuggested: subject.resolutionSuggestedAt != null,
+    tachesOuvertes: tasks.filter((t) => t.status !== "done").length,
+  });
   // Les lignes de tâche, par la projection de toutes les listes : la même
   // tâche se lit ici comme sur l'accueil (invariant n° 31).
   const lignesDeTache = (await enrichTasks(db, tasks)).map(toTaskItemData);
@@ -192,27 +203,15 @@ export default async function SujetPage({
                 texte={texte?.texte ?? null}
                 de={texte?.de ?? null}
                 texteDeRelvo={subject.summary?.trim() || null}
+                titre={subject.title}
+                proposeDeTerminer={aTerminer}
               />
-            }
-            // Ce que Relvo conclut : le bandeau de résolution remplace le chip
-            // « À valider ? » qui décorait le hero sans rien pouvoir déclencher.
-            resolutionSuggested={
-              subject.status === "open" && subject.resolutionSuggestedAt != null
             }
             proche={
               proche && subject.status !== "closed" ? (
-                <ProcheDe
+                <SujetProche
                   subjectId={subject.id}
-                  proche={{
-                    id: proche.id,
-                    title: proche.title,
-                    folderSlug:
-                      folders.find((f) => f.id === proche.folderId)?.slug ??
-                      null,
-                    folderColor:
-                      folders.find((f) => f.id === proche.folderId)?.color ??
-                      null,
-                  }}
+                  proche={{ id: proche.id, title: proche.title }}
                 />
               ) : null
             }
@@ -271,7 +270,7 @@ export default async function SujetPage({
             etats={etatsDeFiche({
               status: subject.status,
               waitingForReply: subject.waitingForReply,
-              resolutionSuggested: subject.resolutionSuggestedAt != null,
+              resolutionSuggested: aTerminer,
             })}
             periode={periodeDuSujet(
               {

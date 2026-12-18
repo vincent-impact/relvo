@@ -1,7 +1,6 @@
 "use client";
 
 import { AddTask } from "@/components/subject/add-task";
-import { ResolutionBanner } from "@/components/subject/resolution-banner";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import type { TaskItemData } from "@/lib/task-item-data";
 import { partFaite } from "@/lib/sujet-ligne";
@@ -11,7 +10,8 @@ import { cn } from "@/lib/utils";
 //   1. sa FIN, s'il est terminé ou à la corbeille (`fiche-fin`) ;
 //   2. son TEXTE — un seul (`fiche-texte`) : ce que Relvo en dit, ou ce que
 //      l'utilisateur a écrit à la place. Rien d'autre ne résume le sujet ;
-//   3. ce que Relvo signale : un sujet proche, une fin à proposer ;
+//      c'est là que Relvo propose de terminer quand tout est fait ;
+//   3. un sujet proche, s'il en a trouvé un (`sujets-proches`) ;
 //   4. les TÂCHES : leur avancée en tête, « Ajouter une tâche » en première
 //      ligne, puis les tâches, la plus récente en tête — ce sont elles qui
 //      disent la suite, et chacune dit son contact.
@@ -22,7 +22,6 @@ export function InformationsPane({
   subjectId,
   texte,
   tasks,
-  resolutionSuggested = false,
   proche = null,
   fin = null,
 }: {
@@ -31,9 +30,7 @@ export function InformationsPane({
   texte: React.ReactNode;
   /** Les tâches du sujet, la plus récente en tête. */
   tasks: TaskItemData[];
-  /** Relvo pense que le sujet est réglé → bandeau de résolution. */
-  resolutionSuggested?: boolean;
-  /** « Proche de » un autre sujet (M32.13) — la ligne et ses deux gestes. */
+  /** Un sujet proche (`SujetProche`) : fusionner, ou dire que ce n'est pas lié. */
   proche?: React.ReactNode;
   /** Sa fin, en tête, quand il est terminé ou à la corbeille (M40.5). */
   fin?: React.ReactNode;
@@ -44,13 +41,11 @@ export function InformationsPane({
   return (
     <div className="space-y-4 pb-2">
       {fin}
-      {texte}
-
-      {/* Deux sujets proches : fusionner, ou dire que ce n'est pas lié. */}
-      {proche}
-
-      {/* Ce que Relvo conclut — RARE, donc fort (cf. ResolutionBanner). */}
-      {resolutionSuggested ? <ResolutionBanner subjectId={subjectId} /> : null}
+      {/* Ce que Relvo dit et propose : le texte, puis un sujet proche. */}
+      <div className="flex flex-col gap-2">
+        {texte}
+        {proche}
+      </div>
 
       {/* Tâches — sur la page principale : le sujet, c'est ce qu'il reste
           à faire. Leur avancée en tête, l'ajout en première ligne. */}

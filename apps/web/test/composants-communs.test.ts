@@ -283,6 +283,39 @@ describe("la feuille du bas", () => {
     expect(page).not.toContain("situationWhere");
   });
 
+  it("ce que Relvo propose sur la fiche : une phrase, un bouton plein, un lien", () => {
+    const propose = lire("src/components/subject/fiche-propose.tsx");
+    // les deux gestes viennent du bouton du registre
+    expect(propose).toContain('from "@/components/ui/button"');
+    expect(propose).toContain('variant="link"');
+    // terminer : la phrase, les deux mots, et le bandeau qui annule
+    expect(propose).toContain(
+      '"Tout est fait : vous pouvez terminer ce sujet."',
+    );
+    expect(propose).toContain('mot: "Terminer le sujet"');
+    expect(propose).toContain('mot: "Pas encore"');
+    expect(propose).toContain("validateSubjectAction(subjectId)");
+    expect(propose).toContain("dismissResolutionAction(subjectId)");
+    expect(propose).toContain('toast("Sujet terminé", {');
+    expect(propose).toContain("reopenSubjectAction(subjectId)");
+    // Relvo ne poursuit que SON texte ; sinon il prend sa propre carte
+    const texte = lire("src/components/subject/fiche-texte.tsx");
+    expect(texte).toContain('proposeDeTerminer && de === "relvo"');
+    expect(texte).toContain('aria-label="Ce que Relvo propose"');
+    // un sujet proche : la même forme, et son intitulé l'ouvre
+    const proches = lire("src/components/subject/sujets-proches.tsx");
+    expect(proches).toContain('aria-label="Sujet proche"');
+    expect(proches).toContain("Ce sujet ressemble à «");
+    expect(proches).toContain('mot: "Fusionner"');
+    expect(proches).toContain('mot: "Ce n’est pas lié"');
+    expect(proches).toContain("<GestesProposes");
+    expect(proches).toContain("href={`/sujets/${proche.id}");
+    // l'étiquette en tête et la proposition lisent la même règle
+    const page = lire("src/app/(shell)/(app)/sujets/[id]/page.tsx");
+    expect(page).toContain("proposeDeTerminer={aTerminer}");
+    expect(page).toContain("resolutionSuggested: aTerminer,");
+  });
+
   it("dans la fiche d'un sujet, une conversation et un document sont des lignes en verre", () => {
     const conversations = lire(
       "src/components/subject/subject-conversations-list.tsx",

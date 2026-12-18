@@ -680,3 +680,13 @@ devient M49.8, après la mise en production. Vérifié à l'écran : la carte, l
 son texte, le vider. `eval:echange` reste à rejouer avant la mise en production — ce que le
 modèle relit d'un sujet a changé.
 
+### 2026-12-18 — M40.4 : Relvo propose
+
+Une seule forme pour ce que Relvo propose sur la fiche : une phrase, un bouton plein, un lien.
+Terminer se propose à la suite de son texte, dans sa carte, d'après `F-A-Terminer` ; le bandeau
+annule, « Pas encore » retire la proposition. Elle ne se montre que si plus aucune tâche n'est
+ouverte — la démonstration portait une proposition devant deux tâches à faire. La carte
+« Sujet proche » remplace « Proche de », d'après `F-Proche`. L'ancien bandeau de résolution
+est retiré. Vérifié à l'écran : la proposition, terminer, annuler ; la carte du sujet proche
+est tenue par un test seulement.
+

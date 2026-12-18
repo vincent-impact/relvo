@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { ArrowsMerge } from "@/components/shared/picto";
 import { toast } from "sonner";
 import { BOUTON_D_ENTETE } from "@/components/subject/fiche-entete";
+import { GestesProposes } from "@/components/subject/fiche-propose";
 import {
   SubjectPickerDialog,
   type SubjectPickerOption,
@@ -17,14 +17,13 @@ import {
   fusionnerSujetsAction,
   listSubjectOptionsAction,
 } from "@/server/actions/subjects";
-import { folderVisual } from "@/lib/folders";
 
 // DEUX SUJETS PROCHES, ET LEUR FUSION (M32.13, M32.14).
 //
 // Quand Relvo a trouvé un lien faible entre ce sujet et un autre, la fiche le
-// dit en une ligne — « Proche de » — qui ouvre l'autre sujet, avec deux
-// gestes : « Fusionner », et « Ce n'est pas lié », qui retire la ligne. Rien
-// dans les listes, aucune notification.
+// dit dans une carte — « Sujet proche » — qui nomme l'autre sujet et l'ouvre,
+// avec deux gestes : « Fusionner », et « Ce n'est pas lié », qui retire la
+// carte. Rien dans les listes, aucune notification.
 //
 // Fusionner fait passer les messages, les tâches et les pièces du plus récent
 // dans le plus ancien, qui garde son titre et son dossier ; un toast annule.
@@ -65,25 +64,16 @@ function useFusion(subjectId: string) {
   return { fusionner, pending };
 }
 
-export function ProcheDe({
+export function SujetProche({
   subjectId,
   proche,
 }: {
   subjectId: string;
-  proche: {
-    id: string;
-    title: string;
-    folderSlug: string | null;
-    folderColor: string | null;
-  };
+  proche: { id: string; title: string };
 }) {
   const router = useRouter();
   const { fusionner, pending } = useFusion(subjectId);
-  const [, startTransition] = useTransition();
-  const couleur = folderVisual({
-    slug: proche.folderSlug,
-    color: proche.folderColor,
-  }).color;
+  const [ecarte, startTransition] = useTransition();
 
   function ecarter() {
     startTransition(async () => {
@@ -94,43 +84,29 @@ export function ProcheDe({
   }
 
   return (
-    <section className="rounded-(--rayon-carte) border border-(--filet) bg-relvo-pale px-3.5 py-3">
-      <div className="domaine text-gris">Proche de</div>
-      <Link
-        href={`/sujets/${proche.id}?from=${encodeURIComponent(`/sujets/${subjectId}`)}`}
-        className="mt-1.5 flex items-center gap-2"
-      >
-        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-(--rayon-pilule) bg-white px-2.5 py-1 text-[13.5px] font-medium text-noir">
-          <i
-            aria-hidden
-            className="size-2 flex-none rounded-full"
-            style={{ background: couleur }}
-          />
-          <span className="truncate">{proche.title}</span>
-        </span>
-        <span className="ml-auto inline-flex flex-none items-center text-[13px] font-medium text-relvo">
-          Ouvrir
-          <ChevronRight className="size-4" strokeWidth={2.2} />
-        </span>
-      </Link>
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => fusionner(proche.id)}
-          className="pressable h-10 flex-1 rounded-(--rayon-pilule) bg-relvo text-[13.5px] font-medium text-white disabled:opacity-50"
+    <section
+      aria-label="Sujet proche"
+      className="verre rounded-(--rayon-ligne) px-3.5 py-3"
+    >
+      <p className="text-[12px] leading-[18px] font-extrabold text-relvo-texte">
+        Sujet proche
+      </p>
+      <p className="text-[14px] leading-[21px] text-encre">
+        Ce sujet ressemble à «{" "}
+        {/* Son intitulé l'ouvre : on regarde l'autre avant de fusionner. */}
+        <Link
+          href={`/sujets/${proche.id}?from=${encodeURIComponent(`/sujets/${subjectId}`)}`}
+          className="font-bold text-relvo-texte"
         >
-          Fusionner
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={ecarter}
-          className="pressable h-10 flex-1 rounded-(--rayon-pilule) border border-relvo bg-white text-[13.5px] font-medium text-relvo disabled:opacity-50"
-        >
-          Ce n’est pas lié
-        </button>
-      </div>
+          {proche.title}
+        </Link>{" "}
+        ».
+      </p>
+      <GestesProposes
+        pending={pending || ecarte}
+        oui={{ mot: "Fusionner", faire: () => fusionner(proche.id) }}
+        non={{ mot: "Ce n’est pas lié", faire: ecarter }}
+      />
     </section>
   );
 }

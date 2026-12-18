@@ -14,6 +14,10 @@ import {
 } from "@/components/ui/sheet";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { PencilSimple } from "@/components/shared/picto";
+import {
+  PHRASE_POUR_TERMINER,
+  ProposeDeTerminer,
+} from "@/components/subject/fiche-propose";
 import { updateSubjectAction } from "@/server/actions/subjects";
 
 // LE TEXTE D'UN SUJET, SUR SA FICHE (M40.2, planches `F-Taches`, `F-Texte`) —
@@ -21,6 +25,11 @@ import { updateSubjectAction } from "@/server/actions/subjects";
 // crayon ouvre la feuille « Ce que Relvo en dit » : ce que l'utilisateur y
 // écrit REMPLACE le texte de Relvo sur ce sujet, et la carte le signe alors
 // « Votre texte ». Le vider rend la parole à Relvo.
+//
+// Quand Relvo propose de TERMINER (M40.4), il le dit à la suite de son texte,
+// dans sa carte, avec ses deux gestes ; si le texte montré est celui de
+// l'utilisateur — ou s'il n'y en a pas —, la proposition prend sa propre carte,
+// signée « Relvo » : il ne parle jamais dans le texte d'un autre.
 //
 // La règle — lequel des deux se montre — vit dans le domaine (`texteDuSujet`) :
 // la page la lit et passe ici ce qu'il y a à montrer.
@@ -30,6 +39,8 @@ export function FicheTexte({
   texte,
   de,
   texteDeRelvo,
+  titre,
+  proposeDeTerminer = false,
 }: {
   subjectId: string;
   /** Le texte à montrer, ou rien : un sujet créé à la main n'en a pas encore. */
@@ -38,11 +49,18 @@ export function FicheTexte({
   de: "utilisateur" | "relvo" | null;
   /** Ce que Relvo en dit, même remplacé : ce qui reviendra si l'on vide le sien. */
   texteDeRelvo: string | null;
+  /** L'intitulé du sujet : le bandeau le redit quand on le termine. */
+  titre: string;
+  /** Relvo pense que tout est fait. */
+  proposeDeTerminer?: boolean;
 }) {
   const router = useRouter();
   const [ouverte, setOuverte] = useState(false);
   const [valeur, setValeur] = useState("");
   const [pending, startTransition] = useTransition();
+
+  // Relvo ne poursuit que SON texte.
+  const dansSonTexte = proposeDeTerminer && de === "relvo" && Boolean(texte);
 
   // On repart du texte MONTRÉ : corriger celui de Relvo, c'est le reprendre.
   function ouvrir() {
@@ -100,11 +118,30 @@ export function FicheTexte({
           </div>
           <p className="pr-1.5 text-[14px] leading-[21px] whitespace-pre-wrap text-encre">
             {texte}
+            {dansSonTexte ? ` ${PHRASE_POUR_TERMINER}` : null}
           </p>
+          {dansSonTexte ? (
+            <ProposeDeTerminer subjectId={subjectId} titre={titre} />
+          ) : null}
         </section>
       ) : (
         <LigneAjouter onClick={ouvrir}>Décrire ce sujet</LigneAjouter>
       )}
+
+      {proposeDeTerminer && !dansSonTexte ? (
+        <section
+          aria-label="Ce que Relvo propose"
+          className="verre rounded-(--rayon-ligne) px-3.5 py-3"
+        >
+          <p className="text-[12px] leading-[18px] font-extrabold text-relvo-texte">
+            Relvo
+          </p>
+          <p className="text-[14px] leading-[21px] text-encre">
+            {PHRASE_POUR_TERMINER}
+          </p>
+          <ProposeDeTerminer subjectId={subjectId} titre={titre} />
+        </section>
+      ) : null}
 
       {ouverte ? (
         <Sheet open onOpenChange={setOuverte}>
