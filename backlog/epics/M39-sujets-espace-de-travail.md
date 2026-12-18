@@ -49,7 +49,7 @@ la construction des dossiers par M45.
   terminer) ; « En attente » est à lire sur `S-Formes` et à rapprocher de ce que le domaine
   dérive déjà.
 
-**Écarts de construction** :
+**Écarts de construction** — validés par le dirigeant le 2026-12-18 (`ecarts`, « Sujets, l'espace de travail : les choix de construction sont validés ») :
 
 - **« A bougé » n'a plus d'écran** (M39.1) : il ne se montrait que dans l'arbre — le titre en
   gras, la pastille violette du dossier. La liste ne le montre pas, et `S-Formes` ne lui donne
@@ -62,13 +62,13 @@ la construction des dossiers par M45.
   « Toutes ».
 - **Les pastilles d'activité sortent de l'écran avec le titre** quand la page défile (M39.2) :
   `S-Liste-Defile` ne montre que les trois pastilles d'état collées.
-- **⚠️ À TRANCHER — la corbeille et la proposition d'ignorer la conversation** (M39.6). Le
+- **La corbeille et la proposition d'ignorer la conversation** (M39.6) — **validé par le
+  dirigeant le 2026-12-18** : ce qui est construit reste. Le
   dépôt dit (`04 §9`) : quand un sujet part à la corbeille en portant encore une conversation
   active, le bandeau propose « Ignorer le fil ». L'étude dit : tout balayage s'annule par le
   bandeau, et `S-Geste-Jete` montre « Annuler ». Le bandeau n'a qu'un bouton. **Construit en
   attendant** : sans conversation active, le bandeau annule (la planche) ; avec, il propose
-  toujours d'ignorer (le dépôt) — le sujet se remet alors en cours depuis la Corbeille. Au
-  dirigeant de dire si la proposition d'ignorer disparaît, ou où elle va.
+  toujours d'ignorer (le dépôt) — le sujet se remet alors en cours depuis la Corbeille.
 - **La confirmation de la corbeille** (M39.6) reprend celle de `S-Geste-Confirmer` : « Mettre
   « … » à la corbeille ? », la même phrase, « Mettre à la corbeille », « Garder en cours ». La
   planche ne montre que « Terminer ».
@@ -110,7 +110,8 @@ la construction des dossiers par M45.
   l'après-midi dit « depuis aujourd'hui ». L'année s'écrit quand ce n'est plus la même.
 - **Les icônes de dossier restent celles du registre, pleines** (M39.4), comme sur la ligne
   d'une tâche (M38.1) ; la planche les dessine au trait.
-- **⚠️ Les compteurs des cases ne suivent pas les filtres** (M39.5), seulement l'activité : c'est
+- **Les compteurs des cases ne suivent pas les filtres** (M39.5), seulement l'activité —
+  **validé par le dirigeant le 2026-12-18** : c'est
   ce que montrent `W-Contact` et `W-Dossier` (vingt en cours, « 2 sujets » au-dessus de la
   liste) et ce que disent les spécifications (§4.3). Le « fait quand » de M39.3, dans le
   backlog de l'étude, dit « l'activité et les filtres ». La planche est suivie ; à confirmer

@@ -3074,6 +3074,23 @@ ne porte que ce qui est retenu.
 - **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
   pictogramme change quand la planche de son écran le montre autrement.
 
+### Sujets, l'espace de travail : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M39 (« Tes choix me
+vont »). Les écarts de construction de M39 valent décision ; deux étaient à trancher :
+
+- **Le bandeau de la corbeille** : « Annuler » quand le sujet ne porte aucune conversation
+  active ; la proposition d'**ignorer aussi la conversation** quand il en porte une. La
+  planche `S-Geste-Jete` ne montre que le premier cas.
+- **Les compteurs des cases suivent l'activité seule**, pas les filtres : les planches
+  `W-Contact` et `W-Dossier` ont raison contre le « fait quand » de M39.3 dans le backlog de
+  l'étude.
+- **Le reste** : deux formes d'état vide, telles que dessinées (l'accueil, la page Sujets) ;
+  `/sujets/nouveau` survit jusqu'à M45 pour la fiche d'un dossier ; un compte sans activité
+  ouvre un sujet sans dossier ; « Annuler » après « Remettre » redate le sujet ; l'activité
+  proposée à la création est celle qu'on regarde, à défaut la première ; un seul
+  interlocuteur à la création, et la fiche s'ouvre aussitôt.
+
 ### La tâche et l'accueil : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M38 (« Tes choix me
