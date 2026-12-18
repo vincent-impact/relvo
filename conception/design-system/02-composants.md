@@ -336,6 +336,17 @@ largeur, éteint tant qu'une décision manque**. La réponse préparée n'est ja
 il dit « La réponse préparée est dans la zone de réponse. ». Faite, la tâche garde ce qui a été
 décidé, sans bouton.
 
+**La zone de réponse d'une conversation** (`conversations/zone-de-reponse`) est collée en bas
+du fil, sur un blanc translucide : un champ blanc en pilule — « Votre réponse » pour un
+e-mail, « Message » en messagerie —, qui grandit avec le texte, et **le bouton rond qui
+envoie : gris tant qu'il n'y a rien à envoyer, violet plein dès qu'il y a quoi**. **La réponse
+que Relvo prépare arrive ici, jamais dans le fil** : le champ se cerne de violet et porte
+l'étiquette « Réponse préparée » — c'est le mot, on n'en emploie pas d'autre —, avec ce sur
+quoi Relvo s'est appuyé, et deux petits boutons : en préparer une autre, l'effacer. Pendant
+qu'il rédige, le champ le dit et montre des lignes qui respirent. Elle ne part jamais seule :
+on la relit, on la retouche, et c'est le bouton qui envoie. Pas de trombone tant qu'on ne peut
+pas joindre de fichier : un bouton sans effet se retire.
+
 **La page d'une conversation a trois onglets : Fil · Tâches · Sujets** (les mots et leurs
 comptes dans `lib/conversation-page`). Le fil ne se compte pas ; « Tâches » compte tout ce que
 la conversation porte à faire, **fait compris**, et « Sujets » ceux qu'elle nourrit ; le fond à

@@ -29,7 +29,7 @@ import {
   EnteteReduit,
   PUCE_D_ENTETE,
 } from "@/components/conversations/page-entete";
-import { RecipientComposer } from "@/components/shared/recipient-composer";
+import { ZoneDeReponse } from "@/components/conversations/zone-de-reponse";
 import { SegTabs } from "@/components/shared/seg-tabs";
 import type { TaskItemData } from "@/components/subject/task-item";
 import {
@@ -282,17 +282,8 @@ export function ConversationDetail({
   const [aQui, setAQui] = useState<"tous" | "expediteur">("tous");
   const objetChoisi = fiche.objets.find((o) => o.cle === objet) ?? null;
 
-  const composerPlaceholder = isGroup
-    ? "Répondre au groupe…"
-    : emailFil
-      ? aQui === "expediteur" && dernierExpediteur
-        ? `Répondre à ${designer(dernierExpediteur)}…`
-        : "Répondre à tous…"
-      : emailPersonne
-        ? objetChoisi
-          ? `Re: ${objetChoisi.libelle}…`
-          : "Votre message…"
-        : `Répondre à ${fiche.contact?.name ?? participants[0]?.name ?? title}…`;
+  // Le champ dit ce qu'on y écrit ; à qui part un e-mail se lit au-dessus.
+  const composerPlaceholder = isEmail ? "Votre réponse" : "Message";
 
   // ── L'interlocuteur ──
   function openCreateForParticipant(p: ConversationParticipant) {
@@ -880,10 +871,10 @@ export function ConversationDetail({
               ) : null}
             </div>
           ) : null}
-          <RecipientComposer
+          <ZoneDeReponse
             placeholder={composerPlaceholder}
             onSend={handleSend}
-            draft={
+            preparee={
               draftFor
                 ? {
                     loading: draft.loading,

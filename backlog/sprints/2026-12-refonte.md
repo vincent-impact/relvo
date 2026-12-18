@@ -856,3 +856,13 @@ décisions prises, sans bouton. Vérifié à l'écran contre `P-Decision` et `P-
 tâche de démonstration posée en base locale par le domaine (la démo n'en porte pas). « Rédiger
 la réponse » n'a pas été déclenché à l'écran : il appelle le modèle.
 
+### 2026-12-18 — M42.4 : la réponse préparée dans la zone de réponse
+
+La page d'une conversation a sa zone de réponse (`zone-de-reponse.tsx`) : champ en pilule,
+bouton rond gris puis violet. La réponse préparée s'y pose, cernée de violet, sous
+l'étiquette « Réponse préparée » ; la tâche du fil dit seulement qu'elle y est.
+`RecipientComposer` reste à l'échange avec Relvo (M43). Écarts consignés dans l'épique : pas de
+trombone (M20.2 n'est pas livré) ; les sources et les deux boutons de la réponse préparée,
+absents des planches, sont gardés. Vérifié à l'écran contre `P-Brouillon`, sur une réponse
+réellement rédigée en local.
+

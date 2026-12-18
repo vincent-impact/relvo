@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ZoneDeReponse } from "@/components/conversations/zone-de-reponse";
 import {
   type QuiDeLaPage,
   MOT_DU_GESTE,
@@ -279,6 +282,65 @@ describe("la tâche dans le fil (M42.3)", () => {
     expect(fil).not.toMatch(/\bsous\b=|trailing/);
     const page = lire("src/components/conversations/conversation-detail.tsx");
     expect(page).not.toMatch(/DecisionSheet|DecisionRecord/);
+  });
+});
+
+describe("la zone de réponse (M42.4)", () => {
+  const rien = () => {};
+  const zone = (preparee: Parameters<typeof ZoneDeReponse>[0]["preparee"]) =>
+    renderToStaticMarkup(
+      createElement(ZoneDeReponse, {
+        placeholder: "Votre réponse",
+        onSend: rien,
+        preparee,
+      }),
+    );
+
+  it("vide, le bouton d'envoi est gris : il dit qu'il n'y a rien à envoyer", () => {
+    const html = zone(null);
+    expect(html).toContain('placeholder="Votre réponse"');
+    expect(html).toMatch(/aria-label="Envoyer"[^>]*bg-encre\/12/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Envoyer"/);
+    expect(html).not.toContain("Réponse préparée");
+  });
+
+  it("la réponse préparée se pose dans le champ, cerné de violet, et se dit", () => {
+    const html = zone({
+      loading: false,
+      text: "Bonjour Hugo, je retiens la finition mate.",
+      sources: ["Instructions du dossier Enseigne"],
+      onRegenerate: rien,
+      onClear: rien,
+    });
+    expect(html).toContain("Réponse préparée");
+    expect(html).toContain("Bonjour Hugo, je retiens la finition mate.");
+    expect(html).toContain("shadow-[inset_0_0_0_2px_var(--relvo)]");
+    expect(html).toContain("Basé sur : Instructions du dossier Enseigne");
+    // on peut en demander une autre, ou l'effacer
+    expect(html).toContain('aria-label="Préparer une autre réponse"');
+    expect(html).toContain('aria-label="Effacer la réponse préparée"');
+    // elle ne part jamais seule : le bouton s'allume, il n'envoie rien de lui-même
+    expect(html).toMatch(/aria-label="Envoyer"[^>]*bg-relvo\b/);
+  });
+
+  it("pendant que Relvo rédige, le champ attend et rien ne s'envoie", () => {
+    const html = zone({ loading: true, text: null });
+    expect(html).toContain("Relvo rédige votre réponse…");
+    expect(html).not.toContain("<textarea");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Envoyer"/);
+  });
+
+  it("on dit « réponse préparée », jamais « brouillon », et jamais dans le fil", () => {
+    const source = lire("src/components/conversations/zone-de-reponse.tsx");
+    expect(source.replaceAll("P-Brouillon", "")).not.toMatch(/brouillon/i);
+    // pas de bouton sans effet : le trombone revient avec l'envoi de pièces
+    expect(source).not.toContain("<Paperclip");
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page.match(/<ZoneDeReponse/g)).toHaveLength(1);
+    expect(page).not.toContain("RecipientComposer");
+    expect(page).toContain('isEmail ? "Votre réponse" : "Message"');
+    const fil = lire("src/components/conversations/conversation-thread.tsx");
+    expect(fil).not.toMatch(/preparee|ReponsePreparee|ZoneDeReponse/);
   });
 });
 

@@ -350,6 +350,7 @@ function* fichiersSource(dir: string): Generator<string> {
 // socle verrouillé par le dirigeant (00-brief-da §5). Les primitives du
 // registre (components/ui) gardent leurs icônes.
 const GLYPHES_LUCIDE = new Set([
+  "ArrowRight",
   "Check",
   "ChevronDown",
   "ChevronLeft",
