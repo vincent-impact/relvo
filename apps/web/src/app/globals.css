@@ -955,93 +955,39 @@
   animation-delay: 320ms;
 }
 
-/* L'écoute (M22.8) : quand on maintient un disque pour parler, la page entière
-   se met à l'écoute. Le disque qu'on tient est le POINT DE CHUTE (`--chute-x`,
-   `--chute-y`, mesurés sur le bouton) : un impact violet y pulse au tempo des
-   étoiles, et des ONDES en partent — trois vagues décalées d'un souffle, qui
-   s'étalent jusqu'en haut de l'écran et s'éteignent en s'éloignant, comme
-   dans l'eau. « Relvo travaille » respire (ou, sur le dock, fait partir deux
-   anneaux du disque), « Relvo écoute » ondule : les seules boucles du produit. Opacité et transform seulement ;
-   la vague est un anneau dégradé dont l'épaisseur grandit avec elle. */
+/* L'écoute (M22.8, M43.8, planche `R-Ecoute`) : quand on maintient un micro
+   pour parler, la page entière écoute — un violet profond la recouvre, et au
+   milieu le micro, dans un disque blanc, porte deux anneaux qui respirent.
+   « Relvo travaille » respire (ou, sur le dock, fait partir deux anneaux du
+   disque), « Relvo écoute » aussi : les seules boucles du produit. Opacité et
+   transform seulement. */
 .voile-ecoute {
-  /* Un voile violet translucide : la page recule, elle ne disparaît pas. */
-  background: color-mix(in srgb, var(--relvo) 34%, rgb(255 255 255 / 0.5));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--relvo) 88%, transparent),
+    color-mix(in srgb, var(--nuit) 94%, transparent)
+  );
   animation: fondu var(--dur-moyen) var(--courbe-sortie) both;
 }
-.voile-ecoute-impact,
-.voile-ecoute-onde {
-  position: absolute;
-  left: var(--chute-x);
-  top: var(--chute-y);
-  translate: -50% -50%;
-  border-radius: 50%;
-  will-change: transform, opacity;
+.voile-ecoute-anneaux > :nth-child(1),
+.voile-ecoute-anneaux > :nth-child(2) {
+  animation: ecoute 1800ms var(--courbe-deplacement) infinite;
+  will-change: transform;
 }
-.voile-ecoute-impact {
-  width: 360px;
-  height: 360px;
-  background: radial-gradient(
-    circle closest-side,
-    var(--relvo) 0%,
-    color-mix(in oklab, var(--relvo) 70%, transparent) 40%,
-    transparent 100%
-  );
-  animation: impact 900ms var(--courbe-deplacement) infinite;
+.voile-ecoute-anneaux > :nth-child(2) {
+  animation-delay: 240ms;
 }
-@keyframes impact {
+/* Relâché : Relvo écrit, plus rien ne s'étend — les anneaux se posent. */
+.voile-ecoute-repos > :nth-child(n) {
+  animation: none;
+}
+@keyframes ecoute {
   0%,
   100% {
-    opacity: 0.85;
     transform: scale(1);
   }
-  40% {
-    opacity: 1;
-    transform: scale(1.22);
-  }
-}
-.voile-ecoute-onde {
-  width: 2400px;
-  height: 2400px;
-  /* `closest-side` : le rayon du dégradé est celui du disque, pas celui de
-     son coin — sinon la vague tombe hors du cercle et ne se voit jamais. */
-  background: radial-gradient(
-    circle closest-side,
-    transparent 56%,
-    color-mix(in oklab, var(--relvo) 45%, transparent) 62%,
-    var(--relvo) 66%,
-    color-mix(in oklab, var(--relvo) 45%, transparent) 70%,
-    transparent 76%
-  );
-  opacity: 0;
-  transform: scale(0.04);
-  animation: onde 2700ms var(--courbe-sortie) infinite;
-}
-.voile-ecoute-onde:nth-child(2) {
-  animation-delay: 900ms;
-}
-.voile-ecoute-onde:nth-child(3) {
-  animation-delay: 1800ms;
-}
-@keyframes onde {
-  0% {
-    opacity: 0.95;
-    transform: scale(0.04);
-  }
-  60% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-@keyframes impact-fondu {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  40% {
-    opacity: 1;
+  45% {
+    transform: scale(1.1);
   }
 }
 
@@ -1118,12 +1064,9 @@
   .ondes-dock > :nth-child(n) {
     animation: none;
   }
-  /* L'écoute reste lisible : l'impact pulse en opacité, sans grandir ; les
-     ondes ne partent pas. */
-  .voile-ecoute-impact {
-    animation-name: impact-fondu;
-  }
-  .voile-ecoute-onde {
+  /* L'écoute reste lisible : le violet, le micro, les mots ; les anneaux ne
+     respirent plus. */
+  .voile-ecoute-anneaux > :nth-child(n) {
     animation: none;
   }
   .pressable:active {

@@ -18,7 +18,6 @@ import {
   type RecorderLike,
 } from "@/lib/dictee-enregistreur";
 import {
-  formatDuree,
   PHRASES_DICTEE,
   phraseDictee,
   typeAudioSupporte,
@@ -411,11 +410,5 @@ describe("les règles du composer", () => {
         throw new TypeError("isTypeSupported is not a function");
       }),
     ).toBeNull();
-  });
-
-  it("formate le compteur en mm:ss", () => {
-    expect(formatDuree(0)).toBe("0:00");
-    expect(formatDuree(7.9)).toBe("0:07");
-    expect(formatDuree(60)).toBe("1:00");
   });
 });

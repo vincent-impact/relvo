@@ -258,8 +258,8 @@ export function useDictee({
     etat,
     dureeS,
     dureeMaxS: DUREE_MAX_S,
-    /** La phrase du bandeau (échec, « Relvo écoute… », « Dicté — … »), ou null. */
-    phrase: etat === "transcrit" ? PHRASES_DICTEE.ecoute : phrase,
+    /** La phrase du bandeau (échec, « Un instant… », « Dicté — … »), ou null. */
+    phrase: etat === "transcrit" ? PHRASES_DICTEE.transcrit : phrase,
     mesure,
     dernierAudio,
     mimeType: mimeType ?? null,

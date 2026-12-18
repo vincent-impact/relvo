@@ -2,15 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { Microphone, PaperPlaneRight } from "@/components/shared/picto";
-import {
-  pointDeChute,
-  PointsQuiRespirent,
-  VoileEcoute,
-  type PointDeChute,
-} from "@/components/shared/voile-ecoute";
+import { MicrophoneTrait, PaperPlaneRight } from "@/components/shared/picto";
+import { VoileEcoute } from "@/components/shared/voile-ecoute";
 import { useDictee } from "@/hooks/use-dictee";
-import { formatDuree, PHRASES_DICTEE } from "@/lib/dictee-regles";
 import { cn } from "@/lib/utils";
 
 // LA SAISIE DU PORTAIL (M43.1, planches `R-Nouveau`, `R-Fil`) — collée en bas
@@ -18,7 +12,9 @@ import { cn } from "@/lib/utils";
 // disque est le MICRO tant que le champ est vide — on le MAINTIENT pour
 // parler, on RELÂCHE et la dictée part, sans relecture (M22.3) —, l'avion dès
 // qu'on écrit. Sans micro sur l'appareil, il reste l'avion : un bouton sans
-// effet se retire, et la ligne qui explique le geste avec lui.
+// effet se retire, et la ligne qui explique le geste avec lui. Tant qu'on
+// maintient, c'est toute la page qui écoute (`VoileEcoute`, M43.8) : la saisie
+// ne dit rien de plus.
 //
 // Un tour à la fois : `onSend` rend `false` tant que Relvo écrit, et le texte
 // reste alors dans le champ — une dictée refusée s'y pose plutôt que de se
@@ -59,15 +55,10 @@ export function SaisieRelvo({
   });
   const enregistre = d.etat === "enregistre";
   const ecoute = d.etat === "transcrit";
-  // Le point de chute des ondes du voile : le micro, mesuré à l'appui.
-  const disque = useRef<HTMLButtonElement>(null);
-  const [origine, setOrigine] = useState<PointDeChute | null>(null);
-  useEffect(() => {
-    if (enregistre) setOrigine(pointDeChute(disque.current));
-  }, [enregistre]);
   // La phrase d'un échec de dictée se masque d'une croix, ou dès qu'on écrit.
+  // Pendant l'écoute, c'est l'écran d'écoute qui parle.
   const [masquee, setMasquee] = useState<string | null>(null);
-  const phrase = d.phrase && d.phrase !== masquee ? d.phrase : null;
+  const phrase = !ecoute && d.phrase && d.phrase !== masquee ? d.phrase : null;
 
   // Le champ grandit avec le texte, jusqu'à un plafond — puis il défile.
   useEffect(() => {
@@ -93,83 +84,51 @@ export function SaisieRelvo({
       style={{ paddingBottom: "max(env(safe-area-inset-bottom), 8px)" }}
     >
       {d.disponible ? (
-        <VoileEcoute
-          etat={d.etat}
-          dureeS={d.dureeS}
-          dureeMaxS={d.dureeMaxS}
-          origine={origine}
-        />
+        <VoileEcoute etat={d.etat} dureeS={d.dureeS} dureeMaxS={d.dureeMaxS} />
       ) : null}
       {phrase ? (
         <div
           className="mb-1 flex items-center gap-2 rounded-(--rayon-champ) bg-relvo-voile py-1.5 pr-1.5 pl-3.5 text-[13px] leading-[18px] font-semibold text-relvo-texte"
           aria-live="polite"
         >
-          <span className="flex min-w-0 flex-1 items-center">
-            {phrase}
-            {ecoute ? <PointsQuiRespirent className="ml-1.5" /> : null}
-          </span>
-          {!ecoute ? (
-            <button
-              type="button"
-              onClick={() => setMasquee(d.phrase)}
-              aria-label="Masquer"
-              className="relative grid size-7 flex-none place-items-center rounded-full before:absolute before:-inset-2 before:content-['']"
-            >
-              <X className="size-4" strokeWidth={2.4} />
-            </button>
-          ) : null}
+          <span className="min-w-0 flex-1">{phrase}</span>
+          <button
+            type="button"
+            onClick={() => setMasquee(d.phrase)}
+            aria-label="Masquer"
+            className="relative grid size-7 flex-none place-items-center rounded-full before:absolute before:-inset-2 before:content-['']"
+          >
+            <X className="size-4" strokeWidth={2.4} />
+          </button>
         </div>
       ) : null}
       <div className="flex items-end gap-2.5">
         <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-3xl bg-white px-4 py-2.5">
-          {enregistre ? (
-            // On enregistre : le compteur, et le geste pour envoyer.
-            <p
-              role="status"
-              aria-label="Enregistrement en cours"
-              className="min-w-0 flex-1 text-[16px] leading-[22px] text-encre"
-            >
-              <span
-                className={cn(
-                  "chiffre",
-                  d.dureeS >= d.dureeMaxS - 10 && "text-urgent-texte",
-                )}
-              >
-                {formatDuree(d.dureeS)}
-              </span>
-              <span className="text-secondaire">
-                {" "}
-                · {PHRASES_DICTEE.enregistre}
-              </span>
-            </p>
-          ) : (
-            <textarea
-              ref={champ}
-              rows={1}
-              value={texte}
-              onChange={(e) => {
-                setTexte(e.target.value);
-                if (d.phrase) setMasquee(d.phrase);
-              }}
-              onKeyDown={(e) => {
-                // Sur un clavier d'ordinateur, Entrée envoie ; Maj + Entrée va à la ligne.
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey &&
-                  !e.nativeEvent.isComposing &&
-                  window.matchMedia("(pointer: fine)").matches
-                ) {
-                  e.preventDefault();
-                  envoyer();
-                }
-              }}
-              placeholder="Écrire à Relvo"
-              aria-label="Écrire à Relvo"
-              disabled={ecoute}
-              className="block max-h-40 min-w-0 flex-1 resize-none bg-transparent text-[16px] leading-[22px] break-words text-encre outline-none placeholder:text-indication"
-            />
-          )}
+          <textarea
+            ref={champ}
+            rows={1}
+            value={texte}
+            onChange={(e) => {
+              setTexte(e.target.value);
+              if (d.phrase) setMasquee(d.phrase);
+            }}
+            onKeyDown={(e) => {
+              // Sur un clavier d'ordinateur, Entrée envoie ; Maj + Entrée va à la ligne.
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing &&
+                window.matchMedia("(pointer: fine)").matches
+              ) {
+                e.preventDefault();
+                envoyer();
+              }
+            }}
+            placeholder="Écrire à Relvo"
+            aria-label="Écrire à Relvo"
+            disabled={ecoute}
+            className="block max-h-40 min-w-0 flex-1 resize-none bg-transparent text-[16px] leading-[22px] break-words text-encre outline-none placeholder:text-indication"
+          />
         </div>
         {micro ? (
           // On le MAINTIENT : la capture du pointeur garde le relâcher sur le
@@ -177,7 +136,6 @@ export function SaisieRelvo({
           // contextuel coupé empêchent le défilement et l'appui long d'iOS de
           // voler le geste.
           <button
-            ref={disque}
             type="button"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
@@ -198,7 +156,7 @@ export function SaisieRelvo({
               enregistre && "scale-110",
             )}
           >
-            <Microphone className="size-6" />
+            <MicrophoneTrait className="size-6" />
           </button>
         ) : (
           <button

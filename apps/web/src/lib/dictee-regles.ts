@@ -18,11 +18,40 @@ export const PHRASES_DICTEE = {
   tropLong: "La dictée est trop longue. Réessayez en une minute au plus.",
   /** Le réseau. */
   reseau: "Pas de réseau pour l'instant. Réessayez dès que vous êtes connecté.",
-  /** Pendant la transcription. */
-  ecoute: "Relvo écoute…",
-  /** Le compteur, pendant l'enregistrement. */
+  /** Tant qu'on maintient le micro : toute la page écoute. */
+  ecoute: "Je vous écoute",
+  /** Le geste qui reste, pendant l'enregistrement. */
   enregistre: "Relâchez pour envoyer",
+  /** Le micro relâché, le temps de la transcription. */
+  transcrit: "Un instant…",
+  ecrit: "J’écris ce que vous avez dit",
 } as const;
+
+/** Les dernières secondes d'une dictée se comptent : avant, la durée ne se montre pas. */
+export const DICTEE_DECOMPTE_S = 10;
+
+/**
+ * Ce que l'écran d'écoute dit (M43.8, planche `R-Ecoute`) : « Je vous écoute »
+ * et le geste qui reste, tant qu'on maintient ; près du bout, ce qu'il reste de
+ * temps ; relâché, que Relvo écrit ce qu'il a entendu.
+ */
+export function motsDeLEcoute(
+  etat: "enregistre" | "transcrit",
+  dureeS: number,
+  dureeMaxS: number,
+): { titre: string; dessous: string } {
+  if (etat === "transcrit") {
+    return { titre: PHRASES_DICTEE.transcrit, dessous: PHRASES_DICTEE.ecrit };
+  }
+  const reste = Math.max(0, Math.ceil(dureeMaxS - dureeS));
+  return {
+    titre: PHRASES_DICTEE.ecoute,
+    dessous:
+      reste <= DICTEE_DECOMPTE_S
+        ? `${PHRASES_DICTEE.enregistre} · encore ${reste} s`
+        : PHRASES_DICTEE.enregistre,
+  };
+}
 
 export type ErreurDictee =
   | "permission"
@@ -52,12 +81,6 @@ export function phraseDictee(
     default:
       return PHRASES_DICTEE.incompris;
   }
-}
-
-/** `mm:ss`, pour le compteur. */
-export function formatDuree(secondes: number): string {
-  const s = Math.max(0, Math.floor(secondes));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 /**

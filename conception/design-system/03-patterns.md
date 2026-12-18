@@ -223,6 +223,13 @@ disque est le **micro** tant que le champ est vide — on le maintient pour dict
 dessous le dit —, l'avion dès qu'on écrit. Sans micro sur l'appareil, il reste l'avion et la
 ligne disparaît.
 
+**Tant qu'on maintient un micro, toute la page écoute** — celui de la saisie comme le disque du
+dock. Un **violet profond** la recouvre, du violet de Relvo en haut au violet de nuit en bas, et
+on ne lit plus que lui : au milieu, le micro au trait dans un **disque blanc**, porté par deux
+anneaux blancs translucides qui respirent ; dessous, « Je vous écoute », gros, puis le geste qui
+reste. Relâché, les anneaux se posent le temps que Relvo écrive. C'est le seul écran plein de
+couleur du produit, et il ne dure que le temps d'un geste.
+
 **Un échange de Relvo est un écran poussé** depuis le portail : la flèche, son **nom**, et
 dessous où il en est. Le fil y est le même — Relvo à nu, les réponses données en bulles
 violettes. **Le violet cerné est réservé à trois choses** : une ligne de « Relvo vous demande »,

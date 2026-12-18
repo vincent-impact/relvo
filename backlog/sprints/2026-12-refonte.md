@@ -984,3 +984,13 @@ les deux à la fois. Ce que M43.6 ajoute est la tenue de la règle : la pastille
 repliée du portail comptent les mêmes échanges et le disent des mêmes mots (une seule fonction),
 un test du domaine vérifie l'accord sur un cas mêlé, et le prochain parcours — M46 — n'y
 comptera pas. Vérifié en local : la pastille de la prise en main, sur l'accueil.
+
+### 2026-12-18 — M43.8 : la dictée, toute la page écoute
+
+Le voile d'écoute prend le rendu de `R-Ecoute` : un violet profond recouvre la page, le micro au
+trait dans un disque blanc entre deux anneaux qui respirent, « Je vous écoute », « Relâchez pour
+envoyer ». Un seul écran pour la saisie de l'échange et pour le disque du dock ; les ondes, le
+point de chute et la pilule noire de l'ancien voile sont retirés, CSS compris. Vérifié en local
+avec un faux micro : maintenu, relâché, puis la phrase d'échec d'un son sans parole — depuis la
+saisie et depuis le dock. M43.7 (les instructions) vient après : elle attend une réponse du
+dirigeant sur ce que deviennent les instructions qui valent partout quand « Général » disparaît.

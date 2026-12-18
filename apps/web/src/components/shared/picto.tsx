@@ -41,7 +41,8 @@ function plein(Forme: Icon, name: string): Picto {
 /**
  * L'exception AU TRAIT, tranchée par le dirigeant pour l'arbre de la page
  * Sujets (M28) : le dossier de premier niveau est plein, ses dossiers et ses
- * sujets sont au trait — la graisse dit le niveau. Rien d'autre ne s'en sert.
+ * sujets sont au trait — la graisse dit le niveau. La refonte y ajoute ce que
+ * ses planches dessinent au trait, écran par écran.
  */
 function auTrait(Forme: Icon, name: string): Picto {
   function Pictogramme(props: PictoProps) {
@@ -53,6 +54,8 @@ function auTrait(Forme: Icon, name: string): Picto {
 export const FolderTrait = auTrait(P.Folder, "Folder");
 export const FolderDashedTrait = auTrait(P.FolderDashed, "FolderDashed");
 export const FileTextTrait = auTrait(P.FileText, "FileText");
+/** Le micro de l'échange (M43.8) : au trait sur les planches `R-Nouveau` et `R-Ecoute`. */
+export const MicrophoneTrait = auTrait(P.Microphone, "Microphone");
 
 // Le chrome et le menu
 export const Brain = plein(P.Brain, "Brain");
@@ -124,7 +127,6 @@ export const ArrowBendUpLeft = plein(P.ArrowBendUpLeft, "ArrowBendUpLeft");
 
 // Les composers
 export const Paperclip = plein(P.Paperclip, "Paperclip");
-export const Microphone = plein(P.Microphone, "Microphone");
 export const PaperPlaneRight = plein(P.PaperPlaneRight, "PaperPlaneRight");
 
 // Les domaines (clés stockées sur le Folder, lib/folders.ts)

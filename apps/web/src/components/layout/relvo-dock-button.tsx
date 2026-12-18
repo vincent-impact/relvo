@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RelvoLogoTrace } from "@/components/layout/relvo-logo";
-import {
-  pointDeChute,
-  VoileEcoute,
-  type PointDeChute,
-} from "@/components/shared/voile-ecoute";
+import { VoileEcoute } from "@/components/shared/voile-ecoute";
 import { useDictee } from "@/hooks/use-dictee";
 import { SEUIL_MAINTIEN_MS, urlEchangeDicte } from "@/lib/echanges-regles";
 import { motDeLAttente } from "@/lib/relvo-portail";
@@ -34,8 +30,8 @@ import { cn } from "@/lib/utils";
 // Deux gestes (M22.8, recette R10). Le TAP ouvre l'échange comme toujours. Le
 // MAINTIEN parle : passé le seuil, le micro s'ouvre — le même crochet que le
 // disque du composer, la même route —, le téléphone vibre, et LA PAGE ENTIÈRE
-// se met à l'écoute (`VoileEcoute` : le voile qui souffle depuis le disque,
-// « Relvo écoute… » et la durée au milieu de l'écran) ; RELÂCHER envoie, et
+// se met à l'écoute (`VoileEcoute`, planche `R-Ecoute` : un violet profond, le
+// micro dans un disque blanc, « Je vous écoute ») ; RELÂCHER envoie, et
 // l'échange s'ouvre sur un NOUVEL échange avec la dictée déjà posée en premier
 // tour. Un maintien trop court, un micro refusé : la phrase du crochet, en
 // toast, et rien d'autre ne bouge. Sans micro sur l'appareil, le disque n'est
@@ -64,14 +60,6 @@ export function RelvoDockButton({
   });
   const enregistre = d.etat === "enregistre";
   const ecoute = d.etat === "transcrit";
-
-  // Le point de chute des ondes : le centre du disque, mesuré à l'ouverture
-  // du micro — le dock bouge avec la zone sûre et la largeur de l'écran.
-  const disque = useRef<HTMLButtonElement>(null);
-  const [origine, setOrigine] = useState<PointDeChute | null>(null);
-  useEffect(() => {
-    if (enregistre) setOrigine(pointDeChute(disque.current));
-  }, [enregistre]);
 
   // Ce que la dictée a à dire hors enregistrement — « Maintenez pour parler »,
   // le micro refusé, le réseau — passe en toast : le dock n'a pas de bandeau.
@@ -136,7 +124,6 @@ export function RelvoDockButton({
         </span>
       ) : null}
       <button
-        ref={disque}
         type="button"
         onPointerDown={appui}
         onPointerUp={() => fin(false)}
@@ -175,12 +162,7 @@ export function RelvoDockButton({
         </span>
       ) : null}
       {/* L'écoute se dit sur toute la page, pas au-dessus du disque. */}
-      <VoileEcoute
-        etat={d.etat}
-        dureeS={d.dureeS}
-        dureeMaxS={d.dureeMaxS}
-        origine={origine}
-      />
+      <VoileEcoute etat={d.etat} dureeS={d.dureeS} dureeMaxS={d.dureeMaxS} />
     </span>
   );
 }

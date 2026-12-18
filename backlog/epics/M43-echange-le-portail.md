@@ -29,7 +29,7 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 | M43.5 | **Relvo agit** : ce qu'il a fait, à voir ou à annuler ; il retrouve un message | `R-Action`, `R-Messages` | 🟡 sur la branche — un geste est un bloc violet cerné, sa phrase écrite une fois (`gesteDeLaSortie`), « Voir » et « Annuler » en pilules ; ce que les gestes ont touché se montre une fois sous leurs blocs (`objetsDesGestes`) ; ce que Relvo fait tient en une ligne sous un anneau (`phraseEnCours`), ses recherches en une ligne qui les compte ; un message désigné est une carte de verre qui nomme ses pièces jointes (`message-retrouve.tsx`) ; le fil n'a plus rien de l'ancien rendu |
 | M43.6 | **Le bouton du dock** : pastille rouge (échanges qui attendent), ondes (travail en cours), cumulables ; le prochain parcours à faire ne compte pas dans la pastille | `R-Dock` | 🟡 sur la branche — le disque était déjà celui de la planche (pastille, ondes, cumul : le dock de M35) ; M43.6 tient ce qui restait : la pastille et la ligne repliée du portail comptent la même chose et le disent des mêmes mots (`motDeLAttente`), un test du domaine tient l'accord, et ce où Relvo travaille sans rien attendre fait partir les ondes, pas la pastille |
 | M43.7 | **Les instructions qui valent partout**, sur cette page | `R-Instructions` | ⬜ |
-| M43.8 | **La dictée** : toute la page écoute (existant, à reporter dans le nouveau rendu) | `R-Ecoute` | ⬜ |
+| M43.8 | **La dictée** : toute la page écoute (existant, à reporter dans le nouveau rendu) | `R-Ecoute` | 🟡 sur la branche — l'écran d'écoute de la planche (`shared/voile-ecoute.tsx`) : un violet profond par-dessus tout, le micro au trait dans un disque blanc, deux anneaux qui respirent, « Je vous écoute », « Relâchez pour envoyer » ; le même depuis la saisie et depuis le disque du dock ; ses mots sont purs (`motsDeLEcoute`) ; l'ancien voile, ses ondes et son point de chute sont retirés |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -122,3 +122,14 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
   tenue par construction — la pastille ne compte que des questions ouvertes — et la ligne du
   prochain parcours, quand M46.2 la posera dans « Relvo vous demande », y entrera sans attendre
   (`attend: false`), donc sans compter.
+- **La durée ne se montre plus que dans les dix dernières secondes** (M43.8) : `R-Ecoute` n'a
+  pas de compteur, mais une dictée s'arrête à une minute — « Relâchez pour envoyer · encore 8 s »
+  prévient avant la coupure.
+- **Relâché, l'écran reste le temps de la transcription** (M43.8) et dit « Un instant… J'écris
+  ce que vous avez dit », les anneaux posés. La planche ne montre que le maintien.
+- **L'écran d'écoute recouvre aussi le disque qu'on tient** (M43.8), comme sur la planche :
+  l'ancien voile passait sous le dock pour le laisser net.
+- **Le micro est au trait** (M43.8), dans la saisie et sur l'écran d'écoute, comme sur les
+  planches ; il était plein depuis M43.1.
+- **La saisie ne montre plus de compteur dans son champ** pendant qu'on dicte (M43.8) : l'écran
+  d'écoute le recouvre et dit le geste.
