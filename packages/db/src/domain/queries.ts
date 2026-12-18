@@ -787,11 +787,15 @@ export async function enrichSubjects(
 export async function getSubjectDetail(db: TenantDb, id: string) {
   const subject = await db.subject.findFirst({
     where: { id },
-    include: { folder: { select: { id: true, name: true, slug: true } } },
+    include: {
+      folder: { select: { id: true, name: true, slug: true, icon: true } },
+      // Son activité : sa couleur est celle de la fiche (M40.1).
+      activity: { select: { id: true, name: true, color: true } },
+    },
   });
   if (!subject) return null;
 
-  const [contactsRaw, tasks, attachments] = await Promise.all([
+  const [contactsRaw, tasks, attachments, conversations] = await Promise.all([
     subject.contactIds.length
       ? db.contact.findMany({
           where: { id: { in: subject.contactIds } },
@@ -834,6 +838,16 @@ export async function getSubjectDetail(db: TenantDb, id: string) {
       where: { message: { is: { subjectId: id } }, ...PAS_UNE_TRACE },
       orderBy: { createdAt: "desc" },
     }),
+    // Par où ses conversations arrivent, la plus récente d'abord (M40.1).
+    db.subjectConversation.findMany({
+      where: { subjectId: id },
+      orderBy: { conversation: { lastMessageAt: "desc" } },
+      select: {
+        conversation: {
+          select: { channel: { select: { type: true, identifier: true } } },
+        },
+      },
+    }),
   ]);
 
   // On recompose un `name` d'affichage (« Prénom Nom »).
@@ -843,5 +857,10 @@ export async function getSubjectDetail(db: TenantDb, id: string) {
     company: c.company,
   }));
 
-  return { subject, contacts, tasks, attachments };
+  // Ses boîtes, dites comme sur sa ligne (« rh@ », « WhatsApp »), sans redite.
+  const boites = [
+    ...new Set(conversations.map((l) => boiteCourte(l.conversation.channel))),
+  ];
+
+  return { subject, contacts, tasks, attachments, boites };
 }

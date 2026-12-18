@@ -310,6 +310,17 @@ vides —, et « Urgent », une puce qui s'enfonce en rouge. Une puce touchée d
 « Sans interlocuteur » en tête, chaque dossier avec sa tuile à la couleur de l'activité ; les
 contacts se cherchent. Choisir referme la carte. Un seul bouton, « Créer le sujet ».
 
+**La fiche d'un sujet s'ouvre sur son en-tête, sans ciel** (`subject/fiche-entete`). Deux
+boutons carrés en verre — le retour à gauche, les autres actions à droite —, puis ce que la
+ligne du sujet disait dans la liste, en plus grand et en entier : **où il est rangé**, une
+pastille en verre « Activité › Dossier » avec la tuile à la couleur de l'activité et l'icône du
+dossier — un appui le change ; sans dossier, une puce en pointillé invite à le ranger, et
+l'activité n'est pas redite — ; **l'intitulé** ; **avec qui et par où**, tous les
+interlocuteurs puis toutes les boîtes ; enfin une rangée : **« Urgent »**, un bouton qui
+s'enfonce — cerné tant que le sujet ne presse pas, plein et rouge quand il presse —, ses
+états, les mêmes étiquettes que sur sa ligne, et à droite depuis quand il est ouvert, ou sa
+durée s'il est terminé. « Nouveau » ne s'y montre pas : ouvrir la fiche, c'est l'avoir vu.
+
 **La feuille d'une tâche est unique, posée au-dessus des listes.** Une ligne ne porte pas sa
 feuille, elle demande à l'ouvrir (`subject/feuille-de-tache.tsx`) : une tâche qui quitte sa
 liste sous le doigt — sa date retirée, elle passe dans « À faire » — garde sa feuille ouverte.

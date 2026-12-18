@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
-import { Hourglass } from "@/components/shared/picto";
 import {
-  effacementDuSujet,
   etapeDesTaches,
   etatDePiece,
   getProcheDe,
@@ -12,10 +10,10 @@ import {
   enrichTasks,
   listFolderOptions,
 } from "@relvo/db";
-import { RelvoHeader } from "@/components/layout/relvo-header";
-import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
 import { ListPanel } from "@/components/shared/list-panel";
-import { SubjectFolderEyebrow } from "@/components/subject/subject-folder-eyebrow";
+import { FicheEntete } from "@/components/subject/fiche-entete";
+import { FicheRangement } from "@/components/subject/fiche-rangement";
+import { FicheUrgent } from "@/components/subject/fiche-urgent";
 import { AcknowledgeOnOpen } from "@/components/subject/acknowledge-on-open";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { DocumentRow } from "@/components/subject/document-row";
@@ -28,7 +26,15 @@ import { SubjectConversationsList } from "@/components/subject/subject-conversat
 import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
 import { FusionnerAvec, ProcheDe } from "@/components/subject/sujets-proches";
 import { toConversationRowData } from "@/lib/conversation-row";
+import { couleurActivite } from "@/lib/activites";
 import { contactFullName, formatRelative } from "@/lib/display";
+import { folderVisual } from "@/lib/folders";
+import {
+  etatsDeFiche,
+  provenanceDeFiche,
+  rangementDeFiche,
+} from "@/lib/sujet-fiche";
+import { periodeDuSujet } from "@/lib/sujet-ligne";
 import { toTaskItemData } from "@/lib/task-item-data";
 import { getTenantDb } from "@/server/auth-context";
 
@@ -105,7 +111,13 @@ export default async function SujetPage({
         )
       : {};
 
-  const { subject, contacts, tasks, attachments } = detail;
+  const {
+    subject,
+    contacts,
+    tasks,
+    attachments,
+    boites: boitesDuSujet,
+  } = detail;
   const etape = etapeDesTaches(tasks);
   // Les lignes de tâche, par la projection de toutes les listes : la même
   // tâche se lit ici comme sur l'accueil (invariant n° 31).
@@ -120,13 +132,18 @@ export default async function SujetPage({
 
   const rows = conversationRows.map(toConversationRowData);
 
-  // La date que la corbeille promet : la même règle que le nettoyage qui la tient.
-  const effaceLe = effacementDuSujet(subject);
-
-  const hasHeroChips =
-    subject.status === "validated" ||
-    subject.status === "closed" ||
-    subject.waitingForReply;
+  // L'en-tête : où le sujet est rangé, avec qui, par quelles boîtes, ses états.
+  const dossier = folders.find((f) => f.id === subject.folderId) ?? null;
+  const rangement = rangementDeFiche({
+    activite: subject.activity,
+    dossier: subject.folder,
+    chemin: dossier?.path ?? null,
+  });
+  const couleur =
+    couleurActivite(subject.activity?.color) ??
+    folderVisual(
+      dossier ? { slug: dossier.slug, color: dossier.color } : "general",
+    ).color;
 
   return (
     <>
@@ -148,7 +165,6 @@ export default async function SujetPage({
           <InformationsPane
             subjectId={subject.id}
             description={subject.description}
-            priority={subject.priority}
             tasks={lignesDeTache}
             // Ce que Relvo a rédigé à la lecture : le résumé court,
             // affiché tant que l'utilisateur n'a pas écrit le sien.
@@ -172,9 +188,6 @@ export default async function SujetPage({
                   }
                 : null
             }
-            // Avec qui on dialogue (retour du 2026-09-16) : le domaine dit de
-            // quoi on parle, l'interlocuteur dit avec qui — les deux en tête.
-            contacts={contacts}
             // Ce que Relvo conclut : le bandeau de résolution remplace le chip
             // « À valider ? » qui décorait le hero sans rien pouvoir déclencher.
             resolutionSuggested={
@@ -212,66 +225,56 @@ export default async function SujetPage({
         }
         documentsCount={attachments.length}
         header={
-          <RelvoHeader
-            back={backHref}
+          <FicheEntete
+            retour={backHref}
             // « Fusionner avec… » : deux sujets que Relvo n'a pas rapprochés.
             action={
               subject.status === "closed" ? undefined : (
                 <FusionnerAvec subjectId={subject.id} />
               )
             }
-            // Le domaine du sujet en tête, comme sur sa ligne : la bande et le
-            // nom — et c'est là qu'il se change.
-            eyebrow={
-              <SubjectFolderEyebrow
+            rangement={
+              <FicheRangement
                 subjectId={subject.id}
                 folders={folders}
                 folderId={subject.folderId}
+                rangement={rangement}
+                couleur={couleur}
               />
             }
-            // Titre ÉDITABLE sur place, LISIBLE EN ENTIER (2 lignes) : renommer
-            // un sujet est le geste de correction le plus fréquent (Relvo devine
-            // l'intitulé), il ne doit pas coûter un détour par l'onglet Détails.
-            wrapTitle
-            title={
-              <SubjectTitleInline
+            // Renommer un sujet est le geste de correction le plus fréquent
+            // (Relvo devine l'intitulé) : il se fait sur place.
+            titre={
+              <h1>
+                <SubjectTitleInline
+                  subjectId={subject.id}
+                  title={subject.title}
+                />
+              </h1>
+            }
+            provenance={provenanceDeFiche(
+              contacts.map((c) => c.name),
+              boitesDuSujet,
+            )}
+            urgent={
+              <FicheUrgent
                 subjectId={subject.id}
-                title={subject.title}
+                urgent={subject.priority === "urgent"}
               />
             }
-            // Sous-titre = les MARQUEURS du sujet (04 §9) en petits chips, les
-            // mêmes que sur sa ligne dans la liste. Pas de référence : personne
-            // ne reconnaît un sujet à son code. Sans marqueur, pas de ligne.
-            subtitle={
-              hasHeroChips ? (
-                <span className="inline-flex items-center gap-2.5">
-                  {subject.status === "validated" ? (
-                    <HeroChip>Terminé</HeroChip>
-                  ) : subject.status === "closed" ? (
-                    // Un sujet à la corbeille s'efface trente jours après (le
-                    // nettoyage) : la fiche dit quand, tant qu'il est encore
-                    // temps de le remettre en cours.
-                    <HeroChip>
-                      À la corbeille
-                      {NETTOYAGE_ACTIF && effaceLe
-                        ? ` · effacé le ${effaceLe.toLocaleDateString("fr-FR", {
-                            day: "numeric",
-                            month: "long",
-                            timeZone: "Europe/Paris",
-                          })}`
-                        : ""}
-                    </HeroChip>
-                  ) : null}
-                  {subject.waitingForReply ? (
-                    <HeroChip>
-                      <Hourglass className="size-[11px]" />
-                      En attente
-                    </HeroChip>
-                  ) : null}
-                </span>
-              ) : undefined
-            }
-            className="pb-10"
+            etats={etatsDeFiche({
+              status: subject.status,
+              waitingForReply: subject.waitingForReply,
+              resolutionSuggested: subject.resolutionSuggestedAt != null,
+            })}
+            periode={periodeDuSujet(
+              {
+                status: subject.status,
+                openedAt: subject.openedAt.toISOString(),
+                closedAt: subject.closedAt?.toISOString() ?? null,
+              },
+              new Date(),
+            )}
           />
         }
         documentsPane={
@@ -308,20 +311,5 @@ export default async function SujetPage({
         }
       />
     </>
-  );
-}
-
-/**
- * Un marqueur d'ÉTAT dans le sous-titre du hero : verre clair sur le violet.
- * Il ne porte que ce qui se constate (« Validé », « Fermé », « En attente »).
- * Ce que Relvo PROPOSE ne vit plus ici : une suggestion appelle une décision,
- * et un chip ne peut rien déclencher — c'est le bandeau de résolution de la
- * fiche qui la porte (cf. ResolutionBanner).
- */
-function HeroChip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-(--rayon-pilule) bg-white/14 px-2 py-px text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-white">
-      {children}
-    </span>
   );
 }

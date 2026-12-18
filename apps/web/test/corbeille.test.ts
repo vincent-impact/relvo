@@ -71,12 +71,11 @@ describe("la corbeille à trente jours", () => {
     ).toBe(`effacé dans ${RETENTION_SANS_SUJET_JOURS - 10} j`);
   });
 
-  it("ni la page ni la fiche ne recalculent le délai", () => {
+  it("ni la page ni le geste ne recalculent le délai", () => {
     const page = lire("src/components/feed/feed-view.tsx");
     expect(page).toContain("PROMESSE_DE_LA_CORBEILLE");
     expect(page).not.toMatch(/trente jours/);
     const fiche = lire("src/app/(shell)/(app)/sujets/[id]/page.tsx");
-    expect(fiche).toContain("effacementDuSujet(subject)");
     expect(fiche).not.toContain("RETENTION_SANS_SUJET_JOURS");
     const geste = lire("src/components/feed/swipeable-subject.tsx");
     expect(geste).toContain("SUJET_A_LA_CORBEILLE");

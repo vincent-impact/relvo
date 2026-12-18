@@ -98,7 +98,6 @@ export function SubjectBody({
               options={options}
               value={tab}
               onValueChange={(v) => setTab(v as SubjectTab)}
-              overlap
               iconOnly
             />
 

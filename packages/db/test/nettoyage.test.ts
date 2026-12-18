@@ -7,6 +7,7 @@ import {
   createTask,
   effacementDuSujet,
   enrichSubjects,
+  getSubjectDetail,
   ignoreConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
@@ -461,6 +462,9 @@ describe("l'effacement des sujets fermés", () => {
     });
     const [ligne] = await enrichSubjects(c.db, sujets, NOW);
     expect(ligne!.boite).toMatch(/^[^@]+@$/);
+    // Sa fiche dit toutes ses boîtes, de la même façon, sans redite (M40.1).
+    const fiche = await getSubjectDetail(c.db, s.subjectId);
+    expect(fiche!.boites).toEqual([ligne!.boite]);
   });
 
   it("ne touche ni un sujet fermé récemment, ni un sujet validé, ni un sujet rouvert", async () => {

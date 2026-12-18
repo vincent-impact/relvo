@@ -137,10 +137,9 @@ describe("l'interrupteur", () => {
   });
 
   it("personne d'autre ne dessine un interrupteur à la main", () => {
-    // Reste la puce « Urgent » de la fiche d'un sujet, pas encore reconstruite.
-    expect(porteurs(/role="switch"/, ["components/ui/switch.tsx"])).toEqual([
-      "src/components/subject/informations-pane.tsx",
-    ]);
+    // « Urgent », sur la fiche d'un sujet, est un bouton qui s'enfonce
+    // (`aria-pressed`), pas un interrupteur.
+    expect(porteurs(/role="switch"/, ["components/ui/switch.tsx"])).toEqual([]);
   });
 });
 
@@ -344,7 +343,7 @@ describe("la ligne « Ajouter »", () => {
     // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
     expect(
       porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
-    ).toHaveLength(8);
+    ).toHaveLength(7);
   });
 });
 

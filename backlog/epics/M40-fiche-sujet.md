@@ -20,7 +20,7 @@ sujet ne sert pas ».
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M40.1 | **L'en-tête** : dossier (un appui le change), intitulé, interlocuteurs et leurs boîtes, Urgent et l'état | `F-Taches` | ⬜ |
+| M40.1 | **L'en-tête** : dossier (un appui le change), intitulé, interlocuteurs et leurs boîtes, Urgent et l'état | `F-Taches` | 🟡 sur la branche — plus de ciel : deux boutons en verre, la pastille « Activité › Dossier » (ou l'invitation à ranger), l'intitulé, tous les interlocuteurs et toutes les boîtes, « Urgent » qui s'enfonce, les états de la ligne, depuis quand (`subject/fiche-entete.tsx`, `lib/sujet-fiche.ts`) ; le domaine livre l'activité et les boîtes du sujet |
 | M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | ⬜ — porte M49.1 |
 | M40.3 | **Trois onglets soulignés** : Tâches · Conversations · Documents ; l'onglet Journal est retiré | `F-Conversations`, `F-Documents`, `F-Documents-Vide` | ⬜ |
 | M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | ⬜ |
@@ -46,3 +46,14 @@ sujet ne sert pas ».
 - **« Retirer une conversation du sujet »** (M40.8) : depuis M34, un sujet ne tient plus une
   conversation mais des messages (`SubjectConversation` n'est qu'un inventaire). Le geste délie
   donc les messages de cette conversation, par la fonction de l'onglet Sujets (`domain/affectation.ts`).
+
+**Écarts de construction** :
+
+- **Le nom de l'activité s'écrit en entier** dans la pastille de tête, et se coupe à la
+  largeur (M40.1) : la planche l'abrège (« Le Comptoir »), et une activité n'a pas de nom court.
+- **Les interlocuteurs sont un texte** (M40.1), comme sur la planche : ils ne mènent plus à
+  la fiche du contact, que la fiche d'aujourd'hui ouvrait d'un appui.
+- **« Urgent » enfoncé est plein et rouge** (M40.1) : la planche ne le montre que relâché.
+- **« Nouveau » ne se montre pas sur la fiche** (M40.1) : l'ouvrir, c'est l'avoir vu.
+- **Un compte sans activité** garde le chemin de son dossier dans la pastille, à la couleur de
+  son premier niveau (M40.1).

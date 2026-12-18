@@ -117,7 +117,7 @@ export function SubjectTitleInline({
         aria-label="Nom du sujet"
         // Même typo que le <h1> parent : le titre ne doit pas sauter de taille
         // au moment où l'on commence à écrire.
-        className="w-full border-b-2 border-white/70 bg-white/10 font-heading text-[26px] font-semibold tracking-[-0.01em] text-white outline-none"
+        className="w-full border-b-2 border-relvo bg-white/60 text-[26px] leading-8 font-extrabold tracking-[-0.02em] text-encre outline-none"
       />
     );
   }
@@ -135,7 +135,7 @@ export function SubjectTitleInline({
       // reste dans le champ d'édition, d'un appui. Plus de liseré pointillé
       // sous le titre (retiré le 2026-07-23) : l'affordance passe par le
       // curseur texte et le voile au survol.
-      className="block w-full cursor-text text-left font-heading text-[26px] leading-7.5 font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-white/10"
+      className="block w-full cursor-text text-left text-[26px] leading-8 font-extrabold tracking-[-0.02em] text-encre"
     >
       <span className="line-clamp-3">{shown}</span>
     </button>

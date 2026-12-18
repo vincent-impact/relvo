@@ -90,6 +90,27 @@ const TEINTE_ETAT: Record<EtatDeSujet, string> = {
   nouveau: "bg-relvo-pale text-relvo-texte",
 };
 
+/** L'étiquette d'un état — la même sur la ligne d'un sujet et sur sa fiche. */
+export function EtiquetteDEtat({
+  etat,
+  className,
+}: {
+  etat: EtatDeSujet;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex h-[22px] items-center rounded-full px-[9px] text-[11.5px] font-extrabold whitespace-nowrap",
+        TEINTE_ETAT[etat],
+        className,
+      )}
+    >
+      {MOT_ETAT_DE_SUJET[etat]}
+    </span>
+  );
+}
+
 export function SubjectRow({
   data,
   tone = "default",
@@ -173,15 +194,7 @@ export function SubjectRow({
         {etats.length > 0 ? (
           <div className="flex flex-none flex-col items-end gap-1">
             {etats.map((etat) => (
-              <span
-                key={etat}
-                className={cn(
-                  "flex h-[22px] items-center rounded-full px-[9px] text-[11.5px] font-extrabold whitespace-nowrap",
-                  TEINTE_ETAT[etat],
-                )}
-              >
-                {MOT_ETAT_DE_SUJET[etat]}
-              </span>
+              <EtiquetteDEtat key={etat} etat={etat} />
             ))}
           </div>
         ) : null}

@@ -1,0 +1,139 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { FicheEntete } from "@/components/subject/fiche-entete";
+import {
+  etatsDeFiche,
+  nomDuRangement,
+  provenanceDeFiche,
+  rangementDeFiche,
+} from "@/lib/sujet-fiche";
+
+// L'EN-TÊTE DE LA FICHE D'UN SUJET (M40.1, planche `F-Taches`) : ses règles,
+// puis ce qu'il rend.
+
+describe("où le sujet est rangé", () => {
+  it("« Activité › Dossier », avec l'icône du dossier", () => {
+    const r = rangementDeFiche({
+      activite: { name: "Le Comptoir des Arènes" },
+      dossier: { name: "Clients", icon: "users" },
+    });
+    expect(r).toEqual({
+      activite: "Le Comptoir des Arènes",
+      dossier: "Clients",
+      icone: "users",
+    });
+    expect(nomDuRangement(r)).toBe(
+      "Activité : Le Comptoir des Arènes. Dossier : Clients. Changer",
+    );
+  });
+
+  it("sans dossier, rien : la fiche invite à ranger, et ne redit pas l'activité", () => {
+    const r = rangementDeFiche({
+      activite: { name: "Le Comptoir des Arènes" },
+      dossier: null,
+    });
+    expect(r).toBeNull();
+    expect(nomDuRangement(r)).toBe("Ranger dans un dossier");
+  });
+
+  it("un compte sans activité montre le chemin de son dossier", () => {
+    expect(
+      rangementDeFiche({
+        activite: null,
+        dossier: { name: "Franchises", icon: null },
+        chemin: "Clients › Franchises",
+      }),
+    ).toEqual({ activite: null, dossier: "Clients › Franchises", icone: null });
+  });
+});
+
+describe("avec qui, et par où", () => {
+  it("tous les interlocuteurs, puis toutes les boîtes", () => {
+    expect(
+      provenanceDeFiche(
+        ["Atelier Lumen", "Me Roche"],
+        ["contact@", "direction@"],
+      ),
+    ).toBe("Atelier Lumen, Me Roche · contact@, direction@");
+  });
+
+  it("sans redite, et sans ce qui manque", () => {
+    expect(provenanceDeFiche(["Karim Benali"], ["WhatsApp", "WhatsApp"])).toBe(
+      "Karim Benali · WhatsApp",
+    );
+    expect(provenanceDeFiche([], ["rh@"])).toBe("rh@");
+    expect(provenanceDeFiche(["Chloé Martin"], [])).toBe("Chloé Martin");
+    expect(provenanceDeFiche([], [])).toBeNull();
+  });
+});
+
+describe("les états à côté de « Urgent »", () => {
+  const BASE = {
+    status: "open",
+    waitingForReply: false,
+    resolutionSuggested: false,
+  };
+
+  it("ce que Relvo propose, ce qu'on attend — jamais l'urgence ni « Nouveau »", () => {
+    expect(etatsDeFiche(BASE)).toEqual([]);
+    expect(etatsDeFiche({ ...BASE, resolutionSuggested: true })).toEqual([
+      "a-terminer",
+    ]);
+    expect(
+      etatsDeFiche({
+        ...BASE,
+        resolutionSuggested: true,
+        waitingForReply: true,
+      }),
+    ).toEqual(["a-terminer", "attente"]);
+  });
+
+  it("aucun pour un sujet terminé ou à la corbeille", () => {
+    for (const status of ["validated", "closed"]) {
+      expect(
+        etatsDeFiche({
+          status,
+          waitingForReply: true,
+          resolutionSuggested: true,
+        }),
+      ).toEqual([]);
+    }
+  });
+});
+
+describe("ce que l'en-tête rend", () => {
+  const html = renderToStaticMarkup(
+    createElement(FicheEntete, {
+      retour: "/fil",
+      rangement: createElement("span", null, "RANGEMENT"),
+      titre: createElement("h1", null, "Ouverture Nîmes"),
+      provenance: "Atelier Lumen · contact@",
+      urgent: createElement("button", null, "Urgent"),
+      etats: ["a-terminer"],
+      periode: "depuis le 2 déc.",
+    }),
+  );
+
+  it("un retour de 44 px, en verre, qui ramène d'où l'on vient", () => {
+    expect(html).toMatch(/<a[^>]*aria-label="Retour"[^>]*href="\/fil"/);
+    expect(html).toContain("verre grid size-11");
+  });
+
+  it("le rangement, l'intitulé, la provenance, puis la rangée des états", () => {
+    const ordre = [
+      "RANGEMENT",
+      "Ouverture Nîmes",
+      "Atelier Lumen · contact@",
+      "Urgent",
+      "À terminer ?",
+      "depuis le 2 déc.",
+    ].map((mot) => html.indexOf(mot));
+    expect(ordre.every((i) => i >= 0)).toBe(true);
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+  });
+
+  it("n'a plus de ciel", () => {
+    expect(html).not.toContain("ciel");
+  });
+});

@@ -636,3 +636,14 @@ pictogramme de la case. La règle est à part (`listeVide`) ; `ListeVide` prend 
 forme. Sans boîte reliée, la liste des sujets en cours mène à en relier une. Six tests de
 plus. Vérifié à l'écran : les terminés et la corbeille vides.
 
+### 2026-12-18 — Compte rendu de M39, puis M40.1 : l'en-tête de la fiche
+
+Le dirigeant valide les choix de M39 (« Tes choix me vont ») — enregistré dans `ecarts`. M40
+commence par l'en-tête de la fiche, d'après `F-Taches` : le ciel violet s'en va, remplacé par
+deux boutons en verre, la pastille « Activité › Dossier », l'intitulé, les interlocuteurs et
+leurs boîtes, « Urgent » qui s'enfonce, les états et depuis quand. Le domaine livre l'activité
+et les boîtes du sujet. Les puces de contexte quittent l'onglet. Le bouton de droite reste
+« Fusionner avec… » et l'intitulé se renomme encore sur place, jusqu'au menu (M40.6) ; la date
+d'effacement d'un sujet à la corbeille revient avec les états de fin (M40.5), construits
+aussitôt après. Vingt tests de plus. Vérifié à l'écran sur la démo.
+

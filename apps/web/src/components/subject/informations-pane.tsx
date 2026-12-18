@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
-import { PencilSimple, User } from "@/components/shared/picto";
+import { PencilSimple } from "@/components/shared/picto";
 import { toast } from "sonner";
-import type { Priority } from "@relvo/db";
 import {
   Dialog,
   DialogContent,
@@ -19,11 +17,7 @@ import { AddTask } from "@/components/subject/add-task";
 import { ResolutionBanner } from "@/components/subject/resolution-banner";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import type { TaskItemData } from "@/lib/task-item-data";
-import {
-  setSubjectPriorityAction,
-  updateSubjectAction,
-} from "@/server/actions/subjects";
-import { cn } from "@/lib/utils";
+import { updateSubjectAction } from "@/server/actions/subjects";
 
 // Onglet « Informations » de la fiche Sujet (refonte 2026-07-28 : moins
 // « technique », plus « fiche » ; réordonné 2026-09-15 sur les premiers essais
@@ -59,8 +53,6 @@ import { cn } from "@/lib/utils";
 // valider / fermer / remettre / supprimer vivent tous dans les SWIPES de la page
 // Sujets. Le dock de la fiche doublonnait ces gestes et déroutait les testeurs.
 
-/** Un contact du sujet, vers sa fiche. */
-export type PaneContact = { id: string; name: string; company: string | null };
 /** Ce que Relvo a rédigé à la lecture (05 §1.6). */
 export type PaneRelvo = {
   /** Résumé court de Relvo — affiché quand l'utilisateur n'a pas écrit le sien. */
@@ -90,19 +82,14 @@ function jourLisible(iso: string): string {
 export function InformationsPane({
   subjectId,
   description,
-  priority,
   relvo = null,
-  contacts = [],
   tasks,
   resolutionSuggested = false,
   proche = null,
 }: {
   subjectId: string;
   description: string | null;
-  priority: Priority;
   relvo?: PaneRelvo | null;
-  /** Avec qui on dialogue — les contacts du sujet. */
-  contacts?: PaneContact[];
   /** Les tâches du sujet, la plus récente en tête — la page principale les porte. */
   tasks: TaskItemData[];
   /** Relvo pense que le sujet est réglé → bandeau de résolution. */
@@ -176,69 +163,8 @@ export function InformationsPane({
     });
   }
 
-  function toggleUrgent(next: boolean) {
-    startTransition(async () => {
-      const res = await setSubjectPriorityAction(
-        subjectId,
-        next ? "urgent" : "normal",
-      );
-      if (res.ok) router.refresh();
-      else toast.error(res.message);
-    });
-  }
-
   return (
     <div className="space-y-6 px-4 pt-4 pb-2">
-      {/* 1. Le contexte : avec qui, et si ça presse. Le domaine vit dans le ciel
-          (ligne du dessus, où il se change) : il n'est pas redit ici. */}
-      <section className="flex flex-wrap gap-2">
-        {contacts.map((c) => (
-          <Link
-            key={c.id}
-            href={`/contacts/${c.id}`}
-            className="pressable inline-flex h-9 flex-none items-center gap-1.5 rounded-(--rayon-pilule) border border-(--filet) bg-white pr-3 pl-1.5 text-[13px] font-medium text-noir shadow-carte"
-          >
-            <span className="grid size-6 flex-none place-items-center rounded-full bg-(--fond-puce) text-gris">
-              <User className="size-[13px]" />
-            </span>
-            <span className="max-w-[60vw] truncate">
-              {c.name}
-              {/* L'entreprise seulement si elle ajoute quelque chose au nom. */}
-              {c.company && c.company.trim() !== c.name.trim() ? (
-                <span className="font-normal text-gris"> · {c.company}</span>
-              ) : null}
-            </span>
-          </Link>
-        ))}
-        {/* Urgent se lit à la FORME (01-tokens) : une pastille pleine rouge sur
-            une puce blanche quand c'est le cas ; éteint, l'interrupteur est
-            fantôme, en pointillé — il se lirait sinon comme une information. */}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={priority === "urgent"}
-          disabled={pending}
-          onClick={() => toggleUrgent(priority !== "urgent")}
-          className={cn(
-            "pressable inline-flex h-9 flex-none items-center gap-1.5 rounded-(--rayon-pilule) border px-3 text-[12px] font-medium tracking-[0.06em] uppercase",
-            priority === "urgent"
-              ? "border-(--filet) bg-white text-urgent shadow-carte"
-              : "border-dashed border-(--gris-clair) bg-transparent text-gris",
-          )}
-        >
-          <i
-            aria-hidden
-            className={cn(
-              "size-2 rounded-full",
-              priority === "urgent"
-                ? "bg-urgent"
-                : "border-2 border-(--gris-clair)",
-            )}
-          />
-          Urgent
-        </button>
-      </section>
-
       {/* 2. Résumé — un PANNEAU, comme les tâches : c'est la surface qui
           dit où la fiche commence et finit. Dedans, trois lignes nommées
           (Description, Où on en est, Prochaine étape) séparées d'un filet, en

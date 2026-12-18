@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { ArrowsMerge } from "@/components/shared/picto";
 import { toast } from "sonner";
-import { SKY_BTN } from "@/components/layout/relvo-header";
+import { BOUTON_D_ENTETE } from "@/components/subject/fiche-entete";
 import {
   SubjectPickerDialog,
   type SubjectPickerOption,
@@ -157,9 +157,9 @@ export function FusionnerAvec({ subjectId }: { subjectId: string }) {
         onClick={ouvrir}
         aria-label="Fusionner avec un autre sujet"
         title="Fusionner avec…"
-        className={SKY_BTN}
+        className={BOUTON_D_ENTETE}
       >
-        <ArrowsMerge className="size-[16px]" />
+        <ArrowsMerge className="size-5" />
       </button>
       <SubjectPickerDialog
         open={open}

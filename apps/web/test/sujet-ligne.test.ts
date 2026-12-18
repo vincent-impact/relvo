@@ -5,6 +5,7 @@ import {
   etatsDeLigne,
   ouvertDepuis,
   partFaite,
+  periodeDuSujet,
   termineLe,
 } from "@/lib/sujet-ligne";
 
@@ -106,5 +107,63 @@ describe("la barre des tâches", () => {
     expect(partFaite(3, 3)).toBe(100);
     expect(partFaite(5, 3)).toBe(100);
     expect(partFaite(0, 0)).toBe(0);
+  });
+});
+
+describe("la période d'un sujet, sur sa fiche", () => {
+  const now = new Date("2026-12-18T15:00:00Z");
+
+  it("en cours : depuis quand il est ouvert, comme sur sa ligne", () => {
+    expect(
+      periodeDuSujet(
+        { status: "open", openedAt: "2026-12-02T09:00:00Z", closedAt: null },
+        now,
+      ),
+    ).toBe("depuis le 2 déc.");
+  });
+
+  it("terminé : sa durée", () => {
+    expect(
+      periodeDuSujet(
+        {
+          status: "validated",
+          openedAt: "2026-11-24T09:00:00Z",
+          closedAt: "2026-12-12T17:00:00Z",
+        },
+        now,
+      ),
+    ).toBe("du 24 nov. au 12 déc.");
+  });
+
+  it("ouvert et terminé le même jour : ce jour seul", () => {
+    expect(
+      periodeDuSujet(
+        {
+          status: "validated",
+          openedAt: "2026-12-12T08:00:00Z",
+          closedAt: "2026-12-12T17:00:00Z",
+        },
+        now,
+      ),
+    ).toBe("le 12 déc.");
+  });
+
+  it("à la corbeille : depuis quand il est ouvert — sa fin se dit ailleurs", () => {
+    expect(
+      periodeDuSujet(
+        {
+          status: "closed",
+          openedAt: "2026-12-13T09:00:00Z",
+          closedAt: "2026-12-16T09:00:00Z",
+        },
+        now,
+      ),
+    ).toBe("depuis le 13 déc.");
+  });
+
+  it("rien pour une date illisible", () => {
+    expect(
+      periodeDuSujet({ status: "open", openedAt: "?", closedAt: null }, now),
+    ).toBeNull();
   });
 });

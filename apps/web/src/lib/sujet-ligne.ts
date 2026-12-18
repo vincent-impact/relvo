@@ -82,6 +82,29 @@ export function ouvertDepuis(ouvertLe: string, now: Date): string | null {
   return ecart === 1 ? "depuis hier" : `depuis le ${leJour(jour, now)}`;
 }
 
+/**
+ * Ce que la fiche dit du temps d'un sujet (M40.1) : « depuis le 2 déc. » tant
+ * qu'il n'est pas terminé — en cours comme à la corbeille, où c'est sa date
+ * d'effacement qui compte, dite ailleurs — ; terminé, sa durée : « du 24 nov.
+ * au 12 déc. », ou « le 12 déc. » quand il s'est ouvert et terminé le même jour.
+ */
+export function periodeDuSujet(
+  sujet: { status: string; openedAt: string; closedAt: string | null },
+  now: Date,
+): string | null {
+  const ouvert = Date.parse(sujet.openedAt);
+  if (Number.isNaN(ouvert)) return null;
+  const ferme = sujet.closedAt ? Date.parse(sujet.closedAt) : Number.NaN;
+  if (sujet.status !== "validated" || Number.isNaN(ferme)) {
+    return ouvertDepuis(sujet.openedAt, now);
+  }
+  const debut = jourParis(new Date(ouvert));
+  const fin = jourParis(new Date(ferme));
+  return debut === fin
+    ? `le ${leJour(fin, now)}`
+    : `du ${leJour(debut, now)} au ${leJour(fin, now)}`;
+}
+
 /** « terminé le 12 déc. » — rien sans date. */
 export function termineLe(fermeLe: string | null, now: Date): string | null {
   const instant = fermeLe ? Date.parse(fermeLe) : Number.NaN;
