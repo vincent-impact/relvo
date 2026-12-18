@@ -726,3 +726,14 @@ où les onglets passaient ; l'en-tête, dessous, ne se touche ni ne se voit. Un 
 ouvert depuis la bande tient sous elle, et la page ne retrouve son en-tête qu'en revenant en
 haut. Vérifié à l'écran : la bande, un changement d'onglet depuis elle, son menu, le retour en
 haut ; la console est propre sur les trois onglets.
+
+### 2026-12-18 — M41.2 : la ligne d'une conversation
+
+M40 est validée (« Tes choix me vont ») ; M41 commence par sa ligne, qui ne dépend de rien. Une
+conversation est une ligne en verre d'après `C-Formes` : à qui l'on parle, par quelle boîte, le
+dernier message, la tâche qui attend — le domaine la donne : la plus tôt datée, sinon la plus
+ancienne —, les sujets nourris en puces à la couleur de leur activité ; ignorée, qui l'a fait
+taire et sa nature. L'ordre de construction de l'épique : la ligne, le filtre par boîte dans le
+domaine, la feuille des filtres, la recherche, puis la liste unique, les gestes, les états vides.
+Vérifié à l'écran dans les trois rangs d'aujourd'hui.
+

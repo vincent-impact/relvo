@@ -86,6 +86,8 @@
   --color-attente: var(--attente);
   --color-attente-fond: var(--attente-fond);
   --color-attente-texte: var(--attente-texte);
+  --color-vous-fond: var(--vous-fond);
+  --color-vous-texte: var(--vous-texte);
 
   /* Le noir et les gris */
   --color-noir: var(--noir);
@@ -243,6 +245,8 @@
   --fait-texte: #125c37;
   --attente-fond: #fde5c4; /* en attente d'un tiers, à relier */
   --attente-texte: #854700;
+  --vous-fond: #dce8fb; /* ce que l'utilisateur a fait lui-même : « Ignorée par vous » */
+  --vous-texte: #1f4fa8;
 
   /* ── Le Bilan : trois couleurs qui ne servent qu'à lui ──────────────────── */
   --bilan-pression: #d9822b; /* ce qui arrive, l'écart quand on est dépassé */

@@ -520,7 +520,8 @@ supprime en cascade les tâches qui lui sont rattachées.
 **Une tâche née d'un message porte sa conversation.** C'est celle de son message, et elle ne se
 choisit pas : le domaine la déduit à la création. Elle la garde quand le message s'efface, et
 suit ses messages quand ils changent de conversation. Une tâche créée à la main, sans message,
-n'en porte pas.
+n'en porte pas. Une conversation **nomme la tâche qui l'attend** : parmi ses tâches ouvertes, la
+plus tôt datée, sinon la plus ancienne.
 
 **Taxonomie dérivée de la date**, sans champ dédié : **rendez-vous** (date + heure), **tâche
 datée** (date sans heure), **flottante** (sans date). Le marqueur **En retard** est dérivé —

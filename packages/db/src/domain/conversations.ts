@@ -712,6 +712,11 @@ export type ConversationListItem = {
     /** Transitoire : l'activité du sujet, lue puis retirée par `avecSujetsEtNoms`. */
     activityId?: string | null;
   }[];
+  /**
+   * LA TÂCHE QUI ATTEND (M41.2) : parmi ses tâches ouvertes, celle qui presse
+   * le plus — la plus tôt datée, sinon la plus ancienne. Sa ligne la nomme.
+   */
+  tache: { id: string; title: string } | null;
   /** Ce qu'elle est : avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
   genre: "personne" | "groupe" | "fil";
   /** FIL à plusieurs : ses participants, par leur nom quand ils ont une fiche. */
@@ -761,6 +766,16 @@ const CONVERSATION_ITEM_INCLUDE = {
         },
       },
     },
+  },
+  // La tâche qui attend : la plus tôt datée, sinon la plus ancienne.
+  tasks: {
+    where: { status: TaskStatus.open },
+    select: { id: true, title: true },
+    orderBy: [
+      { startDate: { sort: "asc", nulls: "last" } },
+      { createdAt: "asc" },
+    ] as Prisma.TaskOrderByWithRelationInput[],
+    take: 1,
   },
   // Un message reçu, non lu, qui mentionne le dirigeant (M29.2) : un seul suffit.
   messages: {
@@ -990,6 +1005,7 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
         activityId: s.subject.activityId,
         folderColor: null,
       })),
+    tache: c.tasks[0] ?? null,
     genre:
       c.type === ConversationType.whatsapp_group
         ? "groupe"

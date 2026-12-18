@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw } from "lucide-react";
-import {
-  type Picto,
-  Envelope,
-  EyeSlash,
-  FolderOpen,
-  WhatsappLogo,
-} from "@/components/shared/picto";
+import { EyeSlash, FolderOpen } from "@/components/shared/picto";
 import { toast } from "sonner";
 import { phraseDuRetour } from "@/lib/trou";
 import {
@@ -44,20 +38,12 @@ import {
   type ConversationSujetSlug,
   type ConversationRowData,
 } from "@/lib/conversation-row";
-import { folderVisual } from "@/lib/folders";
-import { initialsFor } from "@/lib/display";
-import { guessContactKind } from "@/lib/contact-avatar";
-import { ContactAvatarIcon } from "@/components/contacts/contact-avatar-icon";
-import { cn } from "@/lib/utils";
-import { ListPanel } from "@/components/shared/list-panel";
 import Link from "next/link";
-import { AvisBadges } from "@/components/conversations/avis-badges";
+import { LigneDeConversation } from "@/components/conversations/ligne-de-conversation";
 
-// Liste /conversations (M32.1, M32.2) — une ligne par conversation : son
-// titre (la personne, le groupe, ou l'objet d'un fil d'e-mails à plusieurs),
-// son canal et l'aperçu de son dernier message — ou ses participants, pour un
-// fil —, et un badge de couleur par SUJET EN COURS. Sans sujet en cours, rien
-// ne s'affiche : aucun badge « sans sujet ».
+// Liste /conversations — une ligne en verre par conversation
+// (`LigneDeConversation`, M41.2) : à qui l'on parle, par quelle boîte, le
+// dernier message, la tâche qui attend et les sujets qu'elle nourrit.
 //
 // Ne rend QUE les lignes : les filtres vivent dans l'URL et sont rendus par
 // `ConversationFilters`, hors du <Suspense> de la liste. Changer de filtre est
@@ -68,28 +54,6 @@ import { AvisBadges } from "@/components/conversations/avis-badges";
 // « Ignorées », le même geste devient Réactiver : se dédire doit coûter
 // exactement le même effort que faire taire. Swipe droite = Classer : il ouvre
 // la conversation sur son onglet Sujets, le seul endroit où l'on affecte.
-
-const CHANNEL: Record<string, { label: string; icon: Picto }> = {
-  email: { label: "E-mail", icon: Envelope },
-  whatsapp: { label: "WhatsApp", icon: WhatsappLogo },
-};
-
-// Canal en tête de la ligne méta : l'icône seule, nommée pour les lecteurs
-// d'écran. Ce public vit dans ces deux applications et lit l'enveloppe et le
-// logo sans mot ; le mot prenait soixante pixels à l'aperçu.
-function ChannelTag({ type }: { type: string }) {
-  const c = CHANNEL[type] ?? { label: "Messagerie", icon: Envelope };
-  const Icon = c.icon;
-  return (
-    <span
-      role="img"
-      aria-label={c.label}
-      className="inline-flex flex-none items-center text-gris"
-    >
-      <Icon className="size-3.5" />
-    </span>
-  );
-}
 
 // Vides HONNÊTES : « rien à traiter » (le travail est fait) n'est pas « aucune
 // conversation » (il n'y a rien du tout). Confondre les deux ferait croire à une
@@ -121,23 +85,13 @@ function ConversationRow({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const unread = data.unreadCount > 0;
   // Dans « Ignorées », le geste rend la source au flux ; ailleurs il l'en sort.
   const reviving = filter === "ignorees";
   // Une conversation où des sujets sont EN COURS : l'ignorer n'est pas anodin,
   // on NOMME les sujets avant (invariant n°8). Jamais « un ou plusieurs sujets ».
   const enCours = !reviving && data.sujets.length > 0;
 
-  // Avatar de l'interlocuteur : initiales si contact enregistré ; sinon icône
-  // selon le type deviné (personne / société / groupe). Tap → fiche (enregistré)
-  // ou pop-up de création pré-remplie (non enregistré).
-  const isGroup = data.type === "whatsapp_group";
-  const registered = data.contactId != null;
-  const avatarKind = guessContactKind({
-    isGroup,
-    name: data.interlocutorName ?? data.title,
-    raw: data.interlocutorRaw,
-  });
+  const href = `/conversations/${data.id}`;
   function swipeLeft() {
     startTransition(async () => {
       const res = reviving
@@ -195,7 +149,8 @@ function ConversationRow({
 
   return (
     <SwipeRow
-      onTap={() => router.push(`/conversations/${data.id}`)}
+      verre
+      onTap={() => router.push(href)}
       left={leftAction}
       // Dans « Ignorées », classer n'a pas de sens tant que la source est muette :
       // le seul geste offert reste « Réactiver » (swipe gauche).
@@ -203,127 +158,24 @@ function ConversationRow({
         reviving
           ? undefined
           : {
-              onAct: () =>
-                router.push(`/conversations/${data.id}?onglet=sujets`),
+              onAct: () => router.push(`${href}?onglet=sujets`),
               label: "Classer",
               icon: FolderOpen,
               tone: "brand" as const,
             }
       }
     >
-      <div
+      <Link
+        href={href}
         data-list-row
-        className={cn(
-          "flex items-center gap-3 border-b border-(--filet) px-3.5 py-2.5",
-          unread ? "bg-white" : "bg-(--fond-enfonce)",
-        )}
+        // Sous le doigt, c'est le balayage qui décide : un toucher franc ouvre
+        // (`onTap`), et le lien reste là pour le clavier.
+        onClick={(e) => e.preventDefault()}
+        draggable={false}
+        className="block rounded-(--rayon-ligne) active:[&>span]:bg-white/70"
       >
-        {(() => {
-          const avatarClass = cn(
-            "chiffre grid size-10 flex-none place-items-center rounded-full text-[14px]",
-            unread
-              ? "bg-actor-ext-fond text-actor-ext"
-              : "bg-(--fond-puce) text-gris",
-          );
-          const inner = registered ? (
-            (initialsFor(data.interlocutorName) ?? "?")
-          ) : (
-            <ContactAvatarIcon kind={avatarKind} className="size-[18px]" />
-          );
-          // L'avatar dit l'acteur, il n'est pas une porte : la fiche du contact
-          // (ou son enregistrement) se gagne depuis le fil, où le geste est
-          // libellé. Un bouton caché de 40 px au bord gauche d'une ligne qu'on
-          // balaie au pouce était un piège, pas un raccourci.
-          return <span className={avatarClass}>{inner}</span>;
-        })()}
-
-        <div className="min-w-0 flex-1">
-          {/* Titre sur 2 lignes max — lisible EN ENTIER (souvent = l'objet d'un
-              email) ; l'heure se cale en haut à droite. */}
-          <div className="flex items-start gap-2">
-            <span
-              className={cn(
-                "min-w-0 flex-1 truncate text-[14.5px] leading-[18px]",
-                unread ? "font-medium text-noir" : "font-normal text-noir",
-              )}
-            >
-              {data.title}
-            </span>
-            {/* L'heure reste grise : le violet est la voix de Relvo, pas un état.
-                Le non-lu se lit à la graisse du titre et à la pastille. */}
-            <span className="chiffre flex-none text-[13px] leading-[18px] text-gris">
-              {data.time}
-            </span>
-          </div>
-
-          {/* Ligne méta : icône du canal + aperçu (une ligne) + pastille. */}
-          <div className="mt-0.5 flex items-center gap-2">
-            <ChannelTag type={data.channelType} />
-            <p className="line-clamp-1 min-w-0 flex-1 text-[12px] leading-4 font-normal text-gris">
-              {data.genre === "fil" && data.participants.length > 0
-                ? [...data.participants, "vous"].join(", ")
-                : data.preview}
-            </p>
-            {/* Pastille de non-lus façon messagerie — le nombre, pas un point :
-                sur une SOURCE, savoir « 14 » plutôt que « des messages » change
-                la décision de l'ouvrir ou de l'ignorer. Même pastille que sur
-                une ligne de sujet (22 px). */}
-            {/* On vous y mentionne, dans un message que vous n'avez pas lu
-                (M29.2) : l'arobase, cerclée, à gauche du compte. */}
-            {data.mentioned ? (
-              <span
-                role="img"
-                aria-label="Vous êtes mentionné"
-                className="inline-flex size-[22px] flex-none items-center justify-center rounded-full border border-relvo bg-white text-[13px] leading-none font-semibold text-relvo"
-              >
-                @
-              </span>
-            ) : null}
-            {unread ? (
-              <span className="chiffre inline-flex h-[22px] min-w-[22px] flex-none items-center justify-center rounded-full bg-relvo px-1.5 text-[12px] text-white">
-                {data.unreadCount}
-              </span>
-            ) : null}
-          </div>
-
-          {/* Les sujets en cours (M32.2) : un badge de couleur chacun. Dans
-              « Ignorées », à la place : qui a ignoré, et la nature. */}
-          {data.ignored ? (
-            <AvisBadges
-              ignore={data.ignore}
-              canal={data.channelType}
-              className="mt-1.5"
-            />
-          ) : data.sujets.length > 0 ? (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {data.sujets.slice(0, 3).map((s) => {
-                const v = folderVisual({
-                  slug: s.folderSlug,
-                  color: s.folderColor,
-                });
-                return (
-                  <span
-                    key={s.id}
-                    className="inline-flex h-[22px] max-w-full items-center gap-1.5 rounded-(--rayon-pilule) bg-(--fond-puce) px-2 text-[11.5px] font-medium text-noir"
-                  >
-                    <i
-                      aria-hidden
-                      className="size-2 flex-none rounded-full"
-                      style={{ background: v.color }}
-                    />
-                    <span className="truncate">{s.title}</span>
-                  </span>
-                );
-              })}
-              {data.sujets.length > 3 ? (
-                <span className="inline-flex h-[22px] items-center text-[11.5px] text-gris">
-                  +{data.sujets.length - 3}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </div>
+        <LigneDeConversation data={data} />
+      </Link>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
@@ -472,7 +324,7 @@ export function ConversationList({
           </p>
         </div>
       ) : (
-        <ListPanel className="mt-2">
+        <div className="mt-2 flex flex-col gap-1.5 px-4">
           {items.map((c) => (
             <ConversationRow
               key={c.id}
@@ -481,7 +333,7 @@ export function ConversationList({
               onRemove={remove}
             />
           ))}
-        </ListPanel>
+        </div>
       )}
 
       {cursor ? (

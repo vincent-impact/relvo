@@ -91,6 +91,7 @@ est à l'encre. **Aucune activité n'est violette** : le violet se touche.
 | `--urgent`, `--urgent-texte` | **en retard**, urgent, et un geste qui efface. Le rouge ne dit jamais « arrivé » ni « nouveau » |
 | `--fait`, `--fait-fond`, `--fait-texte` | ce qui est fait, relié, ou proposé à terminer |
 | `--attente-fond`, `--attente-texte` | ce qui attend un tiers, ce qui reste à relier |
+| `--vous-fond`, `--vous-texte` | ce que l'utilisateur a fait lui-même, quand il faut le distinguer de ce que Relvo a fait : « Ignorée par vous » |
 
 « En attente » et « À terminer ? » s'écrivent en **étiquette** : un fond pâle et son texte
 foncé, qui se lisent ensemble. « En retard » s'écrit en rouge. Ces couleurs ne servent qu'à ça :

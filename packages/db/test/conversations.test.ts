@@ -575,11 +575,31 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
     expect(aTraiter.items[0]).toMatchObject({
       genre: "personne",
       sujets: [{ id: sujet.id, title: "RIB de Karim" }],
+      // la tâche qui attend : sa ligne la nomme (M41.2)
+      tache: { id: tache.id, title: "Renvoyer le RIB" },
     });
+    // À plusieurs, c'est la plus tôt datée qui se nomme ; faite, elle cède
+    // sa place à la suivante.
+    const datee = await createTask(db, {
+      title: "Appeler la banque",
+      messageId: karim.id,
+      sourceActor: "user",
+      startDate: new Date("2031-01-05"),
+    });
+    const nommee = async () =>
+      (await listConversationItems(db, { filter: "a_traiter" })).items[0]
+        ?.tache;
+    expect(await nommee()).toMatchObject({ id: datee.id });
+    await db.task.updateMany({
+      where: { id: datee.id },
+      data: { status: "done" },
+    });
+    expect(await nommee()).toMatchObject({ id: tache.id });
     const aClasser = await listConversationItems(db, { filter: "a_classer" });
     expect(aClasser.items.map((c) => c.id).sort()).toEqual(
       [lucas.conversationId, mail.conversationId].sort(),
     );
+    expect(aClasser.items.every((c) => c.tache === null)).toBe(true);
 
     // Le critère « sujet » : avec un sujet en cours, ou sans — il borne la
     // liste et les totaux, comme le canal et la nature.

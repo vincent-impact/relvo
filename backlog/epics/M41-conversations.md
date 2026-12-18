@@ -20,7 +20,7 @@ puces à la couleur de l'activité.
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M41.1 | **Une seule liste** : toutes les conversations sauf les ignorées ; les cases disparaissent | `C-Liste`, `C-Defile` | ⬜ |
-| M41.2 | **La ligne** : à qui l'on parle, **par quelle boîte**, le dernier message ; la tâche qui attend ; les sujets nourris en puces à la couleur de l'activité | `C-Formes` | ⬜ |
+| M41.2 | **La ligne** : à qui l'on parle, **par quelle boîte**, le dernier message ; la tâche qui attend ; les sujets nourris en puces à la couleur de l'activité | `C-Formes` | 🟡 sur la branche — `conversations/ligne-de-conversation.tsx`, règles dans `lib/conversation-row.ts` (`etiquettesDIgnoree`, `apercuDeLigne`) ; la tâche qui attend vient du domaine (`ConversationListItem.tache`) ; tenu par `conversation-ligne-rendu.test.ts` |
 | M41.3 | **La recherche de la page**, par contact, sujet ou dossier ; elle propose ce qu'elle reconnaît | `C-Recherche`, `C-Recherche-Dossier` | ⬜ |
 | M41.4 | **Les filtres** : Afficher (Tout, À traiter, Ignorées), **Boîte**, Nature, Sujet ; posés, ils s'affichent sous la recherche | `C-Filtres`, `C-Filtre-Actif`, `C-A-Traiter`, `C-Ignorees` | ⬜ |
 | M41.5 | **Le filtre par boîte** : par adresse reliée, plus seulement par canal | Une conversation se retrouve par l'adresse où elle est arrivée | ⬜ — voir « Écarts » |
@@ -37,3 +37,18 @@ puces à la couleur de l'activité.
   son onglet Sujets). La planche `C-Geste-*` dit s'il garde ce sens.
 - **Ouverture par défaut** : la liste s'ouvrait sur « à traiter » (M32.1) ; elle s'ouvre
   désormais sur tout, sans les ignorées.
+
+**Écarts de construction** :
+
+- **L'icône de la boîte est celle du canal** (M41.2) — le logo de WhatsApp, l'enveloppe —, pleine,
+  comme sur la fiche d'un sujet ; la planche dessine une bulle au trait.
+- **Une ligne nomme trois sujets au plus**, puis compte le reste (M41.2) : la planche n'en montre
+  jamais plus d'un.
+- **Le non-lu est un point, plus un nombre** (M41.2), comme sur la planche ; le nombre reste dit
+  à qui ne voit pas l'écran.
+- **Une personne sans fiche ni nom lisible** — un numéro, une adresse — montre un pictogramme de
+  personne à la place d'initiales (M41.2).
+- **Un fil à plusieurs ne se termine plus par « vous »** dans la liste de ses participants (M41.2),
+  comme sur la planche.
+- **Un token de plus** (M41.2) : `--vous-fond` / `--vous-texte`, le bleu de « Ignorée par vous »,
+  que le nouveau rendu n'avait pas.

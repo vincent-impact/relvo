@@ -262,6 +262,16 @@ l'icône**, dans son coin haut droit, comme sur un téléphone ; à côté d'ell
 et sort de la carte à deux chiffres. Le point du non-lu tient l'autre coin. Un **indicateur**, lui, est une cellule fixe : à zéro, il écrit
 « 0 », en gris clair — un tiret ou un vide y laisserait croire à une donnée manquante.
 
+**Une conversation est une ligne en verre** (`conversations/ligne-de-conversation`, règles dans
+`lib/conversation-row`). Un disque violet pâle dit à qui l'on parle — des initiales, un groupe,
+un fil d'e-mails —, puis son nom et le moment ; dessous, **la boîte par où elle arrive** et le
+dernier message, ou les participants d'un fil à plusieurs. Non lue, son nom s'épaissit et un
+point violet le suit ; une mention y ajoute l'arobase. Puis, s'il y en a : **la tâche qui
+attend**, en violet derrière une case vide, et **les sujets qu'elle nourrit**, en puces grises
+bordées à gauche de la couleur de leur activité — trois au plus, le reste se compte. Ignorée,
+elle dit à leur place qui l'a fait taire et sa nature : « Ignorée par vous » en bleu
+(`--vous-fond`), la nature en violet pâle, « Sans avis » en gris.
+
 **L'avis de tri se lit en badges, jamais en phrase dans une liste.** La **nature** d'une
 conversation est toujours en violet plein : c'est son pictogramme qui la distingue, pas sa
 teinte. « Ignorée par vous » est bleu, la couleur de l'utilisateur ; « sans avis » est cerclé

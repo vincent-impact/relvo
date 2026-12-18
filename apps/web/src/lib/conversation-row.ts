@@ -114,6 +114,8 @@ export type ConversationRowData = {
     folderSlug: string | null;
     folderColor: string | null;
   }[];
+  /** La tâche qui attend, par son intitulé — la plus pressante de la conversation. */
+  tache: string | null;
   /** Avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
   genre: "personne" | "groupe" | "fil";
   /** Fil à plusieurs : ses participants, par leur nom. */
@@ -121,6 +123,45 @@ export type ConversationRowData = {
   /** Raison et auteur de l'ignorance (filtre « Ignorées »), sinon null. */
   ignore: IgnoreData | null;
 };
+
+/** Une étiquette de la ligne d'une conversation ignorée. */
+export type EtiquetteDIgnoree = {
+  mot: string;
+  ton: "moi" | "relvo" | "neutre";
+};
+
+/**
+ * Ce qu'une conversation ignorée dit d'elle (M41.2, planche `C-Formes`) :
+ * ignorée par l'utilisateur, elle le dit, puis la nature que Relvo lui avait
+ * donnée s'il y en a une ; ignorée par Relvo, sa nature seule — c'est elle
+ * qui l'a fait taire —, et « Sans avis » quand il n'en a posé aucune.
+ */
+export function etiquettesDIgnoree(
+  ignore: IgnoreData,
+  canal: string,
+): EtiquetteDIgnoree[] {
+  const nature: EtiquetteDIgnoree | null = ignore.nature
+    ? { mot: libelleDeNature(ignore.nature, canal), ton: "relvo" }
+    : null;
+  if (!ignore.byRelvo) {
+    return [
+      { mot: "Ignorée par vous", ton: "moi" },
+      ...(nature ? [nature] : []),
+    ];
+  }
+  return [nature ?? { mot: SANS_AVIS, ton: "neutre" }];
+}
+
+/** Ce que la seconde ligne dit après la boîte : les participants d'un fil, sinon le dernier message. */
+export const apercuDeLigne = (
+  row: Pick<ConversationRowData, "genre" | "participants" | "preview">,
+) =>
+  row.genre === "fil" && row.participants.length > 0
+    ? row.participants.join(", ")
+    : row.preview;
+
+/** Combien de sujets une ligne nomme avant de compter le reste. */
+export const SUJETS_NOMMES = 3;
 
 export function toConversationRowData(
   item: ConversationListItem,
@@ -140,6 +181,7 @@ export function toConversationRowData(
     mentioned: item.mentioned,
     ignored: item.status === "ignored",
     sujets: item.sujets,
+    tache: item.tache?.title ?? null,
     genre: item.genre,
     participants: item.participants,
     ignore: toIgnoreData(item.ignore, item.triage, item.unimported),

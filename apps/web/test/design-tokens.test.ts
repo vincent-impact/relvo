@@ -78,6 +78,8 @@ const tokensAttendus = [
   "--fait-texte",
   "--attente-fond",
   "--attente-texte",
+  "--vous-fond",
+  "--vous-texte",
   // le Bilan
   "--bilan-pression",
   "--bilan-avance",
@@ -270,6 +272,7 @@ describe("design tokens — le contraste", () => {
       // une étiquette d'état : son texte sur son fond
       ["--fait-texte", [hex("--fait-fond")]],
       ["--attente-texte", [hex("--attente-fond")]],
+      ["--vous-texte", [hex("--vous-fond")]],
     ];
     const faibles = cas.flatMap(([texte, fonds]) =>
       fonds
