@@ -264,6 +264,48 @@ describe("la feuille du bas", () => {
     expect(balayage).toMatch(/neutre: "bg-secondaire"/);
   });
 
+  it("une feuille « Filtrer » : des groupes titrés de puces, les mêmes pour les sujets et les conversations", () => {
+    const commun = lire("src/components/shared/recherche.tsx");
+    expect(commun).toContain("export function TitreDeFiltre(");
+    expect(commun).toContain("export function ChoixDeFiltre(");
+    expect(commun).toContain('role="radio"');
+    for (const feuille of [
+      "src/components/feed/filtres-de-sujets.tsx",
+      "src/components/conversations/filtres-de-conversations.tsx",
+    ]) {
+      const source = lire(feuille);
+      expect(source, feuille).toContain('from "@/components/shared/recherche"');
+      expect(source, feuille).toContain("<ChoixDeFiltre");
+      expect(source, feuille).toContain('side="bottom"');
+      expect(source, feuille).toContain("Tout effacer");
+      // aucune puce redessinée sur place
+      expect(source, feuille).not.toContain("shadow-[inset_0_0_0_1.5px");
+    }
+    // Conversations : la boîte, la nature, la présence d'un sujet ; la boîte
+    // ne se propose qu'à partir de deux.
+    const conversations = lire(
+      "src/components/conversations/filtres-de-conversations.tsx",
+    );
+    for (const groupe of ["Boîte", "Nature", "Sujet"]) {
+      expect(conversations).toContain(`aria-label="${groupe}"`);
+    }
+    expect(conversations).toContain("boites.length > 1 ?");
+    // ce qui est posé se lit en pastilles, et se pose sans remonter la page
+    const regard = lire(
+      "src/components/conversations/conversation-filters.tsx",
+    );
+    expect(regard).toContain("<PastilleFiltre");
+    expect(regard).toContain("<BoutonFiltres poses={poses.length}");
+    expect(regard).toContain("{ scroll: false }");
+    // la page, la liste et le défilement lisent les mêmes critères
+    for (const lecteur of [
+      "src/app/(shell)/(app)/conversations/page.tsx",
+      "src/server/actions/conversations.ts",
+    ]) {
+      expect(lire(lecteur), lecteur).toContain("criteresDe(regard)");
+    }
+  });
+
   it("une conversation se retire du sujet d'un balayage, et le bandeau la remet", () => {
     const liste = lire("src/components/subject/subject-conversations-list.tsx");
     // la ligne commune, en verre, un seul sens : vers la gauche, sur le gris

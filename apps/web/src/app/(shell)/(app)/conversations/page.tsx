@@ -1,5 +1,9 @@
 import { Suspense } from "react";
-import { getConversationRangs, listConversationItems } from "@relvo/db";
+import {
+  getConversationRangs,
+  listBoitesDeConversations,
+  listConversationItems,
+} from "@relvo/db";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { ConversationFilters } from "@/components/conversations/conversation-filters";
 import { ConversationList } from "@/components/conversations/conversation-list";
@@ -8,20 +12,14 @@ import { Screen } from "@/components/layout/screen";
 import { RowsSkeleton } from "@/components/shared/screen-skeletons";
 import {
   CONVERSATIONS_PAGE_SIZE,
-  CONVERSATION_CHANNEL_SLUGS,
-  CONVERSATION_FILTER_SLUGS,
-  CONVERSATION_NATURE_SLUGS,
-  CONVERSATION_SUJET_SLUGS,
-  type ConversationChannelSlug,
-  type ConversationFilterSlug,
-  type ConversationNatureSlug,
-  type ConversationSujetSlug,
-  parseChannelSlug,
-  parseFilterSlug,
-  parseNatureSlug,
-  parseSujetSlug,
   toConversationRowData,
 } from "@/lib/conversation-row";
+import {
+  type RegardSurConversations,
+  adresseDesConversations,
+  criteresDe,
+  regardDemande,
+} from "@/lib/conversations";
 import { getTenantDb } from "@/server/auth-context";
 
 // Conversations (M32.1) — la liste, par RANG : « à traiter » (la conversation
@@ -29,30 +27,17 @@ import { getTenantDb } from "@/server/auth-context";
 // Le rang se déduit des tâches, il n'est jugé nulle part ; les trois compteurs
 // sont des totaux, ils ne retombent pas à zéro quand on a regardé.
 //
-// Les filtres vivent dans l'URL (`?filtre=`, `?canal=`, `?nature=`, `?sujet=`) : la page
-// est linkable, et c'est la BASE qui filtre — jamais un tri côté navigateur
-// sur une liste tronquée par la pagination.
+// Ce qu'on regarde vit dans l'adresse (`lib/conversations.ts`) : la page est
+// linkable, et c'est la BASE qui filtre — jamais un tri côté navigateur sur
+// une liste tronquée par la pagination.
 //
 // PERF (M9.19) : le hero s'affiche instantanément ; la liste stream dans un
 // <Suspense>.
 
-async function List({
-  filter,
-  channel,
-  nature,
-  sujet,
-}: {
-  filter: ConversationFilterSlug;
-  channel: ConversationChannelSlug;
-  nature: ConversationNatureSlug;
-  sujet: ConversationSujetSlug;
-}) {
+async function List({ regard }: { regard: RegardSurConversations }) {
   const db = await getTenantDb();
   const page = await listConversationItems(db, {
-    filter: CONVERSATION_FILTER_SLUGS[filter],
-    channelType: CONVERSATION_CHANNEL_SLUGS[channel],
-    nature: CONVERSATION_NATURE_SLUGS[nature],
-    sujet: CONVERSATION_SUJET_SLUGS[sujet],
+    ...criteresDe(regard),
     limit: CONVERSATIONS_PAGE_SIZE,
   });
   // « Rien à traiter » (le travail est fait) n'est pas « aucune conversation »
@@ -63,13 +48,11 @@ async function List({
   return (
     <div className="apparait">
       <ConversationList
-        // La clé force un remontage à chaque changement de filtre/canal : l'état
-        // local (scroll infini, retraits optimistes) appartient à la vue affichée.
-        key={`${filter}:${channel}:${nature}:${sujet}`}
-        filter={filter}
-        channel={channel}
-        nature={nature}
-        sujet={sujet}
+        // La clé force un remontage à chaque changement de regard : l'état
+        // local (défilement infini, retraits optimistes) appartient à la liste
+        // affichée.
+        key={adresseDesConversations(regard)}
+        regard={regard}
         initialItems={page.items.map(toConversationRowData)}
         initialCursor={page.nextCursor}
         noneAtAll={noneAtAll}
@@ -83,28 +66,20 @@ export default async function ConversationsPage({
 }: {
   searchParams: Promise<{
     filtre?: string;
+    boite?: string;
     canal?: string;
     nature?: string;
     sujet?: string;
   }>;
 }) {
-  const {
-    filtre,
-    canal,
-    nature: natureParam,
-    sujet: sujetParam,
-  } = await searchParams;
-  const filter = parseFilterSlug(filtre);
-  const channel = parseChannelSlug(canal);
-  const nature = parseNatureSlug(natureParam);
-  const sujet = parseSujetSlug(sujetParam);
-
   const db = await getTenantDb();
-  const rangs = await getConversationRangs(db, {
-    channelType: CONVERSATION_CHANNEL_SLUGS[channel],
-    nature: CONVERSATION_NATURE_SLUGS[nature],
-    sujet: CONVERSATION_SUJET_SLUGS[sujet],
-  });
+  const [demande, boites] = await Promise.all([
+    searchParams,
+    listBoitesDeConversations(db),
+  ]);
+  const regard = regardDemande(demande, boites);
+  // Les totaux des trois rangs, bornés par les mêmes filtres que la liste.
+  const rangs = await getConversationRangs(db, criteresDe(regard));
 
   return (
     <Screen>
@@ -113,16 +88,10 @@ export default async function ConversationsPage({
           « 14 à traiter », et l'état vide de la liste dit le reste. */}
       <RelvoHeader title="Conversations" className="pb-[46px]" />
 
-      <ConversationFilters
-        filter={filter}
-        channel={channel}
-        nature={nature}
-        sujet={sujet}
-        rangs={rangs}
-      />
+      <ConversationFilters regard={regard} boites={boites} rangs={rangs} />
 
       <Suspense fallback={<RowsSkeleton count={5} />}>
-        <List filter={filter} channel={channel} nature={nature} sujet={sujet} />
+        <List regard={regard} />
       </Suspense>
     </Screen>
   );

@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
+import {
+  ChoixDeFiltre,
+  PUCE_DE_FILTRE,
+  PUCE_LIBRE,
+  PUCE_PRISE,
+  TitreDeFiltre,
+} from "@/components/shared/recherche";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -31,42 +38,6 @@ import { cn } from "@/lib/utils";
 
 /** Combien de contacts la feuille montre avant qu'on en cherche un. */
 const CONTACTS_MONTRES = 6;
-
-const PUCE =
-  "flex h-10 flex-none items-center rounded-full text-[13px] font-bold transition-transform duration-(--dur-presse) active:translate-y-px";
-const PRISE =
-  "bg-relvo-pale text-relvo-texte shadow-[inset_0_0_0_1.5px_var(--relvo)]";
-const LIBRE = "bg-fond-puce text-encre-feuille";
-
-function Titre({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="-mb-1.5 text-[12px] leading-[18px] font-extrabold text-discret">
-      {children}
-    </p>
-  );
-}
-
-function Choix({
-  pris,
-  onClick,
-  children,
-}: {
-  pris: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={pris}
-      onClick={onClick}
-      className={cn(PUCE, "px-3.5", pris ? PRISE : LIBRE)}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function FiltresDeSujetsSheet({
   open,
@@ -108,7 +79,7 @@ export function FiltresDeSujetsSheet({
           </SheetDescription>
         </div>
 
-        <Titre>Contact</Titre>
+        <TitreDeFiltre>Contact</TitreDeFiltre>
         {contacts.length > 0 ? (
           <>
             <label className="flex h-11 items-center gap-2 rounded-full bg-fond-puce px-3.5 text-discret">
@@ -137,9 +108,9 @@ export function FiltresDeSujetsSheet({
                     aria-pressed={pris}
                     onClick={() => onFiltrer({ contact: pris ? null : c.id })}
                     className={cn(
-                      PUCE,
+                      PUCE_DE_FILTRE,
                       "max-w-full gap-2 pr-3.5 pl-1.5",
-                      pris ? PRISE : LIBRE,
+                      pris ? PUCE_PRISE : PUCE_LIBRE,
                     )}
                   >
                     <span
@@ -165,34 +136,36 @@ export function FiltresDeSujetsSheet({
           </p>
         )}
 
-        <Titre>{hote ? `Dossier · ${hote.name}` : "Dossier"}</Titre>
+        <TitreDeFiltre>
+          {hote ? `Dossier · ${hote.name}` : "Dossier"}
+        </TitreDeFiltre>
         {hote ? (
           <div
             role="radiogroup"
             aria-label={`Dossier · ${hote.name}`}
             className="flex flex-wrap gap-2"
           >
-            <Choix
+            <ChoixDeFiltre
               pris={filtres.dossier === null}
               onClick={() => onFiltrer({ dossier: null })}
             >
               Tous
-            </Choix>
+            </ChoixDeFiltre>
             {hote.dossiers.map((d) => (
-              <Choix
+              <ChoixDeFiltre
                 key={d.id}
                 pris={filtres.dossier === d.id}
                 onClick={() => onFiltrer({ dossier: d.id })}
               >
                 {d.name}
-              </Choix>
+              </ChoixDeFiltre>
             ))}
-            <Choix
+            <ChoixDeFiltre
               pris={filtres.dossier === SANS_DOSSIER}
               onClick={() => onFiltrer({ dossier: SANS_DOSSIER })}
             >
               Sans dossier
-            </Choix>
+            </ChoixDeFiltre>
           </div>
         ) : (
           <p className="rounded-(--rayon-bloc) bg-fond-puce/60 px-3.5 py-3 text-[13.5px] leading-[19px] text-discret">
@@ -201,26 +174,26 @@ export function FiltresDeSujetsSheet({
           </p>
         )}
 
-        <Titre>État</Titre>
+        <TitreDeFiltre>État</TitreDeFiltre>
         <div
           role="radiogroup"
           aria-label="État"
           className="flex flex-wrap gap-2"
         >
-          <Choix
+          <ChoixDeFiltre
             pris={filtres.etat === null}
             onClick={() => onFiltrer({ etat: null })}
           >
             Tous
-          </Choix>
+          </ChoixDeFiltre>
           {ETATS_A_FILTRER.map((etat) => (
-            <Choix
+            <ChoixDeFiltre
               key={etat}
               pris={filtres.etat === etat}
               onClick={() => onFiltrer({ etat })}
             >
               {MOT_ETAT_DE_SUJET[etat]}
-            </Choix>
+            </ChoixDeFiltre>
           ))}
         </div>
 

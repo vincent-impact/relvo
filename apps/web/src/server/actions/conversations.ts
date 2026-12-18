@@ -1,10 +1,6 @@
 "use server";
 
 import {
-  type ChannelType,
-  type ConversationFilter,
-  type PresenceDeSujet,
-  type TriageNature,
   ignoreConversation,
   listConversationItems,
   markConversationRead,
@@ -20,6 +16,7 @@ import {
   type ConversationRowData,
   toConversationRowData,
 } from "@/lib/conversation-row";
+import { type RegardSurConversations, criteresDe } from "@/lib/conversations";
 
 // Server Actions Conversations (M6bis.8) — la surface de tri. On n'ignore pas
 // un MESSAGE mais une SOURCE : c'est le remède au « groupe
@@ -81,17 +78,12 @@ export async function markConversationReadAction(id: string) {
 }
 
 /**
- * Page suivante de la liste (scroll infini, côté client). Le filtre canal
- * (email/WhatsApp) a été RÉTABLI le 2026-07-24 : la vue courante le porte, et le
- * scroll infini doit charger la même vue — d'où `channelType` ici aussi.
- * `undefined` = pas de contrainte de canal (« Tous »).
+ * Page suivante de la liste (défilement infini, côté client) : le MÊME regard
+ * que la page — rang et filtres —, traduit par la même fonction (`criteresDe`).
  */
 export async function loadConversationsAction(
-  filter: ConversationFilter,
-  channelType: ChannelType | undefined,
+  regard: RegardSurConversations,
   cursor: string | null,
-  nature?: TriageNature,
-  sujet?: PresenceDeSujet,
 ): Promise<
   | {
       ok: true;
@@ -101,10 +93,7 @@ export async function loadConversationsAction(
 > {
   const res = await domainAction((db) =>
     listConversationItems(db, {
-      filter,
-      channelType,
-      nature,
-      sujet,
+      ...criteresDe(regard),
       cursor: cursor ?? undefined,
       limit: CONVERSATIONS_PAGE_SIZE,
     }),

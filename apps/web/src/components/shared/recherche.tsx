@@ -136,3 +136,46 @@ export function PastilleFiltre({
     </button>
   );
 }
+
+// ── Dans une feuille « Filtrer » ─────────────────────────────────────────────
+// Un filtre est un groupe titré de puces ; celle qui est prise est cerclée de
+// violet. Chaque choix se pose aussitôt — la liste suit derrière la feuille.
+
+/** Une puce d'une feuille de filtres : 40 px de haut. */
+export const PUCE_DE_FILTRE =
+  "flex h-10 flex-none items-center rounded-full text-[13px] font-bold transition-transform duration-(--dur-presse) active:translate-y-px";
+export const PUCE_PRISE =
+  "bg-relvo-pale text-relvo-texte shadow-[inset_0_0_0_1.5px_var(--relvo)]";
+export const PUCE_LIBRE = "bg-fond-puce text-encre-feuille";
+
+/** Le titre d'un groupe de filtres. */
+export function TitreDeFiltre({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="-mb-1.5 text-[12px] leading-[18px] font-extrabold text-discret">
+      {children}
+    </p>
+  );
+}
+
+/** Un choix parmi ceux d'un filtre — dans un `role="radiogroup"`. */
+export function ChoixDeFiltre({
+  pris,
+  onClick,
+  children,
+}: {
+  pris: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={pris}
+      onClick={onClick}
+      className={cn(PUCE_DE_FILTRE, "px-3.5", pris ? PUCE_PRISE : PUCE_LIBRE)}
+    >
+      {children}
+    </button>
+  );
+}

@@ -1,10 +1,7 @@
 import type {
-  ChannelType,
-  ConversationFilter,
   ConversationListItem,
   ConversationMessageItem,
   ConversationTriage,
-  PresenceDeSujet,
   UnimportedGap,
 } from "@relvo/db";
 import type { EtatPiece } from "@/lib/pieces";
@@ -248,80 +245,6 @@ export function toThreadMessageData(
     // pièce qui n'y paraît pas n'existe nulle part pour le dirigeant.
     attachments: m.attachments,
   };
-}
-
-// ── Filtres portés par l'URL ────────────────────────────────────────────────
-// L'URL est la source de vérité : la page reste LINKABLE, le retour arrière
-// retrouve le bon onglet, et c'est la base qui filtre — pas le navigateur.
-//
-// LE GRAND SÉLECTEUR (M32.1) a trois positions : À TRAITER (la conversation
-// porte une tâche ouverte), À CLASSER (toutes les autres), IGNORÉES. Les
-// anciens liens `?filtre=sans-sujet` et `?filtre=suivies` mènent à « à classer ».
-
-export const CONVERSATION_FILTER_SLUGS = {
-  "a-traiter": "a_traiter",
-  "a-classer": "a_classer",
-  ignorees: "ignored",
-} as const satisfies Record<string, ConversationFilter>;
-
-export type ConversationFilterSlug = keyof typeof CONVERSATION_FILTER_SLUGS;
-
-const ANCIENS_FILTRES: Record<string, ConversationFilterSlug> = {
-  "sans-sujet": "a-classer",
-  suivies: "a-classer",
-};
-
-export function parseFilterSlug(raw?: string | null): ConversationFilterSlug {
-  if (raw && raw in CONVERSATION_FILTER_SLUGS)
-    return raw as ConversationFilterSlug;
-  return (raw && ANCIENS_FILTRES[raw]) || "a-traiter";
-}
-
-// LE SÉLECTEUR FIN croise le canal (`?canal=`), la nature (`?nature=`) et la
-// présence d'un sujet en cours (`?sujet=`).
-export const CONVERSATION_CHANNEL_SLUGS = {
-  tous: undefined,
-  email: "email",
-  whatsapp: "whatsapp",
-} as const satisfies Record<string, ChannelType | undefined>;
-
-export type ConversationChannelSlug = keyof typeof CONVERSATION_CHANNEL_SLUGS;
-
-export function parseChannelSlug(raw?: string | null): ConversationChannelSlug {
-  return raw && raw in CONVERSATION_CHANNEL_SLUGS
-    ? (raw as ConversationChannelSlug)
-    : "tous";
-}
-
-export const CONVERSATION_NATURE_SLUGS = {
-  toutes: undefined,
-  professionnel: "professional",
-  personnel: "personal",
-  publicite: "advertising",
-  automatique: "automatic",
-  indesirable: "unwanted",
-} as const satisfies Record<string, NatureCle | undefined>;
-
-export type ConversationNatureSlug = keyof typeof CONVERSATION_NATURE_SLUGS;
-
-export function parseNatureSlug(raw?: string | null): ConversationNatureSlug {
-  return raw && raw in CONVERSATION_NATURE_SLUGS
-    ? (raw as ConversationNatureSlug)
-    : "toutes";
-}
-
-export const CONVERSATION_SUJET_SLUGS = {
-  tous: undefined,
-  avec: "avec",
-  sans: "sans",
-} as const satisfies Record<string, PresenceDeSujet | undefined>;
-
-export type ConversationSujetSlug = keyof typeof CONVERSATION_SUJET_SLUGS;
-
-export function parseSujetSlug(raw?: string | null): ConversationSujetSlug {
-  return raw && raw in CONVERSATION_SUJET_SLUGS
-    ? (raw as ConversationSujetSlug)
-    : "tous";
 }
 
 /**

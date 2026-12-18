@@ -27,17 +27,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  CONVERSATION_CHANNEL_SLUGS,
-  CONVERSATION_FILTER_SLUGS,
-  CONVERSATION_NATURE_SLUGS,
-  CONVERSATION_SUJET_SLUGS,
-  type ConversationChannelSlug,
-  type ConversationFilterSlug,
-  type ConversationNatureSlug,
-  type ConversationSujetSlug,
-  type ConversationRowData,
-} from "@/lib/conversation-row";
+import type { ConversationRowData } from "@/lib/conversation-row";
+import type {
+  RangDeConversations,
+  RegardSurConversations,
+} from "@/lib/conversations";
 import Link from "next/link";
 import { LigneDeConversation } from "@/components/conversations/ligne-de-conversation";
 
@@ -58,7 +52,7 @@ import { LigneDeConversation } from "@/components/conversations/ligne-de-convers
 // Vides HONNÊTES : « rien à traiter » (le travail est fait) n'est pas « aucune
 // conversation » (il n'y a rien du tout). Confondre les deux ferait croire à une
 // perte de données le jour où l'ingestion tombe en panne.
-const EMPTY: Record<ConversationFilterSlug, { title: string; hint: string }> = {
+const EMPTY: Record<RangDeConversations, { title: string; hint: string }> = {
   "a-traiter": {
     title: "Rien à traiter",
     hint: "Aucune conversation ne porte de tâche à faire.",
@@ -79,7 +73,7 @@ function ConversationRow({
   onRemove,
 }: {
   data: ConversationRowData;
-  filter: ConversationFilterSlug;
+  filter: RangDeConversations;
   onRemove: (id: string) => void;
 }) {
   const router = useRouter();
@@ -223,23 +217,19 @@ function ConversationRow({
 }
 
 export function ConversationList({
-  filter,
-  channel,
-  nature,
-  sujet,
+  regard,
   initialItems,
   initialCursor,
   noneAtAll = false,
 }: {
-  filter: ConversationFilterSlug;
-  channel: ConversationChannelSlug;
-  nature: ConversationNatureSlug;
-  sujet: ConversationSujetSlug;
+  /** Ce qu'on regarde : le défilement charge la suite de la même liste. */
+  regard: RegardSurConversations;
   initialItems: ConversationRowData[];
   initialCursor: string | null;
   /** Le compte n'a AUCUNE conversation : rien n'est encore arrivé (compte neuf). */
   noneAtAll?: boolean;
 }) {
+  const filter = regard.rang;
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
   const [loading, setLoading] = useState(false);
@@ -268,13 +258,7 @@ export function ConversationList({
     if (loadingRef.current || !cursor) return;
     loadingRef.current = true;
     setLoading(true);
-    const res = await loadConversationsAction(
-      CONVERSATION_FILTER_SLUGS[filter],
-      CONVERSATION_CHANNEL_SLUGS[channel],
-      cursor,
-      CONVERSATION_NATURE_SLUGS[nature],
-      CONVERSATION_SUJET_SLUGS[sujet],
-    );
+    const res = await loadConversationsAction(regard, cursor);
     if (res.ok) {
       paged.current = true;
       setItems((prev) => [...prev, ...res.data.items]);
@@ -284,7 +268,7 @@ export function ConversationList({
     }
     setLoading(false);
     loadingRef.current = false;
-  }, [cursor, filter, channel, nature, sujet]);
+  }, [cursor, regard]);
 
   useEffect(() => {
     const el = sentinelRef.current;

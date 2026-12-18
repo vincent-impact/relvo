@@ -745,3 +745,13 @@ prend une boîte — une adresse reliée, ou toute la messagerie —, et le doma
 par lesquelles on filtre, par leur nom court. Rien à l'écran encore : la feuille des filtres
 (M41.4) s'en sert.
 
+### 2026-12-18 — M41.4 : les filtres des conversations
+
+Le sélecteur fin — trois listes déroulantes — devient la feuille « Filtrer » de `C-Filtres` :
+Boîte, Nature, Sujet, chaque choix posé aussitôt, le bouton disant ce qu'il reste à voir. Ce
+qui est posé se lit en pastilles, et le bouton aux trois traits le compte. Les puces d'une
+feuille de filtres sortent de la page Sujets pour être communes. Le regard sur la page — rang
+et filtres — a ses règles dans `lib/conversations.ts`, lues par la page, la liste et le
+défilement. Les trois cases restent jusqu'à M41.1 ; « Afficher » entrera alors dans la feuille.
+Vérifié à l'écran : la feuille, deux filtres posés, la liste et le compte qui suivent.
+

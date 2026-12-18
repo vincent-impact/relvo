@@ -272,6 +272,15 @@ bordées à gauche de la couleur de leur activité — trois au plus, le reste s
 elle dit à leur place qui l'a fait taire et sa nature : « Ignorée par vous » en bleu
 (`--vous-fond`), la nature en violet pâle, « Sans avis » en gris.
 
+**Une liste se filtre dans une feuille « Filtrer »** (`shared/recherche` : `BoutonFiltres`,
+`TitreDeFiltre`, `ChoixDeFiltre`, `PastilleFiltre`). Le bouton aux trois traits l'ouvre et porte
+le nombre de filtres posés ; chaque filtre y est un groupe titré de puces, la première ne
+filtrant rien (« Toutes », « Avec ou sans »), celle qui est prise cerclée de violet. Un choix se
+pose aussitôt — la liste suit derrière la feuille —, le bouton plein dit ce qu'il reste à voir,
+« Tout effacer » retire tout. Ce qui est posé se lit sur la page en pastilles violet pâle, que
+l'on retire d'un toucher. Les sujets se filtrent par contact, dossier et état ; les
+conversations par **boîte** — à partir de deux —, nature et présence d'un sujet.
+
 **L'avis de tri se lit en badges, jamais en phrase dans une liste.** La **nature** d'une
 conversation est toujours en violet plein : c'est son pictogramme qui la distingue, pas sa
 teinte. « Ignorée par vous » est bleu, la couleur de l'utilisateur ; « sans avis » est cerclé
