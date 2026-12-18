@@ -73,9 +73,13 @@ export type ConversationFiche = {
 /** Un objet reste « en cours » ce nombre de jours après son dernier e-mail reçu. */
 export const OBJET_EN_COURS_JOURS = 30;
 
-/** Un numéro de messagerie, lisible : « +33 6 12 34 56 78 » plutôt qu'un identifiant de fil. */
-function numeroLisible(raw: string): string {
+/**
+ * Un numéro de messagerie, lisible : « +33 6 12 34 56 78 » plutôt qu'un
+ * identifiant de fil. Sans chiffre, ce n'est pas un numéro : on ne dit rien.
+ */
+export function numeroLisible(raw: string): string | null {
   const chiffres = raw.split("@")[0]!.replace(/[^\d+]/g, "");
+  if (!/\d/.test(chiffres)) return null;
   const n = chiffres.startsWith("+") ? chiffres : `+${chiffres}`;
   const fr = n.match(/^\+33(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/);
   return fr ? `+33 ${fr[1]} ${fr[2]} ${fr[3]} ${fr[4]} ${fr[5]}` : n;

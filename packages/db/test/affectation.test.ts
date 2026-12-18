@@ -14,6 +14,7 @@ import {
   ecrireActualite,
   getConversationFiche,
   getLectureConversation,
+  numeroLisible,
   prisma,
   recevoirEmailEntrant,
   sendEmailReply,
@@ -527,6 +528,17 @@ describe("la fiche d'une conversation (M30.3, M32)", () => {
       sansSujet: { messages: 1, taches: 1 },
     });
     expect(fiche.taches).toHaveLength(2);
+  });
+});
+
+describe("l'identifiant d'une conversation de messagerie", () => {
+  it("un numéro se lit ; sans chiffre, ce n'en est pas un et rien ne se dit", () => {
+    expect(numeroLisible("33612345678@s.whatsapp.net")).toBe(
+      "+33 6 12 34 56 78",
+    );
+    expect(numeroLisible("+44 20 7946 0958")).toBe("+442079460958");
+    expect(numeroLisible("karim@sogood-distribution.fr")).toBeNull();
+    expect(numeroLisible("")).toBeNull();
   });
 });
 
