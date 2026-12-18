@@ -11,6 +11,8 @@ import {
   type CarteVivanteData,
 } from "@/components/shared/carte-vivante";
 import { boiteEnMiseEnRoute, carteEnAttente } from "@/server/lecture-en-cours";
+import { urlEchangeRelvo } from "@/lib/echanges-regles";
+import { avancementDeLecture, type LigneDeDemande } from "@/lib/relvo-portail";
 
 // LES ÉCHANGES DE RELVO, assemblés pour l'application (05 §11.12) : la règle
 // de regroupement vit dans le domaine (`regrouperEchangesRelvo`), ici on lui
@@ -187,4 +189,27 @@ export async function echangesDeRelvo(
     passees,
     cartes,
   };
+}
+
+/**
+ * « Relvo vous demande » (M43.1) : une ligne par échange de Relvo, telle que le
+ * portail la montre — une lecture qui tourne y dit où elle en est.
+ */
+export function demandesDuPortail(
+  tout: EchangesDeRelvo,
+  from = "/relvo",
+): LigneDeDemande[] {
+  return tout.echanges.map((e) => {
+    const carte = e.lectureId ? tout.cartes.get(e.lectureId) : undefined;
+    const avancement = e.enCours && carte ? avancementDeLecture(carte) : null;
+    return {
+      cle: e.cle,
+      href: urlEchangeRelvo(e.cle, from),
+      titre: e.titre,
+      sousTitre: avancement?.sousTitre ?? e.sousTitre,
+      enCours: e.enCours,
+      part: avancement?.part ?? null,
+      attend: e.ouvertes.length > 0,
+    };
+  });
 }

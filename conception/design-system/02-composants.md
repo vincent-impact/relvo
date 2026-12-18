@@ -241,8 +241,9 @@ noire ; l'onglet ouvert du dock se lit au violet, à la graisse du mot et au tra
 jamais à un cerclage.
 
 **Le bloc de Relvo est un composant, pas une recette.** `RelvoBlock` est la seule façon de
-rendre la voix de l'agent — un état vide qui guide, une question,
-l'avancement d'une lecture. Trois formes y vivent, qui se consomment telles quelles dans un
+rendre la voix de l'agent hors de son échange — un état vide qui guide, une question,
+l'avancement d'une lecture. Dans le portail, Relvo parle à nu, sous son étiquette
+([`03-patterns.md`](03-patterns.md), « Le portail de Relvo »). Trois formes y vivent, qui se consomment telles quelles dans un
 écran comme dans l'échange : la **phrase** (`RelvoSentence`) et son lien fléché ; l'**étape-
 formulaire** (`EtapeFormulaire`) — une question courte, deux à quatre réponses complètes en
 options blanches à filet, une réponse secondaire en texte (« Plus tard », « Autre… »), jamais

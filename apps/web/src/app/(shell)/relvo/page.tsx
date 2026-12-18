@@ -5,20 +5,22 @@ import { RelvoChatShell } from "@/components/relvo-chat/relvo-chat-shell";
 import { ErreurDeConnexion } from "@/components/settings/erreur-de-connexion";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { getTenantDb, requireAccountId } from "@/server/auth-context";
-import { echangesDeRelvo } from "@/server/echanges-relvo";
+import { listerEchanges } from "@relvo/db";
+import { demandesDuPortail, echangesDeRelvo } from "@/server/echanges-relvo";
 import { echangeAOuvrir } from "@/server/echanges";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
+import {
+  mesureDuPortail,
+  quandLEchange,
+  suggestionsGenerales,
+} from "@/lib/relvo-portail";
 import { clePubliquePush } from "@/server/push/envoyer";
 
-// Échange avec Relvo, plein écran (coquille M9). Page-aware : `from` porte la
-// page d'origine pour le bouton retour, le chip de contexte et les prompts.
+// Le portail de Relvo, plein écran (M43.1). Conscient de la page : `from`
+// porte la page d'origine pour la croix, la puce de contexte et les
+// suggestions ; hors de toute page, elles sont celles de `suggestionsGenerales`.
 
 const PROMPTS = {
-  general: [
-    "Qu'est-ce qui est urgent aujourd'hui ?",
-    "Quelles sont mes tâches cette semaine ?",
-    "Quels sujets attendent une réponse ?",
-  ],
   fil: [
     "Qu'est-ce qui est urgent aujourd'hui ?",
     "Quels sujets attendent une réponse ?",
@@ -65,7 +67,6 @@ export default async function ConversationPage({
   // vide n'en montre que la ligne.
   await ensureOnboardingQuestions(db, accountId);
   const tout = await echangesDeRelvo(db, { connected: connected === "1" });
-  const pending = tout.echanges.filter((e) => e.ouvertes.length > 0).length;
 
   // Revenu du fournisseur : la lecture de la boîte se suit dans son échange.
   if (connected === "1") {
@@ -74,7 +75,7 @@ export default async function ConversationPage({
   }
 
   let contextLabel: string | null = null;
-  let prompts = PROMPTS.general;
+  let prompts: string[] | null = null;
 
   const sujetMatch = from?.match(/^\/sujets\/([0-9a-f-]+)/i);
   if (sujetMatch) {
@@ -101,6 +102,28 @@ export default async function ConversationPage({
   const reprise = reprendre?.trim() || null;
   const echange = await echangeAOuvrir(db, { reprendre: reprise, neuf });
 
+  // L'échange vide : ce que Relvo demande passe devant, puis des phrases qu'on
+  // lui dirait et les derniers échanges — moins des deux quand il demande.
+  const demandes = demandesDuPortail(tout);
+  const mesure = mesureDuPortail(demandes.length);
+  const maintenant = new Date();
+  const [enCours, derniers] =
+    echange.messages.length > 0
+      ? [null, []]
+      : await Promise.all([
+          prompts
+            ? null
+            : db.subject.findFirst({
+                where: { status: "open" },
+                orderBy: { updatedAt: "desc" },
+                select: { title: true },
+              }),
+          listerEchanges(db, { limit: mesure.derniers }),
+        ]);
+  const suggestions = (
+    prompts ?? suggestionsGenerales(enCours?.title ?? null)
+  ).slice(0, mesure.suggestions);
+
   return (
     <>
       <RelvoChatShell
@@ -109,11 +132,16 @@ export default async function ConversationPage({
         backHref={backHref}
         from={from ?? null}
         contextLabel={contextLabel}
-        prompts={prompts}
+        suggestions={suggestions}
+        derniers={derniers.map((e) => ({
+          id: e.id,
+          titre: e.title,
+          resume: e.summary,
+          quand: quandLEchange(e.lastTurnAt, maintenant),
+        }))}
         initialText={texte}
         dicte={dictee}
-        attend={tout.echanges}
-        pending={pending}
+        demandes={demandes}
         clePublique={clePubliquePush()}
       />
       <Suspense fallback={null}>

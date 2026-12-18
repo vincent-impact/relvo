@@ -22,7 +22,7 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M43.1 | **Le portail unique, sans onglets** : « Relvo vous demande » en tête, une ligne par échange qui attend, une ligne vivante pour ce qu'il fait ; repliées en une seule dès qu'on lui parle, jamais dans le fil | `R-Nouveau`, `R-Calme`, `R-Fil` | ⬜ |
+| M43.1 | **Le portail unique, sans onglets** : « Relvo vous demande » en tête, une ligne par échange qui attend, une ligne vivante pour ce qu'il fait ; repliées en une seule dès qu'on lui parle, jamais dans le fil | `R-Nouveau`, `R-Calme`, `R-Fil` | 🟡 sur la branche — `relvo-chat/relvo-chat-shell.tsx`, règles dans `lib/relvo-portail.ts` ; l'en-tête sans ciel (`portail-entete.tsx`), les lignes et leur repli (`relvo-demande.tsx`, matière par `demandesDuPortail`), l'échange vide (`portail-accueil.tsx`), la saisie (`saisie-relvo.tsx`) ; le fil : bulle violette, Relvo à nu sous son étiquette |
 | M43.2 | **Un échange de Relvo, à part et nommé** : sa question en formulaire, son terme | `R-Echange`, `R-Echange-Fin`, `R-Lecture` | ⬜ |
 | M43.3 | **L'historique tenu côté serveur** : tout échange, avec ce qu'il a produit. Invariant n° 23 réécrit | Un échange d'un autre appareil se retrouve ; ses résultats sont enregistrés | 🟡 sur la branche — table `relvo_exchanges`, `domain/echanges.ts` ; chaque tour s'enregistre à la fin du flux (`server/ia/echange/tour.ts`, `server/echanges.ts`) ; ce qui en est sorti et son résumé (`lib/echange-resultats.ts`) ; l'épuration de ce qui a été effacé depuis (`lib/echange-epuration.ts`) ; le stockage sur l'appareil et le titre demandé au modèle sont retirés ; invariants n° 23, 24 et 36 récrits |
 | M43.4 | **Relire un échange** : ses résultats d'abord | `R-Historique`, `R-Relu`, `R-Relu-Lecture` | ⬜ |
@@ -57,3 +57,18 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 - **Les gestes de Relvo sur un sujet se disent en une phrase** (M43.3) — « Ouverture Nîmes est
   maintenant urgent. » — comme sur `R-Action`, au lieu de « « Ouverture Nîmes » : marquée
   urgente. ».
+- **La puce de contexte reste** (M43.1), en pilule de verre, quand l'échange s'ouvre depuis la
+  page Sujets ou la fiche d'un sujet : les planches montrent un échange ouvert hors de toute
+  page, et la conscience de la page est l'invariant n° 26.
+- **« Nouvel échange » quitte l'en-tête** (M43.1), comme sur les planches : il se commence depuis
+  l'historique (`R-Historique`, M43.4). D'ici là, l'échange du moment se rouvre en deçà du court
+  délai, et un échange neuf s'ouvre au-delà.
+- **Une suggestion nomme un sujet du compte** (M43.1) — « Où en est … ? », celui qui a bougé en
+  dernier — comme sur `R-Calme` ; les autres sont fixes.
+- **Une ligne vivante compte des fils** (M43.1) — « 128 fils lus sur 212 » —, pas des messages
+  comme sur la planche : c'est ce que la lecture compte une fois la boîte synchronisée. Avant,
+  elle n'a pas de total, donc pas de barre.
+- **L'échange d'un sujet porte le nom du sujet** (M43.1), et dit « 1 question sur ce sujet »,
+  comme sur `R-Nouveau` ; il portait sa question.
+- **L'invitation aux notifications reste dans l'échange vide** (M43.1), dans son ancien rendu,
+  tant que le parcours qui la remplace (M46) n'est pas construit.

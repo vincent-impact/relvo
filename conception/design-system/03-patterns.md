@@ -45,7 +45,8 @@ qui suit — la première carte, un en-tête de zone, le bloc de Relvo — que l
 dans le fond, sur la hauteur d'une carte et demie, sans prendre de place : un fondu qui
 finissait au bord de l'en-tête était brutal. **La première carte chevauche toujours le bas du
 ciel** : c'est elle qui lie les deux zones, et le ciel réserve la place par son dégradé, jamais
-par une bordure. Quand le ciel est fixe (l'échange), sa queue est en tête de ce qui défile.
+par une bordure. Quand le ciel est fixe, sa queue est en tête de ce qui défile. Le portail de
+Relvo n'a pas de ciel (plus bas, « Le portail de Relvo »).
 
 **La fiche d'un contact est une carte de visite dans le ciel** : le portrait au centre — les
 initiales, ou la silhouette d'un visage en attendant une photo —, le nom dessous, puis ce que
@@ -180,6 +181,39 @@ maintien, pour la même raison.
   reste lisible jusqu'à son dernier message quand elle grandit.
 - **Un écran poussé entre de la droite** et repart vers la droite ; un onglet du dock change
   sans mouvement.
+
+## Le portail de Relvo
+
+L'échange avec Relvo est **un seul écran, sans onglets**, posé sur le fond de la page, sans
+ciel. Trois zones, de haut en bas, et seule celle du milieu défile.
+
+**L'en-tête** : la croix, qui referme l'échange et rend la page d'où l'on vient ; le signe de
+Relvo et son nom ; à droite, l'historique et les instructions qui valent partout. Rien d'autre.
+
+**Ce que Relvo demande ne se mêle jamais à ce qu'on lui demande.** Dans l'échange vide, c'est
+la première chose qu'on lit : « Relvo vous demande », puis **une ligne par échange**, violette et
+cernée — ce n'est pas une ligne de liste, c'est Relvo qui parle. Une ligne qui attend dit
+combien de questions ; une ligne où il **travaille** est vivante : trois points qui respirent à
+la place du chevron, et la barre de ce qui est fait dès qu'il sait combien il y a à faire.
+**Dès qu'on lui parle, ces lignes se replient en une seule**, épinglée sous l'en-tête : son
+titre, le nombre d'échanges qui attendent en pastille rouge, les points s'il travaille, un
+chevron qui la déplie. Elle ne défile pas avec le fil, et rien de ce qu'elle porte n'y entre.
+
+**L'échange vide n'est pas une page blanche** : « Que puis-je faire pour vous ? », gros, puis des
+phrases qu'on lui dirait, en **pilules de verre** alignées à gauche — une pilule touchée se pose
+dans le champ, elle ne part pas seule —, puis les derniers échanges, des lignes de verre qui
+disent ce qui en est sorti, et « Tout voir ». Quand Relvo demande, il y a moins de pilules et
+moins d'échanges : ses lignes passent devant.
+
+**Le fil** : ce qu'on écrit est une **bulle violette**, à droite. Ce que Relvo répond se lit **à
+nu** sur le fond, sous son étiquette — le signe et « Relvo » — : un tour n'est pas une carte. Ce
+qu'il montre s'y pose tel que sur sa page — une tâche est la ligne de tâche, un sujet la ligne
+de sujet.
+
+**La saisie** est collée en bas : le champ « Écrire à Relvo », blanc, et un disque violet. Le
+disque est le **micro** tant que le champ est vide — on le maintient pour dicter, la ligne
+dessous le dit —, l'avion dès qu'on écrit. Sans micro sur l'appareil, il reste l'avion et la
+ligne disparaît.
 
 ## La première connexion : le ciel plein, puis le bloc de Relvo
 

@@ -6,13 +6,9 @@ import { usePathname } from "next/navigation";
 import { getToolName, isToolUIPart, type UIMessagePart } from "ai";
 import { toast } from "sonner";
 import type { ConnaissanceTrouvee, MessageTrouve } from "@relvo/db";
-import {
-  RelvoBlock,
-  RelvoSentence,
-  RELVO_LINK,
-} from "@/components/shared/relvo-block";
+import { RelvoLogo } from "@/components/layout/relvo-logo";
+import { RELVO_LINK } from "@/components/shared/relvo-block";
 import { CarteVivante } from "@/components/shared/carte-vivante";
-import { MessageBubble } from "@/components/shared/message-bubble";
 import {
   ListeDeSujets,
   SubjectRow,
@@ -38,9 +34,10 @@ import { cn } from "@/lib/utils";
 
 // Le FIL de l'échange avec Relvo (M10.9, M10.10, M10.14) — ce que le dirigeant lit.
 //
-// Un tour du dirigeant est la bulle sortante des conversations ; un tour de
-// Relvo est UN bloc de Relvo, dans lequel le texte arrive en flux et où chaque
-// outil appelé se rend en BLOC : d'abord « je regarde… », puis le résultat avec
+// Un tour du dirigeant est une bulle violette, à droite ; un tour de Relvo se
+// lit À NU sur le fond de la page (M43.1, planche `R-Fil`) : son étiquette — le
+// signe et « Relvo » —, puis son texte qui arrive en flux, et chaque outil
+// appelé rendu à sa place : d'abord « je regarde… », puis le résultat avec
 // les composants des écrans — un sujet est une ligne de sujet, une tâche
 // une ligne de tâche (01 §11 « Relvo rend les mêmes composants que
 // l'interface », invariant 31). Jamais une liste à puces pour ce que le produit
@@ -54,8 +51,8 @@ import { cn } from "@/lib/utils";
 // en UNE ligne grise ; seuls les messages qu'il DÉSIGNE (`show_messages`) se
 // rendent en cartes. Sinon chaque tentative s'étale à l'écran avant la phrase.
 //
-// Un sujet ou une tâche citée dans un bloc de Relvo est une SOUS-CARTE à
-// filet, sans ombre (02-composants : une carte ne contient pas une carte).
+// Un tour n'est pas une carte : ce que Relvo montre — des tâches, des sujets —
+// se pose sur le fond, en lignes de verre, comme sur leur page.
 
 type Part = UIMessagePart<never, OutilsRelvoUI>;
 
@@ -78,13 +75,54 @@ export function TexteRelvo({ texte }: { texte: string }) {
   return (
     <>
       {paragraphes.map((p, i) => (
-        <RelvoSentence key={i} className="whitespace-pre-line">
+        <Phrase key={i} className="whitespace-pre-line">
           {p}
-        </RelvoSentence>
+        </Phrase>
       ))}
     </>
   );
 }
+
+/** Une phrase de Relvo dans le fil : à nu, à la taille de ce qu'on lui écrit. */
+function Phrase({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <p className={cn("text-[15px] leading-[22px] text-encre", className)}>
+      {children}
+    </p>
+  );
+}
+
+/** Un tour de Relvo : son étiquette, puis ce qu'il dit et ce qu'il montre. */
+function Tour({
+  label = "Relvo",
+  children,
+}: {
+  /** Le nom de la zone pour les lecteurs d'écran. */
+  label?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-label={label} className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <RelvoLogo size={22} className="text-relvo" title="" />
+        <span className="text-[12px] leading-4 font-extrabold text-relvo-texte">
+          Relvo
+        </span>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Ce qui se touche dans un tour de Relvo : une pilule cernée de violet. */
+const PILULE =
+  "inline-flex h-9 items-center rounded-full border-[1.5px] border-relvo-filet px-3.5 text-[13px] font-extrabold text-relvo-texte active:bg-relvo-voile";
 
 function Respire({ className }: { className?: string }) {
   return (
@@ -105,7 +143,7 @@ function Respire({ className }: { className?: string }) {
 /** La sous-carte d'un bloc de Relvo : filet, blanc, sans ombre ; le dernier rang sans filet. */
 function SousCarte({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-2.5 overflow-hidden rounded-(--rayon-sous-carte) border border-(--filet) bg-white [&>*:last-child_[data-list-row]]:border-b-0 [&>[data-list-row]:last-child]:border-b-0">
+    <div className="overflow-hidden rounded-(--rayon-sous-carte) border border-(--filet) bg-white [&>*:last-child_[data-list-row]]:border-b-0 [&>[data-list-row]:last-child]:border-b-0">
       {children}
     </div>
   );
@@ -187,16 +225,16 @@ function BlocAction({
   }
   if (etat === "annule") {
     return (
-      <RelvoSentence className="text-gris line-through decoration-(--gris-clair)">
+      <Phrase className="text-gris line-through decoration-(--gris-clair)">
         {phrase}
-      </RelvoSentence>
+      </Phrase>
     );
   }
   return (
     <>
-      <RelvoSentence>✦ {phrase}</RelvoSentence>
+      <Phrase>✦ {phrase}</Phrase>
       {children}
-      <div className="mt-1 flex items-center gap-4">
+      <div className="flex items-center gap-4">
         {voir ? (
           <Link href={voir.href} className={cn(RELVO_LINK, "py-1")}>
             → {voir.label}
@@ -402,7 +440,7 @@ function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
 function Sujets({ sujets }: { sujets: SubjectRowData[] }) {
   if (sujets.length === 0) return null;
   return (
-    <ListeDeSujets className="mt-2.5">
+    <ListeDeSujets>
       {sujets.map((a) => (
         <SubjectRow key={a.id} data={a} />
       ))}
@@ -420,7 +458,7 @@ function Taches({
 }) {
   if (taches.length === 0) return null;
   return (
-    <ListeDeTaches className="mt-2.5">
+    <ListeDeTaches>
       {taches.map((t) => (
         <TaskItem key={t.id} task={t} flat={flat} />
       ))}
@@ -445,7 +483,7 @@ function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
       // La même carte que l'échange et Canaux (01 §11 : Relvo rend les
       // composants du produit), le nom de la boîte quand il y en a plusieurs.
       return (
-        <div className="mt-2.5 space-y-2">
+        <div className="space-y-2">
           {sortie.lectures.map((l) => (
             <CarteVivante
               key={l.boite}
@@ -635,7 +673,7 @@ function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
           annulation={sortie.annulation}
           appel={appel}
         >
-          <div className="mt-2.5 rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
+          <div className="rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
             <p className="line-clamp-4 text-[13.5px] leading-[18px] font-light whitespace-pre-line text-noir">
               {sortie.extrait}
             </p>
@@ -652,17 +690,17 @@ function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
       // et la porte vers la conversation.
       return (
         <>
-          <RelvoSentence>
+          <Phrase>
             ✦ J’ai envoyé ce message à{" "}
             <span className="font-medium">{sortie.destinataire}</span>, par{" "}
             {sortie.canal === "email" ? "e-mail" : "WhatsApp"}.
-          </RelvoSentence>
-          <div className="mt-2.5 rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
+          </Phrase>
+          <div className="rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
             <p className="text-[13.5px] leading-[18px] font-light whitespace-pre-line text-noir">
               {sortie.texte}
             </p>
           </div>
-          <div className="mt-1 flex items-center gap-4">
+          <div className="flex items-center gap-4">
             <Link
               href={`/conversations/${sortie.conversationId}?message=${sortie.messageId}&from=%2Frelvo`}
               className={cn(RELVO_LINK, "py-1")}
@@ -711,9 +749,9 @@ function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
       );
     case "efface":
       return (
-        <RelvoSentence className="text-gris">
+        <Phrase className="text-gris">
           {motDeLEfface(sortie.quoi, sortie.nombre)}
-        </RelvoSentence>
+        </Phrase>
       );
     case "introuvable":
     case "erreur":
@@ -728,21 +766,17 @@ function BlocOutil({ part }: { part: Part }) {
     case "input-streaming":
     case "input-available":
       return (
-        <RelvoSentence className="text-gris">
+        <Phrase className="text-gris">
           {EN_COURS[nom] ?? "Je regarde"}
           <Respire className="ml-1" />
-        </RelvoSentence>
+        </Phrase>
       );
     case "output-available":
       return (
         <Sortie sortie={part.output as SortieOutil} appel={part.toolCallId} />
       );
     case "output-error":
-      return (
-        <RelvoSentence className="text-gris">
-          Je n’ai pas pu faire ça.
-        </RelvoSentence>
-      );
+      return <Phrase className="text-gris">Je n’ai pas pu faire ça.</Phrase>;
     default:
       return null;
   }
@@ -781,13 +815,13 @@ function LigneRecherche({
     .filter(Boolean)
     .pop();
   return (
-    <RelvoSentence className="text-[13px] text-gris">
+    <Phrase className="text-[13px] text-gris">
       {enCours
         ? "Je cherche dans vos messages"
         : "J’ai cherché dans vos messages"}
       {criteres ? ` : ${criteres}` : ""}
       {enCours ? <Respire className="ml-1" /> : "."}
-    </RelvoSentence>
+    </Phrase>
   );
 }
 
@@ -817,7 +851,7 @@ function TourRelvo({
     }
   }
   return (
-    <RelvoBlock className="pb-2.5">
+    <Tour>
       {blocs.map((b, i) =>
         Array.isArray(b) ? (
           <LigneRecherche
@@ -832,11 +866,9 @@ function TourRelvo({
         ),
       )}
       {arret ? (
-        <RelvoSentence className="text-gris">
-          {phraseArret(arret)}
-        </RelvoSentence>
+        <Phrase className="text-secondaire">{phraseArret(arret)}</Phrase>
       ) : null}
-    </RelvoBlock>
+    </Tour>
   );
 }
 
@@ -848,14 +880,9 @@ function TourDirigeant({ message }: { message: RelvoUIMessage }) {
     .trim();
   if (!texte) return null;
   return (
-    <MessageBubble
-      data={{
-        id: message.id,
-        direction: "outgoing",
-        actor: "user",
-        content: texte,
-      }}
-    />
+    <p className="max-w-[82%] self-end rounded-[20px_20px_4px_20px] bg-relvo px-3.5 py-2.5 text-[15px] leading-[21px] break-words whitespace-pre-line text-white">
+      {texte}
+    </p>
   );
 }
 
@@ -869,19 +896,23 @@ function BlocErreur({
 }) {
   const e = phraseErreur(message);
   return (
-    <RelvoBlock className="pb-2.5" label="Relvo n’a pas pu répondre">
-      <RelvoSentence>{e.phrase}</RelvoSentence>
-      {e.lien ? (
-        <Link href={e.lien.href} className={RELVO_LINK}>
-          → {e.lien.label}
-        </Link>
+    <Tour label="Relvo n’a pas pu répondre">
+      <Phrase>{e.phrase}</Phrase>
+      {e.lien || e.reessayer ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {e.lien ? (
+            <Link href={e.lien.href} className={PILULE}>
+              {e.lien.label}
+            </Link>
+          ) : null}
+          {e.reessayer ? (
+            <button type="button" onClick={onRetry} className={PILULE}>
+              Réessayer
+            </button>
+          ) : null}
+        </div>
       ) : null}
-      {e.reessayer ? (
-        <button type="button" onClick={onRetry} className={RELVO_LINK}>
-          → Réessayer
-        </button>
-      ) : null}
-    </RelvoBlock>
+    </Tour>
   );
 }
 
@@ -912,7 +943,7 @@ export function RelvoFil({
   }));
   return (
     <Echange value={echange}>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {messages.map((m) =>
           m.role === "user" ? (
             <TourDirigeant key={m.id} message={m} />
@@ -925,12 +956,12 @@ export function RelvoFil({
           ),
         )}
         {attend ? (
-          <RelvoBlock className="pb-2.5" label="Relvo réfléchit">
-            <RelvoSentence className="text-gris">
+          <Tour label="Relvo réfléchit">
+            <Phrase className="text-secondaire">
               Je regarde
               <Respire className="ml-1" />
-            </RelvoSentence>
-          </RelvoBlock>
+            </Phrase>
+          </Tour>
         ) : null}
         {status === "error" ? (
           <BlocErreur message={error?.message} onRetry={onRetry} />

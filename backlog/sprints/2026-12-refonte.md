@@ -926,3 +926,17 @@ sont les premiers mots du dirigeant, comme sur les planches. Invariants n° 23, 
 La page de l'historique lit le serveur dans son rendu d'avant : M43.4 la redessine. Vérifié en
 local par un vrai tour (une tâche créée, annulée depuis le fil, l'échange rouvert et relu dans
 l'historique).
+
+### 2026-12-18 — M43.1 : le portail unique
+
+L'écran de l'échange est redessiné d'après `R-Nouveau`, `R-Calme` et `R-Fil` : plus de ciel, un
+en-tête à trois gestes (fermer, l'historique, les instructions). « Relvo vous demande » remplace
+le bloc violet d'avant — une ligne par échange de Relvo, une ligne vivante avec sa barre pour une
+lecture qui tourne (`relvo-demande.tsx`, `demandesDuPortail`) — ; dès qu'on lui parle, elles se
+replient en une seule sous l'en-tête, hors du fil. L'échange vide pose « Que puis-je faire pour
+vous ? », des pilules de verre et les derniers échanges, lus du serveur (M43.3). Le fil : bulle
+violette du dirigeant, Relvo à nu sous son étiquette ; les blocs d'action et la carte d'un message
+restent pour M43.5. La saisie est neuve (`saisie-relvo.tsx`) et porte déjà la dictée — son voile
+est M43.8. Les règles sont pures (`lib/relvo-portail.ts`). Vérifié en local : l'échange vide, la
+ligne repliée puis dépliée, une suggestion posée dans le champ, un vrai tour qui liste trois
+tâches.

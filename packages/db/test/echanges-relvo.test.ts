@@ -161,8 +161,9 @@ describe("regrouper les échanges de Relvo", () => {
     expect(echanges[2]!.enCours).toBe(true);
     expect(prise.enCours).toBe(false);
     const sujet = echanges[4]!;
-    expect(sujet.titre).toBe("Narbonne est-il une franchise ?");
-    expect(sujet.sousTitre).toBe("Une question sur le sujet Devis Kiloutou");
+    // Nommé par son sujet, il dit combien de questions l'attendent.
+    expect(sujet.titre).toBe("Devis Kiloutou");
+    expect(sujet.sousTitre).toBe("1 question sur ce sujet");
     expect(sujet.subjectId).toBe("sujet-1");
   });
 
@@ -200,6 +201,11 @@ describe("regrouper les échanges de Relvo", () => {
     ]);
     expect(echanges[0]!.ouvertes).toEqual(["fin"]);
     expect(echanges[0]!.enCours).toBe(false);
+    // Finie, elle dit ce qu'elle attend ; sans question, ce qu'elle a compté.
+    expect(echanges[0]!.sousTitre).toBe("1 question");
+    expect(echanges[1]!.sousTitre).toBe(
+      "Terminée · 0 sujet ouvert, 0 message lu",
+    );
   });
 
   it("une chose finie ne se montre plus", () => {

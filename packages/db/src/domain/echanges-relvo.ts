@@ -13,7 +13,7 @@ import type { TenantDb } from "../tenant";
 // la discussion du dirigeant : chaque chose est un ÉCHANGE À PART, avec son
 // titre, regroupé par son ORIGINE — l'étape du script → « Prise en main », la
 // lecture d'une boîte → « Lecture de … », une question née d'un sujet →
-// l'échange de ce sujet, un dossier proposé par le courrier → « Des dossiers
+// l'échange de ce sujet, qui porte son nom, un dossier proposé par le courrier → « Des dossiers
 // pour votre courrier », la migration d'une boîte → la boîte. Rien ne change
 // au persisté : la `RelvoQuestion` reste l'état, c'est sa VUE qui se regroupe.
 // Le disque ouvre toujours un échange vide ; ce que Relvo attend se lit en
@@ -207,9 +207,13 @@ export function regrouperEchangesRelvo(input: {
     const nature = natureDeLaCle(cle);
     const existant = groupes.get(cle);
     if (existant) {
-      // Une lecture vivante porte sa question de fin.
+      // Une lecture vivante porte sa question de fin : finie, elle dit ce
+      // qu'elle attend plutôt que ce qu'elle a compté.
       existant.ouvertes = ouvertes.map((q) => q.id);
       existant.passees = passees.map((q) => q.id);
+      if (ouvertes.length > 0 && !existant.enCours) {
+        existant.sousTitre = pluriel(ouvertes.length, "question", "questions");
+      }
       continue;
     }
     if (ouvertes.length === 0) continue;
@@ -258,7 +262,7 @@ export function regrouperEchangesRelvo(input: {
           ...base,
           lectureId: cle.slice("lecture:".length),
           titre: "Lecture de votre boîte",
-          sousTitre: "Terminée · une question pour vous",
+          sousTitre: pluriel(ouvertes.length, "question", "questions"),
         });
         break;
       }
@@ -282,14 +286,15 @@ export function regrouperEchangesRelvo(input: {
         groupes.set(cle, {
           ...base,
           subjectId,
-          titre: titreDeQuestion(premiere.text),
+          // Nommé par son sujet : c'est à lui qu'on le reconnaît.
+          titre: sujet ?? titreDeQuestion(premiere.text),
           sousTitre: sujet
-            ? ouvertes.length > 1
-              ? `${pluriel(ouvertes.length, "question", "questions")} sur le sujet ${sujet}`
-              : `Une question sur le sujet ${sujet}`
-            : ouvertes.length > 1
-              ? pluriel(ouvertes.length, "question", "questions")
-              : "Une question de Relvo",
+            ? pluriel(
+                ouvertes.length,
+                "question sur ce sujet",
+                "questions sur ce sujet",
+              )
+            : pluriel(ouvertes.length, "question", "questions"),
         });
         break;
       }
@@ -297,7 +302,7 @@ export function regrouperEchangesRelvo(input: {
         groupes.set(cle, {
           ...base,
           titre: titreDeQuestion(premiere.text),
-          sousTitre: "Une question de Relvo",
+          sousTitre: pluriel(ouvertes.length, "question", "questions"),
         });
     }
   }
