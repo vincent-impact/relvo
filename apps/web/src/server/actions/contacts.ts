@@ -4,6 +4,7 @@ import {
   type CreateContactInput,
   type UpdateContactInput,
   completeContact,
+  contactDisplayName,
   createContact,
   deleteContact,
   updateContact,
@@ -13,6 +14,25 @@ import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 
 // Server Actions Contacts (M3.5).
+
+/**
+ * Les interlocuteurs qu'un sujet ouvert à la main peut nommer (la feuille
+ * « Nouveau sujet », M39.9) : les contacts du compte, par nom.
+ */
+export async function listInterlocuteursAction() {
+  return domainAction(async (db) => {
+    const contacts = await db.contact.findMany({
+      select: { id: true, firstName: true, lastName: true, company: true },
+    });
+    return contacts
+      .map((c) => ({
+        id: c.id,
+        name: contactDisplayName(c),
+        company: c.company,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  });
+}
 
 function revalidateContacts() {
   revalidatePath("/contacts");

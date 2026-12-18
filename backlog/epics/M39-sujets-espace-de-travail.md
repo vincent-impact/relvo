@@ -29,7 +29,7 @@ la construction des dossiers par M45.
 | M39.6  | **Les gestes sur En cours** : à droite terminer, à gauche corbeille, annulables ; confirmation s'il reste des tâches, qui dit combien | `S-Geste-*` | 🟡 sur la branche — fond violet « Terminer », fond rouge « Corbeille », en colonne ; le bandeau nomme le sujet et annule ; la confirmation est une feuille du bas (`shared/feuille-de-confirmation.tsx`), la ligne reste ouverte derrière elle ; `04 §7` et `§9` récrits au vocabulaire En cours · Terminé · Corbeille. ⚠️ Un point attend le dirigeant — voir « Écarts » |
 | M39.7  | **Terminés** : remettre en cours ; supprimer pour de bon, toujours confirmé | `S-Termines*` | 🟡 sur la branche — « Remettre » sur fond violet, le bandeau annule (le sujet retourne d'où il vient) ; « Supprimer » sur fond rouge, toujours confirmé par une feuille qui dit que le geste ne s'annule pas, la ligne retenue ouverte derrière elle ; le balayage commun montre son geste en colonne sous une ligne en verre |
 | M39.8  | **La corbeille à trente jours** : la ligne dit les jours restants ; l'effacement suit les règles de conservation (`04` §11, `domain/nettoyage.ts`) | La simulation du nettoyage et l'écran disent la même chose | 🟡 sur la branche — la phrase « Un sujet reste trente jours ici, puis il est effacé. » en tête de la corbeille (`S-Corbeille`), « effacé dans N j » sur chaque ligne, la date sur la fiche : tout descend de la borne du nettoyage (`effacementDuSujet`, `lib/nettoyage.ts`), et `corbeille.test.ts` tient l'accord ; rien ne se promet si `NETTOYAGE_ACTIF` tombe |
-| M39.9  | **Créer un sujet** : intitulé, activité, puis dossier de cette activité, interlocuteur, urgence | `S-Creer-Sujet*` | ⬜ |
+| M39.9  | **Créer un sujet** : intitulé, activité, puis dossier de cette activité, interlocuteur, urgence | `S-Creer-Sujet*` | 🟡 sur la branche — « Ajouter un sujet » ouvre la feuille « Nouveau sujet » : l'intitulé, puis les puces activité · dossier de cette activité · interlocuteur · urgence ; chaque puce déplie son choix sous la rangée ; la fiche du sujet s'ouvre à la création (`feed/nouveau-sujet.tsx`, `lib/sujet-nouveau.ts`) |
 | M39.10 | **Les états vides** : aucun sujet, aucun terminé, corbeille vide | `S-Liste-Vide`, `S-Termines-Vide`, `S-Corbeille-Vide` | ⬜ |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
@@ -77,6 +77,18 @@ la construction des dossiers par M45.
   garde pas la date d'avant.
 - **Les gestes de la corbeille sont ceux des terminés** (M39.7) : remettre en cours, supprimer
   pour de bon. L'étude ne les dessine pas ; c'est ce que le dépôt faisait.
+- **L'activité proposée à la création** (M39.9) : celle qu'on regarde, à défaut la première du
+  compte — la planche la montre pré-choisie sans dire d'après quoi. Avec une seule activité, sa
+  puce ne se montre pas ; une activité sans dossier ne montre pas la puce « Dossier ».
+- **Les choix que la planche ne dessine pas** (M39.9) — l'activité, l'interlocuteur, une puce
+  remplie, « Urgent » enfoncé — sont dérivés du choix du dossier, seul dessiné : la même carte
+  à boutons radio ; les contacts s'y cherchent, « Sans interlocuteur » en tête ; « Urgent » passe
+  au rouge. **Un seul interlocuteur** se pose à la création, comme la spécification le dit.
+- **À la création, la fiche du sujet s'ouvre** (M39.9) : c'est ce que le dépôt faisait ; la
+  planche ne dit pas où l'on arrive.
+- **`/sujets/nouveau` survit jusqu'à M45** (M39.9) : la page Sujets n'y mène plus, mais « Ajouter
+  un sujet ici », sur la fiche d'un dossier, y mène encore — cette fiche se refait avec M45.
+  Un compte qui n'a pas d'activité ouvre, depuis la page Sujets, un sujet sans dossier.
 - **Deux étiquettes d'état au plus sur une ligne** (M39.4), dans l'ordre Urgent · À terminer ? ·
   En attente · Nouveau : `S-Formes` en montre deux au plus et ne dit pas ce qui se passe à
   trois.

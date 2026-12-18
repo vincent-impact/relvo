@@ -8,16 +8,14 @@ import {
   PastillesDeSujets,
 } from "@/components/feed/cases-de-sujets";
 import { FiltresDeSujetsSheet } from "@/components/feed/filtres-de-sujets";
+import { NouveauSujet } from "@/components/feed/nouveau-sujet";
 import { PastillesDActivite } from "@/components/feed/pastilles-d-activite";
 import { SuggestionsDeSujets } from "@/components/feed/suggestions-de-sujets";
 import { SwipeableSubject } from "@/components/feed/swipeable-subject";
 import { SwipeableDoneSubject } from "@/components/feed/swipeable-done-subject";
 import { HAUT_DES_PASTILLES } from "@/components/shared/cases";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
-import {
-  LigneAjouterContenu,
-  ligneAjouterClasses,
-} from "@/components/shared/ligne-ajouter";
+import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import {
   BarreRecherche,
   BoutonFiltres,
@@ -58,7 +56,6 @@ import {
   pastillesVisibles,
   suggestions,
 } from "@/lib/sujets";
-import { cn } from "@/lib/utils";
 
 // LA PAGE SUJETS, L'ESPACE DE TRAVAIL (M39.1, M39.3 ; planches `S-Liste`,
 // `S-Liste-Defile`) — une seule vue, la liste, que trois cases chiffrées
@@ -137,6 +134,8 @@ export function FeedView({
   const filtrerPar = (f: Partial<FiltresDeSujets>) =>
     regarder({ filtres: { ...filtres, ...f } });
   const [feuille, setFeuille] = useState(false);
+  // « Nouveau sujet » : la feuille est montée à la demande, vierge à chaque fois.
+  const [creation, setCreation] = useState(false);
 
   // Les cases comptent les sujets de l'activité ; la liste, ce que les
   // filtres et la recherche en laissent.
@@ -339,12 +338,9 @@ export function FeedView({
         {/* On n'ouvre un sujet que là où il arrivera : dans « En cours » — et
             pas au milieu d'une recherche. */}
         {ouverte === "encours" && !restreinte ? (
-          <Link
-            href="/sujets/nouveau"
-            className={cn(ligneAjouterClasses, "mb-1.5")}
-          >
-            <LigneAjouterContenu>Ajouter un sujet</LigneAjouterContenu>
-          </Link>
+          <LigneAjouter className="mb-1.5" onClick={() => setCreation(true)}>
+            Ajouter un sujet
+          </LigneAjouter>
         ) : null}
 
         {liste.length === 0 && ouverte === "encours" && !restreinte ? (
@@ -383,6 +379,15 @@ export function FeedView({
         hote={hote}
         restants={liste.length}
       />
+
+      {creation ? (
+        <NouveauSujet
+          open
+          onOpenChange={setCreation}
+          activites={activites}
+          regardee={activite}
+        />
+      ) : null}
     </>
   );
 }

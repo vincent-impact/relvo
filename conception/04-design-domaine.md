@@ -405,6 +405,13 @@ Le vocabulaire est délibéré : on ne « crée » pas un sujet — on l'**ouvre
 « En cours » est l'état par défaut et il ne se dit pas : un état porté par la quasi-totalité des
 sujets n'informe pas. La page Sujets range les trois dans trois listes, une case chacune.
 
+**Un sujet ouvert à la main ne demande que son intitulé.** Le reste se propose, sans rien
+imposer : **son activité** — celle qu'on regarde, à défaut la première du compte —, puis au
+choix un dossier **de cette activité**, un interlocuteur, l'urgence. L'activité et le dossier ne
+se choisissent jamais l'un sans l'autre : changer d'activité retire le dossier, parce qu'un
+dossier ne suit pas son sujet ailleurs. Un sujet que le dirigeant ouvre lui-même n'est pas
+« nouveau » : on ne l'avertit pas de son propre geste, et sa fiche s'ouvre aussitôt.
+
 **La distinction entre terminé et corbeille compte.** Terminé dit « c'est fait » ; la corbeille
 dit « on ne l'a pas fait, et on ne le fera pas ». Les confondre reviendrait à ne plus pouvoir
 répondre à « qu'est-ce que j'ai réellement traité ce mois-ci ? ».

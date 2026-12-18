@@ -226,6 +226,25 @@ describe("la feuille du bas", () => {
     expect(balayage).toMatch(/brand: "bg-relvo"/);
   });
 
+  it("« Nouveau sujet » est une feuille : un intitulé, des puces, aucun clavier d'office", () => {
+    const feuille = lire("src/components/feed/nouveau-sujet.tsx");
+    expect(feuille).toContain('side="bottom"');
+    expect(feuille).not.toContain("autoFocus");
+    // la puce vide est la puce « + … » commune
+    expect(feuille).toContain("puceAjouterClasses");
+    // chaque choix est un groupe de boutons radio nommé
+    expect(feuille).toContain('aria-label="Activité du sujet"');
+    expect(feuille).toContain('aria-label="Dossier du sujet"');
+    expect(feuille).toContain('aria-label="Interlocuteur du sujet"');
+    expect(feuille).toContain("aria-pressed={urgent}");
+    // les règles ne vivent pas dans le composant
+    expect(feuille).toContain("nouveauSujet({");
+    // la page Sujets l'ouvre, elle ne mène plus à une page de création
+    const page = lire("src/components/feed/feed-view.tsx");
+    expect(page).toContain("<NouveauSujet");
+    expect(page).not.toContain("/sujets/nouveau");
+  });
+
   it("aucune feuille ne redessine sa poignée ni sa matière", () => {
     for (const chemin of porteurs(/side="bottom"/, [
       "components/ui/sheet.tsx",
@@ -323,7 +342,7 @@ describe("la ligne « Ajouter »", () => {
     // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
     expect(
       porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
-    ).toHaveLength(9);
+    ).toHaveLength(8);
   });
 });
 

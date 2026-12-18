@@ -8,9 +8,18 @@ import { cn } from "@/lib/utils";
 //
 // `LigneAjouter` est un bouton. Quand la ligne mène à une page, un lien prend
 // `ligneAjouterClasses` et `LigneAjouterContenu` : la forme reste la même.
+// Dans une feuille, l'invitation tient dans une puce : `puceAjouterClasses`.
 
 export const ligneAjouterClasses =
   "flex h-13 w-full items-center gap-1 rounded-(--rayon-bloc) border-[1.5px] border-dashed border-contour-doux pl-0.5 pr-4 text-left text-[15px] font-bold text-relvo-texte transition-transform duration-(--dur-presse) active:translate-y-px disabled:opacity-50";
+
+/**
+ * La même invitation, en petit : la PUCE « + … » d'une feuille (« Ajouter à un
+ * sujet », « Dossier », « Interlocuteur »). Vide, elle est en pointillé ; le
+ * choix fait, elle se remplit.
+ */
+export const puceAjouterClasses =
+  "flex h-11 min-w-0 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-contour-doux px-3.5 text-[13px] font-bold text-discret";
 
 export function LigneAjouterContenu({
   children,

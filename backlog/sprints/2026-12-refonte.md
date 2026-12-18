@@ -612,3 +612,14 @@ plus de chiffre à eux : ils descendent de la borne du nettoyage, la fiche lit l
 domaine au lieu de la recalculer, et un test tient l'accord. Quatre tests de plus. Vérifié à
 l'écran : un sujet jeté, « effacé dans 30 j », puis remis en cours.
 
+### 2026-12-18 — M39.9 : créer un sujet
+
+« Ajouter un sujet » ouvre une feuille, d'après `S-Creer-Sujet` et `S-Creer-Sujet-Choix` :
+l'intitulé, puis une rangée de puces — l'activité, un dossier de cette activité, un
+interlocuteur, l'urgence —, chacune dépliant son choix sous la rangée. Les règles sont à part
+(`lib/sujet-nouveau.ts`) : l'activité proposée est celle qu'on regarde, changer d'activité
+retire le dossier. La puce « + … » en pointillé devient une forme commune, partagée avec
+« Nouvelle tâche » ; l'inventaire des pointillés descend d'un. Dix-sept tests de plus. Vérifié
+à l'écran : les trois choix, puis une création complète — sujet d'essai supprimé ensuite.
+`/sujets/nouveau` reste pour la fiche d'un dossier, jusqu'à M45.
+

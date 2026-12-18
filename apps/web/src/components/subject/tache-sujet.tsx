@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Search } from "lucide-react";
 import { listSubjectOptionsAction } from "@/server/actions/subjects";
+import { puceAjouterClasses } from "@/components/shared/ligne-ajouter";
 import { folderVisual } from "@/lib/folders";
 import type { SujetDeTache } from "@/lib/tache-nouvelle";
 
@@ -31,8 +32,7 @@ export const BOUTON_ROND =
 export const PASTILLE =
   "mr-auto flex h-11 min-w-0 items-center gap-2 rounded-full bg-fond-puce pr-3.5 pl-1.5 text-left text-encre-feuille";
 /** Vide, elle invite : « Ajouter à un sujet », en pointillé. */
-export const PASTILLE_VIDE =
-  "mr-auto flex h-11 min-w-0 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-contour-doux px-3.5 text-left text-[13px] font-bold text-discret";
+export const PASTILLE_VIDE = `mr-auto text-left ${puceAjouterClasses}`;
 
 /** Ce qu'un lecteur d'écran en dit : « Le Comptoir : Fournisseur de pain ». */
 export const nomDeLaRangee = (s: Rangee) =>

@@ -70,7 +70,9 @@ le mot ; à zéro, il ne s'affiche pas.
 
 **« Ajouter … », en première ligne** (`shared/ligne-ajouter`). Un cadre en pointillé, le « + »,
 le mot en violet. C'est la première ligne de la liste qu'elle nourrit : on ne cherche pas où
-créer.
+créer. Dans une feuille, la même invitation tient dans une **puce** en pointillé (« + Dossier »,
+« + Interlocuteur », « Ajouter à un sujet ») : touchée, elle se cerne de violet et déplie son
+choix ; le choix fait, elle se remplit et le dit.
 
 **Chercher, puis filtrer** (`shared/recherche`). En tête d'une liste : la barre de recherche,
 une pilule en verre ; à sa droite le bouton des filtres, qui ouvre leur feuille et porte le
@@ -295,6 +297,15 @@ couleur, une seule prise, cerclée et teintée à sa couleur — elle ne se mont
 compte n'a qu'une activité, et s'estompe quand un sujet décide ; le même bloc date et heure ;
 un seul bouton, « Ajouter la tâche ». Le champ ne prend pas la main en s'ouvrant : le clavier
 d'un téléphone recouvrirait la feuille.
+
+**« Nouveau sujet » est une feuille du même dessin** (`feed/nouveau-sujet`). Son titre et la
+croix ; l'intitulé dans le champ cerclé de violet ; puis **une rangée de puces** qui passe à la
+ligne : l'activité — pleine, son point de couleur, un chevron pour la changer ; absente quand
+le compte n'en a qu'une —, le dossier et l'interlocuteur — en pointillé tant qu'ils sont
+vides —, et « Urgent », une puce qui s'enfonce en rouge. Une puce touchée déplie son choix
+**sous la rangée**, dans la feuille : une carte de lignes à bouton radio, « Sans dossier » ou
+« Sans interlocuteur » en tête, chaque dossier avec sa tuile à la couleur de l'activité ; les
+contacts se cherchent. Choisir referme la carte. Un seul bouton, « Créer le sujet ».
 
 **La feuille d'une tâche est unique, posée au-dessus des listes.** Une ligne ne porte pas sa
 feuille, elle demande à l'ouvrir (`subject/feuille-de-tache.tsx`) : une tâche qui quitte sa
