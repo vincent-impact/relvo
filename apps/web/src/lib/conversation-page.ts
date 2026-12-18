@@ -324,6 +324,12 @@ export function messagesCoches(n: number): string {
   return n === 1 ? "1 message coché" : `${n} messages cochés`;
 }
 
+// ── La conversation ignorée (M42.8, planche `P-Ignoree`) ──
+
+/** Qui l'a ignorée : Relvo, à la lecture, ou le dirigeant, d'un geste. */
+export const motDeLIgnoree = (parRelvo: boolean) =>
+  parRelvo ? "Ignorée par Relvo" : "Ignorée par vous";
+
 // ── Le menu de la page (M42.9, planche `P-Menu`) ──
 
 export type GesteDeConversation =

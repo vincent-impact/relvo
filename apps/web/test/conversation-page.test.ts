@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { CarteIgnoree } from "@/components/conversations/carte-ignoree";
 import {
   LigneDeA,
   SegmentDeDestinataires,
@@ -24,6 +25,7 @@ import {
   ligneDeReponse,
   messagesCoches,
   messagesDansLeSujet,
+  motDeLIgnoree,
   motDeLaTache,
   motDeRelvo,
   noteDesSujets,
@@ -656,6 +658,72 @@ describe("l'onglet Sujets (M42.7)", () => {
     expect(page).toContain(
       'const composerLa = !ignoree && selection === null && onglet === "fil";',
     );
+  });
+});
+
+describe("la conversation ignorée (M42.8)", () => {
+  const carte = (
+    ignore: Parameters<typeof CarteIgnoree>[0]["ignore"],
+    canal = "email",
+  ) =>
+    renderToStaticMarkup(
+      createElement(CarteIgnoree, { ignore, canal, onReactiver: () => {} }),
+    );
+
+  it("elle dit qui l'a ignorée", () => {
+    expect(motDeLIgnoree(true)).toBe("Ignorée par Relvo");
+    expect(motDeLIgnoree(false)).toBe("Ignorée par vous");
+  });
+
+  it("sa carte dit par qui, ce que cela veut dire, sa nature, et permet de la réactiver", () => {
+    const html = carte({
+      byRelvo: true,
+      nature: "advertising",
+      note: null,
+      unimported: null,
+    });
+    expect(html).toContain("Ignorée par Relvo");
+    expect(html).toContain("Elle ne reçoit plus rien, et on n’y répond pas.");
+    expect(html).toContain("Publicité");
+    expect(html).toMatch(/<button[^>]*>Réactiver<\/button>/);
+  });
+
+  it("elle dit pourquoi quand Relvo l'a dit, et ce qu'elle n'importe plus", () => {
+    const html = carte({
+      byRelvo: true,
+      nature: "automatic",
+      note: "Des relevés envoyés par une machine.",
+      unimported: { count: 3, since: "3 nov." },
+    });
+    expect(html).toContain("Des relevés envoyés par une machine.");
+    expect(html).toContain(
+      "3 messages n&#x27;ont pas été importés depuis le 3 nov.",
+    );
+    // ignorée d'un geste, sans avis de Relvo : pas de puce
+    const sans = carte(
+      { byRelvo: false, nature: null, note: null, unimported: null },
+      "whatsapp",
+    );
+    expect(sans).toContain("Ignorée par vous");
+    expect(sans).not.toContain("rounded-full bg-relvo-pale");
+  });
+
+  it("elle est en tête du fil, sans zone de réponse, et l'en-tête ne redit rien", () => {
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page).toMatch(
+      /\{ignoree \? \(\s*<div className="px-4 pt-3\.5">\s*<CarteIgnoree/,
+    );
+    // réactiver est le geste de la liste et du menu, écrit une fois
+    expect(page).toContain("onReactiver={sourdine.reactiver}");
+    expect(page).toContain(
+      'const composerLa = !ignoree && selection === null && onglet === "fil";',
+    );
+    // ni nature ni mot de Relvo dans l'en-tête : la carte les porte
+    expect(page).toContain("const nature = ignoree ? null : fiche.nature;");
+    expect(page).toContain(
+      "mot={ignoree ? null : motDeRelvo(fiche.actualite)}",
+    );
+    expect(page).not.toContain("AvisBadges");
   });
 });
 

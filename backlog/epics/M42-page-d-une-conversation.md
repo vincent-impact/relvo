@@ -32,7 +32,7 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 | M42.5 | **La zone de réponse d'un e-mail** : « De … · À … » toujours ; à plusieurs, « Répondre à tous » ou un seul destinataire, l'adresse sous le nom | `P-Plusieurs` ; rejoint M49.2 | 🟡 sur la branche — `conversations/de-a.tsx` (la ligne, le segment, la feuille « Votre réponse ») ; règles `boitesQuiEcrivent`, `choixDeDestinataires`, `destinatairesDeLaReponse`, `ligneDeReponse` (`lib/conversation-page.ts`) ; `avecDestinataires` dit à qui chaque e-mail d'un fil est parti ; la barre « Répondre » et les puces d'objet disparaissent |
 | M42.6 | **Un groupe WhatsApp** | `P-WhatsApp` | 🟡 sur la branche — la bulle du fil (`conversation-thread.tsx`) : verre et violet plein, le nom dans un groupe ; une seule mise en page du fil pour l'e-mail et la messagerie ; l'en-tête (M42.1), la tâche sans bouton (M42.3) et le champ « Message » sans ligne « De … · À … » (M42.4, M42.5) y étaient déjà |
 | M42.7 | **L'onglet Sujets** : « Ajouter à un sujet » fait cocher les messages ; un balayage délie ; annulable | `P-Choisir`, `P-Delier` | 🟡 sur la branche — `onglets-conversation.tsx` (la ligne de sujet commune, `SubjectRow`, avec sa précision ; `SwipeRow`) ; le geste « délier » extrait (`hooks/use-deliaison.ts`), partagé avec la fiche d'un sujet ; le fil en choix (`conversation-thread.tsx`) et sa barre ; règles `messagesDansLeSujet`, `noteDesSujets`, `messagesCoches` |
-| M42.8 | **La conversation ignorée** : pas de zone de réponse, qui l'a ignorée et pourquoi, « Réactiver » | `P-Ignoree` | ⬜ |
+| M42.8 | **La conversation ignorée** : pas de zone de réponse, qui l'a ignorée et pourquoi, « Réactiver » | `P-Ignoree` | 🟡 sur la branche — `conversations/carte-ignoree.tsx`, en tête du fil ; « Réactiver » est le geste de la liste et du menu (`hooks/use-sourdine.ts`) ; règle `motDeLIgnoree` ; `conversations/avis-badges.tsx` retiré |
 | M42.9 | **Le menu** de la page | `P-Menu` | 🟡 sur la branche — `conversations/page-menu.tsx`, règle `gestesDuMenu` (`lib/conversation-page.ts`) ; la feuille est celle de la fiche d'un sujet, extraite (`shared/feuille-de-menu.tsx`) ; ignorer et réactiver sont le geste de la liste, extrait (`hooks/use-sourdine.ts`) |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
@@ -46,6 +46,31 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
   feuille »).
 - **« De … »** suppose le choix de la boîte d'envoi quand plusieurs peuvent répondre (M24.8) :
   il reste, sous cette forme.
+- **L'étiquette de sujet dans le fil** (M32.6) est gardée par l'étude ; l'étiquette « suite » et
+  le repli des e-mails ne sont pas redessinés : inchangés.
+
+**Écarts de construction** :
+
+- **Le nom en tête est celui de la conversation** (M42.1) : la personne, le groupe, ou l'objet
+  d'un fil à plusieurs ; le **mot de Relvo** est le résumé de son actualité, absent s'il n'y en
+  a pas.
+- **Les pictogrammes de boîte sont pleins** (M42.1), comme dans la liste (M41.2) ; la planche les
+  dessine au trait.
+- **Le disque et le nom ne se touchent pas** (M42.9) : c'est le menu qui mène au contact. Après
+  « Ignorer la conversation », on reste sur la page, qui dit son nouvel état.
+- **L'onglet Tâches compte toutes les tâches, faites comprises** (M42.2), comme sur `P-Taches` ;
+  l'interrupteur « Masquer les faites » ne se montre que s'il y en a.
+- **Une tâche à plusieurs décisions** (M42.3) nomme chaque décision prise par sa question ; le
+  compte « N décisions à prendre » coiffe la première qui reste. **Changer une décision après la
+  préparation rallume « Rédiger la réponse »**, qui en refait une. Faite, la tâche garde ses
+  décisions, sans bouton. « Autre… » ouvre un champ, qui se valide par « Valider ».
+- **Dans le fil, ce qu'on a écrit soi-même porte « M »** (M42.6) dans son disque d'e-mail ; une
+  bulle ne nomme qui parle que dans un groupe, une fois par suite. Les pièces jointes ne sont pas
+  redessinées.
+- **Dans un fil à plusieurs, chaque e-mail dit à qui il est parti** (M42.5) : « à tous », « à X
+  seulement », « à vous et à X ».
+- **« De » ne propose que les boîtes e-mail reliées** (M42.5), celle de la conversation d'office ;
+  avec une seule, il n'y a rien à choisir.
 - **Le trombone des planches n'est pas posé** : on ne peut pas encore joindre un fichier à une
   réponse (M20.2), et un bouton sans effet se retire. Il reviendra avec M20.2.
 - **Les planches ne montrent ni les sources de la réponse préparée, ni de quoi en demander une
@@ -62,5 +87,10 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 - **« Sans sujet » ne se compte plus dans un cadre** : la phrase sous la liste le dit (« 3
   messages de cette conversation ne sont dans aucun sujet. »), sur le modèle de celle de la
   planche. Les tâches sans sujet se lisent dans l'onglet Tâches.
-- **L'étiquette de sujet dans le fil** (M32.6) est gardée par l'étude ; l'étiquette « suite » et
-  le repli des e-mails ne sont pas redessinés : inchangés.
+- **La carte d'une conversation ignorée dit aussi la raison écrite par Relvo et ce qu'elle
+  n'importe plus** (M25.10), que la planche `P-Ignoree` ne montre pas : les deux se lisaient en
+  tête du fil et ne se lisent nulle part ailleurs.
+- **Un sujet qui ne tient aucun message de la conversation ne se délie pas** (M42.7) : sa ligne
+  ouvre sa fiche, sans balayage — il n'y a rien à en sortir.
+- **Le balayage au doigt n'a pas été rejoué sur téléphone** (délier, M42.7), ni le flou du verre,
+  que le rendu sans écran ne montre pas.

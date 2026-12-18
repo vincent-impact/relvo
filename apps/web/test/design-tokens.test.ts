@@ -301,7 +301,7 @@ describe("design tokens — le contraste", () => {
 // écrans pas reconstruits. Ses tokens sont ceux que `:root` déclare sous sa
 // marque. Le cliquet : le nombre de fichiers qui en lisent un ne peut que
 // baisser ; quand il baisse, on abaisse le plafond dans le même commit.
-const ANCIEN_RENDU_FICHIERS_MAX = 64;
+const ANCIEN_RENDU_FICHIERS_MAX = 63;
 
 describe("design tokens — l'ancien rendu ne regagne pas de terrain", () => {
   it("le nombre de fichiers qui lisent un token de l'ancien rendu ne monte pas", () => {

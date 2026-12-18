@@ -146,7 +146,7 @@ export const Note = plein(P.Note, "Note");
 export const BookOpen = plein(P.BookOpen, "BookOpen");
 
 // Ce qui se dit d'une conversation ignorée : « Sans avis », et la NATURE (de
-// quoi il s'agit), chacune son pictogramme (`conversations/avis-badges.tsx`).
+// quoi il s'agit), chacune son pictogramme (`lib/conversation-row.ts`).
 export const Question = plein(P.Question, "Question");
 export const Briefcase = plein(P.Briefcase, "Briefcase");
 export const Robot = plein(P.Robot, "Robot");

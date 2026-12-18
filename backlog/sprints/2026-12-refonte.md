@@ -33,8 +33,9 @@
 > Conversations, est construite** : la ligne (M41.2), le filtre par boîte (M41.5), la feuille
 > des filtres (M41.4), la recherche (M41.3), la liste unique (M41.1), les gestes (M41.6), les
 > états vides (M41.7) ; ses choix sont validés par le dirigeant (`ecarts`). **M42, la page
-> d'une conversation, est en cours** : l'épique dit, item par item, ce qui est construit. Le
-> journal ci-dessous dit chaque item ; l'épique dit ses écarts.
+> d'une conversation, est construite** (M42.1 à M42.9) : ses choix de construction sont dans
+> l'épique, **à valider par le dirigeant avant M43**. Le journal ci-dessous dit chaque item ;
+> l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
@@ -895,3 +896,17 @@ case, la barre compte ce qui est coché. Écarts consignés : les trois feuilles
 le sujet » ne sont pas redessinées (pas de planche) ; « Sans sujet » devient une phrase.
 Vérifié à l'écran contre `P-Sujets` et `P-Choisir` ; le balayage lui-même n'a pas été rejoué au
 doigt.
+
+### 2026-12-18 — M42.8 : la conversation ignorée, et M42 construite
+
+Ignorée, une conversation le dit en tête de son fil, dans une carte en verre
+(`conversations/carte-ignoree.tsx`) : par qui, ce que cela veut dire, la raison quand Relvo en a
+écrit une, ce qu'elle n'importe plus, sa nature en puce, et « Réactiver » — le geste de la liste
+et du menu (`hooks/use-sourdine.ts`). L'en-tête ne redit plus rien, la zone de réponse est
+absente. Les badges d'avis (`avis-badges.tsx`), que plus rien ne lisait, sont retirés ; le
+cliquet de l'ancien rendu recule encore d'un fichier. Vérifié à l'écran contre `P-Ignoree` sur
+la seule conversation ignorée de la démonstration (ignorée par le dirigeant, sans nature) ; le
+cas « par Relvo, avec sa nature » est tenu par le rendu du composant en test. « Réactiver » n'a
+pas été déclenché : c'est le geste déjà vérifié depuis la liste (M41.6).
+
+M42 est construite sur la branche ; ses choix de construction sont dans l'épique, à valider.

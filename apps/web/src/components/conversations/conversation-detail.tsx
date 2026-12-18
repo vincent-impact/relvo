@@ -77,7 +77,7 @@ import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmati
 import { FeuilleDeMenu } from "@/components/shared/feuille-de-menu";
 import { User } from "@/components/shared/picto";
 import { useSourdine } from "@/hooks/use-sourdine";
-import { AvisBadges } from "@/components/conversations/avis-badges";
+import { CarteIgnoree } from "@/components/conversations/carte-ignoree";
 import { TrouARelire } from "@/components/conversations/trou-a-relire";
 import type { TrouData } from "@/lib/trou";
 import { cn } from "@/lib/utils";
@@ -717,12 +717,7 @@ export function ConversationDetail({
                 : null
             }
           >
-            {ignoree ? (
-              <div className="verre space-y-1.5 rounded-(--rayon-ligne) px-3.5 py-3 text-[13px] leading-[18px] text-encre">
-                <AvisBadges ignore={ignore} canal={channelType} />
-                {ignore?.note ? <p>{ignore.note}</p> : null}
-              </div>
-            ) : gap ? (
+            {!ignoree && gap ? (
               // Le trou (M25.10) : rendue au travail, mais ce qu'elle a reçu
               // pendant qu'elle était ignorée n'a pas pu être relu.
               <TrouARelire conversationId={conversationId} trou={gap} />
@@ -745,6 +740,17 @@ export function ConversationDetail({
       >
         {onglet === "fil" ? (
           <div>
+            {/* Ignorée, elle le dit en tête de son fil, et se réactive de là. */}
+            {ignoree ? (
+              <div className="px-4 pt-3.5">
+                <CarteIgnoree
+                  ignore={ignore}
+                  canal={channelType}
+                  onReactiver={sourdine.reactiver}
+                  pending={sourdine.pending}
+                />
+              </div>
+            ) : null}
             <ConversationThread
               messages={messages}
               channelType={channelType}

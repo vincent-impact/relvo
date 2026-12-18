@@ -288,11 +288,13 @@ conversations par ce qu'on **affiche** — tout, ce qui est à traiter, les igno
 **boîte** — à partir de deux —, nature et présence d'un sujet. Sous les pastilles, **une ligne
 compte ce que la liste montre** ; pour les ignorées, elle dit aussi ce que c'est de l'être.
 
-**L'avis de tri se lit en badges, jamais en phrase dans une liste.** La **nature** d'une
-conversation est toujours en violet plein : c'est son pictogramme qui la distingue, pas sa
-teinte. « Ignorée par vous » est bleu, la couleur de l'utilisateur ; « sans avis » est cerclé
-de violet, neutre. La phrase qui dit pourquoi une conversation est ignorée se lit en tête du
-fil, sous les mêmes badges.
+**Une conversation ignorée le dit en tête de son fil** (`conversations/carte-ignoree`), dans une
+carte en verre : **par qui** — « Ignorée par Relvo », « Ignorée par vous » —, ce que cela veut
+dire (« Elle ne reçoit plus rien, et on n'y répond pas. »), la phrase qui dit pourquoi quand
+Relvo en a écrit une, ce qu'elle n'importe plus depuis, sa **nature** en puce violet pâle, et
+à droite le bouton cerné **« Réactiver »**. C'est le seul endroit où la raison se lit en
+phrase : dans une liste, l'avis reste une puce. Son en-tête ne redit ni la nature ni le mot de
+Relvo, et **elle n'a pas de zone de réponse**.
 
 **La page d'une conversation s'ouvre sur son en-tête, sans ciel** (`conversations/page-entete`,
 règles dans `lib/conversation-page`). Le retour, un bouton carré en verre ; puis **à qui l'on
