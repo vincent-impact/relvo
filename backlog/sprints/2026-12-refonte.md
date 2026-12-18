@@ -821,3 +821,16 @@ replié en une ligne, l'étiquette du sujet et son trait. La fiche du domaine di
 Vérifié à l'écran contre `P-Fil` et `P-Plusieurs`, et la bande sur une conversation longue ;
 les onglets, la tâche dans le fil et la zone de réponse gardent l'ancien rendu jusqu'à leurs
 items.
+
+### 2026-12-18 — M42.9 : le menu de la page
+
+Fait avant les onglets : le disque de l'en-tête ne se touche plus, c'est le menu qui mène au
+contact. Le bouton aux trois points ouvre la feuille de la fiche d'un sujet, devenue commune
+(`shared/feuille-de-menu.tsx`) : Voir la fiche du contact, Ajouter à un sujet, Ignorer la
+conversation (`gestesDuMenu`). Trois cas que la planche ne montre pas : sans fiche, le menu
+propose d'enregistrer le contact ; un groupe y montre ses participants ; une conversation
+ignorée se réactive. Ignorer et réactiver sont le geste de la liste, extrait
+(`hooks/use-sourdine.ts`) : même bandeau, même « Annuler », même confirmation qui nomme le
+sujet ; on reste sur la page. Vérifié à l'écran contre `P-Menu`, avec la confirmation et les
+participants d'un groupe.
+

@@ -54,7 +54,18 @@ import {
   type NatureCle,
   type ThreadMessageData,
 } from "@/lib/conversation-row";
-import { type QuiDeLaPage, motDeRelvo } from "@/lib/conversation-page";
+import {
+  type GesteDeConversation,
+  type QuiDeLaPage,
+  gestesDuMenu,
+  motDeRelvo,
+} from "@/lib/conversation-page";
+import { coutDIgnorer } from "@/lib/conversations";
+import { MenuDeConversation } from "@/components/conversations/page-menu";
+import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
+import { FeuilleDeMenu } from "@/components/shared/feuille-de-menu";
+import { User } from "@/components/shared/picto";
+import { useSourdine } from "@/hooks/use-sourdine";
 import { AvisBadges } from "@/components/conversations/avis-badges";
 import { TrouARelire } from "@/components/conversations/trou-a-relire";
 import type { TrouData } from "@/lib/trou";
@@ -578,6 +589,40 @@ export function ConversationDetail({
   };
   // Une conversation ignorée dit sa nature elle-même, avec qui l'a fait taire.
   const nature = ignoree ? null : fiche.nature;
+  // ── Le menu (M42.9) : qui c'est, ranger, faire taire ──
+  // L'interlocuteur d'une conversation avec une personne : sa fiche, sinon
+  // celui que le fil nomme — de quoi l'enregistrer.
+  const interlocuteur: ConversationParticipant | null = fiche.contact
+    ? { name: fiche.contact.name, contactId: fiche.contact.id, raw: null }
+    : (participants[0] ?? null);
+  const gestes = gestesDuMenu({
+    genre: fiche.genre,
+    connu: Boolean(fiche.contact),
+    ignoree,
+  }).filter((g) => g !== "enregistrer" || interlocuteur !== null);
+  const [participantsOuverts, setParticipantsOuverts] = useState(false);
+  // Ignorer et réactiver sont les gestes de la liste (`useSourdine`) : même
+  // bandeau, même « Annuler », même confirmation — seulement si un sujet en
+  // cours s'en nourrit, et elle le nomme. On reste sur la page, qui dit son état.
+  const sourdine = useSourdine(conversationId, title, {
+    apres: () => router.refresh(),
+  });
+  const cout = coutDIgnorer(fiche.sujets.filter((s) => s.status === "open"));
+  const [confirmeIgnorer, setConfirmeIgnorer] = useState(false);
+  function geste(g: GesteDeConversation) {
+    if (g === "contact" || g === "enregistrer") {
+      if (interlocuteur) tapParticipant(interlocuteur);
+    } else if (g === "participants") setParticipantsOuverts(true);
+    else if (g === "ajouter") commencerLAttache();
+    else if (g === "reactiver") sourdine.reactiver();
+    else if (cout) setConfirmeIgnorer(true);
+    else sourdine.ignorer();
+  }
+  // Un menu par place : l'en-tête, et la bande qui le remplace une fois défilé.
+  const menu = () => (
+    <MenuDeConversation titre={title} gestes={gestes} onGeste={geste} />
+  );
+
   // Ouvrir un onglet ; depuis la bande collée, son volet commence juste sous
   // elle — que le geste vienne des onglets ou d'une étiquette du fil.
   const sousLaBandeRef = useRef<SousLaBande | null>(null);
@@ -625,6 +670,7 @@ export function ConversationDetail({
         entete={
           <EnteteDeConversation
             retour={backTo}
+            action={menu()}
             qui={qui}
             boite={fiche.boite}
             canal={channelType}
@@ -662,6 +708,7 @@ export function ConversationDetail({
         reduit={
           <EnteteReduit
             retour={backTo}
+            action={menu()}
             qui={qui}
             boite={fiche.boite}
             canal={channelType}
@@ -900,6 +947,40 @@ export function ConversationDetail({
         pending={pending}
         onSelect={(subjectId) => attacher({ subjectId })}
       />
+
+      {/* Les participants d'un groupe : un appui ouvre la fiche, ou la crée. */}
+      {participantsOuverts ? (
+        <FeuilleDeMenu
+          open
+          onOpenChange={setParticipantsOuverts}
+          titre="Participants"
+          description="Ceux qui parlent dans cette conversation."
+          lignes={participants.map((p, i) => ({
+            cle: `${p.contactId ?? p.raw ?? p.name}-${i}`,
+            mot: p.name,
+            picto: User,
+            onChoisir: () => {
+              setParticipantsOuverts(false);
+              tapParticipant(p);
+            },
+          }))}
+        />
+      ) : null}
+
+      {cout ? (
+        <FeuilleDeConfirmation
+          open={confirmeIgnorer}
+          onOpenChange={setConfirmeIgnorer}
+          question="Ignorer cette conversation ?"
+          phrase={cout}
+          confirmer="Ignorer"
+          garder="Garder la conversation"
+          onConfirmer={() => {
+            setConfirmeIgnorer(false);
+            sourdine.ignorer();
+          }}
+        />
+      ) : null}
 
       <ContactCreateDialog
         open={contactPrefill != null}

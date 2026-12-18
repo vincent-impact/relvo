@@ -221,7 +221,12 @@ describe("la feuille du bas", () => {
     ])
       expect(menu).toContain(mot);
     // la corbeille est le seul geste en rouge
-    expect(menu.match(/text-urgent/g)).toHaveLength(1);
+    expect(menu).toContain('danger: geste === "corbeille"');
+    // la feuille est celle de la page d'une conversation, écrite une fois
+    expect(menu).toContain("<LignesDeMenu");
+    expect(lire("src/components/shared/feuille-de-menu.tsx")).toContain(
+      'danger ? "text-urgent" : "text-encre-feuille"',
+    );
     // terminer et jeter sont les gestes du balayage, pas une seconde écriture
     expect(menu).toContain("useFinDeSujet(subjectId, titre)");
     expect(menu).not.toContain("validateSubjectAction");
@@ -353,12 +358,21 @@ describe("la feuille du bas", () => {
     expect(liste).toContain("coutDIgnorer(data.sujets)");
     expect(liste).toContain('question="Ignorer cette conversation ?"');
     expect(liste).toContain('garder="Garder la conversation"');
-    // chaque geste s'annonce, et s'annule par le geste inverse
-    expect(liste).toContain('label: "Annuler"');
-    expect(liste).toMatch(
-      /"Conversation ignorée", data\.title, \(\) =>\s+reactivateConversationAction\(data\.id\)/,
+    // chaque geste s'annonce, et s'annule par le geste inverse — écrit une
+    // fois, pour la liste et pour la page d'une conversation
+    expect(liste).toContain("useSourdine(data.id, data.title, {");
+    const geste = lire("src/hooks/use-sourdine.ts");
+    expect(geste).toContain('label: "Annuler"');
+    expect(geste).toMatch(
+      /annoncer\("Conversation ignorée", titre, \(\) =>\s+reactivateConversationAction\(conversationId\),/,
     );
-    expect(liste).toMatch(/\(\) => ignoreConversationAction\(data\.id\),/);
+    expect(geste).toMatch(
+      /\(\) => ignoreConversationAction\(conversationId\),/,
+    );
+    // une relecture incomplète se dit, et ne s'annule pas
+    expect(geste).toMatch(
+      /if \(retour && !retour\.complet\) \{\s+toast\.error\(/,
+    );
   });
 
   it("une liste de conversations vide dit son état dans la carte commune", () => {

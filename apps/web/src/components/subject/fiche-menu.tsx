@@ -2,17 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
+import {
+  LignesDeMenu,
+  TeteDeFeuille,
+} from "@/components/shared/feuille-de-menu";
 import {
   ArrowsMerge,
   CheckCircle,
@@ -27,11 +24,10 @@ import { useFinDeSujet } from "@/hooks/use-fin-de-sujet";
 import { updateSubjectAction } from "@/server/actions/subjects";
 import { type GesteDuMenu, gestesDuMenu } from "@/lib/sujet-fiche";
 import { resteAFaire } from "@/lib/sujets";
-import { cn } from "@/lib/utils";
 
 // LE MENU DE LA FICHE D'UN SUJET (M40.6, planche `F-Menu`) — le bouton de
 // droite de l'en-tête, trois points : une feuille au nom du sujet, et ce qu'on
-// peut en faire, une ligne par geste. Renommer · Fusionner avec un autre sujet
+// peut en faire, une ligne par geste (`shared/feuille-de-menu.tsx`). Renommer · Fusionner avec un autre sujet
 // · Terminer le sujet · Mettre à la corbeille, ce dernier en rouge.
 //
 // Lesquels se proposent dépend de son état (`gestesDuMenu`). Terminer et jeter
@@ -126,41 +122,17 @@ export function FicheMenu({
                 : "Changez l'intitulé, puis enregistrez."}
             </SheetDescription>
             <div className="flex flex-col gap-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <SheetTitle className="min-w-0 truncate text-[20px] leading-[26px] font-extrabold text-encre-feuille">
-                  {feuille === "menu" ? titre : "Renommer"}
-                </SheetTitle>
-                <SheetClose
-                  type="button"
-                  aria-label="Fermer"
-                  className="grid size-11 flex-none place-items-center rounded-full bg-fond-puce text-encre-feuille"
-                >
-                  <X className="size-5" strokeWidth={2.4} />
-                </SheetClose>
-              </div>
+              <TeteDeFeuille titre={feuille === "menu" ? titre : "Renommer"} />
 
               {feuille === "menu" ? (
-                <div className="overflow-hidden rounded-(--rayon-bloc) border border-filet">
-                  {gestes.map((geste) => {
-                    const { mot, picto: Icone } = LIGNES[geste];
-                    return (
-                      <button
-                        key={geste}
-                        type="button"
-                        onClick={() => choisir(geste)}
-                        className={cn(
-                          "flex h-[54px] w-full items-center gap-3.5 border-t border-filet px-3.5 text-left text-[15px] font-bold first:border-t-0 active:bg-fond-puce",
-                          geste === "corbeille"
-                            ? "text-urgent"
-                            : "text-encre-feuille",
-                        )}
-                      >
-                        <Icone aria-hidden className="size-5 flex-none" />
-                        {mot}
-                      </button>
-                    );
-                  })}
-                </div>
+                <LignesDeMenu
+                  lignes={gestes.map((geste) => ({
+                    cle: geste,
+                    ...LIGNES[geste],
+                    danger: geste === "corbeille",
+                    onChoisir: () => choisir(geste),
+                  }))}
+                />
               ) : (
                 <form onSubmit={renommer} className="flex flex-col gap-3.5">
                   {/* Pas de mise au point d'office : dans une feuille du bas,

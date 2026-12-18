@@ -304,6 +304,15 @@ Relvo** : une carte en verre signée de son nom, qui dit en une phrase de quoi p
 derniers échanges. Le rang ne s'y lit pas : c'est la liste qui le dit. Défilée, la page garde
 une bande : le retour, le disque en petit, le nom, et la boîte suivie de la nature.
 
+**Le bouton aux trois points ouvre une feuille « autres actions »** (`shared/feuille-de-menu`),
+la même sur la fiche d'un sujet et la page d'une conversation : au nom de ce qu'on regarde, une
+ligne par geste — son pictogramme, son mot —, en rouge seulement s'il jette. Sur une
+conversation (`conversations/page-menu`, `gestesDuMenu`) : **Voir la fiche du contact** — ou
+« Enregistrer ce contact » s'il n'en a pas, « Voir les participants » pour un groupe —,
+**Ajouter à un sujet**, **Ignorer la conversation** ; une conversation ignorée propose de la
+réactiver à la place des deux derniers. Le disque et le nom de l'en-tête ne se touchent pas :
+c'est le menu qui mène au contact.
+
 **Dans le fil, un e-mail est une carte en verre** (`conversations/email-message`) : qui l'écrit
 et quand, **son objet en gras**, son texte, ses pièces ; dans un fil à plusieurs, à qui il est
 parti se lit sous le nom. Le dernier et les non lus sont ouverts ; les autres tiennent sur **une

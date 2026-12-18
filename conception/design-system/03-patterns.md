@@ -142,6 +142,11 @@ dit **le nombre** ; ignorer une conversation dont un sujet en cours se nourrit l
 ses messages, alors la confirmation **nomme** ce sujet ; supprimer pour de bon se confirme
 aussi. Le reste du temps, le balayage ne coûte aucun toucher de plus.
 
+**Un geste est le même d'où qu'il parte** : terminer un sujet depuis le menu de sa fiche,
+ignorer une conversation depuis le menu de sa page, c'est le balayage de la liste — même
+bandeau, même « Annuler », même confirmation. On reste alors sur l'écran, qui dit son nouvel
+état.
+
 **Le bandeau peut proposer la suite, sans l'imposer** : mettre un sujet à la corbeille propose
 d'ignorer aussi sa conversation. Ne rien faire vaut non.
 

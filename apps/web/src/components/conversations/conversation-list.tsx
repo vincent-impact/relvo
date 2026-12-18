@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ListFilter, Loader2 } from "lucide-react";
 import { ListeVide } from "@/components/shared/liste-vide";
@@ -12,12 +12,8 @@ import {
   FolderOpen,
 } from "@/components/shared/picto";
 import { toast } from "sonner";
-import { phraseDuRetour } from "@/lib/trou";
-import {
-  ignoreConversationAction,
-  loadConversationsAction,
-  reactivateConversationAction,
-} from "@/server/actions/conversations";
+import { loadConversationsAction } from "@/server/actions/conversations";
+import { useSourdine } from "@/hooks/use-sourdine";
 import { SwipeRow } from "@/components/shared/swipe-row";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import type { ConversationRowData } from "@/lib/conversation-row";
@@ -70,7 +66,6 @@ function ConversationRow({
   onRemettre: (id: string) => void;
 }) {
   const router = useRouter();
-  const [, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
   // Des sujets EN COURS s'en nourrissent : l'ignorer n'est pas anodin, la
   // feuille les NOMME avant. Sinon le geste part, et le bandeau l'annule.
@@ -78,69 +73,13 @@ function ConversationRow({
 
   const href = `/conversations/${data.id}`;
 
-  /** Le bandeau du geste : ce qui vient d'arriver, à qui, et de quoi le défaire. */
-  function annoncer(
-    titre: string,
-    detail: string,
-    defaire: () => Promise<{ ok: true } | { ok: false; message: string }>,
-  ) {
-    toast(titre, {
-      description: detail,
-      duration: 8000,
-      action: {
-        label: "Annuler",
-        onClick: () => {
-          onRemettre(data.id);
-          void defaire().then((r) => {
-            if (r.ok) return;
-            // Le retour n'a pas abouti : la ligne repart, et on le dit.
-            onRemove(data.id);
-            toast.error(r.message);
-          });
-        },
-      },
-    });
-  }
-
-  function ignorer() {
-    // La ligne quitte la liste aussitôt ; elle y revient si le geste échoue.
-    onRemove(data.id);
-    startTransition(async () => {
-      const res = await ignoreConversationAction(data.id);
-      if (!res.ok) {
-        onRemettre(data.id);
-        toast.error(res.message);
-        return;
-      }
-      annoncer("Conversation ignorée", data.title, () =>
-        reactivateConversationAction(data.id),
-      );
-    });
-  }
-
-  function reactiver() {
-    onRemove(data.id);
-    startTransition(async () => {
-      const res = await reactivateConversationAction(data.id);
-      if (!res.ok) {
-        onRemettre(data.id);
-        toast.error(res.message);
-        return;
-      }
-      // Relvo vient de relire ce qu'elle n'avait pas importé, et dit ce qu'il
-      // a retrouvé (M25.10) — ou ce qui manque encore.
-      const retour = res.data.retour;
-      if (retour && !retour.complet) {
-        toast.error(`Conversation réactivée. ${phraseDuRetour(retour)}`);
-        return;
-      }
-      annoncer(
-        "Conversation réactivée",
-        retour ? `${data.title} — ${phraseDuRetour(retour)}` : data.title,
-        () => ignoreConversationAction(data.id),
-      );
-    });
-  }
+  // Le geste et son bandeau sont ceux de la page d'une conversation
+  // (`useSourdine`) ; ici la ligne quitte la liste aussitôt, et y revient si
+  // le geste échoue ou s'annule.
+  const { ignorer, reactiver } = useSourdine(data.id, data.title, {
+    parti: () => onRemove(data.id),
+    revenu: () => onRemettre(data.id),
+  });
 
   return (
     <SwipeRow

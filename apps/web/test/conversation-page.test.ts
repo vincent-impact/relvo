@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   type QuiDeLaPage,
+  MOT_DU_GESTE,
   disqueDeLaPage,
+  gestesDuMenu,
   ligneReduite,
   motDeRelvo,
   provenanceDeLaPage,
@@ -139,5 +141,62 @@ describe("l'en-tête : à qui l'on parle (M42.1)", () => {
     // l'étiquette du sujet porte sa couleur, et le trait la suit
     expect(fil).toContain("borderLeftColor: couleurDuSujet(sujet)");
     expect(fil).toContain("borderLeftColor: couleurDuSujet(suite.sujet)");
+  });
+});
+
+describe("le menu de la page (M42.9)", () => {
+  it("avec une personne : sa fiche, ranger, faire taire", () => {
+    const gestes = gestesDuMenu({
+      genre: "personne",
+      connu: true,
+      ignoree: false,
+    });
+    expect(gestes).toEqual(["contact", "ajouter", "ignorer"]);
+    expect(gestes.map((g) => MOT_DU_GESTE[g])).toEqual([
+      "Voir la fiche du contact",
+      "Ajouter à un sujet",
+      "Ignorer la conversation",
+    ]);
+  });
+
+  it("sans fiche, le menu propose de l'enregistrer", () => {
+    expect(
+      gestesDuMenu({ genre: "personne", connu: false, ignoree: false })[0],
+    ).toBe("enregistrer");
+  });
+
+  it("un groupe montre ses participants ; un fil d'e-mails les nomme déjà dans son en-tête", () => {
+    expect(
+      gestesDuMenu({ genre: "groupe", connu: false, ignoree: false }),
+    ).toEqual(["participants", "ajouter", "ignorer"]);
+    expect(
+      gestesDuMenu({ genre: "fil", connu: false, ignoree: false }),
+    ).toEqual(["ajouter", "ignorer"]);
+  });
+
+  it("ignorée, elle ne se range pas : elle se réactive", () => {
+    expect(
+      gestesDuMenu({ genre: "personne", connu: true, ignoree: true }),
+    ).toEqual(["contact", "reactiver"]);
+  });
+
+  it("la feuille est celle de la fiche d'un sujet, et ignorer est le geste de la liste", () => {
+    const menu = lire("src/components/conversations/page-menu.tsx");
+    expect(menu).toContain('aria-label="Autres actions"');
+    expect(menu).toContain("<FeuilleDeMenu");
+    expect(menu).toContain("mot: MOT_DU_GESTE[geste]");
+
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    // le même bandeau, le même « Annuler » : rien n'est récrit ici
+    expect(page).toContain("useSourdine(conversationId, title, {");
+    expect(page).not.toContain("ignoreConversationAction");
+    expect(page).not.toContain("reactivateConversationAction");
+    // la confirmation nomme les sujets en cours qui s'en nourrissent
+    expect(page).toContain(
+      'coutDIgnorer(fiche.sujets.filter((s) => s.status === "open"))',
+    );
+    expect(page).toContain('question="Ignorer cette conversation ?"');
+    // l'en-tête et sa réduction portent chacun le menu
+    expect(page.match(/action=\{menu\(\)\}/g)).toHaveLength(2);
   });
 });

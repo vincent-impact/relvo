@@ -87,3 +87,46 @@ export function motDeRelvo(
   if (!actualite) return null;
   return actualite.summary.trim() || actualite.title.trim() || null;
 }
+
+// ── Le menu de la page (M42.9, planche `P-Menu`) ──
+
+export type GesteDeConversation =
+  | "contact"
+  | "enregistrer"
+  | "participants"
+  | "ajouter"
+  | "ignorer"
+  | "reactiver";
+
+/**
+ * Ce que le menu propose, dans l'ordre : d'abord QUI — la fiche du contact,
+ * ou de quoi l'enregistrer quand il n'en a pas ; les participants d'un groupe
+ * (un fil d'e-mails les nomme déjà dans son en-tête) —, puis ranger, puis
+ * faire taire. Une conversation ignorée ne se range pas : elle se réactive.
+ */
+export function gestesDuMenu(c: {
+  genre: GenreDeConversation;
+  /** L'interlocuteur a une fiche. */
+  connu: boolean;
+  ignoree: boolean;
+}): GesteDeConversation[] {
+  const qui: GesteDeConversation[] =
+    c.genre === "personne"
+      ? [c.connu ? "contact" : "enregistrer"]
+      : c.genre === "groupe"
+        ? ["participants"]
+        : [];
+  const suite: GesteDeConversation[] = c.ignoree
+    ? ["reactiver"]
+    : ["ajouter", "ignorer"];
+  return [...qui, ...suite];
+}
+
+export const MOT_DU_GESTE: Record<GesteDeConversation, string> = {
+  contact: "Voir la fiche du contact",
+  enregistrer: "Enregistrer ce contact",
+  participants: "Voir les participants",
+  ajouter: "Ajouter à un sujet",
+  ignorer: "Ignorer la conversation",
+  reactiver: "Réactiver la conversation",
+};

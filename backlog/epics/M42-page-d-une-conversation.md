@@ -33,7 +33,7 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 | M42.6 | **Un groupe WhatsApp** | `P-WhatsApp` | ⬜ |
 | M42.7 | **L'onglet Sujets** : « Ajouter à un sujet » fait cocher les messages ; un balayage délie ; annulable | `P-Choisir`, `P-Delier` | ⬜ |
 | M42.8 | **La conversation ignorée** : pas de zone de réponse, qui l'a ignorée et pourquoi, « Réactiver » | `P-Ignoree` | ⬜ |
-| M42.9 | **Le menu** de la page | `P-Menu` | ⬜ |
+| M42.9 | **Le menu** de la page | `P-Menu` | 🟡 sur la branche — `conversations/page-menu.tsx`, règle `gestesDuMenu` (`lib/conversation-page.ts`) ; la feuille est celle de la fiche d'un sujet, extraite (`shared/feuille-de-menu.tsx`) ; ignorer et réactiver sont le geste de la liste, extrait (`hooks/use-sourdine.ts`) |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
