@@ -242,8 +242,10 @@ jamais à un cerclage.
 
 **Le bloc de Relvo est un composant, pas une recette.** `RelvoBlock` est la seule façon de
 rendre la voix de l'agent hors de son échange — un état vide qui guide, une question,
-l'avancement d'une lecture. Dans le portail, Relvo parle à nu, sous son étiquette
-([`03-patterns.md`](03-patterns.md), « Le portail de Relvo »). Trois formes y vivent, qui se consomment telles quelles dans un
+l'avancement d'une lecture. Dans le portail et dans ses échanges, Relvo parle à nu, sous son
+étiquette, et ses pièces sont celles de `relvo-chat/tour.tsx` — le tour, la phrase, la bulle, le
+bloc d'action — avec la question en formulaire (`question-de-relvo.tsx`) et la carte d'une
+lecture (`lecture-vivante.tsx`) ([`03-patterns.md`](03-patterns.md), « Le portail de Relvo »). Trois formes y vivent, qui se consomment telles quelles dans un
 écran comme dans l'échange : la **phrase** (`RelvoSentence`) et son lien fléché ; l'**étape-
 formulaire** (`EtapeFormulaire`) — une question courte, deux à quatre réponses complètes en
 options blanches à filet, une réponse secondaire en texte (« Plus tard », « Autre… »), jamais

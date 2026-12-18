@@ -940,3 +940,17 @@ restent pour M43.5. La saisie est neuve (`saisie-relvo.tsx`) et porte déjà la 
 est M43.8. Les règles sont pures (`lib/relvo-portail.ts`). Vérifié en local : l'échange vide, la
 ligne repliée puis dépliée, une suggestion posée dans le champ, un vrai tour qui liste trois
 tâches.
+
+### 2026-12-18 — M43.2 : un échange de Relvo, à part et nommé
+
+La page d'un échange de Relvo suit `R-Echange`, `R-Echange-Fin` et `R-Lecture` : la flèche, son
+nom, et dessous où il en est (`etatDeLEchange`). Les pièces d'un fil sont mises en commun avec le
+portail (`relvo-chat/tour.tsx`). La question se pose dans un bloc violet cerné — des réponses en
+lignes blanches, ou des cases et un bouton qui dit ce qu'il crée (`question-de-relvo.tsx`) ; « Je
+vous l'écris » amène dans la saisie du bas, qui ne quitte plus l'écran. Ce que Relvo fait d'une
+réponse est un bloc d'action, ce qu'il note une phrase ; après la dernière, il le dit et rend la
+page d'où l'on vient, nommée. La lecture d'une boîte est une carte vivante neuve
+(`lecture-vivante.tsx`), la même quand Relvo en parle dans le fil. L'ancien composer
+(`recipient-composer.tsx`), `prise-en-main.tsx` et le formulaire à cocher d'avant sont supprimés ;
+`EtapeFormulaire` et `CarteVivante` ne servent plus qu'aux écrans pas encore reconstruits. Vérifié
+en local sur la prise en main ; la lecture, que la base locale n'a pas, par le rendu en test.

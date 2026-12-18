@@ -215,6 +215,16 @@ disque est le **micro** tant que le champ est vide — on le maintient pour dict
 dessous le dit —, l'avion dès qu'on écrit. Sans micro sur l'appareil, il reste l'avion et la
 ligne disparaît.
 
+**Un échange de Relvo est un écran poussé** depuis le portail : la flèche, son **nom**, et
+dessous où il en est. Le fil y est le même — Relvo à nu, les réponses données en bulles
+violettes. **Le violet cerné est réservé à trois choses** : une ligne de « Relvo vous demande »,
+**une question en formulaire** — la question en gras, des réponses complètes en lignes blanches,
+ou des cases et un bouton plein quand on en garde plusieurs, puis en liens ce qui n'engage rien
+—, et **ce que Relvo a fait** : une coche, la phrase, et en pilules cernées ce qu'on peut en
+faire. La **carte vivante** d'une lecture est de la même matière : où elle en est, les points
+tant qu'elle tourne, la barre quand le total est connu, trois chiffres sur des tuiles blanches.
+Terminé, l'échange rend la page d'où l'on vient par une pilule de verre qui la nomme.
+
 ## La première connexion : le ciel plein, puis le bloc de Relvo
 
 Un compte qui n'a jamais vu les diapositives ne voit pas le cadre : le groupe `(app)` l'envoie

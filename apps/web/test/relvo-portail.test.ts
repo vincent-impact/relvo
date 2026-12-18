@@ -11,6 +11,11 @@ import {
   RelvoVousDemande,
 } from "@/components/relvo-chat/relvo-demande";
 import {
+  BulleDuDirigeant,
+  Phrase,
+  TourDeRelvo,
+} from "@/components/relvo-chat/tour";
+import {
   avancementDeLecture,
   mesureDuPortail,
   quandLEchange,
@@ -302,8 +307,22 @@ describe("le portail — le fil et la saisie", () => {
   const fil = lire("src/components/relvo-chat/relvo-fil.tsx");
 
   it("le dirigeant parle en bulle violette, Relvo à nu sous son étiquette", () => {
-    expect(fil).toContain("rounded-[20px_20px_4px_20px] bg-relvo");
-    expect(fil).toContain("function Tour(");
+    const bulle = renderToStaticMarkup(
+      createElement(BulleDuDirigeant, null, "Qu’ai-je à faire ?"),
+    );
+    expect(bulle).toContain("self-end rounded-[20px_20px_4px_20px] bg-relvo");
+    const tour = renderToStaticMarkup(
+      createElement(
+        TourDeRelvo,
+        null,
+        createElement(Phrase, null, "Deux choses."),
+      ),
+    );
+    expect(tour).toContain('aria-label="Relvo"');
+    expect(tour).toContain("Deux choses.");
+    // à nu : ni fond, ni bord autour de ce que Relvo dit
+    expect(tour).not.toMatch(/bg-relvo-(voile|pale)/);
+    expect(fil).toContain("<BulleDuDirigeant>{texte}</BulleDuDirigeant>");
     expect(fil).not.toContain("RelvoBlock");
     expect(fil).not.toContain("MessageBubble");
   });

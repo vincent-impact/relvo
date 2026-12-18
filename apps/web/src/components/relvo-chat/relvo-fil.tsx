@@ -6,9 +6,15 @@ import { usePathname } from "next/navigation";
 import { getToolName, isToolUIPart, type UIMessagePart } from "ai";
 import { toast } from "sonner";
 import type { ConnaissanceTrouvee, MessageTrouve } from "@relvo/db";
-import { RelvoLogo } from "@/components/layout/relvo-logo";
+import {
+  BulleDuDirigeant,
+  Phrase,
+  PILULE,
+  Respire,
+  TourDeRelvo as Tour,
+} from "@/components/relvo-chat/tour";
 import { RELVO_LINK } from "@/components/shared/relvo-block";
-import { CarteVivante } from "@/components/shared/carte-vivante";
+import { LectureVivante } from "@/components/relvo-chat/lecture-vivante";
 import {
   ListeDeSujets,
   SubjectRow,
@@ -80,63 +86,6 @@ export function TexteRelvo({ texte }: { texte: string }) {
         </Phrase>
       ))}
     </>
-  );
-}
-
-/** Une phrase de Relvo dans le fil : à nu, à la taille de ce qu'on lui écrit. */
-function Phrase({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <p className={cn("text-[15px] leading-[22px] text-encre", className)}>
-      {children}
-    </p>
-  );
-}
-
-/** Un tour de Relvo : son étiquette, puis ce qu'il dit et ce qu'il montre. */
-function Tour({
-  label = "Relvo",
-  children,
-}: {
-  /** Le nom de la zone pour les lecteurs d'écran. */
-  label?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section aria-label={label} className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <RelvoLogo size={22} className="text-relvo" title="" />
-        <span className="text-[12px] leading-4 font-extrabold text-relvo-texte">
-          Relvo
-        </span>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/** Ce qui se touche dans un tour de Relvo : une pilule cernée de violet. */
-const PILULE =
-  "inline-flex h-9 items-center rounded-full border-[1.5px] border-relvo-filet px-3.5 text-[13px] font-extrabold text-relvo-texte active:bg-relvo-voile";
-
-function Respire({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "respire inline-flex items-center gap-[3px] align-middle text-relvo",
-        className,
-      )}
-      aria-hidden
-    >
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="size-[4px] rounded-full bg-current" />
-      ))}
-    </span>
   );
 }
 
@@ -480,12 +429,12 @@ function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
     case "taches":
       return <Taches taches={sortie.taches} />;
     case "lecture":
-      // La même carte que l'échange et Canaux (01 §11 : Relvo rend les
+      // La même carte que l'échange d'une lecture (01 §11 : Relvo rend les
       // composants du produit), le nom de la boîte quand il y en a plusieurs.
       return (
         <div className="space-y-2">
           {sortie.lectures.map((l) => (
-            <CarteVivante
+            <LectureVivante
               key={l.boite}
               data={{
                 ...l,
@@ -879,11 +828,7 @@ function TourDirigeant({ message }: { message: RelvoUIMessage }) {
     .join("\n")
     .trim();
   if (!texte) return null;
-  return (
-    <p className="max-w-[82%] self-end rounded-[20px_20px_4px_20px] bg-relvo px-3.5 py-2.5 text-[15px] leading-[21px] break-words whitespace-pre-line text-white">
-      {texte}
-    </p>
-  );
+  return <BulleDuDirigeant>{texte}</BulleDuDirigeant>;
 }
 
 /** Une erreur dans le fil (M10.15) : une phrase de Relvo, et le geste qui va avec. */

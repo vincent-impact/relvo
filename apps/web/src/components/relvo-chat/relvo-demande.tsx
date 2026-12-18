@@ -3,6 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import {
+  BarreDAvancement,
+  PointsVivants as Points,
+} from "@/components/relvo-chat/tour";
 import { resumeDesDemandes, type LigneDeDemande } from "@/lib/relvo-portail";
 import { cn } from "@/lib/utils";
 
@@ -15,23 +19,6 @@ import { cn } from "@/lib/utils";
 // qu'on lui parle, elles se replient en UNE ligne épinglée sous l'en-tête
 // (`DemandesRepliees`) — la pastille rouge de ce qui attend, les points s'il
 // travaille —, qui se déplie d'un appui. Elles n'entrent jamais dans le fil.
-
-/** Trois points violets : Relvo y travaille. */
-function Points({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "respire inline-flex flex-none items-center gap-1 text-relvo",
-        className,
-      )}
-      aria-hidden
-    >
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="size-1.5 rounded-full bg-current" />
-      ))}
-    </span>
-  );
-}
 
 function Ligne({ ligne }: { ligne: LigneDeDemande }) {
   return (
@@ -59,19 +46,11 @@ function Ligne({ ligne }: { ligne: LigneDeDemande }) {
         )}
       </span>
       {ligne.enCours && ligne.part !== null ? (
-        <span
-          role="progressbar"
-          aria-label={`${ligne.titre} : ${ligne.sousTitre}`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(ligne.part * 100)}
-          className="mt-1.5 mb-0.5 block h-[5px] overflow-hidden rounded-full bg-relvo/18"
-        >
-          <span
-            className="block h-full rounded-full bg-relvo"
-            style={{ width: `${Math.round(ligne.part * 100)}%` }}
-          />
-        </span>
+        <BarreDAvancement
+          part={ligne.part}
+          label={`${ligne.titre} : ${ligne.sousTitre}`}
+          className="mt-1.5 mb-0.5"
+        />
       ) : null}
     </Link>
   );

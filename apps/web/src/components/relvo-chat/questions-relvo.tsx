@@ -4,9 +4,12 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { OpenQuestion, QuestionOutcome } from "@relvo/db";
-import { RelvoBlock, RelvoSentence } from "@/components/shared/relvo-block";
-import { EtapeChoixMultiples } from "@/components/relvo-chat/etape-choix-multiples";
-import { EtapeFormulaire } from "@/components/relvo-chat/etape-formulaire";
+import {
+  QuestionAChoix,
+  QuestionACocher,
+} from "@/components/relvo-chat/question-de-relvo";
+import { BlocDAction, Phrase, TourDeRelvo } from "@/components/relvo-chat/tour";
+import { motDeCreation } from "@/lib/echange-relvo";
 import {
   connecterBoiteDepuisEchangeAction,
   ecarterQuestionAction,
@@ -14,19 +17,21 @@ import {
   repondreQuestionAction,
 } from "@/server/actions/relvo";
 
-// Les QUESTIONS DE RELVO dans un échange (M18.9, 05 §11.12) : Relvo parle en
-// premier. Une question ouverte se pose en FORMULAIRE (05 §11.11) — une
-// question courte, des réponses complètes, « Je vous l'écris… » pour une
-// réponse libre, « Plus tard » qui la laisse ouverte, « Ne plus demander » qui
+// Les QUESTIONS DE RELVO dans un échange (M43.2, planche `R-Echange`, 05
+// §11.12) : Relvo parle en premier. Une question ouverte se pose en
+// FORMULAIRE (05 §11.11, `question-de-relvo.tsx`) — une question courte, des
+// réponses complètes, « Je vous l'écris » qui amène le curseur dans la saisie
+// du bas, « Plus tard » qui la laisse ouverte, « Ne plus me le demander » qui
 // l'écarte. Une seule à la fois, dans l'ordre où Relvo les a posées. La
 // réponse passe par la même fonction du domaine que la fiche ; ce qu'elle a
-// fait s'affiche en une phrase.
+// fait se dit dans le tour suivant — un bloc d'action quand Relvo a créé
+// quelque chose, une phrase quand il a seulement noté.
 //
-// Depuis la recette de l'alpha, les questions ne se posent plus en tête du fil
-// du dirigeant : chaque chose que Relvo a à dire est un ÉCHANGE À PART
-// (`EchangeRelvo`), qui reçoit ici les questions de son groupe. L'état et les
-// gestes vivent dans le crochet, pour que l'échange y branche aussi son
-// composer : une réponse tapée en bas est une réponse libre.
+// Les questions ne se posent jamais dans le fil du dirigeant : chaque chose
+// que Relvo a à dire est un ÉCHANGE À PART (`EchangeRelvo`), qui reçoit ici
+// les questions de son groupe. L'état et les gestes vivent dans le crochet,
+// pour que l'échange y branche sa saisie : une réponse écrite en bas est une
+// réponse libre.
 
 const CLE_AUTRE = "autre";
 const PLUS_TARD = "__plus_tard";
@@ -55,7 +60,23 @@ function phraseOutcome(o: QuestionOutcome): string {
   }
 }
 
-export function useQuestionsRelvo(questions: OpenQuestion[]) {
+/** Relvo a-t-il FAIT quelque chose de la réponse, ou seulement noté ? */
+function estUnGeste(o: QuestionOutcome): boolean {
+  return (
+    o.kind === "instruction" ||
+    o.kind === "folders" ||
+    o.kind === "folder-created" ||
+    o.kind === "lecture-etendue"
+  );
+}
+
+export function useQuestionsRelvo(
+  questions: OpenQuestion[],
+  opts: {
+    /** « Je vous l'écris » : l'écran amène le curseur dans sa saisie. */
+    onEcrire?: () => void;
+  } = {},
+) {
   const router = useRouter();
   // Les questions TRAITÉES dans cette session — répondues, écartées, remises
   // à plus tard — par identifiant, jamais par rang : la liste se rafraîchit
@@ -64,11 +85,13 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
   const [traitees, setTraitees] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const [reponduEn, setReponduEn] = useState<string | null>(null);
+  const [reponduEn, setReponduEn] = useState<{
+    phrase: string;
+    geste: boolean;
+  } | null>(null);
   const [libre, setLibre] = useState(false);
   /** La clé sous laquelle la réponse libre part : « Autre… », ou une réponse qui s'écrit. */
   const [cleLibre, setCleLibre] = useState<string>(CLE_AUTRE);
-  const [texte, setTexte] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -80,7 +103,6 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
     const id = question.id;
     setLibre(false);
     setCleLibre(CLE_AUTRE);
-    setTexte("");
     setTraitees((t) => new Set([...t, id]));
   }
 
@@ -106,7 +128,10 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
         router.push("/conversations?filtre=ignorees");
         return;
       }
-      setReponduEn(phraseOutcome(res.data.outcome));
+      setReponduEn({
+        phrase: phraseOutcome(res.data.outcome),
+        geste: estUnGeste(res.data.outcome),
+      });
       suivante();
       router.refresh();
     });
@@ -132,7 +157,8 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
     const option = question.proposedAnswers.find((p) => p.key === key);
     if (key === CLE_AUTRE || option?.libre) {
       setCleLibre(key);
-      return setLibre(true);
+      setLibre(true);
+      return opts.onEcrire?.();
     }
     // La boîte à lire (05 §11.11) : la clé « gmail » ouvre le consentement
     // Google (la même que `CLE_RELIER_BOITE` du domaine — pas d'import d'une
@@ -172,7 +198,7 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
     repondre(key, option?.label ?? key);
   }
 
-  /** Une réponse tapée dans le composer : libre, sous la clé en cours. */
+  /** Une réponse écrite dans la saisie du bas : libre, sous la clé en cours. */
   function repondreLibre(t: string) {
     const propre = t.trim();
     if (!propre || !question) return false;
@@ -191,8 +217,6 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
     question,
     reponduEn,
     libre,
-    texte,
-    setTexte,
     busyKey,
     error,
     choisir,
@@ -207,118 +231,101 @@ export function useQuestionsRelvo(questions: OpenQuestion[]) {
 
 export type QuestionsRelvoEtat = ReturnType<typeof useQuestionsRelvo>;
 
-export function QuestionsRelvoVue({ q }: { q: QuestionsRelvoEtat }) {
-  const { question, reponduEn, libre, texte, setTexte, busyKey, error } = q;
+export function QuestionsRelvoVue({
+  q,
+  derniere = false,
+}: {
+  q: QuestionsRelvoEtat;
+  /** Plus rien n'attend dans cet échange : Relvo le dit après ce qu'il a fait. */
+  derniere?: boolean;
+}) {
+  const { question, reponduEn, libre, busyKey, error } = q;
   if (!question && !reponduEn) return null;
 
   return (
-    <div className="space-y-3">
+    <TourDeRelvo
+      label={question ? "Une question de Relvo" : "Relvo a noté votre réponse"}
+    >
       {reponduEn ? (
-        <RelvoBlock className="pb-2.5" label="Relvo a noté votre réponse">
-          <RelvoSentence>✦ {reponduEn}</RelvoSentence>
-        </RelvoBlock>
+        reponduEn.geste ? (
+          <BlocDAction phrase={reponduEn.phrase} />
+        ) : (
+          <Phrase>{reponduEn.phrase}</Phrase>
+        )
       ) : null}
       {question ? (
-        <RelvoBlock className="pb-3" label="Une question de Relvo">
-          {question.about ? (
-            <p className="mt-1 text-[12px] font-normal text-gris">
-              À propos de {question.about.label}
-            </p>
-          ) : null}
-          {question.multiple ? (
-            // Les domaines typiques se GARDENT à plusieurs (05 §9.6) : la
-            // même forme, qui se coche ; « Plus tard » laisse la question.
-            <EtapeChoixMultiples
-              question={question.text}
-              options={[
-                ...question.proposedAnswers
-                  .filter((p) => p.key !== "aucun")
-                  .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
-                ...question.proposedAnswers
-                  .filter((p) => p.key === "aucun")
-                  .map((p) => ({
-                    key: p.key,
-                    label: p.label,
-                    secondary: true,
-                  })),
-                { key: PLUS_TARD, label: "Plus tard", secondary: true },
-              ]}
-              onChoose={(keys) => {
-                if (keys.includes(PLUS_TARD)) return q.choisir(PLUS_TARD);
-                const labels = question.proposedAnswers
-                  .filter((p) => keys.includes(p.key))
-                  .map((p) => p.label);
-                q.repondre(keys[0] ?? null, labels.join(", "), keys);
-              }}
-              busy={busyKey !== null}
-              error={error}
-            />
-          ) : (
-            <EtapeFormulaire
-              question={question.text}
-              options={[
-                ...question.proposedAnswers
-                  .filter((p) => p.key !== CLE_AUTRE)
-                  .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
-                // Une boîte ne s'écrit pas : pas de réponse libre à cette étape.
-                // Et quand une réponse proposée s'écrit déjà (« Un autre
-                // métier », « Il en manque »), « Autre… » ferait doublon.
-                ...(question.connecteBoite ||
-                question.migreBoite ||
-                question.proposedAnswers.some((p) => p.libre)
-                  ? []
-                  : [
-                      {
-                        key: CLE_AUTRE,
-                        label:
-                          question.proposedAnswers.find(
-                            (p) => p.key === CLE_AUTRE,
-                          )?.label ?? "Autre…",
-                        hint: libre
-                          ? undefined
-                          : "Une réponse en quelques mots",
-                      },
-                    ]),
-                { key: PLUS_TARD, label: "Plus tard", secondary: true },
-                {
-                  key: ECARTER,
-                  label: "Ne plus me le demander",
-                  secondary: true,
-                },
-              ]}
-              onChoose={q.choisir}
-              busyKey={busyKey}
-              error={error}
-            />
-          )}
-          {libre ? (
-            <form
-              className="mt-2.5 flex items-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (texte.trim()) q.repondre(q.cleLibre, texte.trim());
-              }}
-            >
-              <textarea
-                value={texte}
-                onChange={(e) => setTexte(e.target.value)}
-                rows={2}
-                autoFocus
-                placeholder="Votre réponse…"
-                className="min-h-12 flex-1 resize-none rounded-(--rayon-option) border border-(--filet) bg-white px-3.5 py-2.5 text-[14.5px] leading-[1.4] text-noir outline-none focus:border-relvo"
-              />
-              <button
-                type="submit"
-                disabled={!texte.trim() || busyKey !== null}
-                className="pressable h-12 flex-none rounded-(--rayon-pilule) px-4 text-[14px] font-medium text-white disabled:opacity-50"
-                style={{ background: "var(--degrade-relvo)" }}
-              >
-                Envoyer
-              </button>
-            </form>
-          ) : null}
-        </RelvoBlock>
+        question.multiple ? (
+          // Les dossiers typiques se GARDENT à plusieurs (05 §9.6) : des
+          // cases, et un bouton qui dit combien il en crée.
+          <QuestionACocher
+            question={question.text}
+            about={question.about?.label}
+            options={[
+              ...question.proposedAnswers
+                .filter((p) => p.key !== "aucun")
+                .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
+              ...question.proposedAnswers
+                .filter((p) => p.key === "aucun")
+                .map((p) => ({ key: p.key, label: p.label, secondary: true })),
+              { key: PLUS_TARD, label: "Plus tard", secondary: true },
+            ]}
+            onChoose={(keys) => {
+              if (keys.includes(PLUS_TARD)) return q.choisir(PLUS_TARD);
+              const labels = question.proposedAnswers
+                .filter((p) => keys.includes(p.key))
+                .map((p) => p.label);
+              q.repondre(keys[0] ?? null, labels.join(", "), keys);
+            }}
+            confirmer={motDeCreation}
+            busy={busyKey !== null}
+            error={error}
+          />
+        ) : (
+          <QuestionAChoix
+            question={question.text}
+            about={question.about?.label}
+            options={[
+              ...question.proposedAnswers
+                .filter((p) => p.key !== CLE_AUTRE)
+                .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
+              // Une boîte ne s'écrit pas : pas de réponse libre à cette étape.
+              // Et quand une réponse proposée s'écrit déjà (« Un autre
+              // métier », « Il en manque »), le lien ferait doublon.
+              ...(question.connecteBoite ||
+              question.migreBoite ||
+              question.proposedAnswers.some((p) => p.libre)
+                ? []
+                : [
+                    {
+                      key: CLE_AUTRE,
+                      label:
+                        question.proposedAnswers.find(
+                          (p) => p.key === CLE_AUTRE,
+                        )?.label ?? "Je vous l’écris",
+                      secondary: true,
+                    },
+                  ]),
+              { key: PLUS_TARD, label: "Plus tard", secondary: true },
+              {
+                key: ECARTER,
+                label: "Ne plus me le demander",
+                secondary: true,
+              },
+            ]}
+            onChoose={q.choisir}
+            busyKey={busyKey}
+            error={error}
+          />
+        )
       ) : null}
-    </div>
+      {question && libre ? (
+        <Phrase className="text-secondaire">
+          Écrivez-moi votre réponse, juste en dessous.
+        </Phrase>
+      ) : null}
+      {!question && derniere ? (
+        <Phrase>C’était ma dernière question.</Phrase>
+      ) : null}
+    </TourDeRelvo>
   );
 }

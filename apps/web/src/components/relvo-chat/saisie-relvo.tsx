@@ -27,14 +27,18 @@ import { cn } from "@/lib/utils";
 export function SaisieRelvo({
   defaultValue = "",
   onSend,
+  champ: champExterne,
 }: {
   /** Une suggestion touchée : posée dans le champ, jamais envoyée seule. */
   defaultValue?: string;
   /** Rendre `false` garde le texte dans le champ. */
   onSend: (texte: string) => boolean;
+  /** Le champ, pour qu'un geste de l'écran y amène le curseur (« Je vous l'écris »). */
+  champ?: React.RefObject<HTMLTextAreaElement | null>;
 }) {
   const [texte, setTexte] = useState(defaultValue);
-  const champ = useRef<HTMLTextAreaElement>(null);
+  const champInterne = useRef<HTMLTextAreaElement>(null);
+  const champ = champExterne ?? champInterne;
   const aEnvoyer = texte.trim().length > 0;
 
   const onSendRef = useRef(onSend);
@@ -71,7 +75,7 @@ export function SaisieRelvo({
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-  }, [texte, enregistre]);
+  }, [champ, texte, enregistre]);
 
   function envoyer() {
     if (!aEnvoyer || enregistre || ecoute) return;

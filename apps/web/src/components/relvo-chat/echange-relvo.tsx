@@ -1,35 +1,46 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { EchangeRelvo as EchangeRelvoData, OpenQuestion } from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
-import { RelvoHeader, SkyTail } from "@/components/layout/relvo-header";
-import { PriseEnMain } from "@/components/relvo-chat/prise-en-main";
+import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { LectureDeRelvo } from "@/components/relvo-chat/lecture-vivante";
 import {
   QuestionsRelvoVue,
   useQuestionsRelvo,
 } from "@/components/relvo-chat/questions-relvo";
+import { SaisieRelvo } from "@/components/relvo-chat/saisie-relvo";
+import {
+  BulleDuDirigeant,
+  Phrase,
+  TourDeRelvo,
+} from "@/components/relvo-chat/tour";
 import type { CarteVivanteData } from "@/components/shared/carte-vivante";
 import { PollRefresh } from "@/components/shared/poll-refresh";
-import { RecipientComposer } from "@/components/shared/recipient-composer";
-import {
-  RELVO_LINK,
-  RelvoBlock,
-  RelvoSentence,
-} from "@/components/shared/relvo-block";
 import type { SubjectRowData } from "@/components/shared/subject-row";
+import { etatDeLEchange, motDuRetour } from "@/lib/echange-relvo";
+import { urlEchangeDicte } from "@/lib/echanges-regles";
 import type { QuestionPassee } from "@/server/echanges-relvo";
 
-// UN ÉCHANGE DE RELVO (05 §11.12, recette de l'alpha) : une chose que Relvo a
-// à dire, à part de la discussion du dirigeant — la prise en main, la lecture
-// d'une boîte, une question née d'un sujet, les dossiers que propose le
-// courrier, une boîte à relier. Nommé dans le ciel, avec où on en est. Le fil
-// montre ce qui a déjà été répondu dans cet échange — la question de Relvo,
-// la réponse en bulle —, puis la question en cours en formulaire. Le composer
-// reste là : une réponse tapée est une réponse libre, comme « Je vous
-// l'écris… ». Quand la dernière question est répondue, l'échange dit ce qu'il
-// a noté, et la page d'origine est à une flèche.
+// UN ÉCHANGE DE RELVO (M43.2, planches `R-Echange`, `R-Echange-Fin`,
+// `R-Lecture`, 05 §11.12) : une chose que Relvo a à dire, à part de la
+// discussion du dirigeant — la prise en main, la lecture d'une boîte, une
+// question née d'un sujet, les dossiers que propose le courrier, une boîte à
+// relier. NOMMÉ dans son en-tête, avec où on en est dessous. Le fil montre ce
+// qui a déjà été répondu — la question de Relvo, la réponse en bulle —, puis
+// la question en cours en formulaire. Quand la dernière est répondue, il dit
+// ce qu'il en a fait, que c'était la dernière, et rend la page d'où l'on vient.
+//
+// La saisie reste là, toujours : tant qu'une question attend une réponse qui
+// s'écrit, ce qu'on y écrit EST la réponse ; sinon c'est à Relvo qu'on parle,
+// et un échange à soi s'ouvre sur ces mots.
+
+/** La pilule qui mène ailleurs depuis le fil : en verre, comme ce qui se liste. */
+const PILULE_DE_VERRE =
+  "verre inline-flex min-h-11 max-w-full items-center gap-1.5 self-start rounded-full px-3.5 text-[14px] leading-5 font-bold text-encre transition-transform duration-(--dur-presse) active:translate-y-px";
 
 export function EchangeRelvo({
   echange,
@@ -51,89 +62,113 @@ export function EchangeRelvo({
   lecture: CarteVivanteData | null;
   /** Les sujets nés de cette lecture. */
   sujets: SubjectRowData[];
-  /** Le sujet dont l'échange parle, pour la puce. */
+  /** Le sujet dont l'échange parle, pour y mener. */
   sujet: { id: string; title: string } | null;
 }) {
-  const q = useQuestionsRelvo(ouvertes);
+  const router = useRouter();
+  const champ = useRef<HTMLTextAreaElement>(null);
+  const q = useQuestionsRelvo(ouvertes, {
+    onEcrire: () => champ.current?.focus(),
+  });
+  // Le nom reste quand l'échange se termine sous les yeux : la dernière
+  // réponse donnée, le serveur ne le liste plus.
+  const [titre] = useState(echange?.titre ?? "Relvo");
   const lectureEnCours =
     lecture?.status === "pending" || lecture?.status === "running";
   const rien = !echange && !q.reponduEn;
+  const rang = q.question
+    ? ouvertes.findIndex((o) => o.id === q.question?.id)
+    : -1;
+  const etat = etatDeLEchange(
+    echange
+      ? {
+          nature: echange.nature,
+          sousTitre: echange.sousTitre,
+          enCours: echange.enCours,
+          ouvertes: ouvertes.length,
+          passees: passees.length,
+          rang: rang === -1 ? null : rang,
+        }
+      : null,
+  );
+  // Plus rien à faire ici : la page d'où l'on vient est à un appui.
+  const termine = !q.question && !lectureEnCours;
 
   return (
     <MobileFrame>
-      <RelvoHeader
-        back={backHref}
-        title={echange?.titre ?? "Relvo"}
-        eyebrow="Échange de Relvo"
-        subtitle={echange?.sousTitre}
-        wrapTitle
-        tail={false}
-      />
-      <main className="entre-ecran min-h-0 flex-1 overflow-y-auto bg-background px-4 pt-4 pb-6">
-        <SkyTail className="-mx-4 -mt-4" />
-        <div className="flex flex-col gap-3">
+      <EchangeEntete retour={backHref} titre={titre} etat={etat} />
+      <main className="entre-ecran min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-6">
+        <div className="flex flex-col gap-4">
           {sujet ? (
-            <Link
-              href={`/sujets/${sujet.id}`}
-              className="inline-flex h-9 max-w-full items-center gap-1.5 self-start rounded-(--rayon-pilule) border border-(--filet) bg-white pr-2 pl-3 text-[13px] font-normal text-noir shadow-carte active:bg-(--fond-enfonce)"
-            >
-              <span className="truncate">{sujet.title}</span>
-              <ChevronRight className="size-3.5 flex-none text-(--gris-clair)" />
+            <Link href={`/sujets/${sujet.id}`} className={PILULE_DE_VERRE}>
+              <span className="truncate">Voir le sujet</span>
+              <ChevronRight
+                className="size-4 flex-none text-relvo-texte"
+                strokeWidth={2.4}
+                aria-hidden
+              />
             </Link>
           ) : null}
 
           {lecture ? (
             <>
-              <PriseEnMain lecture={lecture} sujets={sujets} />
+              <LectureDeRelvo lecture={lecture} sujets={sujets} />
               {lectureEnCours ? <PollRefresh intervalMs={20_000} /> : null}
             </>
           ) : null}
 
           {passees.map((p) => (
-            <div key={p.id} className="flex flex-col gap-3">
-              <RelvoBlock className="pb-2.5">
-                <RelvoSentence>{p.text}</RelvoSentence>
-              </RelvoBlock>
+            <div key={p.id} className="flex flex-col gap-4">
+              <TourDeRelvo>
+                <Phrase>{p.text}</Phrase>
+              </TourDeRelvo>
               {p.ecartee ? (
-                <p className="self-end text-[12px] font-normal text-gris">
+                <p className="self-end text-[13px] leading-[18px] text-secondaire">
                   Vous n’avez plus voulu de cette question.
                 </p>
               ) : p.answer ? (
-                <p className="max-w-[85%] self-end rounded-[18px_18px_4px_18px] bg-(--actor-me) px-3.5 py-2.5 text-[14.5px] leading-5 text-white">
-                  {p.answer}
-                </p>
+                <BulleDuDirigeant>{p.answer}</BulleDuDirigeant>
               ) : null}
             </div>
           ))}
 
-          <QuestionsRelvoVue q={q} />
+          <QuestionsRelvoVue
+            q={q}
+            derniere={!lectureEnCours && (echange?.ouvertes.length ?? 0) === 0}
+          />
 
           {rien ? (
-            <RelvoBlock className="pb-2">
-              <RelvoSentence>
+            <TourDeRelvo>
+              <Phrase>
                 Rien ne vous attend ici : c’est réglé, ou ce n’était pas pour
                 vous.
-              </RelvoSentence>
-              <Link href={backHref} className={RELVO_LINK}>
-                → Revenir
-              </Link>
-            </RelvoBlock>
+              </Phrase>
+            </TourDeRelvo>
           ) : null}
-          {!echange && q.reponduEn ? (
-            <Link href={backHref} className={`${RELVO_LINK} px-1`}>
-              → Revenir
+          {termine ? (
+            <Link href={backHref} className={PILULE_DE_VERRE}>
+              <ChevronLeft
+                className="-ml-1 size-[18px] flex-none"
+                strokeWidth={2.4}
+                aria-hidden
+              />
+              {motDuRetour(backHref)}
             </Link>
           ) : null}
         </div>
       </main>
 
-      {q.question && q.accepteTexteLibre ? (
-        <RecipientComposer
-          placeholder="Répondre à Relvo…"
-          dictee
-          onSend={(text) => q.repondreLibre(text)}
-        />
-      ) : null}
+      <SaisieRelvo
+        champ={champ}
+        onSend={(texte) => {
+          if (q.question && q.accepteTexteLibre) return q.repondreLibre(texte);
+          // Aucune question n'attend ces mots : c'est à Relvo qu'on parle.
+          const url = urlEchangeDicte(texte, backHref);
+          if (!url) return false;
+          router.push(url);
+          return true;
+        }}
+      />
     </MobileFrame>
   );
 }

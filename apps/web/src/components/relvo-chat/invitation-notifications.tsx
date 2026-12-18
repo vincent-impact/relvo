@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { EtapeFormulaire } from "@/components/relvo-chat/etape-formulaire";
-import { RelvoBlock, RelvoSentence } from "@/components/shared/relvo-block";
+import { QuestionAChoix } from "@/components/relvo-chat/question-de-relvo";
+import { BlocDAction } from "@/components/relvo-chat/tour";
 import { doitReproposer } from "@/lib/push-client";
 import {
   activerPushAppareil,
@@ -20,7 +20,8 @@ import {
 // traitées, tant que l'appareil n'est pas abonné ; « Plus tard » la retient
 // sur l'appareil et la repose après quelques jours. Sur un iPhone hors
 // application installée, elle dit le geste à faire au lieu d'un bouton qui ne
-// ferait rien. Même forme que les questions : un formulaire de Relvo.
+// ferait rien. Même forme que les questions : un formulaire de Relvo, dans
+// son bloc violet cerné (`question-de-relvo.tsx`).
 
 const ACTIVER = "activer";
 const PLUS_TARD = "plus-tard";
@@ -57,12 +58,9 @@ export function InvitationNotifications({
 
   if (fait) {
     return (
-      <RelvoBlock className="mb-3 pb-2.5" label="Relvo a noté votre réponse">
-        <RelvoSentence>
-          ✦ C’est activé : vous aurez le brief du matin et mes questions sur cet
-          appareil. Rien d’autre.
-        </RelvoSentence>
-      </RelvoBlock>
+      <div className="mb-6">
+        <BlocDAction phrase="C’est activé : vous aurez le brief du matin et mes questions sur cet appareil. Rien d’autre." />
+      </div>
     );
   }
 
@@ -92,8 +90,8 @@ export function InvitationNotifications({
 
   const iosNonInstalle = etat.kind === "impossible";
   return (
-    <RelvoBlock className="mb-3 pb-3" label="Une question de Relvo">
-      <EtapeFormulaire
+    <div className="mb-6">
+      <QuestionAChoix
         question={
           iosNonInstalle
             ? "Pour que je puisse vous prévenir — le brief du matin, mes questions —, installez Relvo sur votre écran d’accueil : dans Safari, Partager puis « Sur l’écran d’accueil », et ouvrez-moi depuis l’icône."
@@ -114,6 +112,6 @@ export function InvitationNotifications({
         onChoose={choisir}
         busyKey={pending ? ACTIVER : null}
       />
-    </RelvoBlock>
+    </div>
   );
 }

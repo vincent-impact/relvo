@@ -23,7 +23,7 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M43.1 | **Le portail unique, sans onglets** : « Relvo vous demande » en tête, une ligne par échange qui attend, une ligne vivante pour ce qu'il fait ; repliées en une seule dès qu'on lui parle, jamais dans le fil | `R-Nouveau`, `R-Calme`, `R-Fil` | 🟡 sur la branche — `relvo-chat/relvo-chat-shell.tsx`, règles dans `lib/relvo-portail.ts` ; l'en-tête sans ciel (`portail-entete.tsx`), les lignes et leur repli (`relvo-demande.tsx`, matière par `demandesDuPortail`), l'échange vide (`portail-accueil.tsx`), la saisie (`saisie-relvo.tsx`) ; le fil : bulle violette, Relvo à nu sous son étiquette |
-| M43.2 | **Un échange de Relvo, à part et nommé** : sa question en formulaire, son terme | `R-Echange`, `R-Echange-Fin`, `R-Lecture` | ⬜ |
+| M43.2 | **Un échange de Relvo, à part et nommé** : sa question en formulaire, son terme | `R-Echange`, `R-Echange-Fin`, `R-Lecture` | 🟡 sur la branche — `relvo-chat/echange-relvo.tsx`, règles dans `lib/echange-relvo.ts` ; l'en-tête des écrans poussés depuis Relvo (`echange-entete.tsx`), la question en formulaire (`question-de-relvo.tsx`), la lecture en carte vivante (`lecture-vivante.tsx`), les pièces communes d'un fil (`tour.tsx`) ; l'ancien composer, la ligne d'attente et le formulaire à cocher d'avant sont retirés |
 | M43.3 | **L'historique tenu côté serveur** : tout échange, avec ce qu'il a produit. Invariant n° 23 réécrit | Un échange d'un autre appareil se retrouve ; ses résultats sont enregistrés | 🟡 sur la branche — table `relvo_exchanges`, `domain/echanges.ts` ; chaque tour s'enregistre à la fin du flux (`server/ia/echange/tour.ts`, `server/echanges.ts`) ; ce qui en est sorti et son résumé (`lib/echange-resultats.ts`) ; l'épuration de ce qui a été effacé depuis (`lib/echange-epuration.ts`) ; le stockage sur l'appareil et le titre demandé au modèle sont retirés ; invariants n° 23, 24 et 36 récrits |
 | M43.4 | **Relire un échange** : ses résultats d'abord | `R-Historique`, `R-Relu`, `R-Relu-Lecture` | ⬜ |
 | M43.5 | **Relvo agit** : ce qu'il a fait, à voir ou à annuler ; il retrouve un message | `R-Action`, `R-Messages` | ⬜ |
@@ -70,5 +70,23 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
   elle n'a pas de total, donc pas de barre.
 - **L'échange d'un sujet porte le nom du sujet** (M43.1), et dit « 1 question sur ce sujet »,
   comme sur `R-Nouveau` ; il portait sa question.
-- **L'invitation aux notifications reste dans l'échange vide** (M43.1), dans son ancien rendu,
-  tant que le parcours qui la remplace (M46) n'est pas construit.
+- **L'invitation aux notifications reste dans l'échange vide** (M43.1), tant que le parcours qui
+  la remplace (M46) n'est pas construit.
+- **La saisie d'un échange de Relvo est toujours là** (M43.2), comme sur les trois planches. Tant
+  qu'une question attend une réponse qui s'écrit, ce qu'on y écrit est la réponse ; sinon — une
+  lecture qui tourne, des cases à cocher, un échange terminé — c'est à Relvo qu'on parle : un
+  échange du dirigeant s'ouvre sur ces mots. L'étude ne dit pas ce que fait la saisie dans ce cas.
+- **« Je vous l'écris » amène le curseur dans cette saisie** (M43.2) : le second champ, dans le
+  bloc de la question, est retiré. Une question à cases n'a pas ce lien : le domaine n'y prend
+  pas de réponse libre.
+- **Ce que Relvo fait d'une réponse n'a pas de « Voir » ni d'« Annuler »** (M43.2), contrairement à
+  `R-Echange-Fin` : une réponse à une question ne porte pas de quoi la défaire, et un bouton sans
+  effet se retire. Le bloc dit ce qui est fait.
+- **La carte d'une lecture compte les sujets, les messages et les ignorées** (M43.2) ; la planche
+  montre « tâches relevées », que la lecture ne compte pas.
+- **Les deux phrases qui expliquaient un sujet et une tâche pendant la lecture sont retirées**
+  (M43.2) : la planche annonce seulement « Voici les premiers sujets que j'ai ouverts ». Cette
+  pédagogie revient aux parcours (M46).
+- **L'échange d'un sujet y mène par « Voir le sujet »** (M43.2) : son nom est déjà en tête.
+- **L'invitation aux notifications prend la forme d'une question de Relvo** (M43.2), dans le même
+  bloc violet ; elle reste dans l'échange vide jusqu'à M46.
