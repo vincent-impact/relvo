@@ -324,6 +324,15 @@ s'enfonce — cerné tant que le sujet ne presse pas, plein et rouge quand il pr
 états, les mêmes étiquettes que sur sa ligne, et à droite depuis quand il est ouvert, ou sa
 durée s'il est terminé. « Nouveau » ne s'y montre pas : ouvrir la fiche, c'est l'avoir vu.
 
+**Ranger un sujet, c'est choisir parmi les dossiers de son activité** (`subject/ranger-le-sujet`).
+La pastille de tête ouvre la feuille « Ranger dans… » : le nom de l'activité et son point de
+couleur, puis ses dossiers en boutons radio (`shared/choix`, la carte de choix de toutes les
+feuilles), « Sans dossier » en tête. Un sujet ne se range pas dans le dossier d'une autre
+activité. Avec plusieurs activités, un lien en pied — « Passer dans une autre activité » —
+change l'activité **regardée** ; c'est le dossier choisi ensuite, ou « Sans dossier », qui
+déplace le sujet, en une fois. Le bandeau dit où il est allé et le remet où il était. Un compte
+qui n'a pas d'activité garde l'arbre de ses dossiers.
+
 **Le menu d'un sujet est une feuille à son nom** (`subject/fiche-menu`) : une ligne par geste,
 son pictogramme devant — Renommer, Fusionner avec un autre sujet, Terminer le sujet, Mettre à
 la corbeille, ce dernier en rouge. Renommer change la feuille en un champ et « Enregistrer » ;

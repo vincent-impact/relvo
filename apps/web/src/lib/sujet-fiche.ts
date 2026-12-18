@@ -85,6 +85,26 @@ export function etatsDeFiche(sujet: {
   );
 }
 
+// ── Ranger (M40.7, planche `F-Ranger`) ──
+
+/**
+ * Un sujet se range dans un dossier DE SON ACTIVITÉ, ou sans dossier. Passer
+ * dans une autre activité est possible : il y arrive sans dossier, ou dans un
+ * des siens — jamais avec le dossier d'avant, qui ne le suit pas.
+ *
+ * Ce que le bandeau en dit, une fois rangé.
+ */
+export function sujetRange(ou: {
+  activite: string;
+  dossier: string | null;
+  /** Il a changé d'activité : le bandeau la nomme. */
+  autreActivite: boolean;
+}): string {
+  if (ou.autreActivite)
+    return `Sujet passé dans ${ou.dossier ? `${ou.activite} › ${ou.dossier}` : ou.activite}`;
+  return ou.dossier ? `Sujet rangé dans ${ou.dossier}` : "Sujet sans dossier";
+}
+
 // ── Ce que Relvo propose (M40.4, planche `F-A-Terminer`) ──
 
 /**

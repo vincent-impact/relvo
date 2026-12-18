@@ -700,3 +700,12 @@ confirmation est celle de la liste. Renommer se fait dans la feuille ; le titre 
 place et le bouton « Fusionner avec… » de l'en-tête sont retirés. Vérifié à l'écran : le menu,
 la confirmation, la corbeille puis la remise en cours, un renommage aller-retour.
 
+### 2026-12-18 — M40.7 : ranger, dans son activité
+
+La pastille de tête ouvre « Ranger dans… » d'après `F-Ranger` : les dossiers de l'activité du
+sujet, « Sans dossier » en tête. « Passer dans une autre activité » montre ceux d'une autre ;
+le choix fait là déplace le sujet, le domaine emmenant l'activité avec le dossier. Le bandeau
+nomme la destination et annule. La carte de choix à boutons radio sort de « Nouveau sujet »
+pour être commune. Vérifié à l'écran, avec deux activités d'essai posées puis retirées : la
+feuille, le passage dans une autre activité, l'annulation.
+

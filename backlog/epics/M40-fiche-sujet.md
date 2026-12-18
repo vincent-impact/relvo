@@ -26,7 +26,7 @@ sujet ne sert pas ».
 | M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | 🟡 sur la branche — une forme pour les deux (`subject/fiche-propose.tsx`) : une phrase, un bouton plein, un lien ; terminer se propose à la suite du texte de Relvo, d'après `proposeDeTerminer`, et le bandeau l'annule ; la carte « Sujet proche » remplace « Proche de » ; l'ancien bandeau de résolution est retiré |
 | M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | 🟡 sur la branche — une ligne en verre en tête des tâches : « Terminé le … » ou « À la corbeille. Effacé dans N jours. », et « Remettre en cours », que le bandeau annule ; pas d'« Ajouter une tâche » sur un sujet fini (`subject/fiche-fin.tsx`, `finDeFiche`) |
 | M40.6 | **Le menu** : Renommer, Fusionner, Terminer le sujet, Mettre à la corbeille | `F-Menu` | 🟡 sur la branche — le bouton aux trois points ouvre une feuille au nom du sujet (`subject/fiche-menu.tsx`, `gestesDuMenu`) ; terminer et jeter passent par le crochet que le balayage emploie désormais aussi (`hooks/use-fin-de-sujet.ts`) ; renommer se fait dans la feuille, plus sur place ; « Fusionner avec… » quitte l'en-tête |
-| M40.7 | **Ranger** : la même liste que dans l'invite de création, limitée à l'activité du sujet ; changer d'activité reste possible | `F-Ranger` | ⬜ |
+| M40.7 | **Ranger** : la même liste que dans l'invite de création, limitée à l'activité du sujet ; changer d'activité reste possible | `F-Ranger` | 🟡 sur la branche — `subject/ranger-le-sujet.tsx` : les dossiers de l'activité du sujet en boutons radio, « Sans dossier » en tête, « Passer dans une autre activité » avec plusieurs activités ; la carte de choix sort de « Nouveau sujet » pour être commune (`shared/choix.tsx`) ; le bandeau annule (`sujetRange`) |
 | M40.8 | **Retirer une conversation du sujet** d'un balayage ; rien n'est effacé ; annulable | `F-Conversation-Retirer`, `F-Conversation-Retiree` | ⬜ |
 | M40.9 | **La fiche défilée** : l'en-tête se réduit, les onglets restent | `F-Defile` | ⬜ |
 
@@ -82,6 +82,10 @@ sujet ne sert pas ».
 - **Ce que le modèle relit d'un sujet change** (M40.2) : le texte une fois au lieu de deux, celui
   de l'utilisateur quand il existe, et plus de « prochaine étape ». `eval:echange` est à
   rejouer avant la mise en production.
+- **« Passer dans une autre activité » ne déplace rien** (M40.7) : il montre les dossiers de
+  l'autre activité, et c'est le choix fait là — un dossier, ou « Sans dossier » — qui déplace
+  le sujet. La planche ne dessine pas ce second temps ; une seule écriture, un seul bandeau.
+- **Un compte sans activité garde la feuille en arbre** (M40.7), jusqu'à son passage.
 - **Le menu suit l'état du sujet** (M40.6) : terminé, il ne propose que Renommer et Fusionner ;
   à la corbeille, que Renommer. La planche ne montre que le menu d'un sujet en cours.
 - **Renommer change la feuille du menu en un champ** (M40.6) : la planche ne dessine pas ce

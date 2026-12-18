@@ -12,6 +12,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { CARTE_DE_CHOIX, LigneDeChoix } from "@/components/shared/choix";
 import { puceAjouterClasses } from "@/components/shared/ligne-ajouter";
 import { Folder } from "@/components/shared/picto";
 import { listInterlocuteursAction } from "@/server/actions/contacts";
@@ -52,57 +53,10 @@ const PUCE_OUVERTE = cn(
   "gap-1.5 border-[1.5px] border-relvo px-3.5 text-relvo-texte",
 );
 
-/** La carte d'un choix, et ses lignes de 50 px. */
-const CHOIX =
-  "-mt-1 overflow-hidden rounded-(--rayon-bloc) border border-filet";
-const LIGNE =
-  "flex h-[50px] w-full items-center gap-3 border-t border-filet px-3.5 text-left text-[15px] text-encre-feuille first:border-t-0";
+/** La carte d'un choix, serrée sous sa puce. */
+const CHOIX = cn("-mt-1", CARTE_DE_CHOIX);
 
 type Panneau = "activite" | "dossier" | "interlocuteur";
-
-function Rond({ pris }: { pris: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "size-5 flex-none rounded-full",
-        pris ? "border-[6px] border-relvo" : "border-2 border-contour",
-      )}
-    />
-  );
-}
-
-function Ligne({
-  pris,
-  onChoisir,
-  tuile,
-  children,
-}: {
-  pris: boolean;
-  onChoisir: () => void;
-  /** Ce qui précède le nom, dans 30 px — vide pour « Sans… ». */
-  tuile?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={pris}
-      onClick={onChoisir}
-      className={cn(LIGNE, pris ? "font-bold" : "font-semibold")}
-    >
-      <Rond pris={pris} />
-      <span
-        aria-hidden
-        className="grid size-[30px] flex-none place-items-center"
-      >
-        {tuile}
-      </span>
-      <span className="min-w-0 truncate">{children}</span>
-    </button>
-  );
-}
 
 export function NouveauSujet({
   open,
@@ -311,7 +265,7 @@ export function NouveauSujet({
               className={CHOIX}
             >
               {activites.map((a) => (
-                <Ligne
+                <LigneDeChoix
                   key={a.id}
                   pris={a.id === activite.id}
                   onChoisir={() => {
@@ -331,7 +285,7 @@ export function NouveauSujet({
                   }
                 >
                   {a.name}
-                </Ligne>
+                </LigneDeChoix>
               ))}
             </div>
           ) : null}
@@ -342,7 +296,7 @@ export function NouveauSujet({
               aria-label="Dossier du sujet"
               className={CHOIX}
             >
-              <Ligne
+              <LigneDeChoix
                 pris={!dossier}
                 onChoisir={() => {
                   setDossierId(null);
@@ -350,13 +304,13 @@ export function NouveauSujet({
                 }}
               >
                 Sans dossier
-              </Ligne>
+              </LigneDeChoix>
               {activite.dossiers.map((d) => {
                 const Icone = d.icon
                   ? folderVisual({ icon: d.icon }).icon
                   : Folder;
                 return (
-                  <Ligne
+                  <LigneDeChoix
                     key={d.id}
                     pris={d.id === dossier?.id}
                     onChoisir={() => {
@@ -373,7 +327,7 @@ export function NouveauSujet({
                     }
                   >
                     {d.name}
-                  </Ligne>
+                  </LigneDeChoix>
                 );
               })}
             </div>
@@ -457,9 +411,9 @@ function ChoixDeLInterlocuteur({
         className="max-h-[200px] overflow-y-auto"
       >
         {recherche.trim() ? null : (
-          <Ligne pris={!actuel} onChoisir={() => onChoisir(null)}>
+          <LigneDeChoix pris={!actuel} onChoisir={() => onChoisir(null)}>
             Sans interlocuteur
-          </Ligne>
+          </LigneDeChoix>
         )}
         {contacts === null ? (
           <p className="border-t border-filet px-3.5 py-3 text-[13px] text-discret">
@@ -473,7 +427,7 @@ function ChoixDeLInterlocuteur({
           </p>
         ) : (
           trouves.slice(0, INTERLOCUTEURS_MONTRES).map((c) => (
-            <Ligne
+            <LigneDeChoix
               key={c.id}
               pris={c.id === actuel?.id}
               onChoisir={() => onChoisir(c)}
@@ -490,7 +444,7 @@ function ChoixDeLInterlocuteur({
                   · {c.company}
                 </span>
               ) : null}
-            </Ligne>
+            </LigneDeChoix>
           ))
         )}
       </div>

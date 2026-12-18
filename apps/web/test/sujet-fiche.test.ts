@@ -11,6 +11,7 @@ import {
   proposeDeTerminer,
   nomDuRangement,
   provenanceDeFiche,
+  sujetRange,
   rangementDeFiche,
 } from "@/lib/sujet-fiche";
 
@@ -289,5 +290,41 @@ describe("le menu de la fiche", () => {
   it("terminé, il ne se termine ni ne se jette d'ici ; à la corbeille, il ne se fusionne plus", () => {
     expect(gestesDuMenu("validated")).toEqual(["renommer", "fusionner"]);
     expect(gestesDuMenu("closed")).toEqual(["renommer"]);
+  });
+});
+
+describe("ce que le bandeau dit d'un sujet rangé", () => {
+  it("dans son activité : le dossier, ou qu'il n'en a plus", () => {
+    expect(
+      sujetRange({
+        activite: "Le Comptoir",
+        dossier: "Clients",
+        autreActivite: false,
+      }),
+    ).toBe("Sujet rangé dans Clients");
+    expect(
+      sujetRange({
+        activite: "Le Comptoir",
+        dossier: null,
+        autreActivite: false,
+      }),
+    ).toBe("Sujet sans dossier");
+  });
+
+  it("passé dans une autre activité : elle est nommée, avec son dossier s'il en a un", () => {
+    expect(
+      sujetRange({
+        activite: "VM Coaching",
+        dossier: null,
+        autreActivite: true,
+      }),
+    ).toBe("Sujet passé dans VM Coaching");
+    expect(
+      sujetRange({
+        activite: "VM Coaching",
+        dossier: "Clientes",
+        autreActivite: true,
+      }),
+    ).toBe("Sujet passé dans VM Coaching › Clientes");
   });
 });

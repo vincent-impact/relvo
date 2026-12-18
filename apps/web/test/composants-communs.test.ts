@@ -352,6 +352,30 @@ describe("la feuille du bas", () => {
     expect(page).toContain("resolutionSuggested: aTerminer,");
   });
 
+  it("ranger un sujet : les dossiers de son activité, et une autre activité si l'on veut", () => {
+    const feuille = lire("src/components/subject/ranger-le-sujet.tsx");
+    expect(feuille).toContain('side="bottom"');
+    expect(feuille).toContain('aria-label="Dossier du sujet"');
+    expect(feuille).toContain("Sans dossier");
+    // elle ne liste que les dossiers de l'activité regardée
+    expect(feuille).toContain("regardee.dossiers.map(");
+    // le lien n'existe qu'avec plusieurs activités, et ne range rien lui-même
+    expect(feuille).toContain("activites.length > 1 ?");
+    expect(feuille).toContain("Passer dans une autre activité");
+    expect(feuille.match(/onRanger\(/g)).toHaveLength(1);
+    // les lignes sont la carte de choix commune, celle de « Nouveau sujet »
+    expect(feuille).toContain('from "@/components/shared/choix"');
+    expect(lire("src/components/feed/nouveau-sujet.tsx")).toContain(
+      'from "@/components/shared/choix"',
+    );
+    // la pastille de tête ouvre cette feuille pour un compte passé aux
+    // activités, l'arbre pour les autres ; le bandeau annule
+    const pastille = lire("src/components/subject/fiche-rangement.tsx");
+    expect(pastille).toContain("<RangerLeSujet");
+    expect(pastille).toContain("<RangerDansSheet");
+    expect(pastille).toContain('label: "Annuler"');
+  });
+
   it("dans la fiche d'un sujet, une conversation et un document sont des lignes en verre", () => {
     const conversations = lire(
       "src/components/subject/subject-conversations-list.tsx",
