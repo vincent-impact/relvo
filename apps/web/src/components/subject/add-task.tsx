@@ -13,7 +13,7 @@ export function AddTask({ subjectId }: { subjectId: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <LigneAjouter onClick={() => setOpen(true)} className="mt-2">
+      <LigneAjouter onClick={() => setOpen(true)} className="mb-1.5">
         Ajouter une tâche
       </LigneAjouter>
 

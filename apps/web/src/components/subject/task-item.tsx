@@ -48,6 +48,7 @@ export function TaskItem({
   flat = false,
   dansSonJour = false,
   dansSaConversation = false,
+  dansSonSujet = false,
   onStatusChange,
 }: {
   task: TaskItemData;
@@ -57,6 +58,8 @@ export function TaskItem({
   dansSonJour?: boolean;
   /** La ligne se lit DANS sa conversation : inutile de nommer le contact. */
   dansSaConversation?: boolean;
+  /** La ligne se lit DANS son sujet : elle dit son contact, pas son sujet. */
+  dansSonSujet?: boolean;
   /** Notifie le parent du changement de statut (optimiste) — ex. l'agenda met
    *  à jour ses compteurs sans attendre le router.refresh. */
   onStatusChange?: (id: string, status: "open" | "done") => void;
@@ -96,9 +99,12 @@ export function TaskItem({
 
   const late = Boolean(task.overdue) && !done;
   const echeance = echeanceDeLigne(task, now, dansSonJour);
-  const sujet = flat && task.subjectId && task.subjectTitle ? task : null;
+  const sujet =
+    flat && !dansSonSujet && task.subjectId && task.subjectTitle ? task : null;
   const contact =
-    flat && !sujet && !dansSaConversation ? (task.contactName ?? null) : null;
+    (flat || dansSonSujet) && !sujet && !dansSaConversation
+      ? (task.contactName ?? null)
+      : null;
   // Depuis quand elle attend : une tâche sans date, encore à faire.
   const anciennete =
     !done && !task.startDate && task.createdAt

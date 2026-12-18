@@ -5,6 +5,8 @@ import { FicheEntete } from "@/components/subject/fiche-entete";
 import {
   etatsDeFiche,
   finDeFiche,
+  ongletDemande,
+  ongletsDeFiche,
   nomDuRangement,
   provenanceDeFiche,
   rangementDeFiche,
@@ -208,5 +210,42 @@ describe("la fin d'un sujet, en tête de sa fiche", () => {
         now,
       )?.phrase,
     ).toBe("À la corbeille.");
+  });
+});
+
+describe("les trois onglets de la fiche", () => {
+  it("Tâches · Conversations · Documents, dans cet ordre, chacun avec son compte", () => {
+    expect(
+      ongletsDeFiche({ tachesOuvertes: 3, conversations: 2, documents: 4 }),
+    ).toEqual([
+      { cle: "informations", mot: "Tâches", compte: 3 },
+      { cle: "conversations", mot: "Conversations", compte: 2 },
+      { cle: "documents", mot: "Documents", compte: 4 },
+    ]);
+  });
+
+  it("le mot s'accorde à son compte : au singulier jusqu'à un", () => {
+    expect(
+      ongletsDeFiche({ tachesOuvertes: 0, conversations: 1, documents: 0 }).map(
+        (o) => o.mot,
+      ),
+    ).toEqual(["Tâche", "Conversation", "Document"]);
+  });
+
+  it("il n'y a pas d'onglet Journal", () => {
+    const cles = ongletsDeFiche({
+      tachesOuvertes: 1,
+      conversations: 1,
+      documents: 1,
+    }).map((o) => o.cle);
+    expect(cles).toHaveLength(3);
+    expect(cles).not.toContain("journal");
+  });
+
+  it("une adresse ouvre l'onglet qu'elle nomme, sinon les tâches", () => {
+    expect(ongletDemande("conversations")).toBe("conversations");
+    expect(ongletDemande("documents")).toBe("documents");
+    expect(ongletDemande("journal")).toBe("informations");
+    expect(ongletDemande(undefined)).toBe("informations");
   });
 });

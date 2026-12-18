@@ -50,6 +50,8 @@ const TAILLES = {
     puce: "size-[34px] rounded-(--rayon-bouton-ciel)",
     icone: "size-[19px]",
   },
+  /** Une ligne en verre : la tuile d'un document sur la fiche d'un sujet. */
+  tuile: { puce: "size-10 rounded-[12px]", icone: "size-5" },
   /** L'écran du fichier. */
   lg: { puce: "size-[72px] rounded-(--rayon-carte)", icone: "size-9" },
 } as const;
@@ -58,14 +60,23 @@ export function PieceIcone({
   name,
   mimeType,
   size = "md",
+  ton = "famille",
   className,
 }: {
   name: string;
   mimeType?: string | null;
   size?: keyof typeof TAILLES;
+  /**
+   * `famille` : la couleur du type (PDF rouge, classeur vert…). `relvo` : la
+   * forme seule, violette sur une tuile blanche — sur une ligne en verre, où
+   * la pièce se touche et où la couleur est celle de ce qui se touche.
+   */
+  ton?: "famille" | "relvo";
   className?: string;
 }) {
-  const { icone: Icone, couleur } = FAMILLES[familleDeFichier(name, mimeType)];
+  const famille = FAMILLES[familleDeFichier(name, mimeType)];
+  const Icone = famille.icone;
+  const couleur = ton === "relvo" ? null : famille.couleur;
   const taille = TAILLES[size];
   return (
     <span
@@ -73,7 +84,9 @@ export function PieceIcone({
       className={cn(
         "grid flex-none place-items-center",
         taille.puce,
-        !couleur && "bg-(--fond-puce) text-gris",
+        ton === "relvo"
+          ? "bg-white text-relvo"
+          : !couleur && "bg-(--fond-puce) text-gris",
         className,
       )}
       style={

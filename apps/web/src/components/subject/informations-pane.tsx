@@ -18,6 +18,8 @@ import { ResolutionBanner } from "@/components/subject/resolution-banner";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
 import type { TaskItemData } from "@/lib/task-item-data";
 import { updateSubjectAction } from "@/server/actions/subjects";
+import { partFaite } from "@/lib/sujet-ligne";
+import { cn } from "@/lib/utils";
 
 // Onglet « Informations » de la fiche Sujet (refonte 2026-07-28 : moins
 // « technique », plus « fiche » ; réordonné 2026-09-15 sur les premiers essais
@@ -167,7 +169,7 @@ export function InformationsPane({
   }
 
   return (
-    <div className="space-y-6 px-4 pt-4 pb-2">
+    <div className="space-y-4 pb-2">
       {fin}
       {/* 2. Résumé — un PANNEAU, comme les tâches : c'est la surface qui
           dit où la fiche commence et finit. Dedans, trois lignes nommées
@@ -236,31 +238,38 @@ export function InformationsPane({
       {/* 2 bis. Ce que Relvo conclut — RARE, donc fort (cf. ResolutionBanner). */}
       {resolutionSuggested ? <ResolutionBanner subjectId={subjectId} /> : null}
 
-      {/* 3. Tâches — sur la page principale : le sujet, c'est ce qu'il reste à faire */}
+      {/* 3. Tâches — sur la page principale : le sujet, c'est ce qu'il reste
+          à faire. Leur avancée en tête, l'ajout en première ligne. */}
       <section>
-        <SectionHead
-          title="Tâches"
-          // Le compte seul, en condensé, comme sur la ligne de la liste : une
-          // icône et une jauge disaient trois fois 0/3.
-          right={
-            taskTotal > 0 ? (
-              <span className="chiffre text-[16px] leading-5 text-noir">
-                {taskDone}/{taskTotal}
-              </span>
-            ) : null
-          }
-        />
-        {tasks.length === 0 ? (
-          <p className="px-1 text-[14px] font-light text-gris">Aucune tâche.</p>
-        ) : (
-          <ListeDeTaches>
-            {tasks.map((t) => (
-              <TaskItem key={t.id} task={t} />
-            ))}
-          </ListeDeTaches>
-        )}
+        <div className="flex items-center gap-2.5 px-1 pb-2">
+          <h2 className="text-[13px] leading-[18px] font-extrabold text-secondaire">
+            Tâches
+          </h2>
+          <span
+            role="img"
+            aria-label={`${taskDone} tâche${taskDone > 1 ? "s" : ""} faite${taskDone > 1 ? "s" : ""} sur ${taskTotal}`}
+            className="h-[5px] flex-1 rounded-full bg-relvo/18"
+          >
+            <span
+              className={cn(
+                "block h-[5px] rounded-full",
+                // Tout est fait : la barre passe au vert, comme sur sa ligne.
+                taskTotal > 0 && taskDone >= taskTotal ? "bg-fait" : "bg-relvo",
+              )}
+              style={{ width: `${partFaite(taskDone, taskTotal)}%` }}
+            />
+          </span>
+          <span className="chiffre text-[12px] font-extrabold text-encre">
+            {taskDone}/{taskTotal}
+          </span>
+        </div>
         {/* Un sujet fini ne reçoit plus de tâche : on le remet d'abord en cours. */}
         {fin ? null : <AddTask subjectId={subjectId} />}
+        <ListeDeTaches>
+          {tasks.map((t) => (
+            <TaskItem key={t.id} task={t} dansSonSujet />
+          ))}
+        </ListeDeTaches>
       </section>
 
       {/* Édition du résumé — pop-up dédiée (jamais dans le flux de la fiche) */}

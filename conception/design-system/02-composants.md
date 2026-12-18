@@ -66,7 +66,10 @@ est violette pleine. Elle se coche sans ouvrir la ligne qui la porte.
 **Un onglet est souligné** (`shared/seg-tabs`). Une rangée de mots à parts égales sur un
 filet ; l'onglet ouvert est en gras, souligné d'un trait violet. Il n'est jamais rempli : un
 aplat violet est une action, et un onglet ne doit pas ressembler à un bouton. Un compteur suit
-le mot ; à zéro, il ne s'affiche pas.
+le mot ; à zéro, il ne s'affiche pas. **Étalés** — sur la fiche d'un sujet —, les mots gardent
+leur largeur et la rangée les répartit d'un bord à l'autre : le compte fait alors partie du
+mot, qui s'y accorde (« Document 0 », « Conversations 3 »), et se dit toujours ; un point
+rouge le suit quand il y a du nouveau dessous.
 
 **« Ajouter … », en première ligne** (`shared/ligne-ajouter`). Un cadre en pointillé, le « + »,
 le mot en violet. C'est la première ligne de la liste qu'elle nourrit : on ne cherche pas où
@@ -325,6 +328,19 @@ durée s'il est terminé. « Nouveau » ne s'y montre pas : ouvrir la fiche, c'e
 pictogramme, « Terminé le 12 déc. » ou « À la corbeille. Effacé dans 28 jours. », et un seul
 bouton cerné, « Remettre en cours », que le bandeau annule. Tant qu'il est fini, « Ajouter une
 tâche » ne se propose pas. La fiche ne supprime rien : cela reste un geste de la liste.
+
+**La fiche d'un sujet a trois onglets : Tâches · Conversations · Documents** (`subject/subject-body`,
+les mots et leurs comptes dans `lib/sujet-fiche`). Le premier compte ce qu'il reste à faire, les
+deux autres ce que le sujet porte ; le fond à motifs suit celui qui est ouvert. Il n'y a pas
+d'onglet pour le journal. **Tâches** : leur avancée en tête — le mot, la barre, « 2/5 » —,
+« Ajouter une tâche » en première ligne, puis les tâches, qui disent leur contact : le sujet,
+on y est. **Conversations** : « Ajouter une conversation » en première ligne, puis une ligne en
+verre par conversation — les initiales dans un disque violet pâle, le nom et le moment, la
+boîte par où elle arrive (« WhatsApp », « direction@ »), le dernier message sur une ligne, et
+le nombre de non-lus s'il y en a ; elle ouvre la conversation dans son écran.
+**Documents** : une ligne en verre par pièce — sa forme, violette sur une tuile blanche, son
+nom et le moment, ce que Relvo y a lu ; elle ouvre la pièce. Sans rien, chacune des deux
+listes le dit sous son pictogramme.
 
 **La feuille d'une tâche est unique, posée au-dessus des listes.** Une ligne ne porte pas sa
 feuille, elle demande à l'ouvrir (`subject/feuille-de-tache.tsx`) : une tâche qui quitte sa

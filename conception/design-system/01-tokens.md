@@ -117,7 +117,8 @@ pour les quatre que tout le monde identifie à leur couleur, cette couleur — `
 (orange) —, l'icône dans la teinte, sa puce dans la même teinte très éclaircie. Une image, un
 son, une vidéo, une archive, un fichier inconnu gardent la puce grise : leur forme suffit, et un
 arc-en-ciel n'apprendrait plus rien. Ces couleurs ne servent qu'à ça ; ce ne sont ni celles des
-activités ni celles des états, même quand elles leur ressemblent.
+activités ni celles des états, même quand elles leur ressemblent. Sur une ligne en verre — les
+documents d'un sujet —, la pièce se touche : sa forme seule, violette sur une tuile blanche.
 
 ## La typographie
 

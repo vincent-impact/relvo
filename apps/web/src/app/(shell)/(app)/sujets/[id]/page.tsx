@@ -11,7 +11,8 @@ import {
   enrichTasks,
   listFolderOptions,
 } from "@relvo/db";
-import { ListPanel } from "@/components/shared/list-panel";
+import { ListeVide } from "@/components/shared/liste-vide";
+import { FileText } from "@/components/shared/picto";
 import { FicheEntete } from "@/components/subject/fiche-entete";
 import { FicheFin } from "@/components/subject/fiche-fin";
 import { FicheRangement } from "@/components/subject/fiche-rangement";
@@ -20,10 +21,7 @@ import { AcknowledgeOnOpen } from "@/components/subject/acknowledge-on-open";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { DocumentRow } from "@/components/subject/document-row";
 import { InformationsPane } from "@/components/subject/informations-pane";
-import {
-  SubjectBody,
-  type SubjectTab,
-} from "@/components/subject/subject-body";
+import { SubjectBody } from "@/components/subject/subject-body";
 import { SubjectConversationsList } from "@/components/subject/subject-conversations-list";
 import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
 import { FusionnerAvec, ProcheDe } from "@/components/subject/sujets-proches";
@@ -35,6 +33,7 @@ import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
 import {
   etatsDeFiche,
   finDeFiche,
+  ongletDemande,
   provenanceDeFiche,
   rangementDeFiche,
 } from "@/lib/sujet-fiche";
@@ -167,13 +166,7 @@ export default async function SujetPage({
       <PollRefresh />
 
       <SubjectBody
-        defaultTab={
-          (["informations", "conversations", "documents"] as const).includes(
-            (tab ?? "") as SubjectTab,
-          )
-            ? (tab as SubjectTab)
-            : "informations"
-        }
+        defaultTab={ongletDemande(tab)}
         tasksCount={tasks.filter((t) => t.status !== "done").length}
         conversationsCount={rows.length}
         conversationsHasNew={rows.some((r) => r.unreadCount > 0)}
@@ -303,34 +296,26 @@ export default async function SujetPage({
           />
         }
         documentsPane={
-          // Une liste = une carte (02-composants) ; l'explication ne vit que
-          // dans l'état vide, une liste qui existe s'explique seule.
           attachments.length === 0 ? (
-            <p className="px-[22px] py-10 text-center text-[14px] font-light text-gris">
-              Aucun document pour l’instant. Les pièces jointes reçues dans les
-              conversations du sujet s’accumulent ici.
-            </p>
+            <ListeVide
+              picto={FileText}
+              titre="Aucun document."
+              detail="Les pièces jointes de ce sujet arrivent ici."
+            />
           ) : (
-            <div className="pt-3 pb-2">
-              <ListPanel>
-                {attachments.map((a) => (
-                  <div
-                    key={a.id}
-                    data-list-row
-                    className="border-b border-(--filet)"
-                  >
-                    <DocumentRow
-                      id={a.id}
-                      name={a.name}
-                      mimeType={a.mimeType}
-                      label={a.aiLabel}
-                      time={formatRelative(a.createdAt)}
-                      etat={etatDePiece(a)}
-                      vignette={a.thumbnail}
-                    />
-                  </div>
-                ))}
-              </ListPanel>
+            <div className="flex flex-col gap-1.5 pb-3">
+              {attachments.map((a) => (
+                <DocumentRow
+                  key={a.id}
+                  id={a.id}
+                  name={a.name}
+                  mimeType={a.mimeType}
+                  label={a.aiLabel}
+                  time={formatRelative(a.createdAt)}
+                  etat={etatDePiece(a)}
+                  vignette={a.thumbnail}
+                />
+              ))}
             </div>
           )
         }

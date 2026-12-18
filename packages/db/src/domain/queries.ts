@@ -11,6 +11,7 @@ import { Actor, ChannelType, SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { contactDisplayName } from "./contacts";
 import { PAS_UNE_TRACE } from "./attachments";
+import { boiteCourte } from "./channels";
 import { loadFolderTree, presentationDe } from "./folders";
 import { resolveReplyTargets } from "./brouillon";
 import { effacementDuSujet } from "./nettoyage";
@@ -344,13 +345,6 @@ export async function resolveSourceConversations(
     if (conversationId) sources.set(t.id, conversationId);
   }
   return sources;
-}
-
-/** Une boîte, en court : « WhatsApp », ou le début de l'adresse (« rh@ »). */
-function boiteCourte(channel: { type: ChannelType; identifier: string }) {
-  return channel.type === ChannelType.email
-    ? `${channel.identifier.split("@")[0]}@`
-    : "WhatsApp";
 }
 
 /** Posée à la main, sans message d'origine : elle n'a aucune action (M38.2). */

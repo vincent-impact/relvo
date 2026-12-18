@@ -6,6 +6,19 @@ import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
 
+/**
+ * Une boîte, en court : « WhatsApp », ou le début de l'adresse (« rh@ »). La
+ * même partout où un sujet, une conversation ou une tâche dit par où il arrive.
+ */
+export function boiteCourte(channel: {
+  type: ChannelType;
+  identifier: string;
+}) {
+  return channel.type === ChannelType.email
+    ? `${channel.identifier.split("@")[0]}@`
+    : "WhatsApp";
+}
+
 // Domaine Channels (M3.6). Un Channel est un point d'entrée côté utilisateur
 // (boîte mail, numéro WhatsApp). ChannelConfig (1-1) porte la configuration
 // technique de connexion, isolée pour ne pas alourdir Channel.

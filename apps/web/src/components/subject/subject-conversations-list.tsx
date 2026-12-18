@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { ListeVide } from "@/components/shared/liste-vide";
 import {
   type Picto,
+  ChatsCircle,
   Envelope,
   Users,
   WhatsappLogo,
@@ -21,7 +23,6 @@ import {
 } from "@/components/subject/add-conversation-dialog";
 import { extendSubjectToConversationAction } from "@/server/actions/subject-conversations";
 import { cn } from "@/lib/utils";
-import { ListPanel } from "@/components/shared/list-panel";
 
 // Conversations d'un sujet, en LISTE (2026-07-27). On abandonne le fil embarqué
 // dans la fiche : chaque ligne ouvre la conversation dans son écran dédié
@@ -46,32 +47,16 @@ function ConversationRow({
   const isGroup = row.type === "whatsapp_group";
   const ChannelIcon = CHANNEL_ICON[row.channelType] ?? Envelope;
   const initials = isGroup ? null : initialsFor(row.interlocutorName);
-  // L'interlocuteur devant l'aperçu seulement s'il n'est pas déjà le titre
-  // (un fil WhatsApp direct s'appelle comme lui).
-  const prefix =
-    row.interlocutorName && row.interlocutorName !== row.title
-      ? row.interlocutorName
-      : null;
 
-  // La même ligne que sur /conversations : l'avatar dit l'acteur (ambre =
-  // Externe, initiales), le canal est une icône dans la ligne méta, le
-  // non-lu se lit à la graisse du titre et à la pastille de 22 px.
   return (
     <Link
       href={`/conversations/${row.id}?from=${encodeURIComponent(fromHref)}`}
       data-list-row
-      className={cn(
-        "flex items-center gap-3 border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)",
-        unread ? "bg-white" : "bg-(--fond-enfonce)",
-      )}
+      className="verre flex items-center gap-3 rounded-(--rayon-ligne) py-2.5 pr-3.5 pl-3 text-left active:bg-white/70"
     >
       <span
-        className={cn(
-          "chiffre grid size-10 flex-none place-items-center rounded-full text-[14px]",
-          unread
-            ? "bg-actor-ext-fond text-actor-ext"
-            : "bg-(--fond-puce) text-gris",
-        )}
+        aria-hidden
+        className="grid size-10 flex-none place-items-center rounded-full bg-relvo-pale text-[14px] font-extrabold text-relvo-texte"
       >
         {isGroup ? (
           <Users className="size-[18px]" />
@@ -80,39 +65,37 @@ function ConversationRow({
         )}
       </span>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start gap-2">
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline gap-2">
           <span
             className={cn(
-              "min-w-0 flex-1 truncate text-[14.5px] leading-[18px] text-noir",
-              unread ? "font-medium" : "font-normal",
+              "min-w-0 flex-1 truncate text-[15px] leading-5 text-encre",
+              unread ? "font-extrabold" : "font-bold",
             )}
           >
             {row.title}
           </span>
-          <span className="chiffre flex-none text-[13px] leading-[18px] text-gris">
+          <span className="flex-none text-[12px] text-secondaire">
             {row.time}
           </span>
-        </div>
-        <div className="mt-0.5 flex items-center gap-2">
-          <span
-            role="img"
-            aria-label={row.channelType === "email" ? "E-mail" : "WhatsApp"}
-            className="inline-flex flex-none items-center text-gris"
-          >
-            <ChannelIcon className="size-3.5" />
-          </span>
-          <p className="line-clamp-1 min-w-0 flex-1 text-[12px] leading-4 font-normal text-gris">
-            {prefix ? <span className="font-medium">{prefix} · </span> : null}
+        </span>
+        {/* Par où elle arrive : la boîte, comme sur la ligne du sujet. */}
+        <span className="flex items-center gap-[5px] text-[12px] leading-[18px] font-bold text-secondaire">
+          <ChannelIcon aria-hidden className="size-3 flex-none" />
+          {row.boite}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="block min-w-0 flex-1 truncate text-[13px] leading-[18px] text-secondaire">
             {row.preview}
-          </p>
+          </span>
           {unread ? (
-            <span className="chiffre inline-flex h-[22px] min-w-[22px] flex-none items-center justify-center rounded-full bg-relvo px-1.5 text-[12px] text-white">
+            <span className="chiffre flex h-5 min-w-5 flex-none items-center justify-center rounded-full bg-relvo px-1.5 text-[11.5px] font-extrabold text-white">
               {row.unreadCount}
+              <span className="sr-only"> non lus</span>
             </span>
           ) : null}
-        </div>
-      </div>
+        </span>
+      </span>
     </Link>
   );
 }
@@ -171,28 +154,27 @@ export function SubjectConversationsList({
   }
 
   return (
-    <div className="pt-3 pb-3">
+    <div className="pb-3">
+      {/* On ajoute en première ligne : on ne cherche pas où créer. */}
+      {availableChannels.length > 0 ? (
+        <LigneAjouter className="mb-1.5" onClick={() => setShowAdd(true)}>
+          Ajouter une conversation
+        </LigneAjouter>
+      ) : null}
+
       {rows.length === 0 ? (
-        <p className="px-[22px] py-10 text-center text-[14px] font-light text-gris">
-          Aucune conversation rattachée à ce sujet.
-        </p>
+        <ListeVide
+          picto={ChatsCircle}
+          titre="Aucune conversation."
+          detail="Les conversations de ce sujet arrivent ici."
+        />
       ) : (
-        <ListPanel>
+        <div className="flex flex-col gap-1.5">
           {rows.map((row) => (
             <ConversationRow key={row.id} row={row} fromHref={fromHref} />
           ))}
-        </ListPanel>
-      )}
-
-      {availableChannels.length > 0 ? (
-        // Même dessin que « Ajouter une tâche » : un geste secondaire n'est
-        // pas un bouton primaire.
-        <div className="mt-2 px-4">
-          <LigneAjouter onClick={() => setShowAdd(true)}>
-            Ajouter une conversation
-          </LigneAjouter>
         </div>
-      ) : null}
+      )}
 
       <AddConversationDialog
         open={showAdd}

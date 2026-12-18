@@ -85,6 +85,44 @@ export function etatsDeFiche(sujet: {
   );
 }
 
+// ── Les trois onglets (M40.3, planches `F-Taches`, `F-Conversations`, `F-Documents`) ──
+
+export type OngletDeFiche = "informations" | "conversations" | "documents";
+
+const MOTS_DES_ONGLETS: Record<OngletDeFiche, [un: string, plusieurs: string]> =
+  {
+    informations: ["Tâche", "Tâches"],
+    conversations: ["Conversation", "Conversations"],
+    documents: ["Document", "Documents"],
+  };
+
+/**
+ * Tâches · Conversations · Documents, dans cet ordre. Chaque mot s'accorde à
+ * son compte — « Tâche 1 », « Documents 4 » — ; le premier compte ce qu'il
+ * RESTE à faire, les deux autres ce que le sujet porte.
+ */
+export function ongletsDeFiche(comptes: {
+  tachesOuvertes: number;
+  conversations: number;
+  documents: number;
+}): { cle: OngletDeFiche; mot: string; compte: number }[] {
+  const parOnglet: [OngletDeFiche, number][] = [
+    ["informations", comptes.tachesOuvertes],
+    ["conversations", comptes.conversations],
+    ["documents", comptes.documents],
+  ];
+  return parOnglet.map(([cle, compte]) => ({
+    cle,
+    mot: MOTS_DES_ONGLETS[cle][compte > 1 ? 1 : 0],
+    compte,
+  }));
+}
+
+/** L'onglet qu'une adresse ouvre (`?tab=`) : les tâches, à défaut. */
+export function ongletDemande(tab: string | null | undefined): OngletDeFiche {
+  return tab === "conversations" || tab === "documents" ? tab : "informations";
+}
+
 // ── Les états de fin (M40.5, planches `F-Termine`, `F-Corbeille`) ───────────
 
 /** Ce que la fiche d'un sujet fini dit en tête : sa fin, et d'où il revient. */

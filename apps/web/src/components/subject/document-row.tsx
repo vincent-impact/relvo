@@ -38,27 +38,31 @@ export function DocumentRow({
       mimeType={mimeType}
       enAttente={etat !== "stockee"}
       vignette={vignette}
-      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left active:bg-(--fond-enfonce)"
+      className="verre flex w-full cursor-pointer items-center gap-3 rounded-(--rayon-ligne) py-2.5 pr-3.5 pl-3 text-left active:bg-white/70"
     >
-      <PieceIcone name={name} mimeType={mimeType} />
+      <PieceIcone name={name} mimeType={mimeType} size="tuile" ton="relvo" />
       <span className="block min-w-0 flex-1">
-        <span className="block truncate text-[14.5px] leading-[18px] font-normal text-noir">
-          {name}
+        <span className="flex items-baseline gap-2">
+          <span className="min-w-0 flex-1 truncate text-[15px] leading-5 font-bold text-encre">
+            {name}
+          </span>
+          {time ? (
+            <span className="flex-none text-[12px] text-secondaire">
+              {time}
+            </span>
+          ) : null}
         </span>
-        {label ? (
-          <span className="mt-0.5 inline-block rounded-full bg-(--fond-puce) px-[7px] py-px text-[11px] font-medium text-gris">
+        {/* Ce que Relvo en dit (« Bon de livraison ») — ou qu'elle n'est plus là. */}
+        {etat === "indisponible" ? (
+          <span className="block truncate text-[13px] leading-[18px] text-secondaire">
+            Plus disponible à la source
+          </span>
+        ) : label ? (
+          <span className="block truncate text-[13px] leading-[18px] text-secondaire">
             {label}
           </span>
         ) : null}
-        {etat === "indisponible" ? (
-          <span className="block text-[12px] leading-4 font-normal text-gris">
-            Plus disponible à la source
-          </span>
-        ) : null}
       </span>
-      {time ? (
-        <span className="chiffre flex-none text-[12px] text-gris">{time}</span>
-      ) : null}
     </AttachmentViewer>
   );
 }

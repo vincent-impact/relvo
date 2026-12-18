@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boiteCourte } from "./channels";
 import { loadFolderTree, presentationDe } from "./folders";
 import {
   Actor,
@@ -679,6 +680,8 @@ export type ConversationListItem = {
   status: ConversationStatus;
   /** `email` | `whatsapp` — pilote l'icône de canal de la ligne. */
   channelType: ChannelType;
+  /** Sa boîte, en court : « WhatsApp », « rh@ ». */
+  boite: string;
   /** Contact rattaché (null = interlocuteur non enregistré → avatar icône). */
   contactId: string | null;
   /** Nom de l'interlocuteur (contact > brut) — initiales de l'avatar. */
@@ -741,7 +744,7 @@ export function unimportedOf(c: {
 }
 
 const CONVERSATION_ITEM_INCLUDE = {
-  channel: { select: { type: true } },
+  channel: { select: { type: true, identifier: true } },
   contact: { select: { firstName: true, lastName: true } },
   lastMessage: {
     select: { content: true, subjectLine: true, subjectId: true },
@@ -967,6 +970,7 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
     type: c.type,
     status: c.status,
     channelType: c.channel.type,
+    boite: boiteCourte(c.channel),
     contactId: c.contactId,
     interlocutorName,
     interlocutorRaw: c.interlocutorRaw,

@@ -20,6 +20,7 @@ import {
   simulerLeNettoyage,
   tenantDb,
   validateSubject,
+  listSubjectConversationRows,
 } from "../src/index";
 import { sujetSurMessage } from "./gestes";
 
@@ -465,6 +466,9 @@ describe("l'effacement des sujets fermés", () => {
     // Sa fiche dit toutes ses boîtes, de la même façon, sans redite (M40.1).
     const fiche = await getSubjectDetail(c.db, s.subjectId);
     expect(fiche!.boites).toEqual([ligne!.boite]);
+    // Et chacune de ses conversations dit la sienne, du même mot (M40.3).
+    const conversations = await listSubjectConversationRows(c.db, s.subjectId);
+    expect(conversations.map((l) => l.boite)).toEqual([ligne!.boite]);
   });
 
   it("ne touche ni un sujet fermé récemment, ni un sujet validé, ni un sujet rouvert", async () => {

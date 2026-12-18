@@ -18,6 +18,11 @@ import { cn } from "@/lib/utils";
 // rouge du non-lu tient le coin haut gauche.
 //
 // Mode `fort` : l'icône à côté du mot.
+//
+// Mode `etale` (la fiche d'un sujet, planches `F-*`) : chaque mot garde sa
+// largeur et la rangée les répartit d'un bord à l'autre, le trait sous le mot
+// et son compte. Le compte fait alors partie du mot — « Document 0 » — : il se
+// dit toujours, zéro compris, et un point rouge le suit quand il y a du nouveau.
 
 export type SegTabOption = {
   value: string;
@@ -31,7 +36,8 @@ export type SegTabOption = {
    */
   countTone?: "neutral" | "relvo";
   /**
-   * Point ROUGE « il y a du nouveau », posé sur l'icône (mode `iconOnly`). Signal
+   * Point ROUGE « il y a du nouveau », posé sur l'icône (mode `iconOnly`) ou
+   * après le compte (mode `etale`). Signal
    * indépendant du compteur : le compteur dit COMBIEN d'éléments (homogène avec
    * les autres onglets), le point dit QU'il y a du non-lu.
    */
@@ -47,6 +53,8 @@ export function SegTabs({
   overlap = false,
   iconOnly = false,
   fort = false,
+  etale = false,
+  libelle,
   className,
 }: {
   options: SegTabOption[];
@@ -57,21 +65,30 @@ export function SegTabs({
   iconOnly?: boolean;
   /** Les mots plus grands, la carte portée plus haut. */
   fort?: boolean;
+  /** Les mots à leur largeur, répartis ; leur compte toujours dit. */
+  etale?: boolean;
+  /** Ce que ces onglets découpent, pour un lecteur d'écran. */
+  libelle?: string;
   className?: string;
 }) {
   return (
     <div
       role="tablist"
+      aria-label={libelle}
       className={cn(
-        "grid",
+        etale ? "flex justify-between" : "grid",
         overlap
           ? "verre relative z-3 mx-4 -mt-7.5 overflow-hidden rounded-(--rayon-ligne) px-1.5"
           : "border-b border-filet-fort",
         className,
       )}
-      style={{
-        gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-      }}
+      style={
+        etale
+          ? undefined
+          : {
+              gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
+            }
+      }
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -87,8 +104,12 @@ export function SegTabs({
             onClick={() => onValueChange(opt.value)}
             className={cn(
               "relative flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap transition-colors",
-              iconOnly ? "h-[58px] px-1" : "h-11 px-1.5",
-              "text-[14.5px]",
+              iconOnly
+                ? "h-[58px] px-1"
+                : etale
+                  ? "h-[46px] flex-none"
+                  : "h-11 px-1.5",
+              etale ? "text-[15px]" : "text-[14.5px]",
               active
                 ? "font-extrabold text-encre"
                 : "font-semibold text-secondaire",
@@ -132,7 +153,9 @@ export function SegTabs({
             )}
             {/* Un compteur à ZÉRO ne s'affiche pas : trois pastilles dont deux à
                 « 0 » n'informent de rien et encombrent la rangée. */}
-            {!iconOnly && typeof opt.count === "number" && opt.count > 0 ? (
+            {!iconOnly &&
+            typeof opt.count === "number" &&
+            (opt.count > 0 || etale) ? (
               <span
                 className={cn(
                   "chiffre inline-flex h-5 min-w-5 flex-none items-center justify-center rounded-full px-1.5 text-[11.5px]",
@@ -144,6 +167,11 @@ export function SegTabs({
                 )}
               >
                 {opt.count}
+              </span>
+            ) : null}
+            {etale && opt.dot ? (
+              <span className="size-2 flex-none rounded-full bg-urgent">
+                <span className="sr-only">Du nouveau</span>
               </span>
             ) : null}
           </button>

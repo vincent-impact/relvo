@@ -258,6 +258,31 @@ describe("la feuille du bas", () => {
     expect(fin).not.toContain("deleteSubjectAction");
   });
 
+  it("dans la fiche d'un sujet, une conversation et un document sont des lignes en verre", () => {
+    const conversations = lire(
+      "src/components/subject/subject-conversations-list.tsx",
+    );
+    const document = lire("src/components/subject/document-row.tsx");
+    for (const source of [conversations, document]) {
+      expect(source).toContain("verre flex");
+      expect(source).toContain("rounded-(--rayon-ligne)");
+      expect(source).not.toContain("ListPanel");
+    }
+    // la conversation dit sa boîte, du même mot que la ligne du sujet
+    expect(conversations).toContain("{row.boite}");
+    // on ajoute en première ligne, avant la liste
+    expect(conversations.indexOf("Ajouter une conversation")).toBeLessThan(
+      conversations.indexOf("rows.map("),
+    );
+    // sans rien, la liste le dit sous son pictogramme
+    expect(conversations).toContain('titre="Aucune conversation."');
+    const page = lire("src/app/(shell)/(app)/sujets/[id]/page.tsx");
+    expect(page).toContain('titre="Aucun document."');
+    expect(page).toContain(
+      'detail="Les pièces jointes de ce sujet arrivent ici."',
+    );
+  });
+
   it("aucune feuille ne redessine sa poignée ni sa matière", () => {
     for (const chemin of porteurs(/side="bottom"/, [
       "components/ui/sheet.tsx",
@@ -332,6 +357,49 @@ describe("les onglets soulignés", () => {
     expect(html).toContain(">3<");
     expect(html).toContain(">12<");
     expect(html).not.toContain(">0<");
+  });
+
+  it("étalés, les mots gardent leur largeur et leur compte se dit toujours, zéro compris", () => {
+    const html = rendre(
+      createElement(SegTabs, {
+        value: "documents",
+        onValueChange: rien,
+        etale: true,
+        libelle: "Contenu du sujet",
+        options: [
+          { value: "informations", label: "Tâche", count: 0 },
+          {
+            value: "conversations",
+            label: "Conversation",
+            count: 1,
+            dot: true,
+          },
+          { value: "documents", label: "Documents", count: 4 },
+        ],
+      }),
+    );
+    expect(html).toMatch(/role="tablist" aria-label="Contenu du sujet"/);
+    expect(html).toMatch(/role="tablist"[^>]*class="[^"]*\bjustify-between\b/);
+    expect(html).not.toContain("grid-template-columns");
+    expect(html).toContain(">0<");
+    // le compte de l'onglet ouvert est violet pâle, les autres neutres
+    expect(html).toMatch(/bg-relvo-pale text-relvo-texte[^>]*>4</);
+    // du nouveau : un point rouge après le compte, et il se lit
+    expect(html.match(/bg-urgent/g)).toHaveLength(1);
+    expect(html).toContain("Du nouveau");
+    // toujours souligné, jamais rempli
+    expect(
+      html.match(/shadow-\[inset_0_-3px_0_var\(--relvo\)\]/g),
+    ).toHaveLength(1);
+  });
+
+  it("la fiche d'un sujet n'a pas d'autres onglets", () => {
+    const corps = lire("src/components/subject/subject-body.tsx");
+    expect(corps).toContain("<SegTabs");
+    expect(corps).toContain("etale");
+    expect(corps).not.toContain("iconOnly");
+    // les mots et leurs comptes viennent de la règle (`lib/sujet-fiche`)
+    expect(corps).toContain("ongletsDeFiche(");
   });
 
   it("garde une carte sous lui quand il est posé sur un ciel", () => {

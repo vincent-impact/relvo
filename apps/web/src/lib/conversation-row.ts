@@ -95,6 +95,8 @@ export type ConversationRowData = {
   /** Horodatage relatif préformaté (« 35 min », « hier », « 12 juin »). */
   time: string;
   channelType: string;
+  /** Sa boîte, en court : « WhatsApp », « rh@ ». */
+  boite: string;
   type: string;
   /** Contact rattaché (null = non enregistré → avatar icône + création). */
   contactId: string | null;
@@ -129,6 +131,7 @@ export function toConversationRowData(
     preview: item.preview,
     time: formatRelative(item.lastMessageAt) ?? "",
     channelType: item.channelType,
+    boite: item.boite,
     type: item.type,
     contactId: item.contactId,
     interlocutorName: item.interlocutorName,

@@ -655,3 +655,15 @@ N jours. », d'après `F-Termine` et `F-Corbeille`, et porte « Remettre en cour
 bandeau annule. Les jours restants viennent du même calcul que sur la ligne du sujet, d'après
 la date que le nettoyage tient. Sept tests de plus. Vérifié à l'écran sur un sujet terminé.
 
+### 2026-12-18 — M40.3 : trois onglets soulignés
+
+Tâches · Conversations · Documents, d'après `F-Taches`, `F-Conversations`, `F-Documents` et
+`F-Documents-Vide`. Les onglets communs (`SegTabs`) reçoivent une disposition étalée plutôt
+qu'un second composant : mots à leur largeur, compte toujours dit et accordé, point rouge du
+non-lu. Conversations et documents deviennent des lignes en verre ; une conversation dit sa
+boîte, du même mot que la ligne du sujet (`boiteCourte` passe dans `domain/channels`). L'onglet
+Tâches prend son en-tête à barre et « Ajouter une tâche » en première ligne ; une tâche y dit
+son contact. Le cliquet de l'ancien rendu descend de deux fichiers. Vérifié à l'écran : les
+trois onglets, l'état vide des documents, le point de non-lu. « Ajouter une conversation » n'a
+pas pu l'être — la démonstration n'a pas de boîte reliée —, il est tenu par un test.
+
