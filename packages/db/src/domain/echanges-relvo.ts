@@ -50,6 +50,9 @@ export type LecturePourEchange = {
   messagesImported: number;
   subjectsOpened: number;
   requestedAt: Date;
+  /** Ce qu'elle a mis de côté, et quand elle a fini — pour l'historique. */
+  conversationsIgnored?: number;
+  finishedAt?: Date | null;
 };
 
 export type EchangeRelvo = {
@@ -341,4 +344,159 @@ export async function countEchangesEnAttente(db: TenantDb): Promise<number> {
     },
   });
   return compterEchangesEnAttente(rows);
+}
+
+/** Un échange de Relvo TERMINÉ, tel que l'historique le garde (M43.4). */
+export type EchangeRelvoTermine = {
+  cle: string;
+  nature: NatureEchangeRelvo;
+  titre: string;
+  /** Ce qui en est sorti, en une ligne. */
+  resume: string;
+  /** Ses questions, répondues ou écartées, les plus anciennes d'abord. */
+  passees: string[];
+  /** La lecture qu'il suivait, avec ce qu'elle a compté. */
+  lecture: {
+    id: string;
+    status: string;
+    messagesImported: number;
+    subjectsOpened: number;
+    conversationsIgnored: number;
+  } | null;
+  subjectId: string | null;
+  /** Quand il s'est terminé, ISO 8601 : sa dernière réponse, ou la fin de sa lecture. */
+  finLe: string;
+};
+
+/** Ce qu'une lecture finie a donné, en une ligne. */
+export function resumeDeLecture(l: {
+  subjectsOpened: number;
+  conversationsIgnored: number;
+}): string {
+  const morceaux = [
+    l.subjectsOpened > 0
+      ? pluriel(l.subjectsOpened, "sujet ouvert", "sujets ouverts")
+      : null,
+    l.conversationsIgnored > 0
+      ? pluriel(
+          l.conversationsIgnored,
+          "conversation ignorée",
+          "conversations ignorées",
+        )
+      : null,
+  ].filter(Boolean);
+  return morceaux.length > 0 ? morceaux.join(", ") : "Rien à ouvrir";
+}
+
+/** Le nom d'un échange terminé : son origine, comme quand il attendait. */
+function titreDuTermine(
+  cle: string,
+  nature: NatureEchangeRelvo,
+  qs: QuestionPourEchange[],
+  boites: Record<string, string> | undefined,
+): string {
+  switch (nature) {
+    case "prise-en-main":
+      return "Prise en main";
+    case "dossiers":
+      return "Des dossiers pour votre courrier";
+    case "releve":
+      return "Ce que j'ai mis de côté";
+    case "lecture":
+      return "Lecture de votre boîte";
+    case "migration": {
+      const adresse = boites?.[cle.slice("boite:".length)];
+      return adresse ? `Votre boîte ${adresse}` : "Votre boîte e-mail";
+    }
+    default:
+      return (
+        qs.find((q) => q.subjectTitle)?.subjectTitle ??
+        titreDeQuestion(qs[0]?.text ?? "Une question de Relvo")
+      );
+  }
+}
+
+/**
+ * Les échanges de Relvo TERMINÉS (M43.4) — ceux que `regrouperEchangesRelvo`
+ * ne montre plus : plus aucune question ouverte, plus de lecture qui tourne.
+ * Terminé, un échange rejoint l'historique, avec ce qui en est sorti : ce
+ * qu'une lecture a compté, ou le nombre de réponses notées. Les plus récents
+ * d'abord. Rien n'est persisté pour cela : la question et la lecture sont
+ * l'état, c'est leur vue qui se regroupe.
+ */
+export function echangesTerminesDeRelvo(input: {
+  questions: QuestionPourEchange[];
+  lectures: LecturePourEchange[];
+  boites?: Record<string, string>;
+}): EchangeRelvoTermine[] {
+  const questionsParCle = new Map<string, QuestionPourEchange[]>();
+  const triees = [...input.questions].sort(
+    (a, b) => a.askedAt.getTime() - b.askedAt.getTime(),
+  );
+  for (const q of triees) {
+    const cle = cleDeLaQuestion(q);
+    questionsParCle.set(cle, [...(questionsParCle.get(cle) ?? []), q]);
+  }
+
+  const termines: EchangeRelvoTermine[] = [];
+  const dernierTemps = (qs: QuestionPourEchange[]) =>
+    Math.max(...qs.map((q) => (q.answeredAt ?? q.askedAt).getTime()));
+
+  const lectures = new Set<string>();
+  for (const l of input.lectures) {
+    const cle = `lecture:${l.id}`;
+    lectures.add(cle);
+    const qs = questionsParCle.get(cle) ?? [];
+    if (l.status === "pending" || l.status === "running") continue;
+    if (qs.some((q) => q.status === "open")) continue;
+    const fin = Math.max(
+      (l.finishedAt ?? l.requestedAt).getTime(),
+      qs.length > 0 ? dernierTemps(qs) : 0,
+    );
+    const compte = {
+      subjectsOpened: l.subjectsOpened,
+      conversationsIgnored: l.conversationsIgnored ?? 0,
+    };
+    termines.push({
+      cle,
+      nature: "lecture",
+      titre: l.channelName
+        ? `Lecture de ${l.channelName}`
+        : "Lecture de votre boîte",
+      resume: resumeDeLecture(compte),
+      passees: qs.map((q) => q.id),
+      lecture: {
+        id: l.id,
+        status: l.status,
+        messagesImported: l.messagesImported,
+        ...compte,
+      },
+      subjectId: null,
+      finLe: new Date(fin).toISOString(),
+    });
+  }
+
+  for (const [cle, qs] of questionsParCle) {
+    if (lectures.has(cle)) continue;
+    if (qs.some((q) => q.status === "open")) continue;
+    const nature = natureDeLaCle(cle);
+    const repondues = qs.filter(
+      (q) => q.status === QuestionStatus.answered,
+    ).length;
+    termines.push({
+      cle,
+      nature,
+      titre: titreDuTermine(cle, nature, qs, input.boites),
+      resume:
+        repondues > 0
+          ? pluriel(repondues, "réponse notée", "réponses notées")
+          : "Sans réponse",
+      passees: qs.map((q) => q.id),
+      lecture: null,
+      subjectId: nature === "sujet" ? cle.slice("sujet:".length) : null,
+      finLe: new Date(dernierTemps(qs)).toISOString(),
+    });
+  }
+
+  return termines.sort((a, b) => b.finLe.localeCompare(a.finLe));
 }

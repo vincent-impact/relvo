@@ -225,6 +225,13 @@ faire. La **carte vivante** d'une lecture est de la même matière : où elle en
 tant qu'elle tourne, la barre quand le total est connu, trois chiffres sur des tuiles blanches.
 Terminé, l'échange rend la page d'où l'on vient par une pilule de verre qui la nomme.
 
+**L'historique est une liste de verre** sous la ligne « Nouvel échange », en pointillé comme
+toute première ligne qui ajoute : un échange y tient en une ligne — son nom, ce qui en est sorti
+dessous, quand à droite —, la même que sous « Derniers échanges ». **Relu, un échange montre
+d'abord ses résultats** : une carte de verre en tête, « Ce qui en est sorti », une ligne par
+chose faite — la coche, ce qui a changé, une pilule « Voir » —, puis le fil. Sans résultat, pas
+de carte.
+
 ## La première connexion : le ciel plein, puis le bloc de Relvo
 
 Un compte qui n'a jamais vu les diapositives ne voit pas le cadre : le groupe `(app)` l'envoie

@@ -7,17 +7,16 @@ import { X } from "lucide-react";
 import { MobileFrame } from "@/components/layout/mobile-frame";
 import { RelvoFil } from "@/components/relvo-chat/relvo-fil";
 import { InvitationNotifications } from "@/components/relvo-chat/invitation-notifications";
-import {
-  PortailAccueil,
-  type DernierEchange,
-} from "@/components/relvo-chat/portail-accueil";
+import { CeQuiEnEstSorti } from "@/components/relvo-chat/ce-qui-en-est-sorti";
+import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { PortailAccueil } from "@/components/relvo-chat/portail-accueil";
 import { PortailEntete } from "@/components/relvo-chat/portail-entete";
 import {
   DemandesRepliees,
   RelvoVousDemande,
 } from "@/components/relvo-chat/relvo-demande";
 import { SaisieRelvo } from "@/components/relvo-chat/saisie-relvo";
-import type { LigneDeDemande } from "@/lib/relvo-portail";
+import type { EchangeDeLHistorique, LigneDeDemande } from "@/lib/relvo-portail";
 import type { RelvoUIMessage } from "@/server/ia/echange/outils";
 import type { EchangePourLEcran } from "@/server/echanges";
 
@@ -46,6 +45,11 @@ import type { EchangePourLEcran } from "@/server/echanges";
 // en donne une ligne chacun, en tête de l'échange vide ; dès qu'on lui parle,
 // elles se replient en une seule, épinglée sous l'en-tête — jamais dans le fil
 // (`relvo-demande.tsx`).
+//
+// UN ÉCHANGE RELU (M43.4, planche `R-Relu`) — rouvert depuis l'historique ou
+// les derniers échanges : c'est un écran poussé, avec la flèche, son intitulé
+// et, dessous, quand et ce qui en est sorti ; il montre D'ABORD ses résultats
+// (`CeQuiEnEstSorti`), puis son fil. La saisie reste : on peut le reprendre.
 
 export function RelvoChatShell({
   echange,
@@ -71,6 +75,7 @@ function RelvoSession({
   dicte = null,
   demandes = [],
   clePublique = null,
+  relu = null,
 }: {
   initial: EchangePourLEcran;
   backHref: string;
@@ -81,7 +86,7 @@ function RelvoSession({
   /** Des phrases qu'on lui dirait, d'après la page d'où l'on vient. */
   suggestions: string[];
   /** Les derniers échanges, à rouvrir depuis l'échange vide. */
-  derniers?: DernierEchange[];
+  derniers?: EchangeDeLHistorique[];
   /** Premier tour proposé (une suggestion de l'accueil) : pré-rempli, jamais envoyé seul. */
   initialText?: string;
   /** Une dictée depuis le disque du dock (M22.8) : ENVOYÉE en premier tour, sans relecture. */
@@ -90,6 +95,8 @@ function RelvoSession({
   demandes?: LigneDeDemande[];
   /** La clé publique VAPID : l'invitation à activer les notifications, quand rien n'attend de réponse. */
   clePublique?: string | null;
+  /** L'échange est RELU : où revenir, et où il en est (« Hier · 2 sujets modifiés »). */
+  relu?: { retour: string; etat: string } | null;
 }) {
   // L'échange ouvert est gardé tel qu'il est arrivé : le serveur peut
   // recalculer la page (un geste annulé invalide ses données) sans que le fil
@@ -146,9 +153,17 @@ function RelvoSession({
 
   return (
     <MobileFrame>
-      <PortailEntete fermer={backHref} />
+      {relu ? (
+        <EchangeEntete
+          retour={relu.retour}
+          titre={initial.titre ?? "Relvo"}
+          etat={relu.etat}
+        />
+      ) : (
+        <PortailEntete fermer={backHref} />
+      )}
       {/* Dès qu'on lui parle, ce que Relvo demande tient en une ligne, ici. */}
-      {!vide ? <DemandesRepliees lignes={demandes} /> : null}
+      {!vide && !relu ? <DemandesRepliees lignes={demandes} /> : null}
 
       <main
         ref={mainRef}
@@ -185,14 +200,18 @@ function RelvoSession({
             />
           </>
         ) : (
-          <RelvoFil
-            echangeId={initial.id}
-            annules={initial.annules}
-            messages={messages}
-            status={status}
-            error={error}
-            onRetry={() => regenerate({ body: { from, general } })}
-          />
+          <div className="flex flex-col gap-4">
+            {/* Relu, un échange montre d'abord ce qui en est sorti. */}
+            {relu ? <CeQuiEnEstSorti resultats={initial.resultats} /> : null}
+            <RelvoFil
+              echangeId={initial.id}
+              annules={initial.annules}
+              messages={messages}
+              status={status}
+              error={error}
+              onRetry={() => regenerate({ body: { from, general } })}
+            />
+          </div>
         )}
       </main>
 

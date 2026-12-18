@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ListeDEchanges } from "@/components/relvo-chat/ligne-d-echange";
+import type { EchangeDeLHistorique } from "@/lib/relvo-portail";
 
 // L'ÉCHANGE VIDE (M43.1, planches `R-Nouveau`, `R-Calme`) — sous ce que Relvo
 // demande : « Que puis-je faire pour vous ? », quelques phrases qu'on lui
@@ -6,22 +8,14 @@ import Link from "next/link";
 // l'envoie ou on la corrige (invariant 28 : jamais de fausses bulles) —, puis
 // les derniers échanges, qu'un appui rouvre, et « Tout voir » pour les autres.
 
-export type DernierEchange = {
-  id: string;
-  titre: string;
-  /** Ce qui en est sorti, en une ligne. */
-  resume: string;
-  /** Quand, au plus court : « 9:40 », « hier ». */
-  quand: string;
-};
-
 export function PortailAccueil({
   suggestions,
   derniers,
   onSuggestion,
 }: {
   suggestions: string[];
-  derniers: DernierEchange[];
+  /** Les derniers échanges — à soi, ou de Relvo et terminés. */
+  derniers: EchangeDeLHistorique[];
   onSuggestion: (texte: string) => void;
 }) {
   return (
@@ -58,27 +52,7 @@ export function PortailAccueil({
               Tout voir
             </Link>
           </div>
-          <div className="mt-1 flex flex-col gap-1.5">
-            {derniers.map((e) => (
-              <Link
-                key={e.id}
-                href={`/relvo?reprendre=${e.id}`}
-                className="verre flex min-h-[58px] items-center gap-3 rounded-(--rayon-ligne) py-[9px] pr-3 pl-3.5 transition-transform duration-(--dur-presse) active:translate-y-px"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] leading-5 font-bold text-encre">
-                    {e.titre}
-                  </span>
-                  <span className="block truncate text-[12px] leading-[17px] text-secondaire">
-                    {e.resume}
-                  </span>
-                </span>
-                <span className="flex-none text-[12px] leading-4 text-secondaire">
-                  {e.quand}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <ListeDEchanges echanges={derniers} className="mt-1" />
         </section>
       ) : null}
     </>

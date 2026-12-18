@@ -1,7 +1,9 @@
 import {
+  echangesTerminesDeRelvo,
   listOpenQuestions,
   regrouperEchangesRelvo,
   type EchangeRelvo,
+  type EchangeRelvoTermine,
   type OpenQuestion,
   type QuestionPourEchange,
   type TenantDb,
@@ -79,32 +81,8 @@ export async function echangesDeRelvo(
     listOpenQuestions(db, { limit: 200 }),
   ]);
 
-  // Les boîtes à migrer : leur adresse nomme l'échange.
-  const canauxAMigrer = questions
-    .map((q) => q.originStep)
-    .filter((s): s is string => Boolean(s?.startsWith("migration-gmail/")))
-    .map((s) => s.slice("migration-gmail/".length));
-  const boites: Record<string, string> = {};
-  if (canauxAMigrer.length > 0) {
-    const rows = await db.channel.findMany({
-      where: { id: { in: canauxAMigrer } },
-      select: { id: true, identifier: true, name: true },
-    });
-    for (const r of rows) boites[r.id] = r.identifier || r.name;
-  }
-
-  const pourEchange: QuestionPourEchange[] = questions.map((q) => ({
-    id: q.id,
-    text: q.text,
-    status: q.status,
-    answer: q.answer,
-    originStep: q.originStep,
-    subjectId: q.subjectId,
-    originSubjectId: q.originSubjectId,
-    subjectTitle: q.subject?.title ?? null,
-    askedAt: q.askedAt,
-    answeredAt: q.answeredAt,
-  }));
+  const boites = await adressesDesBoites(db, questions);
+  const pourEchange = questions.map(pourLeRegroupement);
 
   const echanges = regrouperEchangesRelvo({
     questions: pourEchange,
@@ -171,6 +149,44 @@ export async function echangesDeRelvo(
     }
   }
 
+  return {
+    echanges,
+    ouvertes: new Map(ouvertes.map((q) => [q.id, q])),
+    passees: questionsPassees(questions),
+    cartes,
+  };
+}
+
+type QuestionLue = {
+  id: string;
+  text: string;
+  status: QuestionPourEchange["status"];
+  answer: string | null;
+  originStep: string | null;
+  subjectId: string | null;
+  originSubjectId: string | null;
+  askedAt: Date;
+  answeredAt: Date | null;
+  updatedAt: Date;
+  subject: { title: string } | null;
+};
+
+function pourLeRegroupement(q: QuestionLue): QuestionPourEchange {
+  return {
+    id: q.id,
+    text: q.text,
+    status: q.status,
+    answer: q.answer,
+    originStep: q.originStep,
+    subjectId: q.subjectId,
+    originSubjectId: q.originSubjectId,
+    subjectTitle: q.subject?.title ?? null,
+    askedAt: q.askedAt,
+    answeredAt: q.answeredAt,
+  };
+}
+
+function questionsPassees(questions: QuestionLue[]) {
   const passees = new Map<string, QuestionPassee>();
   for (const q of questions) {
     if (q.status === "open") continue;
@@ -182,13 +198,75 @@ export async function echangesDeRelvo(
       answeredAt: (q.answeredAt ?? q.updatedAt).toISOString(),
     });
   }
+  return passees;
+}
 
-  return {
-    echanges,
-    ouvertes: new Map(ouvertes.map((q) => [q.id, q])),
-    passees,
-    cartes,
-  };
+/** Les boîtes à migrer : leur adresse nomme l'échange. */
+async function adressesDesBoites(
+  db: TenantDb,
+  questions: { originStep: string | null }[],
+): Promise<Record<string, string>> {
+  const canaux = questions
+    .map((q) => q.originStep)
+    .filter((s): s is string => Boolean(s?.startsWith("migration-gmail/")))
+    .map((s) => s.slice("migration-gmail/".length));
+  const boites: Record<string, string> = {};
+  if (canaux.length > 0) {
+    const rows = await db.channel.findMany({
+      where: { id: { in: canaux } },
+      select: { id: true, identifier: true, name: true },
+    });
+    for (const r of rows) boites[r.id] = r.identifier || r.name;
+  }
+  return boites;
+}
+
+/** L'historique relit ce nombre de questions, les plus récentes : au-delà, un échange de Relvo n'y remonte plus. */
+const QUESTIONS_DE_L_HISTORIQUE = 1000;
+const LECTURES_DE_L_HISTORIQUE = 100;
+
+export type HistoriqueDeRelvo = {
+  /** Les échanges de Relvo terminés, les plus récents d'abord. */
+  termines: EchangeRelvoTermine[];
+  passees: Map<string, QuestionPassee>;
+};
+
+/**
+ * LES ÉCHANGES DE RELVO TERMINÉS (M43.4) : ce qui ne l'attend plus rejoint
+ * l'historique, avec ce qui en est sorti. Rien n'est gardé pour cela — les
+ * questions et les lectures sont l'état, le domaine les regroupe
+ * (`echangesTerminesDeRelvo`).
+ */
+export async function historiqueDeRelvo(
+  db: TenantDb,
+): Promise<HistoriqueDeRelvo> {
+  const [questions, lectures] = await Promise.all([
+    db.relvoQuestion.findMany({
+      include: { subject: { select: { title: true } } },
+      orderBy: { askedAt: "desc" },
+      take: QUESTIONS_DE_L_HISTORIQUE,
+    }),
+    db.channelCatchup.findMany({
+      orderBy: { requestedAt: "desc" },
+      take: LECTURES_DE_L_HISTORIQUE,
+      include: { channel: { select: { name: true } } },
+    }),
+  ]);
+  const termines = echangesTerminesDeRelvo({
+    questions: questions.map(pourLeRegroupement),
+    lectures: lectures.map((l) => ({
+      id: l.id,
+      channelName: l.channel.name,
+      status: l.status,
+      messagesImported: l.messagesImported,
+      subjectsOpened: l.subjectsOpened,
+      conversationsIgnored: l.conversationsIgnored,
+      requestedAt: l.requestedAt,
+      finishedAt: l.finishedAt,
+    })),
+    boites: await adressesDesBoites(db, questions),
+  });
+  return { termines, passees: questionsPassees(questions) };
 }
 
 /**

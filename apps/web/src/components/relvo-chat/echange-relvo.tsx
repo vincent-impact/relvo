@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { EchangeRelvo as EchangeRelvoData, OpenQuestion } from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
+import { CeQuiEnEstSorti } from "@/components/relvo-chat/ce-qui-en-est-sorti";
 import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
 import { LectureDeRelvo } from "@/components/relvo-chat/lecture-vivante";
 import {
@@ -37,6 +38,10 @@ import type { QuestionPassee } from "@/server/echanges-relvo";
 // La saisie reste là, toujours : tant qu'une question attend une réponse qui
 // s'écrit, ce qu'on y écrit EST la réponse ; sinon c'est à Relvo qu'on parle,
 // et un échange à soi s'ouvre sur ces mots.
+//
+// TERMINÉ, il rejoint l'historique, et se RELIT ici (M43.4, planche
+// `R-Relu-Lecture`) : ce qui en est sorti d'abord, puis ce que Relvo en dit et
+// ce qui s'y est répondu.
 
 /** La pilule qui mène ailleurs depuis le fil : en verre, comme ce qui se liste. */
 const PILULE_DE_VERRE =
@@ -50,6 +55,7 @@ export function EchangeRelvo({
   lecture,
   sujets,
   sujet,
+  relu = null,
 }: {
   /** L'échange, ou null quand plus rien ne l'attend ici. */
   echange: EchangeRelvoData | null;
@@ -64,6 +70,15 @@ export function EchangeRelvo({
   sujets: SubjectRowData[];
   /** Le sujet dont l'échange parle, pour y mener. */
   sujet: { id: string; title: string } | null;
+  /** L'échange est terminé et relu depuis l'historique. */
+  relu?: {
+    titre: string;
+    /** Quand, et ce qui en est sorti : « Hier · terminée ». */
+    etat: string;
+    resultats: { texte: string; href: string | null }[];
+    /** Ce que Relvo en dit, en tête du fil. */
+    intro: string[];
+  } | null;
 }) {
   const router = useRouter();
   const champ = useRef<HTMLTextAreaElement>(null);
@@ -72,33 +87,43 @@ export function EchangeRelvo({
   });
   // Le nom reste quand l'échange se termine sous les yeux : la dernière
   // réponse donnée, le serveur ne le liste plus.
-  const [titre] = useState(echange?.titre ?? "Relvo");
+  const [titre] = useState(echange?.titre ?? relu?.titre ?? "Relvo");
   const lectureEnCours =
     lecture?.status === "pending" || lecture?.status === "running";
-  const rien = !echange && !q.reponduEn;
+  const rien = !echange && !relu && !q.reponduEn;
   const rang = q.question
     ? ouvertes.findIndex((o) => o.id === q.question?.id)
     : -1;
-  const etat = etatDeLEchange(
-    echange
-      ? {
-          nature: echange.nature,
-          sousTitre: echange.sousTitre,
-          enCours: echange.enCours,
-          ouvertes: ouvertes.length,
-          passees: passees.length,
-          rang: rang === -1 ? null : rang,
-        }
-      : null,
-  );
+  const etat =
+    relu?.etat ??
+    etatDeLEchange(
+      echange
+        ? {
+            nature: echange.nature,
+            sousTitre: echange.sousTitre,
+            enCours: echange.enCours,
+            ouvertes: ouvertes.length,
+            passees: passees.length,
+            rang: rang === -1 ? null : rang,
+          }
+        : null,
+    );
   // Plus rien à faire ici : la page d'où l'on vient est à un appui.
-  const termine = !q.question && !lectureEnCours;
+  const termine = !q.question && !lectureEnCours && !relu;
 
   return (
     <MobileFrame>
       <EchangeEntete retour={backHref} titre={titre} etat={etat} />
       <main className="entre-ecran min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-6">
         <div className="flex flex-col gap-4">
+          {relu ? <CeQuiEnEstSorti resultats={relu.resultats} /> : null}
+          {relu && relu.intro.length > 0 ? (
+            <TourDeRelvo>
+              {relu.intro.map((p) => (
+                <Phrase key={p}>{p}</Phrase>
+              ))}
+            </TourDeRelvo>
+          ) : null}
           {sujet ? (
             <Link href={`/sujets/${sujet.id}`} className={PILULE_DE_VERRE}>
               <span className="truncate">Voir le sujet</span>

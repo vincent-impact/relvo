@@ -1,4 +1,5 @@
 import { jourDecale, jourParis } from "@relvo/db/temps";
+import { urlEchangeRelvo } from "@/lib/echanges-regles";
 
 // LE PORTAIL DE RELVO (M43.1, planches `R-Nouveau`, `R-Calme`, `R-Fil`) — ses
 // règles pures, tenues par `test/relvo-portail.test.ts`. Un seul écran pour
@@ -105,4 +106,62 @@ export function quandLEchange(quand: Date, maintenant: Date): string {
       ? { year: "numeric" }
       : {}),
   });
+}
+
+/** Une ligne de l'historique : un échange à soi, ou un échange de Relvo terminé. */
+export type EchangeDeLHistorique = {
+  cle: string;
+  href: string;
+  titre: string;
+  /** Ce qui en est sorti, en une ligne. */
+  resume: string;
+  /** Quand, au plus court. */
+  quand: string;
+};
+
+/**
+ * L'HISTORIQUE (M43.4) fond les échanges du dirigeant et ceux de Relvo qui
+ * sont terminés, les plus récents d'abord. Un échange à soi se rouvre et se
+ * relit (`?reprendre=`) ; un échange de Relvo se relit à son adresse.
+ */
+export function historiqueFondu(
+  aSoi: readonly {
+    id: string;
+    title: string;
+    summary: string;
+    page: string | null;
+    lastTurnAt: Date;
+  }[],
+  deRelvo: readonly {
+    cle: string;
+    titre: string;
+    resume: string;
+    finLe: string;
+  }[],
+  maintenant: Date,
+  opts: { limite?: number; retour?: "historique" } = {},
+): EchangeDeLHistorique[] {
+  const retour = opts.retour ? `&retour=${opts.retour}` : "";
+  const lignes = [
+    ...aSoi.map((e) => ({
+      le: e.lastTurnAt,
+      cle: e.id,
+      href: `/relvo?reprendre=${encodeURIComponent(e.id)}${e.page ? `&from=${encodeURIComponent(e.page)}` : ""}${retour}`,
+      titre: e.title,
+      resume: e.summary,
+    })),
+    ...deRelvo.map((e) => ({
+      le: new Date(e.finLe),
+      cle: e.cle,
+      href: urlEchangeRelvo(
+        e.cle,
+        opts.retour ? "/relvo/historique" : "/relvo",
+      ),
+      titre: e.titre,
+      resume: e.resume,
+    })),
+  ].sort((a, b) => b.le.getTime() - a.le.getTime());
+  return (opts.limite ? lignes.slice(0, opts.limite) : lignes).map(
+    ({ le, ...ligne }) => ({ ...ligne, quand: quandLEchange(le, maintenant) }),
+  );
 }

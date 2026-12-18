@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   cleDeLaQuestion,
   compterEchangesEnAttente,
+  echangesTerminesDeRelvo,
   ETAPES,
   etapeDeMigration,
   regrouperEchangesRelvo,
+  resumeDeLecture,
   titreDeQuestion,
   type QuestionPourEchange,
 } from "../src/index";
@@ -249,5 +251,183 @@ describe("regrouper les échanges de Relvo", () => {
       "Narbonne est-il une franchise ?",
     );
     expect(titreDeQuestion("a ".repeat(60).trim(), 20)).toMatch(/…$/);
+  });
+});
+
+describe("terminé, un échange de Relvo rejoint l'historique", () => {
+  const repondue = (id: string, min: number, extra = {}) =>
+    q({
+      id,
+      text: `Question ${id} ?`,
+      status: "answered",
+      answer: "Oui",
+      askedAt: plus(min),
+      answeredAt: plus(min + 1),
+      ...extra,
+    });
+
+  it("un échange où une question attend encore n'y est pas", () => {
+    const termines = echangesTerminesDeRelvo({
+      questions: [
+        repondue("metier", 0, { originStep: ETAPES.secteurs }),
+        q({
+          id: "regle",
+          text: "Une règle ?",
+          originStep: ETAPES.premiereInstruction,
+        }),
+      ],
+      lectures: [],
+    });
+    expect(termines).toEqual([]);
+  });
+
+  it("la prise en main répondue dit combien de réponses sont notées", () => {
+    const [prise] = echangesTerminesDeRelvo({
+      questions: [
+        repondue("metier", 0, { originStep: ETAPES.secteurs }),
+        repondue("regle", 10, { originStep: ETAPES.premiereInstruction }),
+        q({
+          id: "boite",
+          text: "Une boîte ?",
+          originStep: ETAPES.premiereBoite,
+          status: "dismissed",
+          askedAt: plus(20),
+        }),
+      ],
+      lectures: [],
+    });
+    expect(prise!.cle).toBe("prise-en-main");
+    expect(prise!.titre).toBe("Prise en main");
+    expect(prise!.resume).toBe("2 réponses notées");
+    expect(prise!.passees).toEqual(["metier", "regle", "boite"]);
+    // sa fin : la dernière chose qui s'y est passée
+    expect(prise!.finLe).toBe(plus(20).toISOString());
+  });
+
+  it("une question écartée sans réponse le dit", () => {
+    const [seule] = echangesTerminesDeRelvo({
+      questions: [
+        q({
+          id: "x",
+          text: "Narbonne est-il une franchise ?",
+          status: "dismissed",
+        }),
+      ],
+      lectures: [],
+    });
+    expect(seule!.cle).toBe("question:x");
+    expect(seule!.titre).toBe("Narbonne est-il une franchise ?");
+    expect(seule!.resume).toBe("Sans réponse");
+  });
+
+  it("l'échange d'un sujet garde le nom du sujet", () => {
+    const [sujet] = echangesTerminesDeRelvo({
+      questions: [
+        repondue("a", 0, { subjectId: "s1", subjectTitle: "Devis Kiloutou" }),
+      ],
+      lectures: [],
+    });
+    expect(sujet!.cle).toBe("sujet:s1");
+    expect(sujet!.titre).toBe("Devis Kiloutou");
+    expect(sujet!.subjectId).toBe("s1");
+    expect(sujet!.resume).toBe("1 réponse notée");
+  });
+
+  it("une lecture finie dit ce qu'elle a compté ; une lecture qui tourne n'y est pas", () => {
+    const termines = echangesTerminesDeRelvo({
+      questions: [
+        repondue("fin", 100, {
+          originStep: `${ETAPES.finDeLecture}/catchup-1`,
+        }),
+      ],
+      lectures: [
+        {
+          id: "catchup-1",
+          channelName: "compta@atelier.fr",
+          status: "done",
+          messagesImported: 96,
+          subjectsOpened: 4,
+          conversationsIgnored: 12,
+          requestedAt: t0,
+          finishedAt: plus(60),
+        },
+        {
+          id: "catchup-2",
+          channelName: "rh@atelier.fr",
+          status: "running",
+          messagesImported: 10,
+          subjectsOpened: 1,
+          requestedAt: plus(5),
+        },
+      ],
+    });
+    expect(termines.map((e) => e.cle)).toEqual(["lecture:catchup-1"]);
+    const lecture = termines[0]!;
+    expect(lecture.titre).toBe("Lecture de compta@atelier.fr");
+    expect(lecture.resume).toBe("4 sujets ouverts, 12 conversations ignorées");
+    expect(lecture.lecture).toMatchObject({
+      id: "catchup-1",
+      messagesImported: 96,
+      subjectsOpened: 4,
+      conversationsIgnored: 12,
+    });
+    expect(lecture.passees).toEqual(["fin"]);
+    // la réponse à sa question de fin est venue après la fin de la lecture
+    expect(lecture.finLe).toBe(plus(101).toISOString());
+  });
+
+  it("une lecture finie dont la question attend reste un échange vivant", () => {
+    const entree = {
+      questions: [
+        q({
+          id: "fin",
+          text: "Ça ressemble ?",
+          originStep: `${ETAPES.finDeLecture}/catchup-1`,
+        }),
+      ],
+      lectures: [
+        {
+          id: "catchup-1",
+          channelName: "boîte",
+          status: "done",
+          messagesImported: 10,
+          subjectsOpened: 2,
+          requestedAt: t0,
+          finishedAt: plus(30),
+        },
+      ],
+    };
+    expect(echangesTerminesDeRelvo(entree)).toEqual([]);
+    expect(regrouperEchangesRelvo(entree).map((e) => e.cle)).toEqual([
+      "lecture:catchup-1",
+    ]);
+  });
+
+  it("le résumé d'une lecture s'accorde, et dit quand il n'y avait rien", () => {
+    expect(
+      resumeDeLecture({ subjectsOpened: 1, conversationsIgnored: 1 }),
+    ).toBe("1 sujet ouvert, 1 conversation ignorée");
+    expect(
+      resumeDeLecture({ subjectsOpened: 0, conversationsIgnored: 3 }),
+    ).toBe("3 conversations ignorées");
+    expect(
+      resumeDeLecture({ subjectsOpened: 0, conversationsIgnored: 0 }),
+    ).toBe("Rien à ouvrir");
+  });
+
+  it("les plus récents d'abord", () => {
+    const termines = echangesTerminesDeRelvo({
+      questions: [
+        repondue("vieux", 0),
+        repondue("recent", 500),
+        repondue("milieu", 100, { originStep: ETAPES.secteurs }),
+      ],
+      lectures: [],
+    });
+    expect(termines.map((e) => e.cle)).toEqual([
+      "question:recent",
+      "prise-en-main",
+      "question:vieux",
+    ]);
   });
 });

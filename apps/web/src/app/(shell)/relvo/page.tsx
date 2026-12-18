@@ -6,10 +6,16 @@ import { ErreurDeConnexion } from "@/components/settings/erreur-de-connexion";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { getTenantDb, requireAccountId } from "@/server/auth-context";
 import { listerEchanges } from "@relvo/db";
-import { demandesDuPortail, echangesDeRelvo } from "@/server/echanges-relvo";
+import {
+  demandesDuPortail,
+  echangesDeRelvo,
+  historiqueDeRelvo,
+} from "@/server/echanges-relvo";
 import { echangeAOuvrir } from "@/server/echanges";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
+import { etatDuRelu } from "@/lib/echange-relvo";
 import {
+  historiqueFondu,
   mesureDuPortail,
   quandLEchange,
   suggestionsGenerales,
@@ -43,6 +49,7 @@ export default async function ConversationPage({
     dicte?: string;
     nouveau?: string;
     reprendre?: string;
+    retour?: string;
     connected?: string;
     erreur?: string;
   }>;
@@ -55,7 +62,7 @@ export default async function ConversationPage({
   // l'historique (M43.3) — le serveur dit lequel ouvrir. `connected` : le retour de la
   // page du fournisseur, la boîte confiée à la dernière étape de la prise en
   // main — la lecture se suit dans SON échange.
-  const { from, q, dicte, nouveau, reprendre, connected, erreur } =
+  const { from, q, dicte, nouveau, reprendre, retour, connected, erreur } =
     await searchParams;
   const backHref = from && from !== "/relvo" ? from : "/";
   const accountId = await requireAccountId();
@@ -107,9 +114,9 @@ export default async function ConversationPage({
   const demandes = demandesDuPortail(tout);
   const mesure = mesureDuPortail(demandes.length);
   const maintenant = new Date();
-  const [enCours, derniers] =
+  const [enCours, aSoi, deRelvo] =
     echange.messages.length > 0
-      ? [null, []]
+      ? [null, [], null]
       : await Promise.all([
           prompts
             ? null
@@ -119,7 +126,29 @@ export default async function ConversationPage({
                 select: { title: true },
               }),
           listerEchanges(db, { limit: mesure.derniers }),
+          historiqueDeRelvo(db),
         ]);
+  // Un échange de Relvo qui se montre encore en tête n'est pas un échange passé.
+  const enTete = new Set(tout.echanges.map((e) => e.cle));
+  const derniers = historiqueFondu(
+    aSoi,
+    (deRelvo?.termines ?? []).filter((e) => !enTete.has(e.cle)),
+    maintenant,
+    { limite: mesure.derniers },
+  );
+
+  // Rouvert depuis l'historique ou les derniers échanges, un échange est RELU :
+  // un écran poussé, qui dit quand et ce qui en est sorti.
+  const relu =
+    reprise && echange.dernierTourLe
+      ? {
+          retour: retour === "historique" ? "/relvo/historique" : "/relvo",
+          etat: etatDuRelu(
+            quandLEchange(new Date(echange.dernierTourLe), maintenant),
+            echange.resume ?? "Rien de modifié",
+          ),
+        }
+      : null;
   const suggestions = (
     prompts ?? suggestionsGenerales(enCours?.title ?? null)
   ).slice(0, mesure.suggestions);
@@ -133,12 +162,8 @@ export default async function ConversationPage({
         from={from ?? null}
         contextLabel={contextLabel}
         suggestions={suggestions}
-        derniers={derniers.map((e) => ({
-          id: e.id,
-          titre: e.title,
-          resume: e.summary,
-          quand: quandLEchange(e.lastTurnAt, maintenant),
-        }))}
+        derniers={derniers}
+        relu={relu}
         initialText={texte}
         dicte={dictee}
         demandes={demandes}

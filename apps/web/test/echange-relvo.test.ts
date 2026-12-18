@@ -223,11 +223,13 @@ describe("un échange de Relvo — son terme", () => {
     expect(motDuRetour("/conversations")).toBe("Revenir aux conversations");
     expect(motDuRetour("/sujets/abc")).toBe("Revenir");
     const ecran = lire("src/components/relvo-chat/echange-relvo.tsx");
-    expect(ecran).toContain("const termine = !q.question && !lectureEnCours;");
+    expect(ecran).toContain(
+      "const termine = !q.question && !lectureEnCours && !relu;",
+    );
     expect(ecran).toContain("{motDuRetour(backHref)}");
     // le nom reste quand la dernière réponse le fait sortir de la liste
     expect(ecran).toContain(
-      'const [titre] = useState(echange?.titre ?? "Relvo");',
+      'const [titre] = useState(echange?.titre ?? relu?.titre ?? "Relvo");',
     );
   });
 });

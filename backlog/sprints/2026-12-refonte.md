@@ -954,3 +954,15 @@ page d'où l'on vient, nommée. La lecture d'une boîte est une carte vivante ne
 (`recipient-composer.tsx`), `prise-en-main.tsx` et le formulaire à cocher d'avant sont supprimés ;
 `EtapeFormulaire` et `CarteVivante` ne servent plus qu'aux écrans pas encore reconstruits. Vérifié
 en local sur la prise en main ; la lecture, que la base locale n'a pas, par le rendu en test.
+
+### 2026-12-18 — M43.4 : relire un échange
+
+L'historique garde désormais **tout** échange : ceux du dirigeant (M43.3) et ceux de Relvo une
+fois terminés, que le domaine regroupe sans rien persister de plus (`echangesTerminesDeRelvo`) —
+une lecture finie dit ce qu'elle a compté, des questions répondues combien de réponses sont
+notées. La page suit `R-Historique` : « Nouvel échange » en pointillé, puis des lignes de verre,
+les mêmes que sous « Derniers échanges » du portail, qui mêle maintenant les deux. Un échange
+relu est un écran poussé (`R-Relu`, `R-Relu-Lecture`) : son nom, quand et ce qui en est sorti
+dessous, puis la carte « Ce qui en est sorti » avant le fil. Vérifié en local : l'historique, et
+un échange relu après un vrai tour qui passe un sujet en urgent ; l'échange de Relvo terminé, que
+la base locale n'a pas, par les tests du domaine et du rendu.

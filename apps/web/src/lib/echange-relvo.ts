@@ -63,3 +63,51 @@ export function motDeLecture(status: string): string {
       return "Lecture interrompue";
   }
 }
+
+/** Où en est un échange RELU, sous son nom : quand, et ce qui en est sorti. */
+export function etatDuRelu(quand: string, quoi: string): string {
+  return `${quand.charAt(0).toUpperCase()}${quand.slice(1)} · ${quoi}`;
+}
+
+/**
+ * Ce qu'une lecture finie a donné, ligne par ligne, avec la page où le voir —
+ * en tête de l'échange relu (« Ce qui en est sorti »).
+ */
+export function resultatsDeLecture(l: {
+  subjectsOpened: number;
+  conversationsIgnored: number;
+}): { texte: string; href: string | null }[] {
+  return [
+    ...(l.subjectsOpened > 0
+      ? [
+          {
+            texte: `${l.subjectsOpened} ${l.subjectsOpened > 1 ? "sujets ouverts" : "sujet ouvert"}`,
+            href: "/fil",
+          },
+        ]
+      : []),
+    ...(l.conversationsIgnored > 0
+      ? [
+          {
+            texte: `${l.conversationsIgnored} ${l.conversationsIgnored > 1 ? "conversations ignorées" : "conversation ignorée"}`,
+            href: "/conversations?filtre=ignorees",
+          },
+        ]
+      : []),
+  ];
+}
+
+/** Ce que Relvo dit d'une lecture finie qu'on relit. */
+export function finDeLecture(l: {
+  titre: string;
+  messagesImported: number;
+  questions: number;
+}): string[] {
+  const boite = l.titre.replace(/^Lecture de /, "");
+  return [
+    `J’ai fini de lire ${boite} : ${l.messagesImported} ${l.messagesImported > 1 ? "messages" : "message"} sur les deux dernières semaines.`,
+    ...(l.questions === 0
+      ? ["Je n’avais aucune question sur cette boîte."]
+      : []),
+  ];
+}

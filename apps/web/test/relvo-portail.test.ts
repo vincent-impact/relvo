@@ -239,7 +239,9 @@ describe("le portail — dès qu'on lui parle, une seule ligne", () => {
 
   it("l'écran la pose sous l'en-tête, hors du fil, et seulement quand on a parlé", () => {
     const ecran = lire("src/components/relvo-chat/relvo-chat-shell.tsx");
-    expect(ecran).toContain("{!vide ? <DemandesRepliees lignes={demandes} />");
+    expect(ecran).toContain(
+      "{!vide && !relu ? <DemandesRepliees lignes={demandes} />",
+    );
     expect(ecran.indexOf("<DemandesRepliees")).toBeLessThan(
       ecran.indexOf("<main"),
     );
@@ -273,7 +275,8 @@ describe("le portail — son en-tête et son échange vide", () => {
         suggestions: ["Qu’ai-je à faire aujourd’hui ?"],
         derniers: [
           {
-            id: "e1",
+            cle: "e1",
+            href: "/relvo?reprendre=e1",
             titre: "Passe Ouverture Nîmes en urgent",
             resume: "2 sujets modifiés",
             quand: "hier",

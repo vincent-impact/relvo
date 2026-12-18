@@ -9,7 +9,14 @@ import { getTenantDb, requireAccountId } from "@/server/auth-context";
 import {
   CLE_LECTURE_EN_ATTENTE,
   echangesDeRelvo,
+  historiqueDeRelvo,
 } from "@/server/echanges-relvo";
+import {
+  etatDuRelu,
+  finDeLecture,
+  resultatsDeLecture,
+} from "@/lib/echange-relvo";
+import { quandLEchange } from "@/lib/relvo-portail";
 import { relancerLignesEnPanne } from "@/server/ia/pipeline/rattrapage";
 import { estEnPanne } from "@/server/ia/pipeline/rattrapage-regles";
 
@@ -17,6 +24,8 @@ import { estEnPanne } from "@/server/ia/pipeline/rattrapage-regles";
 // par sa clé — `prise-en-main`, `lecture:<id>`, `sujet:<id>`, `dossiers`,
 // `boite:<canal>`, `question:<id>`. La notification, la ligne de l'accueil et
 // la tête de l'échange vide mènent ici. `from` garde la page d'origine.
+// Terminé, l'échange n'attend plus rien : l'historique y mène, et il se RELIT
+// (M43.4) — ce qui en est sorti d'abord.
 
 /** Sujets montrés sous la carte d'une lecture ; « Tous les sujets » pour le reste. */
 const AFFAIRES_DU_MOMENT = 5;
@@ -40,11 +49,15 @@ export default async function EchangeRelvoPage({
   const tout = await echangesDeRelvo(db);
   const echange = tout.echanges.find((e) => e.cle === cle) ?? null;
 
+  // Plus rien ne l'attend : c'est dans l'historique qu'on le retrouve.
+  const passe = echange ? null : await historiqueDeRelvo(db);
+  const termine = passe?.termines.find((e) => e.cle === cle) ?? null;
+
   const ouvertes = (echange?.ouvertes ?? [])
     .map((id) => tout.ouvertes.get(id))
     .filter((q): q is NonNullable<typeof q> => q != null);
-  const passees = (echange?.passees ?? [])
-    .map((id) => tout.passees.get(id))
+  const passees = (echange?.passees ?? termine?.passees ?? [])
+    .map((id) => tout.passees.get(id) ?? passe?.passees.get(id))
     .filter((q): q is NonNullable<typeof q> => q != null);
 
   const lecture = echange?.lectureId
@@ -71,9 +84,10 @@ export default async function EchangeRelvoPage({
     }
   }
 
-  const sujet = echange?.subjectId
+  const sujetId = echange?.subjectId ?? termine?.subjectId ?? null;
+  const sujet = sujetId
     ? await db.subject.findFirst({
-        where: { id: echange.subjectId },
+        where: { id: sujetId },
         select: { id: true, title: true },
       })
     : null;
@@ -87,6 +101,27 @@ export default async function EchangeRelvoPage({
       lecture={lecture}
       sujets={sujets}
       sujet={sujet}
+      relu={
+        termine
+          ? {
+              titre: termine.titre,
+              etat: etatDuRelu(
+                quandLEchange(new Date(termine.finLe), new Date()),
+                termine.lecture ? "terminée" : termine.resume,
+              ),
+              resultats: termine.lecture
+                ? resultatsDeLecture(termine.lecture)
+                : [],
+              intro: termine.lecture
+                ? finDeLecture({
+                    titre: termine.titre,
+                    messagesImported: termine.lecture.messagesImported,
+                    questions: termine.passees.length,
+                  })
+                : [],
+            }
+          : null
+      }
     />
   );
 }
