@@ -95,11 +95,12 @@ const nextConfig: NextConfig = {
         destination: "/conversations",
         permanent: true,
       },
-      // La page Dossiers est devenue une VUE de la page Sujets (M28) ; la fiche
-      // d'un dossier (`/memoire/[id]`) reste.
+      // La page Dossiers n'existe plus, ni la vue qui l'avait remplacée
+      // (M28, M39.1) : ses liens retombent sur Sujets ; la fiche d'un dossier
+      // (`/memoire/[id]`) reste.
       {
         source: "/:page(memoire|dossiers)",
-        destination: "/fil?vue=dossiers",
+        destination: "/fil",
         permanent: true,
       },
       { source: "/dossiers/:id", destination: "/memoire/:id", permanent: true },

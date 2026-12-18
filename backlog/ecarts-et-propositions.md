@@ -3074,6 +3074,22 @@ ne porte que ce qui est retenu.
 - **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
   pictogramme change quand la planche de son écran le montre autrement.
 
+### La tâche et l'accueil : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M38 (« Tes choix me
+vont »). Les écarts de construction de M38 valent décision :
+
+- **L'accueil ne montre plus** les dernières nouvelles, l'activité sur sept jours, « en attente
+  de vous », la lecture du courrier ni l'invitation aux notifications. Leurs calculs restent en
+  place sans lecteur — **les retirer ou les reloger reste à dire**.
+- **La notification du matin** compte les réponses attendues et les décisions à prendre par
+  tâche, d'après l'action de sa ligne ; elle n'annonce pas « À faire » ; elle garde l'urgence.
+- **Les invariants** n° 34 et 15 sont périmés, remplacés par les n° 43 et 44 ; le n° 36 est
+  corrigé en place.
+- **« En retard »** se replie à trente et ne se glisse pas ; **le calendrier** garde le même
+  jour quand la semaine glisse, et le mois replié se rouvre par sa poignée ; depuis
+  **« À faire »**, la semaine montrée est celle d'aujourd'hui et « Annuler » retire la date.
+
 ### Les activités : le rangement, les connaissances, la palette — quatre réponses
 
 **`tranché`** par le dirigeant · Le 2026-12-17, au compte rendu de l'épique M36.

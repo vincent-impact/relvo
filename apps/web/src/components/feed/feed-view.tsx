@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { SujetsArbre } from "@/components/feed/sujets-arbre";
 import {
   SubjectKpiTabs,
   type SubjectTab,
@@ -14,7 +13,6 @@ import {
   SubjectRow,
   type SubjectRowData,
 } from "@/components/shared/subject-row";
-import type { FolderChip } from "@/server/cached";
 import { ListPanel } from "@/components/shared/list-panel";
 import {
   RELVO_LINK,
@@ -22,12 +20,11 @@ import {
   RelvoSentence,
 } from "@/components/shared/relvo-block";
 
-// La page Sujets (client) — UNE page, DEUX VUES (M28.1) sur la même matière :
-// « Sujets », la liste à plat ; « Dossiers », l'arbre complet (`SujetsArbre`).
-// Dans les deux, un sujet se valide ou se ferme d'un balayage. La carte KPI est
-// une BARRE D'ONGLETS chiffrée par STATUT (Ouverts · Validés · Fermés) qui
-// agit sur les deux vues de la même façon. Tout est instantané côté client
-// sur les lignes déjà chargées — toutes : rien n'est coupé.
+// La page Sujets (client) — UNE SEULE VUE, la liste (M39.1). Un sujet se
+// termine ou part à la corbeille d'un balayage. La carte KPI est une BARRE
+// D'ONGLETS chiffrée par STATUT (En cours · Terminés · Corbeille). Tout est
+// instantané côté client sur les lignes déjà chargées — toutes : rien n'est
+// coupé.
 //
 // Onglets = un seul axe, le statut (2026-07-24) : « Urgents » et « Nouveaux » ont
 // été retirés (marqueurs, pas des états — déjà distingués dans la liste des
@@ -55,25 +52,15 @@ function initialTab(params: URLSearchParams): SubjectTab {
   return "ouverts";
 }
 
-export type VueSujets = "sujets" | "dossiers";
-
 export function FeedView({
-  vue,
   ouverts,
   valides,
   fermes,
-  folders,
-  profondeurMax,
   hasChannels = true,
 }: {
-  /** La vue choisie dans le ciel : la liste à plat, ou l'arbre. */
-  vue: VueSujets;
   ouverts: SubjectRowData[];
   valides: SubjectRowData[];
   fermes: SubjectRowData[];
-  folders: FolderChip[];
-  /** La profondeur bornée de l'arbre des dossiers (domaine). */
-  profondeurMax: number;
   /** Aucune boîte reliée : l'état vide mène à Canaux. */
   hasChannels?: boolean;
 }) {
@@ -125,9 +112,7 @@ export function FeedView({
 
       <div className="pt-3" />
 
-      {base.length === 0 &&
-      tab === "ouverts" &&
-      (vue === "sujets" || folders.length === 0) ? (
+      {base.length === 0 && tab === "ouverts" ? (
         // Rien d'ouvert : Relvo dit ce qu'il fera, et par où commencer. Le
         // « + » reste la porte de l'utilisateur, le bloc ne l'enferme pas.
         <RelvoBlock className="mx-4">
@@ -150,20 +135,7 @@ export function FeedView({
         </p>
       ) : null}
 
-      {vue === "dossiers" ? (
-        // L'arbre reste monté même vide : c'est lui qui porte « Nouveau
-        // dossier » et la feuille de création que le « + » du ciel ouvre.
-        <div className={base.length === 0 ? "pt-3" : undefined}>
-          <SujetsArbre
-            folders={folders}
-            rows={base.map(({ row }) => row)}
-            ouverts={tab === "ouverts"}
-            profondeurMax={profondeurMax}
-          />
-        </div>
-      ) : base.length > 0 ? (
-        <ListPanel>{base.map(renderRow)}</ListPanel>
-      ) : null}
+      {base.length > 0 ? <ListPanel>{base.map(renderRow)}</ListPanel> : null}
     </>
   );
 }

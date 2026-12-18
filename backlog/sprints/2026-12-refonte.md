@@ -536,3 +536,12 @@ mots, et la consigne de l'échange dit la tâche comme l'écran — une activit�
 nommée « Répondre », « Décider » ou « Ouvrir le message ». Six tests du domaine, deux de
 l'application. Le banc `eval:echange` reste à rejouer avant la mise en production.
 
+### 2026-12-18 — Compte rendu de M38, puis M39.1 : une seule vue
+
+Le dirigeant valide les choix de M38 (« Tes choix me vont ») — enregistré dans `ecarts`. M39
+commence : la page Sujets n'a plus qu'une vue, la liste. L'arbre des dossiers, son
+glisser-déposer, l'ajout en fin de branche et l'interrupteur du ciel sont retirés, avec leurs
+règles (`lib/arbre-depot.ts`) ; `/dossiers` et `/memoire` retombent sur Sujets. Dans M39, les
+trois cases (M39.3) se construisent avant les pastilles d'activité (M39.2) : elles portent la
+page au nouveau rendu, où les pastilles se posent.
+

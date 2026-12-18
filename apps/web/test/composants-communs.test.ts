@@ -277,7 +277,7 @@ describe("la ligne « Ajouter »", () => {
     // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
     expect(
       porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
-    ).toHaveLength(10);
+    ).toHaveLength(9);
   });
 });
 

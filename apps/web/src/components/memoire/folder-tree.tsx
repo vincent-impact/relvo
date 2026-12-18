@@ -15,9 +15,7 @@ import type { CachedFolderRow } from "@/server/cached";
 // de frappe de 44 px autour d'un rond de 26), LA LIGNE entre dans le dossier —
 // le chevron à droite le dit. Une branche sans dossier n'a pas de triangle.
 // L'état replié se retient sur l'appareil : l'arbre arrive déplié, le
-// dirigeant replie ce qui l'encombre, et le retrouve ainsi. La vue d'ensemble
-// — tous les dossiers ET leurs sujets — est la vue Dossiers de la page Sujets
-// (`feed/sujets-arbre.tsx`, M28).
+// dirigeant replie ce qui l'encombre, et le retrouve ainsi.
 //
 // Le compte au bout d'une ligne est celui des sujets ouverts du dossier, ses
 // dossiers compris (la portée, M23.4) ; un zéro ne s'écrit pas.

@@ -21,7 +21,7 @@ la construction des dossiers par M45.
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M39.1  | **Une seule vue, la liste** ; la vue Dossiers et l'interrupteur disparaissent | `/fil?vue=` n'existe plus | ⬜ |
+| M39.1  | **Une seule vue, la liste** ; la vue Dossiers et l'interrupteur disparaissent | `/fil?vue=` n'existe plus | 🟡 sur la branche — l'arbre, son glisser-déposer, l'ajout en fin de branche et l'interrupteur sont retirés ; `/dossiers` et `/memoire` retombent sur Sujets |
 | M39.2  | **Les pastilles d'activité** en tête ; la liste et les compteurs suivent ; masquées avec une seule activité | `W-Liste-Activite`, `W-Seule` | ⬜ |
 | M39.3  | **Trois cases En cours · Terminés · Corbeille**, des totaux | Les compteurs suivent l'activité et les filtres | ⬜ |
 | M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | ⬜ |
@@ -42,3 +42,13 @@ la construction des dossiers par M45.
   de leur couleur. « À terminer ? » se rattache à M40.4 (tout est fait, Relvo propose de
   terminer) ; « En attente » est à lire sur `S-Formes` et à rapprocher de ce que le domaine
   dérive déjà.
+
+**Écarts de construction** :
+
+- **« A bougé » n'a plus d'écran** (M39.1) : il ne se montrait que dans l'arbre — le titre en
+  gras, la pastille violette du dossier. La liste ne le montre pas, et `S-Formes` ne lui donne
+  aucune forme. Le domaine le dérive toujours (`aBouge`) ; à retirer, ou à lui rendre une
+  place, sur décision du dirigeant.
+- **Entre M39.1 et M45, rien ne montre tous les dossiers d'un compte** : la fiche d'un dossier
+  reste, on y arrive par un sujet. La page Activités (M45) reprend la construction.
+
