@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BOITE_WHATSAPP,
   ChannelType,
   ConversationStatus,
   ConversationType,
@@ -12,6 +13,7 @@ import {
   ignoreConversation,
   ingestInboundEmail,
   ingestInboundWhatsApp,
+  listBoitesDeConversations,
   listConversationItems,
   markConversationRead,
   prisma,
@@ -507,6 +509,101 @@ describe("liste et fil de la page /conversations", () => {
     expect(dedans.messages.map((m) => m.id)).toEqual(
       recents.messages.map((m) => m.id),
     );
+  });
+});
+
+describe("le filtre par boîte (M41.5)", () => {
+  it("une conversation se retrouve par chaque adresse où elle est arrivée, et WhatsApp à part", async () => {
+    const { account, emailChannel, waChannel, db } =
+      await makeAccountWithChannels("contact@boites.test");
+    const seconde = await prisma.channel.create({
+      data: {
+        accountId: account.id,
+        name: "Direction",
+        type: ChannelType.email,
+        identifier: "direction@boites.test",
+      },
+    });
+    const mail = async (
+      channelId: string,
+      externalId: string,
+      senderRaw: string,
+      a: string,
+    ) =>
+      (
+        await ingestInboundEmail(db, {
+          channelId,
+          externalId,
+          senderRaw,
+          recipients: [a],
+          subjectLine: "Bail",
+          content: "Bonjour.",
+          receivedAt: new Date(),
+        })
+      ).message;
+    // Me Roche écrit aux deux boîtes : une seule conversation, la sienne.
+    const roche1 = await mail(
+      emailChannel.id,
+      "b-1",
+      "roche@cabinet.test",
+      "contact@boites.test",
+    );
+    const roche2 = await mail(
+      seconde.id,
+      "b-2",
+      "roche@cabinet.test",
+      "direction@boites.test",
+    );
+    expect(roche2.conversationId).toBe(roche1.conversationId);
+    // Le plombier n'écrit qu'à la première.
+    const plombier = await mail(
+      emailChannel.id,
+      "b-3",
+      "roux@plomberie.test",
+      "contact@boites.test",
+    );
+    const { message: wa } = await ingestInboundWhatsApp(db, {
+      channelId: waChannel.id,
+      externalId: "b-wa",
+      externalThreadId: "chat-b",
+      senderRaw: "+33611111111",
+      content: "Tu viens dimanche ?",
+      receivedAt: new Date(),
+    });
+
+    const par = async (boite: string) =>
+      (await listConversationItems(db, { filter: "a_classer", boite })).items
+        .map((c) => c.id)
+        .sort();
+    expect(await par(emailChannel.id)).toEqual(
+      [roche1.conversationId, plombier.conversationId].sort(),
+    );
+    // Elle porte la boîte de son dernier message, et répond aux deux.
+    expect(await par(seconde.id)).toEqual([roche1.conversationId]);
+    expect(await par(BOITE_WHATSAPP)).toEqual([wa.conversationId]);
+    // Un identifiant qui n'en est pas un ne trouve rien.
+    expect(await par("ailleurs")).toEqual([]);
+
+    // Ce par quoi l'on filtre : les boîtes e-mail par leur nom court, puis WhatsApp.
+    expect(await listBoitesDeConversations(db)).toEqual([
+      { id: emailChannel.id, mot: "contact@" },
+      { id: seconde.id, mot: "direction@" },
+      { id: BOITE_WHATSAPP, mot: "WhatsApp" },
+    ]);
+    // Deux boîtes au même nom court se disent par leur adresse entière.
+    const homonyme = await prisma.channel.create({
+      data: {
+        accountId: account.id,
+        name: "Autre",
+        type: ChannelType.email,
+        identifier: "contact@autre.test",
+      },
+    });
+    expect(
+      (await listBoitesDeConversations(db))
+        .filter((b) => [emailChannel.id, homonyme.id].includes(b.id))
+        .map((b) => b.mot),
+    ).toEqual(["contact@boites.test", "contact@autre.test"]);
   });
 });
 

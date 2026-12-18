@@ -1069,6 +1069,8 @@ export async function listConversationItems(
   opts: {
     filter?: ConversationFilter;
     channelType?: ChannelType;
+    /** La boîte par où elle est arrivée (M41.5) : une boîte reliée, ou WhatsApp. */
+    boite?: string;
     /** La nature tenue ; à défaut celle du dernier avis (le sélecteur fin, M32.1). */
     nature?: TriageNature;
     /** Avec ou sans sujet en cours (le sélecteur fin). */
@@ -1085,6 +1087,7 @@ export async function listConversationItems(
       AND: [
         conversationFilterWhere(opts.filter ?? "unsorted"),
         opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
+        opts.boite ? parBoite(opts.boite) : {},
         opts.nature ? deNature(opts.nature) : {},
         opts.sujet ? selonSujet(opts.sujet) : {},
       ],
@@ -1101,6 +1104,57 @@ export async function listConversationItems(
     ),
   );
   return { items, nextCursor: page.nextCursor };
+}
+
+// ── La boîte d'une conversation (M41.5) ─────────────────────────────────────
+// Avec une personne, une conversation traverse les boîtes du compte (§8) : elle
+// porte celle de son dernier message, mais elle est ARRIVÉE par chacune de
+// celles où un de ses messages est passé. Filtrer par boîte se lit donc sur
+// les messages, et une même conversation répond à deux boîtes.
+
+/** Ce que le filtre nomme quand on ne distingue pas les numéros : toute la messagerie. */
+export const BOITE_WHATSAPP = "whatsapp";
+
+function parBoite(boite: string): Prisma.ConversationWhereInput {
+  if (boite === BOITE_WHATSAPP) {
+    return { channel: { is: { type: ChannelType.whatsapp } } };
+  }
+  // Un identifiant qui n'en est pas un ne trouve rien, il ne casse pas la page.
+  if (!z.uuid().safeParse(boite).success) return { id: { in: [] } };
+  return {
+    OR: [{ channelId: boite }, { messages: { some: { channelId: boite } } }],
+  };
+}
+
+/** Une boîte par laquelle on filtre : son identifiant, et le mot qui la nomme. */
+export type BoiteDeConversations = { id: string; mot: string };
+
+/**
+ * Les boîtes par lesquelles la liste se filtre : chaque boîte e-mail du
+ * compte, par son nom court (« contact@ ») — son adresse entière quand deux
+ * boîtes portent le même —, puis « WhatsApp » dès qu'un numéro est relié.
+ */
+export async function listBoitesDeConversations(
+  db: TenantDb,
+): Promise<BoiteDeConversations[]> {
+  const channels = await db.channel.findMany({
+    select: { id: true, type: true, identifier: true },
+    orderBy: [{ createdAt: "asc" }],
+  });
+  const emails = channels.filter((c) => c.type === ChannelType.email);
+  const courts = emails.map((c) => boiteCourte(c));
+  return [
+    ...emails.map((c, i) => ({
+      id: c.id,
+      mot:
+        courts.filter((m) => m === courts[i]).length > 1
+          ? c.identifier
+          : courts[i]!,
+    })),
+    ...(channels.some((c) => c.type === ChannelType.whatsapp)
+      ? [{ id: BOITE_WHATSAPP, mot: "WhatsApp" }]
+      : []),
+  ];
 }
 
 /** Une conversation de cette nature : la nature tenue, sinon celle du dernier avis. */
@@ -1138,12 +1192,14 @@ export async function getConversationRangs(
   db: TenantDb,
   opts: {
     channelType?: ChannelType;
+    boite?: string;
     nature?: TriageNature;
     sujet?: PresenceDeSujet;
   } = {},
 ): Promise<ConversationRangs> {
   const borne: Prisma.ConversationWhereInput[] = [
     opts.channelType ? { channel: { is: { type: opts.channelType } } } : {},
+    opts.boite ? parBoite(opts.boite) : {},
     opts.nature ? deNature(opts.nature) : {},
     opts.sujet ? selonSujet(opts.sujet) : {},
   ];

@@ -737,3 +737,11 @@ taire et sa nature. L'ordre de construction de l'épique : la ligne, le filtre p
 domaine, la feuille des filtres, la recherche, puis la liste unique, les gestes, les états vides.
 Vérifié à l'écran dans les trois rangs d'aujourd'hui.
 
+### 2026-12-18 — M41.5 : le filtre par boîte, dans le domaine
+
+Une conversation avec une personne traverse les boîtes du compte : filtrer par boîte se lit
+donc sur ses messages, et elle répond à chacune de celles où l'un d'eux est passé. La liste
+prend une boîte — une adresse reliée, ou toute la messagerie —, et le domaine donne les boîtes
+par lesquelles on filtre, par leur nom court. Rien à l'écran encore : la feuille des filtres
+(M41.4) s'en sert.
+

@@ -23,7 +23,7 @@ puces à la couleur de l'activité.
 | M41.2 | **La ligne** : à qui l'on parle, **par quelle boîte**, le dernier message ; la tâche qui attend ; les sujets nourris en puces à la couleur de l'activité | `C-Formes` | 🟡 sur la branche — `conversations/ligne-de-conversation.tsx`, règles dans `lib/conversation-row.ts` (`etiquettesDIgnoree`, `apercuDeLigne`) ; la tâche qui attend vient du domaine (`ConversationListItem.tache`) ; tenu par `conversation-ligne-rendu.test.ts` |
 | M41.3 | **La recherche de la page**, par contact, sujet ou dossier ; elle propose ce qu'elle reconnaît | `C-Recherche`, `C-Recherche-Dossier` | ⬜ |
 | M41.4 | **Les filtres** : Afficher (Tout, À traiter, Ignorées), **Boîte**, Nature, Sujet ; posés, ils s'affichent sous la recherche | `C-Filtres`, `C-Filtre-Actif`, `C-A-Traiter`, `C-Ignorees` | ⬜ |
-| M41.5 | **Le filtre par boîte** : par adresse reliée, plus seulement par canal | Une conversation se retrouve par l'adresse où elle est arrivée | ⬜ — voir « Écarts » |
+| M41.5 | **Le filtre par boîte** : par adresse reliée, plus seulement par canal | Une conversation se retrouve par l'adresse où elle est arrivée | 🟡 sur la branche — dans le domaine : `listConversationItems({ boite })` lit les messages (`parBoite`), `listBoitesDeConversations` donne ce par quoi l'on filtre ; la règle est dans `04 §8` ; la feuille des filtres s'en sert (M41.4) |
 | M41.6 | **Les gestes** : ignorer (confirmation si un sujet s'en nourrit), classer, réactiver une ignorée ; annulables | `C-Geste-*` | ⬜ |
 | M41.7 | **Les états vides** : aucun résultat, rien à traiter | `C-Vide`, `C-Vide-Filtre` | ⬜ |
 

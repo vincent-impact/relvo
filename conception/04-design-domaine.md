@@ -381,6 +381,11 @@ dire (`02`, « Les clés ») :
 | Une réponse à un seul des participants | — | **reste dans le fil** : le fil décide |
 | Une adresse jamais vue | ouvre **sa** conversation | rejoint le fil si le fournisseur l'y donne, sinon ouvre la sienne |
 
+**Une conversation est arrivée par chaque boîte où un de ses messages est passé.** Avec une
+personne, elle traverse les boîtes du compte : elle **porte** celle de son dernier message —
+c'est elle que sa ligne nomme —, et elle **répond** à toutes quand on filtre par boîte. La
+messagerie se filtre d'un bloc, sans distinguer les numéros.
+
 **Le rangement ne donne pas de sujet.** Un message entre sans sujet ; c'est la lecture qui dit,
 sur preuve, où il va (`05`) — par e-mail, avec une personne sur la messagerie, dans un groupe.
 
