@@ -101,7 +101,8 @@ describe("la corbeille à trente jours", () => {
       "NETTOYAGE_ACTIF ? effacementDuSujet(subject) : null",
     );
     expect(fiche).not.toContain("RETENTION_SANS_SUJET_JOURS");
-    const geste = lire("src/components/feed/swipeable-subject.tsx");
+    // Le bandeau du geste — celui de la liste comme celui de la fiche.
+    const geste = lire("src/hooks/use-fin-de-sujet.ts");
     expect(geste).toContain("SUJET_A_LA_CORBEILLE");
     expect(geste).not.toMatch(/pour trente jours/);
   });

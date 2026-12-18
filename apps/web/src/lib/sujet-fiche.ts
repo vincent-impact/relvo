@@ -105,6 +105,23 @@ export function proposeDeTerminer(sujet: {
   );
 }
 
+// ── Le menu de la fiche (M40.6, planche `F-Menu`) ──
+
+export type GesteDuMenu = "renommer" | "fusionner" | "terminer" | "corbeille";
+
+/**
+ * Ce que le menu propose, d'après l'état du sujet. En cours : les quatre
+ * gestes. Terminé : on le renomme ou on le fusionne — le terminer est fait, et
+ * le jeter ou le supprimer reste un geste de la liste. À la corbeille : on ne
+ * peut que le renommer ; « Remettre en cours », sur la fiche, fait le reste.
+ */
+export function gestesDuMenu(status: string): GesteDuMenu[] {
+  if (status === "open")
+    return ["renommer", "fusionner", "terminer", "corbeille"];
+  if (status === "validated") return ["renommer", "fusionner"];
+  return ["renommer"];
+}
+
 // ── Les trois onglets (M40.3, planches `F-Taches`, `F-Conversations`, `F-Documents`) ──
 
 export type OngletDeFiche = "informations" | "conversations" | "documents";

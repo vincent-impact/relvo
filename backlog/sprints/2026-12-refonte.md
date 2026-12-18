@@ -690,3 +690,13 @@ ouverte — la démonstration portait une proposition devant deux tâches à fai
 est retiré. Vérifié à l'écran : la proposition, terminer, annuler ; la carte du sujet proche
 est tenue par un test seulement.
 
+### 2026-12-18 — M40.6 : le menu
+
+Le bouton aux trois points ouvre une feuille au nom du sujet, d'après `F-Menu` : Renommer,
+Fusionner avec un autre sujet, Terminer le sujet, Mettre à la corbeille. Terminer et jeter
+sont sortis du balayage dans un crochet (`use-fin-de-sujet`) que la liste et la fiche
+partagent : même bandeau, même annulation, même proposition d'ignorer la conversation. La
+confirmation est celle de la liste. Renommer se fait dans la feuille ; le titre modifiable sur
+place et le bouton « Fusionner avec… » de l'en-tête sont retirés. Vérifié à l'écran : le menu,
+la confirmation, la corbeille puis la remise en cours, un renommage aller-retour.
+

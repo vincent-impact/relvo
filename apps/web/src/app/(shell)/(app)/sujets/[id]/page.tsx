@@ -13,7 +13,8 @@ import {
 } from "@relvo/db";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { FileText } from "@/components/shared/picto";
-import { FicheEntete } from "@/components/subject/fiche-entete";
+import { FicheEntete, TITRE_DE_FICHE } from "@/components/subject/fiche-entete";
+import { FicheMenu } from "@/components/subject/fiche-menu";
 import { FicheFin } from "@/components/subject/fiche-fin";
 import { FicheTexte } from "@/components/subject/fiche-texte";
 import { FicheRangement } from "@/components/subject/fiche-rangement";
@@ -24,11 +25,7 @@ import { DocumentRow } from "@/components/subject/document-row";
 import { InformationsPane } from "@/components/subject/informations-pane";
 import { SubjectBody } from "@/components/subject/subject-body";
 import { SubjectConversationsList } from "@/components/subject/subject-conversations-list";
-import { SubjectTitleInline } from "@/components/subject/subject-title-inline";
-import {
-  FusionnerAvec,
-  SujetProche,
-} from "@/components/subject/sujets-proches";
+import { SujetProche } from "@/components/subject/sujets-proches";
 import { toConversationRowData } from "@/lib/conversation-row";
 import { couleurActivite } from "@/lib/activites";
 import { contactFullName, formatRelative } from "@/lib/display";
@@ -129,10 +126,11 @@ export default async function SujetPage({
   const texte = texteDuSujet(subject);
   // Relvo propose de terminer : son étiquette en tête et ses deux gestes sous
   // son texte disent la même chose, d'après la même règle.
+  const tachesOuvertes = tasks.filter((t) => t.status !== "done").length;
   const aTerminer = proposeDeTerminer({
     status: subject.status,
     resolutionSuggested: subject.resolutionSuggestedAt != null,
-    tachesOuvertes: tasks.filter((t) => t.status !== "done").length,
+    tachesOuvertes,
   });
   // Les lignes de tâche, par la projection de toutes les listes : la même
   // tâche se lit ici comme sur l'accueil (invariant n° 31).
@@ -179,7 +177,7 @@ export default async function SujetPage({
 
       <SubjectBody
         defaultTab={ongletDemande(tab)}
-        tasksCount={tasks.filter((t) => t.status !== "done").length}
+        tasksCount={tachesOuvertes}
         conversationsCount={rows.length}
         conversationsHasNew={rows.some((r) => r.unreadCount > 0)}
         informationsPane={
@@ -234,9 +232,12 @@ export default async function SujetPage({
             retour={backHref}
             // « Fusionner avec… » : deux sujets que Relvo n'a pas rapprochés.
             action={
-              subject.status === "closed" ? undefined : (
-                <FusionnerAvec subjectId={subject.id} />
-              )
+              <FicheMenu
+                subjectId={subject.id}
+                titre={subject.title}
+                status={subject.status}
+                tachesOuvertes={tachesOuvertes}
+              />
             }
             rangement={
               <FicheRangement
@@ -249,14 +250,7 @@ export default async function SujetPage({
             }
             // Renommer un sujet est le geste de correction le plus fréquent
             // (Relvo devine l'intitulé) : il se fait sur place.
-            titre={
-              <h1>
-                <SubjectTitleInline
-                  subjectId={subject.id}
-                  title={subject.title}
-                />
-              </h1>
-            }
+            titre={<h1 className={TITRE_DE_FICHE}>{subject.title}</h1>}
             provenance={provenanceDeFiche(
               contacts.map((c) => c.name),
               boitesDuSujet,

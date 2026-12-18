@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowsMerge } from "@/components/shared/picto";
 import { toast } from "sonner";
-import { BOUTON_D_ENTETE } from "@/components/subject/fiche-entete";
 import { GestesProposes } from "@/components/subject/fiche-propose";
 import {
   SubjectPickerDialog,
@@ -27,8 +25,8 @@ import {
 //
 // Fusionner fait passer les messages, les tâches et les pièces du plus récent
 // dans le plus ancien, qui garde son titre et son dossier ; un toast annule.
-// « Fusionner avec… », dans le ciel de la fiche, fusionne deux sujets que
-// Relvo n'a pas rapprochés. Relvo ne fusionne jamais seul.
+// « Fusionner avec un autre sujet », dans le menu de la fiche, fusionne deux
+// sujets que Relvo n'a pas rapprochés. Relvo ne fusionne jamais seul.
 
 function useFusion(subjectId: string) {
   const router = useRouter();
@@ -111,40 +109,42 @@ export function SujetProche({
   );
 }
 
-/** « Fusionner avec… » — dans le ciel de la fiche : choisir l'autre sujet. */
-export function FusionnerAvec({ subjectId }: { subjectId: string }) {
+/**
+ * « Fusionner avec un autre sujet » — depuis le menu de la fiche : choisir
+ * l'autre. La liste des sujets ne se charge qu'à l'ouverture.
+ */
+export function ChoisirPourFusionner({
+  subjectId,
+  open,
+  onOpenChange,
+}: {
+  subjectId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { fusionner, pending } = useFusion(subjectId);
-  const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<SubjectPickerOption[] | null>(null);
 
-  function ouvrir() {
-    setOpen(true);
-    if (options === null) {
-      void listSubjectOptionsAction().then((res) => {
-        if (res.ok) setOptions(res.data.filter((s) => s.id !== subjectId));
-      });
-    }
-  }
+  useEffect(() => {
+    if (!open || options !== null) return;
+    let vivant = true;
+    void listSubjectOptionsAction().then((res) => {
+      if (vivant && res.ok)
+        setOptions(res.data.filter((s) => s.id !== subjectId));
+    });
+    return () => {
+      vivant = false;
+    };
+  }, [open, options, subjectId]);
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={ouvrir}
-        aria-label="Fusionner avec un autre sujet"
-        title="Fusionner avec…"
-        className={BOUTON_D_ENTETE}
-      >
-        <ArrowsMerge className="size-5" />
-      </button>
-      <SubjectPickerDialog
-        open={open}
-        onOpenChange={setOpen}
-        titre="Fusionner avec…"
-        subjects={options ?? []}
-        pending={pending}
-        onSelect={(autreId) => fusionner(autreId, () => setOpen(false))}
-      />
-    </>
+    <SubjectPickerDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      titre="Fusionner avec…"
+      subjects={options ?? []}
+      pending={pending}
+      onSelect={(autreId) => fusionner(autreId, () => onOpenChange(false))}
+    />
   );
 }

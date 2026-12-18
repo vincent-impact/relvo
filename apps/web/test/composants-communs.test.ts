@@ -200,9 +200,45 @@ describe("la feuille du bas", () => {
     const geste = lire("src/components/feed/swipeable-subject.tsx");
     expect(geste).toContain("<FeuilleDeConfirmation");
     expect(geste).not.toContain("ConfirmDialog");
-    expect(geste).toContain('toast("Sujet terminé", {');
-    expect(geste).toContain("description: titre, action: annuler");
-    expect(geste).toContain("reopenSubjectAction(subjectId)");
+    // le geste et son bandeau sont écrits une fois, pour la liste et la fiche
+    expect(geste).toContain("useFinDeSujet(subjectId, titre)");
+    expect(geste).not.toContain("validateSubjectAction");
+    const fin = lire("src/hooks/use-fin-de-sujet.ts");
+    expect(fin).toContain('toast("Sujet terminé", {');
+    expect(fin).toContain("description: titre, action: annuler");
+    expect(fin).toContain("reopenSubjectAction(subjectId)");
+  });
+
+  it("le menu de la fiche : une feuille au nom du sujet, les gestes de la liste", () => {
+    const menu = lire("src/components/subject/fiche-menu.tsx");
+    expect(menu).toContain('aria-label="Autres actions"');
+    expect(menu).toContain('side="bottom"');
+    for (const mot of [
+      '"Renommer"',
+      '"Fusionner avec un autre sujet"',
+      '"Terminer le sujet"',
+      '"Mettre à la corbeille"',
+    ])
+      expect(menu).toContain(mot);
+    // la corbeille est le seul geste en rouge
+    expect(menu.match(/text-urgent/g)).toHaveLength(1);
+    // terminer et jeter sont les gestes du balayage, pas une seconde écriture
+    expect(menu).toContain("useFinDeSujet(subjectId, titre)");
+    expect(menu).not.toContain("validateSubjectAction");
+    expect(menu).not.toContain("closeSubjectAction");
+    // la même confirmation, seulement s'il reste des tâches, et elle dit combien
+    expect(menu).toContain("else if (tachesOuvertes > 0) setConfirme(geste);");
+    expect(menu).toContain("phrase={resteAFaire(tachesOuvertes)}");
+    // rien ne supprime pour de bon depuis la fiche
+    expect(menu).not.toContain("deleteSubjectAction");
+    // pas de mise au point d'office dans une feuille du bas
+    expect(menu).not.toContain("autoFocus");
+    // l'intitulé ne se modifie plus sur place : il passe par le menu
+    const page = lire("src/app/(shell)/(app)/sujets/[id]/page.tsx");
+    expect(page).toContain("<FicheMenu");
+    expect(page).toContain(
+      "<h1 className={TITRE_DE_FICHE}>{subject.title}</h1>",
+    );
   });
 
   it("supprimer un sujet pour de bon se confirme toujours, en rouge, la ligne retenue ouverte", () => {

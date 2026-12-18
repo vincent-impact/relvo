@@ -5,6 +5,7 @@ import { FicheEntete } from "@/components/subject/fiche-entete";
 import {
   etatsDeFiche,
   finDeFiche,
+  gestesDuMenu,
   ongletDemande,
   ongletsDeFiche,
   proposeDeTerminer,
@@ -272,5 +273,21 @@ describe("Relvo propose de terminer", () => {
   it("jamais sur un sujet terminé ou à la corbeille", () => {
     expect(proposeDeTerminer({ ...sujet, status: "validated" })).toBe(false);
     expect(proposeDeTerminer({ ...sujet, status: "closed" })).toBe(false);
+  });
+});
+
+describe("le menu de la fiche", () => {
+  it("un sujet en cours : renommer, fusionner, terminer, jeter — dans cet ordre", () => {
+    expect(gestesDuMenu("open")).toEqual([
+      "renommer",
+      "fusionner",
+      "terminer",
+      "corbeille",
+    ]);
+  });
+
+  it("terminé, il ne se termine ni ne se jette d'ici ; à la corbeille, il ne se fusionne plus", () => {
+    expect(gestesDuMenu("validated")).toEqual(["renommer", "fusionner"]);
+    expect(gestesDuMenu("closed")).toEqual(["renommer"]);
   });
 });

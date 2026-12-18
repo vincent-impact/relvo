@@ -1,25 +1,15 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { Trash } from "@/components/shared/picto";
 import { toast } from "sonner";
-import {
-  closeSubjectAction,
-  reopenSubjectAction,
-  validateSubjectAction,
-} from "@/server/actions/subjects";
-import { ignoreConversationAction } from "@/server/actions/conversations";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { cn } from "@/lib/utils";
-import { SUJET_A_LA_CORBEILLE } from "@/lib/nettoyage";
+import { useFinDeSujet } from "@/hooks/use-fin-de-sujet";
 import { resteAFaire } from "@/lib/sujets";
-
-// La corbeille se défait trente jours durant, puis le sujet s'efface (le
-// nettoyage) : le geste le dit au moment où il est fait, pas trente jours après.
-const SUJET_FERME = SUJET_A_LA_CORBEILLE;
 
 // UN SUJET EN COURS SE BALAIE (M39.6, planches `S-Geste-*`) :
 //  - vers la DROITE, le terminer — fond violet, « Terminer » à gauche ;
@@ -69,7 +59,7 @@ export function SwipeableSubject({
 }) {
   const router = useRouter();
   const cardRef = useRef<HTMLDivElement>(null);
-  const [, startTransition] = useTransition();
+  const { terminer, jeter } = useFinDeSujet(subjectId, titre);
   const [dir, setDir] = useState(0); // -1 fermer · 0 repos · 1 valider
   const [leaving, setLeaving] = useState(false);
   // Intention en attente de confirmation (tâches non terminées).
@@ -102,80 +92,16 @@ export function SwipeableSubject({
     setX(0, true);
   }
 
-  /** « Annuler », sur le bandeau : le sujet revient en cours. */
-  const annuler = {
-    label: "Annuler",
-    onClick: () => {
-      void reopenSubjectAction(subjectId).then((r) => {
-        if (!r.ok) return void toast.error(r.message);
-        router.refresh();
-      });
-    },
-  };
-
+  // Terminer, jeter, et le bandeau qui suit : les mêmes que depuis la fiche.
+  // La ligne se retire tout de suite ; un échec la remet en place.
   function commitValidate() {
-    setLeaving(true); // retrait optimiste immédiat (collapse)
-    startTransition(async () => {
-      const res = await validateSubjectAction(subjectId);
-      if (!res.ok) return rollback(res.message);
-      toast("Sujet terminé", { description: titre, action: annuler });
-      router.refresh();
-    });
+    setLeaving(true);
+    terminer(rollback);
   }
 
-  /**
-   * Fermeture (cas Q) — puis PROPOSITION d'ignorer la conversation.
-   *
-   * Fermer un sujet referme une fenêtre ; ça ne fait pas taire la source. Or le
-   * vrai besoin derrière « ce sujet me pollue » est souvent d'ignorer le fil
-   * (le « groupe WhatsApp bavard »). D'où l'enchaînement — mais NON BLOQUANT :
-   * un toast avec action plutôt qu'un Dialog, parce que le geste d'origine est
-   * un swipe, c'est-à-dire un geste de balayage rapide qu'une modale
-   * interromprait à chaque fois. Ne rien faire vaut « non » (la conversation
-   * reste active) : refuser ne coûte aucun clic, accepter en coûte un.
-   */
   function commitClose() {
     setLeaving(true);
-    startTransition(async () => {
-      const res = await closeSubjectAction(subjectId);
-      if (!res.ok) return rollback(res.message);
-      router.refresh();
-
-      const ignorable = res.data.ignorable;
-      if (ignorable.length === 0) {
-        // Aucune conversation encore active : rien à proposer (sujet créé à la
-        // main, ou fil déjà ignoré) — le bandeau annule, comme après tout geste.
-        toast(SUJET_FERME, { description: titre, action: annuler });
-        return;
-      }
-      const plural = ignorable.length > 1;
-      toast.success(SUJET_FERME, {
-        description: `Souhaitez-vous aussi ignorer ${plural ? "ces conversations" : "la conversation"} ?`,
-        duration: 10000,
-        action: {
-          label: plural ? "Ignorer les fils" : "Ignorer le fil",
-          onClick: () => {
-            startTransition(async () => {
-              // Le sujet pouvait porter plusieurs conversations : on les fait
-              // toutes taire d'un coup, puisque la question était posée pour
-              // l'ensemble de la fenêtre qu'on vient de refermer.
-              const results = await Promise.all(
-                ignorable.map((c) => ignoreConversationAction(c.id)),
-              );
-              const failed = results.find((r) => !r.ok);
-              if (failed && !failed.ok) {
-                toast.error(failed.message);
-                return;
-              }
-              toast.success(
-                plural ? "Conversations ignorées" : "Conversation ignorée",
-              );
-              router.refresh();
-            });
-          },
-        },
-      });
-    });
+    jeter(rollback);
   }
 
   function onPointerDown(e: React.PointerEvent) {

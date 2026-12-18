@@ -314,7 +314,7 @@ vides —, et « Urgent », une puce qui s'enfonce en rouge. Une puce touchée d
 contacts se cherchent. Choisir referme la carte. Un seul bouton, « Créer le sujet ».
 
 **La fiche d'un sujet s'ouvre sur son en-tête, sans ciel** (`subject/fiche-entete`). Deux
-boutons carrés en verre — le retour à gauche, les autres actions à droite —, puis ce que la
+boutons carrés en verre — le retour à gauche, **le menu** à droite, trois points —, puis ce que la
 ligne du sujet disait dans la liste, en plus grand et en entier : **où il est rangé**, une
 pastille en verre « Activité › Dossier » avec la tuile à la couleur de l'activité et l'icône du
 dossier — un appui le change ; sans dossier, une puce en pointillé invite à le ranger, et
@@ -323,6 +323,14 @@ interlocuteurs puis toutes les boîtes ; enfin une rangée : **« Urgent »**, u
 s'enfonce — cerné tant que le sujet ne presse pas, plein et rouge quand il presse —, ses
 états, les mêmes étiquettes que sur sa ligne, et à droite depuis quand il est ouvert, ou sa
 durée s'il est terminé. « Nouveau » ne s'y montre pas : ouvrir la fiche, c'est l'avoir vu.
+
+**Le menu d'un sujet est une feuille à son nom** (`subject/fiche-menu`) : une ligne par geste,
+son pictogramme devant — Renommer, Fusionner avec un autre sujet, Terminer le sujet, Mettre à
+la corbeille, ce dernier en rouge. Renommer change la feuille en un champ et « Enregistrer » ;
+l'intitulé ne se modifie nulle part ailleurs. Terminer et jeter sont **les gestes du balayage
+de sa ligne** — même bandeau qui annule, même confirmation, seulement s'il reste des tâches, et
+elle dit combien — ; après coup on reste sur la fiche, qui dit sa fin. Un sujet terminé ne
+propose plus que de le renommer ou de le fusionner ; à la corbeille, de le renommer.
 
 **Un sujet fini le dit en tête de ses tâches** (`subject/fiche-fin`) : une ligne en verre — son
 pictogramme, « Terminé le 12 déc. » ou « À la corbeille. Effacé dans 28 jours. », et un seul

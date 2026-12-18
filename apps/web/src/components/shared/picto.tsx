@@ -79,6 +79,7 @@ export const WhatsappLogo = plein(P.WhatsappLogo, "WhatsappLogo");
 export const Buildings = plein(P.Buildings, "Buildings");
 export const LinkSimple = plein(P.LinkSimple, "LinkSimple");
 export const ArrowsMerge = plein(P.ArrowsMerge, "ArrowsMerge");
+export const DotsThree = plein(P.DotsThreeOutline, "DotsThree");
 
 // La fiche, les tâches, les marqueurs
 export const ListChecks = plein(P.ListChecks, "ListChecks");

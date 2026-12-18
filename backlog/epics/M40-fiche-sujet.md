@@ -25,7 +25,7 @@ sujet ne sert pas ».
 | M40.3 | **Trois onglets soulignés** : Tâches · Conversations · Documents ; l'onglet Journal est retiré | `F-Conversations`, `F-Documents`, `F-Documents-Vide` | 🟡 sur la branche — `SegTabs` reçoit une disposition **étalée** (mots à leur largeur, compte toujours dit, point rouge du non-lu) ; mots et comptes dans `ongletsDeFiche` ; conversations et documents en lignes de verre, la conversation dit sa boîte (`boiteCourte`, désormais dans `domain/channels`) ; en-tête des tâches avec sa barre, « Ajouter » en première ligne, la tâche dit son contact |
 | M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | 🟡 sur la branche — une forme pour les deux (`subject/fiche-propose.tsx`) : une phrase, un bouton plein, un lien ; terminer se propose à la suite du texte de Relvo, d'après `proposeDeTerminer`, et le bandeau l'annule ; la carte « Sujet proche » remplace « Proche de » ; l'ancien bandeau de résolution est retiré |
 | M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | 🟡 sur la branche — une ligne en verre en tête des tâches : « Terminé le … » ou « À la corbeille. Effacé dans N jours. », et « Remettre en cours », que le bandeau annule ; pas d'« Ajouter une tâche » sur un sujet fini (`subject/fiche-fin.tsx`, `finDeFiche`) |
-| M40.6 | **Le menu** : Renommer, Fusionner, Terminer le sujet, Mettre à la corbeille | `F-Menu` | ⬜ |
+| M40.6 | **Le menu** : Renommer, Fusionner, Terminer le sujet, Mettre à la corbeille | `F-Menu` | 🟡 sur la branche — le bouton aux trois points ouvre une feuille au nom du sujet (`subject/fiche-menu.tsx`, `gestesDuMenu`) ; terminer et jeter passent par le crochet que le balayage emploie désormais aussi (`hooks/use-fin-de-sujet.ts`) ; renommer se fait dans la feuille, plus sur place ; « Fusionner avec… » quitte l'en-tête |
 | M40.7 | **Ranger** : la même liste que dans l'invite de création, limitée à l'activité du sujet ; changer d'activité reste possible | `F-Ranger` | ⬜ |
 | M40.8 | **Retirer une conversation du sujet** d'un balayage ; rien n'est effacé ; annulable | `F-Conversation-Retirer`, `F-Conversation-Retiree` | ⬜ |
 | M40.9 | **La fiche défilée** : l'en-tête se réduit, les onglets restent | `F-Defile` | ⬜ |
@@ -82,6 +82,14 @@ sujet ne sert pas ».
 - **Ce que le modèle relit d'un sujet change** (M40.2) : le texte une fois au lieu de deux, celui
   de l'utilisateur quand il existe, et plus de « prochaine étape ». `eval:echange` est à
   rejouer avant la mise en production.
+- **Le menu suit l'état du sujet** (M40.6) : terminé, il ne propose que Renommer et Fusionner ;
+  à la corbeille, que Renommer. La planche ne montre que le menu d'un sujet en cours.
+- **Renommer change la feuille du menu en un champ** (M40.6) : la planche ne dessine pas ce
+  second temps. L'intitulé ne se modifie plus en le touchant dans l'en-tête.
+- **Après « Terminer » ou « Mettre à la corbeille » depuis le menu, on reste sur la fiche**
+  (M40.6), qui dit sa fin et permet de revenir — comme « Remettre en cours ».
+- **La feuille « Fusionner avec… » garde son rendu d'avant** (M40.6) : aucune planche ne la
+  redessine.
 - **Relvo ne propose de terminer que si plus aucune tâche n'est ouverte** (M40.4) : sa
   proposition n'est retirée en base que par une tâche *rouverte*, pas par une tâche *ajoutée*.
   Sur la fiche, l'étiquette « À terminer ? » et les deux gestes suivent la même règle ; la
