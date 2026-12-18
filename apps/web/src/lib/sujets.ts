@@ -325,6 +325,15 @@ export function suggestions(
   ];
 }
 
+/**
+ * Ce que coûte de terminer ou de jeter un sujet dont des tâches restent à
+ * faire : la confirmation dit COMBIEN — « des tâches » ne se lit pas.
+ */
+export const resteAFaire = (taches: number) =>
+  taches > 1
+    ? `Il reste ${taches} tâches à faire dans ce sujet.`
+    : "Il reste 1 tâche à faire dans ce sujet.";
+
 /** « 2 sujets », « 1 sujet », « Aucun sujet ». */
 export const compteDeSujets = (n: number) =>
   n === 0 ? "Aucun sujet" : `${n} sujet${n > 1 ? "s" : ""}`;

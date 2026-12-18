@@ -180,6 +180,30 @@ describe("la feuille du bas", () => {
     expect(feuille).not.toContain(">Close<");
   });
 
+  it("une confirmation est une feuille : une alerte, le regard sur la question, un seul bouton plein", () => {
+    const confirmation = lire(
+      "src/components/shared/feuille-de-confirmation.tsx",
+    );
+    expect(confirmation).toContain('side="bottom"');
+    expect(confirmation).toContain('role="alertdialog"');
+    // le bouton principal ne prend pas le focus d'office : un geste qui coûte
+    // ne se confirme pas d'une touche partie trop vite
+    expect(confirmation).toContain("initialFocus={titre}");
+    // renoncer est un lien, jamais un second bouton plein
+    expect(confirmation).toContain('variant="link"');
+    // un geste qui efface : le bouton est rouge
+    expect(confirmation).toContain('ton === "efface" && "bg-urgent"');
+  });
+
+  it("un sujet qui se balaie confirme par la feuille, et son bandeau annule", () => {
+    const geste = lire("src/components/feed/swipeable-subject.tsx");
+    expect(geste).toContain("<FeuilleDeConfirmation");
+    expect(geste).not.toContain("ConfirmDialog");
+    expect(geste).toContain('toast("Sujet terminé", {');
+    expect(geste).toContain("description: titre, action: annuler");
+    expect(geste).toContain("reopenSubjectAction(subjectId)");
+  });
+
   it("aucune feuille ne redessine sa poignée ni sa matière", () => {
     for (const chemin of porteurs(/side="bottom"/, [
       "components/ui/sheet.tsx",

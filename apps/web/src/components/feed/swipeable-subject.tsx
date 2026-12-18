@@ -3,17 +3,19 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { EyeSlash, ListChecks } from "@/components/shared/picto";
+import { Trash } from "@/components/shared/picto";
 import { toast } from "sonner";
 import {
   closeSubjectAction,
+  reopenSubjectAction,
   validateSubjectAction,
 } from "@/server/actions/subjects";
 import { ignoreConversationAction } from "@/server/actions/conversations";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { cn } from "@/lib/utils";
 import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
+import { resteAFaire } from "@/lib/sujets";
 
 // La corbeille se défait trente jours durant, puis le sujet s'efface (le
 // nettoyage) : le geste le dit au moment où il est fait, pas trente jours après.
@@ -21,42 +23,48 @@ const SUJET_FERME = NETTOYAGE_ACTIF
   ? "À la corbeille pour trente jours"
   : "À la corbeille";
 
-// Carte-sujet swipable :
-//  - glisser → DROITE = Valider (fond vert, libellé à gauche)
-//  - glisser ← GAUCHE = Fermer (fond rouge, libellé à droite ; off si non fermable)
-//  - tap (sans glissé) = ouvrir la fiche du sujet
-// Gestuelle en pointer-events (aucun primitive shadcn). Fonds PLEINE LARGEUR
-// (inset-0) pour qu'un glissé ample ne révèle jamais le bord d'une colonne.
-// Au lâcher validé : retrait optimiste (collapse) → pas de ligne rémanente, puis
-// la Server Action revalide /fil (+ router.refresh) pour la vérité serveur.
+// UN SUJET EN COURS SE BALAIE (M39.6, planches `S-Geste-*`) :
+//  - vers la DROITE, le terminer — fond violet, « Terminer » à gauche ;
+//  - vers la GAUCHE, la corbeille — fond rouge, « Corbeille » à droite ;
+//  - un toucher franc ouvre sa fiche.
+// Au lâcher, la ligne se retire aussitôt ; LE BANDEAU DIT CE QUI VIENT D'ÊTRE
+// FAIT, SUR QUEL SUJET, ET L'ANNULE : c'est ainsi qu'un geste se défait, jamais
+// par une confirmation avant.
 //
-// ⚠️ GARDE-FOU « tâches non terminées » (2026-09-07, retour bêta) : terminer un
-// sujet dont des tâches restent ouvertes fait DISPARAÎTRE du travail encore à
-// faire — et un sujet est le seul endroit où vivent ces tâches (invariant n° 39).
-// Le geste ouvre donc d'abord une confirmation, qui NOMME le reste à faire.
-// Deux garde-fous, hérités de la règle « une confirmation sans information se
-// clique sans être lue » (invariant n°8) :
-//   • elle n'apparaît QUE s'il reste effectivement des tâches ouvertes ;
-//   • elle annonce leur NOMBRE, jamais « des tâches ».
-// Le reste du temps le swipe garde son coût de zéro clic.
+// ⚠️ SAUF QUAND LE GESTE COÛTE : terminer ou jeter un sujet dont des tâches
+// restent à faire les retire de ce qu'il y a à faire — et un sujet est le seul
+// endroit où vivent ses tâches (invariant n° 39). Une feuille s'ouvre alors,
+// la ligne restant ouverte sur son geste, et elle DIT COMBIEN il en reste : une
+// confirmation sans information se clique sans être lue (invariant n° 8). Le
+// reste du temps le balayage garde son coût de zéro toucher.
+//
+// La gestuelle est en pointer-events. La ligne est en verre : au repos rien ne
+// se pose derrière elle ; dès qu'elle glisse, elle devient opaque et son fond
+// d'action paraît, aux mêmes coins.
+
+/** Ce que la ligne laisse voir de son fond : la colonne du geste. */
+const COLONNE = 104;
 
 const THRESHOLD = 80;
 
 export function SwipeableSubject({
   subjectId,
+  titre,
   canClose,
   openTasks = 0,
   gele,
   children,
 }: {
   subjectId: string;
+  /** L'intitulé du sujet : le bandeau et la confirmation le nomment. */
+  titre: string;
   canClose: boolean;
   /** Tâches encore à faire — > 0 déclenche la confirmation avant de terminer. */
   openTasks?: number;
   /**
-   * Le geste est-il GELÉ ? Vrai tant qu'un glisser-déposer tient la ligne
-   * (l'arbre de la page Sujets, M28.3) : le balayage ne suit plus le doigt et
-   * le lâcher n'ouvre ni ne valide rien — un seul geste parle à la fois.
+   * Le geste est-il GELÉ ? Vrai tant qu'un autre geste tient la ligne : le
+   * balayage ne suit plus le doigt et le lâcher n'ouvre ni ne termine rien —
+   * un seul geste parle à la fois.
    */
   gele?: () => boolean;
   children: React.ReactNode;
@@ -96,12 +104,23 @@ export function SwipeableSubject({
     setX(0, true);
   }
 
+  /** « Annuler », sur le bandeau : le sujet revient en cours. */
+  const annuler = {
+    label: "Annuler",
+    onClick: () => {
+      void reopenSubjectAction(subjectId).then((r) => {
+        if (!r.ok) return void toast.error(r.message);
+        router.refresh();
+      });
+    },
+  };
+
   function commitValidate() {
     setLeaving(true); // retrait optimiste immédiat (collapse)
     startTransition(async () => {
       const res = await validateSubjectAction(subjectId);
       if (!res.ok) return rollback(res.message);
-      toast.success("Sujet terminé");
+      toast("Sujet terminé", { description: titre, action: annuler });
       router.refresh();
     });
   }
@@ -127,8 +146,8 @@ export function SwipeableSubject({
       const ignorable = res.data.ignorable;
       if (ignorable.length === 0) {
         // Aucune conversation encore active : rien à proposer (sujet créé à la
-        // main, ou fil déjà ignoré) — on ne pose pas une question sans objet.
-        toast.success(SUJET_FERME);
+        // main, ou fil déjà ignoré) — le bandeau annule, comme après tout geste.
+        toast(SUJET_FERME, { description: titre, action: annuler });
         return;
       }
       const plural = ignorable.length > 1;
@@ -203,14 +222,14 @@ export function SwipeableSubject({
   }
 
   /**
-   * Des tâches restent ouvertes → la carte revient en place et la confirmation
-   * prend le relais (on ne fait pas disparaître une ligne dont le sort n'est pas
-   * tranché). Sinon on termine tout de suite : le geste garde son coût de zéro clic.
+   * Des tâches restent à faire → la ligne RESTE OUVERTE sur son geste et la
+   * confirmation prend le relais (on ne fait pas disparaître une ligne dont le
+   * sort n'est pas tranché). Sinon le geste part tout de suite : il garde son
+   * coût de zéro toucher.
    */
   function askOrRun(intent: "validate" | "close") {
     if (openTasks > 0) {
-      setDir(0);
-      setX(0, true);
+      setX(intent === "validate" ? COLONNE : -COLONNE, true);
       setConfirm(intent);
       return;
     }
@@ -219,7 +238,14 @@ export function SwipeableSubject({
     else commitClose();
   }
 
-  /** Confirmation acceptée : on rejoue le geste, animation comprise. */
+  /** On garde le sujet en cours : la ligne se referme. */
+  function garder() {
+    setConfirm(null);
+    setDir(0);
+    setX(0, true);
+  }
+
+  /** Confirmation acceptée : le geste s'achève, animation comprise. */
   function confirmed() {
     const intent = confirm;
     setConfirm(null);
@@ -264,35 +290,31 @@ export function SwipeableSubject({
         leaving ? "max-h-0 opacity-0" : "max-h-[600px]",
       )}
     >
-      {/* La ligne est en VERRE : au repos rien ne se pose derrière elle — un
-          fond de couleur se lirait à travers. Dès qu'elle glisse, elle devient
-          opaque et son fond d'action paraît, aux mêmes coins. */}
-      <div className="relative overflow-hidden rounded-(--rayon-ligne)">
-        {/* Fond Valider (vert) : révélé en glissant à droite, libellé à gauche. */}
-        <div
-          className={cn(
-            "absolute inset-0 flex items-center justify-start gap-2 bg-(--green-600) pl-6 text-white",
-            dir <= 0 && "hidden",
-          )}
-        >
-          <Check className="size-[22px]" strokeWidth={2.4} />
-          <span className="text-[11px] font-semibold tracking-[0.3px]">
-            Terminer
-          </span>
-        </div>
-        {/* Fond Fermer (rouge) : révélé en glissant à gauche, libellé à droite. */}
-        {canClose ? (
-          <div
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-(--rayon-ligne)",
+          dir > 0 && "bg-relvo",
+          dir < 0 && "bg-urgent",
+        )}
+      >
+        {/* La colonne du geste : son pictogramme, son mot dessous. Une seule
+            à la fois, du côté que la ligne découvre. */}
+        {dir !== 0 ? (
+          <span
+            aria-hidden
             className={cn(
-              "absolute inset-0 flex items-center justify-end gap-2 bg-brand-accent pr-6 text-white",
-              dir >= 0 && "hidden",
+              "absolute inset-y-0 flex flex-col items-center justify-center gap-0.5 text-[12px] font-extrabold text-white",
+              dir > 0 ? "left-0" : "right-0",
             )}
+            style={{ width: COLONNE }}
           >
-            <span className="text-[11px] font-semibold tracking-[0.3px]">
-              Corbeille
-            </span>
-            <EyeSlash className="size-[22px]" />
-          </div>
+            {dir > 0 ? (
+              <Check className="size-[22px]" strokeWidth={2.4} />
+            ) : (
+              <Trash className="size-[22px]" />
+            )}
+            {dir > 0 ? "Terminer" : "Corbeille"}
+          </span>
         ) : null}
 
         <div
@@ -311,32 +333,22 @@ export function SwipeableSubject({
         </div>
       </div>
 
-      <ConfirmDialog
+      <FeuilleDeConfirmation
         open={confirm != null}
         onOpenChange={(o) => {
-          if (!o) setConfirm(null);
+          if (!o) garder();
         }}
-        icon={ListChecks}
-        title={
+        question={
           confirm === "close"
-            ? "Mettre à la corbeille malgré les tâches à faire ?"
-            : "Terminer malgré les tâches à faire ?"
+            ? `Mettre « ${titre} » à la corbeille ?`
+            : `Terminer « ${titre} » ?`
         }
-        description={
-          <>
-            <span className="font-semibold text-(--text-primary)">
-              {openTasks} tâche{openTasks > 1 ? "s" : ""}
-            </span>{" "}
-            {openTasks > 1 ? "restent à faire" : "reste à faire"} dans ce sujet.{" "}
-            {confirm === "close"
-              ? "Le mettre à la corbeille les retirera de vos actions."
-              : "Le terminer les retirera de vos actions."}
-          </>
-        }
-        confirmLabel={
+        phrase={resteAFaire(openTasks)}
+        confirmer={
           confirm === "close" ? "Mettre à la corbeille" : "Terminer le sujet"
         }
-        onConfirm={confirmed}
+        garder="Garder en cours"
+        onConfirmer={confirmed}
       />
     </div>
   );

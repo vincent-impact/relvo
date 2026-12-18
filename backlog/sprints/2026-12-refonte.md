@@ -584,3 +584,14 @@ recherche et se retire d'un toucher ; tout tient dans l'adresse. Les compteurs n
 l'activité, comme sur les planches — le backlog de l'étude disait aussi « les filtres » : à
 confirmer. Seize tests de plus. Vérifié à l'écran sur la démo locale.
 
+### 2026-12-18 — M39.6 : les gestes sur « En cours »
+
+Un sujet en cours se balaie : à droite « Terminer » sur fond violet, à gauche « Corbeille »
+sur fond rouge, d'après `S-Geste-*`. Le bandeau nomme le sujet et annule. S'il reste des
+tâches, une feuille du bas le dit — combien — et la ligne reste ouverte derrière elle ; cette
+confirmation devient une pièce commune. `04 §7` et `§9` passent au vocabulaire En cours ·
+Terminé · Corbeille. Un désaccord entre l'étude et le dépôt est noté pour le dirigeant : la
+proposition d'ignorer la conversation, que le bandeau de la corbeille portait, n'a pas de
+place sur la planche — elle reste en attendant. Trois tests de plus. Vérifié à l'écran :
+confirmation, terminer puis annuler, corbeille puis annuler.
+

@@ -19,6 +19,7 @@ import {
   listeRestreinte,
   normaliser,
   pastillesVisibles,
+  resteAFaire,
   suggestions,
 } from "@/lib/sujets";
 
@@ -232,6 +233,11 @@ describe("filtrer les sujets", () => {
     const f = { ...AUCUN_FILTRE, q: "lum" };
     expect(listeRestreinte(f)).toBe(true);
     expect(filtresPoses(f)).toBe(0);
+  });
+
+  it("la confirmation d'un geste dit combien de tâches restent", () => {
+    expect(resteAFaire(3)).toBe("Il reste 3 tâches à faire dans ce sujet.");
+    expect(resteAFaire(1)).toBe("Il reste 1 tâche à faire dans ce sujet.");
   });
 
   it("dit ce qu'il reste", () => {

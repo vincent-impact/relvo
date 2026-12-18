@@ -47,7 +47,10 @@ ne porte ni fond blanc ni ombre.
 **La feuille du bas** (`ui/sheet`, `side="bottom"`). Blanche, opaque, coins hauts arrondis, sa
 poignée en tête, sur un voile sombre : le détail d'une tâche, une création, une confirmation,
 des filtres. La poignée et la matière viennent de la primitive ; une feuille ne pose que son
-contenu.
+contenu. **Une confirmation est une feuille du bas** (`shared/feuille-de-confirmation`) : la
+question nomme ce sur quoi porte le geste, une phrase dit ce qu'il coûte, le bouton principal
+redit le geste — rouge quand il ne s'annule pas —, et dessous un lien garde les choses comme
+elles sont. Le regard se pose sur la question, jamais sur le bouton.
 
 **Le bandeau qui suit un geste** (`ui/sonner`). Tout `toast()` se rend en haut de l'écran, en
 aplat d'encre : ce qui vient d'être fait en gras, ce sur quoi le geste a porté dessous, et
@@ -206,7 +209,11 @@ nettoyage appliquera (`effacementDuSujet`), jamais un calcul de l'écran. Ses r�
 
 **Une ligne en verre qui se balaie devient opaque le temps du geste** : au repos, rien ne se
 pose derrière elle — un fond de couleur se lirait à travers ; dès qu'elle glisse, elle est
-blanche et son fond d'action paraît, aux mêmes coins.
+blanche et son fond d'action paraît, aux mêmes coins. Sur un sujet en cours, le fond est
+**violet** vers la droite — « Terminer » — et **rouge** vers la gauche — « Corbeille » : une
+colonne où le pictogramme surmonte son mot, du côté que la ligne découvre. Quand le geste
+demande une confirmation, la ligne **reste ouverte** sur cette colonne tant que la feuille
+est là.
 
 **Sur un sujet, l'urgence est une étiquette rouge pleine, à droite** — la seule tache rouge de
 la ligne, et elle est rare. La tranche garde la couleur de l'activité.

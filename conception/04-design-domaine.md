@@ -29,7 +29,7 @@ conversations, contacts — existe avant elle, à côté d'elle, et après elle.
 |---|---|---|
 | `Message` | Révèle une situation | Immuable une fois reçu |
 | `Conversation` | **Range** le message à la réception, par une règle déterministe propre au canal | **Durable** : ne se crée pas à la main, ne se termine jamais, ne se supprime pas |
-| `Subject` | Donne un **sens métier** à un ensemble de messages | S'**ouvre**, s'utilise, se **ferme** — jamais « se crée » ni « se supprime » |
+| `Subject` | Donne un **sens métier** à un ensemble de messages | S'**ouvre**, s'utilise, se **termine** ou part à la **corbeille** — jamais « se crée » |
 | `Task` | Formalise ce qu'il faut faire | Ouverte → faite, réversible |
 | `Action` | Exécute concrètement (en V1 : envoyer un message) | Ouverte → faite / annulée / échouée |
 | `LogEvent` | Trace ce qui s'est passé | Immuable, écrit dans la transaction de chaque mutation |
@@ -149,7 +149,7 @@ Par **trois** voies, et elles seules :
 | **Attacher** (§7) | le dirigeant | les messages qu'il **choisit** dans le fil |
 | **Répondre à une tâche** | le dirigeant | le message qu'il envoie : il porte le sujet de la tâche |
 
-La lecture rattache à un sujet ouvert ou validé, ou **ouvre** un sujet : elle pose alors son
+La lecture rattache à un sujet en cours ou terminé, ou **ouvre** un sujet : elle pose alors son
 dossier, et l'interlocuteur y gagne sa fiche (invariant n°12). Attacher fait la même chose à la
 main : un sujet existant, ou un sujet ouvert pour l'occasion — **à parité**.
 
@@ -195,18 +195,20 @@ C'est l'erreur qu'il ne faut pas refaire, et elle a été commise une fois.
 | **Appartenance** | *quels messages sont dans ce sujet ?* | le `subject_id` de chaque message — jamais le statut |
 | **Statut** | *où en est ce sujet ?* | `Subject.status` |
 
-Les confondre produit des effets absurdes : valider un sujet amputerait silencieusement son
-périmètre, et un sujet ne pourrait plus être rouvert sans réécrire son appartenance. Valider ou
-fermer un sujet ne lui retire donc **aucun message** et ne touche à **aucun lien**.
+Les confondre produit des effets absurdes : terminer un sujet amputerait silencieusement son
+périmètre, et un sujet ne pourrait plus être remis en cours sans réécrire son appartenance.
+Terminer un sujet ou le mettre à la corbeille ne lui retire donc **aucun message** et ne touche
+à **aucun lien**.
 
 `Subject.closed_at` est **une simple date de clôture**, pas une borne d'appartenance.
 
-### Un sujet est « en cours » sur une conversation tant qu'il est ouvert
+### Un sujet est « en cours » sur une conversation tant qu'il l'est lui-même
 
 C'est le **statut** du sujet qui le dit, pas le lien. Les sujets en cours d'une conversation
 sont ce que sa ligne montre en badges, ce que le sélecteur de la liste croise, ce qui fait lire
 un groupe à la fin de la salve (§3), et ce que la confirmation nomme avant d'ignorer (§7). Un
-sujet validé ou fermé reste dans l'inventaire de la conversation ; il n'y est plus en cours.
+sujet terminé ou à la corbeille reste dans l'inventaire de la conversation ; il n'y est plus en
+cours.
 
 ### Le modèle porte des RÉFÉRENCES, jamais des copies
 
@@ -225,19 +227,19 @@ retient décide de la suite :
 
 | Le sujet que la lecture retient est… | Ce qui se passe |
 |---|---|
-| `ouvert` | le message le rejoint |
-| `validé` | le message le rejoint ; le sujet **se rouvre** si une tâche y naît |
-| `fermé` | jamais : la lecture ne cherche pas dans les sujets fermés |
+| en cours | le message le rejoint |
+| terminé | le message le rejoint ; le sujet **se remet en cours** si une tâche y naît |
+| à la corbeille | jamais : la lecture ne cherche pas dans la corbeille |
 
-**Pourquoi un sujet validé se rouvre.** De l'activité sur un sujet signifie qu'il est **vivant**.
-Un fournisseur relance sur un sujet validé il y a trois jours : soit son message y fait naître
+**Pourquoi un sujet terminé se remet en cours.** De l'activité sur un sujet signifie qu'il est
+**vivant**. Un fournisseur relance sur un sujet terminé il y a trois jours : soit son message y fait naître
 une tâche et le sujet remonte, soit il s'y range **en silence** — et l'utilisateur rate
 exactement le message qu'il ne fallait pas rater. Le statut dit ce que l'utilisateur *croyait*
 en le posant ; le message entrant dit ce qui *est*. Quand les deux se contredisent, c'est le
 message qui a raison.
 
-**Pourquoi un sujet fermé ne se rouvre pas.** Fermer, c'est écarter : le dirigeant a dit qu'il
-ne voulait pas de ce sujet. Ce qui arrive ensuite se lit sans lui.
+**Pourquoi un sujet à la corbeille n'en sort pas seul.** L'y mettre, c'est l'écarter : le
+dirigeant a dit qu'il ne voulait pas de ce sujet. Ce qui arrive ensuite se lit sans lui.
 
 **Faire taire une source, c'est ignorer la conversation** (§7) — et rien d'autre. Le statut d'un
 sujet ne fait taire personne.
@@ -277,12 +279,12 @@ main. Un compte sans activité n'est pas concerné : l'arbre de ses dossiers ran
 
 ---
 
-## 7. Valider, fermer, délier, ignorer — des gestes distincts
+## 7. Terminer, jeter, délier, ignorer — des gestes distincts
 
 | Geste | Ce qui change | Ce qui ne change pas |
 |---|---|---|
-| **Valider le sujet** | son statut ; il n'est plus en cours sur ses conversations | ses messages, ses liens |
-| **Fermer le sujet** | son statut ; il ne reçoit plus rien et s'efface à trente jours (§9) | ses messages, ses liens, d'ici là |
+| **Terminer le sujet** | son statut ; il n'est plus en cours sur ses conversations | ses messages, ses liens |
+| **Mettre le sujet à la corbeille** | son statut ; il ne reçoit plus rien et s'efface à trente jours (§9) | ses messages, ses liens, d'ici là |
 | **Délier une conversation** | ses messages sortent du sujet, pièces et tâches avec eux ; le lien est supprimé | la conversation |
 | **Ignorer la conversation** | ses messages ne sont plus importés : elle n'alimente plus **aucun** sujet | ce que les sujets portent déjà |
 
@@ -296,8 +298,8 @@ vit sur le message ; pièces et tâches suivent le leur.
   Sinon les messages restent sans sujet. **Une conversation déliée d'un sujet n'y revient plus
   d'elle-même** : seul le dirigeant l'y ramène. Le geste se défait.
 - **Attacher** fait entrer des messages **choisis** dans un sujet, existant ou ouvert pour
-  l'occasion ; un message qui portait un autre sujet le quitte. Un sujet fermé ne reçoit rien ;
-  un sujet validé se rouvre si une tâche ouverte y entre.
+  l'occasion ; un message qui portait un autre sujet le quitte. Un sujet à la corbeille ne
+  reçoit rien ; un sujet terminé se remet en cours si une tâche ouverte y entre.
 
 Chaque geste est journalisé sur le sujet, avec le nombre de messages et de tâches déplacés.
 
@@ -307,8 +309,8 @@ ouvre un sujet et le marque « proche de » l'autre. La fiche le dit en une lign
 gestes : « ce n'est pas lié », qui retire la marque, et « fusionner ». Fusionner fait passer les
 messages, les tâches et les pièces du plus récent dans le plus ancien, qui garde son titre et son
 dossier ; le récent disparaît, et le journal garde de quoi le faire renaître — le geste se
-défait. Deux sujets que rien ne rapprochait se fusionnent de la même façon. Un sujet fermé ne se
-fusionne pas ; un sujet validé qui en absorbe un ouvert se rouvre. **Relvo ne fusionne jamais
+défait. Deux sujets que rien ne rapprochait se fusionnent de la même façon. Un sujet à la corbeille
+ne se fusionne pas ; un sujet terminé qui en absorbe un en cours s'y remet. **Relvo ne fusionne jamais
 seul.**
 
 **On affecte à un seul endroit** : l'onglet Sujets de la page d'une conversation. Il liste les
@@ -389,69 +391,70 @@ messages un à un).
 
 ## 9. Le cycle de vie d'un sujet
 
-Le vocabulaire est délibéré : on ne « crée » ni ne « supprime » un sujet — on l'**ouvre** et on
-la **ferme**.
+Le vocabulaire est délibéré : on ne « crée » pas un sujet — on l'**ouvre** ; puis on le
+**termine**, ou on le met à la **corbeille**.
 
 ### Trois états exclusifs
 
-| Statut | Sens | Reçoit des messages ? | Récupérable ? | Visible ? |
+| État | Dans le code | Sens | Reçoit des messages ? | Récupérable ? |
 |---|---|---|---|---|
-| `ouvert` | le sujet est **en cours** | oui | — | **aucun badge** |
-| `validé` | le travail est **fait** | oui, et il se rouvre si une tâche y naît (§6) | oui | badge |
-| `fermé` | le sujet est **écarté** — jamais traité, abandonné | non | oui | badge |
+| **en cours** | `open` | le travail se fait | oui | — |
+| **terminé** | `validated` | le travail est **fait** | oui, et il se remet en cours si une tâche y naît (§6) | oui, toujours |
+| **à la corbeille** | `closed` | le sujet est **écarté** — jamais traité, abandonné | non | oui, trente jours |
 
-`ouvert` est l'état par défaut et il est **invisible** : un état porté par la quasi-totalité des
-sujets n'informe pas. On lit « ouvert » par l'**absence** de badge.
+« En cours » est l'état par défaut et il ne se dit pas : un état porté par la quasi-totalité des
+sujets n'informe pas. La page Sujets range les trois dans trois listes, une case chacune.
 
-**La distinction entre les deux états terminaux compte.** `validé` dit « c'est fait » ; `fermé`
+**La distinction entre terminé et corbeille compte.** Terminé dit « c'est fait » ; la corbeille
 dit « on ne l'a pas fait, et on ne le fera pas ». Les confondre reviendrait à ne plus pouvoir
 répondre à « qu'est-ce que j'ai réellement traité ce mois-ci ? ».
 
-### « Fermer » est une suppression douce
+### La corbeille est une suppression douce, et elle dit son délai
 
-**C'est un statut, jamais une destruction.** Le sujet sort de la vue, ne reçoit plus rien, et
-reste récupérable. Le vocabulaire retenu est **« Fermer » / « Fermés » / « Remettre »** — jamais
-« Supprimer » ni « Corbeille ». Deux raisons :
+**Mettre à la corbeille pose un statut, ce n'est pas une destruction sur le moment.** Le sujet
+sort de la vue, ne reçoit plus rien, et se **remet en cours** pendant trente jours. Le mot dit
+ce qui arrive : une corbeille se vide.
 
-1. **C'est honnête.** Rien n'est détruit, autant que le mot le dise. Un vocabulaire de
-   destruction pour une opération réversible entraîne soit l'hésitation, soit la fausse
-   confiance.
-2. **Un sujet est le SEUL endroit où vivent les tâches et le journal des décisions.** Un message
-   supprimé par erreur existe encore dans Gmail ; une **tâche** supprimée par erreur n'existe
-   **nulle part ailleurs**. Le coût d'une fausse manœuvre n'est pas symétrique.
+**Un sujet est le SEUL endroit où vivent les tâches et le journal des décisions.** Un message
+supprimé par erreur existe encore dans la boîte ; une **tâche** supprimée par erreur n'existe
+**nulle part ailleurs**. Le coût d'une fausse manœuvre n'est pas symétrique — d'où le délai, et
+d'où la confirmation quand des tâches restent à faire.
 
-⚠️ **« Remettre » ne rattrape rien.** Ce qui est arrivé dans ses conversations pendant qu'il
-était fermé a été lu sans lui. Remettre dit « je reprends ce sujet », pas « rattrape tout ce que
-j'ai manqué » : le dirigeant y attache ce qu'il veut y voir.
+⚠️ **Remettre en cours ne rattrape rien.** Ce qui est arrivé dans ses conversations pendant
+qu'il était à la corbeille a été lu sans lui. Remettre dit « je reprends ce sujet », pas
+« rattrape tout ce que j'ai manqué » : le dirigeant y attache ce qu'il veut y voir.
 
-⚠️ **Un sujet fermé s'efface au bout de trente jours — et il le dit.** Fermer, c'est sortir un
-sujet de la zone d'intérêt sans le valider ; le garder pour toujours ferait de Relvo l'archive de
-ce qu'on a écarté. Mais une destruction différée derrière un geste annoncé comme réversible
-serait le pire des deux mondes : le geste dit donc l'échéance au moment où il est fait, et la
-fiche du sujet fermé porte sa date d'effacement. Le **remettre** d'ici là annule le compte à
-rebours. Un sujet **validé** ne s'efface jamais (§11).
+⚠️ **Un sujet à la corbeille s'efface au bout de trente jours — et il le dit.** Le garder pour
+toujours ferait de Relvo l'archive de ce qu'on a écarté. Mais une destruction différée derrière
+un geste annoncé comme réversible serait le pire des deux mondes : le geste dit donc l'échéance
+au moment où il est fait, la ligne du sujet dit ce qu'il lui reste, et sa fiche porte sa date
+d'effacement — la date que le nettoyage appliquera, jamais un calcul de l'écran. Le remettre
+en cours d'ici là annule le compte à rebours. Un sujet **terminé** ne s'efface jamais (§11).
 
-À la fermeture, Relvo propose d'**ignorer aussi la conversation** — c'est le geste qui empêche un
-fil bavard de reproposer indéfiniment de nouveaux sujets, et le seul qui fasse taire une
-source. L'ignorance vit sur la **conversation** : ce n'est pas un sujet qu'on veut faire taire,
-c'est une **source**.
+Quand un sujet part à la corbeille en portant encore une conversation active, Relvo propose
+d'**ignorer aussi la conversation** — c'est le geste qui empêche un fil bavard de reproposer
+indéfiniment de nouveaux sujets, et le seul qui fasse taire une source. L'ignorance vit sur la
+**conversation** : ce n'est pas un sujet qu'on veut faire taire, c'est une **source**.
 
 ### Où vivent ces transitions
 
-**Toutes dans les swipes d'une ligne de sujet sur la page Sujets, aucune dans la fiche.** Un
-sujet ouvert se
-valide ou se ferme au swipe ; un sujet terminal se **remet** au swipe droite, et se **supprime**
-au swipe gauche — cette dernière étant la seule destruction définitive, et la seule à demander
-une confirmation.
+**Toutes dans le balayage d'une ligne de sujet sur la page Sujets, aucune dans la fiche.** Un
+sujet en cours se **termine** d'un balayage vers la droite et part à la **corbeille** d'un
+balayage vers la gauche. Le geste part aussitôt, et **le bandeau l'annule** : il dit ce qui
+vient d'être fait, sur quel sujet. **Une confirmation ne s'ouvre que si le geste coûte** —
+quand des tâches restent à faire dans le sujet : elle dit **combien**, parce qu'une
+confirmation sans information se clique sans être lue. Un sujet terminé ou à la corbeille se
+**remet en cours** au balayage droite, et se **supprime** au balayage gauche — cette dernière
+étant la seule destruction définitive, et la seule à toujours demander une confirmation.
 
-**Pourquoi la fiche n'en porte aucune.** Des boutons de statut y doublaient les swipes : deux
+**Pourquoi la fiche n'en porte aucune.** Des boutons de statut y doublaient les balayages : deux
 chemins pour un même geste, dont un affiché en grand sous le contenu. Le résultat n'était pas
 « deux fois plus accessible » mais **ambigu** — l'utilisateur y lisait deux mécanismes distincts
 et n'osait plus ni l'un ni l'autre.
 
-⚠️ **Un geste retiré d'une surface doit exister sur l'autre AVANT de disparaître.** Les boutons
-de la fiche étaient l'unique chemin de réouverture d'un sujet terminal, dont la liste ne portait
-alors aucun swipe : les retirer d'abord aurait enfermé pour de bon tout sujet validé.
+⚠️ **Un geste retiré d'une surface doit exister sur l'autre AVANT de disparaître.** Retirer
+d'une surface l'unique chemin par lequel un sujet terminé se remet en cours, avant que l'autre
+ne le porte, l'enfermerait pour de bon.
 
 ### Les marqueurs : cumulables, indépendants du statut
 
@@ -795,7 +798,7 @@ reflète —, et c'est le **nettoyage**, lui, qui efface, selon cinq règles :
 |---|---|
 | **La suppression** | Supprimer un canal ou un compte efface aussitôt tout ce qui en dépend, fichiers compris. Une conversation qui porte aussi des messages d'une autre boîte ne part pas avec le canal : elle garde ceux-là, et passe à la boîte de son dernier message restant. Supprimer un sujet ne supprime pas ses conversations : seule l'attache message-sujet et conversation-sujet disparaît. Supprimer un **dossier** ne détruit rien : son contenu remonte chez son père (§10) |
 | **L'expiration** | Un message qu'aucun sujet ne porte est effacé trente jours après sa date, texte et pièces, que sa conversation soit active ou ignorée. Ce qu'un sujet porte reste tant que le sujet existe |
-| **L'effacement des sujets fermés** | Un sujet fermé est effacé trente jours après sa fermeture, tâches et journal compris ; ses messages redeviennent ordinaires et expirent par la règle précédente. Un sujet validé ne s'efface jamais |
+| **L'effacement de la corbeille** | Un sujet mis à la corbeille est effacé trente jours après, tâches et journal compris ; ses messages redeviennent ordinaires et expirent par la règle précédente. Un sujet terminé ne s'efface jamais |
 | **L'ignorance** | N'efface rien : une conversation ignorée cesse d'accumuler (`05 §5.6`) |
 | **Les tâches** | Une tâche ouverte retient le message dont elle est née, sujet ou non : il n'expire pas tant qu'elle attend. Une tâche sans date que personne n'a faite se retire d'elle-même deux mois après sa création — elle quitte les listes, rien n'est effacé, le journal le dit — et son message suit alors la règle de l'expiration |
 
@@ -803,7 +806,7 @@ Ce que les gestes font vraiment, en conséquence :
 
 | Geste | Ce qu'il fait vraiment |
 |---|---|
-| « Fermer » un sujet | pose un statut, réversible **trente jours** ; passé ce délai le sujet s'efface |
+| « Mettre à la corbeille » un sujet | pose un statut, réversible **trente jours** ; passé ce délai le sujet s'efface |
 | « Ignorer » une conversation | met la **source** en pause, réversible, sur les deux canaux — jamais « Supprimer » ; ce qu'elle portait sans sujet expire comme le reste |
 | « Délier » une conversation d'un sujet | sort ses messages du sujet, réversible sur le coup ; rien n'est effacé |
 | Cocher une tâche | pose un état, réversible |

@@ -188,8 +188,9 @@ on perd « ce qui se détache, c'est Relvo ».
 - **Le non-lu se compte sur la conversation** : la ligne d'un sujet ne compte pas les
   messages — elle dit où en sont ses tâches.
 - **On n'ignore pas un sujet, on ignore une source** : une conversation est `active` ou
-  `ignorée`. Les gestes suivent : sur une ligne de sujet, ← **Fermer** / → **Valider** ; sur une
-  ligne de conversation, ← **Ignorer**. Rien n'est détruit, et le vocabulaire le dit.
+  `ignorée`. Les gestes suivent : sur une ligne de sujet, ← **Corbeille** / → **Terminer** ; sur
+  une ligne de conversation, ← **Ignorer**. Rien n'est détruit sur le moment, et le bandeau
+  annule.
 
 → Enjeu de direction : **hiérarchiser ces signaux sans saturer la ligne**. L'urgent doit sauter
 aux yeux *parce qu'il est rare*. Le reste reste discret et lisible.

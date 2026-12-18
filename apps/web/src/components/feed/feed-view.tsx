@@ -217,6 +217,7 @@ export function FeedView({
         <SwipeableSubject
           key={row.id}
           subjectId={row.id}
+          titre={row.title}
           canClose
           openTasks={Math.max(row.taskTotal - row.taskDone, 0)}
         >

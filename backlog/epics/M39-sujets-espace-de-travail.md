@@ -26,7 +26,7 @@ la construction des dossiers par M45.
 | M39.3  | **Trois cases En cours · Terminés · Corbeille**, des totaux | Les compteurs suivent l'activité et les filtres | 🟡 sur la branche — les cases de l'accueil deviennent une forme commune (`shared/cases.tsx`), la page Sujets passe au nouveau rendu : titre, cases, pastilles au défilement, « Ajouter un sujet » en première ligne ; l'activité et les filtres les feront suivre avec M39.2 et M39.5 |
 | M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | 🟡 sur la branche — `SubjectRow` récrite en verre, la même partout (page Sujets, fiche d'un dossier, recherche, échange) ; ses règles dans `lib/sujet-ligne.ts` ; le domaine donne à un sujet sa boîte et la date où la corbeille l'effacera (`effacementDuSujet`, la borne du nettoyage) ; le balayage accepte une ligne en verre |
 | M39.5  | **La recherche « Contact, sujet ou dossier »** et les **filtres** (contact, dossier, état) ; le filtre Dossier seulement quand une activité est choisie ; un dossier trouvé vient avec son activité | `W-Filtres*`, `W-Recherche*`, `W-Contact`, `W-Dossier` | 🟡 sur la branche — la recherche et le bouton de filtres sous les cases (`shared/recherche`, qui trouve là son premier écran), les propositions pendant la frappe (`feed/suggestions-de-sujets.tsx`), la feuille « Filtrer » (`feed/filtres-de-sujets.tsx`), les filtres posés, le compte ; règles dans `lib/sujets.ts` ; le fil des sujets porte les dossiers de chaque activité et les contacts de chaque ligne |
-| M39.6  | **Les gestes sur En cours** : à droite terminer, à gauche corbeille, annulables ; confirmation s'il reste des tâches, qui dit combien | `S-Geste-*` | ⬜ |
+| M39.6  | **Les gestes sur En cours** : à droite terminer, à gauche corbeille, annulables ; confirmation s'il reste des tâches, qui dit combien | `S-Geste-*` | 🟡 sur la branche — fond violet « Terminer », fond rouge « Corbeille », en colonne ; le bandeau nomme le sujet et annule ; la confirmation est une feuille du bas (`shared/feuille-de-confirmation.tsx`), la ligne reste ouverte derrière elle ; `04 §7` et `§9` récrits au vocabulaire En cours · Terminé · Corbeille. ⚠️ Un point attend le dirigeant — voir « Écarts » |
 | M39.7  | **Terminés** : remettre en cours ; supprimer pour de bon, toujours confirmé | `S-Termines*` | ⬜ — voir « Écarts » |
 | M39.8  | **La corbeille à trente jours** : la ligne dit les jours restants ; l'effacement suit les règles de conservation (`04` §11, `domain/nettoyage.ts`) | La simulation du nettoyage et l'écran disent la même chose | ⬜ |
 | M39.9  | **Créer un sujet** : intitulé, activité, puis dossier de cette activité, interlocuteur, urgence | `S-Creer-Sujet*` | ⬜ |
@@ -56,6 +56,16 @@ la construction des dossiers par M45.
   « Toutes ».
 - **Les pastilles d'activité sortent de l'écran avec le titre** quand la page défile (M39.2) :
   `S-Liste-Defile` ne montre que les trois pastilles d'état collées.
+- **⚠️ À TRANCHER — la corbeille et la proposition d'ignorer la conversation** (M39.6). Le
+  dépôt dit (`04 §9`) : quand un sujet part à la corbeille en portant encore une conversation
+  active, le bandeau propose « Ignorer le fil ». L'étude dit : tout balayage s'annule par le
+  bandeau, et `S-Geste-Jete` montre « Annuler ». Le bandeau n'a qu'un bouton. **Construit en
+  attendant** : sans conversation active, le bandeau annule (la planche) ; avec, il propose
+  toujours d'ignorer (le dépôt) — le sujet se remet alors en cours depuis la Corbeille. Au
+  dirigeant de dire si la proposition d'ignorer disparaît, ou où elle va.
+- **La confirmation de la corbeille** (M39.6) reprend celle de `S-Geste-Confirmer` : « Mettre
+  « … » à la corbeille ? », la même phrase, « Mettre à la corbeille », « Garder en cours ». La
+  planche ne montre que « Terminer ».
 - **Deux étiquettes d'état au plus sur une ligne** (M39.4), dans l'ordre Urgent · À terminer ? ·
   En attente · Nouveau : `S-Formes` en montre deux au plus et ne dit pas ce qui se passe à
   trois.
