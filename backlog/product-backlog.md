@@ -53,7 +53,7 @@ travail a eu lieu — M16 en est l'exemple.
 | **[M39 — Sujets, l'espace de travail](epics/M39-sujets-espace-de-travail.md)** | ⬜ enregistrée le 2026-12-17 — remplace M28 ; **construite sur la branche**, choix validés le 2026-12-18 | M40                             |
 | **[M40 — La fiche d'un sujet](epics/M40-fiche-sujet.md)**                 | ⬜ enregistrée le 2026-12-17 — **construite sur la branche**, choix validés le 2026-12-18 | —                               |
 | **[M41 — Conversations](epics/M41-conversations.md)**                     | ⬜ enregistrée le 2026-12-17 — ajuste M32.1 et M32.2 ; **construite sur la branche**, choix validés le 2026-12-18 | M42                             |
-| **[M42 — La page d'une conversation, redessinée](epics/M42-page-d-une-conversation.md)** | ⬜ enregistrée le 2026-12-17 — ajuste M32 ; **construite sur la branche**, choix à valider | —                               |
+| **[M42 — La page d'une conversation, redessinée](epics/M42-page-d-une-conversation.md)** | ⬜ enregistrée le 2026-12-17 — ajuste M32 ; **construite sur la branche**, choix validés le 2026-12-18 | —                               |
 | **[M43 — L'échange avec Relvo : le portail et l'historique](epics/M43-echange-le-portail.md)** | ⬜ enregistrée le 2026-12-17 — étend M10 | M46                             |
 | **[M44 — Paramètres, Assistant, Contacts](epics/M44-parametres-assistant-contacts.md)** | ⬜ enregistrée le 2026-12-17 — M44.7 à trancher         | M45                             |
 | **[M45 — Activités, l'espace de construction](epics/M45-activites-espace-de-construction.md)** | ⬜ enregistrée le 2026-12-17 — M45.10 à dessiner | M46                             |

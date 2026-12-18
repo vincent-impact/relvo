@@ -33,8 +33,8 @@
 > Conversations, est construite** : la ligne (M41.2), le filtre par boîte (M41.5), la feuille
 > des filtres (M41.4), la recherche (M41.3), la liste unique (M41.1), les gestes (M41.6), les
 > états vides (M41.7) ; ses choix sont validés par le dirigeant (`ecarts`). **M42, la page
-> d'une conversation, est construite** (M42.1 à M42.9) : ses choix de construction sont dans
-> l'épique, **à valider par le dirigeant avant M43**. Le journal ci-dessous dit chaque item ;
+> d'une conversation, est construite** (M42.1 à M42.9), ses choix validés par le dirigeant (`ecarts`). **M43, l'échange avec
+> Relvo, est en cours** : l'épique dit, item par item, ce qui est construit. Le journal ci-dessous dit chaque item ;
 > l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans

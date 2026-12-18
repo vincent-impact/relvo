@@ -3083,6 +3083,28 @@ on répond d'office dans le dernier objet reçu — ou celui de la tâche —, e
 boîte qui écrit, à qui, et l'objet : un objet en cours, ou « Nouvel objet ». On peut donc
 toujours écrire un nouvel e-mail à quelqu'un depuis sa conversation. Épique : M42.5.
 
+### La page d'une conversation : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M42 (« Tes choix me
+vont »). Les écarts de construction de M42 valent décision, dont ceux qui changent un
+comportement :
+
+- **L'en-tête** : le nom est celui de la conversation, le mot de Relvo le résumé de son
+  actualité ; le disque et le nom ne se touchent pas, c'est le menu qui mène au contact. Après
+  « Ignorer la conversation », on reste sur la page.
+- **L'onglet Tâches compte toutes les tâches**, faites comprises.
+- **La tâche dans le fil** : changer une décision après la préparation rallume « Rédiger la
+  réponse », qui en refait une ; faite, la tâche garde ses décisions, sans bouton.
+- **La zone de réponse** : pas de trombone tant qu'on ne peut pas joindre un fichier (M20.2) ;
+  les sources de la réponse préparée, « en préparer une autre » et « effacer » restent ; les
+  champs sont à 16 px ; la ligne « De … · À … » dit l'objet quand il n'est pas celui qu'on
+  attend.
+- **L'onglet Sujets** : un sujet qui ne tient aucun message de la conversation ne se délie
+  pas ; « Sans sujet » est une phrase sous la liste ; les feuilles qui suivent « Choisir le
+  sujet » gardent leur rendu.
+- **La conversation ignorée** dit aussi, dans sa carte, la raison écrite par Relvo et ce
+  qu'elle n'importe plus.
+
 ### Conversations : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M41 (« Tes choix me
