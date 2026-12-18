@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   boiteCourte,
+  enrichSubjects,
   enrichTasks,
   getConversationFiche,
   getConversationThread,
@@ -14,6 +15,7 @@ import {
   type Onglet,
 } from "@/components/conversations/conversation-detail";
 import { MarkConversationRead } from "@/components/conversations/mark-conversation-read";
+import { toSubjectRowData } from "@/components/shared/subject-row";
 import {
   avecDestinataires,
   toIgnoreData,
@@ -109,6 +111,19 @@ export default async function ConversationDetailPage({
         )
       : thread.messages.map(toThreadMessageData);
   const taches = (await enrichTasks(db, fiche.taches)).map(toTaskItemData);
+  // Les sujets que la conversation nourrit, dans la ligne de toutes les pages.
+  const lignes = new Map(
+    fiche.sujets.length === 0
+      ? []
+      : (
+          await enrichSubjects(
+            db,
+            await db.subject.findMany({
+              where: { id: { in: fiche.sujets.map((s) => s.id) } },
+            }),
+          )
+        ).map((e) => [e.subject.id, toSubjectRowData(e)] as const),
+  );
   // Fil à plusieurs : celui qui a écrit en dernier, pour « Répondre à … » —
   // son nom et son adresse lus du même message (`lib/repondre-a.ts`).
   const dernierExpediteur = repondreA(thread.messages);
@@ -153,7 +168,10 @@ export default async function ConversationDetailPage({
           genre: fiche.genre,
           contact: fiche.contact,
           identifiant: fiche.identifiant,
-          sujets: fiche.sujets,
+          sujets: fiche.sujets.flatMap((s) => {
+            const ligne = lignes.get(s.id);
+            return ligne ? [{ ...s, ligne }] : [];
+          }),
           sansSujet: fiche.sansSujet,
           objets: fiche.objets,
         }}

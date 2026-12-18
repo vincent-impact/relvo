@@ -375,6 +375,15 @@ la conversation porte à faire, **fait compris**, et « Sujets » ceux qu'elle n
 motifs suit celui qui est ouvert. **Tâches** : une ligne dit combien il y en a, dont combien de
 faites, et un interrupteur « Masquer les faites » ne paraît que s'il y en a ; dessous, la ligne
 de tâche de toutes les pages, qui nomme son sujet. Sans tâche, la carte commune le dit.
+**Sujets** : c'est **le seul endroit où l'on range**. « Ajouter à un sujet » en première ligne,
+puis les sujets que la conversation nourrit — **la ligne de sujet de toutes les pages**, qui
+dit ici, sous le nom, combien de messages de la conversation il tient. Un balayage vers la
+gauche **délie**. Dessous, une phrase dit ce qu'il reste : tout est rangé, ou tant de messages
+ne sont dans aucun sujet. **« Ajouter à un sujet » fait cocher les messages** : la page revient
+au fil, une phrase violette dit quoi faire, chaque message garde sa forme et reçoit une **case
+carrée** devant son disque — c'est le message entier qui se coche, rien ne s'ouvre pendant ce
+temps ; un message déjà rangé dit dans quel sujet. La zone de réponse cède la place à une
+barre : « Annuler », le nombre de messages cochés, et le bouton plein « Choisir le sujet ».
 
 **Une présentation unique par entité, partout.** Une tâche se rend de la même façon dans la
 liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le badge du sujet

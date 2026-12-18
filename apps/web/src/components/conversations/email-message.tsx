@@ -34,8 +34,11 @@ export type EmailMessageData = {
 export function EmailMessage({
   data,
   onReplier,
+  avant,
 }: {
   data: EmailMessageData;
+  /** Ce qui précède le disque — la case, quand on coche des messages. */
+  avant?: React.ReactNode;
   /** Dans un fil : l'e-mail se replie d'un appui sur son en-tête. */
   onReplier?: () => void;
 }) {
@@ -45,6 +48,7 @@ export function EmailMessage({
 
   const entete = (
     <>
+      {avant}
       <span aria-hidden className={DISQUE_DU_FIL}>
         {initials}
       </span>

@@ -878,10 +878,20 @@ passent à 16 px. Vérifié à l'écran contre `P-Fil` et `P-Plusieurs` ; le cho
 boîtes n'a pas pu se voir à l'écran (la démo n'en a qu'une de reliée) : il est tenu par le test
 de la règle. Aucun e-mail n'a été envoyé pendant la vérification.
 
-
 ### 2026-12-18 — M42.6 : un groupe WhatsApp
 
 Les bulles du fil : en verre ce qu'on reçoit, en violet plein ce qu'on a écrit, l'heure dans la
 bulle ; dans un groupe, le nom de qui parle, une fois par suite. Le fil n'a plus qu'une mise en
 page, e-mail ou messagerie. `MessageBubble` reste au fil de l'échange avec Relvo (M43). Le fil
 vide est une carte commune. Vérifié à l'écran contre `P-WhatsApp`, en groupe et à deux.
+
+### 2026-12-18 — M42.7 : l'onglet Sujets
+
+« Ajouter à un sujet » en première ligne ; chaque sujet est la ligne de toutes les pages
+(`SubjectRow`, qui gagne une précision : « 2 messages de cette conversation ») ; un balayage
+délie. Le geste est celui de la fiche d'un sujet (M40.8) : extrait dans `hooks/use-deliaison.ts`,
+il n'est plus écrit deux fois. Le fil en choix : chaque message garde sa forme et reçoit une
+case, la barre compte ce qui est coché. Écarts consignés : les trois feuilles d'après « Choisir
+le sujet » ne sont pas redessinées (pas de planche) ; « Sans sujet » devient une phrase.
+Vérifié à l'écran contre `P-Sujets` et `P-Choisir` ; le balayage lui-même n'a pas été rejoué au
+doigt.

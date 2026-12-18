@@ -115,8 +115,11 @@ export function SubjectRow({
   data,
   tone = "default",
   linkable = true,
+  precision,
 }: {
   data: SubjectRowData;
+  /** Ce que la ligne dit sous le nom, à la place du contact et de la boîte. */
+  precision?: string;
   /** `done` : la ligne d'un sujet terminé ou à la corbeille. */
   tone?: "default" | "done";
   /** false : le parent gère le tap/swipe (liste balayable) — pas de lien étiré. */
@@ -133,7 +136,8 @@ export function SubjectRow({
   const corbeille = data.status === "closed";
   const range = tone === "done" || data.status === "validated" || corbeille;
   const etats = range ? [] : etatsDeLigne(data);
-  const provenance = [data.contactName, data.boite].filter(Boolean).join(" · ");
+  const provenance =
+    precision ?? [data.contactName, data.boite].filter(Boolean).join(" · ");
   // Ce qu'un sujet rangé dit à droite : quand il a été terminé, ou ce qu'il
   // lui reste à la corbeille — seulement si le nettoyage passe vraiment.
   const sort = !range

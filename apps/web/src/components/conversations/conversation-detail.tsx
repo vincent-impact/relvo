@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 import type { ConversationParticipant } from "@relvo/db";
 import { ConversationThread } from "@/components/conversations/conversation-thread";
@@ -35,6 +34,7 @@ import {
   SegmentDeDestinataires,
 } from "@/components/conversations/de-a";
 import { ZoneDeReponse } from "@/components/conversations/zone-de-reponse";
+import { Button } from "@/components/ui/button";
 import { SegTabs } from "@/components/shared/seg-tabs";
 import type { TaskItemData } from "@/components/subject/task-item";
 import {
@@ -67,6 +67,7 @@ import {
   destinatairesDeLaReponse,
   gestesDuMenu,
   ligneDeReponse,
+  messagesCoches,
   motDeRelvo,
   ongletsDeConversation,
 } from "@/lib/conversation-page";
@@ -777,36 +778,32 @@ export function ConversationDetail({
           qu'on choisit les messages à attacher. Rien dans les onglets Tâches et
           Sujets, rien si la conversation est ignorée. */}
       {selection ? (
+        // On coche : la barre dit combien, annule, et mène au choix du sujet.
         <div
           ref={barreRef}
-          className="absolute inset-x-0 bottom-0 z-30 bg-white px-4 pt-3 shadow-haut"
-          style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)" }}
+          className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-white/90 bg-white/90 px-4 pt-3 backdrop-blur-[16px]"
+          style={{ paddingBottom: "max(env(safe-area-inset-bottom), 20px)" }}
         >
-          <div className="flex items-center gap-2">
-            <span className="flex-1 text-[13px] font-normal text-noir">
-              {selection.size === 0
-                ? "Cochez des messages"
-                : `${selection.size} choisi${selection.size > 1 ? "s" : ""}`}
-            </span>
-            <button
-              type="button"
-              onClick={() => setSelection(null)}
-              className="inline-flex items-center gap-1 rounded-(--rayon-pilule) border border-(--filet) px-3 py-2 text-[12.5px] font-medium text-noir active:bg-(--fond-puce)"
-            >
-              <X className="size-4" strokeWidth={2.4} />
-              Annuler
-            </button>
-            <button
-              type="button"
-              disabled={selection.size === 0 || pending}
-              onClick={() => setChoisirLeSujet(true)}
-              className="inline-flex items-center gap-1.5 rounded-(--rayon-pilule) px-4 py-2 text-[13px] font-medium text-white active:opacity-90 disabled:opacity-40"
-              style={{ background: "var(--degrade-relvo)" }}
-            >
-              <Check className="size-[17px]" strokeWidth={2.6} />
-              Choisir le sujet
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSelection(null)}
+            className="h-12 flex-none px-2 text-[14px] font-bold text-relvo-texte"
+          >
+            Annuler
+          </button>
+          <span
+            aria-live="polite"
+            className="min-w-0 flex-1 text-center text-[13px] font-bold text-encre"
+          >
+            {messagesCoches(selection.size)}
+          </span>
+          <Button
+            className="h-12 flex-none px-[18px] text-[15px]"
+            disabled={selection.size === 0 || pending}
+            onClick={() => setChoisirLeSujet(true)}
+          >
+            Choisir le sujet
+          </Button>
         </div>
       ) : composerLa ? (
         <div ref={composerRef} className="absolute inset-x-0 bottom-0 z-30">

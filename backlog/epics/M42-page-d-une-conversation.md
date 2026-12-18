@@ -31,7 +31,7 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 | M42.4 | **La réponse préparée** arrive dans la zone de réponse (invariant n° 9) | `P-Brouillon` | 🟡 sur la branche — `conversations/zone-de-reponse.tsx` : la zone de réponse de la page, redessinée (`P-Fil`, `P-Brouillon`, `P-WhatsApp`) ; `RecipientComposer` ne sert plus qu'à l'échange avec Relvo, que M43 redessine |
 | M42.5 | **La zone de réponse d'un e-mail** : « De … · À … » toujours ; à plusieurs, « Répondre à tous » ou un seul destinataire, l'adresse sous le nom | `P-Plusieurs` ; rejoint M49.2 | 🟡 sur la branche — `conversations/de-a.tsx` (la ligne, le segment, la feuille « Votre réponse ») ; règles `boitesQuiEcrivent`, `choixDeDestinataires`, `destinatairesDeLaReponse`, `ligneDeReponse` (`lib/conversation-page.ts`) ; `avecDestinataires` dit à qui chaque e-mail d'un fil est parti ; la barre « Répondre » et les puces d'objet disparaissent |
 | M42.6 | **Un groupe WhatsApp** | `P-WhatsApp` | 🟡 sur la branche — la bulle du fil (`conversation-thread.tsx`) : verre et violet plein, le nom dans un groupe ; une seule mise en page du fil pour l'e-mail et la messagerie ; l'en-tête (M42.1), la tâche sans bouton (M42.3) et le champ « Message » sans ligne « De … · À … » (M42.4, M42.5) y étaient déjà |
-| M42.7 | **L'onglet Sujets** : « Ajouter à un sujet » fait cocher les messages ; un balayage délie ; annulable | `P-Choisir`, `P-Delier` | ⬜ |
+| M42.7 | **L'onglet Sujets** : « Ajouter à un sujet » fait cocher les messages ; un balayage délie ; annulable | `P-Choisir`, `P-Delier` | 🟡 sur la branche — `onglets-conversation.tsx` (la ligne de sujet commune, `SubjectRow`, avec sa précision ; `SwipeRow`) ; le geste « délier » extrait (`hooks/use-deliaison.ts`), partagé avec la fiche d'un sujet ; le fil en choix (`conversation-thread.tsx`) et sa barre ; règles `messagesDansLeSujet`, `noteDesSujets`, `messagesCoches` |
 | M42.8 | **La conversation ignorée** : pas de zone de réponse, qui l'a ignorée et pourquoi, « Réactiver » | `P-Ignoree` | ⬜ |
 | M42.9 | **Le menu** de la page | `P-Menu` | 🟡 sur la branche — `conversations/page-menu.tsx`, règle `gestesDuMenu` (`lib/conversation-page.ts`) ; la feuille est celle de la fiche d'un sujet, extraite (`shared/feuille-de-menu.tsx`) ; ignorer et réactiver sont le geste de la liste, extrait (`hooks/use-sourdine.ts`) |
 
@@ -56,5 +56,11 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
   feuille doit rester visible une fois la feuille refermée.
 - **Les champs de saisie sont à 16 px** (la zone de réponse, « Autre… », l'objet), contre 14 sur
   les planches : en dessous, Safari zoome sur le champ — la règle des autres champs de la refonte.
+- **Après « Choisir le sujet », les trois feuilles qui suivent ne sont pas redessinées**
+  (ranger dans un sujet existant ou nouveau, créer le sujet, choisir le sujet) : aucune planche
+  `P-*` ne les montre. Elles gardent leur rendu actuel.
+- **« Sans sujet » ne se compte plus dans un cadre** : la phrase sous la liste le dit (« 3
+  messages de cette conversation ne sont dans aucun sujet. »), sur le modèle de celle de la
+  planche. Les tâches sans sujet se lisent dans l'onglet Tâches.
 - **L'étiquette de sujet dans le fil** (M32.6) est gardée par l'étude ; l'étiquette « suite » et
   le repli des e-mails ne sont pas redessinés : inchangés.

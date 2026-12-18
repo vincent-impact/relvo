@@ -46,9 +46,9 @@ import type { ThreadMessageData } from "@/lib/conversation-row";
 // Un seul composant, toujours violet (`tache-du-fil.tsx`, M42.3) : sa case, son
 // intitulé, sa date en un mot, ses décisions et « Rédiger la réponse ».
 //
-// ── Mode SÉLECTION (M32.9) ───────────────────────────────────────────────────
-// « Attacher des messages à un sujet » passe le fil en sélection : chaque
-// message reçoit une case, et l'on coche CEUX qui entrent dans le sujet.
+// ── ON COCHE LES MESSAGES À RANGER (M42.7, planche `P-Choisir`) ──────────────
+// « Ajouter à un sujet » passe le fil en choix : chaque message reçoit une
+// case, et l'on coche CEUX qui entrent dans le sujet.
 
 /**
  * Une bulle de messagerie (M42.6, planche `P-WhatsApp`) : ce qu'on reçoit est
@@ -159,27 +159,30 @@ function EtiquetteDeSujet({
   );
 }
 
-/** Un e-mail replié : qui, sa première ligne, quand — un appui l'ouvre. */
+/**
+ * Un e-mail replié : qui, sa première ligne, quand — un appui l'ouvre. Quand
+ * on coche des messages, il n'ouvre plus rien : c'est la ligne entière qui se
+ * coche, et sa case le précède.
+ */
 function EmailReplie({
   m,
   onOuvrir,
+  avant,
 }: {
   m: ThreadMessageData;
-  onOuvrir: () => void;
+  onOuvrir?: () => void;
+  avant?: React.ReactNode;
 }) {
   const sortant = m.direction === "outgoing";
   const nom = sortant ? "Moi" : m.senderName;
-  return (
-    <button
-      type="button"
-      onClick={onOuvrir}
-      aria-expanded={false}
-      className={cn(
-        "flex h-12 w-full items-center gap-2.5 rounded-(--rayon-ligne) pr-3 pl-2 text-left",
-        // Ce que j'ai écrit se reconnaît à sa teinte ; le reste est en verre.
-        sortant ? "border border-relvo/12 bg-relvo/7" : "verre",
-      )}
-    >
+  const classes = cn(
+    "flex h-12 w-full items-center gap-2.5 rounded-(--rayon-ligne) pr-3 pl-2 text-left",
+    // Ce que j'ai écrit se reconnaît à sa teinte ; le reste est en verre.
+    sortant ? "border border-relvo/12 bg-relvo/7" : "verre",
+  );
+  const contenu = (
+    <>
+      {avant}
       <span aria-hidden className={DISQUE_DU_FIL}>
         {sortant ? "M" : (initialsFor(m.senderName) ?? "E")}
       </span>
@@ -190,7 +193,35 @@ function EmailReplie({
         {m.content.replace(/\s+/g, " ").trim() || "—"}
       </span>
       <span className="flex-none text-[12px] text-secondaire">{m.time}</span>
+    </>
+  );
+  if (!onOuvrir) return <div className={classes}>{contenu}</div>;
+  return (
+    <button
+      type="button"
+      onClick={onOuvrir}
+      aria-expanded={false}
+      className={classes}
+    >
+      {contenu}
     </button>
+  );
+}
+
+/** La case d'un message à ranger — carrée, violette pleine une fois cochée. */
+function Case({ coche }: { coche: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-6 flex-none place-items-center rounded-(--rayon-case) border-2",
+        coche
+          ? "border-relvo bg-relvo text-white"
+          : "border-contour text-transparent",
+      )}
+    >
+      <Check className="size-3.5" strokeWidth={3} />
+    </span>
   );
 }
 
@@ -254,52 +285,71 @@ export function ConversationThread({
       </div>
     ) : null;
 
+  const dernier = messages[messages.length - 1]?.id;
+  const estOuvert = (m: ThreadMessageData) =>
+    gestes.get(m.id) ?? (m.id === dernier || Boolean(m.nonLu));
+
+  // ── On coche les messages à ranger (M42.7, planche `P-Choisir`) ──
+  // Le fil garde ses messages tels qu'ils sont, sans étiquette ni tâche ;
+  // chacun porte sa case, et c'est lui tout entier qui se coche.
   if (selection) {
     return (
-      <div className="flex flex-col pt-1.5 pb-3">
+      <div className="flex flex-col px-4 pt-3.5 pb-3">
+        <p className="px-1 pb-2.5 text-[13px] leading-[19px] font-bold text-relvo-texte">
+          Cochez les messages à ranger dans un sujet.
+        </p>
         {empty}
-        {messages.map((m) => {
-          const coche = selection.has(m.id);
-          return (
-            <button
-              key={m.id}
-              id={`message-${m.id}`}
-              type="button"
-              role="checkbox"
-              aria-checked={coche}
-              onClick={() => onToggle?.(m.id)}
-              className={cn(
-                "flex w-full items-start gap-2.5 px-3.5 py-[7px] text-left active:bg-(--fond-puce)",
-                coche && "bg-relvo-pale",
-              )}
-            >
-              <span
-                className={cn(
-                  "mt-2 grid size-[22px] flex-none place-items-center rounded-full border-2",
-                  coche
-                    ? "border-relvo bg-relvo text-white"
-                    : "border-(--gris-clair) bg-white text-transparent",
-                )}
+        <div className="flex flex-col gap-1.5">
+          {messages.map((m) => {
+            const coche = selection.has(m.id);
+            const laCase = <Case coche={coche} />;
+            return (
+              <div
+                key={m.id}
+                id={`message-${m.id}`}
+                role="checkbox"
+                aria-checked={coche}
+                aria-label={`Message de ${m.direction === "outgoing" ? "moi" : m.senderName}, ${m.time}`}
+                tabIndex={0}
+                onClick={() => onToggle?.(m.id)}
+                onKeyDown={(e) => {
+                  if (e.key !== " " && e.key !== "Enter") return;
+                  e.preventDefault();
+                  onToggle?.(m.id);
+                }}
+                className="cursor-pointer rounded-(--rayon-ligne) outline-none focus-visible:shadow-[0_0_0_2px_var(--relvo)]"
               >
-                <Check className="size-3.5" strokeWidth={3} />
-              </span>
-              <span className="pointer-events-none min-w-0 flex-1">
-                {isEmail ? (
-                  <EmailMessage data={m} />
-                ) : (
-                  <span className="flex flex-col">
-                    <Bulle m={m} nomme={genre === "groupe"} />
-                  </span>
-                )}
+                {/* Rien ne s'ouvre ni ne se suit pendant qu'on coche. */}
+                <div className="pointer-events-none flex flex-col">
+                  {!isEmail ? (
+                    <div className="flex items-start gap-2.5">
+                      <span className="pt-1.5">{laCase}</span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <Bulle m={m} nomme={genre === "groupe"} />
+                      </div>
+                    </div>
+                  ) : estOuvert(m) ? (
+                    <EmailMessage
+                      data={{
+                        ...m,
+                        objet: genre === "personne" ? m.objet : null,
+                      }}
+                      avant={laCase}
+                    />
+                  ) : (
+                    <EmailReplie m={m} avant={laCase} />
+                  )}
+                </div>
+                {/* Le cocher le sortirait de ce sujet : on le dit. */}
                 {m.subject ? (
-                  <span className="mt-1 block truncate text-[11.5px] text-gris">
+                  <span className="block truncate px-3 pt-1 text-[12px] leading-4 text-secondaire">
                     Dans « {m.subject.title} »
                   </span>
                 ) : null}
-              </span>
-            </button>
-          );
-        })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -323,7 +373,6 @@ export function ConversationThread({
       sansMessage.push(t);
     }
   }
-  const dernier = messages[messages.length - 1]?.id;
   const tache = (
     t: TacheDuFilData,
     fiche: TaskItemData | undefined,
@@ -397,8 +446,7 @@ export function ConversationThread({
           >
             {suite.messages.map((m, i) => {
               const suit = follows(suite.messages[i - 1], m);
-              const ouvert =
-                gestes.get(m.id) ?? (m.id === dernier || Boolean(m.nonLu));
+              const ouvert = estOuvert(m);
               return (
                 <div key={m.id} className="contents">
                   {isEmail ? (

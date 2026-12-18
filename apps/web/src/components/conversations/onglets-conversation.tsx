@@ -1,46 +1,58 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
-import { toast } from "sonner";
 import {
   ListeDeTaches,
   TaskItem,
   type TaskItemData,
 } from "@/components/subject/task-item";
 import { Switch } from "@/components/ui/switch";
+import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
-import { CheckCircle, ListChecks } from "@/components/shared/picto";
-import { compteDesTaches } from "@/lib/conversation-page";
 import {
-  annulerDeliaisonAction,
-  delierConversationAction,
-} from "@/server/actions/subject-conversations";
-import { folderVisual } from "@/lib/folders";
+  CheckCircle,
+  Folder,
+  ListChecks,
+  MinusCircle,
+} from "@/components/shared/picto";
+import {
+  ListeDeSujets,
+  SubjectRow,
+  type SubjectRowData,
+} from "@/components/shared/subject-row";
+import { SwipeRow } from "@/components/shared/swipe-row";
+import { useDeliaison } from "@/hooks/use-deliaison";
+import {
+  compteDesTaches,
+  messagesDansLeSujet,
+  noteDesSujets,
+} from "@/lib/conversation-page";
 
 // LES ONGLETS « TÂCHES » ET « SUJETS » D'UNE CONVERSATION (M32.8, M32.9).
 //
 //   · TÂCHES (M42.2, planche `P-Taches`) : ce que la conversation porte à
 //     faire, sujet ou non — la ligne de tâche de toutes les pages. En tête,
 //     combien, dont combien de faites, et un interrupteur pour les masquer.
-//   · SUJETS : LE SEUL ENDROIT OÙ L'ON AFFECTE. Les sujets ouverts et validés
-//     de la conversation, ce qui n'a pas de sujet, « Délier » — un toast
-//     annule — et, EN TÊTE comme tout ajout, « Ajouter à un sujet », qui fait
-//     choisir les messages dans le fil.
+//   · SUJETS (M42.7, planches `P-Sujets`, `P-Delier`) : LE SEUL ENDROIT OÙ
+//     L'ON RANGE. EN TÊTE comme tout ajout, « Ajouter à un sujet », qui fait
+//     cocher les messages dans le fil ; puis les sujets que la conversation
+//     nourrit — la ligne de sujet de toutes les pages, qui dit combien de ses
+//     messages y sont. Un BALAYAGE délie, sur un ton neutre : rien n'est
+//     effacé, et le bandeau annule (`hooks/use-deliaison`). Dessous, une
+//     phrase dit ce qu'il reste à ranger.
 
 export type SujetDeConversationData = {
   id: string;
   title: string;
   status: "open" | "validated";
-  folderSlug: string | null;
-  folderColor: string | null;
+  /** Ce que cette conversation a rangé dans le sujet. */
   messages: number;
   taches: number;
+  /** Sa ligne, la même que partout où un sujet se liste. */
+  ligne: SubjectRowData;
 };
-
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
 export function OngletTaches({ taches }: { taches: TaskItemData[] }) {
   const [masquer, setMasquer] = useState(false);
@@ -96,123 +108,78 @@ export function OngletSujets({
   sansSujet: { messages: number; taches: number };
   /** Une conversation ignorée n'affecte rien : elle se réactive d'abord. */
   ignoree: boolean;
-  /** Passe le fil en choix des messages à attacher. */
+  /** Passe le fil en choix des messages à ranger. */
   onAttacher: () => void;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const deliaison = useDeliaison();
   const from = encodeURIComponent(`/conversations/${conversationId}`);
-
-  function delier(s: SujetDeConversationData) {
-    startTransition(async () => {
-      const res = await delierConversationAction({
-        subjectId: s.id,
-        conversationId,
-      });
-      if (!res.ok) {
-        toast.error(res.message);
-        return;
-      }
-      const d = res.data;
-      router.refresh();
-      toast.success(
-        d.sujetCree
-          ? `Déliée de « ${s.title} » — un sujet s'ouvre pour ce qui en sort`
-          : `Déliée de « ${s.title} »`,
-        {
-          action: {
-            label: "Annuler",
-            onClick: () => {
-              void annulerDeliaisonAction({
-                subjectId: d.subjectId,
-                conversationId: d.conversationId,
-                messageIds: d.messageIds,
-                taskIds: d.taskIds,
-                sujetCreeId: d.sujetCree?.id ?? null,
-                actualiteReprise: d.actualiteReprise,
-                lien: d.lien,
-              }).then((r) => {
-                if (r.ok) router.refresh();
-                else toast.error(r.message);
-              });
-            },
-          },
-        },
-      );
-    });
-  }
-
-  const rien = sansSujet.messages === 0 && sansSujet.taches === 0;
+  const note = noteDesSujets({
+    sujets: sujets.length,
+    sansSujet: sansSujet.messages,
+  });
   return (
-    <div className="space-y-2.5 px-4 pt-3">
-      {/* L'ajout, en tête et dans le dessin de tous les ajouts : le « + » dans
-          son disque, puis le mot. Il passe le fil en choix des messages. */}
+    <div className="px-4 pt-3.5">
+      {/* On ajoute en première ligne : le geste fait cocher les messages. */}
       {ignoree ? null : (
-        <button
-          type="button"
-          onClick={onAttacher}
-          className="flex w-full items-center gap-2.5 rounded-(--rayon-carte) border border-(--filet) bg-white px-3.5 py-3 text-left text-[14px] font-medium text-relvo shadow-carte active:bg-relvo-pale"
-        >
-          <span className="grid size-6 flex-none place-items-center rounded-full bg-relvo-pale">
-            <Plus className="size-[15px]" strokeWidth={2.4} />
-          </span>
+        <LigneAjouter className="mb-1.5" onClick={onAttacher}>
           Ajouter à un sujet
-        </button>
+        </LigneAjouter>
       )}
-      {sujets.map((s) => {
-        const v = folderVisual({ slug: s.folderSlug, color: s.folderColor });
-        return (
-          <div
-            key={s.id}
-            className="flex items-stretch overflow-hidden rounded-(--rayon-carte) border border-(--filet) bg-white shadow-carte"
-          >
-            <span
-              aria-hidden
-              className="bande-carte"
-              style={{ background: v.color }}
-            />
-            <Link
-              href={`/sujets/${s.id}?from=${from}`}
-              className="min-w-0 flex-1 px-3 py-2.5 active:bg-(--fond-enfonce)"
-            >
-              <div className="truncate text-[14.5px] leading-[18px] font-medium text-noir">
-                {s.title}
-              </div>
-              <div className="mt-0.5 text-[12px] text-gris">
-                {s.status === "validated" ? "Terminé" : "En cours"} ·{" "}
-                {pluriel(s.messages, "message")} · {pluriel(s.taches, "tâche")}
-              </div>
-            </Link>
-            {s.messages > 0 ? (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => delier(s)}
-                className="flex-none self-center px-3.5 py-3 text-[13px] font-medium text-relvo disabled:opacity-50"
+      {sujets.length === 0 ? (
+        <ListeVide
+          picto={Folder}
+          titre="Aucun sujet."
+          detail="Aucun sujet ne se nourrit de cette conversation."
+        />
+      ) : (
+        <ListeDeSujets>
+          {sujets.map((s) => {
+            const href = `/sujets/${s.id}?from=${from}`;
+            const precision = messagesDansLeSujet(s.messages);
+            // Rien à délier d'un sujet qui ne tient aucun de ses messages.
+            if (s.messages === 0) {
+              return (
+                <Link key={s.id} href={href} className="block">
+                  <SubjectRow
+                    data={s.ligne}
+                    linkable={false}
+                    precision={precision}
+                  />
+                </Link>
+              );
+            }
+            return (
+              <SwipeRow
+                key={s.id}
+                verre
+                onTap={() => router.push(href)}
+                left={{
+                  onAct: () =>
+                    deliaison.delier({
+                      subjectId: s.id,
+                      conversationId,
+                      mot: "Conversation déliée du sujet",
+                      nom: s.title,
+                    }),
+                  label: "Délier",
+                  icon: MinusCircle,
+                  tone: "neutre",
+                }}
               >
-                Délier
-              </button>
-            ) : null}
-          </div>
-        );
-      })}
-
-      {/* Ce qui n'a pas de sujet se compte, sans alerte : c'est ce qui peut s'attacher. */}
-      {rien ? null : (
-        <div className="rounded-(--rayon-carte) border border-dashed border-(--gris-clair) px-3.5 py-2.5">
-          <div className="text-[14.5px] leading-[18px] font-medium text-noir">
-            Sans sujet
-          </div>
-          <div className="mt-0.5 text-[12px] text-gris">
-            {pluriel(sansSujet.messages, "message")} ·{" "}
-            {pluriel(sansSujet.taches, "tâche")}
-          </div>
-        </div>
+                <SubjectRow
+                  data={s.ligne}
+                  linkable={false}
+                  precision={precision}
+                />
+              </SwipeRow>
+            );
+          })}
+        </ListeDeSujets>
       )}
-
-      {sujets.length === 0 && rien ? (
-        <p className="px-2 py-6 text-center text-[14px] font-light text-gris">
-          Aucun sujet ne porte cette conversation.
+      {note ? (
+        <p className="px-1 pt-3.5 text-[13px] leading-[19px] text-secondaire">
+          {note}
         </p>
       ) : null}
     </div>

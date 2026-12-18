@@ -23,11 +23,8 @@ import {
   type AddConversationSubmit,
   type AddConvBoite,
 } from "@/components/subject/add-conversation-dialog";
-import {
-  annulerDeliaisonAction,
-  delierConversationAction,
-  extendSubjectToConversationAction,
-} from "@/server/actions/subject-conversations";
+import { useDeliaison } from "@/hooks/use-deliaison";
+import { extendSubjectToConversationAction } from "@/server/actions/subject-conversations";
 import { cn } from "@/lib/utils";
 
 // Conversations d'un sujet, en LISTE (2026-07-27). On abandonne le fil embarqué
@@ -160,46 +157,15 @@ export function SubjectConversationsList({
   // RETIRER une conversation du sujet (M40.8, planches `F-Conversation-Retirer`,
   // `-Retiree`) : ses messages en sortent, rien n'est effacé — elle reste dans
   // Conversations —, et le bandeau la remet. C'est le geste « délier » de la
-  // page d'une conversation, pris par l'autre bout (`domain/affectation.ts`).
-  function retirer(row: ConversationRowData) {
-    startTransition(async () => {
-      const res = await delierConversationAction({
-        subjectId,
-        conversationId: row.id,
-      });
-      if (!res.ok) {
-        toast.error(res.message);
-        router.refresh();
-        return;
-      }
-      const d = res.data;
-      router.refresh();
-      toast("Conversation retirée du sujet", {
-        // Ce qui en sortait avec une tâche à faire ne reste pas sans sujet.
-        description: d.sujetCree
-          ? `${row.title} — un sujet s'ouvre pour ce qui en sort`
-          : row.title,
-        duration: 8000,
-        action: {
-          label: "Annuler",
-          onClick: () => {
-            void annulerDeliaisonAction({
-              subjectId: d.subjectId,
-              conversationId: d.conversationId,
-              messageIds: d.messageIds,
-              taskIds: d.taskIds,
-              sujetCreeId: d.sujetCree?.id ?? null,
-              actualiteReprise: d.actualiteReprise,
-              lien: d.lien,
-            }).then((r) => {
-              if (r.ok) router.refresh();
-              else toast.error(r.message);
-            });
-          },
-        },
-      });
+  // page d'une conversation, pris par l'autre bout (`hooks/use-deliaison`).
+  const deliaison = useDeliaison();
+  const retirer = (row: ConversationRowData) =>
+    deliaison.delier({
+      subjectId,
+      conversationId: row.id,
+      mot: "Conversation retirée du sujet",
+      nom: row.title,
     });
-  }
 
   // « Ajouter » à ce sujet, c'est écrire à quelqu'un d'autre à son propos —
   // e-mail : la conversation avec ce contact ; WhatsApp : le fil existant.

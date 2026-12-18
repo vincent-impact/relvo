@@ -22,8 +22,11 @@ import {
   gestesDuMenu,
   ligneReduite,
   ligneDeReponse,
+  messagesCoches,
+  messagesDansLeSujet,
   motDeLaTache,
   motDeRelvo,
+  noteDesSujets,
   ongletsDeConversation,
   piedDeLaTache,
   provenanceDeLaPage,
@@ -587,6 +590,72 @@ describe("un groupe de messagerie (M42.6)", () => {
     const page = lire("src/components/conversations/conversation-detail.tsx");
     expect(page).toMatch(/\{isEmail \? \(\s*<>\s*<LigneDeA/);
     expect(page).toContain('isEmail ? "Votre réponse" : "Message"');
+  });
+});
+
+describe("l'onglet Sujets (M42.7)", () => {
+  it("un sujet dit combien de messages de la conversation il tient", () => {
+    expect(messagesDansLeSujet(2)).toBe("2 messages de cette conversation");
+    expect(messagesDansLeSujet(1)).toBe("1 message de cette conversation");
+    expect(messagesDansLeSujet(0)).toBe("Aucun message de cette conversation");
+  });
+
+  it("sous la liste, une phrase dit ce qu'il reste à ranger", () => {
+    expect(noteDesSujets({ sujets: 1, sansSujet: 0 })).toBe(
+      "Tous les messages de cette conversation sont rangés dans un sujet.",
+    );
+    expect(noteDesSujets({ sujets: 1, sansSujet: 3 })).toBe(
+      "3 messages de cette conversation ne sont dans aucun sujet.",
+    );
+    expect(noteDesSujets({ sujets: 0, sansSujet: 1 })).toBe(
+      "1 message de cette conversation n'est dans aucun sujet.",
+    );
+    // ni sujet ni message : rien à dire
+    expect(noteDesSujets({ sujets: 0, sansSujet: 0 })).toBeNull();
+  });
+
+  it("la barre du choix compte les messages cochés", () => {
+    expect(messagesCoches(0)).toBe("Aucun message coché");
+    expect(messagesCoches(1)).toBe("1 message coché");
+    expect(messagesCoches(2)).toBe("2 messages cochés");
+  });
+
+  it("l'ajout est en première ligne, un sujet est la ligne de toutes les pages, un balayage délie", () => {
+    const onglets = lire(
+      "src/components/conversations/onglets-conversation.tsx",
+    );
+    expect(onglets).toContain("<LigneAjouter");
+    expect(onglets).toContain("Ajouter à un sujet");
+    expect(onglets.match(/<SubjectRow/g)).toHaveLength(2);
+    expect(onglets).toContain("precision={precision}");
+    // un seul sens, sur un ton neutre : délier n'efface rien
+    expect(onglets).toContain('label: "Délier"');
+    expect(onglets).toContain('tone: "neutre"');
+    expect(onglets).not.toMatch(/<SwipeRow[^>]*\bright=/);
+    // rien à délier d'un sujet qui ne tient aucun message d'ici
+    expect(onglets).toContain("if (s.messages === 0) {");
+    // une conversation ignorée ne range rien
+    expect(onglets).toMatch(/\{ignoree \? null : \(\s*<LigneAjouter/);
+  });
+
+  it("« Ajouter à un sujet » fait cocher les messages, dans le fil", () => {
+    const fil = lire("src/components/conversations/conversation-thread.tsx");
+    expect(fil).toContain("Cochez les messages à ranger dans un sujet.");
+    expect(fil).toContain('role="checkbox"');
+    // rien ne s'ouvre ni ne se suit pendant qu'on coche
+    expect(fil).toContain(
+      '<div className="pointer-events-none flex flex-col">',
+    );
+    // un message déjà rangé dit où : le cocher l'en sortirait
+    expect(fil).toContain("Dans « {m.subject.title} »");
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page).toContain("messagesCoches(selection.size)");
+    expect(page).toContain("Choisir le sujet");
+    expect(page).toContain("Annuler");
+    // la zone de réponse s'efface pendant qu'on coche
+    expect(page).toContain(
+      'const composerLa = !ignoree && selection === null && onglet === "fil";',
+    );
   });
 });
 

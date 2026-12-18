@@ -145,7 +145,9 @@ aussi. Le reste du temps, le balayage ne coûte aucun toucher de plus.
 **Un geste est le même d'où qu'il parte** : terminer un sujet depuis le menu de sa fiche,
 ignorer une conversation depuis le menu de sa page, c'est le balayage de la liste — même
 bandeau, même « Annuler », même confirmation. On reste alors sur l'écran, qui dit son nouvel
-état.
+état. De même, **retirer une conversation d'un sujet et délier un sujet d'une conversation
+sont un seul geste**, pris par un bout ou par l'autre : un balayage vers la gauche, sur le
+gris neutre — rien n'est effacé —, et le bandeau remet tout en place.
 
 **Le bandeau peut proposer la suite, sans l'imposer** : mettre un sujet à la corbeille propose
 d'ignorer aussi sa conversation. Ne rien faire vaut non.

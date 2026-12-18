@@ -410,11 +410,25 @@ describe("la feuille du bas", () => {
     expect(liste).toContain('label: "Retirer"');
     expect(liste).toContain('tone: "neutre"');
     expect(liste).not.toMatch(/<SwipeRow[^>]*\bright=/);
-    // c'est le geste « délier » de la page d'une conversation, et son retour
-    expect(liste).toContain("delierConversationAction({");
-    expect(liste).toContain("annulerDeliaisonAction({");
-    expect(liste).toContain('toast("Conversation retirée du sujet", {');
-    expect(liste).toContain('label: "Annuler"');
+    // c'est le geste « délier » de la page d'une conversation, écrit une fois
+    expect(liste).toContain("useDeliaison()");
+    expect(liste).toContain('mot: "Conversation retirée du sujet"');
+    expect(liste).not.toMatch(
+      /delierConversationAction|annulerDeliaisonAction/,
+    );
+    const geste = lire("src/hooks/use-deliaison.ts");
+    expect(geste).toContain("delierConversationAction({");
+    expect(geste).toContain("annulerDeliaisonAction({");
+    expect(geste).toContain('label: "Annuler"');
+    // l'autre bout : la page d'une conversation se délie d'un sujet
+    const onglets = lire(
+      "src/components/conversations/onglets-conversation.tsx",
+    );
+    expect(onglets).toContain("useDeliaison()");
+    expect(onglets).toContain('mot: "Conversation déliée du sujet"');
+    expect(onglets).not.toMatch(
+      /delierConversationAction|annulerDeliaisonAction/,
+    );
     // un sujet fini ne se défait pas
     expect(lire("src/app/(shell)/(app)/sujets/[id]/page.tsx")).toContain(
       'retirable={subject.status === "open"}',
@@ -775,7 +789,7 @@ describe("la ligne « Ajouter »", () => {
     // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
     expect(
       porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
-    ).toHaveLength(5);
+    ).toHaveLength(4);
   });
 });
 

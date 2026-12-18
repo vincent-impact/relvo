@@ -289,6 +289,41 @@ export function ligneDeReponse(c: {
   };
 }
 
+// ── L'onglet Sujets (M42.7, planches `P-Sujets`, `P-Delier`, `P-Choisir`) ──
+
+/** Sous le nom d'un sujet : ce que cette conversation y a rangé. */
+export function messagesDansLeSujet(n: number): string {
+  return n === 0
+    ? "Aucun message de cette conversation"
+    : `${pluriel(n, "message")} de cette conversation`;
+}
+
+/**
+ * Sous la liste : ce qu'il reste à ranger. Tout est rangé, ou tant de messages
+ * ne sont dans aucun sujet — c'est ce que « Ajouter à un sujet » peut prendre.
+ * Rien à dire d'une conversation sans message.
+ */
+export function noteDesSujets(c: {
+  sujets: number;
+  sansSujet: number;
+}): string | null {
+  if (c.sansSujet > 1) {
+    return `${c.sansSujet} messages de cette conversation ne sont dans aucun sujet.`;
+  }
+  if (c.sansSujet === 1) {
+    return "1 message de cette conversation n'est dans aucun sujet.";
+  }
+  return c.sujets > 0
+    ? "Tous les messages de cette conversation sont rangés dans un sujet."
+    : null;
+}
+
+/** La barre du choix des messages : combien sont cochés. */
+export function messagesCoches(n: number): string {
+  if (n === 0) return "Aucun message coché";
+  return n === 1 ? "1 message coché" : `${n} messages cochés`;
+}
+
 // ── Le menu de la page (M42.9, planche `P-Menu`) ──
 
 export type GesteDeConversation =
