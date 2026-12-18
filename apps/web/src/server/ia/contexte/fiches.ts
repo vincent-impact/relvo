@@ -64,6 +64,12 @@ export function ficheSujet(
       (c) =>
         `- ${c.nom}${c.entreprise ? ` (${c.entreprise})` : ""}${c.role ? ` — ${c.role}` : ""}`,
     );
+  const situation = [
+    ligne("On attend", s.situation.attente),
+    ligne("Échéance qui compte", s.situation.echeance),
+  ]
+    .filter(Boolean)
+    .join("\n");
   const messages = trierParDate(s.messages);
   const derniers = messages.slice(-n);
   const omis = messages.length - derniers.length;
@@ -77,17 +83,10 @@ export function ficheSujet(
     ]
       .filter(Boolean)
       .join("\n"),
-    ``,
-    `## Situation`,
-    [
-      ligne("Où on en est", s.situation.ouOnEnEst),
-      ligne("Prochaine étape", s.situation.prochaineEtape),
-      ligne("On attend", s.situation.attente),
-      ligne("Échéance qui compte", s.situation.echeance),
-    ]
-      .filter(Boolean)
-      .join("\n") || `Pas encore de situation structurée.`,
+    // Le texte du sujet, une fois (M40.2) : ce que la fiche en dit. Puis ce
+    // qu'on attend d'un tiers, quand on attend.
     ...(s.resume ? [``, `## Résumé`, s.resume] : []),
+    ...(situation ? [``, `## Situation`, situation] : []),
     ``,
     `## Tâches ouvertes`,
     tachesOuvertes.length ? tachesOuvertes.join("\n") : `Aucune.`,

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import {
   effacementDuSujet,
-  etapeDesTaches,
   etatDePiece,
   getProcheDe,
   getSubjectDetail,
@@ -10,11 +9,13 @@ import {
   listSubjectConversationRows,
   enrichTasks,
   listFolderOptions,
+  texteDuSujet,
 } from "@relvo/db";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { FileText } from "@/components/shared/picto";
 import { FicheEntete } from "@/components/subject/fiche-entete";
 import { FicheFin } from "@/components/subject/fiche-fin";
+import { FicheTexte } from "@/components/subject/fiche-texte";
 import { FicheRangement } from "@/components/subject/fiche-rangement";
 import { FicheUrgent } from "@/components/subject/fiche-urgent";
 import { AcknowledgeOnOpen } from "@/components/subject/acknowledge-on-open";
@@ -121,7 +122,7 @@ export default async function SujetPage({
     attachments,
     boites: boitesDuSujet,
   } = detail;
-  const etape = etapeDesTaches(tasks);
+  const texte = texteDuSujet(subject);
   // Les lignes de tâche, par la projection de toutes les listes : la même
   // tâche se lit ici comme sur l'accueil (invariant n° 31).
   const lignesDeTache = (await enrichTasks(db, tasks)).map(toTaskItemData);
@@ -173,7 +174,6 @@ export default async function SujetPage({
         informationsPane={
           <InformationsPane
             subjectId={subject.id}
-            description={subject.description}
             fin={
               fin ? (
                 <FicheFin
@@ -184,27 +184,15 @@ export default async function SujetPage({
               ) : null
             }
             tasks={lignesDeTache}
-            // Ce que Relvo a rédigé à la lecture : le résumé court,
-            // affiché tant que l'utilisateur n'a pas écrit le sien.
-            relvo={
-              subject.situationUpdatedAt
-                ? {
-                    summary: subject.summary,
-                    situation: {
-                      where: subject.situationWhere,
-                      // Un sujet que la lecture a écrit ne porte ni prochaine
-                      // étape ni échéance : elles se lisent de ses tâches
-                      // ouvertes (M31.12).
-                      nextStep: subject.situationNextStep ?? etape.nextStep,
-                      waitingFor: subject.situationWaitingFor,
-                      deadline:
-                        subject.situationDeadline?.toISOString().slice(0, 10) ??
-                        (subject.situationNextStep === null
-                          ? etape.deadline
-                          : null),
-                    },
-                  }
-                : null
+            // Un seul texte : celui de l'utilisateur s'il a écrit le sien,
+            // sinon celui de Relvo (`texteDuSujet`).
+            texte={
+              <FicheTexte
+                subjectId={subject.id}
+                texte={texte?.texte ?? null}
+                de={texte?.de ?? null}
+                texteDeRelvo={subject.summary?.trim() || null}
+              />
             }
             // Ce que Relvo conclut : le bandeau de résolution remplace le chip
             // « À valider ? » qui décorait le hero sans rien pouvoir déclencher.

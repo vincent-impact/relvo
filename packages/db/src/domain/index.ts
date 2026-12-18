@@ -39,6 +39,7 @@ export * from "./fusion";
 export * from "./conversation-fiche";
 export * from "./reprise";
 export * from "./subjects";
+export * from "./sujet-texte";
 export * from "./subject-conversations";
 export * from "./messages";
 export * from "./reception";

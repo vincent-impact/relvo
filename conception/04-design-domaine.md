@@ -471,6 +471,14 @@ et n'osait plus ni l'un ni l'autre.
 d'une surface l'unique chemin par lequel un sujet terminé se remet en cours, avant que l'autre
 ne le porte, l'enfermerait pour de bon.
 
+### Un sujet n'a qu'un texte
+
+Relvo en rédige un à la lecture et le récrit quand le sujet change ; l'utilisateur peut écrire
+le sien, qui **remplace** celui de Relvo sur ce sujet — à l'écran et dans ce que Relvo en
+relit. Une lecture qui repasse ne l'écrase pas : elle tient le sien dessous, et il revient
+quand l'utilisateur vide son texte. Le texte de Relvo ne s'écrit qu'à un endroit, pour ne
+jamais se lire deux fois (`02`, « Un sujet n'a qu'un texte à montrer » ; `texteDuSujet`).
+
 ### Les marqueurs : cumulables, indépendants du statut
 
 Ce ne sont pas des étapes de vie mais des **états instantanés**, qui coexistent. Aucun n'est

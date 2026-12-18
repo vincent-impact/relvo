@@ -97,8 +97,6 @@ const sujet: SujetContexte = {
   enAttente: true,
   ouvertLe: "2026-09-01T08:00:00Z",
   situation: {
-    ouOnEnEst: "Le fournisseur propose un remplacement.",
-    prochaineEtape: "Valider ou refuser la SB-210.",
     attente: "Réponse du dirigeant.",
     echeance: "2026-09-18",
   },
@@ -496,6 +494,24 @@ describe("fiches", () => {
     expect(f).toContain("Message 19.");
     expect(f).not.toContain("Message 16.");
     expect(f).not.toContain("Tâche 35"); // terminée
+  });
+
+  it("la fiche sujet dit son texte une fois, puis ce qu'on attend — plus de « où on en est »", () => {
+    const f = ficheSujet(sujet);
+    expect(f.match(/## Résumé/g)).toHaveLength(1);
+    expect(f.match(/Rupture annoncée, remplacement proposé/g)).toHaveLength(1);
+    expect(f).not.toContain("Où on en est");
+    expect(f).not.toContain("Prochaine étape");
+    // le texte, puis l'attente d'un tiers
+    expect(f.indexOf("## Résumé")).toBeLessThan(f.indexOf("## Situation"));
+    expect(f).toContain("On attend : Réponse du dirigeant.");
+    // un sujet qui n'attend personne n'a pas de bloc vide
+    const sans = ficheSujet({
+      ...sujet,
+      situation: { attente: null, echeance: null },
+    });
+    expect(sans).not.toContain("## Situation");
+    expect(sans).not.toContain("situation structurée");
   });
 });
 

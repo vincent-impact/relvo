@@ -667,3 +667,16 @@ son contact. Le cliquet de l'ancien rendu descend de deux fichiers. Vérifié à
 trois onglets, l'état vide des documents, le point de non-lu. « Ajouter une conversation » n'a
 pas pu l'être — la démonstration n'a pas de boîte reliée —, il est tenu par un test.
 
+### 2026-12-18 — M40.2 : un seul texte de Relvo
+
+Le résumé ne se répète plus (M49.1). La lecture n'écrit que `summary` ; une fonction du
+domaine, `texteDuSujet`, choisit entre le texte de l'utilisateur et celui de Relvo, et la
+fiche comme le contexte du modèle la lisent. Sur la fiche : une carte en verre signée
+« Relvo », un crayon, la feuille « Ce que Relvo en dit » d'après `F-Texte` ; « Où on en est »
+et « Prochaine étape » disparaissent de l'écran, du contexte et de la recherche de l'échange.
+Une lecture qui repasse ne touche pas au texte de l'utilisateur — tenu par un test
+d'intégration. Pas de script de reprise : plus rien ne lit les copies. Le retrait des colonnes
+devient M49.8, après la mise en production. Vérifié à l'écran : la carte, la feuille, écrire
+son texte, le vider. `eval:echange` reste à rejouer avant la mise en production — ce que le
+modèle relit d'un sujet a changé.
+

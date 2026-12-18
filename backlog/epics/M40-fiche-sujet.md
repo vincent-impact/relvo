@@ -21,7 +21,7 @@ sujet ne sert pas ».
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
 | M40.1 | **L'en-tête** : dossier (un appui le change), intitulé, interlocuteurs et leurs boîtes, Urgent et l'état | `F-Taches` | 🟡 sur la branche — plus de ciel : deux boutons en verre, la pastille « Activité › Dossier » (ou l'invitation à ranger), l'intitulé, tous les interlocuteurs et toutes les boîtes, « Urgent » qui s'enfonce, les états de la ligne, depuis quand (`subject/fiche-entete.tsx`, `lib/sujet-fiche.ts`) ; le domaine livre l'activité et les boîtes du sujet |
-| M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | ⬜ — porte M49.1 |
+| M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | 🟡 sur la branche — porte M49.1 : la lecture n'écrit plus que `summary` ; `texteDuSujet` (domaine) choisit entre le texte de l'utilisateur et celui de Relvo, pour la fiche comme pour ce que le modèle relit ; carte « Relvo » et feuille « Ce que Relvo en dit » (`subject/fiche-texte.tsx`) ; « Où on en est » et « Prochaine étape » retirés de l'écran, du contexte et de la recherche de l'échange |
 | M40.3 | **Trois onglets soulignés** : Tâches · Conversations · Documents ; l'onglet Journal est retiré | `F-Conversations`, `F-Documents`, `F-Documents-Vide` | 🟡 sur la branche — `SegTabs` reçoit une disposition **étalée** (mots à leur largeur, compte toujours dit, point rouge du non-lu) ; mots et comptes dans `ongletsDeFiche` ; conversations et documents en lignes de verre, la conversation dit sa boîte (`boiteCourte`, désormais dans `domain/channels`) ; en-tête des tâches avec sa barre, « Ajouter » en première ligne, la tâche dit son contact |
 | M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | ⬜ |
 | M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | 🟡 sur la branche — une ligne en verre en tête des tâches : « Terminé le … » ou « À la corbeille. Effacé dans N jours. », et « Remettre en cours », que le bandeau annule ; pas d'« Ajouter une tâche » sur un sujet fini (`subject/fiche-fin.tsx`, `finDeFiche`) |
@@ -68,7 +68,20 @@ sujet ne sert pas ».
 - **« Ajouter une conversation » ne se montre que si une boîte est reliée** (M40.3), comme
   aujourd'hui ; la liste a son état vide (« Aucune conversation. »), que les planches ne
   dessinent pas.
-- **La carte « Relvo » du premier onglet attend M40.2** : jusque-là, l'onglet Tâches garde le
-  « Résumé » d'aujourd'hui au-dessus des tâches.
+- **Aucun script de reprise n'est écrit** (M40.2), alors que l'épique en prévoyait un : plus
+  rien ne lit `situation_where` — ni la fiche, ni le contexte du modèle, ni la recherche de
+  l'échange —, les copies déjà écrites ne se montrent donc plus nulle part, et un script
+  n'aurait eu aucun effet visible pour une écriture en production. Le retrait des colonnes est
+  enregistré à part (M49.8), après la mise en production : les retirer dans la même livraison
+  casserait l'application d'avant pendant le déploiement.
+- **La carte est signée « Votre texte »** quand l'utilisateur a écrit le sien (M40.2) : la
+  planche ne montre que « Relvo », et le signer de son nom un texte qu'il n'a pas écrit serait
+  faux. Les mots viennent de la feuille (« Votre texte remplace celui de Relvo… »).
+- **Un sujet sans aucun texte** — créé à la main — montre une ligne « Décrire ce sujet » à la
+  place de la carte, et sa feuille porte ce titre (M40.2) : les planches ne dessinent pas ce cas.
+- **Ce que le modèle relit d'un sujet change** (M40.2) : le texte une fois au lieu de deux, celui
+  de l'utilisateur quand il existe, et plus de « prochaine étape ». `eval:echange` est à
+  rejouer avant la mise en production.
+- **`etapeDesTaches` est retirée** (M40.2) : elle ne servait que la ligne « Prochaine étape ».
 - **Un compte sans activité** garde le chemin de son dossier dans la pastille, à la couleur de
   son premier niveau (M40.1).

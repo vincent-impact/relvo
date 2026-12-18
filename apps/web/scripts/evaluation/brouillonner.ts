@@ -73,8 +73,6 @@ async function brouillonner(
       enAttente: false,
       ouvertLe: premier.recuLe,
       situation: {
-        ouOnEnEst: null,
-        prochaineEtape: null,
         attente: null,
         echeance: null,
       },

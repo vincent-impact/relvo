@@ -126,8 +126,6 @@ export type SujetContexte = {
   /** ISO 8601. */
   ouvertLe: string;
   situation: {
-    ouOnEnEst: string | null;
-    prochaineEtape: string | null;
     attente: string | null;
     /** AAAA-MM-JJ. */
     echeance: string | null;

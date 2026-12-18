@@ -12,6 +12,8 @@ import {
   prisma,
   setNoteActive,
   tenantDb,
+  texteDuSujet,
+  updateSubject,
 } from "../src/index";
 import { ouvrirSujetSurMessage } from "./gestes";
 
@@ -178,8 +180,6 @@ describe("la fiche d'un sujet", () => {
       priorite: "normal",
       enAttente: false,
       situation: {
-        ouOnEnEst: null,
-        prochaineEtape: null,
         attente: null,
         echeance: null,
       },
@@ -201,6 +201,24 @@ describe("la fiche d'un sujet", () => {
       derniersValides: [],
       antecedentsTri: [],
     });
+
+    // Un seul texte (M40.2) : celui de Relvo, tant que l'utilisateur n'a pas
+    // écrit le sien ; le sien le remplace dans ce que Relvo relit du sujet.
+    await prisma.subject.update({
+      where: { id: subjectId },
+      data: { summary: "Rupture annoncée, remplacement proposé." },
+    });
+    expect((await loadSubjectSheet(db, subjectId)).sujet.resume).toBe(
+      "Rupture annoncée, remplacement proposé.",
+    );
+    await updateSubject(db, subjectId, {
+      description: "On passe à la SB-210.",
+    });
+    expect((await loadSubjectSheet(db, subjectId)).sujet.resume).toBe(
+      "On passe à la SB-210.",
+    );
+    // Des blancs ne sont pas un texte.
+    expect(texteDuSujet({ description: "  ", summary: null })).toBeNull();
   });
 
   it("sans dossier, pas de couche de dossier ; sans contact, pas de fiche contact", async () => {

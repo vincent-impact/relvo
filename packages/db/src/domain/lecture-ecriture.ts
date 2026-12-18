@@ -521,17 +521,15 @@ export async function appliquerLecture(
       createdByActor: Actor.ai,
     });
     // À la naissance du sujet, une fois : le dossier proposé quand aucun ne
-    // convient, et son résumé, qui tient lieu de « où on en est ».
+    // convient. Son texte est écrit, une fois, dans `summary` — nulle part
+    // ailleurs (M40.2).
     const proposedFolder = !cree.folderId ? (r.proposedFolder ?? null) : null;
-    if (proche || proposedFolder || summary) {
+    if (proche || proposedFolder) {
       await db.subject.updateMany({
         where: { id: cree.id },
         data: {
           ...(proche ? { procheDeId: proche.id } : {}),
           ...(proposedFolder ? { proposedFolder } : {}),
-          ...(summary
-            ? { situationWhere: summary, situationUpdatedAt: new Date() }
-            : {}),
         },
       });
     }
@@ -647,11 +645,9 @@ export async function appliquerLecture(
   ) {
     await db.subject.updateMany({
       where: { id: cible.id },
-      data: {
-        summary: data.resumeSujet,
-        situationWhere: data.resumeSujet,
-        situationUpdatedAt: new Date(),
-      },
+      // Le texte de Relvo, et lui seul : ce que l'utilisateur a écrit du
+      // sujet (`description`) ne se touche pas (M40.2).
+      data: { summary: data.resumeSujet },
     });
     cible.summary = data.resumeSujet;
     resumeEcrit = true;

@@ -332,7 +332,12 @@ tâche » ne se propose pas. La fiche ne supprime rien : cela reste un geste de 
 **La fiche d'un sujet a trois onglets : Tâches · Conversations · Documents** (`subject/subject-body`,
 les mots et leurs comptes dans `lib/sujet-fiche`). Le premier compte ce qu'il reste à faire, les
 deux autres ce que le sujet porte ; le fond à motifs suit celui qui est ouvert. Il n'y a pas
-d'onglet pour le journal. **Tâches** : leur avancée en tête — le mot, la barre, « 2/5 » —,
+d'onglet pour le journal. **Tâches** : d'abord **le texte du sujet, un seul**
+(`subject/fiche-texte`) — une carte en verre signée « Relvo », un crayon à droite ; le crayon
+ouvre la feuille « Ce que Relvo en dit », où ce qu'on écrit **remplace** son texte sur ce
+sujet, ce que la feuille dit sous le champ ; la carte est alors signée « Votre texte », et
+vider le champ rend la parole à Relvo. Un sujet sans texte invite à le décrire, d'une ligne
+« Ajouter ». Puis leur avancée en tête — le mot, la barre, « 2/5 » —,
 « Ajouter une tâche » en première ligne, puis les tâches, qui disent leur contact : le sujet,
 on y est. **Conversations** : « Ajouter une conversation » en première ligne, puis une ligne en
 verre par conversation — les initiales dans un disque violet pâle, le nom et le moment, la

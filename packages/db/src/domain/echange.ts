@@ -1205,7 +1205,6 @@ export async function searchSubjects(
           { title: contient(mot) },
           { description: contient(mot) },
           { summary: contient(mot) },
-          { situationWhere: contient(mot) },
         ],
       })),
     },

@@ -469,16 +469,17 @@ du dossier, sinon celle qu'on nomme, sinon la seule du compte — et refuse de d
 plusieurs. Une activité ne se supprime pas en emportant ses sujets : la clé le refuse. Un compte
 qui n'a encore aucune activité garde des sujets sans activité, rangés dans l'ancien arbre.
 
-Elle porte aussi une **situation** en champs courts — où on en est, de qui on attend quoi —
-maintenue par Relvo à chaque lecture, avec l'horodatage de sa dernière mise à jour ; la prochaine
-étape et l'échéance qui compte se lisent des tâches ouvertes (`05 §1.6`). La situation est ce que
-Relvo **relit**, et ce qui rend les sujets comparables entre eux.
+**Un sujet n'a qu'un texte à montrer, et deux colonnes pour le tenir.** Le résumé est ce que
+Relvo rédige à la lecture — une phrase, deux au plus, qui dit de quoi il s'agit et jamais ce
+qu'il y a à faire — et récrit quand le sujet change. La description est ce que l'utilisateur
+écrit : elle **remplace** le résumé partout où le sujet se dit — sur sa fiche, et dans ce que
+Relvo en relit — sans l'effacer. La lecture ne touche jamais à la description, et continue de
+tenir son résumé dessous : le jour où l'utilisateur vide la sienne, c'est lui qui revient. La
+règle est une fonction du domaine (`texteDuSujet`), la seule à choisir entre les deux.
 
-**Le résumé et la description sont deux colonnes pour un seul champ à l'écran.** La description
-est ce que l'utilisateur écrit ; le résumé, ce que Relvo rédige — une phrase, deux au plus, qui
-dit de quoi il s'agit et jamais ce qu'il y a à faire. La fiche montre la description si elle
-existe, sinon le résumé de Relvo signalé comme tel ; l'utilisateur qui corrige écrit dans la
-description, et sa version l'emporte sur toutes les lectures suivantes.
+Il porte aussi **ce qu'on attend d'un tiers** — de qui, quoi —, écrit par la lecture quand le
+sujet attend et effacé quand il n'attend plus : c'est ce qui dit de quoi un sujet est « en
+attente ». Ce qu'il reste à faire ne s'écrit pas sur le sujet : ce sont ses tâches.
 
 Le **dossier proposé** est un nom libre, renseigné quand aucun dossier existant ne
 convient : c'est de l'accumulation de ces propositions que naît un dossier nouveau (cf. `04 §10`).

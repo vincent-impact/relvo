@@ -84,8 +84,6 @@ const sujet: SujetContexte = {
   enAttente: true,
   ouvertLe: "2026-10-10T08:00:00.000Z",
   situation: {
-    ouOnEnEst: "Le fournisseur a promis une livraison jeudi.",
-    prochaineEtape: "En attente de la livraison de ClimaPro.",
     attente: "ClimaPro — la livraison",
     echeance: "2026-10-16",
   },

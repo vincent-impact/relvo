@@ -8,7 +8,6 @@ import {
   createTask,
   deleteSubject,
   ecrireActualite,
-  etapeDesTaches,
   getLectureConversation,
   ingestInboundWhatsApp,
   listSubjectConversations,
@@ -17,6 +16,8 @@ import {
   updateSubjectStatus,
   type ActualiteTenue,
   type AppliquerLectureInput,
+  texteDuSujet,
+  updateSubject,
 } from "../src/index";
 
 // L'ÉCRITURE DE LA LECTURE (M31.9) — le code décide, et garde la preuve : un
@@ -386,10 +387,52 @@ describe("appliquerLecture", () => {
       }),
     );
     expect(r2.resumeEcrit).toBe(true);
+    const relu = await prisma.subject.findUniqueOrThrow({
+      where: { id: sujet.id },
+    });
+    expect(relu.summary).toBe("Commande 4512 expédiée.");
+    // Le texte de Relvo ne se répète pas : il n'est écrit que là (M40.2).
+    expect(relu.situationWhere).toBeNull();
+    expect(relu.situationUpdatedAt).toBeNull();
+
+    // Ce que l'utilisateur a écrit du sujet remplace le texte de Relvo, et
+    // une lecture qui repasse ne l'écrase pas : elle tient le sien dessous.
+    await updateSubject(c.db, sujet.id, { description: "La 4512, à suivre." });
+    const m3 = await recu(c, "Livrée ce midi.", 1);
+    const r3 = await appliquerLecture(
+      c.db,
+      lecture(m1.conversationId, [m3.id], {
+        forte: true,
+        lienActualite: "la commande 4512",
+        rattachement: {
+          vers: "sujet",
+          subjectId: sujet.id,
+          chemin: "continuite",
+          preuve: "la commande 4512",
+          emporteActualite: false,
+          rouvre: false,
+          regle: false,
+        },
+        resumeSujet: "Commande 4512 livrée.",
+      }),
+    );
+    expect(r3.resumeEcrit).toBe(true);
+    const apres = await prisma.subject.findUniqueOrThrow({
+      where: { id: sujet.id },
+    });
+    expect(apres.description).toBe("La 4512, à suivre.");
+    expect(apres.summary).toBe("Commande 4512 livrée.");
+    expect(texteDuSujet(apres)).toEqual({
+      texte: "La 4512, à suivre.",
+      de: "utilisateur",
+    });
+    // Vider le sien rend la parole à Relvo.
+    await updateSubject(c.db, sujet.id, { description: null });
     expect(
-      (await prisma.subject.findUniqueOrThrow({ where: { id: sujet.id } }))
-        .summary,
-    ).toBe("Commande 4512 expédiée.");
+      texteDuSujet(
+        await prisma.subject.findUniqueOrThrow({ where: { id: sujet.id } }),
+      ),
+    ).toEqual({ texte: "Commande 4512 livrée.", de: "relvo" });
     // Un seul lien entre le sujet et la conversation.
     expect(await listSubjectConversations(c.db, sujet.id)).toHaveLength(1);
   });
@@ -710,10 +753,9 @@ describe("appliquerLecture", () => {
       priority: "urgent",
       waitingForReply: true,
       situationWaitingFor: "Karim doit rappeler",
-      // Le résumé tient lieu de « où on en est ».
+      // Un seul texte, écrit une fois : il ne se recopie nulle part (M40.2).
       summary: "Une palette est bloquée ; Karim rappelle.",
-      situationWhere: "Une palette est bloquée ; Karim rappelle.",
-      // La prochaine étape et l'échéance ne s'écrivent plus.
+      situationWhere: null,
       situationNextStep: null,
       situationDeadline: null,
     });
@@ -891,39 +933,5 @@ describe("la preuve suit le sujet du message", () => {
       "liaison",
       "la commande 4512",
     ]);
-  });
-});
-
-describe("etapeDesTaches — la prochaine étape et l'échéance, sans modèle", () => {
-  const t = (
-    title: string,
-    status: string,
-    date: string | null,
-    cree: string,
-  ) => ({
-    title,
-    status,
-    startDate: date ? new Date(`${date}T00:00:00Z`) : null,
-    createdAt: new Date(cree),
-  });
-  it("la tâche datée la plus proche ; sinon la plus ancienne ; rien quand aucune n'est ouverte", () => {
-    expect(
-      etapeDesTaches([
-        t("Appeler le couvreur", "open", null, "2026-12-01"),
-        t("Envoyer le devis", "open", "2026-12-10", "2026-12-02"),
-        t("Signer le bon", "open", "2026-12-05", "2026-12-03"),
-        t("Déjà faite", "done", "2026-12-01", "2026-11-30"),
-      ]),
-    ).toEqual({ nextStep: "Signer le bon", deadline: "2026-12-05" });
-    expect(
-      etapeDesTaches([
-        t("Rappeler", "open", null, "2026-12-02"),
-        t("Écrire", "open", null, "2026-12-01"),
-      ]),
-    ).toEqual({ nextStep: "Écrire", deadline: null });
-    expect(etapeDesTaches([t("Faite", "done", null, "2026-12-01")])).toEqual({
-      nextStep: null,
-      deadline: null,
-    });
   });
 });

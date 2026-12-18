@@ -258,6 +258,31 @@ describe("la feuille du bas", () => {
     expect(fin).not.toContain("deleteSubjectAction");
   });
 
+  it("la fiche d'un sujet n'a qu'un texte, et sa feuille dit ce qu'écrire y fait", () => {
+    const texte = lire("src/components/subject/fiche-texte.tsx");
+    // une carte en verre signée, un crayon, une feuille du bas
+    expect(texte).toContain('"Relvo"');
+    expect(texte).toContain('"Votre texte"');
+    expect(texte).toContain('aria-label="Modifier ce texte"');
+    expect(texte).toContain('side="bottom"');
+    expect(texte).toContain(
+      "Votre texte remplace celui de Relvo sur ce sujet.",
+    );
+    // on écrit SON texte : celui de Relvo n'est jamais touché d'ici
+    expect(texte).toContain("description: saisi || null");
+    expect(texte).not.toContain("summary:");
+    // pas de mise au point d'office dans une feuille du bas
+    expect(texte).not.toContain("autoFocus");
+    // le premier onglet ne résume plus le sujet par lui-même
+    const onglet = lire("src/components/subject/informations-pane.tsx");
+    for (const mort of ["Où on en est", "Prochaine étape", "Dialog"])
+      expect(onglet).not.toContain(mort);
+    // et la page lit la règle du domaine, pas la sienne
+    const page = lire("src/app/(shell)/(app)/sujets/[id]/page.tsx");
+    expect(page).toContain("texteDuSujet(subject)");
+    expect(page).not.toContain("situationWhere");
+  });
+
   it("dans la fiche d'un sujet, une conversation et un document sont des lignes en verre", () => {
     const conversations = lire(
       "src/components/subject/subject-conversations-list.tsx",

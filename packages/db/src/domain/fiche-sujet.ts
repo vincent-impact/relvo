@@ -13,6 +13,7 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import { contactDisplayName } from "./contacts";
+import { texteDuSujet } from "./sujet-texte";
 import { avecLaCitation, mentionsLisibles } from "./annuaire-messagerie";
 import { assertFound } from "./errors";
 import { arbreOrdonne, chaineDe } from "./folders";
@@ -94,11 +95,10 @@ export type SheetSubjectProjection = {
   resolutionSuggeree: boolean;
   ouvertLe: string;
   situation: {
-    ouOnEnEst: string | null;
-    prochaineEtape: string | null;
     attente: string | null;
     echeance: string | null;
   };
+  /** Le texte du sujet : celui de l'utilisateur s'il a écrit le sien (M40.2). */
   resume: string | null;
   taches: SheetTaskProjection[];
   contacts: { nom: string; entreprise: string | null; role: string | null }[];
@@ -600,12 +600,10 @@ export async function loadSubjectSheet(
       resolutionSuggeree: subject.resolutionSuggestedAt !== null,
       ouvertLe: subject.openedAt.toISOString(),
       situation: {
-        ouOnEnEst: subject.situationWhere,
-        prochaineEtape: subject.situationNextStep,
         attente: subject.situationWaitingFor,
         echeance: jour(subject.situationDeadline),
       },
-      resume: subject.summary,
+      resume: texteDuSujet(subject)?.texte ?? null,
       taches: tasks.map(projectTask),
       contacts: contactRows.map((c) => ({
         nom: contactDisplayName(c),
@@ -706,8 +704,6 @@ export async function loadConversationSheet(
       resolutionSuggeree: false,
       ouvertLe: conversation.createdAt.toISOString(),
       situation: {
-        ouOnEnEst: null,
-        prochaineEtape: null,
         attente: null,
         echeance: null,
       },
