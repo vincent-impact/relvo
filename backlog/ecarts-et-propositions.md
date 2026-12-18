@@ -3074,6 +3074,26 @@ ne porte que ce qui est retenu.
 - **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
   pictogramme change quand la planche de son écran le montre autrement.
 
+### La fiche d'un sujet : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M40 (« Tes choix me
+vont »). Les écarts de construction de M40 valent décision, dont ceux qui changent un
+comportement :
+
+- **Relvo ne propose de terminer que s'il ne reste aucune tâche ouverte** sur la fiche ; la
+  ligne de la liste garde sa règle.
+- **Retirer une conversation d'un sujet est le geste « délier »**, pris depuis la fiche : ce qui
+  sort avec une tâche à faire ouvre un sujet, le bandeau le dit et annule. On n'affecte donc
+  plus « à un seul endroit ». Un sujet fini ne se défait pas.
+- **« Passer dans une autre activité » ne déplace rien** : c'est le dossier choisi ensuite, ou
+  « Sans dossier », qui déplace le sujet. Un compte sans activité garde la feuille en arbre.
+- **La bande de la fiche défilée ne paraît qu'une fois l'en-tête parti.**
+- **Aucun script de reprise pour le texte du sujet** : plus rien ne lit l'ancien champ ; le
+  retrait des colonnes est M49.8. La carte se signe « Votre texte » quand l'utilisateur a écrit
+  le sien ; un sujet sans texte montre « Décrire ce sujet ».
+- **Le menu suit l'état du sujet**, et l'on reste sur la fiche après avoir terminé ou jeté.
+- **Les interlocuteurs sont un texte** : ils n'ouvrent plus la fiche du contact.
+
 ### Sujets, l'espace de travail : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M39 (« Tes choix me
