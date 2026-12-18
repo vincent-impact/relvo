@@ -866,3 +866,15 @@ trombone (M20.2 n'est pas livré) ; les sources et les deux boutons de la répon
 absents des planches, sont gardés. Vérifié à l'écran contre `P-Brouillon`, sur une réponse
 réellement rédigée en local.
 
+### 2026-12-18 — M42.5 : la zone de réponse d'un e-mail
+
+« De … · À … » au-dessus du champ, toujours ; la ligne ouvre la feuille « Votre réponse » — la
+boîte qui écrit (les boîtes e-mail reliées, celle de la conversation d'office), les
+destinataires avec leur adresse sous leur nom, et l'objet avec une personne (tranché le
+2026-12-18). Dans un fil à plusieurs, le segment « Répondre à tous · À X seulement ». La barre
+« Répondre » qu'il fallait toucher d'abord et les puces « Dans quel objet ? » disparaissent :
+la zone est là dès l'ouverture. Chaque e-mail d'un fil dit à qui il est parti. Les champs
+passent à 16 px. Vérifié à l'écran contre `P-Fil` et `P-Plusieurs` ; le choix entre plusieurs
+boîtes n'a pas pu se voir à l'écran (la démo n'en a qu'une de reliée) : il est tenu par le test
+de la règle. Aucun e-mail n'a été envoyé pendant la vérification.
+

@@ -29,7 +29,7 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 | M42.2 | **Trois onglets soulignés, centrés** : Fil · Tâches · Sujets | `P-Taches`, `P-Sujets` | 🟡 sur la branche — `ongletsDeConversation`, `compteDesTaches` (`lib/conversation-page.ts`) ; `SegTabs` gagne le mode `comptes` et perd `fort`, qui ne servait plus ; l'onglet Tâches de `P-Taches`. L'onglet Sujets de `P-Sujets` est M42.7 |
 | M42.3 | **La tâche dans le fil, un seul composant, toujours violet** : intitulé, décision à prendre et ses choix, « Rédiger la réponse » | `P-Decision`, `P-Decidee` | 🟡 sur la branche — `conversations/tache-du-fil.tsx`, règles `motDeLaTache`, `decisionsAPrendre`, `piedDeLaTache` (`lib/conversation-page.ts`) ; `decision-sheet.tsx` disparaît — le formulaire, son relevé et la ligne de tâche du fil ne font plus qu'un |
 | M42.4 | **La réponse préparée** arrive dans la zone de réponse (invariant n° 9) | `P-Brouillon` | 🟡 sur la branche — `conversations/zone-de-reponse.tsx` : la zone de réponse de la page, redessinée (`P-Fil`, `P-Brouillon`, `P-WhatsApp`) ; `RecipientComposer` ne sert plus qu'à l'échange avec Relvo, que M43 redessine |
-| M42.5 | **La zone de réponse d'un e-mail** : « De … · À … » toujours ; à plusieurs, « Répondre à tous » ou un seul destinataire, l'adresse sous le nom | `P-Plusieurs` ; rejoint M49.2 | ⬜ |
+| M42.5 | **La zone de réponse d'un e-mail** : « De … · À … » toujours ; à plusieurs, « Répondre à tous » ou un seul destinataire, l'adresse sous le nom | `P-Plusieurs` ; rejoint M49.2 | 🟡 sur la branche — `conversations/de-a.tsx` (la ligne, le segment, la feuille « Votre réponse ») ; règles `boitesQuiEcrivent`, `choixDeDestinataires`, `destinatairesDeLaReponse`, `ligneDeReponse` (`lib/conversation-page.ts`) ; `avecDestinataires` dit à qui chaque e-mail d'un fil est parti ; la barre « Répondre » et les puces d'objet disparaissent |
 | M42.6 | **Un groupe WhatsApp** | `P-WhatsApp` | ⬜ |
 | M42.7 | **L'onglet Sujets** : « Ajouter à un sujet » fait cocher les messages ; un balayage délie ; annulable | `P-Choisir`, `P-Delier` | ⬜ |
 | M42.8 | **La conversation ignorée** : pas de zone de réponse, qui l'a ignorée et pourquoi, « Réactiver » | `P-Ignoree` | ⬜ |
@@ -51,5 +51,10 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 - **Les planches ne montrent ni les sources de la réponse préparée, ni de quoi en demander une
   autre ou l'effacer** : les trois existent (`05` §10.4, M7.7) et sont gardés, sur la ligne de
   l'étiquette « Réponse préparée ».
+- **La ligne « De … · À … » dit aussi l'objet quand il n'est pas celui qu'on attend**
+  (« Nouvel objet », « Re: … ») : les planches ne le montrent pas, mais un choix fait dans la
+  feuille doit rester visible une fois la feuille refermée.
+- **Les champs de saisie sont à 16 px** (la zone de réponse, « Autre… », l'objet), contre 14 sur
+  les planches : en dessous, Safari zoome sur le champ — la règle des autres champs de la refonte.
 - **L'étiquette de sujet dans le fil** (M32.6) est gardée par l'étude ; l'étiquette « suite » et
   le repli des e-mails ne sont pas redessinés : inchangés.

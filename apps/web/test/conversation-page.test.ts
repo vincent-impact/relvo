@@ -4,15 +4,24 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import {
+  LigneDeA,
+  SegmentDeDestinataires,
+} from "@/components/conversations/de-a";
 import { ZoneDeReponse } from "@/components/conversations/zone-de-reponse";
+import { avecDestinataires } from "@/lib/conversation-row";
 import {
   type QuiDeLaPage,
   MOT_DU_GESTE,
+  boitesQuiEcrivent,
+  choixDeDestinataires,
   compteDesTaches,
   decisionsAPrendre,
+  destinatairesDeLaReponse,
   disqueDeLaPage,
   gestesDuMenu,
   ligneReduite,
+  ligneDeReponse,
   motDeLaTache,
   motDeRelvo,
   ongletsDeConversation,
@@ -341,6 +350,217 @@ describe("la zone de réponse (M42.4)", () => {
     expect(page).toContain('isEmail ? "Votre réponse" : "Message"');
     const fil = lire("src/components/conversations/conversation-thread.tsx");
     expect(fil).not.toMatch(/preparee|ReponsePreparee|ZoneDeReponse/);
+  });
+});
+
+describe("la zone de réponse d'un e-mail (M42.5)", () => {
+  const julie = { nom: "Julie Lefèvre", adresse: "julie@lefevre.fr" };
+  const paul = { nom: "Paul Lefèvre", adresse: "paul@lefevre.fr" };
+  const dernier = { adresse: "paul@lefevre.fr", nom: "Paul Lefèvre" };
+
+  it("les boîtes qui écrivent : les boîtes e-mail reliées, celle de la conversation en tête", () => {
+    const canal = (id: string, plus: object = {}) => ({
+      id,
+      email: true,
+      reliee: true,
+      courte: `${id}@`,
+      adresse: `${id}@tasty.fr`,
+      ...plus,
+    });
+    expect(
+      boitesQuiEcrivent(
+        [
+          canal("rh"),
+          canal("whatsapp", { email: false }),
+          canal("contact"),
+          canal("ancienne", { reliee: false }),
+        ],
+        "contact",
+      ),
+    ).toEqual([
+      { id: "contact", courte: "contact@", adresse: "contact@tasty.fr" },
+      { id: "rh", courte: "rh@", adresse: "rh@tasty.fr" },
+    ]);
+    // celle de la conversation reste proposée, même si elle n'est plus reliée
+    expect(
+      boitesQuiEcrivent([canal("ancienne", { reliee: false })], "ancienne"),
+    ).toHaveLength(1);
+  });
+
+  it("dans un fil à plusieurs, on répond à tous ou à celui qui vient d'écrire", () => {
+    expect(choixDeDestinataires("fil", dernier)).toEqual([
+      { cle: "tous", mot: "Répondre à tous" },
+      { cle: "expediteur", mot: "À Paul seulement" },
+    ]);
+    // pas de choix avec une personne, ni tant que personne d'autre n'a écrit
+    expect(choixDeDestinataires("personne", dernier)).toEqual([]);
+    expect(choixDeDestinataires("fil", null)).toEqual([]);
+
+    const tous = [julie, paul];
+    expect(destinatairesDeLaReponse({ tous, dernier, aQui: "tous" })).toEqual(
+      tous,
+    );
+    expect(
+      destinatairesDeLaReponse({ tous, dernier, aQui: "expediteur" }),
+    ).toEqual([paul]);
+    // sans dernier expéditeur, « un seul » ne désigne personne : à tous
+    expect(
+      destinatairesDeLaReponse({ tous, dernier: null, aQui: "expediteur" }),
+    ).toEqual(tous);
+  });
+
+  it("la ligne dit « De … · À … », et l'objet seulement s'il n'est pas celui qu'on attend", () => {
+    const devis = { cle: "devis d'enseigne", libelle: "Devis d'enseigne" };
+    const facture = { cle: "facture", libelle: "Facture de novembre" };
+    const de = "contact@";
+    expect(
+      ligneDeReponse({
+        de,
+        a: [julie, paul],
+        objet: null,
+        objetAttendu: null,
+      }),
+    ).toEqual({
+      de: "contact@",
+      a: "Julie Lefèvre, Paul Lefèvre",
+      objet: null,
+      aLire: "De contact@, à Julie Lefèvre, Paul Lefèvre. Changer",
+    });
+    // l'objet attendu ne se dit pas
+    expect(
+      ligneDeReponse({ de, a: [julie], objet: devis, objetAttendu: devis.cle })
+        .objet,
+    ).toBeNull();
+    // un autre objet, ou un nouveau, se dit
+    const autre = ligneDeReponse({
+      de,
+      a: [julie],
+      objet: facture,
+      objetAttendu: devis.cle,
+    });
+    expect(autre.objet).toBe("Re: Facture de novembre");
+    expect(autre.aLire).toBe(
+      "De contact@, à Julie Lefèvre, Re: Facture de novembre. Changer",
+    );
+    expect(
+      ligneDeReponse({
+        de,
+        a: [julie],
+        objet: "nouveau",
+        objetAttendu: devis.cle,
+      }).objet,
+    ).toBe("Nouvel objet");
+  });
+
+  it("la ligne se touche, et le segment est un choix entre deux", () => {
+    const rien = () => {};
+    const ligne = renderToStaticMarkup(
+      createElement(LigneDeA, {
+        ligne: ligneDeReponse({
+          de: "contact@",
+          a: [julie],
+          objet: null,
+          objetAttendu: null,
+        }),
+        onChanger: rien,
+      }),
+    );
+    expect(ligne).toMatch(
+      /<button[^>]*aria-label="De contact@, à Julie Lefèvre. Changer"/,
+    );
+    expect(ligne).toContain("contact@");
+    const segment = renderToStaticMarkup(
+      createElement(SegmentDeDestinataires, {
+        choix: choixDeDestinataires("fil", dernier),
+        valeur: "tous",
+        onChange: rien,
+      }),
+    );
+    expect(segment).toContain('role="radiogroup"');
+    expect(segment.match(/role="radio"/g)).toHaveLength(2);
+    expect(segment).toMatch(/aria-checked="true"[^>]*>Répondre à tous</);
+    expect(segment).toMatch(/aria-checked="false"[^>]*>À Paul seulement</);
+  });
+
+  it("dans un fil à plusieurs, chaque e-mail dit à qui il est parti", () => {
+    const message = (id: string) =>
+      ({ id, aQui: null }) as unknown as Parameters<
+        typeof avecDestinataires
+      >[0][number];
+    const participants = ["julie@lefevre.fr", "paul@lefevre.fr"];
+    const nomDe = (a: string) =>
+      a === "julie@lefevre.fr" ? "Julie Lefèvre" : "Paul Lefèvre";
+    const moi = "contact@tasty.fr";
+    const dit = avecDestinataires(
+      ["a", "b", "c", "d", "e"].map(message),
+      [
+        // Julie écrit à moi et à Paul
+        {
+          direction: "incoming",
+          senderRaw: "julie@lefevre.fr",
+          recipients: [moi, "paul@lefevre.fr"],
+        },
+        // Paul n'écrit qu'à moi
+        {
+          direction: "incoming",
+          senderRaw: "paul@lefevre.fr",
+          recipients: [moi],
+        },
+        // je réponds à tous, puis à Paul seul
+        { direction: "outgoing", senderRaw: moi, recipients: participants },
+        {
+          direction: "outgoing",
+          senderRaw: moi,
+          recipients: ["Paul@Lefevre.fr"],
+        },
+        // destinataires non gardés : on ne devine pas
+        {
+          direction: "incoming",
+          senderRaw: "julie@lefevre.fr",
+          recipients: [],
+        },
+      ],
+      participants,
+      nomDe,
+    ).map((m) => m.aQui);
+    expect(dit).toEqual([
+      "à vous et à Paul Lefèvre",
+      "à vous seulement",
+      "à tous",
+      "à Paul Lefèvre seulement",
+      null,
+    ]);
+    // avec une seule personne, rien à dire
+    expect(
+      avecDestinataires(
+        [message("a")],
+        [
+          {
+            direction: "incoming",
+            senderRaw: "julie@lefevre.fr",
+            recipients: [moi],
+          },
+        ],
+        ["julie@lefevre.fr"],
+        nomDe,
+      )[0]!.aQui,
+    ).toBeNull();
+  });
+
+  it("la page ne demande plus de dire qu'on répond : la zone est là, la feuille porte les choix", () => {
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page).toContain("<LigneDeA");
+    expect(page).toContain("<SegmentDeDestinataires");
+    expect(page).toContain("<FeuilleDeReponse");
+    expect(page).not.toContain("Dans quel objet ?");
+    expect(page).not.toMatch(/setRepondre|OBJETS_VISIBLES/);
+    // la boîte choisie est celle qui envoie
+    expect(page).toContain("channelId: boite,");
+    const feuille = lire("src/components/conversations/de-a.tsx");
+    expect(feuille).toContain("Nouvel objet");
+    expect(feuille).toContain("La boîte qui écrit");
+    // pas de mise au point d'office dans une feuille du bas
+    expect(feuille).not.toMatch(/autoFocus/);
   });
 });
 

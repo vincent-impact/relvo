@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  boutonRepondreA,
+  aUnSeul,
   designer,
   repondreA,
   type MessageARepondre,
@@ -103,15 +103,15 @@ describe("repondreA", () => {
 });
 
 describe("les libellés", () => {
-  it("le bouton dit le prénom, la phrase le nom entier ; sans nom, l'adresse", () => {
+  it("le choix dit le prénom, la phrase le nom entier ; sans nom, l'adresse", () => {
     const karim = { adresse: "karim@sogood.fr", nom: "Karim Benali" };
-    expect(boutonRepondreA(karim)).toBe("Répondre à Karim");
+    expect(aUnSeul(karim)).toBe("À Karim seulement");
     expect(designer(karim)).toBe("Karim Benali");
-    expect(boutonRepondreA({ ...karim, nom: "Benali, Karim" })).toBe(
-      "Répondre à Benali",
+    expect(aUnSeul({ ...karim, nom: "Benali, Karim" })).toBe(
+      "À Benali seulement",
     );
     const sansNom = { adresse: "karim@sogood.fr", nom: null };
-    expect(boutonRepondreA(sansNom)).toBe("Répondre à l'expéditeur");
+    expect(aUnSeul(sansNom)).toBe("À l'expéditeur seulement");
     expect(designer(sansNom)).toBe("karim@sogood.fr");
   });
 });

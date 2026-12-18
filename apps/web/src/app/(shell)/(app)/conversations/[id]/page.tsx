@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import {
+  boiteCourte,
   enrichTasks,
   getConversationFiche,
   getConversationThread,
+  listChannels,
   listDecisionTasksForConversation,
   listFolderOptions,
 } from "@relvo/db";
@@ -18,6 +20,7 @@ import {
   toTrouData,
   toThreadMessageData,
 } from "@/lib/conversation-row";
+import { boitesQuiEcrivent } from "@/lib/conversation-page";
 import { repondreA } from "@/lib/repondre-a";
 import { toTaskItemData } from "@/lib/task-item-data";
 import { getTenantDb } from "@/server/auth-context";
@@ -75,19 +78,22 @@ export default async function ConversationDetailPage({
   }
 
   // La fiche, les dossiers (ouvrir un sujet) et les sujets ouverts (y attacher).
-  const [fiche, folders, subjectRows, decisionTasks] = await Promise.all([
-    getConversationFiche(db, id),
-    listFolderOptions(db),
-    db.subject.findMany({
-      where: { status: "open" },
-      orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
-      take: 200,
-      select: { id: true, reference: true, title: true, folderId: true },
-    }),
-    // Le formulaire de décisions (05 §3.1) : les tâches ouvertes qui se
-    // répondent dans ce fil et portent des questions.
-    listDecisionTasksForConversation(db, id),
-  ]);
+  const [fiche, folders, subjectRows, decisionTasks, canaux] =
+    await Promise.all([
+      getConversationFiche(db, id),
+      listFolderOptions(db),
+      db.subject.findMany({
+        where: { status: "open" },
+        orderBy: [{ lastActivityAt: "desc" }, { createdAt: "desc" }],
+        take: 200,
+        select: { id: true, reference: true, title: true, folderId: true },
+      }),
+      // Le formulaire de décisions (05 §3.1) : les tâches ouvertes qui se
+      // répondent dans ce fil et portent des questions.
+      listDecisionTasksForConversation(db, id),
+      // Les boîtes qui peuvent écrire la réponse (M42.5).
+      thread.channelType === "email" ? listChannels(db) : [],
+    ]);
 
   // Dans un fil à plusieurs, un e-mail qui n'est pas parti à tous le dit.
   const nomDe = (adresse: string) =>
@@ -124,6 +130,16 @@ export default async function ConversationDetailPage({
         title={thread.title}
         channelType={thread.channelType}
         channelId={thread.channelId}
+        boites={boitesQuiEcrivent(
+          canaux.map((c) => ({
+            id: c.id,
+            email: c.type === "email",
+            reliee: c.config?.status === "connected",
+            courte: boiteCourte(c),
+            adresse: c.identifier,
+          })),
+          thread.channelId,
+        )}
         isGroup={isGroup}
         participants={thread.participants}
         participantsRaw={thread.participantsRaw}

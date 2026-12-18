@@ -347,6 +347,20 @@ qu'il rédige, le champ le dit et montre des lignes qui respirent. Elle ne part 
 on la relit, on la retouche, et c'est le bouton qui envoie. Pas de trombone tant qu'on ne peut
 pas joindre de fichier : un bouton sans effet se retire.
 
+**La zone de réponse d'un e-mail dit toujours « De … · À … »** (`conversations/de-a`, règles
+dans `lib/conversation-page`) : une ligne au-dessus du champ — la boîte qui écrit, en court,
+et ceux à qui la réponse part —, suivie d'un chevron : **elle se touche**, et ouvre la feuille
+« Votre réponse ». La feuille porte trois choses, chacune sous son titre : **De** — la boîte
+qui écrit, à choisir quand plusieurs sont reliées, celle de la conversation d'office ; **À** —
+chaque destinataire, **son adresse sous son nom** : c'est elle qui dit où ça part ; **Objet** —
+avec une personne, où plusieurs objets s'enchaînent : les objets en cours, ou « Nouvel objet »
+et son champ. La réponse part d'office dans le dernier objet reçu — celui du message de la
+tâche, quand on vient d'une tâche — ; la ligne ne dit l'objet que s'il n'est pas celui-là.
+**Dans un fil à plusieurs**, un segment à deux places reste sous la ligne : « Répondre à tous »,
+ou « À Paul seulement » — celui qui a écrit en dernier. Dans le fil, chaque e-mail dit alors à
+qui il est parti, sous le nom de qui l'écrit : « à vous et à Paul Lefèvre », « à vous
+seulement », et pour ce qu'on a envoyé « à tous » ou « à Paul Lefèvre seulement ».
+
 **La page d'une conversation a trois onglets : Fil · Tâches · Sujets** (les mots et leurs
 comptes dans `lib/conversation-page`). Le fil ne se compte pas ; « Tâches » compte tout ce que
 la conversation porte à faire, **fait compris**, et « Sujets » ceux qu'elle nourrit ; le fond à

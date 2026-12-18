@@ -353,7 +353,8 @@ function DecisionAPrendre({
             maxLength={200}
             aria-label={`Votre réponse : ${decision.question}`}
             placeholder="Votre réponse"
-            className="h-11 min-w-0 flex-1 rounded-full bg-white px-4 text-[15px] text-encre-feuille shadow-[inset_0_0_0_1.5px_var(--relvo-filet)] outline-none placeholder:text-indication focus:shadow-[inset_0_0_0_2px_var(--relvo)]"
+            // 16 px : en dessous, Safari zoome sur le champ au toucher.
+            className="h-11 min-w-0 flex-1 rounded-full bg-white px-4 text-[16px] text-encre-feuille shadow-[inset_0_0_0_1.5px_var(--relvo-filet)] outline-none placeholder:text-indication focus:shadow-[inset_0_0_0_2px_var(--relvo)]"
           />
           <button
             type="submit"

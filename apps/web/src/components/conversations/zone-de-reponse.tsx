@@ -175,9 +175,10 @@ export function ZoneDeReponse({
               }}
               placeholder={placeholder}
               aria-label={placeholder}
+              // 16 px : en dessous, Safari zoome sur le champ au toucher.
               className={cn(
-                "block w-full min-w-0 resize-none border-none bg-transparent text-[14px] leading-[21px] break-words whitespace-pre-wrap text-encre-feuille outline-none placeholder:text-indication",
-                cernee ? "py-0" : "py-[11.5px]",
+                "block w-full min-w-0 resize-none border-none bg-transparent text-[16px] leading-[22px] break-words whitespace-pre-wrap text-encre-feuille outline-none placeholder:text-indication",
+                cernee ? "py-0" : "py-[11px]",
               )}
               style={{ maxHeight: plafond }}
             />

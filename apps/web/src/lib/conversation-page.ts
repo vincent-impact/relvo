@@ -1,5 +1,6 @@
 import { type NatureCle, libelleDeNature } from "@/lib/conversation-row";
 import { initialsFor } from "@/lib/display";
+import { type RepondreA, aUnSeul, designer } from "@/lib/repondre-a";
 import { jourDecale, jourParis } from "@relvo/db/temps";
 
 // LA PAGE D'UNE CONVERSATION — ses règles (M42, planches `P-*`). Module PUR :
@@ -186,6 +187,106 @@ export function piedDeLaTache(t: {
   if (t.decisions.some((d) => d.reponse === null)) return "attend";
   if (t.reponse === "preparee" && !t.changee) return "preparee";
   return "rediger";
+}
+
+// ── La zone de réponse d'un e-mail (M42.5, planches `P-Fil`, `P-Plusieurs`) ──
+
+/** Une boîte e-mail reliée, qui peut écrire la réponse. */
+export type BoiteQuiEcrit = {
+  id: string;
+  /** « contact@ » — ce que la ligne « De » dit. */
+  courte: string;
+  /** L'adresse entière — ce que la feuille dit. */
+  adresse: string;
+};
+
+/**
+ * Les boîtes qui peuvent écrire la réponse : les boîtes e-mail reliées du
+ * compte, celle de la conversation en tête — c'est elle qui écrit d'office,
+ * et elle reste proposée même si elle n'est plus reliée (l'envoi le dira).
+ */
+export function boitesQuiEcrivent(
+  canaux: readonly {
+    id: string;
+    email: boolean;
+    reliee: boolean;
+    courte: string;
+    adresse: string;
+  }[],
+  celleDeLaConversation: string,
+): BoiteQuiEcrit[] {
+  return canaux
+    .filter((c) => c.email && (c.reliee || c.id === celleDeLaConversation))
+    .sort(
+      (a, b) =>
+        Number(b.id === celleDeLaConversation) -
+        Number(a.id === celleDeLaConversation),
+    )
+    .map(({ id, courte, adresse }) => ({ id, courte, adresse }));
+}
+
+/** À qui part la réponse, dans un fil à plusieurs : à tous, ou à celui qui a écrit en dernier. */
+export type AQuiRepondre = "tous" | "expediteur";
+
+/** Celui à qui une réponse part : son nom, et son adresse dessous. */
+export type DestinataireDeReponse = { nom: string; adresse: string | null };
+
+/**
+ * Le choix du fil à plusieurs : « Répondre à tous », ou « À Paul seulement ».
+ * Vide quand il n'y a pas de choix à faire — une personne, ou un fil dont
+ * personne d'autre n'a encore écrit.
+ */
+export function choixDeDestinataires(
+  genre: GenreDeConversation,
+  dernier: RepondreA | null,
+): { cle: AQuiRepondre; mot: string }[] {
+  if (genre !== "fil" || !dernier) return [];
+  return [
+    { cle: "tous", mot: "Répondre à tous" },
+    { cle: "expediteur", mot: aUnSeul(dernier) },
+  ];
+}
+
+/** Ceux à qui la réponse part, d'après le choix. */
+export function destinatairesDeLaReponse(c: {
+  tous: DestinataireDeReponse[];
+  dernier: RepondreA | null;
+  aQui: AQuiRepondre;
+}): DestinataireDeReponse[] {
+  return c.aQui === "expediteur" && c.dernier
+    ? [{ nom: designer(c.dernier), adresse: c.dernier.adresse }]
+    : c.tous;
+}
+
+/** L'objet dans lequel la réponse part : un objet en cours, ou un nouveau. */
+export type ObjetDeReponse = { cle: string; libelle: string };
+
+/**
+ * La ligne au-dessus du champ : « De contact@ · À Atelier Lumen ». Elle ne dit
+ * l'objet que s'il n'est pas celui qu'on attend — le dernier reçu, ou celui de
+ * la tâche — : « Nouvel objet », ou « Re: Facture de novembre ».
+ */
+export function ligneDeReponse(c: {
+  de: string;
+  a: DestinataireDeReponse[];
+  /** L'objet choisi, `nouveau`, ou null quand on ne le choisit pas (un fil). */
+  objet: ObjetDeReponse | "nouveau" | null;
+  /** L'objet proposé d'office. */
+  objetAttendu: string | null;
+}): { de: string; a: string; objet: string | null; aLire: string } {
+  const a = c.a.map((d) => d.nom).join(", ");
+  const objet =
+    c.objet === "nouveau"
+      ? "Nouvel objet"
+      : c.objet && c.objet.cle !== c.objetAttendu
+        ? `Re: ${c.objet.libelle}`
+        : null;
+  return {
+    de: c.de,
+    a,
+    objet,
+    aLire: `De ${c.de}, à ${a}${objet ? `, ${objet}` : ""}. Changer`,
+  };
 }
 
 // ── Le menu de la page (M42.9, planche `P-Menu`) ──

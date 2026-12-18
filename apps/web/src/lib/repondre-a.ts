@@ -69,10 +69,11 @@ export function designer(r: RepondreA): string {
 }
 
 /**
- * Le libellé du bouton, court : « Répondre à Karim ». L'adresse se lit dessous,
- * c'est elle qui lève le doute. Sans nom, « Répondre à l'expéditeur ».
+ * Le choix « un seul destinataire », court : « À Karim seulement ». L'adresse
+ * se lit dans la feuille, sous le nom : c'est elle qui lève le doute. Sans
+ * nom, « À l'expéditeur seulement ».
  */
-export function boutonRepondreA(r: RepondreA): string {
+export function aUnSeul(r: RepondreA): string {
   const premier = r.nom?.split(/\s+/)[0]?.replace(/[,;]+$/, "");
-  return premier ? `Répondre à ${premier}` : "Répondre à l'expéditeur";
+  return premier ? `À ${premier} seulement` : "À l'expéditeur seulement";
 }

@@ -29,6 +29,11 @@ import {
   EnteteReduit,
   PUCE_D_ENTETE,
 } from "@/components/conversations/page-entete";
+import {
+  FeuilleDeReponse,
+  LigneDeA,
+  SegmentDeDestinataires,
+} from "@/components/conversations/de-a";
 import { ZoneDeReponse } from "@/components/conversations/zone-de-reponse";
 import { SegTabs } from "@/components/shared/seg-tabs";
 import type { TaskItemData } from "@/components/subject/task-item";
@@ -39,7 +44,7 @@ import {
 import { sendEmailReplyAction } from "@/server/actions/email";
 import { sendWhatsAppReplyAction } from "@/server/actions/whatsapp";
 import { attacherMessagesAction } from "@/server/actions/subject-conversations";
-import { boutonRepondreA, designer, type RepondreA } from "@/lib/repondre-a";
+import { designer, type RepondreA } from "@/lib/repondre-a";
 import {
   ContactCreateDialog,
   type ContactPrefill,
@@ -51,11 +56,17 @@ import {
 } from "@/lib/conversation-row";
 import {
   type GesteDeConversation,
+  type AQuiRepondre,
+  type BoiteQuiEcrit,
   type DecisionDuFil,
+  type DestinataireDeReponse,
   type OngletDeConversation,
   type QuiDeLaPage,
   type ReponseDeLaTache,
+  choixDeDestinataires,
+  destinatairesDeLaReponse,
   gestesDuMenu,
+  ligneDeReponse,
   motDeRelvo,
   ongletsDeConversation,
 } from "@/lib/conversation-page";
@@ -103,14 +114,12 @@ export type FicheData = {
   objets: { cle: string; libelle: string }[];
 };
 
-/** Combien d'objets en cours se montrent d'emblée ; les autres sont derrière « Autres… ». */
-const OBJETS_VISIBLES = 3;
-
 export function ConversationDetail({
   conversationId,
   title,
   channelType,
   channelId,
+  boites,
   isGroup,
   participants,
   participantsRaw,
@@ -133,6 +142,8 @@ export function ConversationDetail({
   channelType: string;
   /** Canal d'émission — cible d'envoi du composer. */
   channelId: string;
+  /** Les boîtes e-mail qui peuvent écrire la réponse, celle de la conversation en tête (M42.5). */
+  boites: BoiteQuiEcrit[];
   isGroup: boolean;
   /** Tous les interlocuteurs du fil (≥1 pour un groupe actif). */
   participants: ConversationParticipant[];
@@ -253,23 +264,21 @@ export function ConversationDetail({
     if (id) void clearDraftAction(id);
   }
 
-  // ── Répondre par e-mail (M32.11, M32.12) ──
-  // Avec UNE PERSONNE, plusieurs objets s'enchaînent dans la conversation : le
-  // composer est d'abord un bouton « Répondre », qui fait choisir DANS QUEL
-  // OBJET — les objets en cours, le dernier reçu choisi d'avance, ou un nouvel
-  // objet à taper. Depuis une tâche, l'objet du message qui l'a créée est
-  // choisi d'avance. Dans un FIL À PLUSIEURS, l'objet est celui du fil : on
-  // choisit seulement « à tous » ou « à l'expéditeur ».
+  // ── Répondre par e-mail (M42.5) ──
+  // La zone de réponse dit toujours « De … · À … » : la boîte qui écrit, à qui
+  // ça part. Toucher la ligne ouvre la feuille où l'on change l'une, l'autre,
+  // et — avec UNE PERSONNE, où plusieurs objets s'enchaînent — l'objet : les
+  // objets en cours, ou un nouvel objet à taper. D'office, la réponse part
+  // dans le dernier objet reçu ; depuis une tâche, dans celui du message qui
+  // l'a créée. Dans un FIL À PLUSIEURS, l'objet est celui du fil : on choisit
+  // « à tous » ou « à celui qui vient d'écrire », en segment sous la ligne.
   const emailPersonne = isEmail && fiche.genre === "personne";
   const emailFil = isEmail && fiche.genre === "fil";
   const objetDeLaTache = tacheDuBrouillon?.sourceMessageId
     ? (messages.find((m) => m.id === tacheDuBrouillon.sourceMessageId)?.objet ??
       null)
     : null;
-  const [repondre, setRepondre] = useState(
-    Boolean(draftTaskId) || !(emailPersonne || emailFil),
-  );
-  const [objet, setObjet] = useState<string | "nouveau">(() => {
+  const [objetAttendu] = useState<string | "nouveau">(() => {
     const cle = objetDeLaTache?.trim().toLowerCase();
     return (
       fiche.objets.find((o) => o.cle === cle)?.cle ??
@@ -277,10 +286,47 @@ export function ConversationDetail({
       "nouveau"
     );
   });
+  const [objet, setObjet] = useState<string | "nouveau">(objetAttendu);
   const [nouvelObjet, setNouvelObjet] = useState("");
-  const [tousLesObjets, setTousLesObjets] = useState(false);
-  const [aQui, setAQui] = useState<"tous" | "expediteur">("tous");
+  const [aQui, setAQui] = useState<AQuiRepondre>("tous");
+  const [boite, setBoite] = useState(channelId);
+  const [feuilleDeReponse, setFeuilleDeReponse] = useState(false);
   const objetChoisi = fiche.objets.find((o) => o.cle === objet) ?? null;
+  // Ceux à qui la réponse part : le SET du fil, chacun sous le nom que le fil
+  // lui donne ; à défaut de nom, son adresse.
+  const adresses =
+    participantsRaw.length > 0
+      ? participantsRaw
+      : participants.map((p) => p.raw).filter((r): r is string => !!r);
+  const tousLesDestinataires: DestinataireDeReponse[] =
+    adresses.length === 0
+      ? [{ nom: fiche.contact?.name ?? title, adresse: null }]
+      : adresses.map((adresse) => ({
+          nom:
+            (emailPersonne ? fiche.contact?.name : null) ??
+            participants.find(
+              (p) =>
+                p.raw?.trim().toLowerCase() === adresse.trim().toLowerCase(),
+            )?.name ??
+            adresse,
+          adresse,
+        }));
+  const choix = choixDeDestinataires(fiche.genre, dernierExpediteur);
+  const destinataires = destinatairesDeLaReponse({
+    tous: tousLesDestinataires,
+    dernier: dernierExpediteur,
+    aQui,
+  });
+  const ligne = ligneDeReponse({
+    de: boites.find((b) => b.id === boite)?.courte ?? fiche.boite,
+    a: destinataires,
+    objet: !emailPersonne
+      ? null
+      : objet === "nouveau"
+        ? "nouveau"
+        : objetChoisi,
+    objetAttendu: objetAttendu === "nouveau" ? null : objetAttendu,
+  });
 
   // Le champ dit ce qu'on y écrit ; à qui part un e-mail se lit au-dessus.
   const composerPlaceholder = isEmail ? "Votre réponse" : "Message";
@@ -308,30 +354,30 @@ export function ConversationDetail({
   async function handleSend(text: string) {
     const subjectId = sujetDEnvoi;
     if (isEmail) {
-      const set =
-        participantsRaw.length > 0
-          ? participantsRaw
-          : participants.map((p) => p.raw).filter((r): r is string => !!r);
       // Dans un fil à plusieurs : à tous, ou à celui qui vient d'écrire — la
       // réponse reste dans le fil, et le dit.
       const aUnSeul = emailFil && aQui === "expediteur" && dernierExpediteur;
-      const destinataires = aUnSeul ? [dernierExpediteur.adresse] : set;
-      if (destinataires.length === 0) {
+      const cibles = destinataires
+        .map((d) => d.adresse)
+        .filter((a): a is string => !!a);
+      if (cibles.length === 0) {
         toast.error("Aucun destinataire pour répondre.");
         return false;
       }
       const neuf = emailPersonne && objet === "nouveau";
       if (neuf && !nouvelObjet.trim()) {
         toast.error("Donnez un objet à cet e-mail.");
+        setFeuilleDeReponse(true);
         return false;
       }
       // L'objet de la réponse vient du FIL (« Re: <objet> »), jamais du titre
       // du sujet (PITFALLS.md #50) ; avec une personne, de l'objet choisi.
       const res = await sendEmailReplyAction({
         subjectId,
-        channelId,
+        // La boîte choisie dans « De » ; d'office, celle de la conversation.
+        channelId: boite,
         conversationId,
-        to: destinataires.map((identifier) => ({ identifier })),
+        to: cibles.map((identifier) => ({ identifier })),
         body: text,
         ...(neuf
           ? { nouvelObjet: nouvelObjet.trim() }
@@ -351,8 +397,9 @@ export function ConversationDetail({
             : "E-mail envoyé",
       );
       if (neuf) {
+        // Le nouvel objet est parti : la suite reprend l'objet attendu.
         setNouvelObjet("");
-        setRepondre(false);
+        setObjet(objetAttendu);
       }
     } else {
       if (!externalThreadId) {
@@ -464,7 +511,7 @@ export function ConversationDetail({
     const ro = new ResizeObserver(mesurer);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [composerLa, selection, repondre]);
+  }, [composerLa, selection]);
 
   // Le fil s'ouvre EN BAS, sur le dernier message. Sauf quand on vient d'une
   // TÂCHE (« Voir le message ») : il s'ouvre sur le message qui l'a fait
@@ -494,7 +541,6 @@ export function ConversationDetail({
   // réponse, jamais dans le fil.
   function rediger(taskId: string, refaire = false) {
     setDraftFor(taskId);
-    setRepondre(true);
     setDraft({ loading: true, text: null, actionId: null, sources: [] });
     void prepareDraftAction(
       taskId,
@@ -762,115 +808,8 @@ export function ConversationDetail({
             </button>
           </div>
         </div>
-      ) : composerLa && !repondre ? (
-        // E-mail : on dit d'abord qu'on répond, et à qui — puis on écrit.
-        <div
-          ref={composerRef}
-          className="absolute inset-x-0 bottom-0 z-30 flex gap-2 bg-white px-4 pt-3 shadow-haut"
-          style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)" }}
-        >
-          {emailFil ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setAQui("tous");
-                  setRepondre(true);
-                }}
-                // À sa largeur : la place va à l'autre bouton, qui porte une adresse.
-                className="pressable h-11 flex-none rounded-(--rayon-pilule) bg-relvo px-5 text-[14px] font-medium text-white"
-              >
-                Répondre à tous
-              </button>
-              {dernierExpediteur ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAQui("expediteur");
-                    setRepondre(true);
-                  }}
-                  className="pressable flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-(--rayon-pilule) border border-relvo px-3 text-relvo"
-                >
-                  <span className="max-w-full truncate text-[14px] leading-[1.2] font-medium">
-                    {boutonRepondreA(dernierExpediteur)}
-                  </span>
-                  {/* L'adresse sous le nom : c'est elle qui dit à qui ça part. */}
-                  <span className="max-w-full truncate text-[11px] leading-[1.2] font-normal text-relvo/80">
-                    {dernierExpediteur.adresse}
-                  </span>
-                </button>
-              ) : null}
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setRepondre(true)}
-              className="pressable h-11 flex-1 rounded-(--rayon-pilule) bg-relvo-pale text-[14px] font-medium text-relvo"
-            >
-              Répondre
-            </button>
-          )}
-        </div>
       ) : composerLa ? (
         <div ref={composerRef} className="absolute inset-x-0 bottom-0 z-30">
-          {emailPersonne ? (
-            <div className="border-t border-(--filet) bg-white px-4 pt-2.5 pb-1">
-              <div className="text-[12px] text-gris">Dans quel objet ?</div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {(tousLesObjets
-                  ? fiche.objets
-                  : fiche.objets.slice(0, OBJETS_VISIBLES)
-                ).map((o) => (
-                  <button
-                    key={o.cle}
-                    type="button"
-                    aria-pressed={objet === o.cle}
-                    onClick={() => setObjet(o.cle)}
-                    className={cn(
-                      "inline-flex h-8 max-w-full items-center rounded-(--rayon-pilule) border px-3 text-[12.5px]",
-                      objet === o.cle
-                        ? "border-relvo bg-relvo font-medium text-white"
-                        : "border-(--filet) bg-white text-relvo",
-                    )}
-                  >
-                    <span className="truncate">{o.libelle}</span>
-                  </button>
-                ))}
-                {!tousLesObjets && fiche.objets.length > OBJETS_VISIBLES ? (
-                  <button
-                    type="button"
-                    onClick={() => setTousLesObjets(true)}
-                    className="inline-flex h-8 items-center rounded-(--rayon-pilule) border border-dashed border-(--gris-clair) px-3 text-[12.5px] text-relvo"
-                  >
-                    Autres…
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  aria-pressed={objet === "nouveau"}
-                  onClick={() => setObjet("nouveau")}
-                  className={cn(
-                    "inline-flex h-8 items-center rounded-(--rayon-pilule) border px-3 text-[12.5px]",
-                    objet === "nouveau"
-                      ? "border-relvo bg-relvo font-medium text-white"
-                      : "border-(--filet) bg-white text-relvo",
-                  )}
-                >
-                  + Nouvel objet
-                </button>
-              </div>
-              {objet === "nouveau" ? (
-                <input
-                  value={nouvelObjet}
-                  onChange={(e) => setNouvelObjet(e.target.value)}
-                  placeholder="Objet du nouvel e-mail"
-                  aria-label="Objet du nouvel e-mail"
-                  maxLength={200}
-                  className="mt-2 w-full rounded-xl bg-(--fond-puce) px-3 py-2 text-[14px] outline-none"
-                />
-              ) : null}
-            </div>
-          ) : null}
           <ZoneDeReponse
             placeholder={composerPlaceholder}
             onSend={handleSend}
@@ -885,8 +824,43 @@ export function ConversationDetail({
                   }
                 : null
             }
-          />
+          >
+            {isEmail ? (
+              <>
+                <LigneDeA
+                  ligne={ligne}
+                  onChanger={() => setFeuilleDeReponse(true)}
+                />
+                {choix.length > 1 ? (
+                  <SegmentDeDestinataires
+                    choix={choix}
+                    valeur={aQui}
+                    onChange={setAQui}
+                  />
+                ) : null}
+              </>
+            ) : null}
+          </ZoneDeReponse>
         </div>
+      ) : null}
+
+      {isEmail && !ignoree ? (
+        <FeuilleDeReponse
+          open={feuilleDeReponse}
+          onOpenChange={setFeuilleDeReponse}
+          boites={boites}
+          boite={boite}
+          onBoite={setBoite}
+          destinataires={destinataires}
+          choix={choix}
+          aQui={aQui}
+          onAQui={setAQui}
+          objets={emailPersonne ? fiche.objets : null}
+          objet={objet}
+          onObjet={setObjet}
+          nouvelObjet={nouvelObjet}
+          onNouvelObjet={setNouvelObjet}
+        />
       ) : null}
 
       <ConversationTriageDialog

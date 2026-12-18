@@ -248,13 +248,18 @@ export function toThreadMessageData(
 }
 
 /**
- * « À qui » est parti chaque e-mail d'un FIL À PLUSIEURS (M32.6) : rien quand
- * il est parti à tous, « à Julie seulement » sinon. Un message dont les
- * destinataires n'ont pas été gardés ne dit rien — on ne devine pas.
+ * « À qui » est parti chaque e-mail d'un FIL À PLUSIEURS (M42.5, planche
+ * `P-Plusieurs`), sous le nom de qui l'écrit : un e-mail reçu dit « à vous et
+ * à Paul Lefèvre », ou « à vous seulement » ; un e-mail envoyé dit « à tous »,
+ * ou « à Paul Lefèvre seulement ». Un message dont les destinataires n'ont pas
+ * été gardés ne dit rien — on ne devine pas.
  */
 export function avecDestinataires(
   messages: ThreadMessageData[],
-  source: readonly ConversationMessageItem[],
+  source: readonly Pick<
+    ConversationMessageItem,
+    "recipients" | "senderRaw" | "direction"
+  >[],
   participants: readonly string[],
   nomDe: (adresse: string) => string,
 ): ThreadMessageData[] {
@@ -265,15 +270,23 @@ export function avecDestinataires(
     if (s.recipients.length === 0) return m;
     const expediteur = s.senderRaw?.trim().toLowerCase() ?? null;
     const vus = new Set(s.recipients.map((r) => r.trim().toLowerCase()));
-    const atteints = tous.filter((p) => vus.has(p));
-    const presents = tous.filter((p) => vus.has(p) || p === expediteur);
-    if (presents.length >= tous.length) return m;
+    // Ceux du fil que l'e-mail a atteints, hors celui qui l'écrit.
+    const atteints = tous.filter((p) => vus.has(p) && p !== expediteur);
+    const noms = atteints.map(nomDe).join(", ");
+    if (s.direction === "outgoing") {
+      return {
+        ...m,
+        aQui:
+          atteints.length === 0
+            ? null
+            : atteints.length >= tous.length
+              ? "à tous"
+              : `à ${noms} seulement`,
+      };
+    }
     return {
       ...m,
-      aQui:
-        atteints.length === 0
-          ? "à vous seulement"
-          : `à ${atteints.map(nomDe).join(", ")} seulement`,
+      aQui: atteints.length === 0 ? "à vous seulement" : `à vous et à ${noms}`,
     };
   });
 }
