@@ -3243,7 +3243,9 @@ l'écran « E-mail vérifié » (M48.5).
 - **Le choix de l'objet** en répondant par e-mail à une personne, et « Nouvel objet »
   (M32.11) : absents des planches de la page d'une conversation (M42).
 - **« Supprimer pour de bon »** un sujet terminé : un geste qui efface, là où le dépôt pose que
-  seul le nettoyage efface (M39.7).
+  seul le nettoyage efface (M39.7). **Levé le 2026-12-18, par constat, à la construction** : le
+  dépôt porte déjà ce geste, confirmé, et `04` §9 et §11 le disent ; la planche ne demande rien
+  de plus.
 - **L'historique des échanges tenu côté serveur** : combien de temps il se garde (M43.3).
 
 ### L'étude de la refonte et le dépôt : les écarts relevés

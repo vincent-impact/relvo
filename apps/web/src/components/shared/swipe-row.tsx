@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Picto } from "@/components/shared/picto";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 // pointerup sans déplacement ; un scroll vertical (pointercancel) n'ouvre rien.
 
 const THRESHOLD = 80;
+/** Ce qu'une ligne en verre laisse voir de son fond : la colonne du geste. */
+const COLONNE = 104;
 
 type SwipeAction = {
   onAct: () => void;
@@ -31,12 +33,22 @@ const TONE_BG: Record<SwipeAction["tone"], string> = {
   brand: "bg-brand",
 };
 
+// Sous une ligne en verre, deux fonds seulement : le violet de Relvo pour ce
+// qui se fait, le rouge pour ce qui écarte ou efface.
+const FOND_VERRE: Record<SwipeAction["tone"], string> = {
+  danger: "bg-urgent",
+  success: "bg-relvo",
+  warning: "bg-relvo",
+  brand: "bg-relvo",
+};
+
 export function SwipeRow({
   left,
   right,
   onTap,
   gele,
   verre = false,
+  retenue = null,
   children,
 }: {
   left?: SwipeAction;
@@ -50,6 +62,11 @@ export function SwipeRow({
    * glisse, elle devient opaque et son fond d'action paraît, aux mêmes coins.
    */
   verre?: boolean;
+  /**
+   * La ligne est RETENUE ouverte sur un de ses gestes — le temps d'une
+   * confirmation : elle montre sa colonne, et se referme quand on la lâche.
+   */
+  retenue?: "left" | "right" | null;
   children: React.ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -76,6 +93,20 @@ export function SwipeRow({
       : "none";
     el.style.transform = `translateX(${x}px)`;
   }
+
+  // Retenue : la ligne tient sur sa colonne ; lâchée, elle revient.
+  const tenue = useRef(false);
+  useEffect(() => {
+    if (retenue) {
+      tenue.current = true;
+      setX(retenue === "left" ? -COLONNE : COLONNE, true);
+    } else if (tenue.current) {
+      tenue.current = false;
+      setX(0, true);
+    }
+  }, [retenue]);
+  // Le sens que la ligne montre : celui où on la tient, sinon celui du doigt.
+  const sens = retenue === "left" ? -1 : retenue === "right" ? 1 : dir;
 
   function onPointerDown(e: React.PointerEvent) {
     const s = g.current;
@@ -163,43 +194,67 @@ export function SwipeRow({
         className={cn(
           "relative overflow-hidden",
           verre && "rounded-(--rayon-ligne)",
+          verre && sens < 0 && left && FOND_VERRE[left.tone],
+          verre && sens > 0 && right && FOND_VERRE[right.tone],
         )}
       >
-        {/* ⚠️ Les deux fonds occupent le MÊME `inset-0` : sans masquage, celui
-            rendu en dernier (le droit) recouvre l'autre en entier. On verrait
-            alors sa couleur en glissant à GAUCHE, et son libellé — calé du côté
-            opposé — resterait sous la carte : un fond de la mauvaise couleur,
-            sans un mot. On n'affiche donc que le fond du sens en cours. */}
-        {/* Fond GAUCHE (révélé en glissant à gauche) : libellé à droite. */}
-        {left ? (
-          <div
-            className={cn(
-              "absolute inset-0 flex items-center justify-end gap-2 pr-6 text-white",
-              TONE_BG[left.tone],
-              dir >= 0 && "hidden",
-            )}
-          >
-            <span className="text-[11px] font-semibold tracking-[0.3px]">
-              {left.label}
-            </span>
-            <left.icon className="size-[22px]" />
-          </div>
-        ) : null}
-        {/* Fond DROIT (révélé en glissant à droite) : libellé à gauche. */}
-        {right ? (
-          <div
-            className={cn(
-              "absolute inset-0 flex items-center justify-start gap-2 pl-6 text-white",
-              TONE_BG[right.tone],
-              (dir < 0 || (verre && dir === 0)) && "hidden",
-            )}
-          >
-            <right.icon className="size-[22px]" />
-            <span className="text-[11px] font-semibold tracking-[0.3px]">
-              {right.label}
-            </span>
-          </div>
-        ) : null}
+        {verre ? (
+          // Sous une ligne en verre : UNE colonne, du côté que la ligne
+          // découvre — le pictogramme, son mot dessous.
+          (() => {
+            const action = sens < 0 ? left : sens > 0 ? right : undefined;
+            if (!action) return null;
+            return (
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute inset-y-0 flex flex-col items-center justify-center gap-0.5 text-[12px] font-extrabold text-white",
+                  sens < 0 ? "right-0" : "left-0",
+                )}
+                style={{ width: COLONNE }}
+              >
+                <action.icon className="size-[22px]" />
+                {action.label}
+              </span>
+            );
+          })()
+        ) : (
+          <>
+            {/* ⚠️ Les deux fonds occupent le MÊME `inset-0` : sans masquage,
+                celui rendu en dernier (le droit) recouvre l'autre en entier.
+                On n'affiche donc que le fond du sens en cours. */}
+            {/* Fond GAUCHE (révélé en glissant à gauche) : libellé à droite. */}
+            {left ? (
+              <div
+                className={cn(
+                  "absolute inset-0 flex items-center justify-end gap-2 pr-6 text-white",
+                  TONE_BG[left.tone],
+                  dir >= 0 && "hidden",
+                )}
+              >
+                <span className="text-[11px] font-semibold tracking-[0.3px]">
+                  {left.label}
+                </span>
+                <left.icon className="size-[22px]" />
+              </div>
+            ) : null}
+            {/* Fond DROIT (révélé en glissant à droite) : libellé à gauche. */}
+            {right ? (
+              <div
+                className={cn(
+                  "absolute inset-0 flex items-center justify-start gap-2 pl-6 text-white",
+                  TONE_BG[right.tone],
+                  dir < 0 && "hidden",
+                )}
+              >
+                <right.icon className="size-[22px]" />
+                <span className="text-[11px] font-semibold tracking-[0.3px]">
+                  {right.label}
+                </span>
+              </div>
+            ) : null}
+          </>
+        )}
         <div
           ref={cardRef}
           onPointerDown={onPointerDown}
@@ -209,7 +264,7 @@ export function SwipeRow({
           className={cn(
             "relative flow-root touch-pan-y",
             verre
-              ? dir !== 0 && "rounded-(--rayon-ligne) bg-white"
+              ? sens !== 0 && "rounded-(--rayon-ligne) bg-white"
               : "bg-white",
           )}
         >

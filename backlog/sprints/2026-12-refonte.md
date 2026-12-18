@@ -77,7 +77,6 @@ Dans l'ordre où cela bloque :
 | La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
 | Les instructions qui valent partout, une fois « Général » disparu : en écrit-on de nouvelles, et où vivent-elles ? | M42 | la page de l'échange, l'invariant n° 42 |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
-| « Supprimer pour de bon » un sujet terminé | M39.7 | la règle « seul le nettoyage efface » |
 | Le choix de l'objet en répondant par e-mail à une personne | M42.5 | — |
 | La durée de conservation de l'historique des échanges | M43.3 | — |
 | La fiche d'un contact | M44.7 | — |
@@ -594,4 +593,14 @@ Terminé · Corbeille. Un désaccord entre l'étude et le dépôt est noté pour
 proposition d'ignorer la conversation, que le bandeau de la corbeille portait, n'a pas de
 place sur la planche — elle reste en attendant. Trois tests de plus. Vérifié à l'écran :
 confirmation, terminer puis annuler, corbeille puis annuler.
+
+### 2026-12-18 — M39.7 : les sujets terminés
+
+Un sujet terminé se balaie d'après `S-Termines-*` : à droite « Remettre », sur fond violet, et
+le bandeau annule ; à gauche « Supprimer », sur fond rouge, toujours confirmé par une feuille
+qui dit que le geste ne s'annule pas. Le balayage commun montre désormais son geste en
+colonne sous toute ligne en verre, et sait rester ouvert le temps d'une confirmation. Le point
+qui attendait le dirigeant — un geste qui efface — se lève par constat : le dépôt le faisait
+déjà, et `04` le dit ; rien ne se récrit. Deux tests de plus. Vérifié à l'écran : la
+confirmation, remettre puis annuler.
 

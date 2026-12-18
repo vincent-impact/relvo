@@ -225,10 +225,16 @@ export function FeedView({
         </SwipeableSubject>
       );
     }
-    // Terminé ou à la corbeille : ← Supprimer · → Remettre. C'est le SEUL
-    // chemin pour remettre un sujet en cours — la fiche n'en porte aucun.
+    // Terminé ou à la corbeille : → Remettre en cours · ← Supprimer pour de
+    // bon. C'est le SEUL chemin pour remettre un sujet en cours — la fiche
+    // n'en porte aucun.
     return (
-      <SwipeableDoneSubject key={row.id} subjectId={row.id}>
+      <SwipeableDoneSubject
+        key={row.id}
+        subjectId={row.id}
+        titre={row.title}
+        corbeille={ouverte === "corbeille"}
+      >
         <SubjectRow data={row} tone="done" linkable={false} />
       </SwipeableDoneSubject>
     );

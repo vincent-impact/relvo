@@ -204,6 +204,28 @@ describe("la feuille du bas", () => {
     expect(geste).toContain("reopenSubjectAction(subjectId)");
   });
 
+  it("supprimer un sujet pour de bon se confirme toujours, en rouge, la ligne retenue ouverte", () => {
+    const geste = lire("src/components/feed/swipeable-done-subject.tsx");
+    expect(geste).toContain("<FeuilleDeConfirmation");
+    expect(geste).not.toContain("ConfirmDialog");
+    expect(geste).toContain('ton="efface"');
+    expect(geste).toContain("Ce geste ne s'annule pas.");
+    expect(geste).toContain('retenue={confirmDelete ? "left" : null}');
+    // supprimer n'a pas de chemin sans confirmation
+    expect(geste.match(/deleteSubjectAction\(/g)).toHaveLength(1);
+    expect(geste).toContain("onConfirmer={del}");
+    // remettre en cours s'annule par le bandeau
+    expect(geste).toContain('toast("Sujet remis en cours", {');
+    expect(geste).toContain('label: "Annuler"');
+  });
+
+  it("une ligne en verre montre son geste en colonne, sur le violet ou le rouge", () => {
+    const balayage = lire("src/components/shared/swipe-row.tsx");
+    expect(balayage).toContain("const COLONNE = 104;");
+    expect(balayage).toMatch(/danger: "bg-urgent"/);
+    expect(balayage).toMatch(/brand: "bg-relvo"/);
+  });
+
   it("aucune feuille ne redessine sa poignée ni sa matière", () => {
     for (const chemin of porteurs(/side="bottom"/, [
       "components/ui/sheet.tsx",
