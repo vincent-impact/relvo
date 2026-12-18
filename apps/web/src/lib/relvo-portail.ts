@@ -45,6 +45,17 @@ export function avancementDeLecture(l: {
   };
 }
 
+/**
+ * La pastille rouge, en mots — celle du disque du dock et celle de la ligne
+ * repliée du portail : elles comptent la même chose, des ÉCHANGES qui
+ * attendent une réponse.
+ */
+export function motDeLAttente(n: number): string {
+  return n > 1
+    ? `${n} échanges attendent votre réponse`
+    : `${n} échange attend votre réponse`;
+}
+
 /** Ce que la ligne repliée dit de l'ensemble : combien attendent, et si Relvo travaille. */
 export function resumeDesDemandes(lignes: readonly LigneDeDemande[]): {
   attendent: number;

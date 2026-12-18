@@ -246,6 +246,62 @@ describe("regrouper les échanges de Relvo", () => {
     ).toBe(2);
   });
 
+  it("la pastille du disque et « Relvo vous demande » comptent la même chose", () => {
+    // Deux questions du script, une sur un sujet, une lecture qui tourne sans
+    // rien demander, une lecture finie qui pose sa question : le portail montre
+    // quatre échanges, trois attendent — et c'est ce que la pastille compte.
+    const questions = [
+      q({ id: "a", text: "Votre métier ?", originStep: ETAPES.secteurs }),
+      q({
+        id: "b",
+        text: "Une première boîte ?",
+        originStep: ETAPES.premiereBoite,
+        askedAt: plus(1),
+      }),
+      q({
+        id: "c",
+        text: "Narbonne est-il une franchise ?",
+        subjectId: "s1",
+        askedAt: plus(2),
+      }),
+      q({
+        id: "d",
+        text: "Je range ces sujets ?",
+        originStep: `${ETAPES.finDeLecture}/catchup-2`,
+        askedAt: plus(3),
+      }),
+    ];
+    const echanges = regrouperEchangesRelvo({
+      questions,
+      lectures: [
+        {
+          id: "catchup-1",
+          channelName: "compta@atelier.fr",
+          status: "running",
+          messagesImported: 41,
+          subjectsOpened: 3,
+          requestedAt: plus(4),
+        },
+        {
+          id: "catchup-2",
+          channelName: "contact@atelier.fr",
+          status: "done",
+          messagesImported: 96,
+          subjectsOpened: 2,
+          requestedAt: t0,
+        },
+      ],
+    });
+    expect(echanges).toHaveLength(4);
+    const attendent = echanges.filter((e) => e.ouvertes.length > 0);
+    expect(attendent).toHaveLength(3);
+    expect(compterEchangesEnAttente(questions)).toBe(attendent.length);
+    // Ce où Relvo travaille sans rien attendre fait partir les ondes, pas la pastille.
+    const travaille = echanges.filter((e) => e.enCours);
+    expect(travaille.map((e) => e.cle)).toEqual(["lecture:catchup-1"]);
+    expect(travaille[0]!.ouvertes).toEqual([]);
+  });
+
   it("un titre se borne au dernier mot entier", () => {
     expect(titreDeQuestion("Narbonne est-il une franchise ?")).toBe(
       "Narbonne est-il une franchise ?",

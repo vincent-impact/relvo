@@ -7,7 +7,11 @@ import {
   BarreDAvancement,
   PointsVivants as Points,
 } from "@/components/relvo-chat/tour";
-import { resumeDesDemandes, type LigneDeDemande } from "@/lib/relvo-portail";
+import {
+  resumeDesDemandes,
+  type LigneDeDemande,
+  motDeLAttente,
+} from "@/lib/relvo-portail";
 import { cn } from "@/lib/utils";
 
 // « RELVO VOUS DEMANDE » (M43.1, planches `R-Nouveau`, `R-Fil`) — ce que Relvo
@@ -101,7 +105,7 @@ export function DemandesRepliees({ lignes }: { lignes: LigneDeDemande[] }) {
         {attendent > 0 ? (
           <span
             className="chiffre grid h-5 min-w-5 flex-none place-items-center rounded-full bg-urgent px-1.5 text-[12px] leading-none font-extrabold text-white tabular-nums"
-            aria-label={`${attendent} ${attendent > 1 ? "échanges attendent" : "échange attend"} votre réponse`}
+            aria-label={motDeLAttente(attendent)}
           >
             {attendent}
           </span>

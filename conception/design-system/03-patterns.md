@@ -70,7 +70,9 @@ côte se lisent, un mot coupé non ; le nom dit au lecteur d'écran reste entier
 L'accès à Relvo vit **au centre**, à la même place sur toutes les pages : un disque violet,
 plat, sans libellé — le seul aplat du dock. Il dit deux choses, qui se cumulent : une
 **pastille rouge** compte les échanges de Relvo qui attendent une réponse (des échanges, pas
-des questions), et des **ondes** partent de lui tant que Relvo lit le courrier. On le touche
+des questions — le compte de la ligne « Relvo vous demande » repliée), et des **ondes** partent
+de lui tant que Relvo lit le courrier. Ce que Relvo propose sans rien attendre ne fait ni
+l'un ni l'autre. On le touche
 pour ouvrir l'échange, on le maintient pour parler. Le dock est présent sur les pages à onglet
 et les pages ouvertes depuis Paramètres, et sur la fiche d'un sujet ; il **cède la place au composer** dans une
 conversation et dans l'échange, où l'on écrit.

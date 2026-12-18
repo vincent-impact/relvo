@@ -976,3 +976,11 @@ qu'il fait tient en une ligne sous un anneau, ses recherches en une ligne qui le
 message qu'il désigne est une carte de verre qui nomme ses pièces jointes (`R-Messages`) — le
 domaine les lui donne (`getMessagesDesignes`). Les règles sont pures (`lib/echange-fil.ts`).
 Vérifié en local sur deux vrais tours : un sujet remis en priorité normale, un message retrouvé.
+
+### 2026-12-18 — M43.6 : le bouton du dock
+
+Rien à redessiner : le disque du dock est celui de `R-Dock` depuis M35 — pastille rouge, ondes,
+les deux à la fois. Ce que M43.6 ajoute est la tenue de la règle : la pastille et la ligne
+repliée du portail comptent les mêmes échanges et le disent des mêmes mots (une seule fonction),
+un test du domaine vérifie l'accord sur un cas mêlé, et le prochain parcours — M46 — n'y
+comptera pas. Vérifié en local : la pastille de la prise en main, sur l'accueil.

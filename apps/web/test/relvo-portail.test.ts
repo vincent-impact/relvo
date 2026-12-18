@@ -22,6 +22,7 @@ import {
   resumeDesDemandes,
   suggestionsGenerales,
   type LigneDeDemande,
+  motDeLAttente,
 } from "@/lib/relvo-portail";
 
 // LE PORTAIL DE RELVO (M43.1, planches `R-Nouveau`, `R-Calme`, `R-Fil`) — un
@@ -106,6 +107,19 @@ describe("le portail — une lecture qui tourne dit où elle en est", () => {
 });
 
 describe("le portail — ce que la ligne repliée résume", () => {
+  it("la pastille se dit des mêmes mots sur le disque du dock et sur la ligne repliée", () => {
+    expect(motDeLAttente(1)).toBe("1 échange attend votre réponse");
+    expect(motDeLAttente(2)).toBe("2 échanges attendent votre réponse");
+    const dock = lire("src/components/layout/relvo-dock-button.tsx");
+    const ligne = lire("src/components/relvo-chat/relvo-demande.tsx");
+    expect(dock).toContain("aria-label={motDeLAttente(pending)}");
+    expect(ligne).toContain("aria-label={motDeLAttente(attendent)}");
+    // le disque compte ce qui attend une réponse, et rien d'autre
+    const coquille = lire("src/app/(shell)/(app)/layout.tsx");
+    expect(coquille).toContain("countEchangesEnAttente(db),");
+    expect(coquille).toContain("reading={lecturesActives > 0}");
+  });
+
   it("compte les échanges qui attendent une réponse, pas ceux où Relvo travaille", () => {
     expect(resumeDesDemandes([QUESTIONS, SUJET, VIVANTE])).toEqual({
       attendent: 2,

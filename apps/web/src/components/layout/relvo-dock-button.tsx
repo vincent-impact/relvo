@@ -11,6 +11,7 @@ import {
 } from "@/components/shared/voile-ecoute";
 import { useDictee } from "@/hooks/use-dictee";
 import { SEUIL_MAINTIEN_MS, urlEchangeDicte } from "@/lib/echanges-regles";
+import { motDeLAttente } from "@/lib/relvo-portail";
 import { cn } from "@/lib/utils";
 
 // Le bouton Relvo — centre du dock, SEUL aplat violet du dock. Un disque
@@ -19,7 +20,9 @@ import { cn } from "@/lib/utils";
 //
 // Il dit deux choses, qui se cumulent :
 //   - une PASTILLE ROUGE compte les ÉCHANGES de Relvo qui attendent une
-//     réponse (`RelvoQuestion`, invariant 36) — des échanges, pas des questions ;
+//     réponse (`RelvoQuestion`, invariant 36) — des échanges, pas des
+//     questions, et rien de ce qu'il propose sans l'attendre : c'est le compte
+//     de la ligne repliée du portail, dit des mêmes mots (`motDeLAttente`) ;
 //   - des ONDES partent de lui tant que Relvo lit le courrier (`.ondes-dock`) :
 //     le travail se voit d'où qu'on soit. Aucune pastille alors, s'il n'attend
 //     rien.
@@ -114,7 +117,9 @@ export function RelvoDockButton({
   }
 
   const label = [
-    pending > 0 ? `Parler à Relvo, ${attente(pending)}` : "Parler à Relvo",
+    pending > 0
+      ? `Parler à Relvo, ${motDeLAttente(pending)}`
+      : "Parler à Relvo",
     d.disponible ? "maintenir pour dicter" : null,
     reading ? "Relvo lit votre courrier" : null,
   ]
@@ -163,7 +168,7 @@ export function RelvoDockButton({
       {pending > 0 ? (
         <span
           role="img"
-          aria-label={attente(pending)}
+          aria-label={motDeLAttente(pending)}
           className="chiffre absolute -top-[5px] -right-[7px] flex h-[22px] min-w-[22px] items-center justify-center rounded-full border-2 border-white bg-urgent px-1.5 text-[12px] text-white"
         >
           {pending}
@@ -178,11 +183,4 @@ export function RelvoDockButton({
       />
     </span>
   );
-}
-
-/** « 1 échange attend votre réponse », « 2 échanges attendent votre réponse ». */
-export function attente(n: number): string {
-  return n > 1
-    ? `${n} échanges attendent votre réponse`
-    : `${n} échange attend votre réponse`;
 }
