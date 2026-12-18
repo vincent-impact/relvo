@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 //
 // PLUS AUCUN CHOIX ENTRE CROCHETS (2026-09-16, troisième essai réel) : ce
 // qu'un message demande au dirigeant se décide dans le FORMULAIRE DE DÉCISIONS
-// de la conversation (`conversations/decision-sheet.tsx`), avant que Relvo ne
+// de la conversation (`conversations/tache-du-fil.tsx`), avant que Relvo ne
 // rédige. Le brouillon arrive donc entier, sans crochet ; le composer ne
 // surligne ni ne bloque plus rien. Le champ reste un textarea natif.
 //

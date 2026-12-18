@@ -8,11 +8,6 @@ import type { ConversationParticipant } from "@relvo/db";
 import { ConversationThread } from "@/components/conversations/conversation-thread";
 import { ConversationTriageDialog } from "@/components/conversations/conversation-triage-dialog";
 import {
-  DecisionRecord,
-  DecisionSheet,
-  type SheetTask,
-} from "@/components/conversations/decision-sheet";
-import {
   OngletSujets,
   OngletTaches,
   type SujetDeConversationData,
@@ -56,8 +51,10 @@ import {
 } from "@/lib/conversation-row";
 import {
   type GesteDeConversation,
+  type DecisionDuFil,
   type OngletDeConversation,
   type QuiDeLaPage,
+  type ReponseDeLaTache,
   gestesDuMenu,
   motDeRelvo,
   ongletsDeConversation,
@@ -159,7 +156,12 @@ export function ConversationDetail({
   /** « Répondre » depuis une tâche (M7.7) : Relvo rédige le brouillon pour cette tâche à l'ouverture. */
   draftTaskId?: string | null;
   /** Les tâches du fil qui portent des décisions (05 §3.1) : le formulaire sous le message qui les pose, ce qui a été décidé ensuite. */
-  decisionTasks?: (SheetTask & { messageId: string | null })[];
+  decisionTasks?: {
+    id: string;
+    title: string;
+    status: "open" | "done";
+    decisions: DecisionDuFil[];
+  }[];
   ongletInitial?: Onglet;
   /** Fil à plusieurs : celui qui a écrit en dernier — « Répondre à … » (M32.12). */
   dernierExpediteur?: RepondreA | null;
@@ -495,13 +497,18 @@ export function ConversationDetail({
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }, [composerLa, composerHeight, messageDemande, onglet]);
 
-  // Ce que Relvo pose DANS le fil, sous la TÂCHE qu'il concerne (M32.7) : le
-  // formulaire d'une décision à prendre, ce qui a été décidé pour une tâche
-  // close, ou — pour une réponse sans décision — « Rédiger la réponse ».
-  function rediger(taskId: string) {
+  // ── La tâche dans le fil (M42.3) ──
+  // Elle porte ses décisions, et « Rédiger la réponse » quand elle se répond
+  // dans cette conversation. La réponse préparée arrive dans la zone de
+  // réponse, jamais dans le fil.
+  function rediger(taskId: string, refaire = false) {
     setDraftFor(taskId);
+    setRepondre(true);
     setDraft({ loading: true, text: null, actionId: null, sources: [] });
-    void prepareDraftAction(taskId).then((res) => {
+    void prepareDraftAction(
+      taskId,
+      refaire ? { regenerer: true } : undefined,
+    ).then((res) => {
       if (res.ok) {
         setDraft({
           loading: false,
@@ -517,54 +524,36 @@ export function ConversationDetail({
     });
   }
   const duFil = new Set(taches.map((t) => t.id));
-  const sous: Record<string, React.ReactNode> = {};
-  const relvoTrailing: React.ReactNode[] = [];
-  const relvoInset = isEmail ? "" : "mx-[18px] my-1";
-  for (const t of decisionTasks) {
-    const dansLeFil = duFil.has(t.id);
-    const node =
-      t.status === "done" ? (
-        <DecisionRecord
-          key={t.id}
-          task={t}
-          className={dansLeFil ? "" : relvoInset}
-        />
-      ) : (
-        <DecisionSheet
-          key={t.id}
-          task={t}
-          className={dansLeFil ? "" : relvoInset}
-          onDraft={({ actionId, contenu, sources }) => {
-            setDraftFor(t.id);
-            setDraft({ loading: false, text: contenu, actionId, sources });
-          }}
-        />
-      );
-    if (dansLeFil) sous[t.id] = node;
-    else relvoTrailing.push(node);
-  }
-  for (const t of taches) {
-    // Une réponse attendue, sans décision à prendre : Relvo la rédige à la demande.
-    if (
-      sous[t.id] ||
-      ignoree ||
-      t.status === "done" ||
-      t.replyConversationId !== conversationId
-    ) {
-      continue;
-    }
-    sous[t.id] = (
-      <button
-        key={t.id}
-        type="button"
-        onClick={() => rediger(t.id)}
-        disabled={draft.loading}
-        className="pressable inline-flex h-8 items-center self-start rounded-(--rayon-pilule) bg-relvo-pale px-3 text-[12px] font-medium text-relvo disabled:opacity-50"
-      >
-        Rédiger la réponse
-      </button>
-    );
-  }
+  const decisions: Record<string, DecisionDuFil[]> = {};
+  for (const t of decisionTasks) decisions[t.id] = t.decisions;
+  // Les tâches à décisions d'un sujet de ce fil, nées ailleurs : en fin de fil.
+  const horsFil = decisionTasks.filter((t) => !duFil.has(t.id));
+  // Une conversation ignorée ne se répond pas ; une tâche faite non plus. Se
+  // répondent ici : celles qui portent une décision de ce fil, et celles dont
+  // la réponse part dans cette conversation.
+  const seRepondIci = new Set<string>(
+    ignoree
+      ? []
+      : [
+          ...decisionTasks.filter((t) => t.status === "open").map((t) => t.id),
+          ...taches
+            .filter(
+              (t) =>
+                t.status !== "done" && t.replyConversationId === conversationId,
+            )
+            .map((t) => t.id),
+        ],
+  );
+  const reponseDe = (taskId: string): ReponseDeLaTache =>
+    !seRepondIci.has(taskId)
+      ? "aucune"
+      : draftFor !== taskId
+        ? "a-rediger"
+        : draft.loading
+          ? "en-redaction"
+          : draft.text
+            ? "preparee"
+            : "a-rediger";
 
   // Un fil à plusieurs : ceux qui ont écrit, puis les destinataires qui n'ont
   // encore rien écrit.
@@ -726,8 +715,11 @@ export function ConversationDetail({
               selection={selection}
               onToggle={basculer}
               onSujets={() => ouvrir("sujets")}
-              sous={sous}
-              trailing={relvoTrailing}
+              decisions={decisions}
+              horsFil={horsFil}
+              reponseDe={reponseDe}
+              occupe={draft.loading}
+              onRediger={rediger}
             />
             <div ref={finDuFil} aria-hidden />
           </div>

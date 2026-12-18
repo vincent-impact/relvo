@@ -322,6 +322,20 @@ ligne** — qui, le début du texte, quand —, teintée de violet quand c'est l
 longe ses messages** et leurs tâches jusqu'au dernier ; ce qu'aucun sujet ne porte est coiffé de
 « Sans sujet », sans trait.
 
+**Dans le fil, une tâche est un seul bloc, toujours violet** (`conversations/tache-du-fil`,
+règles dans `lib/conversation-page`), sous le message qui l'a fait naître : fond violet le plus
+clair, bord violet — la voix de Relvo, qu'on ne confond pas avec un message. En tête, sa case,
+son intitulé, **sa date en un mot** (à faire, aujourd'hui, demain, en retard, faite) ; la case
+coche sans rien ouvrir, l'intitulé ouvre la feuille de la tâche. Sous un filet, quand le message
+demande de trancher : **« N décisions à prendre »**, chaque question avec sa précision et ses
+choix en **pilules blanches cernées de violet**, « Autre… » pour une réponse libre. Décidée, la
+question se replie en « Décision prise », ce qui a été retenu derrière une coche, et un bouton
+blanc « Changer » — à plusieurs décisions, c'est la question qui tient lieu d'étiquette. Au
+pied, quand la tâche se répond dans cette conversation : **« Rédiger la réponse », pleine
+largeur, éteint tant qu'une décision manque**. La réponse préparée n'est jamais dans ce bloc :
+il dit « La réponse préparée est dans la zone de réponse. ». Faite, la tâche garde ce qui a été
+décidé, sans bouton.
+
 **La page d'une conversation a trois onglets : Fil · Tâches · Sujets** (les mots et leurs
 comptes dans `lib/conversation-page`). Le fil ne se compte pas ; « Tâches » compte tout ce que
 la conversation porte à faire, **fait compris**, et « Sujets » ceux qu'elle nourrit ; le fond à

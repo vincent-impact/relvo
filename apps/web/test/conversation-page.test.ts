@@ -6,11 +6,14 @@ import {
   type QuiDeLaPage,
   MOT_DU_GESTE,
   compteDesTaches,
+  decisionsAPrendre,
   disqueDeLaPage,
   gestesDuMenu,
   ligneReduite,
+  motDeLaTache,
   motDeRelvo,
   ongletsDeConversation,
+  piedDeLaTache,
   provenanceDeLaPage,
   sousTitreDeLaPage,
 } from "@/lib/conversation-page";
@@ -182,6 +185,100 @@ describe("les trois onglets (M42.2)", () => {
     // vide, elle le dit dans la carte commune
     expect(onglets).toContain('titre="Aucune tâche."');
     expect(onglets).toContain('titre="Tout est fait."');
+  });
+});
+
+describe("la tâche dans le fil (M42.3)", () => {
+  const decision = (reponse: string | null, id = "d1") => ({
+    id,
+    question: "Quelle finition ?",
+    precision: null,
+    options: ["Mate", "Brillante"],
+    reponse,
+  });
+  const midi = new Date("2026-12-18T11:00:00.000Z");
+
+  it("dit sa date en un mot", () => {
+    expect(motDeLaTache({ startDate: null }, false, midi)).toBe("à faire");
+    expect(motDeLaTache({ startDate: "2026-12-18" }, false, midi)).toBe(
+      "aujourd'hui",
+    );
+    expect(motDeLaTache({ startDate: "2026-12-19" }, false, midi)).toBe(
+      "demain",
+    );
+    expect(motDeLaTache({ startDate: "2026-12-24" }, false, midi)).toBe(
+      "24 déc.",
+    );
+    expect(
+      motDeLaTache({ startDate: "2026-12-10", overdue: true }, false, midi),
+    ).toBe("en retard");
+    // faite, elle ne dit plus que cela
+    expect(
+      motDeLaTache({ startDate: "2026-12-10", overdue: true }, true, midi),
+    ).toBe("faite");
+  });
+
+  it("compte les décisions qu'il reste à prendre", () => {
+    expect(decisionsAPrendre([decision(null)])).toBe("1 décision à prendre");
+    expect(decisionsAPrendre([decision(null), decision(null, "d2")])).toBe(
+      "2 décisions à prendre",
+    );
+    expect(decisionsAPrendre([decision("Mate"), decision(null, "d2")])).toBe(
+      "1 décision à prendre",
+    );
+    expect(decisionsAPrendre([decision("Mate")])).toBeNull();
+    expect(decisionsAPrendre([])).toBeNull();
+  });
+
+  it("« Rédiger la réponse » reste éteint tant qu'une décision manque", () => {
+    const pied = (
+      reponse: Parameters<typeof piedDeLaTache>[0]["reponse"],
+      decisions = [decision("Mate")],
+      plus: { faite?: boolean; changee?: boolean } = {},
+    ) =>
+      piedDeLaTache({
+        faite: false,
+        changee: false,
+        reponse,
+        decisions,
+        ...plus,
+      });
+    // elle ne se répond pas ici, ou elle est faite : pas de bouton
+    expect(pied("aucune")).toBe("rien");
+    expect(pied("a-rediger", [], { faite: true })).toBe("rien");
+    // une question ouverte : Relvo ne rédige pas
+    expect(pied("a-rediger", [decision(null)])).toBe("attend");
+    expect(pied("a-rediger", [decision("Mate"), decision(null, "d2")])).toBe(
+      "attend",
+    );
+    // tout est décidé, ou rien n'était à décider
+    expect(pied("a-rediger")).toBe("rediger");
+    expect(pied("a-rediger", [])).toBe("rediger");
+    expect(pied("en-redaction")).toBe("redige");
+    // la réponse préparée attend dans la zone de réponse…
+    expect(pied("preparee")).toBe("preparee");
+    // …sauf si une décision a changé depuis : elle se refait
+    expect(pied("preparee", [decision("Brillante")], { changee: true })).toBe(
+      "rediger",
+    );
+  });
+
+  it("est un seul composant, toujours violet, qui ne porte jamais la réponse", () => {
+    const tache = lire("src/components/conversations/tache-du-fil.tsx");
+    expect(tache).toContain("border-relvo-filet bg-relvo-voile");
+    expect(tache).toContain("Rédiger la réponse");
+    expect(tache).toContain("La réponse préparée est dans la zone de réponse.");
+    expect(tache).toContain("Décision prise");
+    expect(tache).toContain("Changer");
+    expect(tache).toContain("Autre…");
+    // on dit « réponse préparée », jamais « brouillon »
+    expect(tache.replaceAll("P-Brouillon", "")).not.toMatch(/brouillon/i);
+    // le fil ne pose rien d'autre sous une tâche
+    const fil = lire("src/components/conversations/conversation-thread.tsx");
+    expect(fil.match(/<TacheDuFil/g)).toHaveLength(1);
+    expect(fil).not.toMatch(/\bsous\b=|trailing/);
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page).not.toMatch(/DecisionSheet|DecisionRecord/);
   });
 });
 

@@ -1,23 +1,23 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Check } from "lucide-react";
-import { toast } from "sonner";
 import {
   DISQUE_DU_FIL,
   EmailMessage,
 } from "@/components/conversations/email-message";
+import {
+  TacheDuFil,
+  type TacheDuFilData,
+} from "@/components/conversations/tache-du-fil";
 import { MessageBubble } from "@/components/shared/message-bubble";
-import { useFeuilleDeTache } from "@/components/subject/feuille-de-tache";
+import type { DecisionDuFil, ReponseDeLaTache } from "@/lib/conversation-page";
 import type { TaskItemData } from "@/lib/task-item-data";
-import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
 import { folderVisual } from "@/lib/folders";
 import { initialsFor } from "@/lib/display";
 import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
 import { cn } from "@/lib/utils";
 import type { ThreadMessageData } from "@/lib/conversation-row";
-import { jourDecale, jourParis } from "@relvo/db/temps";
 
 // LE FIL D'UNE CONVERSATION (M42, planches `P-Fil`, `P-WhatsApp`) — une
 // timeline, dans l'ordre du temps.
@@ -40,8 +40,8 @@ import { jourDecale, jourParis } from "@relvo/db/temps";
 // on n'affecte nulle part ailleurs. Pas de filtre par sujet.
 //
 // ── UNE TÂCHE SE LIT SOUS LE MESSAGE QUI L'A CRÉÉE ───────────────────────────
-// Sa case, son titre, et sa date en un mot — aujourd'hui, à faire, en retard.
-// Quand Relvo suggère une réponse, elle se déplie sur place (`sous`).
+// Un seul composant, toujours violet (`tache-du-fil.tsx`, M42.3) : sa case, son
+// intitulé, sa date en un mot, ses décisions et « Rédiger la réponse ».
 //
 // ── Mode SÉLECTION (M32.9) ───────────────────────────────────────────────────
 // « Attacher des messages à un sujet » passe le fil en sélection : chaque
@@ -161,93 +161,6 @@ function EmailReplie({
   );
 }
 
-/** La date d'une tâche, en un mot. */
-function motDeLaDate(t: TaskItemData, faite: boolean): string {
-  if (faite) return "faite";
-  if (t.overdue) return "en retard";
-  if (!t.startDate) return "à faire";
-  const auj = jourParis(new Date());
-  if (t.startDate === auj) return "aujourd'hui";
-  if (t.startDate === jourParis(jourDecale(new Date(), 1))) return "demain";
-  return new Date(`${t.startDate}T00:00:00.000Z`).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
-}
-
-/** Une tâche, sous le message qui l'a créée : sa case, son titre, sa date en un mot. */
-function TacheDuFil({
-  task,
-  inset,
-  children,
-}: {
-  task: TaskItemData;
-  inset: string;
-  /** Ce que Relvo suggère pour elle — la décision, « Rédiger la réponse ». */
-  children?: React.ReactNode;
-}) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [faite, setFaite] = useState(task.status === "done");
-  const ouvrirLaFeuille = useFeuilleDeTache();
-  function basculer(suivant = !faite) {
-    setFaite(suivant);
-    startTransition(async () => {
-      const res = suivant
-        ? await completeTaskAction(task.id)
-        : await reopenTaskAction(task.id);
-      if (res.ok) router.refresh();
-      else {
-        toast.error(res.message);
-        setFaite(!suivant);
-      }
-    });
-  }
-  const mot = motDeLaDate(task, faite);
-  return (
-    <div className={cn("flex flex-col gap-1.5", inset)}>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label={faite ? "Remettre à faire" : "Marquer comme faite"}
-          disabled={pending}
-          onClick={() => basculer()}
-          className={cn(
-            "relative grid size-[20px] flex-none place-items-center rounded-full border-2 transition-colors before:absolute before:-inset-3 before:content-['']",
-            faite
-              ? "border-relvo bg-relvo text-white"
-              : "border-relvo bg-white text-transparent",
-          )}
-        >
-          <Check className="size-3" strokeWidth={3} />
-        </button>
-        <button
-          type="button"
-          onClick={() => ouvrirLaFeuille(task, { done: faite, basculer })}
-          className={cn(
-            "min-w-0 truncate text-left text-[13.5px] font-medium",
-            faite ? "text-gris line-through" : "text-relvo",
-          )}
-        >
-          {task.title}
-        </button>
-        <span
-          className={cn(
-            "flex-none rounded-(--rayon-pilule) border px-2 py-0.5 text-[11.5px] leading-4",
-            mot === "en retard"
-              ? "border-urgent text-urgent"
-              : "border-(--filet) text-gris",
-          )}
-        >
-          {mot}
-        </span>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 export function ConversationThread({
   messages,
   channelType,
@@ -256,8 +169,11 @@ export function ConversationThread({
   selection = null,
   onToggle,
   onSujets,
-  sous = {},
-  trailing = null,
+  decisions = {},
+  horsFil = [],
+  reponseDe,
+  occupe = false,
+  onRediger,
 }: {
   messages: ThreadMessageData[];
   channelType: string;
@@ -270,10 +186,15 @@ export function ConversationThread({
   onToggle?: (messageId: string) => void;
   /** Une étiquette de sujet mène à l'onglet Sujets. */
   onSujets?: () => void;
-  /** Ce que Relvo pose sous une TÂCHE (le formulaire de décisions, ce qui a été décidé), par id de tâche. */
-  sous?: Record<string, React.ReactNode>;
-  /** Idem, sans tâche ni message d'ancrage dans ce fil : en fin de fil. */
-  trailing?: React.ReactNode;
+  /** Les décisions que portent les tâches, par id de tâche. */
+  decisions?: Record<string, DecisionDuFil[]>;
+  /** Les tâches à décisions qui se répondent ici sans être de ce fil : en fin de fil. */
+  horsFil?: (TacheDuFilData & { decisions: DecisionDuFil[] })[];
+  /** Où en est la réponse d'une tâche — `aucune` : elle ne se répond pas ici. */
+  reponseDe?: (taskId: string) => ReponseDeLaTache;
+  /** Relvo rédige déjà une réponse. */
+  occupe?: boolean;
+  onRediger?: (taskId: string, refaire: boolean) => void;
 }) {
   const isEmail = channelType === "email";
   // Les e-mails que le dirigeant a dépliés ou repliés lui-même : son geste
@@ -354,14 +275,34 @@ export function ConversationThread({
     const id = t.sourceMessageId;
     if (id && presents.has(id)) {
       (tachesDe.get(id) ?? tachesDe.set(id, []).get(id)!).push(t);
-    } else if (sous[t.id]) {
-      // Sans message dans ce fil, une tâche ne s'y montre que si Relvo y
-      // suggère quelque chose : l'onglet Tâches liste les autres.
+    } else if (
+      (decisions[t.id]?.length ?? 0) > 0 ||
+      (reponseDe?.(t.id) ?? "aucune") !== "aucune"
+    ) {
+      // Sans message dans ce fil, une tâche ne s'y montre que si elle a une
+      // décision à y prendre ou une réponse à y faire : l'onglet Tâches liste
+      // les autres.
       sansMessage.push(t);
     }
   }
   const dernier = messages[messages.length - 1]?.id;
-  const inset = isEmail ? "px-1" : "mx-[18px]";
+  const inset = isEmail ? "" : "mx-4 my-1";
+  const tache = (
+    t: TacheDuFilData,
+    fiche: TaskItemData | undefined,
+    desDecisions: DecisionDuFil[],
+  ) => (
+    <TacheDuFil
+      key={t.id}
+      task={t}
+      fiche={fiche}
+      decisions={desDecisions}
+      reponse={reponseDe?.(t.id) ?? "aucune"}
+      occupe={occupe}
+      onRediger={(refaire) => onRediger?.(t.id, refaire)}
+      className={inset}
+    />
+  );
 
   // LES SUITES : les messages consécutifs d'un même sujet (ou sans sujet). Un
   // fil qui ne porte aucun sujet n'en fait qu'une, sans étiquette ni ligne.
@@ -459,23 +400,21 @@ export function ConversationThread({
                       <Bubble m={m} continued={suit} />
                     </div>
                   )}
-                  {(tachesDe.get(m.id) ?? []).map((t) => (
-                    <TacheDuFil key={t.id} task={t} inset={inset}>
-                      {sous[t.id] ?? null}
-                    </TacheDuFil>
-                  ))}
+                  {(tachesDe.get(m.id) ?? []).map((t) =>
+                    tache(t, t, decisions[t.id] ?? []),
+                  )}
                 </div>
               );
             })}
           </div>
         </section>
       ))}
-      {sansMessage.map((t) => (
-        <TacheDuFil key={t.id} task={t} inset={inset}>
-          {sous[t.id] ?? null}
-        </TacheDuFil>
-      ))}
-      {trailing}
+      {sansMessage.length > 0 || horsFil.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          {sansMessage.map((t) => tache(t, t, decisions[t.id] ?? []))}
+          {horsFil.map((t) => tache(t, undefined, t.decisions))}
+        </div>
+      ) : null}
     </div>
   );
 }

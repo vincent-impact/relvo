@@ -1,5 +1,6 @@
 import { type NatureCle, libelleDeNature } from "@/lib/conversation-row";
 import { initialsFor } from "@/lib/display";
+import { jourDecale, jourParis } from "@relvo/db/temps";
 
 // LA PAGE D'UNE CONVERSATION — ses règles (M42, planches `P-*`). Module PUR :
 // ce que l'en-tête dit, dans quel ordre, avec quels mots. Les composants ne
@@ -117,6 +118,74 @@ export function compteDesTaches(total: number, faites: number): string {
     return total > 1 ? `${taches}, toutes faites` : `${taches}, faite`;
   }
   return `${taches}, dont ${pluriel(faites, "faite")}`;
+}
+
+// ── La tâche dans le fil (M42.3, planches `P-Fil`, `P-Decision`, `P-Decidee`) ──
+
+/** Une décision que le message demande : sa question, ses choix, ce qui a été répondu. */
+export type DecisionDuFil = {
+  id: string;
+  question: string;
+  precision: string | null;
+  options: string[];
+  reponse: string | null;
+};
+
+/** La date d'une tâche, en un mot : à faire, aujourd'hui, demain, en retard, faite. */
+export function motDeLaTache(
+  t: { startDate?: string | null; overdue?: boolean },
+  faite: boolean,
+  maintenant: Date,
+): string {
+  if (faite) return "faite";
+  if (t.overdue) return "en retard";
+  if (!t.startDate) return "à faire";
+  if (t.startDate === jourParis(maintenant)) return "aujourd'hui";
+  if (t.startDate === jourParis(jourDecale(maintenant, 1))) return "demain";
+  return new Date(`${t.startDate}T00:00:00.000Z`).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
+/** « 1 décision à prendre », « 2 décisions à prendre » ; rien quand tout est décidé. */
+export function decisionsAPrendre(decisions: DecisionDuFil[]): string | null {
+  const n = decisions.filter((d) => d.reponse === null).length;
+  return n === 0 ? null : `${pluriel(n, "décision")} à prendre`;
+}
+
+/**
+ * Où en est la réponse d'une tâche : elle ne se répond pas ici, Relvo peut la
+ * rédiger, il la rédige, ou elle attend dans la zone de réponse.
+ */
+export type ReponseDeLaTache =
+  | "aucune"
+  | "a-rediger"
+  | "en-redaction"
+  | "preparee";
+
+/**
+ * Ce que la tâche montre sous ses décisions (M42.3, M42.4) :
+ *   • rien — elle ne se répond pas dans cette conversation, ou elle est faite ;
+ *   • le bouton « Rédiger la réponse », ÉTEINT tant qu'une décision manque :
+ *     Relvo ne rédige pas sur une question ouverte ;
+ *   • « Relvo rédige… » ;
+ *   • la phrase qui dit où lire la réponse préparée — et de nouveau le bouton
+ *     si une décision a changé depuis : elle ne dit plus ce qui a été décidé.
+ */
+export function piedDeLaTache(t: {
+  faite: boolean;
+  reponse: ReponseDeLaTache;
+  decisions: DecisionDuFil[];
+  /** Une décision a changé depuis que la réponse a été préparée. */
+  changee: boolean;
+}): "rien" | "attend" | "rediger" | "redige" | "preparee" {
+  if (t.faite || t.reponse === "aucune") return "rien";
+  if (t.reponse === "en-redaction") return "redige";
+  if (t.decisions.some((d) => d.reponse === null)) return "attend";
+  if (t.reponse === "preparee" && !t.changee) return "preparee";
+  return "rediger";
 }
 
 // ── Le menu de la page (M42.9, planche `P-Menu`) ──

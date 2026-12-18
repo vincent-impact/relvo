@@ -843,3 +843,16 @@ dont 1 faite », « Masquer les faites » s'il y en a, puis la ligne de tâche c
 carte commune. `SegTabs` gagne le mode `comptes` et perd `fort`, que plus rien n'appelait.
 Vérifié à l'écran contre `P-Taches`, rempli et vide.
 
+### 2026-12-18 — M42.3 : la tâche dans le fil
+
+Un seul composant violet (`tache-du-fil.tsx`) remplace la ligne de tâche du fil, le formulaire
+de décisions et son relevé (`decision-sheet.tsx`, supprimé). Les règles sont pures : le mot de
+la date, le compte de ce qu'il reste à décider, ce que le pied montre (`piedDeLaTache`).
+Choix de construction : à plusieurs décisions, une décision prise est étiquetée par sa question
+(la planche n'en montre qu'une, étiquetée « Décision prise ») ; le compte « N décisions à
+prendre » coiffe la première qu'il reste à prendre ; une décision changée après la préparation
+de la réponse rallume « Rédiger la réponse », qui la refait ; faite, la tâche garde ses
+décisions prises, sans bouton. Vérifié à l'écran contre `P-Decision` et `P-Decidee`, sur une
+tâche de démonstration posée en base locale par le domaine (la démo n'en porte pas). « Rédiger
+la réponse » n'a pas été déclenché à l'écran : il appelle le modèle.
+
