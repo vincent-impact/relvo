@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FicheEntete } from "@/components/subject/fiche-entete";
 import {
   etatsDeFiche,
+  finDeFiche,
   nomDuRangement,
   provenanceDeFiche,
   rangementDeFiche,
@@ -135,5 +136,77 @@ describe("ce que l'en-tête rend", () => {
 
   it("n'a plus de ciel", () => {
     expect(html).not.toContain("ciel");
+  });
+});
+
+describe("la fin d'un sujet, en tête de sa fiche", () => {
+  const now = new Date("2026-12-18T15:00:00Z");
+
+  it("un sujet en cours n'en a pas", () => {
+    expect(
+      finDeFiche({ status: "open", closedAt: null, effaceLe: null }, now),
+    ).toBeNull();
+  });
+
+  it("terminé : quand il l'a été, d'une phrase qui se ferme une seule fois", () => {
+    expect(
+      finDeFiche(
+        {
+          status: "validated",
+          closedAt: "2026-12-12T17:00:00Z",
+          effaceLe: null,
+        },
+        now,
+      ),
+    ).toEqual({ etat: "termine", phrase: "Terminé le 12 déc." });
+    expect(
+      finDeFiche(
+        {
+          status: "validated",
+          closedAt: "2026-05-12T17:00:00Z",
+          effaceLe: null,
+        },
+        now,
+      )?.phrase,
+    ).toBe("Terminé le 12 mai.");
+    expect(
+      finDeFiche({ status: "validated", closedAt: null, effaceLe: null }, now)
+        ?.phrase,
+    ).toBe("Terminé.");
+  });
+
+  it("à la corbeille : les jours qu'il lui reste, d'après la date du nettoyage", () => {
+    expect(
+      finDeFiche(
+        {
+          status: "closed",
+          closedAt: "2026-12-16T15:00:00Z",
+          effaceLe: "2027-01-15T15:00:00Z",
+        },
+        now,
+      ),
+    ).toEqual({
+      etat: "corbeille",
+      phrase: "À la corbeille. Effacé dans 28 jours.",
+    });
+    expect(
+      finDeFiche(
+        {
+          status: "closed",
+          closedAt: "2026-11-19T10:00:00Z",
+          effaceLe: "2026-12-19T10:00:00Z",
+        },
+        now,
+      )?.phrase,
+    ).toBe("À la corbeille. Effacé demain.");
+  });
+
+  it("à la corbeille, sans nettoyage : rien n'est promis", () => {
+    expect(
+      finDeFiche(
+        { status: "closed", closedAt: "2026-12-16T15:00:00Z", effaceLe: null },
+        now,
+      )?.phrase,
+    ).toBe("À la corbeille.");
   });
 });

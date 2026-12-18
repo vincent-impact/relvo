@@ -647,3 +647,11 @@ et les boîtes du sujet. Les puces de contexte quittent l'onglet. Le bouton de d
 d'effacement d'un sujet à la corbeille revient avec les états de fin (M40.5), construits
 aussitôt après. Vingt tests de plus. Vérifié à l'écran sur la démo.
 
+### 2026-12-18 — M40.5 : les états de fin
+
+Construit avant les onglets, pour que la fiche ne reste pas muette sur un sujet fini : une
+ligne en verre en tête des tâches dit « Terminé le … » ou « À la corbeille. Effacé dans
+N jours. », d'après `F-Termine` et `F-Corbeille`, et porte « Remettre en cours », que le
+bandeau annule. Les jours restants viennent du même calcul que sur la ligne du sujet, d'après
+la date que le nettoyage tient. Sept tests de plus. Vérifié à l'écran sur un sujet terminé.
+

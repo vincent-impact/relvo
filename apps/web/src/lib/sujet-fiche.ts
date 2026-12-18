@@ -2,6 +2,8 @@ import {
   type EtatDeSujet,
   ETATS_VISIBLES,
   etatsDeLigne,
+  joursAvantEffacement,
+  termineLe,
 } from "@/lib/sujet-ligne";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -81,4 +83,51 @@ export function etatsDeFiche(sujet: {
     0,
     ETATS_VISIBLES,
   );
+}
+
+// ── Les états de fin (M40.5, planches `F-Termine`, `F-Corbeille`) ───────────
+
+/** Ce que la fiche d'un sujet fini dit en tête : sa fin, et d'où il revient. */
+export type FinDeFiche = {
+  etat: "termine" | "corbeille";
+  phrase: string;
+};
+
+/**
+ * Un sujet terminé dit quand il l'a été ; un sujet à la corbeille dit ce qu'il
+ * lui reste — la date que le nettoyage tient (`effaceLe`), et rien de plus si
+ * le nettoyage ne passe pas. Un sujet en cours n'a pas de fin.
+ */
+export function finDeFiche(
+  sujet: {
+    status: string;
+    closedAt: string | null;
+    /** La date d'effacement, quand le nettoyage la promet. */
+    effaceLe: string | null;
+  },
+  now: Date,
+): FinDeFiche | null {
+  if (sujet.status === "validated") {
+    const quand = termineLe(sujet.closedAt, now);
+    return {
+      etat: "termine",
+      // « Terminé le 12 déc. » : l'abréviation du mois porte déjà son point.
+      phrase: quand
+        ? `T${quand.slice(1)}${quand.endsWith(".") ? "" : "."}`
+        : "Terminé.",
+    };
+  }
+  if (sujet.status === "closed") {
+    const jours = joursAvantEffacement(sujet.effaceLe, now);
+    return {
+      etat: "corbeille",
+      phrase:
+        jours === null
+          ? "À la corbeille."
+          : jours <= 1
+            ? "À la corbeille. Effacé demain."
+            : `À la corbeille. Effacé dans ${jours} jours.`,
+    };
+  }
+  return null;
 }

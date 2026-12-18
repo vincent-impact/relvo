@@ -321,6 +321,11 @@ s'enfonce — cerné tant que le sujet ne presse pas, plein et rouge quand il pr
 états, les mêmes étiquettes que sur sa ligne, et à droite depuis quand il est ouvert, ou sa
 durée s'il est terminé. « Nouveau » ne s'y montre pas : ouvrir la fiche, c'est l'avoir vu.
 
+**Un sujet fini le dit en tête de ses tâches** (`subject/fiche-fin`) : une ligne en verre — son
+pictogramme, « Terminé le 12 déc. » ou « À la corbeille. Effacé dans 28 jours. », et un seul
+bouton cerné, « Remettre en cours », que le bandeau annule. Tant qu'il est fini, « Ajouter une
+tâche » ne se propose pas. La fiche ne supprime rien : cela reste un geste de la liste.
+
 **La feuille d'une tâche est unique, posée au-dessus des listes.** Une ligne ne porte pas sa
 feuille, elle demande à l'ouvrir (`subject/feuille-de-tache.tsx`) : une tâche qui quitte sa
 liste sous le doigt — sa date retirée, elle passe dans « À faire » — garde sa feuille ouverte.

@@ -118,10 +118,19 @@ export function termineLe(fermeLe: string | null, now: Date): string | null {
  * l'emporte : « effacé demain ».
  */
 export function effaceDans(effaceLe: string | null, now: Date): string | null {
+  const jours = joursAvantEffacement(effaceLe, now);
+  if (jours === null) return null;
+  return jours <= 1 ? "effacé demain" : `effacé dans ${jours} j`;
+}
+
+/** Les jours qu'il reste à un sujet de la corbeille — un seul calcul, pour sa ligne et sa fiche. */
+export function joursAvantEffacement(
+  effaceLe: string | null,
+  now: Date,
+): number | null {
   const instant = effaceLe ? Date.parse(effaceLe) : Number.NaN;
   if (Number.isNaN(instant)) return null;
-  const jours = Math.ceil((instant - now.getTime()) / 86_400_000);
-  return jours <= 1 ? "effacé demain" : `effacé dans ${jours} j`;
+  return Math.ceil((instant - now.getTime()) / 86_400_000);
 }
 
 /** La part des tâches faites, pour la barre : de 0 à 100. */

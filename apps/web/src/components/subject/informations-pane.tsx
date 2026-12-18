@@ -86,6 +86,7 @@ export function InformationsPane({
   tasks,
   resolutionSuggested = false,
   proche = null,
+  fin = null,
 }: {
   subjectId: string;
   description: string | null;
@@ -96,6 +97,8 @@ export function InformationsPane({
   resolutionSuggested?: boolean;
   /** « Proche de » un autre sujet (M32.13) — la ligne et ses deux gestes. */
   proche?: React.ReactNode;
+  /** Sa fin, en tête, quand il est terminé ou à la corbeille (M40.5). */
+  fin?: React.ReactNode;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(description ?? "");
@@ -165,6 +168,7 @@ export function InformationsPane({
 
   return (
     <div className="space-y-6 px-4 pt-4 pb-2">
+      {fin}
       {/* 2. Résumé — un PANNEAU, comme les tâches : c'est la surface qui
           dit où la fiche commence et finit. Dedans, trois lignes nommées
           (Description, Où on en est, Prochaine étape) séparées d'un filet, en
@@ -255,7 +259,8 @@ export function InformationsPane({
             ))}
           </ListeDeTaches>
         )}
-        <AddTask subjectId={subjectId} />
+        {/* Un sujet fini ne reçoit plus de tâche : on le remet d'abord en cours. */}
+        {fin ? null : <AddTask subjectId={subjectId} />}
       </section>
 
       {/* Édition du résumé — pop-up dédiée (jamais dans le flux de la fiche) */}

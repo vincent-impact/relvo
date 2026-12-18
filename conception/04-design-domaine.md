@@ -457,6 +457,11 @@ confirmation sans information se clique sans être lue. Un sujet terminé ou à 
 **remet en cours** au balayage droite, et se **supprime** au balayage gauche — cette dernière
 étant la seule destruction définitive, et la seule à toujours demander une confirmation.
 
+**La fiche d'un sujet fini fait exception, d'un seul geste** : elle dit en tête qu'il est
+terminé, ou à la corbeille et pour combien de jours encore, et permet de le **remettre en
+cours** — on vient de le lire, on ne retourne pas à la liste pour le reprendre. Le bandeau
+annule : le sujet retourne d'où il vient.
+
 **Pourquoi la fiche n'en porte aucune.** Des boutons de statut y doublaient les balayages : deux
 chemins pour un même geste, dont un affiché en grand sous le contenu. Le résultat n'était pas
 « deux fois plus accessible » mais **ambigu** — l'utilisateur y lisait deux mécanismes distincts

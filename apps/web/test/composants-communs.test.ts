@@ -246,6 +246,18 @@ describe("la feuille du bas", () => {
     expect(page).not.toContain("/sujets/nouveau");
   });
 
+  it("la fiche d'un sujet fini le dit, et ne propose que de le remettre en cours", () => {
+    const fin = lire("src/components/subject/fiche-fin.tsx");
+    expect(fin).toContain("reopenSubjectAction(subjectId)");
+    expect(fin).toContain('toast("Sujet remis en cours", {');
+    expect(fin).toContain('label: "Annuler"');
+    // « Annuler » le renvoie d'où il vient : terminé, ou à la corbeille.
+    expect(fin).toContain("closeSubjectAction(subjectId)");
+    expect(fin).toContain("validateSubjectAction(subjectId)");
+    // aucune suppression depuis la fiche
+    expect(fin).not.toContain("deleteSubjectAction");
+  });
+
   it("aucune feuille ne redessine sa poignée ni sa matière", () => {
     for (const chemin of porteurs(/side="bottom"/, [
       "components/ui/sheet.tsx",

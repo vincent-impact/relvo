@@ -24,7 +24,7 @@ sujet ne sert pas ».
 | M40.2 | **Un seul texte de Relvo**, à la place de Résumé, Où on en est, Prochaine étape ; le crayon le remplace par le texte de l'utilisateur. La lecture n'écrit plus qu'un champ | Aucune répétition possible ; `F-Texte` | ⬜ — porte M49.1 |
 | M40.3 | **Trois onglets soulignés** : Tâches · Conversations · Documents ; l'onglet Journal est retiré | `F-Conversations`, `F-Documents`, `F-Documents-Vide` | ⬜ |
 | M40.4 | **Relvo propose** : terminer quand tout est fait ; un sujet proche, à fusionner ou à écarter | `F-A-Terminer`, `F-Proche` | ⬜ |
-| M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | ⬜ |
+| M40.5 | **Les états de fin** : terminé, à la corbeille ; la fiche le dit et permet de remettre en cours | `F-Termine`, `F-Corbeille` | 🟡 sur la branche — une ligne en verre en tête des tâches : « Terminé le … » ou « À la corbeille. Effacé dans N jours. », et « Remettre en cours », que le bandeau annule ; pas d'« Ajouter une tâche » sur un sujet fini (`subject/fiche-fin.tsx`, `finDeFiche`) |
 | M40.6 | **Le menu** : Renommer, Fusionner, Terminer le sujet, Mettre à la corbeille | `F-Menu` | ⬜ |
 | M40.7 | **Ranger** : la même liste que dans l'invite de création, limitée à l'activité du sujet ; changer d'activité reste possible | `F-Ranger` | ⬜ |
 | M40.8 | **Retirer une conversation du sujet** d'un balayage ; rien n'est effacé ; annulable | `F-Conversation-Retirer`, `F-Conversation-Retiree` | ⬜ |
@@ -55,5 +55,9 @@ sujet ne sert pas ».
   la fiche du contact, que la fiche d'aujourd'hui ouvrait d'un appui.
 - **« Urgent » enfoncé est plein et rouge** (M40.1) : la planche ne le montre que relâché.
 - **« Nouveau » ne se montre pas sur la fiche** (M40.1) : l'ouvrir, c'est l'avoir vu.
+- **Le pictogramme d'un état de fin est plein** (M40.5), comme partout dans l'application : la
+  planche le dessine au trait.
+- **« Remettre en cours » laisse sur la fiche** (M40.5), et son bandeau annule comme celui du
+  balayage — avec la même conséquence : annuler redate la fin du sujet.
 - **Un compte sans activité** garde le chemin de son dossier dans la pastille, à la couleur de
   son premier niveau (M40.1).

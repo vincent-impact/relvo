@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import {
+  effacementDuSujet,
   etapeDesTaches,
   etatDePiece,
   getProcheDe,
@@ -12,6 +13,7 @@ import {
 } from "@relvo/db";
 import { ListPanel } from "@/components/shared/list-panel";
 import { FicheEntete } from "@/components/subject/fiche-entete";
+import { FicheFin } from "@/components/subject/fiche-fin";
 import { FicheRangement } from "@/components/subject/fiche-rangement";
 import { FicheUrgent } from "@/components/subject/fiche-urgent";
 import { AcknowledgeOnOpen } from "@/components/subject/acknowledge-on-open";
@@ -29,8 +31,10 @@ import { toConversationRowData } from "@/lib/conversation-row";
 import { couleurActivite } from "@/lib/activites";
 import { contactFullName, formatRelative } from "@/lib/display";
 import { folderVisual } from "@/lib/folders";
+import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
 import {
   etatsDeFiche,
+  finDeFiche,
   provenanceDeFiche,
   rangementDeFiche,
 } from "@/lib/sujet-fiche";
@@ -145,6 +149,18 @@ export default async function SujetPage({
       dossier ? { slug: dossier.slug, color: dossier.color } : "general",
     ).color;
 
+  // Sa fin, s'il en a une : la date d'effacement est celle que le nettoyage
+  // tient — jamais un calcul de l'écran —, et rien n'est promis s'il ne passe pas.
+  const effaceLe = NETTOYAGE_ACTIF ? effacementDuSujet(subject) : null;
+  const fin = finDeFiche(
+    {
+      status: subject.status,
+      closedAt: subject.closedAt?.toISOString() ?? null,
+      effaceLe: effaceLe?.toISOString() ?? null,
+    },
+    new Date(),
+  );
+
   return (
     <>
       <AcknowledgeOnOpen subjectId={subject.id} />
@@ -165,6 +181,15 @@ export default async function SujetPage({
           <InformationsPane
             subjectId={subject.id}
             description={subject.description}
+            fin={
+              fin ? (
+                <FicheFin
+                  subjectId={subject.id}
+                  titre={subject.title}
+                  fin={fin}
+                />
+              ) : null
+            }
             tasks={lignesDeTache}
             // Ce que Relvo a rédigé à la lecture : le résumé court,
             // affiché tant que l'utilisateur n'a pas écrit le sien.
