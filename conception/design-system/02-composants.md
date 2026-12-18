@@ -69,7 +69,8 @@ aplat violet est une action, et un onglet ne doit pas ressembler à un bouton. U
 le mot ; à zéro, il ne s'affiche pas. **Étalés** — sur la fiche d'un sujet —, les mots gardent
 leur largeur et la rangée les répartit d'un bord à l'autre : le compte fait alors partie du
 mot, qui s'y accorde (« Document 0 », « Conversations 3 »), et se dit toujours ; un point
-rouge le suit quand il y a du nouveau dessous.
+rouge le suit quand il y a du nouveau dessous. Sur la page d'une conversation, les trois mots
+restent **centrés, à parts égales**, et leur compte se dit de la même façon.
 
 **« Ajouter … », en première ligne** (`shared/ligne-ajouter`). Un cadre en pointillé, le « + »,
 le mot en violet. C'est la première ligne de la liste qu'elle nourrit : on ne cherche pas où
@@ -320,6 +321,13 @@ ligne** — qui, le début du texte, quand —, teintée de violet quand c'est l
 écrit. **Une étiquette nomme le sujet**, bordée de sa couleur, et **un trait de cette couleur
 longe ses messages** et leurs tâches jusqu'au dernier ; ce qu'aucun sujet ne porte est coiffé de
 « Sans sujet », sans trait.
+
+**La page d'une conversation a trois onglets : Fil · Tâches · Sujets** (les mots et leurs
+comptes dans `lib/conversation-page`). Le fil ne se compte pas ; « Tâches » compte tout ce que
+la conversation porte à faire, **fait compris**, et « Sujets » ceux qu'elle nourrit ; le fond à
+motifs suit celui qui est ouvert. **Tâches** : une ligne dit combien il y en a, dont combien de
+faites, et un interrupteur « Masquer les faites » ne paraît que s'il y en a ; dessous, la ligne
+de tâche de toutes les pages, qui nomme son sujet. Sans tâche, la carte commune le dit.
 
 **Une présentation unique par entité, partout.** Une tâche se rend de la même façon dans la
 liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le badge du sujet

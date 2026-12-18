@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 import {
   type QuiDeLaPage,
   MOT_DU_GESTE,
+  compteDesTaches,
   disqueDeLaPage,
   gestesDuMenu,
   ligneReduite,
   motDeRelvo,
+  ongletsDeConversation,
   provenanceDeLaPage,
   sousTitreDeLaPage,
 } from "@/lib/conversation-page";
@@ -141,6 +143,45 @@ describe("l'en-tête : à qui l'on parle (M42.1)", () => {
     // l'étiquette du sujet porte sa couleur, et le trait la suit
     expect(fil).toContain("borderLeftColor: couleurDuSujet(sujet)");
     expect(fil).toContain("borderLeftColor: couleurDuSujet(suite.sujet)");
+  });
+});
+
+describe("les trois onglets (M42.2)", () => {
+  it("Fil · Tâches · Sujets : les mots s'accordent, le fil ne se compte pas", () => {
+    expect(ongletsDeConversation({ taches: 2, sujets: 1 })).toEqual([
+      { cle: "fil", mot: "Fil" },
+      { cle: "taches", mot: "Tâches", compte: 2 },
+      { cle: "sujets", mot: "Sujet", compte: 1 },
+    ]);
+    // zéro se dit, au singulier
+    expect(
+      ongletsDeConversation({ taches: 0, sujets: 0 }).map((o) =>
+        `${o.mot} ${o.compte ?? ""}`.trim(),
+      ),
+    ).toEqual(["Fil", "Tâche 0", "Sujet 0"]);
+  });
+
+  it("l'onglet Tâches dit combien, dont combien de faites", () => {
+    expect(compteDesTaches(2, 1)).toBe("2 tâches, dont 1 faite");
+    expect(compteDesTaches(7, 5)).toBe("7 tâches, dont 5 faites");
+    expect(compteDesTaches(3, 0)).toBe("3 tâches");
+    expect(compteDesTaches(1, 0)).toBe("1 tâche");
+    expect(compteDesTaches(1, 1)).toBe("1 tâche, faite");
+    expect(compteDesTaches(2, 2)).toBe("2 tâches, toutes faites");
+  });
+
+  it("ses tâches sont la ligne de toutes les pages, sous leur compte et l'interrupteur", () => {
+    const onglets = lire(
+      "src/components/conversations/onglets-conversation.tsx",
+    );
+    expect(onglets).toContain("compteDesTaches(taches.length, faites)");
+    expect(onglets).toContain("Masquer les faites");
+    expect(onglets).toContain(
+      "<TaskItem key={t.id} task={t} flat dansSaConversation />",
+    );
+    // vide, elle le dit dans la carte commune
+    expect(onglets).toContain('titre="Aucune tâche."');
+    expect(onglets).toContain('titre="Tout est fait."');
   });
 });
 

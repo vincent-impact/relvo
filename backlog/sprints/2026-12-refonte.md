@@ -834,3 +834,12 @@ ignorée se réactive. Ignorer et réactiver sont le geste de la liste, extrait
 sujet ; on reste sur la page. Vérifié à l'écran contre `P-Menu`, avec la confirmation et les
 participants d'un groupe.
 
+### 2026-12-18 — M42.2 : les trois onglets
+
+Fil · Tâches · Sujets, soulignés, à parts égales ; les mots s'accordent à leur compte, qui se
+dit toujours (`ongletsDeConversation`). D'après les planches, **« Tâches » compte tout, fait
+compris** — la fiche d'un sujet, elle, compte ce qu'il reste. L'onglet Tâches : « 2 tâches,
+dont 1 faite », « Masquer les faites » s'il y en a, puis la ligne de tâche commune ; vide, la
+carte commune. `SegTabs` gagne le mode `comptes` et perd `fort`, que plus rien n'appelait.
+Vérifié à l'écran contre `P-Taches`, rempli et vide.
+

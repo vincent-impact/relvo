@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils";
 // compteur est un BADGE posé sur l'icône, dans son coin haut droit ; le point
 // rouge du non-lu tient le coin haut gauche.
 //
-// Mode `fort` : l'icône à côté du mot.
-//
 // Mode `etale` (la fiche d'un sujet, planches `F-*`) : chaque mot garde sa
 // largeur et la rangée les répartit d'un bord à l'autre, le trait sous le mot
 // et son compte. Le compte fait alors partie du mot — « Document 0 » — : il se
 // dit toujours, zéro compris, et un point rouge le suit quand il y a du nouveau.
+//
+// Mode `comptes` (la page d'une conversation, planches `P-*`) : les colonnes
+// restent égales, les mots centrés, et le compte fait partie du mot comme en
+// mode étalé — « Tâche 0 », « Sujets 2 ».
 
 export type SegTabOption = {
   value: string;
@@ -42,7 +44,7 @@ export type SegTabOption = {
    * les autres onglets), le point dit QU'il y a du non-lu.
    */
   dot?: boolean;
-  /** Icône de l'onglet — requise en mode `iconOnly`, posée à côté du mot sinon. */
+  /** Icône de l'onglet — pour le mode `iconOnly`. */
   icon?: Picto;
 };
 
@@ -52,8 +54,8 @@ export function SegTabs({
   onValueChange,
   overlap = false,
   iconOnly = false,
-  fort = false,
   etale = false,
+  comptes = false,
   libelle,
   className,
 }: {
@@ -63,10 +65,10 @@ export function SegTabs({
   overlap?: boolean;
   /** N'affiche que les icônes (gain d'espace horizontal — fiche Sujet). */
   iconOnly?: boolean;
-  /** Les mots plus grands, la carte portée plus haut. */
-  fort?: boolean;
   /** Les mots à leur largeur, répartis ; leur compte toujours dit. */
   etale?: boolean;
+  /** Colonnes égales, et le compte toujours dit, zéro compris. */
+  comptes?: boolean;
   /** Ce que ces onglets découpent, pour un lecteur d'écran. */
   libelle?: string;
   className?: string;
@@ -109,7 +111,7 @@ export function SegTabs({
                 : etale
                   ? "h-[46px] flex-none"
                   : "h-11 px-1.5",
-              etale ? "text-[15px]" : "text-[14.5px]",
+              etale || comptes ? "text-[15px]" : "text-[14.5px]",
               active
                 ? "font-extrabold text-encre"
                 : "font-semibold text-secondaire",
@@ -144,18 +146,13 @@ export function SegTabs({
                 <span className="text-[12px] leading-none">{opt.label}</span>
               </span>
             ) : (
-              <>
-                {fort && Icon ? (
-                  <Icon aria-hidden className="size-[18px] flex-none" />
-                ) : null}
-                <span className="truncate">{opt.label}</span>
-              </>
+              <span className="truncate">{opt.label}</span>
             )}
             {/* Un compteur à ZÉRO ne s'affiche pas : trois pastilles dont deux à
                 « 0 » n'informent de rien et encombrent la rangée. */}
             {!iconOnly &&
             typeof opt.count === "number" &&
-            (opt.count > 0 || etale) ? (
+            (opt.count > 0 || etale || comptes) ? (
               <span
                 className={cn(
                   "chiffre inline-flex h-5 min-w-5 flex-none items-center justify-center rounded-full px-1.5 text-[11.5px]",

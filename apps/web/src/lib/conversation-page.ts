@@ -88,6 +88,37 @@ export function motDeRelvo(
   return actualite.summary.trim() || actualite.title.trim() || null;
 }
 
+// ── Les trois onglets (M42.2, planches `P-Fil`, `P-Taches`, `P-Sujets`) ──
+
+export type OngletDeConversation = "fil" | "taches" | "sujets";
+
+/**
+ * Fil · Tâches · Sujets, dans cet ordre. Le fil ne se compte pas ; les deux
+ * autres s'accordent à leur compte — « Tâche 1 », « Sujets 2 » — et le disent
+ * toujours, zéro compris. Les tâches se comptent TOUTES, faites comprises :
+ * l'onglet dit ensuite combien le sont.
+ */
+export function ongletsDeConversation(n: {
+  taches: number;
+  sujets: number;
+}): { cle: OngletDeConversation; mot: string; compte?: number }[] {
+  return [
+    { cle: "fil", mot: "Fil" },
+    { cle: "taches", mot: n.taches > 1 ? "Tâches" : "Tâche", compte: n.taches },
+    { cle: "sujets", mot: n.sujets > 1 ? "Sujets" : "Sujet", compte: n.sujets },
+  ];
+}
+
+/** En tête de l'onglet Tâches : « 2 tâches, dont 1 faite », « 3 tâches ». */
+export function compteDesTaches(total: number, faites: number): string {
+  const taches = pluriel(total, "tâche");
+  if (faites === 0) return taches;
+  if (faites === total) {
+    return total > 1 ? `${taches}, toutes faites` : `${taches}, faite`;
+  }
+  return `${taches}, dont ${pluriel(faites, "faite")}`;
+}
+
 // ── Le menu de la page (M42.9, planche `P-Menu`) ──
 
 export type GesteDeConversation =

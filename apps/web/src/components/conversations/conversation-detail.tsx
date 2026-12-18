@@ -56,9 +56,11 @@ import {
 } from "@/lib/conversation-row";
 import {
   type GesteDeConversation,
+  type OngletDeConversation,
   type QuiDeLaPage,
   gestesDuMenu,
   motDeRelvo,
+  ongletsDeConversation,
 } from "@/lib/conversation-page";
 import { coutDIgnorer } from "@/lib/conversations";
 import { MenuDeConversation } from "@/components/conversations/page-menu";
@@ -86,7 +88,7 @@ import { cn } from "@/lib/utils";
 //     depuis une liste de tâches ou de sujets. Une conversation ignorée n'en a
 //     pas : elle ne reçoit ni n'envoie.
 
-export type Onglet = "fil" | "taches" | "sujets";
+export type Onglet = OngletDeConversation;
 
 export type FicheData = {
   /** Ignorée : elle ne reçoit ni n'envoie. */
@@ -577,7 +579,6 @@ export function ConversationDetail({
           .filter((r) => !connus.has(r.trim().toLowerCase()))
           .map((r) => ({ name: r, contactId: null, raw: r })),
       ];
-  const ouvertes = taches.filter((t) => t.status !== "done").length;
 
   // ── L'en-tête, et ce que la page en garde une fois défilée ──
   const qui: QuiDeLaPage = {
@@ -637,15 +638,11 @@ export function ConversationDetail({
       className={className}
       value={onglet}
       onValueChange={(v) => ouvrir(v as Onglet)}
-      options={[
-        { value: "fil", label: "Fil" },
-        { value: "taches", label: "Tâches", count: ouvertes || undefined },
-        {
-          value: "sujets",
-          label: "Sujets",
-          count: fiche.sujets.length || undefined,
-        },
-      ]}
+      comptes
+      options={ongletsDeConversation({
+        taches: taches.length,
+        sujets: fiche.sujets.length,
+      }).map((o) => ({ value: o.cle, label: o.mot, count: o.compte }))}
     />
   );
   // Ce que le bas de l'écran réserve : la zone de réponse (ou la barre de

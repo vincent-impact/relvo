@@ -11,6 +11,9 @@ import {
   type TaskItemData,
 } from "@/components/subject/task-item";
 import { Switch } from "@/components/ui/switch";
+import { ListeVide } from "@/components/shared/liste-vide";
+import { CheckCircle, ListChecks } from "@/components/shared/picto";
+import { compteDesTaches } from "@/lib/conversation-page";
 import {
   annulerDeliaisonAction,
   delierConversationAction,
@@ -19,8 +22,9 @@ import { folderVisual } from "@/lib/folders";
 
 // LES ONGLETS « TÂCHES » ET « SUJETS » D'UNE CONVERSATION (M32.8, M32.9).
 //
-//   · TÂCHES : ce que la conversation porte à faire, sujet ou non, avec un
-//     interrupteur pour masquer ce qui est terminé.
+//   · TÂCHES (M42.2, planche `P-Taches`) : ce que la conversation porte à
+//     faire, sujet ou non — la ligne de tâche de toutes les pages. En tête,
+//     combien, dont combien de faites, et un interrupteur pour les masquer.
 //   · SUJETS : LE SEUL ENDROIT OÙ L'ON AFFECTE. Les sujets ouverts et validés
 //     de la conversation, ce qui n'a pas de sujet, « Délier » — un toast
 //     annule — et, EN TÊTE comme tout ajout, « Ajouter à un sujet », qui fait
@@ -44,25 +48,33 @@ export function OngletTaches({ taches }: { taches: TaskItemData[] }) {
   const visibles = masquer ? taches.filter((t) => t.status !== "done") : taches;
   if (taches.length === 0) {
     return (
-      <p className="px-6 py-10 text-center text-[14px] font-light text-gris">
-        Aucune tâche dans cette conversation.
-      </p>
+      <div className="px-4 pt-3.5">
+        <ListeVide
+          picto={ListChecks}
+          titre="Aucune tâche."
+          detail="Relvo en ajoute une dès qu'un message demande quelque chose."
+        />
+      </div>
     );
   }
   return (
-    <div className="pt-3">
-      {faites > 0 ? (
-        <label className="mx-4 mb-2 flex items-center justify-between gap-3 text-[13px] text-noir">
-          Masquer les tâches terminées
-          <Switch checked={masquer} onCheckedChange={setMasquer} />
-        </label>
-      ) : null}
+    <div className="px-4 pt-3.5">
+      {/* Ce que la liste porte, et de quoi cacher ce qui est fait. */}
+      <div className="flex min-h-9 items-center justify-between gap-3 px-1 pb-2.5">
+        <span className="text-[12px] text-secondaire">
+          {compteDesTaches(taches.length, faites)}
+        </span>
+        {faites > 0 ? (
+          <label className="flex items-center gap-2 text-[13px] font-bold text-encre">
+            Masquer les faites
+            <Switch checked={masquer} onCheckedChange={setMasquer} />
+          </label>
+        ) : null}
+      </div>
       {visibles.length === 0 ? (
-        <p className="px-6 py-8 text-center text-[14px] font-light text-gris">
-          Tout est fait.
-        </p>
+        <ListeVide picto={CheckCircle} titre="Tout est fait." />
       ) : (
-        <ListeDeTaches className="mx-4">
+        <ListeDeTaches>
           {visibles.map((t) => (
             <TaskItem key={t.id} task={t} flat dansSaConversation />
           ))}

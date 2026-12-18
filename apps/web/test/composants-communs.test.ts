@@ -712,6 +712,39 @@ describe("les onglets soulignés", () => {
     ).toHaveLength(1);
   });
 
+  it("comptés, les onglets gardent des colonnes égales et disent leur compte, zéro compris", () => {
+    const html = rendre(
+      createElement(SegTabs, {
+        value: "fil",
+        onValueChange: rien,
+        comptes: true,
+        libelle: "Contenu de la conversation",
+        options: [
+          { value: "fil", label: "Fil" },
+          { value: "taches", label: "Tâche", count: 0 },
+          { value: "sujets", label: "Sujets", count: 2 },
+        ],
+      }),
+    );
+    // trois colonnes égales : les mots sont centrés
+    expect(html).toContain("grid-template-columns:repeat(3, minmax(0, 1fr))");
+    expect(html).not.toMatch(/\bjustify-between\b/);
+    // le fil ne se compte pas ; les deux autres toujours
+    expect(html).toContain(">0<");
+    expect(html).toContain(">2<");
+    expect(html.match(/chiffre inline-flex/g)).toHaveLength(2);
+    expect(html).toContain("text-[15px]");
+  });
+
+  it("la page d'une conversation prend ses onglets à la règle", () => {
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page.match(/<SegTabs/g)).toHaveLength(1);
+    expect(page).toContain("comptes");
+    expect(page).toContain("ongletsDeConversation({");
+    // toutes les tâches, faites comprises : l'onglet dit ensuite combien le sont
+    expect(page).toContain("taches: taches.length,");
+  });
+
   it("la fiche d'un sujet n'a pas d'autres onglets", () => {
     const corps = lire("src/components/subject/subject-body.tsx");
     expect(corps).toContain("<SegTabs");
