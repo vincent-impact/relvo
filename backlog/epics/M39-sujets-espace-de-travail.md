@@ -30,7 +30,7 @@ la construction des dossiers par M45.
 | M39.7  | **Terminés** : remettre en cours ; supprimer pour de bon, toujours confirmé | `S-Termines*` | 🟡 sur la branche — « Remettre » sur fond violet, le bandeau annule (le sujet retourne d'où il vient) ; « Supprimer » sur fond rouge, toujours confirmé par une feuille qui dit que le geste ne s'annule pas, la ligne retenue ouverte derrière elle ; le balayage commun montre son geste en colonne sous une ligne en verre |
 | M39.8  | **La corbeille à trente jours** : la ligne dit les jours restants ; l'effacement suit les règles de conservation (`04` §11, `domain/nettoyage.ts`) | La simulation du nettoyage et l'écran disent la même chose | 🟡 sur la branche — la phrase « Un sujet reste trente jours ici, puis il est effacé. » en tête de la corbeille (`S-Corbeille`), « effacé dans N j » sur chaque ligne, la date sur la fiche : tout descend de la borne du nettoyage (`effacementDuSujet`, `lib/nettoyage.ts`), et `corbeille.test.ts` tient l'accord ; rien ne se promet si `NETTOYAGE_ACTIF` tombe |
 | M39.9  | **Créer un sujet** : intitulé, activité, puis dossier de cette activité, interlocuteur, urgence | `S-Creer-Sujet*` | 🟡 sur la branche — « Ajouter un sujet » ouvre la feuille « Nouveau sujet » : l'intitulé, puis les puces activité · dossier de cette activité · interlocuteur · urgence ; chaque puce déplie son choix sous la rangée ; la fiche du sujet s'ouvre à la création (`feed/nouveau-sujet.tsx`, `lib/sujet-nouveau.ts`) |
-| M39.10 | **Les états vides** : aucun sujet, aucun terminé, corbeille vide | `S-Liste-Vide`, `S-Termines-Vide`, `S-Corbeille-Vide` | ⬜ |
+| M39.10 | **Les états vides** : aucun sujet, aucun terminé, corbeille vide | `S-Liste-Vide`, `S-Termines-Vide`, `S-Corbeille-Vide` | 🟡 sur la branche — une carte en verre centrée sous le pictogramme de la case : « Aucun sujet en cours. », « Aucun sujet terminé. », « La corbeille est vide. », chacune avec sa seconde phrase (`listeVide`, `shared/liste-vide.tsx`) |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -89,6 +89,14 @@ la construction des dossiers par M45.
 - **`/sujets/nouveau` survit jusqu'à M45** (M39.9) : la page Sujets n'y mène plus, mais « Ajouter
   un sujet ici », sur la fiche d'un dossier, y mène encore — cette fiche se refait avec M45.
   Un compte qui n'a pas d'activité ouvre, depuis la page Sujets, un sujet sans dossier.
+- **Deux formes d'état vide** (M39.10) : les planches de l'accueil (`V-*-Vide`) posent deux
+  phrases à gauche, celles de la page Sujets (`S-*-Vide`) les centrent sous un pictogramme. Les
+  deux sont construites telles que dessinées, sur le même composant — **à dire au dirigeant** :
+  une seule forme serait plus simple.
+- **Sans boîte reliée, « Aucun sujet en cours. » mène à en relier une** (M39.10) : la planche
+  ne dessine pas ce cas ; le dépôt y menait déjà, par la voix de Relvo — qui quitte cette page.
+- **Le pictogramme d'un état vide est celui de sa case**, plein comme elle (M39.10) : la
+  planche le dessine au trait.
 - **Deux étiquettes d'état au plus sur une ligne** (M39.4), dans l'ordre Urgent · À terminer ? ·
   En attente · Nouveau : `S-Formes` en montre deux au plus et ne dit pas ce qui se passe à
   trois.

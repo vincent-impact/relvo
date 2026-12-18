@@ -334,6 +334,51 @@ export const resteAFaire = (taches: number) =>
     ? `Il reste ${taches} tâches à faire dans ce sujet.`
     : "Il reste 1 tâche à faire dans ce sujet.";
 
+// ── Les listes vides (M39.10) ────────────────────────────────────────────────
+
+/** Ce qu'une liste vide dit : ce qui est vrai, puis quoi en attendre. */
+export type ListeVideDeSujets = {
+  titre: string;
+  detail: string;
+  /** Où aller pour que la liste se remplisse, quand ce n'est pas ici. */
+  lien?: { href: string; mot: string };
+};
+
+/**
+ * C'est dans une liste vide qu'on apprend le geste : les terminés et la
+ * corbeille disent le balayage qui les remplit. Rien en cours : Relvo ouvre
+ * les sujets — encore faut-il qu'une boîte soit reliée, et sinon on y mène.
+ */
+export function listeVide(
+  ouverte: CaseDeSujets,
+  { boiteReliee }: { boiteReliee: boolean },
+): ListeVideDeSujets {
+  if (ouverte === "termines") {
+    return {
+      titre: "Aucun sujet terminé.",
+      detail: "Glissez un sujet vers la droite pour le terminer.",
+    };
+  }
+  if (ouverte === "corbeille") {
+    return {
+      titre: "La corbeille est vide.",
+      detail: "Glissez un sujet vers la gauche pour l'y mettre.",
+    };
+  }
+  if (!boiteReliee) {
+    return {
+      titre: "Aucun sujet en cours.",
+      detail:
+        "Relvo en ouvre un dès qu'un message le demande : reliez une boîte.",
+      lien: { href: "/canaux", mot: "Relier une boîte" },
+    };
+  }
+  return {
+    titre: "Aucun sujet en cours.",
+    detail: "Relvo en ouvre un dès qu'un message le demande.",
+  };
+}
+
 /** « 2 sujets », « 1 sujet », « Aucun sujet ». */
 export const compteDeSujets = (n: number) =>
   n === 0 ? "Aucun sujet" : `${n} sujet${n > 1 ? "s" : ""}`;

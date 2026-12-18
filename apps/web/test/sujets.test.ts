@@ -21,6 +21,7 @@ import {
   pastillesVisibles,
   resteAFaire,
   suggestions,
+  listeVide,
 } from "@/lib/sujets";
 
 // LA PAGE SUJETS (M39) — ses règles pures : les trois cases, ce qu'elles
@@ -351,5 +352,31 @@ describe("ce que la recherche propose", () => {
       "sujet:Mariage Lefèvre",
       "sujet:Clés du local",
     ]);
+  });
+});
+
+describe("ce qu'une liste vide dit", () => {
+  it("rien en cours : Relvo ouvre les sujets", () => {
+    expect(listeVide("encours", { boiteReliee: true })).toEqual({
+      titre: "Aucun sujet en cours.",
+      detail: "Relvo en ouvre un dès qu'un message le demande.",
+    });
+  });
+
+  it("rien en cours et aucune boîte : on mène à la relier", () => {
+    const vide = listeVide("encours", { boiteReliee: false });
+    expect(vide.titre).toBe("Aucun sujet en cours.");
+    expect(vide.lien).toEqual({ href: "/canaux", mot: "Relier une boîte" });
+  });
+
+  it("les terminés et la corbeille apprennent le geste qui les remplit", () => {
+    expect(listeVide("termines", { boiteReliee: true })).toEqual({
+      titre: "Aucun sujet terminé.",
+      detail: "Glissez un sujet vers la droite pour le terminer.",
+    });
+    expect(listeVide("corbeille", { boiteReliee: false })).toEqual({
+      titre: "La corbeille est vide.",
+      detail: "Glissez un sujet vers la gauche pour l'y mettre.",
+    });
   });
 });

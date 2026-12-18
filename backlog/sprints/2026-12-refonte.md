@@ -623,3 +623,11 @@ retire le dossier. La puce « + … » en pointillé devient une forme commune, 
 à l'écran : les trois choix, puis une création complète — sujet d'essai supprimé ensuite.
 `/sujets/nouveau` reste pour la fiche d'un dossier, jusqu'à M45.
 
+### 2026-12-18 — M39.10 : les états vides
+
+Les trois listes de la page Sujets disent leur état quand elles sont vides, d'après
+`S-Liste-Vide`, `S-Termines-Vide` et `S-Corbeille-Vide` : une carte en verre, centrée sous le
+pictogramme de la case. La règle est à part (`listeVide`) ; `ListeVide` prend sa seconde
+forme. Sans boîte reliée, la liste des sujets en cours mène à en relier une. Six tests de
+plus. Vérifié à l'écran : les terminés et la corbeille vides.
+

@@ -108,8 +108,11 @@ qui est ouverte est pleine, au violet de Relvo, les deux autres en verre. Une se
 lit dessous, et la case compte ce que cette liste montre. L'accueil a les siennes —
 Aujourd'hui · À faire · En retard, où « En retard » s'écrit en rouge dès qu'il compte
 (`CasesDeTaches`) —, la page Sujets les siennes — En cours · Terminés · Corbeille
-(`CasesDeSujets`) : la même forme, le même geste. Une liste vide se dit d'une ligne en verre (`ListeVide`) : ce qui est vrai, puis où
-regarder — jamais une illustration. « À faire » et « En retard » disent d'abord, en petit, ce
+(`CasesDeSujets`) : la même forme, le même geste. Une liste vide se dit d'une carte en verre (`ListeVide`) : ce qui est vrai, puis où
+regarder — jamais une illustration. Sur la page Sujets, les deux phrases se centrent sous le
+pictogramme de la case, dans un disque : le même pictogramme, pour dire de quelle liste on
+parle ; les terminés et la corbeille y apprennent le balayage qui les remplit, et sans boîte
+reliée la liste des sujets en cours mène à en relier une. « À faire » et « En retard » disent d'abord, en petit, ce
 qu'elles montrent et dans quel ordre (`ListeAFaire`, `ListeEnRetard`) ; une longue liste
 montre ses premières tâches, puis un lien « N autres tâches… » qui la déplie.
 

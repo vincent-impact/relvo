@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CasesDeSujets,
+  PICTO_DE_CASE,
   PastillesDeSujets,
 } from "@/components/feed/cases-de-sujets";
 import { FiltresDeSujetsSheet } from "@/components/feed/filtres-de-sujets";
@@ -21,11 +22,7 @@ import {
   BoutonFiltres,
   PastilleFiltre,
 } from "@/components/shared/recherche";
-import {
-  RELVO_LINK,
-  RelvoBlock,
-  RelvoSentence,
-} from "@/components/shared/relvo-block";
+import { ListeVide } from "@/components/shared/liste-vide";
 import {
   ListeDeSujets,
   SubjectRow,
@@ -55,6 +52,7 @@ import {
   listeRestreinte,
   pastillesVisibles,
   suggestions,
+  listeVide,
 } from "@/lib/sujets";
 
 // LA PAGE SUJETS, L'ESPACE DE TRAVAIL (M39.1, M39.3 ; planches `S-Liste`,
@@ -77,16 +75,6 @@ import {
 //
 // Les cases sortent par le haut quand la page défile, et se réduisent en
 // pastilles collées — le même geste que sur l'accueil.
-
-// L'état vide GUIDE : c'est dans une liste vide qu'on apprend le geste. Les
-// sujets en cours, eux, sont dans la voix de Relvo (ci-dessous) : c'est lui
-// qui les ouvre, et c'est lui qui dit par où commencer quand rien n'est arrivé.
-const VIDE: Record<Exclude<CaseDeSujets, "encours">, string> = {
-  termines:
-    "Aucun sujet terminé. Glissez un sujet vers la droite pour le terminer.",
-  corbeille:
-    "La corbeille est vide. Glissez un sujet vers la gauche pour l'y mettre.",
-};
 
 export function FeedView({
   ouverts,
@@ -147,6 +135,7 @@ export function FeedView({
   const compteurs = compteursDesSujets(listes);
   const restreinte = listeRestreinte(filtres);
   const liste = filtrer(listes[ouverte], filtres);
+  const vide = listeVide(ouverte, { boiteReliee: hasChannels });
 
   // Ce qu'on peut chercher et filtrer : les contacts des sujets de l'activité,
   // les dossiers de toutes — un dossier se trouve depuis n'importe où.
@@ -343,26 +332,23 @@ export function FeedView({
           </LigneAjouter>
         ) : null}
 
-        {liste.length === 0 && ouverte === "encours" && !restreinte ? (
-          // Rien en cours : Relvo dit ce qu'il fera, et par où commencer.
-          <RelvoBlock className="mt-1.5">
-            <RelvoSentence>
-              {hasChannels
-                ? "Je n’ai pas encore ouvert de sujet. Dès que je lis votre courrier, chaque sujet — un devis, une relance, un litige — apparaît ici."
-                : "Je n’ai encore rien à lire. Reliez la boîte où arrivent vos fournisseurs et vos clients : je lis le courrier des dernières semaines et j’ouvre ici vos premiers sujets."}
-            </RelvoSentence>
-            {!hasChannels ? (
-              <Link href="/canaux" className={RELVO_LINK}>
-                → Relier ma boîte e-mail
+        {/* Rien à montrer, et rien qui restreigne : la liste dit son état,
+            et le geste qui la remplit. */}
+        {liste.length === 0 && !restreinte ? (
+          <ListeVide
+            picto={PICTO_DE_CASE[ouverte]}
+            titre={vide.titre}
+            detail={vide.detail}
+          >
+            {vide.lien ? (
+              <Link
+                href={vide.lien.href}
+                className="-my-1 flex h-11 items-center text-[14px] font-bold text-relvo-texte"
+              >
+                {vide.lien.mot}
               </Link>
             ) : null}
-          </RelvoBlock>
-        ) : null}
-
-        {liste.length === 0 && ouverte !== "encours" && !restreinte ? (
-          <p className="px-2 py-10 text-center text-[14px] text-secondaire">
-            {VIDE[ouverte]}
-          </p>
+          </ListeVide>
         ) : null}
       </div>
 

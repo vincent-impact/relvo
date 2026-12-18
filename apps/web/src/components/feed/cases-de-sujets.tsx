@@ -8,7 +8,8 @@ import { CASES_DE_SUJETS, type CaseDeSujets } from "@/lib/sujets";
 // Terminés · Corbeille, sur la forme commune (`shared/cases.tsx`). Des
 // totaux : ils suivent ce qui restreint la liste, jamais une visite.
 
-const PICTOS = {
+/** Le pictogramme de chaque case — et de sa liste quand elle est vide. */
+export const PICTO_DE_CASE = {
   encours: Tray,
   termines: CheckCircle,
   corbeille: Trash,
@@ -17,7 +18,7 @@ const PICTOS = {
 const CASES: Case<CaseDeSujets>[] = CASES_DE_SUJETS.map(({ cle, mot }) => ({
   cle,
   mot,
-  picto: PICTOS[cle],
+  picto: PICTO_DE_CASE[cle],
 }));
 
 type Props = {

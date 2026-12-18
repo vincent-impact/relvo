@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ListPanel } from "@/components/shared/list-panel";
+import { ListeVide } from "@/components/shared/liste-vide";
+import { Trash } from "@/components/shared/picto";
 import {
   BarreRecherche,
   BoutonFiltres,
@@ -343,6 +345,44 @@ describe("la ligne « Ajouter »", () => {
     expect(
       porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
     ).toHaveLength(8);
+  });
+});
+
+describe("une liste vide", () => {
+  it("dit l'état, puis quoi en attendre, dans une carte en verre", () => {
+    const html = rendre(
+      createElement(ListeVide, {
+        titre: "Aucune tâche en retard.",
+        detail: "Tout est à jour.",
+      }),
+    );
+    expect(html).toContain("verre");
+    expect(html).toContain("Aucune tâche en retard.");
+    expect(html).toContain("Tout est à jour.");
+    expect(html).not.toContain("text-center");
+    expect(html).not.toContain("<svg");
+  });
+
+  it("sur la page Sujets, se centre sous le pictogramme de sa case", () => {
+    const html = rendre(
+      createElement(ListeVide, {
+        picto: Trash,
+        titre: "La corbeille est vide.",
+        detail: "Glissez un sujet vers la gauche pour l'y mettre.",
+      }),
+    );
+    expect(html).toContain("text-center");
+    expect(html).toContain("size-14");
+    expect(html).toContain("bg-relvo-pale");
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain("<svg");
+  });
+
+  it("la page Sujets n'a qu'une forme d'état vide, pour ses trois listes", () => {
+    const page = lire("src/components/feed/feed-view.tsx");
+    expect(page.match(/<ListeVide/g)).toHaveLength(1);
+    expect(page).toContain("picto={PICTO_DE_CASE[ouverte]}");
+    expect(page).not.toContain("RelvoBlock");
   });
 });
 
