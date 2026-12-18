@@ -3083,6 +3083,20 @@ on répond d'office dans le dernier objet reçu — ou celui de la tâche —, e
 boîte qui écrit, à qui, et l'objet : un objet en cours, ou « Nouvel objet ». On peut donc
 toujours écrire un nouvel e-mail à quelqu'un depuis sa conversation. Épique : M42.5.
 
+### Les instructions qui valent partout : hors de tout dossier, et celles de « Général » restent
+
+**`tranché`** par le dirigeant · Le 2026-12-18, à l'ouverture de M43.7 (le point était resté
+ouvert depuis ses réponses sur le passage aux activités). **Une instruction qui vaut partout
+n'a ni dossier ni activité** : c'est ce qui la fait valoir partout, et elle s'écrit sur la page
+de Relvo, avant comme après le passage d'un compte. **Au passage, celles de « Général »
+restent** : le dossier disparaît, elles lui survivent, hors de tout dossier. Cela **revient sur**
+« Le dossier Général disparaît. Les instructions avec. » : ce qu'on avait déposé dans
+« Général » part toujours avec lui, ses instructions non. Écarté : garder un dossier « Général »
+caché pour les porter ; les rattacher à la première activité ; repartir d'une page vide après le
+passage. Conséquences : la base accepte une instruction sans domicile, et elle seule ;
+l'invariant n° 42 le dit ; le relevé d'une simulation compte ces instructions sous « Ce qui vaut
+partout », plus sous « Ce qui ne passe pas ». Épique : M43 (M43.7) ; touche M37.
+
 ### L'historique des échanges : gardé tant que le compte existe, sans effacement à la main
 
 **`tranché`** par le dirigeant · Le 2026-12-18, à l'ouverture de M43.3 (la question était
@@ -3277,12 +3291,13 @@ précisent « La migration des comptes existants » et ferment M37.4.
 - **Le filet du matin ne migre personne** (M37.6) : un passage sans regard contredit « au cas
   par cas ». Il devient un relevé des comptes qui restent à passer.
 - **Les instructions de « Général » sont gardées dans l'instantané** (M37.1), relisibles ; rien
-  ne les reprend.
+  ne les reprend. → **Revu le 2026-12-18** : elles restent, et valent partout (« Les
+  instructions qui valent partout », plus haut).
 
-**Ce que la réponse sur « Général » laisse ouvert** : l'étude dit que les instructions qui
-valent partout « restent sur la page de Relvo » (invariant n° 42). Celles d'aujourd'hui
-partent ; reste à dire si le dirigeant pourra en écrire de nouvelles, et où elles vivent — à
-trancher avec la page de l'échange (M42).
+**Ce que la réponse sur « Général » laissait ouvert** : l'étude dit que les instructions qui
+valent partout « restent sur la page de Relvo » (invariant n° 42) ; restait à dire si le
+dirigeant pourrait en écrire de nouvelles, et où elles vivent. → **Tranché le 2026-12-18**, avec
+M43.7 : hors de tout dossier, et celles de « Général » restent.
 
 ### L'étude de la refonte entre au dépôt
 

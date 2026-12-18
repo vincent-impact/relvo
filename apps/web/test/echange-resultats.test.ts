@@ -116,6 +116,44 @@ describe("un geste de Relvo se dit d'une phrase", () => {
     });
   });
 
+  it("une instruction dit où elle vaut : son activité, ou partout — et celle-ci se voit sur la page de Relvo (M43.7)", () => {
+    const annulation = {
+      type: "note" as const,
+      id: "5f0c1a52-6a56-4c57-9d1b-0d5e6a3f9a11",
+      a: "2026-12-18T09:00:00.000Z",
+    };
+    expect(
+      gesteDeLaSortie({
+        type: "note",
+        geste: "créée",
+        titre: "Pas de rendez-vous le dimanche",
+        domaine: "Partout",
+        folderId: null,
+        partout: true,
+        annulation,
+      }),
+    ).toMatchObject({
+      phrase:
+        "J’ai ajouté l’instruction « Pas de rendez-vous le dimanche », qui vaut partout.",
+      voir: "/relvo/instructions",
+      compte: "instruction-ajoutee",
+    });
+    expect(
+      gesteDeLaSortie({
+        type: "note",
+        geste: "créée",
+        titre: "Marée",
+        domaine: "Le Comptoir des Arènes",
+        folderId: null,
+        annulation,
+      }),
+    ).toMatchObject({
+      phrase:
+        "J’ai ajouté l’instruction « Marée » dans Le Comptoir des Arènes.",
+      voir: null,
+    });
+  });
+
   it("un message parti ne se défait pas ; une lecture n'est pas un geste", () => {
     const parti = gesteDeLaSortie({
       type: "message-envoye",

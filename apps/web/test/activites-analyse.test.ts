@@ -100,8 +100,8 @@ const releve: ReleveDuRangement = {
   taches: { total: 0, dossier: 0, boite: 0, contact: 0, defaut: 0 },
   contacts: { total: 1, sansActivite: 0 },
   dossiers: { gardes: 1, remontes: 0 },
+  instructionsPartout: 1,
   perdu: {
-    instructionsDeGeneral: 1,
     fichiersDeGeneral: 0,
     descriptions: 1,
     questions: 0,
@@ -135,8 +135,10 @@ describe("dossierDAnalyse", () => {
     expect(texte).toContain("Sans dossier : 1 sujet(s) dont 1 en cours.");
     expect(texte).toContain("### Comptoir › Fournisseurs");
     expect(texte).toContain("- « Marée » : La marée se commande le mardi.");
-    // Ce qui vaut partout est montré, et dit perdu ; un retour à la ligne ne casse pas la liste.
-    expect(texte).toContain("### Général — vaut partout, ne passe pas");
+    // Ce qui vaut partout est montré, et dit gardé ; un retour à la ligne ne casse pas la liste.
+    expect(texte).toContain(
+      "### Général — vaut partout, reste hors de tout dossier",
+    );
     expect(texte.split("### Général").length - 1).toBe(1);
     expect(texte).toContain("- « Urgences » : Le froid presse toujours.");
   });

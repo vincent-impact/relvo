@@ -34,8 +34,10 @@
 > des filtres (M41.4), la recherche (M41.3), la liste unique (M41.1), les gestes (M41.6), les
 > états vides (M41.7) ; ses choix sont validés par le dirigeant (`ecarts`). **M42, la page
 > d'une conversation, est construite** (M42.1 à M42.9), ses choix validés par le dirigeant (`ecarts`). **M43, l'échange avec
-> Relvo, est en cours** : l'épique dit, item par item, ce qui est construit. Le journal ci-dessous dit chaque item ;
-> l'épique dit ses écarts.
+> Relvo, est construite** (M43.1 à M43.8) : le portail, les échanges de Relvo, l'historique tenu
+> côté serveur, ce que Relvo fait et retrouve, la pastille du dock, les instructions qui valent
+> partout, la dictée ; **ses choix attendent la validation du dirigeant**. Le journal ci-dessous
+> dit chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
@@ -85,7 +87,6 @@ Dans l'ordre où cela bloque :
 | --- | --- | --- |
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
 | La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
-| Les instructions qui valent partout, une fois « Général » disparu : en écrit-on de nouvelles, et où vivent-elles ? | M42 | la page de l'échange, l'invariant n° 42 |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
 | La durée de conservation de l'historique des échanges | M43.3 | — |
 | La fiche d'un contact | M44.7 | — |
@@ -994,3 +995,18 @@ point de chute et la pilule noire de l'ancien voile sont retirés, CSS compris. 
 avec un faux micro : maintenu, relâché, puis la phrase d'échec d'un son sans parole — depuis la
 saisie et depuis le dock. M43.7 (les instructions) vient après : elle attend une réponse du
 dirigeant sur ce que deviennent les instructions qui valent partout quand « Général » disparaît.
+
+### 2026-12-18 — M43.7 : les instructions qui valent partout
+
+Le dirigeant a tranché : **elles vivent hors de tout dossier**, et **celles de « Général »
+restent** au passage d'un compte aux activités (`ecarts`). Le modèle suit : une instruction peut
+n'avoir ni dossier ni activité — la base le vérifie, et ne l'accepte que pour une instruction —,
+et un seul filtre du domaine dit ce qui vaut partout (sans domicile, ou de « Général » tant
+qu'un compte a son arbre) : la page, la lecture, la fiche d'un sujet et la prise en main le
+lisent. Le passage sort les instructions de « Général » avant de le supprimer ; le relevé les
+compte sous « Ce qui vaut partout ». La page prend le rendu de `R-Instructions` : une phrase par
+instruction, le crayon, une feuille à un seul champ où l'on désactive et où l'on supprime — le
+composant servira tel quel à l'onglet Instructions d'une activité (M45.3). Relvo écrit une
+instruction « partout » quand on le lui dit, et la retrouve dans sa Mémoire. Invariant n° 42
+récrit. ⚠️ Une migration de plus sur la branche (`…_m43_instructions_partout`), additive.
+**M43 est construite** : reste la validation du dirigeant.

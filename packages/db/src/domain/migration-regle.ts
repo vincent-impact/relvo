@@ -22,7 +22,8 @@ import type { InstantaneOrganisation } from "./migration-instantane";
 //     celle de son contact ; sinon par défaut, et le plan le compte ;
 //   · un contact → l'activité de son dossier habituel, sinon celle des boîtes
 //     où il a écrit ;
-//   · « GÉNÉRAL » DISPARAÎT, ses instructions avec lui.
+//   · « GÉNÉRAL » DISPARAÎT ; ses INSTRUCTIONS RESTENT, hors de tout dossier :
+//     elles valent partout (M43.7). Ce qu'on y avait déposé part avec lui.
 //
 // LE DIRIGEANT AJUSTE, au cas par cas (`ajustementsSchema`) : un dossier
 // principal qui n'est pas une entreprise ENTRE dans une activité au lieu d'en
@@ -135,7 +136,9 @@ export type PlanDeRangement = {
   supprimes: string[];
   /** Instructions et connaissances qui rejoignent une activité. */
   connaissances: { id: string; activite: string }[];
-  /** Celles de « Général » : elles partent avec lui. */
+  /** Les instructions de « Général » : elles restent, sans domicile — elles valent partout. */
+  instructionsPartout: string[];
+  /** Ce qu'on avait déposé dans « Général » : ces connaissances partent avec lui. */
   connaissancesPerdues: string[];
   sujets: {
     id: string;
@@ -300,10 +303,12 @@ export function rangerLeCompte(
 
   // ── Instructions et connaissances ──
   const connaissances: PlanDeRangement["connaissances"] = [];
+  const instructionsPartout: string[] = [];
   const connaissancesPerdues: string[] = [];
   for (const k of instantane.connaissances) {
     const ou = lieu.get(k.dossier);
     if (ou) connaissances.push({ id: k.id, activite: ou.activite });
+    else if (k.genre === "note") instructionsPartout.push(k.id);
     else connaissancesPerdues.push(k.id);
   }
 
@@ -468,6 +473,7 @@ export function rangerLeCompte(
     dossiers,
     supprimes,
     connaissances,
+    instructionsPartout,
     connaissancesPerdues,
     sujets,
     taches,
@@ -507,9 +513,10 @@ export type ReleveDuRangement = {
   taches: Record<PreuveDuRangement, number> & { total: number };
   contacts: { total: number; sansActivite: number };
   dossiers: { gardes: number; remontes: number };
+  /** Les instructions de « Général » : elles restent, et valent partout. */
+  instructionsPartout: number;
   /** Ce qui ne passe pas. */
   perdu: {
-    instructionsDeGeneral: number;
     /** Les fichiers déposés dans « Général » : la ligne part, et son fichier avec elle. */
     fichiersDeGeneral: number;
     descriptions: number;
@@ -590,9 +597,9 @@ export function releveDuRangement(
       gardes: gardes.size,
       remontes: plan.dossiers.reduce((n, d) => n + d.absorbes.length, 0),
     },
+    instructionsPartout: plan.instructionsPartout.length,
     perdu: {
-      instructionsDeGeneral: perdues.filter((k) => k.genre === "note").length,
-      fichiersDeGeneral: perdues.filter((k) => k.genre === "file").length,
+      fichiersDeGeneral: perdues.length,
       // Un dossier gardé garde la sienne ; celle de « Général » n'était pas du dirigeant.
       descriptions: disparus.filter(
         (d) => !d.parDefaut && d.description?.trim(),

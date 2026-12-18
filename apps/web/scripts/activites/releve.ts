@@ -76,7 +76,8 @@ export function lignesDuReleve(releve: ReleveDuRangement): string[] {
     `Tâches sans sujet : ${parPreuve(releve.taches, { dossier: false })}`,
     `Contacts : ${releve.contacts.total}, dont ${releve.contacts.sansActivite} sans activité`,
     `Dossiers : ${releve.dossiers.gardes} gardé(s), ${releve.dossiers.remontes} remonté(s) dans un autre`,
-    `Ce qui ne passe pas : ${releve.perdu.instructionsDeGeneral} instruction(s) et ${releve.perdu.fichiersDeGeneral} fichier(s) de « Général », ${releve.perdu.descriptions} description(s) de dossier, ${releve.perdu.questions} question(s) de Relvo`,
+    `Ce qui vaut partout : ${releve.instructionsPartout} instruction(s) de « Général », gardée(s) hors de tout dossier`,
+    `Ce qui ne passe pas : ${releve.perdu.fichiersDeGeneral} fichier(s) de « Général », ${releve.perdu.descriptions} description(s) de dossier, ${releve.perdu.questions} question(s) de Relvo`,
   );
   return lignes;
 }

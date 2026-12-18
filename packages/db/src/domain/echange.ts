@@ -1253,10 +1253,14 @@ export type ConnaissanceTrouvee = {
   id: string;
   genre: "instruction" | "document";
   titre: string;
-  /** Le nom du dossier qui la porte — ou de l'activité (M36.10). */
+  /**
+   * Le nom du dossier qui la porte, ou de l'activité (M36.10) — « Partout »
+   * pour une instruction qui n'a ni l'un ni l'autre (M43.7).
+   */
   domaine: string;
-  /** Nul quand c'est une activité qui la porte. */
+  /** Nul quand c'est une activité qui la porte, ou qu'elle vaut partout. */
   folderId: string | null;
+  /** Nul avec `folderId` : elle vaut partout. */
   activityId: string | null;
   /** false : l'instruction est désactivée, Relvo ne l'applique pas. */
   active: boolean;
@@ -1265,6 +1269,9 @@ export type ConnaissanceTrouvee = {
   /** L'étiquette posée par Relvo sur un document, ou null. */
   etiquette: string | null;
 };
+
+/** Où vaut une instruction sans dossier ni activité, tel que Relvo le dit. */
+export const PARTOUT = "Partout";
 
 /**
  * La Mémoire, par mots et par domaine (`search_knowledge`) : ce que le
@@ -1280,10 +1287,12 @@ export async function searchKnowledge(
   const take = Math.min(Math.max(args.limite ?? 10, 1), SEARCH_KNOWLEDGE_MAX);
   const rows = await db.knowledgeDocument.findMany({
     where: {
-      // Ce qu'un dossier actif porte, ou ce qu'une activité porte.
+      // Ce qu'un dossier actif porte, ce qu'une activité porte, et ce qui
+      // n'a aucun domicile : les instructions qui valent partout (M43.7).
       OR: [
         { folder: { is: { isActive: true } } },
         { activityId: { not: null } },
+        { folderId: null, activityId: null },
       ],
       ...(args.folderId ? { folderId: args.folderId } : {}),
       ...(args.activityId ? { activityId: args.activityId } : {}),
@@ -1319,8 +1328,7 @@ export async function searchKnowledge(
     },
   });
   return rows.flatMap((k): ConnaissanceTrouvee[] => {
-    const domicile = k.folder?.name ?? k.activity?.name;
-    if (!domicile) return [];
+    const domicile = k.folder?.name ?? k.activity?.name ?? PARTOUT;
     const note = k.kind === KnowledgeKind.note;
     const texte = (note ? k.content : k.aiSummary)?.replace(/\s+/g, " ").trim();
     return [

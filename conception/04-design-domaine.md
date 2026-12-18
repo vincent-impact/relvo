@@ -693,9 +693,11 @@ les filtres et la recherche laissent se lit au-dessus de la liste. Un sujet se r
 depuis sa fiche ; un dossier se construit depuis la sienne. **Un sujet que le dirigeant crée
 lui-même, il l'a vu** : il n'est ni nouveau, ni allumé.
 
-**Les instructions qui valent partout se donnent à Relvo, chez lui.** Ce sont celles de
-« Général », que toute la chaîne hérite ; elles se lisent et s'écrivent depuis l'échange, à
-côté de l'historique. « Général » ne se montre pas dans l'arbre : il ne range aucun sujet.
+**Les instructions qui valent partout se donnent à Relvo, chez lui.** Elles n'ont ni dossier
+ni activité, et tout sujet les hérite ; elles se lisent et s'écrivent depuis l'échange, à côté
+de l'historique — une phrase par instruction, qu'on modifie, qu'on désactive sans l'effacer,
+qu'on supprime. Tant qu'un compte a l'arbre de ses dossiers, celles de « Général » s'y lisent
+avec elles. « Général » ne se montre pas dans l'arbre : il ne range aucun sujet.
 
 ### Le passage d'un compte aux activités
 
@@ -714,7 +716,10 @@ sujet **sans dossier** suit sa boîte ; si elle ne dit pas l'activité, son cont
 range **par défaut** — là où sa boîte a le plus de sujets, sinon dans la première activité —,
 et le relevé du rangement le compte : c'est ce que le dirigeant regarde avant de valider.
 
-**Ce qui ne passe pas.** **« Général » disparaît**, ses instructions avec lui ; un dossier qui
+**Ce qui vaut partout reste.** **« Général » disparaît, ses instructions lui survivent** : elles
+sortent de tout dossier, et valent partout comme avant — sur la page de Relvo.
+
+**Ce qui ne passe pas.** Ce qu'on avait déposé dans « Général » part avec lui ; un dossier qui
 disparaît — devenu activité, ou remonté dans un autre — perd sa description, et les questions de
 Relvo qui tenaient à lui tombent avec lui. L'instantané du compte les garde
 (`02-modele-donnees.md`).

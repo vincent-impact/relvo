@@ -7,6 +7,7 @@ import {
   createSubject,
   deleteNote,
   listActivityInstructions,
+  listerInstructionsPartout,
   loadSubjectSheet,
   prisma,
   setNoteActive,
@@ -14,10 +15,11 @@ import {
   updateNote,
 } from "../src/index";
 
-// LES INSTRUCTIONS SUR L'ACTIVITÉ (M36.8). Une instruction est portée par une
-// activité ; celles qui valent partout restent sur « Général ». Relvo lit
-// celles de l'activité concernée et celles qui valent partout — jamais celles
-// d'une autre activité.
+// LES INSTRUCTIONS SUR L'ACTIVITÉ (M36.8), ET CELLES QUI VALENT PARTOUT (M43.7).
+// Une instruction est portée par une activité ; celles qui valent partout n'ont
+// ni dossier ni activité — et, tant qu'un compte a l'arbre de ses dossiers,
+// celles de « Général » valent partout aussi. Relvo lit celles de l'activité
+// concernée et celles qui valent partout — jamais celles d'une autre activité.
 
 async function decor(email: string) {
   const account = await prisma.account.create({
@@ -65,12 +67,18 @@ describe("écrire une instruction sur une activité", () => {
     expect(entree?.title).toBe("Instruction « Fournisseurs » créée");
   });
 
-  it("refuse une instruction sans domicile, ou avec deux", async () => {
+  it("sans dossier ni activité, elle vaut partout ; avec les deux, elle est refusée", async () => {
     const c = await decor("instr-a2@relvo.test");
 
-    await expect(
-      createNote(c.db, { name: "Fournisseurs", content: "Trente jours." }),
-    ).rejects.toThrow(/dossier ou dans une activité/);
+    const partout = await createNote(c.db, {
+      name: "Fournisseurs",
+      content: "Trente jours.",
+    });
+    expect(partout).toMatchObject({
+      folderId: null,
+      activityId: null,
+      kind: "note",
+    });
     await expect(
       createNote(c.db, {
         folderId: c.general.id,
@@ -132,12 +140,19 @@ describe("ce que la base refuse", () => {
     createdByActor: "user" as const,
   });
 
-  it("une instruction sans domicile, ou dans un dossier ET une activité", async () => {
+  it("une instruction dans un dossier ET une activité, et une connaissance sans domicile", async () => {
     const c = await decor("instr-b1@relvo.test");
 
+    // Sans domicile, c'est une instruction qui vaut partout — et elle seule.
+    const partout = await prisma.knowledgeDocument.create({
+      data: ligne(c.account.id),
+    });
+    expect(partout).toMatchObject({ folderId: null, activityId: null });
     await expect(
-      prisma.knowledgeDocument.create({ data: ligne(c.account.id) }),
-    ).rejects.toThrow(/knowledge_documents_un_domicile/);
+      prisma.knowledgeDocument.create({
+        data: { ...ligne(c.account.id), kind: "file" },
+      }),
+    ).rejects.toThrow(/knowledge_documents_partout_instruction/);
     await expect(
       prisma.knowledgeDocument.create({
         data: {
@@ -173,6 +188,37 @@ describe("ce que la base refuse", () => {
   });
 });
 
+describe("les instructions qui valent partout", () => {
+  it("se listent sans domicile et depuis « Général », jamais depuis une activité — dans l'ordre où elles ont été écrites", async () => {
+    const c = await decor("instr-p1@relvo.test");
+    await createNote(c.db, { folderId: c.general.id, name: "Ton" });
+    await createNote(c.db, { name: "Signature" });
+    await createNote(c.db, { activityId: c.comptoir.id, name: "Fournisseurs" });
+    const eteinte = await createNote(c.db, { name: "Horaires" });
+    await setNoteActive(c.db, eteinte.id, false);
+
+    expect(
+      (await listerInstructionsPartout(c.db)).map((i) => [
+        i.name,
+        i.absorptionStatus,
+      ]),
+    ).toEqual([
+      ["Ton", "read"],
+      ["Signature", "read"],
+      // Désactivée, elle reste écrite : la page la montre encore.
+      ["Horaires", "ignored"],
+    ]);
+  });
+
+  it("le compte d'un autre ne les voit pas", async () => {
+    const c = await decor("instr-p2@relvo.test");
+    const autre = await decor("instr-p2-autre@relvo.test");
+    await createNote(c.db, { name: "Signature" });
+
+    expect(await listerInstructionsPartout(autre.db)).toEqual([]);
+  });
+});
+
 describe("ce que Relvo lit pour un sujet", () => {
   async function avecInstructions(email: string) {
     const c = await decor(email);
@@ -180,6 +226,10 @@ describe("ce que Relvo lit pour un sujet", () => {
       folderId: c.general.id,
       name: "Ton",
       content: "Toujours vouvoyer.",
+    });
+    await createNote(c.db, {
+      name: "Signature",
+      content: "Signer de mon prénom.",
     });
     await createNote(c.db, {
       activityId: c.comptoir.id,
@@ -215,7 +265,9 @@ describe("ce que Relvo lit pour un sujet", () => {
       ],
       documents: [],
     });
+    // Celles qui valent partout : sans domicile, et celles de « Général ».
     expect(fiche.compte.instructionsGenerales).toEqual([
+      { titre: "Signature", contenu: "Signer de mon prénom." },
       { titre: "Ton", contenu: "Toujours vouvoyer." },
     ]);
     const tout = JSON.stringify(fiche);

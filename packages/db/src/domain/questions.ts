@@ -2,7 +2,6 @@ import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
 import {
   Actor,
-  KnowledgeKind,
   QuestionScope,
   QuestionStatus,
   type Sector,
@@ -18,7 +17,7 @@ import {
   getDefaultFolder,
   listFolderProposals,
 } from "./folders";
-import { createNote } from "./knowledge";
+import { createNote, INSTRUCTIONS_PARTOUT } from "./knowledge";
 import { MAX_EMAIL_CHANNELS } from "./channels";
 import { domainesTypiquesDe } from "./prise-en-main";
 
@@ -131,7 +130,16 @@ export type AnswerQuestionInput = z.input<typeof answerQuestionSchema>;
 export type QuestionOutcome =
   /** `metier` : « un autre métier », dit en clair, retenu en instruction du compte. */
   | { kind: "sectors"; sectors: Sector[]; metier?: string }
-  | { kind: "instruction"; noteId: string; folderName: string }
+  /**
+   * Une instruction, et où elle vaut : `folderName` nomme son dossier ou son activité ;
+   * `portee` dit lequel — « partout » quand elle n'a ni l'un ni l'autre (M43.7).
+   */
+  | {
+      kind: "instruction";
+      noteId: string;
+      folderName: string;
+      portee?: "activite" | "partout";
+    }
   /** « Lisez deux semaines de plus » : l'application ouvre la lecture suivante sur ce canal. */
   | { kind: "lecture-etendue"; channelId: string; since: Date }
   /** Des domaines typiques cochés et créés. */
@@ -281,8 +289,10 @@ async function appliquerDestination(
 }
 
 /**
- * Une réponse libre devient une INSTRUCTION, en couche Compte ou Domaine
- * (05 §11.11) : le domaine de la portée, celui du sujet, sinon Général.
+ * Une réponse libre devient une INSTRUCTION (05 §11.11), là où elle vaut :
+ * l'activité de la portée ou du sujet ; dans l'ancien arbre, le dossier de la
+ * portée, celui du sujet, sinon « Général » ; et sans rien de tout cela, nulle
+ * part — elle vaut alors partout (M43.7).
  */
 async function instruireDepuisReponse(
   db: TenantDb,
@@ -291,28 +301,47 @@ async function instruireDepuisReponse(
   content: string,
   origine?: Origine,
 ): Promise<QuestionOutcome> {
-  const folderId =
-    q.folderId ??
-    (q.subjectId
-      ? ((
-          await db.subject.findFirst({
-            where: { id: q.subjectId },
-            select: { folderId: true },
-          })
-        )?.folderId ?? null)
-      : null) ??
-    (await getDefaultFolder(db))?.id ??
-    null;
-  if (!folderId) return { kind: "noted" };
-  const note = await createNote(db, { folderId, name, content }, origine);
-  const folder = await db.folder.findFirst({
-    where: { id: folderId },
-    select: { name: true },
-  });
+  const sujet = q.subjectId
+    ? await db.subject.findFirst({
+        where: { id: q.subjectId },
+        select: { folderId: true, activityId: true },
+      })
+    : null;
+  const dossierId = q.folderId ?? sujet?.folderId ?? null;
+  const dossier = dossierId
+    ? await db.folder.findFirst({
+        where: { id: dossierId },
+        select: { id: true, name: true, activityId: true },
+      })
+    : null;
+  // Dans une activité, un dossier ne porte rien : l'instruction est la sienne.
+  const activityId = dossier?.activityId ?? sujet?.activityId ?? null;
+  if (activityId) {
+    const [note, activite] = await Promise.all([
+      createNote(db, { activityId, name, content }, origine),
+      db.activity.findFirst({
+        where: { id: activityId },
+        select: { name: true },
+      }),
+    ]);
+    return {
+      kind: "instruction",
+      noteId: note.id,
+      folderName: activite?.name ?? "",
+      portee: "activite",
+    };
+  }
+  const ou = dossier ?? (await getDefaultFolder(db));
+  const note = await createNote(
+    db,
+    { ...(ou ? { folderId: ou.id } : {}), name, content },
+    origine,
+  );
   return {
     kind: "instruction",
     noteId: note.id,
-    folderName: folder?.name ?? "Général",
+    folderName: ou?.name ?? "",
+    ...(ou ? {} : { portee: "partout" as const }),
   };
 }
 
@@ -758,12 +787,11 @@ export async function ensureOnboardingQuestions(
   db: TenantDb,
   accountId: string,
 ): Promise<number> {
-  const [account, general, deja, domaines, boitesEmail] = await Promise.all([
+  const [account, deja, domaines, boitesEmail] = await Promise.all([
     db.account.findUnique({
       where: { id: accountId },
       select: { sectors: true },
     }),
-    getDefaultFolder(db),
     db.relvoQuestion.findMany({
       where: { originStep: { not: null } },
       select: { originStep: true },
@@ -783,11 +811,9 @@ export async function ensureOnboardingQuestions(
     }),
   ]);
   if (!account) return 0;
-  const instructionsGenerales = general
-    ? await db.knowledgeDocument.count({
-        where: { folderId: general.id, kind: KnowledgeKind.note },
-      })
-    : 0;
+  const instructionsGenerales = await db.knowledgeDocument.count({
+    where: INSTRUCTIONS_PARTOUT,
+  });
   const compte: CompteScript = {
     sectors: account.sectors,
     instructionsGenerales,

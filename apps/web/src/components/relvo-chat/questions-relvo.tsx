@@ -44,7 +44,12 @@ function phraseOutcome(o: QuestionOutcome): string {
         ? `C’est noté : ${o.metier}. Je lirai votre courrier avec les mots de votre métier.`
         : "C’est noté : je lirai votre courrier avec les mots de votre métier.";
     case "instruction":
-      return `C’est noté dans le dossier ${o.folderName} : je l’appliquerai.`;
+      // Là où elle vaut : partout, pour une activité, ou dans un dossier (M43.7).
+      return o.portee === "partout"
+        ? "C’est noté : je l’appliquerai partout."
+        : o.portee === "activite"
+          ? `C’est noté pour ${o.folderName} : je l’appliquerai.`
+          : `C’est noté dans le dossier ${o.folderName} : je l’appliquerai.`;
     case "folders":
       return o.names.length === 1
         ? `C’est fait : le dossier ${o.names[0]} est créé. J’y rangerai les sujets qui s’y rapportent.`

@@ -751,15 +751,17 @@ aucun compteur à lui.
 
 Document de référence chargé par l'utilisateur pour enrichir le contexte de Relvo.
 
-**Il a un domicile, et un seul : un dossier, ou une activité.** Le domicile détermine sa
-portée. Sur le dossier « Général », il vaut partout : il est chargé pour **tous** les sujets.
-Sur une **activité**, il est chargé pour les sujets de cette activité, rangés ou non dans un
+**Son domicile dit où il vaut : un dossier, une activité — jamais les deux —, ou aucun.**
+**Sans domicile, c'est une instruction qui vaut partout** : elle est chargée pour **tous** les
+sujets ; seule une instruction peut n'en avoir aucun, une connaissance déposée garde le sien.
+Tant qu'un compte a l'arbre de ses dossiers, ce que porte son dossier « Général » vaut partout
+aussi. Sur une **activité**, il est chargé pour les sujets de cette activité, rangés ou non dans un
 dossier, et jamais pour ceux d'une autre. **Dans une activité, un dossier ne porte rien** :
 instructions et connaissances sont sur l'activité, et ce qu'un dossier porterait encore la
 rejoint quand il est supprimé. Sur un dossier de l'ancien arbre, il vaut pour les sujets de ce
 dossier et de ses fils, tant que ces sujets n'ont pas d'activité. Une activité ne se supprime
-pas en emportant ce qu'elle porte : la clé le refuse. La base tient le domicile par une
-vérification (dernière section).
+pas en emportant ce qu'elle porte : la clé le refuse. La base tient le domicile par deux
+vérifications (dernière section).
 
 Deux natures, portées par un énuméré :
 
@@ -857,8 +859,8 @@ identifiants.
 
 Il existe pour trois raisons. **Rejouer le rangement** : la règle qui range un compte dans ses
 activités est pure et ne lit que lui, si bien que la simulation et le passage calculent le même
-plan. **Garder ce qui ne passe pas** : les instructions de « Général » et les descriptions des
-dossiers disparaissent avec l'arbre, et se relisent ici. **Dire d'où l'on vient**, si un
+plan. **Garder ce qui ne passe pas** : les descriptions des dossiers et ce qu'on avait déposé
+dans « Général » disparaissent avec l'arbre, et se relisent ici. **Dire d'où l'on vient**, si un
 rangement est contesté. La ligne garde aussi les **ajustements** décidés par le dirigeant pour
 ce compte, et le **bilan** du passage une fois appliqué. Une ligne par prise, jamais récrite ;
 elle part avec le compte.
@@ -908,7 +910,8 @@ que le test lit.
 | `messages_search_vector` | `messages` | trigger : le vecteur plein texte d'un message (objet, nom de l'expéditeur, texte brut borné ; dictionnaire français, chaque texte indexé tel quel **et** sans accents) est tenu à chaque écriture — le code ne l'écrit jamais ; c'est lui que lit la recherche de l'échange |
 | `messages_rattachement` | `messages` | trigger : la preuve d'un rattachement (chemin, lien cité ou chose commune) suit le sujet du message — toute écriture qui change ce sujet sans la récrire l'efface, y compris l'effacement du sujet |
 | `relvo_questions_scope_target_check` | `relvo_questions` | vérification : une question a exactement une cible, celle de sa portée |
-| `knowledge_documents_un_domicile` | `knowledge_documents` | vérification : un dossier ou une activité — jamais les deux, jamais aucun |
+| `knowledge_documents_un_domicile` | `knowledge_documents` | vérification : un dossier, une activité, ou aucun — jamais les deux |
+| `knowledge_documents_partout_instruction` | `knowledge_documents` | vérification : sans dossier ni activité, c'est une instruction — une connaissance déposée a toujours un domicile |
 | `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — il a un père, ou une activité ; seul « Général » n'a ni l'un ni l'autre |
 | `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père, et n'est pas « Général » |
 | `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — on ne range rien sous lui, et un dossier qui a des fils n'entre pas dans une activité |

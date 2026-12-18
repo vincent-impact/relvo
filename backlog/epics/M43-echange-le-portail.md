@@ -28,7 +28,7 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 | M43.4 | **Relire un échange** : ses résultats d'abord | `R-Historique`, `R-Relu`, `R-Relu-Lecture` | 🟡 sur la branche — l'historique fond les échanges du dirigeant et ceux de Relvo terminés (`echangesTerminesDeRelvo`, `historiqueDeRelvo`, `historiqueFondu`) ; la page `/relvo/historique` redessinée, « Nouvel échange » en première ligne ; un échange relu est un écran poussé qui montre d'abord « Ce qui en est sorti » (`ce-qui-en-est-sorti.tsx`) — `?reprendre=<id>` pour un échange du dirigeant, son adresse pour un échange de Relvo terminé |
 | M43.5 | **Relvo agit** : ce qu'il a fait, à voir ou à annuler ; il retrouve un message | `R-Action`, `R-Messages` | 🟡 sur la branche — un geste est un bloc violet cerné, sa phrase écrite une fois (`gesteDeLaSortie`), « Voir » et « Annuler » en pilules ; ce que les gestes ont touché se montre une fois sous leurs blocs (`objetsDesGestes`) ; ce que Relvo fait tient en une ligne sous un anneau (`phraseEnCours`), ses recherches en une ligne qui les compte ; un message désigné est une carte de verre qui nomme ses pièces jointes (`message-retrouve.tsx`) ; le fil n'a plus rien de l'ancien rendu |
 | M43.6 | **Le bouton du dock** : pastille rouge (échanges qui attendent), ondes (travail en cours), cumulables ; le prochain parcours à faire ne compte pas dans la pastille | `R-Dock` | 🟡 sur la branche — le disque était déjà celui de la planche (pastille, ondes, cumul : le dock de M35) ; M43.6 tient ce qui restait : la pastille et la ligne repliée du portail comptent la même chose et le disent des mêmes mots (`motDeLAttente`), un test du domaine tient l'accord, et ce où Relvo travaille sans rien attendre fait partir les ondes, pas la pastille |
-| M43.7 | **Les instructions qui valent partout**, sur cette page | `R-Instructions` | ⬜ |
+| M43.7 | **Les instructions qui valent partout**, sur cette page | `R-Instructions` | 🟡 sur la branche — la page (`/relvo/instructions`) : une phrase qui dit ce qu'elles sont, « Ajouter une instruction » en première ligne, une ligne de verre par instruction et son crayon ; la feuille à un seul champ, où l'on désactive et où l'on supprime (`shared/instructions.tsx`, règles dans `lib/instructions.ts`). **Elles n'ont ni dossier ni activité** (décision du 2026-12-18) : la base l'accepte (`knowledge_documents_partout_instruction`), le domaine les lit par un seul filtre (`INSTRUCTIONS_PARTOUT`, `listerInstructionsPartout`) — la page, la lecture, la fiche d'un sujet, la prise en main —, et **le passage d'un compte garde celles de « Général »** (`instructionsPartout` dans le plan, comptées dans le relevé) |
 | M43.8 | **La dictée** : toute la page écoute (existant, à reporter dans le nouveau rendu) | `R-Ecoute` | 🟡 sur la branche — l'écran d'écoute de la planche (`shared/voile-ecoute.tsx`) : un violet profond par-dessus tout, le micro au trait dans un disque blanc, deux anneaux qui respirent, « Je vous écoute », « Relâchez pour envoyer » ; le même depuis la saisie et depuis le disque du dock ; ses mots sont purs (`motsDeLEcoute`) ; l'ancien voile, ses ondes et son point de chute sont retirés |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
@@ -42,7 +42,9 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
   court délai) et **n° 36** (« le dialogue reste éphémère ; les questions et leurs réponses
   persistent ») bougent avec le n° 23, que l'étude est seule à citer.
 - **Les instructions qui valent partout** sont celles du dossier « Général » (`/relvo/instructions`,
-  M28.1) : leur page existe, leur support change avec M36.8.
+  M28.1) : leur page existe, leur support change avec M36.8. → **Tranché le 2026-12-18** :
+  elles n'ont ni dossier ni activité, et celles de « Général » restent au passage (`ecarts`,
+  « Les instructions qui valent partout »).
 
 **Écarts de construction** :
 
@@ -133,3 +135,20 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
   planches ; il était plein depuis M43.1.
 - **La saisie ne montre plus de compteur dans son champ** pendant qu'on dicte (M43.8) : l'écran
   d'écoute le recouvre et dit le geste.
+- **Une instruction est une phrase** (M43.7), comme sur `R-Instructions` : la feuille n'a qu'un
+  champ. Le modèle garde un nom : ce sont ses premiers mots, qui suivent le texte — sauf un titre
+  écrit à part autrefois, ou par Relvo dans un échange, que l'on garde.
+- **On désactive et on supprime dans la feuille** (M43.7), pas sur la ligne : la planche ne
+  montre que le crayon. Désactivée, une instruction reste écrite, s'éteint et le dit d'une puce.
+- **Une instruction neuve s'écrit toujours hors de tout dossier** (M43.7), même sur un compte
+  qui a encore « Général » : un seul chemin d'écriture ; ce que « Général » porte déjà se lit et
+  se modifie sur la même page.
+- **Une réponse libre à une question de Relvo suit la même règle** (M43.7) : elle devient une
+  instruction de l'activité de son sujet, sinon — sans « Général » — une instruction qui vaut
+  partout ; elle était seulement notée quand le compte n'avait plus de « Général ».
+- **Relvo écrit une instruction qui vaut partout quand le dirigeant le dit** (M43.7) : l'outil
+  prend « partout » à la place d'une activité. Sans cela, à plusieurs activités, il demande
+  toujours laquelle. La Mémoire qu'il cherche rend aussi ce qui vaut partout. Son geste se dit
+  « J'ai ajouté l'instruction « … », qui vaut partout. », et « Voir » mène à la page.
+- **Le relevé d'un passage compte les instructions de « Général » à part** (M43.7) — « Ce qui
+  vaut partout » —, et le dossier d'analyse d'un compte dit qu'elles restent.

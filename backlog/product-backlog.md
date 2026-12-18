@@ -54,7 +54,7 @@ travail a eu lieu — M16 en est l'exemple.
 | **[M40 — La fiche d'un sujet](epics/M40-fiche-sujet.md)**                 | ⬜ enregistrée le 2026-12-17 — **construite sur la branche**, choix validés le 2026-12-18 | —                               |
 | **[M41 — Conversations](epics/M41-conversations.md)**                     | ⬜ enregistrée le 2026-12-17 — ajuste M32.1 et M32.2 ; **construite sur la branche**, choix validés le 2026-12-18 | M42                             |
 | **[M42 — La page d'une conversation, redessinée](epics/M42-page-d-une-conversation.md)** | ⬜ enregistrée le 2026-12-17 — ajuste M32 ; **construite sur la branche**, choix validés le 2026-12-18 | —                               |
-| **[M43 — L'échange avec Relvo : le portail et l'historique](epics/M43-echange-le-portail.md)** | ⬜ enregistrée le 2026-12-17 — étend M10 | M46                             |
+| **[M43 — L'échange avec Relvo : le portail et l'historique](epics/M43-echange-le-portail.md)** | ⬜ enregistrée le 2026-12-17 — étend M10 ; **construite sur la branche**, choix à valider | M46                             |
 | **[M44 — Paramètres, Assistant, Contacts](epics/M44-parametres-assistant-contacts.md)** | ⬜ enregistrée le 2026-12-17 — M44.7 à trancher         | M45                             |
 | **[M45 — Activités, l'espace de construction](epics/M45-activites-espace-de-construction.md)** | ⬜ enregistrée le 2026-12-17 — M45.10 à dessiner | M46                             |
 | **[M46 — Les parcours](epics/M46-parcours.md)**                           | ⬜ enregistrée le 2026-12-17 — reprend M13.2, M13.6 et M19.9 ; M46.12 à trancher | la mise en service              |

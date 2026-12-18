@@ -9,8 +9,9 @@ import type { TenantDb, Tx } from "../tenant";
 // Il sert à trois choses :
 //   · REJOUER LE RANGEMENT : la règle (`./migration-regle`) est pure et ne lit
 //     que lui — la simulation et le passage calculent le même plan ;
-//   · GARDER CE QUI NE PASSE PAS : les instructions de « Général », les
-//     descriptions des dossiers — relisibles, jamais reprises ;
+//   · GARDER CE QUI NE PASSE PAS : ce qu'on avait déposé dans « Général », les
+//     descriptions des dossiers — relisibles, jamais reprises (les instructions
+//     de « Général », elles, restent : elles valent partout, M43.7) ;
 //   · DIRE D'OÙ L'ON VIENT, si un rangement est contesté.
 //
 // Il ne porte AUCUN message : des dossiers, des instructions écrites par le

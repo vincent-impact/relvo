@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   answerQuestion,
   askQuestion,
+  createActivity,
   countOpenQuestions,
   createNote,
   createSubject,
+  listerInstructionsPartout,
   dismissQuestion,
   ensureOnboardingQuestions,
   ETAPES,
@@ -210,6 +212,61 @@ describe("répondre, écarter", () => {
     expect(titreInstruction("Narbonne est-il une franchise ?")).toBe(
       "Narbonne est-il une franchise",
     );
+  });
+
+  it("sans « Général » — le compte est passé aux activités —, elle vaut partout ; née d'un sujet, elle est celle de son activité (M43.7)", async () => {
+    const account = await prisma.account.create({
+      data: { email: "q-partout@test.fr", firstName: "Mam's", lastName: "C" },
+    });
+    const db = tenantDb(account.id);
+    const comptoir = await createActivity(db, {
+      name: "Le Comptoir",
+      color: "teal",
+    });
+    const sujet = await createSubject(db, {
+      title: "Livraison de la farine",
+      activityId: comptoir.id,
+    });
+
+    const duCompte = await askQuestion(db, {
+      scope: "account",
+      text: "Y a-t-il une règle que je dois toujours suivre ?",
+      originStep: ETAPES.premiereInstruction,
+    });
+    const r1 = await answerQuestion(db, duCompte.id, {
+      key: "autre",
+      answer: "Les devis au-dessus de 5 000 € passent par moi.",
+    });
+    expect(r1.outcome).toMatchObject({
+      kind: "instruction",
+      portee: "partout",
+    });
+
+    const duSujet = await askQuestion(db, {
+      scope: "subject",
+      subjectId: sujet.id,
+      text: "Qui livre la farine ?",
+    });
+    const r2 = await answerQuestion(db, duSujet.id, {
+      key: "autre",
+      answer: "Toujours le moulin de Sauve.",
+    });
+    expect(r2.outcome).toMatchObject({
+      kind: "instruction",
+      folderName: "Le Comptoir",
+      portee: "activite",
+    });
+
+    expect((await listerInstructionsPartout(db)).map((n) => n.content)).toEqual(
+      ["Les devis au-dessus de 5 000 € passent par moi."],
+    );
+    expect(
+      (
+        await db.knowledgeDocument.findMany({
+          where: { activityId: comptoir.id },
+        })
+      ).map((n) => n.content),
+    ).toEqual(["Toujours le moulin de Sauve."]);
   });
 
   it("écarter ferme sans rien appliquer, et ne se repose pas", async () => {

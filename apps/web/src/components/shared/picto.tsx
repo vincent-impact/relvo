@@ -56,6 +56,8 @@ export const FolderDashedTrait = auTrait(P.FolderDashed, "FolderDashed");
 export const FileTextTrait = auTrait(P.FileText, "FileText");
 /** Le micro de l'échange (M43.8) : au trait sur les planches `R-Nouveau` et `R-Ecoute`. */
 export const MicrophoneTrait = auTrait(P.Microphone, "Microphone");
+/** Le crayon d'une instruction (M43.7) : au trait sur la planche `R-Instructions`. */
+export const PencilSimpleTrait = auTrait(P.PencilSimple, "PencilSimple");
 
 // Le chrome et le menu
 export const Brain = plein(P.Brain, "Brain");

@@ -318,7 +318,12 @@ export async function loadAccountProjection(
     db.knowledgeDocument.findMany({
       where: {
         absorptionStatus: AbsorptionStatus.read,
-        folderId: { in: chaine.map((f) => f.id) },
+        // La chaîne du sujet, « Général » compris — et ce qui n'a aucun
+        // domicile : les instructions qui valent partout (M43.7).
+        OR: [
+          { folderId: { in: chaine.map((f) => f.id) } },
+          { folderId: null, activityId: null, kind: KnowledgeKind.note },
+        ],
       },
       select: {
         folderId: true,
@@ -377,7 +382,11 @@ export async function loadAccountProjection(
   }
 
   const instructionsGenerales = knowledge
-    .filter((k) => k.folder?.isDefault && k.kind === KnowledgeKind.note)
+    .filter(
+      (k) =>
+        (k.folderId === null || k.folder?.isDefault) &&
+        k.kind === KnowledgeKind.note,
+    )
     .map((k) => ({ titre: k.name, contenu: k.content ?? "" }));
   // Du plus général au plus précis, le plus précis en dernier ; par nom dans
   // un même dossier — un ordre déterministe, le cache en dépend.

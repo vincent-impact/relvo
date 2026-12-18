@@ -181,13 +181,14 @@ describe("un dossier par magasin, avec ses sous-dossiers", () => {
     ]);
   });
 
-  it("les instructions de tout niveau rejoignent l'activité ; celles de « Général » partent avec lui", () => {
+  it("les instructions de tout niveau rejoignent l'activité ; celles de « Général » restent, et valent partout", () => {
     expect(plan.connaissances).toEqual([
       { id: "k-epinay", activite: "Épinay" },
       { id: "k-rh", activite: "Épinay" },
       { id: "k-recrutement", activite: "Épinay" },
     ]);
-    expect(plan.connaissancesPerdues).toEqual(["k-general"]);
+    expect(plan.instructionsPartout).toEqual(["k-general"]);
+    expect(plan.connaissancesPerdues).toEqual([]);
   });
 
   it("une boîte sert l'activité de ses sujets", () => {

@@ -21,8 +21,8 @@ import { ensureAffected } from "./helpers";
 // ce code — cf. `deleteDocument`.
 
 /**
- * Une instruction a UN domicile : un dossier — « Général » pour celles qui
- * valent partout —, ou une ACTIVITÉ (M36.8). L'un ou l'autre, jamais les deux.
+ * Le domicile d'une instruction dit OÙ ELLE VAUT : un dossier, une ACTIVITÉ
+ * (M36.8) — jamais les deux —, ou AUCUN : elle vaut alors PARTOUT (M43.7).
  */
 export const createNoteSchema = z
   .object({
@@ -31,10 +31,31 @@ export const createNoteSchema = z
     name: z.string().trim().min(1, "Titre requis").max(120),
     content: z.string().trim().max(20_000).optional().nullable(),
   })
-  .refine((d) => Boolean(d.folderId) !== Boolean(d.activityId), {
-    message: "Une instruction se range dans un dossier ou dans une activité.",
+  .refine((d) => !(d.folderId && d.activityId), {
+    message:
+      "Une instruction se range dans un dossier ou dans une activité, pas les deux.",
     path: ["activityId"],
   });
+
+/**
+ * LES INSTRUCTIONS QUI VALENT PARTOUT (invariant 42) : celles qui n'ont ni
+ * dossier ni activité — et, tant qu'un compte a encore l'arbre de ses dossiers,
+ * celles de « Général », qui les portait. Un seul filtre pour tout ce qui les
+ * lit : la page de Relvo, la lecture, la fiche d'un sujet, la prise en main.
+ */
+export const INSTRUCTIONS_PARTOUT = {
+  kind: KnowledgeKind.note,
+  activityId: null,
+  OR: [{ folderId: null }, { folder: { is: { isDefault: true } } }],
+} satisfies Prisma.KnowledgeDocumentWhereInput;
+
+/** Les instructions qui valent partout, dans l'ordre où elles ont été écrites. */
+export function listerInstructionsPartout(db: TenantDb) {
+  return db.knowledgeDocument.findMany({
+    where: INSTRUCTIONS_PARTOUT,
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+}
 
 export const updateNoteSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),

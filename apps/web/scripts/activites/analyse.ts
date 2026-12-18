@@ -105,7 +105,7 @@ export function dossierDAnalyse(args: {
     const siennes = ecrits.filter((k) => k.dossier === d.id);
     if (!siennes.length) continue;
     lignes.push(
-      `### ${d.parDefaut ? "Général — vaut partout, ne passe pas" : chemin(d.id)}`,
+      `### ${d.parDefaut ? "Général — vaut partout, reste hors de tout dossier" : chemin(d.id)}`,
       "",
     );
     for (const k of siennes) {

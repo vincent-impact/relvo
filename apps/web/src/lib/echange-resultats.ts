@@ -128,11 +128,18 @@ export function gesteDeLaSortie(s: SortieOutil): GesteDeRelvo | null {
       return {
         phrase:
           s.geste === "créée"
-            ? `J’ai ajouté l’instruction « ${s.titre} » dans ${s.domaine}.`
+            ? s.partout
+              ? `J’ai ajouté l’instruction « ${s.titre} », qui vaut partout.`
+              : `J’ai ajouté l’instruction « ${s.titre} » dans ${s.domaine}.`
             : s.geste === "modifiée"
               ? `J’ai modifié l’instruction « ${s.titre} ».`
               : `J’ai retiré l’instruction « ${s.titre} ».`,
-        voir: s.folderId ? `/memoire/${s.folderId}` : null,
+        // Celle qui vaut partout se voit sur la page de Relvo (M43.7).
+        voir: s.folderId
+          ? `/memoire/${s.folderId}`
+          : s.partout && s.geste !== "supprimée"
+            ? "/relvo/instructions"
+            : null,
         annulation: s.annulation,
         compte:
           s.geste === "créée"

@@ -422,10 +422,11 @@ mot dit ce que le geste fait vraiment.
     Il est **facultatif** : « sans dossier » est un état normal, dans chaque activité.
 42. **Les instructions sont portées par l'activité.** Relvo lit celles de l'**activité
     concernée** et celles qui **valent partout** — jamais celles d'une autre activité. Celles
-    qui valent partout s'écrivent sur la page de Relvo, hors de toute activité ; le dossier
-    **« Général »**, qui les porte, est auto-créé, **purement documentaire**, **non
-    supprimable**, et ne contient **jamais** de sujet. Tant qu'un sujet n'a pas d'activité, ce
-    sont les instructions de la chaîne de ses dossiers qui tiennent ce rôle.
+    qui valent partout s'écrivent sur la page de Relvo et n'ont **ni dossier ni activité** :
+    c'est ce qui les fait valoir partout. Tant qu'un compte a l'arbre de ses dossiers, celles
+    de son dossier **« Général »** valent partout aussi — il est auto-créé, **purement
+    documentaire**, **non supprimable**, et ne contient **jamais** de sujet —, et ce sont les
+    instructions de la chaîne des dossiers d'un sujet qui tiennent le rôle de l'activité.
 43. L'**accueil est la page des tâches** : trois cases chiffrées — Aujourd'hui, À faire, En
     retard —, **une seule liste à la fois**. Chaque case compte ce que sa liste montre. Il ne
     porte rien d'autre : ce que Relvo a à dire passe par son bouton.

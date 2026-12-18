@@ -59,8 +59,8 @@ const releve: ReleveDuRangement = {
   taches: { total: 3, dossier: 0, boite: 1, contact: 0, defaut: 2 },
   contacts: { total: 9, sansActivite: 1 },
   dossiers: { gardes: 2, remontes: 1 },
+  instructionsPartout: 4,
   perdu: {
-    instructionsDeGeneral: 4,
     fichiersDeGeneral: 1,
     descriptions: 2,
     questions: 0,
@@ -95,7 +95,10 @@ describe("lignesDuReleve", () => {
       "Tâches sans sujet : 3 — 1 par leur boîte, 0 par leur contact, 2 PAR DÉFAUT",
     );
     expect(texte).toContain(
-      "Ce qui ne passe pas : 4 instruction(s) et 1 fichier(s) de « Général », 2 description(s) de dossier, 0 question(s) de Relvo",
+      "Ce qui vaut partout : 4 instruction(s) de « Général », gardée(s) hors de tout dossier",
+    );
+    expect(texte).toContain(
+      "Ce qui ne passe pas : 1 fichier(s) de « Général », 2 description(s) de dossier, 0 question(s) de Relvo",
     );
   });
 });

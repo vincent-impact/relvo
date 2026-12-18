@@ -1292,11 +1292,12 @@ model EventLog {
 model KnowledgeDocument {
   id               String           @id @default(uuid()) @db.Uuid
   accountId        String           @map("account_id") @db.Uuid
-  /// LE DOMICILE (M36.8) : un dossier, ou une activité — jamais les deux,
-  /// jamais aucun (vérification `knowledge_documents_un_domicile`). Les
-  /// instructions qui valent partout sont celles de « Général ». Dans le
-  /// modèle des activités, instructions et connaissances sont sur l'activité,
-  /// jamais sur un de ses dossiers (M36.13).
+  /// LE DOMICILE (M36.8, M43.7) : un dossier, une activité, ou AUCUN — jamais
+  /// les deux (vérification `knowledge_documents_un_domicile`). Sans domicile,
+  /// c'est une instruction qui VAUT PARTOUT (`…_partout_instruction`) ; tant
+  /// qu'un compte a l'arbre de ses dossiers, celles de « Général » valent
+  /// partout aussi. Dans le modèle des activités, instructions et
+  /// connaissances sont sur l'activité, jamais sur un de ses dossiers (M36.13).
   folderId         String?          @map("folder_id") @db.Uuid
   activityId       String?          @map("activity_id") @db.Uuid
   kind             KnowledgeKind

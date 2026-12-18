@@ -26,6 +26,7 @@ import {
   listTasks,
   loadSubjectSheet,
   resolveSubject,
+  PARTOUT,
   searchKnowledge,
   getMessageEnContexte,
   getMessagesDesignes,
@@ -250,8 +251,10 @@ export type SortieOutil =
       titre: string;
       /** Le dossier qui la porte, ou l'activité (M36.10). */
       domaine: string;
-      /** Nul quand c'est une activité qui la porte. */
+      /** Nul quand c'est une activité qui la porte, ou qu'elle vaut partout. */
       folderId: string | null;
+      /** Elle n'a ni dossier ni activité : elle vaut partout (M43.7). */
+      partout?: true;
       annulation: Annulation;
     }
   /** Les dossiers du compte, en ordre d'arbre, avec leur chemin (M23.7). */
@@ -385,6 +388,12 @@ const designationTache = {
 function erreur(e: unknown): SortieOutil {
   if (isDomainError(e)) return { type: "erreur", message: e.message };
   throw e;
+}
+
+/** Le dirigeant a dit qu'une instruction vaut partout, pas pour une activité. */
+function ditPartout(domaine: string | null): boolean {
+  const q = (domaine ?? "").trim().toLowerCase();
+  return q === "partout" || q === "général" || q === "general";
 }
 
 function introuvable(message: string): SortieOutil {
@@ -829,14 +838,16 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
         include,
         orderBy: { updatedAt: "desc" },
       }));
-    const domicile = n?.folder ?? n?.activity;
-    if (!n || !domicile) return null;
+    if (!n) return null;
+    // Sans dossier ni activité, elle vaut partout (M43.7).
+    const domicile = n.folder ?? n.activity;
     return {
       ...n,
       domicile: {
-        nom: domicile.name,
+        nom: domicile?.name ?? PARTOUT,
         folderId: n.folder?.id ?? null,
         activityId: n.folder ? null : (n.activity?.id ?? null),
+        partout: !domicile,
       },
     };
   }
@@ -2264,7 +2275,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     create_knowledge_note: tool({
       description: selon(
         "Écrit une instruction dans un dossier (la mémoire de Relvo), à la demande du dirigeant : une règle qu'il veut que tu appliques (« les devis au-dessus de 5 000 € passent par moi »). Dans un dossier du compte (son chemin ou son nom), sinon dans « Général » — une instruction donnée à un dossier vaut pour tout ce qu'il contient.",
-        "Écrit une instruction pour une ACTIVITÉ (la mémoire de Relvo), à la demande du dirigeant : une règle qu'il veut que tu appliques (« les devis au-dessus de 5 000 € passent par moi »). Elle vaut pour tout ce qui se range dans cette activité, et pour elle seule. `domaine` : le nom de l'activité ; null si le compte n'en a qu'une — à plusieurs, demande pour laquelle.",
+        "Écrit une instruction (la mémoire de Relvo), à la demande du dirigeant : une règle qu'il veut que tu appliques (« les devis au-dessus de 5 000 € passent par moi »). Pour une ACTIVITÉ, elle vaut pour tout ce qui s'y range, et pour elle seule : `domaine` est le nom de l'activité. S'il dit qu'elle vaut partout, pour tout, toujours : `domaine` est « partout ». Null si le compte n'a qu'une activité — à plusieurs, et s'il n'a dit ni l'une ni « partout », demande.",
       ),
       inputSchema: z.object({
         titre: z.string(),
@@ -2273,6 +2284,24 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
       }),
       execute: async (args): Promise<SortieOutil> => {
         try {
+          if (ctx.activites && ditPartout(args.domaine)) {
+            // Sans dossier ni activité : elle vaut partout (M43.7).
+            const n = await createNote(
+              db,
+              { name: args.titre.trim(), content: args.contenu.trim() },
+              CHAT,
+            );
+            ecrit();
+            return {
+              type: "note",
+              geste: "créée",
+              titre: n.name,
+              domaine: PARTOUT,
+              folderId: null,
+              partout: true,
+              annulation: { type: "note", id: n.id, a: a() },
+            };
+          }
           if (ctx.activites) {
             const r = await activiteDite(
               args.domaine,
@@ -2362,6 +2391,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             titre: apres.name,
             domaine: n.domicile.nom,
             folderId: n.domicile.folderId,
+            ...(n.domicile.partout ? { partout: true as const } : {}),
             annulation: { type: "note-modifiee", id: n.id, precedent, a: a() },
           };
         } catch (e) {

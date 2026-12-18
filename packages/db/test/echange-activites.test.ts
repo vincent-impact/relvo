@@ -171,6 +171,32 @@ describe("lire par activité", () => {
     ).toEqual(["Coaching"]);
   });
 
+  it("une instruction qui vaut partout se cherche aussi, et dit où elle vaut", async () => {
+    const c = await decor("ech-act-a2b@relvo.test");
+    const partout = await createNote(c.db, {
+      name: "Signature",
+      content: "Signer de mon prénom.",
+    });
+
+    expect(await searchKnowledge(c.db, { recherche: "prénom" })).toEqual([
+      {
+        id: partout.id,
+        genre: "instruction",
+        titre: "Signature",
+        domaine: "Partout",
+        folderId: null,
+        activityId: null,
+        active: true,
+        contenu: "Signer de mon prénom.",
+        etiquette: null,
+      },
+    ]);
+    // Dans une activité dite, seules les siennes.
+    expect(await searchKnowledge(c.db, { activityId: c.comptoir.id })).toEqual(
+      [],
+    );
+  });
+
   it("le compte se décrit par ses activités, dans leur ordre, avec leurs dossiers", async () => {
     const c = await decor("ech-act-a3@relvo.test");
     await createFolderInActivity(c.db, {

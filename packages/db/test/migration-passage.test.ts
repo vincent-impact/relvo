@@ -11,6 +11,7 @@ import {
   createTask,
   dernierInstantane,
   lireTitresDesSujets,
+  listerInstructionsPartout,
   migrerLeCompte,
   prisma,
   simulerLeRangement,
@@ -138,7 +139,7 @@ describe("simulerLeRangement", () => {
       contacts: 1,
     });
     expect(releve.dossiers).toEqual({ gardes: 1, remontes: 1 });
-    expect(releve.perdu.instructionsDeGeneral).toBe(1);
+    expect(releve.instructionsPartout).toBe(1);
     expect(await etat(c.account.id)).toEqual(avant);
     expect(await compteEstAPasser(c.db)).toBe(true);
   });
@@ -191,11 +192,16 @@ describe("migrerLeCompte", () => {
     expect(taches.get(c.tacheSeule.id)?.activityId).toBe(epinay.id);
 
     // L'instruction du dossier profond rejoint l'activité ; celle de
-    // « Général » est partie avec lui.
-    const instructions = await c.db.knowledgeDocument.findMany();
-    expect(instructions.map((k) => [k.id, k.activityId, k.folderId])).toEqual([
-      [c.conges.id, epinay.id, null],
-    ]);
+    // « Général » lui survit, hors de tout dossier : elle vaut partout.
+    const instructions = await c.db.knowledgeDocument.findMany({
+      orderBy: { name: "asc" },
+    });
+    expect(instructions.map((k) => [k.name, k.activityId, k.folderId])).toEqual(
+      [
+        [c.conges.name, epinay.id, null],
+        [c.partout.name, null, null],
+      ],
+    );
 
     // La boîte sert l'activité de ses sujets ; le contact, celle de son dossier.
     expect(
@@ -227,13 +233,27 @@ describe("migrerLeCompte", () => {
     expect(bilan).toMatchObject({ dejaPasse: false, instantaneId: garde?.id });
     expect(garde?.appliedAt).toBeInstanceOf(Date);
     expect(garde?.ajustements).toEqual({ noms: { Épinay: "Tasty" } });
-    // L'instruction de « Général » ne vit plus qu'ici.
+    // L'instruction de « Général » lui survit : sans dossier ni activité,
+    // elle vaut partout — et l'instantané la garde telle qu'elle était.
+    expect(
+      await c.db.knowledgeDocument.findFirst({
+        where: { id: c.partout.id },
+        select: { folderId: true, activityId: true, content: true },
+      }),
+    ).toEqual({
+      folderId: null,
+      activityId: null,
+      content: "Le froid presse toujours.",
+    });
+    expect((await listerInstructionsPartout(c.db)).map((k) => k.id)).toEqual([
+      c.partout.id,
+    ]);
     expect(
       garde?.instantane.connaissances.find((k) => k.id === c.partout.id)
         ?.contenu,
     ).toBe("Le froid presse toujours.");
     expect(garde?.bilan).toMatchObject({
-      releve: { perdu: { instructionsDeGeneral: 1 } },
+      releve: { instructionsPartout: 1 },
       rattrapes: { sujets: 0, taches: 0 },
     });
 

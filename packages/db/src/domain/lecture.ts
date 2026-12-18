@@ -60,8 +60,8 @@ export type LectureAccountProjection = {
   domaines: { nom: string; description: string | null }[];
   /**
    * Les instructions que le dirigeant a écrites pour tout son compte — les
-   * notes LUES de « Général », par nom. Elles précisent ce qui mérite d'être
-   * suivi (M31.6).
+   * notes LUES qui valent partout (sans domicile, ou de « Général »), par nom.
+   * Elles précisent ce qui mérite d'être suivi (M31.6).
    */
   instructionsGenerales: { titre: string; contenu: string }[];
   /**
@@ -110,7 +110,13 @@ export async function getLectureAccount(
       where: {
         kind: KnowledgeKind.note,
         absorptionStatus: AbsorptionStatus.read,
-        folder: { isActive: true, activityId: null },
+        activityId: null,
+        // Celles d'un dossier de l'ancien arbre, et celles qui n'ont aucun
+        // domicile : elles valent partout (M43.7).
+        OR: [
+          { folderId: null },
+          { folder: { is: { isActive: true, activityId: null } } },
+        ],
       },
       select: {
         name: true,
@@ -134,7 +140,7 @@ export async function getLectureAccount(
       description: description.get(f.id) ?? null,
     })),
     instructionsGenerales: instructions
-      .filter((i) => i.folder?.isDefault)
+      .filter((i) => i.folderId === null || i.folder?.isDefault)
       .map((i) => ({ titre: i.name, contenu: i.content ?? "" })),
     instructionsDossiers: arbre.flatMap((f) =>
       instructions

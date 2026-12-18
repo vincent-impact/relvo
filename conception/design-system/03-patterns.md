@@ -247,6 +247,15 @@ d'abord ses résultats** : une carte de verre en tête, « Ce qui en est sorti �
 chose faite — la coche, ce qui a changé, une pilule « Voir » —, puis le fil. Sans résultat, pas
 de carte.
 
+**Les instructions sont une liste de phrases** : une phrase dit ce qu'elles sont, puis la ligne
+« Ajouter une instruction », en pointillé, puis **une ligne de verre par instruction** — ce
+qu'elle dit, et un crayon au trait. Rien n'y porte le signe de Relvo : c'est le
+dirigeant qui écrit. Le crayon, comme l'ajout, ouvre **une feuille à un seul champ** — une
+instruction est une phrase, elle n'a pas de titre à remplir. La même feuille porte
+l'interrupteur « Relvo l'applique » et, en pied, « Supprimer cette instruction », confirmé ;
+désactivée, la ligne s'éteint et le dit d'une puce. C'est la liste des instructions d'une
+activité : seul change l'endroit où elles valent.
+
 ## La première connexion : le ciel plein, puis le bloc de Relvo
 
 Un compte qui n'a jamais vu les diapositives ne voit pas le cadre : le groupe `(app)` l'envoie

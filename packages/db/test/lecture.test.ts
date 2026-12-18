@@ -82,7 +82,7 @@ describe("getLectureAccount", () => {
     expect(await getLectureAccount(db, account.id)).toEqual(compte);
   });
 
-  it("rend les instructions écrites pour tout le compte : les notes de « Général », par nom", async () => {
+  it("rend les instructions écrites pour tout le compte : celles qui n'ont aucun domicile et celles de « Général », par nom", async () => {
     const { account, db } = await makeAccount("lecture-regles@relvo.test");
     const general = await prisma.folder.findFirstOrThrow({
       where: { accountId: account.id, isDefault: true },
@@ -98,6 +98,11 @@ describe("getLectureAccount", () => {
       name: "Franchises",
       content: "Toute demande d'un franchisé mérite un sujet.",
     });
+    // Sans dossier ni activité, elle vaut partout (M43.7).
+    await createNote(db, {
+      name: "Signature",
+      content: "Signer de mon prénom.",
+    });
     // L'instruction d'un dossier n'est pas une instruction de tout le compte.
     await createNote(db, {
       folderId: fournisseurs.id,
@@ -110,6 +115,7 @@ describe("getLectureAccount", () => {
         titre: "Franchises",
         contenu: "Toute demande d'un franchisé mérite un sujet.",
       },
+      { titre: "Signature", contenu: "Signer de mon prénom." },
       {
         titre: "Urgences",
         contenu: "Une panne de froid est toujours urgente.",

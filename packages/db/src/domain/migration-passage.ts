@@ -1,5 +1,5 @@
 import type { Prisma } from "../generated/prisma/client";
-import { Actor } from "../generated/prisma/enums";
+import { Actor, KnowledgeKind } from "../generated/prisma/enums";
 import { prisma } from "../index";
 import type { TenantDb, Tx } from "../tenant";
 import { DomainError } from "./errors";
@@ -164,6 +164,15 @@ export async function migrerLeCompte(
         }
       }
 
+      // Les instructions de « Général » lui survivent : hors de tout dossier,
+      // elles valent partout (M43.7).
+      for (const lot of lots(plan.instructionsPartout)) {
+        await tx.knowledgeDocument.updateMany({
+          where: { id: { in: lot }, kind: KnowledgeKind.note },
+          data: { folderId: null },
+        });
+      }
+
       // ── 3. Ce que portait un dossier absorbé remonte dans celui qui reste ──
       const cibleDe = new Map<string, string>();
       for (const d of plan.dossiers) {
@@ -226,8 +235,8 @@ export async function migrerLeCompte(
           data: { parentId: null, activityId: activite(d.activite), slug },
         });
       }
-      // Enfin les dossiers principaux devenus activités, et « Général » — ses
-      // instructions partent avec lui.
+      // Enfin les dossiers principaux devenus activités, et « Général » — ce
+      // qu'on y avait déposé part avec lui ; ses instructions sont déjà sorties.
       for (const id of principaux) {
         await tx.folder.deleteMany({ where: { id } });
       }
