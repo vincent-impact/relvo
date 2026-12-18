@@ -280,3 +280,69 @@ export function coutDIgnorer(
       : `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
   return `Les sujets ${liste} ne recevront plus ses messages. ${fin}`;
 }
+
+// LES ÉTATS VIDES (M41.7, planches `C-Vide`, `C-Vide-Filtre`).
+
+/** Ce qu'une liste vide dit : son état, puis ce qu'il faut en attendre. */
+export type ListeVideDeConversations = {
+  /** Ce dont on parle — il choisit le pictogramme. */
+  genre: "filtre" | AffichageDeConversations | "tout";
+  titre: string;
+  detail: string;
+  /** Où aller pour que la liste se remplisse. */
+  lien?: { href: string; mot: string };
+};
+
+/**
+ * « Rien à traiter » — le travail est fait — n'est pas « aucune ne
+ * correspond » — un filtre de trop —, ni « aucune conversation » — rien n'est
+ * encore arrivé. Confondre ferait croire à une perte le jour où la réception
+ * tombe en panne. Dès qu'on tape ou qu'un filtre autre qu'« Afficher » est
+ * posé, c'est lui qu'on invite à retirer ; sinon la liste dit son état, et les
+ * ignorées apprennent le geste qui les remplit.
+ */
+export function listeVide(
+  regard: RegardSurConversations,
+  { boiteReliee }: { boiteReliee: boolean },
+): ListeVideDeConversations {
+  const { afficher } = regard.filtres;
+  if (
+    listeRestreinte({
+      ...regard,
+      filtres: { ...regard.filtres, afficher: null },
+    })
+  ) {
+    return {
+      genre: "filtre",
+      titre: "Aucune conversation ne correspond.",
+      detail: "Retirez un filtre pour en voir davantage.",
+    };
+  }
+  if (afficher === "a-traiter") {
+    return {
+      genre: "a-traiter",
+      titre: "Rien à traiter.",
+      detail: "Relvo vous prévient dès qu'un message demande quelque chose.",
+    };
+  }
+  if (afficher === "ignorees") {
+    return {
+      genre: "ignorees",
+      titre: "Aucune conversation ignorée.",
+      detail: "Glissez une conversation vers la gauche pour l'ignorer.",
+    };
+  }
+  if (!boiteReliee) {
+    return {
+      genre: "tout",
+      titre: "Aucune conversation.",
+      detail: "Elles arrivent avec votre courrier : reliez une boîte.",
+      lien: { href: "/canaux", mot: "Relier une boîte" },
+    };
+  }
+  return {
+    genre: "tout",
+    titre: "Aucune conversation.",
+    detail: "Elles apparaissent ici dès qu'un message arrive.",
+  };
+}

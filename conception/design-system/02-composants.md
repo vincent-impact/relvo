@@ -117,7 +117,9 @@ Aujourd'hui · À faire · En retard, où « En retard » s'écrit en rouge dès
 regarder — jamais une illustration. Sur la page Sujets, les deux phrases se centrent sous le
 pictogramme de la case, dans un disque : le même pictogramme, pour dire de quelle liste on
 parle ; les terminés et la corbeille y apprennent le balayage qui les remplit, et sans boîte
-reliée la liste des sujets en cours mène à en relier une. « À faire » et « En retard » disent d'abord, en petit, ce
+reliée la liste des sujets en cours mène à en relier une. La page Conversations fait de même :
+« Rien à traiter » sous une coche, « Aucune conversation ne correspond » sous les traits du
+filtre — un filtre de trop passe avant tout autre état. « À faire » et « En retard » disent d'abord, en petit, ce
 qu'elles montrent et dans quel ordre (`ListeAFaire`, `ListeEnRetard`) ; une longue liste
 montre ses premières tâches, puis un lien « N autres tâches… » qui la déplie.
 

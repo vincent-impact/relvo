@@ -9,6 +9,7 @@ import {
   criteresDe,
   filtresPoses,
   listeRestreinte,
+  listeVide,
   motDeNature,
   phraseDuCompte,
   regardDemande,
@@ -284,5 +285,53 @@ describe("ce que coûte d'ignorer une conversation (M41.6)", () => {
     expect(
       coutDIgnorer(sujets("Bail", "Enseigne", "Travaux", "Devis", "RIB")),
     ).toContain("et 2 autres ne recevront plus");
+  });
+});
+
+describe("ce qu'une liste vide dit (M41.7)", () => {
+  const vide = (
+    demande: Parameters<typeof regardDemande>[0],
+    boiteReliee = true,
+  ) => listeVide(regardDemande(demande, BOITES), { boiteReliee });
+
+  it("rien à traiter : le travail est fait, Relvo préviendra", () => {
+    expect(vide({ filtre: "a-traiter" })).toEqual({
+      genre: "a-traiter",
+      titre: "Rien à traiter.",
+      detail: "Relvo vous prévient dès qu'un message demande quelque chose.",
+    });
+  });
+
+  it("un filtre ou une recherche de trop : on invite à le retirer, quoi qu'on affiche", () => {
+    const attendu = {
+      genre: "filtre",
+      titre: "Aucune conversation ne correspond.",
+      detail: "Retirez un filtre pour en voir davantage.",
+    };
+    expect(vide({ boite: "b-rh", nature: "publicite" })).toEqual(attendu);
+    expect(vide({ filtre: "a-traiter", sujet: "avec" })).toEqual(attendu);
+    expect(vide({ filtre: "ignorees", q: "nim" })).toEqual(attendu);
+  });
+
+  it("aucune ignorée : la liste apprend le geste qui la remplit", () => {
+    expect(vide({ filtre: "ignorees" })).toEqual({
+      genre: "ignorees",
+      titre: "Aucune conversation ignorée.",
+      detail: "Glissez une conversation vers la gauche pour l'ignorer.",
+    });
+  });
+
+  it("rien du tout : les conversations arrivent avec le courrier — sans boîte, on mène à en relier une", () => {
+    expect(vide({})).toEqual({
+      genre: "tout",
+      titre: "Aucune conversation.",
+      detail: "Elles apparaissent ici dès qu'un message arrive.",
+    });
+    expect(vide({}, false)).toEqual({
+      genre: "tout",
+      titre: "Aucune conversation.",
+      detail: "Elles arrivent avec votre courrier : reliez une boîte.",
+      lien: { href: "/canaux", mot: "Relier une boîte" },
+    });
   });
 });

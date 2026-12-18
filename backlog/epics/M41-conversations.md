@@ -25,7 +25,7 @@ puces à la couleur de l'activité.
 | M41.4 | **Les filtres** : Afficher (Tout, À traiter, Ignorées), **Boîte**, Nature, Sujet ; posés, ils s'affichent sous la recherche | `C-Filtres`, `C-Filtre-Actif`, `C-A-Traiter`, `C-Ignorees` | 🟡 sur la branche — `conversations/filtres-de-conversations.tsx` : Boîte, Nature, Sujet, posés en pastilles, comptés sur le bouton ; règles dans `lib/conversations.ts` ; les puces d'une feuille de filtres sont communes (`shared/recherche.tsx`). « Afficher » y entre avec M41.1, quand les cases disparaissent |
 | M41.5 | **Le filtre par boîte** : par adresse reliée, plus seulement par canal | Une conversation se retrouve par l'adresse où elle est arrivée | 🟡 sur la branche — dans le domaine : `listConversationItems({ boite })` lit les messages (`parBoite`), `listBoitesDeConversations` donne ce par quoi l'on filtre ; la règle est dans `04 §8` ; la feuille des filtres s'en sert (M41.4) |
 | M41.6 | **Les gestes** : ignorer (confirmation si un sujet s'en nourrit), classer, réactiver une ignorée ; annulables | `C-Geste-*` | 🟡 sur la branche — `conversations/conversation-list.tsx` : gris pour ignorer, violet pour classer et réactiver ; la confirmation est la feuille du bas commune, et sa phrase nomme les sujets (`coutDIgnorer`, `lib/conversations.ts`) ; le bandeau dit le geste, à qui, et l'annule par le geste inverse |
-| M41.7 | **Les états vides** : aucun résultat, rien à traiter | `C-Vide`, `C-Vide-Filtre` | ⬜ |
+| M41.7 | **Les états vides** : aucun résultat, rien à traiter | `C-Vide`, `C-Vide-Filtre` | 🟡 sur la branche — la carte commune (`ListeVide`) sous le pictogramme de ce dont on parle ; les phrases ont leur règle (`listeVide`, `lib/conversations.ts`), tenue par `conversations-page.test.ts` |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -75,5 +75,10 @@ puces à la couleur de l'activité.
 - **Au-delà de trois sujets, la confirmation compte les autres** (M41.6) : « … et 2 autres » ;
   la planche n'en montre qu'un.
 - **« Classer » ne s'annule pas** (M41.6) : il mène à l'onglet Sujets, il ne change rien.
+- **Deux états vides de plus que les planches** (M41.7) : aucune conversation ignorée — la liste
+  apprend le geste, comme la corbeille des sujets — et aucune conversation du tout — sans boîte
+  reliée, elle mène à en relier une, à la place du bloc de Relvo d'avant.
+- **Un filtre de trop passe avant « Rien à traiter »** (M41.7) : dès qu'un autre filtre ou une
+  recherche restreint la liste, c'est lui qu'on invite à retirer.
 - **Un token de plus** (M41.2) : `--vous-fond` / `--vous-texte`, le bleu de « Ignorée par vous »,
   que le nouveau rendu n'avait pas.

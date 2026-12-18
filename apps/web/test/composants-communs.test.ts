@@ -361,6 +361,15 @@ describe("la feuille du bas", () => {
     expect(liste).toMatch(/\(\) => ignoreConversationAction\(data\.id\),/);
   });
 
+  it("une liste de conversations vide dit son état dans la carte commune", () => {
+    const liste = lire("src/components/conversations/conversation-list.tsx");
+    expect(liste).toContain("<ListeVide");
+    expect(liste).toContain("listeVide(regard, { boiteReliee })");
+    expect(liste).toContain("picto={PICTO_DU_VIDE[vide.genre]}");
+    // plus de bloc de Relvo ni de phrases à elle
+    expect(liste).not.toContain("RelvoBlock");
+  });
+
   it("la recherche est la même sur la page Sujets et sur la page Conversations", () => {
     const sujets = lire("src/components/feed/feed-view.tsx");
     const conversations = lire(

@@ -2,8 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { Eye, EyeSlash, FolderOpen } from "@/components/shared/picto";
+import { ListFilter, Loader2 } from "lucide-react";
+import { ListeVide } from "@/components/shared/liste-vide";
+import {
+  Chat,
+  CheckCircle,
+  Eye,
+  EyeSlash,
+  FolderOpen,
+} from "@/components/shared/picto";
 import { toast } from "sonner";
 import { phraseDuRetour } from "@/lib/trou";
 import {
@@ -11,18 +18,13 @@ import {
   loadConversationsAction,
   reactivateConversationAction,
 } from "@/server/actions/conversations";
-import {
-  RELVO_LINK,
-  RelvoBlock,
-  RelvoSentence,
-} from "@/components/shared/relvo-block";
 import { SwipeRow } from "@/components/shared/swipe-row";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import type { ConversationRowData } from "@/lib/conversation-row";
 import {
   type RegardSurConversations,
   coutDIgnorer,
-  listeRestreinte,
+  listeVide,
   phraseDuCompte,
 } from "@/lib/conversations";
 import { cn } from "@/lib/utils";
@@ -46,27 +48,12 @@ import { LigneDeConversation } from "@/components/conversations/ligne-de-convers
 // Classer : il ouvre la conversation sur son onglet Sujets, le seul endroit où
 // l'on affecte.
 
-// Vides HONNÊTES : « rien à traiter » (le travail est fait) n'est pas « aucune
-// conversation » (il n'y a rien du tout), ni « aucune ne correspond » (un
-// filtre de trop). Confondre ferait croire à une perte de données le jour où
-// l'ingestion tombe en panne.
-const EMPTY = {
-  tout: {
-    title: "Aucune conversation",
-    hint: "Vos échanges apparaîtront ici dès leur arrivée.",
-  },
-  "a-traiter": {
-    title: "Rien à traiter",
-    hint: "Aucune conversation ne porte de tâche à faire.",
-  },
-  ignorees: {
-    title: "Aucune conversation ignorée",
-    hint: "Les sources que vous faites taire s'accumulent ici, et se réactivent d'un geste.",
-  },
-  filtre: {
-    title: "Aucune conversation ne correspond",
-    hint: "Retirez un filtre pour en voir davantage.",
-  },
+// Une liste vide dit son état sous son pictogramme (M41.7, `listeVide`).
+const PICTO_DU_VIDE = {
+  filtre: ListFilter,
+  "a-traiter": CheckCircle,
+  ignorees: EyeSlash,
+  tout: Chat,
 } as const;
 
 function ConversationRow({
@@ -227,7 +214,7 @@ export function ConversationList({
   total,
   initialItems,
   initialCursor,
-  noneAtAll = false,
+  boiteReliee,
 }: {
   /** Ce qu'on regarde : le défilement charge la suite de la même liste. */
   regard: RegardSurConversations;
@@ -235,8 +222,8 @@ export function ConversationList({
   total: number;
   initialItems: ConversationRowData[];
   initialCursor: string | null;
-  /** Le compte n'a AUCUNE conversation : rien n'est encore arrivé (compte neuf). */
-  noneAtAll?: boolean;
+  /** Une boîte est reliée : sinon la liste vide mène à en relier une. */
+  boiteReliee: boolean;
 }) {
   const { afficher } = regard.filtres;
   const [items, setItems] = useState(initialItems);
@@ -305,36 +292,27 @@ export function ConversationList({
     return () => obs.disconnect();
   }, [cursor, loadMore]);
 
-  // Un seul filtre — « Afficher » — et rien de tapé : la liste dit son état.
-  // Tout autre regard qui ne trouve rien est un filtre de trop.
-  const autreFiltre = listeRestreinte({
-    ...regard,
-    filtres: { ...regard.filtres, afficher: null },
-  });
-  const empty = EMPTY[autreFiltre ? "filtre" : (afficher ?? "tout")];
+  const vide = listeVide(regard, { boiteReliee });
   const compte = phraseDuCompte(total, afficher);
 
   return (
     <div>
-      {visibles.length === 0 && noneAtAll ? (
-        // Rien n'est jamais arrivé : Relvo guide vers la première boîte, dans
-        // son bloc — « Rien à traiter » laisserait croire que le travail est fait.
-        <RelvoBlock className="mx-4 mt-3">
-          <RelvoSentence>
-            Je n’ai encore reçu aucun message. Reliez la boîte où arrivent vos
-            fournisseurs et vos clients : je lis le courrier des dernières
-            semaines et vos conversations apparaissent ici.
-          </RelvoSentence>
-          <Link href="/canaux" className={RELVO_LINK}>
-            → Relier ma boîte e-mail
-          </Link>
-        </RelvoBlock>
-      ) : visibles.length === 0 ? (
-        <div className="px-[22px] py-12 text-center">
-          <p className="text-[14.5px] font-medium text-noir">{empty.title}</p>
-          <p className="mt-1.5 text-[14px] font-light text-gris">
-            {empty.hint}
-          </p>
+      {visibles.length === 0 ? (
+        <div className="px-4 pt-[18px]">
+          <ListeVide
+            picto={PICTO_DU_VIDE[vide.genre]}
+            titre={vide.titre}
+            detail={vide.detail}
+          >
+            {vide.lien ? (
+              <Link
+                href={vide.lien.href}
+                className="-my-1 flex h-11 items-center text-[14px] font-bold text-relvo-texte"
+              >
+                {vide.lien.mot}
+              </Link>
+            ) : null}
+          </ListeVide>
         </div>
       ) : (
         <>
@@ -362,7 +340,7 @@ export function ConversationList({
       {cursor ? (
         <div
           ref={sentinelRef}
-          className="flex items-center justify-center py-5 text-(--text-tertiary)"
+          className="flex items-center justify-center py-5 text-discret"
         >
           {loading ? (
             <Loader2 className="size-5 animate-spin" strokeWidth={2} />

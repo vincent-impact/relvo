@@ -28,8 +28,12 @@
 > pastilles d'activité (M39.2), les trois cases (M39.3), la ligne d'un sujet (M39.4), la
 > recherche et les filtres (M39.5), les gestes sur « En cours » (M39.6), les terminés (M39.7),
 > la corbeille à trente jours (M39.8), « Nouveau sujet » (M39.9), les états vides (M39.10) ;
-> ses choix sont validés par le dirigeant (`ecarts`). **M40, la fiche d'un sujet, est la
-> suivante.** Le journal ci-dessous dit chaque
+> ses choix sont validés par le dirigeant (`ecarts`). **M40, la fiche d'un sujet, est
+> construite** (M40.1 à M40.9), ses choix validés par le dirigeant (`ecarts`). **M41,
+> Conversations, est construite** : la ligne (M41.2), le filtre par boîte (M41.5), la feuille
+> des filtres (M41.4), la recherche (M41.3), la liste unique (M41.1), les gestes (M41.6), les
+> états vides (M41.7) ; **ses choix de construction attendent la validation du dirigeant**.
+> **M42, la page d'une conversation, est la suivante.** Le journal ci-dessous dit chaque
 > item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
@@ -789,4 +793,17 @@ s'ouvre que si un sujet en cours se nourrit de la conversation, et sa phrase le 
 inverse ; la ligne n'est que masquée le temps du geste, et revient à sa place s'il est annulé ou
 n'aboutit pas. Vérifié à l'écran : ignorer et annuler, la feuille et « Garder la conversation »,
 classer, réactiver et annuler.
+
+### 2026-12-18 — M41.7 : les états vides, et M41 construite
+
+Une liste de conversations vide se dit dans la carte commune (`ListeVide`), sous le pictogramme
+de ce dont on parle ; ses phrases ont leur règle (`listeVide`, `lib/conversations.ts`) : un
+filtre ou une recherche de trop invite à le retirer, quoi qu'on affiche ; « Rien à traiter »
+dit que Relvo préviendra ; les ignorées apprennent le geste ; et sans boîte reliée la liste
+mène à en relier une — le bloc de Relvo qui le disait part. La liste ne lit plus aucun token
+de l'ancien rendu : le cliquet recule d'un fichier. Vérifié à l'écran : « Aucune conversation
+ne correspond » sous deux puis trois filtres ; « Rien à traiter » ne se voit pas sur la
+démonstration, qui a des tâches ouvertes — c'est la même carte, tenue par son test.
+
+M41 est construite sur la branche ; ses choix de construction sont dans l'épique, à valider.
 

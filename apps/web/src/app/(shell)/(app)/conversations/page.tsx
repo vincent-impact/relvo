@@ -45,20 +45,17 @@ import { getTenantDb } from "@/server/auth-context";
 async function List({
   regard,
   total,
+  boiteReliee,
 }: {
   regard: RegardSurConversations;
   total: number;
+  boiteReliee: boolean;
 }) {
   const db = await getTenantDb();
   const page = await listConversationItems(db, {
     ...criteresDe(regard),
     limit: CONVERSATIONS_PAGE_SIZE,
   });
-  // « Rien à traiter » (le travail est fait) n'est pas « aucune conversation »
-  // (rien n'est encore arrivé : un compte neuf, sans boîte reliée). Le second
-  // cas se guide, dans la voix de Relvo, vers Canaux.
-  const noneAtAll =
-    page.items.length === 0 && (await db.conversation.count()) === 0;
   return (
     <div className="apparait">
       <ConversationList
@@ -70,7 +67,7 @@ async function List({
         total={total}
         initialItems={page.items.map(toConversationRowData)}
         initialCursor={page.nextCursor}
-        noneAtAll={noneAtAll}
+        boiteReliee={boiteReliee}
       />
     </div>
   );
@@ -179,7 +176,12 @@ export default async function ConversationsPage({
       />
 
       <Suspense fallback={<ConversationsSquelette />}>
-        <List regard={regard} total={total} />
+        <List
+          regard={regard}
+          total={total}
+          // Ce par quoi l'on filtre dit aussi qu'une boîte est reliée.
+          boiteReliee={boites.length > 0}
+        />
       </Suspense>
     </Screen>
   );
