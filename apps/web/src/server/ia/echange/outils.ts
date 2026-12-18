@@ -133,6 +133,10 @@ export type ConversationLigne = {
   nonLus: number;
   /** Les sujets en cours dans ce fil. */
   sujets: string[];
+  /** Sa boîte, en court : « WhatsApp », « rh@ ». */
+  boite?: string;
+  /** Avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
+  genre?: "personne" | "groupe" | "fil";
 };
 
 export type SortieOutil =
@@ -1251,6 +1255,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               apercu: c.preview,
               nonLus: c.unreadCount,
               sujets: c.sujets.map((s) => s.title),
+              boite: c.boite,
+              genre: c.genre,
             })),
           };
         } catch (e) {

@@ -267,6 +267,11 @@ export type MessageTrouve = {
    * avait des mots. Vide : le message remonte par la personne, pas par le texte.
    */
   motsPortes?: string[];
+  /**
+   * Les pièces jointes, par leur nom — posé seulement sur un message que Relvo
+   * DÉSIGNE (`getMessagesDesignes`) : sa carte les nomme, elle ne les ouvre pas.
+   */
+  pieces?: string[];
 };
 
 /** Messages rendus au plus par une recherche de l'échange. */
@@ -274,6 +279,8 @@ export const SEARCH_MESSAGES_MAX = 20;
 /** Mots d'une recherche pris en compte, au plus. */
 const SEARCH_MESSAGES_MOTS = 12;
 const EXTRAIT_MAX = 240;
+/** Pièces jointes qu'un message désigné nomme, au plus. */
+const PIECES_NOMMEES_MAX = 3;
 
 /**
  * Une PERSONNE que le dirigeant nomme (R19, 05 §11.6) : un contact de
@@ -1011,12 +1018,26 @@ export async function getMessagesDesignes(
   if (uniques.length === 0) return [];
   const rows = await db.message.findMany({
     where: { id: { in: uniques } },
-    select: MESSAGE_TROUVE_SELECT,
+    select: {
+      ...MESSAGE_TROUVE_SELECT,
+      attachments: {
+        select: { name: true },
+        orderBy: { createdAt: "asc" },
+        take: PIECES_NOMMEES_MAX,
+      },
+    },
   });
   const parId = new Map(rows.map((r) => [r.id, r]));
   return uniques.flatMap((id) => {
     const m = parId.get(id);
-    return m ? [versMessageTrouve(m, EXTRAIT_MAX)] : [];
+    if (!m) return [];
+    const pieces = m.attachments.map((a) => a.name);
+    return [
+      {
+        ...versMessageTrouve(m, EXTRAIT_MAX),
+        ...(pieces.length > 0 ? { pieces } : {}),
+      },
+    ];
   });
 }
 

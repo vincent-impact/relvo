@@ -346,7 +346,7 @@ describe("l'historique est tenu côté serveur (M43.3)", () => {
     const action = lire("src/server/actions/relvo.ts");
     expect(action).toContain("await noterAnnulation(");
     const fil = lire("src/components/relvo-chat/relvo-fil.tsx");
-    expect(fil).toContain("echange.annules.has(appel)");
-    expect(fil).toContain("{ echangeId: echange.id, appel }");
+    expect(fil).toContain(".filter((id) => echange.annules.has(id))");
+    expect(fil).toContain("{ echangeId: echange.id, appel: appel.toolCallId }");
   });
 });

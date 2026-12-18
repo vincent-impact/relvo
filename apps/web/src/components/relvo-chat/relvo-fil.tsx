@@ -1,20 +1,32 @@
 "use client";
 
-import { createContext, useContext, useState, useTransition } from "react";
+import {
+  Fragment,
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getToolName, isToolUIPart, type UIMessagePart } from "ai";
 import { toast } from "sonner";
-import type { ConnaissanceTrouvee, MessageTrouve } from "@relvo/db";
+import type { ConnaissanceTrouvee } from "@relvo/db";
+import { LigneDeConversation } from "@/components/conversations/ligne-de-conversation";
+import { LectureVivante } from "@/components/relvo-chat/lecture-vivante";
+import { MessagesRetrouves } from "@/components/relvo-chat/message-retrouve";
 import {
+  BlocDAction,
   BulleDuDirigeant,
+  CarteDeLignes,
+  Discret,
+  EnTrainDe,
   Phrase,
   PILULE,
-  Respire,
   TourDeRelvo as Tour,
 } from "@/components/relvo-chat/tour";
-import { RELVO_LINK } from "@/components/shared/relvo-block";
-import { LectureVivante } from "@/components/relvo-chat/lecture-vivante";
+import { User } from "@/components/shared/picto";
 import {
   ListeDeSujets,
   SubjectRow,
@@ -26,49 +38,76 @@ import {
   type TaskItemData,
 } from "@/components/subject/task-item";
 import type {
+  ContactLigne,
   ConversationLigne,
+  DossierLigne,
   OutilsRelvoUI,
   RelvoUIMessage,
   SortieOutil,
-  DossierLigne,
 } from "@/server/ia/echange/outils";
-import { annulable, type Annulation } from "@/lib/relvo-annulation";
+import { initialsFor } from "@/lib/display";
 import { motDeLEfface } from "@/lib/echange-epuration";
 import { phraseArret, phraseErreur } from "@/lib/echange-erreurs";
+import {
+  blocsDuTour,
+  ligneDeConversation,
+  motDesRecherches,
+  objetsDesGestes,
+  phraseEnCours,
+  titresConnus,
+} from "@/lib/echange-fil";
+import { gesteDeLaSortie } from "@/lib/echange-resultats";
+import { annulable } from "@/lib/relvo-annulation";
 import { annulerGesteAction } from "@/server/actions/relvo";
 import { cn } from "@/lib/utils";
 
-// Le FIL de l'échange avec Relvo (M10.9, M10.10, M10.14) — ce que le dirigeant lit.
+// Le FIL de l'échange avec Relvo (M10.9, M10.10, M10.14, M43.5) — ce que le
+// dirigeant lit.
 //
 // Un tour du dirigeant est une bulle violette, à droite ; un tour de Relvo se
-// lit À NU sur le fond de la page (M43.1, planche `R-Fil`) : son étiquette — le
-// signe et « Relvo » —, puis son texte qui arrive en flux, et chaque outil
-// appelé rendu à sa place : d'abord « je regarde… », puis le résultat avec
-// les composants des écrans — un sujet est une ligne de sujet, une tâche
-// une ligne de tâche (01 §11 « Relvo rend les mêmes composants que
-// l'interface », invariant 31). Jamais une liste à puces pour ce que le produit
-// sait rendre. Une action faite est une phrase signée ✦ avec [Voir] et
-// [Annuler] (05 §11.6) : « Annuler » défait par la même fonction du domaine
-// que l'écran (`defaireGeste`), et reste actif quelques minutes — au-delà, le
-// geste se défait par les écrans habituels.
+// lit À NU sur le fond de la page (planche `R-Fil`) : son étiquette — le signe
+// et « Relvo » —, puis son texte qui arrive en flux, et chaque outil appelé
+// rendu à sa place : d'abord ce qu'il est en train de faire, sous un anneau,
+// puis le résultat avec les composants des écrans — un sujet est une ligne de
+// sujet, une tâche une ligne de tâche, une conversation sa ligne (01 §11
+// « Relvo rend les mêmes composants que l'interface », invariant 31). Jamais
+// une liste à puces pour ce que le produit sait rendre.
 //
-// EXCEPTION, la recherche de messages (R19) : ce que Relvo trouve en cherchant
-// est sa matière, pas sa réponse. Une recherche — ou plusieurs de suite — tient
-// en UNE ligne grise ; seuls les messages qu'il DÉSIGNE (`show_messages`) se
-// rendent en cartes. Sinon chaque tentative s'étale à l'écran avant la phrase.
+// CE QUE RELVO A FAIT (planche `R-Action`) tient dans un bloc violet cerné : la
+// coche, la phrase du geste — la même qu'en tête d'un échange relu
+// (`gesteDeLaSortie`) —, et dessous « Voir » et « Annuler » en pilules.
+// « Annuler » défait par la même fonction du domaine que l'écran
+// (`defaireGeste`) et n'est là que tant qu'il peut servir : quelques minutes —
+// au-delà, le geste se défait par les écrans habituels. Ce que ses gestes ont
+// touché se montre sous leurs blocs, une fois.
 //
-// Un tour n'est pas une carte : ce que Relvo montre — des tâches, des sujets —
-// se pose sur le fond, en lignes de verre, comme sur leur page.
+// LA RECHERCHE DE MESSAGES (R19, planche `R-Messages`) : ce que Relvo trouve en
+// cherchant est sa matière, pas sa réponse. Ses recherches qui se suivent se
+// comptent en UNE ligne grise ; seuls les messages qu'il DÉSIGNE
+// (`show_messages`) se rendent en cartes.
+//
+// Un tour n'est pas une carte : ce que Relvo montre se pose sur le fond, en
+// lignes de verre, comme sur leur page. Les règles sont dans `lib/echange-fil`.
 
 type Part = UIMessagePart<never, OutilsRelvoUI>;
 
+/** Un outil appelé, sa sortie rendue. */
+type Appel = { toolCallId: string; output: SortieOutil };
+const appelDe = (p: Part) => p as unknown as Appel;
+
 /**
- * L'échange que le fil montre : un geste annulé s'y retient (M43.3), et un
- * geste déjà annulé — dans cet écran ou un autre — s'y lit comme tel.
+ * L'échange que le fil montre : un geste annulé s'y retient (M43.3), un geste
+ * déjà annulé — dans cet écran ou un autre — s'y lit comme tel, et les sujets
+ * qu'il a déjà montrés se nomment quand Relvo les rouvre.
  */
-const Echange = createContext<{ id: string | null; annules: Set<string> }>({
+const Echange = createContext<{
+  id: string | null;
+  annules: Set<string>;
+  titres: string[];
+}>({
   id: null,
   annules: new Set(),
+  titres: [],
 });
 
 /** Le texte de Relvo : des paragraphes, et rien d'autre. Un Markdown égaré est aplani. */
@@ -89,158 +128,157 @@ export function TexteRelvo({ texte }: { texte: string }) {
   );
 }
 
-/** La sous-carte d'un bloc de Relvo : filet, blanc, sans ombre ; le dernier rang sans filet. */
-function SousCarte({ children }: { children: React.ReactNode }) {
+/** Le rang d'une carte de lignes : ce qu'il nomme, et dessous ce qu'on en sait. */
+const RANG = "block px-3.5 py-2.5";
+const RANG_TOUCHE = "active:bg-encre/5";
+const NOM = "block truncate text-[15px] leading-5 font-bold text-encre";
+const DESSOUS = "block text-[12.5px] leading-[17px] text-secondaire";
+
+/** Un texte que Relvo a écrit pour le dirigeant — une réponse préparée, un message parti. */
+function TexteEcrit({
+  children,
+  pied,
+}: {
+  children: string;
+  pied?: string | null;
+}) {
   return (
-    <div className="overflow-hidden rounded-(--rayon-sous-carte) border border-(--filet) bg-white [&>*:last-child_[data-list-row]]:border-b-0 [&>[data-list-row]:last-child]:border-b-0">
-      {children}
+    <div className="verre rounded-(--rayon-ligne) px-3.5 py-3">
+      <p className="line-clamp-6 text-[14px] leading-[21px] whitespace-pre-line text-encre">
+        {children}
+      </p>
+      {pied ? (
+        <p className="mt-1.5 text-[12px] leading-[17px] text-secondaire">
+          {pied}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-const EN_COURS: Record<keyof OutilsRelvoUI, string> = {
-  list_subjects: "Je regarde vos sujets",
-  get_subject: "Je lis la fiche",
-  list_tasks: "Je regarde vos tâches",
-  get_kpis: "Je compte",
-  list_contacts: "Je cherche dans l'annuaire",
-  get_contact: "Je cherche dans l'annuaire",
-  search_messages: "Je cherche dans vos messages",
-  get_message: "Je relis la conversation",
-  show_messages: "Je vous montre le message",
-  list_conversations: "Je regarde vos conversations",
-  search_knowledge: "Je cherche dans la Mémoire",
-  get_mail_reading: "Je regarde où j'en suis",
-  create_task: "Je crée la tâche",
-  update_task: "Je modifie la tâche",
-  mark_task_done: "Je coche la tâche",
-  mark_task_deleted: "Je retire la tâche",
-  create_subject: "J'ouvre le sujet",
-  update_subject_status: "Je change l'état du sujet",
-  update_subject_priority: "Je change la priorité",
-  update_subject_summary: "Je récris le résumé",
-  create_message_draft: "Je prépare la réponse",
-  send_message: "J'envoie le message",
-  list_folders: "Je regarde vos dossiers",
-  create_activity: "Je crée l'activité",
-  move_activity: "Je déplace l'activité",
-  create_folder: "Je crée le dossier",
-  move_folder: "Je range le dossier",
-  move_subject: "Je range le sujet",
-  create_knowledge_note: "J'écris l'instruction",
-  update_knowledge_note: "Je modifie l'instruction",
-  delete_knowledge_note: "Je retire l'instruction",
-};
-
 /**
- * Un GESTE de Relvo dans le fil : la phrase signée ✦, l'objet rendu, puis
- * [Voir] et [Annuler]. « Annuler » appelle la server action qui défait par le
- * domaine ; le bloc se marque alors « annulé » et ne propose plus rien.
+ * Un GESTE de Relvo dans le fil : son bloc violet, « Voir » s'il y a où aller,
+ * « Annuler » tant qu'il se défait d'ici. Annulé, il n'en reste que la phrase,
+ * barrée.
  */
 function BlocAction({
-  phrase,
-  voir,
-  annulation,
   appel,
-  children,
+  annule,
+  onAnnule,
 }: {
-  phrase: React.ReactNode;
-  /** La porte vers l'objet : href et libellé. */
-  voir: { href: string; label: string } | null;
-  annulation: Annulation;
   /** L'appel d'outil qui a fait le geste : c'est lui que l'échange retient comme annulé. */
-  appel: string;
-  children?: React.ReactNode;
+  appel: Appel;
+  annule: boolean;
+  onAnnule: () => void;
 }) {
   const echange = useContext(Echange);
-  const [etat, setEtat] = useState<"fait" | "annule">(
-    echange.annules.has(appel) ? "annule" : "fait",
-  );
   const [pending, start] = useTransition();
-  const actif = etat === "fait" && annulable(annulation);
+  const geste = gesteDeLaSortie(appel.output);
+  if (!geste) return null;
+  if (annule) {
+    return (
+      <Discret>
+        <span className="line-through">{geste.phrase}</span> Annulé.
+      </Discret>
+    );
+  }
+  const annulation = geste.annulation;
   function annuler() {
+    if (!annulation) return;
     start(async () => {
       const res = await annulerGesteAction(
         annulation,
-        echange.id ? { echangeId: echange.id, appel } : undefined,
+        echange.id
+          ? { echangeId: echange.id, appel: appel.toolCallId }
+          : undefined,
       );
       if (res.ok) {
-        setEtat("annule");
+        onAnnule();
         toast.success(res.data.fait);
       } else {
         toast.error(res.message);
       }
     });
   }
-  if (etat === "annule") {
-    return (
-      <Phrase className="text-gris line-through decoration-(--gris-clair)">
-        {phrase}
-      </Phrase>
-    );
-  }
+  const voir = geste.voir ? (
+    <Link
+      href={geste.voir}
+      aria-label={`Voir : ${geste.phrase}`}
+      className={PILULE}
+    >
+      {appel.output.type === "brouillon" ? "Relire la réponse" : "Voir"}
+    </Link>
+  ) : null;
+  const defaire =
+    annulation && annulable(annulation) ? (
+      <button
+        type="button"
+        onClick={annuler}
+        disabled={pending}
+        className={PILULE}
+      >
+        {pending ? "Annulation…" : "Annuler"}
+      </button>
+    ) : null;
   return (
-    <>
-      <Phrase>✦ {phrase}</Phrase>
-      {children}
-      <div className="flex items-center gap-4">
-        {voir ? (
-          <Link href={voir.href} className={cn(RELVO_LINK, "py-1")}>
-            → {voir.label}
-          </Link>
-        ) : null}
-        <button
-          type="button"
-          onClick={annuler}
-          disabled={!actif || pending}
-          className={cn(
-            "py-1 text-[14px] font-medium",
-            actif ? "text-relvo active:opacity-80" : "text-gris opacity-60",
-          )}
-        >
-          {pending ? "Annulation…" : "Annuler"}
-        </button>
-      </div>
-    </>
+    <BlocDAction phrase={geste.phrase}>
+      {voir || defaire ? (
+        <>
+          {voir}
+          {defaire}
+        </>
+      ) : null}
+    </BlocDAction>
   );
 }
 
-// La carte d'un message mène AU message (le fil s'ouvre dessus et le
-// surligne), et le retour ramène à l'échange d'où l'on vient.
-function Messages({ messages }: { messages: MessageTrouve[] }) {
-  const pathname = usePathname();
-  if (messages.length === 0) return null;
+/**
+ * Les gestes qui se suivent : leurs blocs d'abord, puis ce qu'ils ont touché —
+ * chaque sujet, chaque tâche une fois, dans son dernier état. Un geste annulé
+ * ne montre plus rien de ce qu'il avait fait.
+ */
+function Gestes({ parts }: { parts: Part[] }) {
+  const echange = useContext(Echange);
+  const appels = parts.map(appelDe);
+  const [annules, setAnnules] = useState(
+    () =>
+      new Set(
+        appels.map((a) => a.toolCallId).filter((id) => echange.annules.has(id)),
+      ),
+  );
+  const vivants = appels.filter((a) => !annules.has(a.toolCallId));
+  const { sujets, taches } = objetsDesGestes(vivants.map((a) => a.output));
   return (
-    <SousCarte>
-      {messages.map((m) => (
-        <Link
-          key={m.id}
-          href={`/conversations/${m.conversationId}?${new URLSearchParams({
-            message: m.id,
-            from: pathname,
-          }).toString()}`}
-          data-list-row
-          className="block border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
-        >
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[14.5px] font-medium text-noir">
-              {m.sens === "sortant" ? "Moi" : (m.expediteur ?? "Externe")}
-            </span>
-            <span className="flex-none text-[12px] font-normal text-gris">
-              {jourCourt(m.recuLe)}
-            </span>
-          </span>
-          {m.objet ? (
-            <span className="block truncate text-[13px] font-normal text-noir">
-              {m.objet}
-            </span>
-          ) : null}
-          <span className="line-clamp-2 text-[12.5px] leading-4 font-normal text-gris">
-            {m.extrait}
-          </span>
-        </Link>
-      ))}
-    </SousCarte>
+    <>
+      {appels.map((a) => {
+        const annule = annules.has(a.toolCallId);
+        const s = a.output;
+        return (
+          <Fragment key={a.toolCallId}>
+            <BlocAction
+              appel={a}
+              annule={annule}
+              onAnnule={() =>
+                setAnnules((avant) => new Set(avant).add(a.toolCallId))
+              }
+            />
+            {annule ? null : s.type === "brouillon" ? (
+              <TexteEcrit
+                pied={
+                  s.sources.length ? `Basé sur : ${s.sources.join(", ")}` : null
+                }
+              >
+                {s.extrait}
+              </TexteEcrit>
+            ) : s.type === "message-envoye" ? (
+              <TexteEcrit>{s.texte}</TexteEcrit>
+            ) : null}
+          </Fragment>
+        );
+      })}
+      <Sujets sujets={sujets} />
+      <Taches taches={taches} />
+    </>
   );
 }
 
@@ -251,65 +289,71 @@ function Conversations({
 }) {
   if (conversations.length === 0) return null;
   return (
-    <SousCarte>
+    <div className="flex flex-col gap-1.5">
       {conversations.map((c) => (
         <Link
           key={c.id}
           href={`/conversations/${c.id}`}
-          data-list-row
-          className="block border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
+          className="block rounded-(--rayon-ligne) active:[&>span]:bg-white/70"
         >
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[14.5px] font-medium text-noir">
-              {c.titre}
-            </span>
-            <span className="flex flex-none items-center gap-1.5 text-[12px] font-normal text-gris">
-              {c.nonLus > 0 ? (
-                <span className="chiffre rounded-full bg-relvo px-1.5 text-[11px] leading-4 text-white tabular-nums">
-                  {c.nonLus}
-                </span>
-              ) : null}
-              {c.dernierMessageLe ? jourCourt(c.dernierMessageLe) : null}
-            </span>
+          <LigneDeConversation data={ligneDeConversation(c)} />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function Contacts({ contacts }: { contacts: ContactLigne[] }) {
+  if (contacts.length === 0) return null;
+  return (
+    <CarteDeLignes>
+      {contacts.map((c) => (
+        <Link
+          key={c.id}
+          href={`/contacts/${c.id}`}
+          className={cn(
+            "flex min-h-14 items-center gap-3 px-3.5 py-2",
+            RANG_TOUCHE,
+          )}
+        >
+          <span
+            aria-hidden
+            className="grid size-9 flex-none place-items-center rounded-full bg-relvo-pale text-[12px] font-extrabold text-relvo-texte"
+          >
+            {initialsFor(c.nom) ?? <User className="size-[18px]" />}
           </span>
-          {c.interlocuteur ? (
-            <span className="block truncate text-[13px] font-normal text-noir">
-              {c.interlocuteur}
-              <span className="text-gris">
-                {" · "}
-                {c.canal === "whatsapp" ? "WhatsApp" : "E-mail"}
+          <span className="min-w-0 flex-1">
+            <span className={NOM}>{c.nom}</span>
+            {c.entreprise || c.email || c.telephone ? (
+              <span className={cn(DESSOUS, "truncate")}>
+                {[c.entreprise, c.email ?? c.telephone]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
-            </span>
-          ) : null}
-          <span className="line-clamp-2 text-[12.5px] leading-4 font-normal text-gris">
-            {c.apercu}
+            ) : null}
           </span>
         </Link>
       ))}
-    </SousCarte>
+    </CarteDeLignes>
   );
 }
 
 function Memoire({ connaissances }: { connaissances: ConnaissanceTrouvee[] }) {
   if (connaissances.length === 0) return null;
   return (
-    <SousCarte>
+    <CarteDeLignes>
       {connaissances.map((k) => {
         const contenu = (
           <>
             <span className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-[14.5px] font-medium text-noir">
-                {k.titre}
-              </span>
-              <span className="flex-none text-[12px] font-normal text-gris">
+              <span className={cn(NOM, "min-w-0")}>{k.titre}</span>
+              <span className="flex-none text-[12px] text-secondaire">
                 {k.domaine}
                 {!k.active ? " · désactivée" : ""}
               </span>
             </span>
             {k.contenu ? (
-              <span className="line-clamp-2 text-[12.5px] leading-4 font-normal text-gris">
-                {k.contenu}
-              </span>
+              <span className={cn(DESSOUS, "line-clamp-2")}>{k.contenu}</span>
             ) : null}
           </>
         );
@@ -318,22 +362,17 @@ function Memoire({ connaissances }: { connaissances: ConnaissanceTrouvee[] }) {
           <Link
             key={k.id}
             href={`/memoire/${k.folderId}`}
-            data-list-row
-            className="block border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
+            className={cn(RANG, RANG_TOUCHE)}
           >
             {contenu}
           </Link>
         ) : (
-          <div
-            key={k.id}
-            data-list-row
-            className="block border-b border-(--filet) px-3.5 py-2.5"
-          >
+          <div key={k.id} className={RANG}>
             {contenu}
           </div>
         );
       })}
-    </SousCarte>
+    </CarteDeLignes>
   );
 }
 
@@ -345,23 +384,23 @@ function Memoire({ connaissances }: { connaissances: ConnaissanceTrouvee[] }) {
 function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
   if (dossiers.length === 0) return null;
   return (
-    <SousCarte>
+    <CarteDeLignes>
       {dossiers.map((d) => {
         const ligne =
-          "flex items-center gap-2 border-b border-(--filet) px-3.5 py-2 text-[13.5px] last:border-b-0";
+          "flex min-h-11 items-center gap-2 py-2 pr-3.5 text-[14px] leading-5";
         const style = { paddingLeft: `${14 + (d.profondeur - 1) * 16}px` };
         const contenu = (
           <>
             <span
               className={cn(
-                "min-w-0 flex-1 truncate text-noir",
-                d.activite && "font-medium",
+                "min-w-0 flex-1 truncate text-encre",
+                d.activite && "font-extrabold",
               )}
             >
               {d.nom}
             </span>
             {d.affairesOuvertes > 0 ? (
-              <span className="chiffre flex-none text-[12px] text-gris">
+              <span className="flex-none text-[12px] font-bold text-secondaire tabular-nums">
                 {d.affairesOuvertes}
               </span>
             ) : null}
@@ -375,14 +414,14 @@ function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
           <Link
             key={d.id}
             href={`/memoire/${d.id}`}
-            className={cn(ligne, "active:bg-(--fond-enfonce)")}
+            className={cn(ligne, RANG_TOUCHE)}
             style={style}
           >
             {contenu}
           </Link>
         );
       })}
-    </SousCarte>
+    </CarteDeLignes>
   );
 }
 
@@ -415,10 +454,12 @@ function Taches({
   );
 }
 
-function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
+/** Ce qu'un outil de LECTURE rend. Un geste, lui, se lit dans son bloc (`Gestes`). */
+function Sortie({ sortie }: { sortie: SortieOutil }) {
+  const pathname = usePathname();
   switch (sortie.type) {
     case "affaires":
-      return sortie.sujets.length ? <Sujets sujets={sortie.sujets} /> : null;
+      return <Sujets sujets={sortie.sujets} />;
     case "affaire":
       return (
         <>
@@ -446,331 +487,85 @@ function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
       );
     case "indicateurs":
       return (
-        <SousCarte>
+        <CarteDeLignes>
           {sortie.lignes.map((l) => (
             <div
               key={l.libelle}
-              data-list-row
-              className="flex items-center justify-between border-b border-(--filet) px-3.5 py-2"
+              className="flex min-h-11 items-center justify-between gap-3 px-3.5 py-2"
             >
-              <span className="text-[14px] font-normal text-noir">
+              <span className="text-[14px] leading-5 text-encre">
                 {l.libelle}
               </span>
-              <span className="chiffre text-[20px] leading-6 text-noir tabular-nums">
+              <span className="text-[20px] leading-6 font-extrabold text-encre tabular-nums">
                 {l.valeur}
               </span>
             </div>
           ))}
-        </SousCarte>
+        </CarteDeLignes>
       );
     case "contacts":
-      return sortie.contacts.length ? (
-        <SousCarte>
-          {sortie.contacts.map((c) => (
-            <Link
-              key={c.id}
-              href={`/contacts/${c.id}`}
-              data-list-row
-              className="block border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
-            >
-              <span className="block text-[14.5px] font-medium text-noir">
-                {c.nom}
-              </span>
-              {c.entreprise || c.email || c.telephone ? (
-                <span className="block truncate text-[12px] font-normal text-gris">
-                  {[c.entreprise, c.email ?? c.telephone]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              ) : null}
-            </Link>
-          ))}
-        </SousCarte>
-      ) : null;
+      return <Contacts contacts={sortie.contacts} />;
     case "contact":
       return (
         <>
-          <Sortie
-            sortie={{ type: "contacts", contacts: [sortie.contact] }}
-            appel={appel}
-          />
+          <Contacts contacts={[sortie.contact]} />
           <Sujets sujets={sortie.sujets} />
         </>
       );
-    case "messages":
-    case "message":
-      // Une recherche est de la matière pour Relvo : elle tient en une ligne
-      // discrète, posée par le tour (`LigneRecherche`), jamais en cartes (R19).
-      return null;
     case "messages-montres":
-      return <Messages messages={sortie.messages} />;
+      return <MessagesRetrouves messages={sortie.messages} from={pathname} />;
     case "conversations":
       return <Conversations conversations={sortie.conversations} />;
     case "memoire":
       return <Memoire connaissances={sortie.connaissances} />;
     case "dossiers":
       return <Dossiers dossiers={sortie.dossiers} />;
-    case "dossier":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              Dossier <span className="font-medium">« {sortie.nom} »</span>{" "}
-              {sortie.geste}
-              {sortie.chemin !== sortie.nom ? ` : ${sortie.chemin}` : ""}.
-            </>
-          }
-          voir={{
-            href: `/memoire/${sortie.folderId}`,
-            label: "Voir dans les Dossiers",
-          }}
-          annulation={sortie.annulation}
-          appel={appel}
-        />
-      );
-    case "tache-creee":
-    case "tache-modifiee":
-    case "tache-cochee": {
-      const t = sortie.tache;
-      const verbe =
-        sortie.type === "tache-creee"
-          ? "J’ai créé la tâche"
-          : sortie.type === "tache-modifiee"
-            ? "J’ai modifié la tâche"
-            : "J’ai coché la tâche";
-      return (
-        <BlocAction
-          phrase={
-            <>
-              {verbe} <span className="font-medium">« {t.title} »</span>
-              {sortie.type === "tache-creee" && t.subjectTitle
-                ? ` dans ${t.subjectTitle}`
-                : ""}
-              .
-            </>
-          }
-          voir={{
-            href: t.subjectId ? `/sujets/${t.subjectId}` : "/",
-            label: "Voir",
-          }}
-          annulation={sortie.annulation}
-          appel={appel}
-        >
-          <Taches taches={[t]} />
-        </BlocAction>
-      );
-    }
-    case "tache-supprimee":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              J’ai retiré la tâche{" "}
-              <span className="font-medium">« {sortie.titre} »</span>.
-            </>
-          }
-          voir={null}
-          annulation={sortie.annulation}
-          appel={appel}
-        />
-      );
-    case "affaire-creee":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              J’ai ouvert le sujet{" "}
-              <span className="font-medium">« {sortie.sujet.title} »</span>.
-            </>
-          }
-          voir={{ href: `/sujets/${sortie.sujet.id}`, label: "Voir" }}
-          annulation={sortie.annulation}
-          appel={appel}
-        >
-          <Sujets sujets={[sortie.sujet]} />
-        </BlocAction>
-      );
-    case "affaire-modifiee":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              <span className="font-medium">« {sortie.sujet.title} »</span> :{" "}
-              {sortie.geste}.
-            </>
-          }
-          voir={{ href: `/sujets/${sortie.sujet.id}`, label: "Voir" }}
-          annulation={sortie.annulation}
-          appel={appel}
-        >
-          <Sujets sujets={[sortie.sujet]} />
-        </BlocAction>
-      );
-    case "brouillon":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              J’ai préparé une réponse pour {sortie.contact}. Rien n’est envoyé
-              : vous la relisez, puis vous l’envoyez.
-            </>
-          }
-          voir={{
-            href: `/conversations/${sortie.conversationId}?repondre=${sortie.taskId}&from=%2Frelvo`,
-            label: "Voir la réponse préparée",
-          }}
-          annulation={sortie.annulation}
-          appel={appel}
-        >
-          <div className="rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
-            <p className="line-clamp-4 text-[13.5px] leading-[18px] font-light whitespace-pre-line text-noir">
-              {sortie.extrait}
-            </p>
-            {sortie.sources.length ? (
-              <p className="mt-1.5 text-[12px] font-normal text-gris">
-                Basé sur : {sortie.sources.join(", ")}
-              </p>
-            ) : null}
-          </div>
-        </BlocAction>
-      );
-    case "message-envoye":
-      // Un message parti ne se défait pas : pas d'« Annuler », le texte exact
-      // et la porte vers la conversation.
-      return (
-        <>
-          <Phrase>
-            ✦ J’ai envoyé ce message à{" "}
-            <span className="font-medium">{sortie.destinataire}</span>, par{" "}
-            {sortie.canal === "email" ? "e-mail" : "WhatsApp"}.
-          </Phrase>
-          <div className="rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
-            <p className="text-[13.5px] leading-[18px] font-light whitespace-pre-line text-noir">
-              {sortie.texte}
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href={`/conversations/${sortie.conversationId}?message=${sortie.messageId}&from=%2Frelvo`}
-              className={cn(RELVO_LINK, "py-1")}
-            >
-              → Voir la conversation
-            </Link>
-          </div>
-        </>
-      );
-    case "note":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              Instruction{" "}
-              <span className="font-medium">« {sortie.titre} »</span>{" "}
-              {sortie.geste}
-              {sortie.geste === "créée" ? ` dans ${sortie.domaine}` : ""}.
-            </>
-          }
-          voir={
-            sortie.folderId
-              ? {
-                  href: `/memoire/${sortie.folderId}`,
-                  label: "Voir dans les Dossiers",
-                }
-              : null
-          }
-          annulation={sortie.annulation}
-          appel={appel}
-        />
-      );
-    case "activite":
-      return (
-        <BlocAction
-          phrase={
-            <>
-              Activité <span className="font-medium">« {sortie.nom} »</span>{" "}
-              {sortie.geste}.
-            </>
-          }
-          voir={null}
-          annulation={sortie.annulation}
-          appel={appel}
-        />
-      );
     case "efface":
-      return (
-        <Phrase className="text-gris">
-          {motDeLEfface(sortie.quoi, sortie.nombre)}
-        </Phrase>
-      );
-    case "introuvable":
-    case "erreur":
+      return <Discret>{motDeLEfface(sortie.quoi, sortie.nombre)}</Discret>;
+    default:
+      // Une recherche tient en une ligne (`Recherches`), un geste dans son
+      // bloc (`Gestes`) ; ce qui est introuvable, Relvo le dit lui-même.
       return null;
   }
 }
 
 function BlocOutil({ part }: { part: Part }) {
+  const echange = useContext(Echange);
   if (!isToolUIPart<OutilsRelvoUI>(part)) return null;
-  const nom = getToolName(part) as keyof OutilsRelvoUI;
   switch (part.state) {
     case "input-streaming":
     case "input-available":
       return (
-        <Phrase className="text-gris">
-          {EN_COURS[nom] ?? "Je regarde"}
-          <Respire className="ml-1" />
-        </Phrase>
+        <EnTrainDe>
+          {phraseEnCours(getToolName(part), part.input, echange.titres)}
+        </EnTrainDe>
       );
     case "output-available":
-      return (
-        <Sortie sortie={part.output as SortieOutil} appel={part.toolCallId} />
-      );
+      return <Sortie sortie={part.output as SortieOutil} />;
     case "output-error":
-      return <Phrase className="text-gris">Je n’ai pas pu faire ça.</Phrase>;
+      return <Discret>Je n’ai pas pu faire ça.</Discret>;
     default:
       return null;
   }
 }
 
-/** Les outils par lesquels Relvo CHERCHE un message : leur résultat ne se montre pas (R19). */
-const OUTILS_DE_RECHERCHE = new Set<string>(["search_messages", "get_message"]);
-
-/** Une recherche ABOUTIE — sa sortie est là. En cours, elle garde son « je cherche… ». */
-function estRechercheFinie(p: Part): boolean {
-  return (
-    isToolUIPart<OutilsRelvoUI>(p) &&
-    OUTILS_DE_RECHERCHE.has(getToolName(p)) &&
-    p.state === "output-available"
-  );
-}
-
 /**
- * Ce que le dirigeant voit d'une recherche de Relvo : UNE ligne grise, quel
- * que soit le nombre de tentatives qui se suivent — avec ce qui a été cherché
- * en dernier. Les messages eux-mêmes ne paraissent que si Relvo les désigne.
+ * Ce que le dirigeant voit des recherches de Relvo : UNE ligne grise qui les
+ * compte, quel que soit leur nombre. Les messages eux-mêmes ne paraissent que
+ * s'il les désigne.
  */
-function LigneRecherche({
+function Recherches({
   parts,
   enCours,
 }: {
   parts: Part[];
-  /** Le tour court encore et rien ne suit cette recherche : Relvo lit ce qu'il a trouvé. */
+  /** Le tour court encore et rien ne suit ces recherches : Relvo lit ce qu'il a trouvé. */
   enCours: boolean;
 }) {
-  const criteres = parts
-    .map((p) => {
-      const sortie = (p as { output?: SortieOutil }).output;
-      return sortie?.type === "messages" ? sortie.criteres : null;
-    })
-    .filter(Boolean)
-    .pop();
-  return (
-    <Phrase className="text-[13px] text-gris">
-      {enCours
-        ? "Je cherche dans vos messages"
-        : "J’ai cherché dans vos messages"}
-      {criteres ? ` : ${criteres}` : ""}
-      {enCours ? <Respire className="ml-1" /> : "."}
-    </Phrase>
+  return enCours ? (
+    <EnTrainDe>Je cherche dans vos messages</EnTrainDe>
+  ) : (
+    <Discret>{motDesRecherches(parts.length)}</Discret>
   );
 }
 
@@ -782,36 +577,24 @@ function TourRelvo({
   /** Le flux de ce tour n'est pas fini. */
   enCours?: boolean;
 }) {
-  const parts = message.parts as Part[];
-  const visibles = parts.filter(
-    (p) => (p.type === "text" && p.text.trim()) || isToolUIPart(p),
-  );
+  const blocs = blocsDuTour(message.parts as Part[]);
   const arret = message.metadata?.arret ?? null;
-  if (visibles.length === 0 && !arret) return null;
-  // Les recherches abouties qui se suivent se fondent en une ligne.
-  const blocs: (Part | Part[])[] = [];
-  for (const p of visibles) {
-    const dernier = blocs[blocs.length - 1];
-    if (estRechercheFinie(p)) {
-      if (Array.isArray(dernier)) dernier.push(p);
-      else blocs.push([p]);
-    } else {
-      blocs.push(p);
-    }
-  }
+  if (blocs.length === 0 && !arret) return null;
   return (
     <Tour>
       {blocs.map((b, i) =>
-        Array.isArray(b) ? (
-          <LigneRecherche
+        b.genre === "recherches" ? (
+          <Recherches
             key={i}
-            parts={b}
+            parts={b.parts}
             enCours={enCours && i === blocs.length - 1}
           />
-        ) : b.type === "text" ? (
-          <TexteRelvo key={i} texte={b.text} />
+        ) : b.genre === "gestes" ? (
+          <Gestes key={i} parts={b.parts} />
+        ) : b.genre === "texte" ? (
+          <TexteRelvo key={i} texte={(b.part as { text: string }).text} />
         ) : (
-          <BlocOutil key={i} part={b} />
+          <BlocOutil key={i} part={b.part} />
         ),
       )}
       {arret ? (
@@ -882,10 +665,12 @@ export function RelvoFil({
   const attend =
     status === "submitted" ||
     (status === "streaming" && dernier?.role === "user");
-  const [echange] = useState(() => ({
+  const [depart] = useState(() => ({
     id: echangeId,
     annules: new Set(annules),
   }));
+  const titres = useMemo(() => titresConnus(messages), [messages]);
+  const echange = useMemo(() => ({ ...depart, titres }), [depart, titres]);
   return (
     <Echange value={echange}>
       <div className="flex flex-col gap-4">
@@ -902,10 +687,7 @@ export function RelvoFil({
         )}
         {attend ? (
           <Tour label="Relvo réfléchit">
-            <Phrase className="text-secondaire">
-              Je regarde
-              <Respire className="ml-1" />
-            </Phrase>
+            <EnTrainDe>Je regarde</EnTrainDe>
           </Tour>
         ) : null}
         {status === "error" ? (
@@ -913,13 +695,5 @@ export function RelvoFil({
         ) : null}
       </div>
     </Echange>
-  );
-}
-
-/** « 19 oct. » depuis un horodatage français « AAAA-MM-JJ HH:MM » (PITFALLS #55), sans parser d'instant. */
-function jourCourt(horodatage: string): string {
-  return new Date(`${horodatage.slice(0, 10)}T12:00:00Z`).toLocaleDateString(
-    "fr-FR",
-    { day: "numeric", month: "short", timeZone: "UTC" },
   );
 }

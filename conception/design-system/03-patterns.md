@@ -208,7 +208,13 @@ moins d'échanges : ses lignes passent devant.
 **Le fil** : ce qu'on écrit est une **bulle violette**, à droite. Ce que Relvo répond se lit **à
 nu** sur le fond, sous son étiquette — le signe et « Relvo » — : un tour n'est pas une carte. Ce
 qu'il montre s'y pose tel que sur sa page — une tâche est la ligne de tâche, un sujet la ligne
-de sujet.
+de sujet, une conversation sa ligne ; ce que le produit n'a pas en lignes tient dans une carte de
+verre, un filet entre ses rangs. **Ce qu'il est en train de faire** est une ligne grise sous un
+petit anneau violet qui tourne ; **ce qu'il a cherché**, une ligne grise qui compte ses
+recherches. **Un message qu'il retrouve est une carte de verre** : les initiales dans un disque
+violet pâle, le nom, la date à droite ; l'objet en gras, les premiers mots, et ses pièces jointes
+en pastilles blanches — puis, dessous, une ligne grise qui dit qu'un appui l'ouvre dans sa
+conversation.
 
 **La saisie** est collée en bas : le champ « Écrire à Relvo », blanc, et un disque violet. Le
 disque est le **micro** tant que le champ est vide — on le maintient pour dicter, la ligne

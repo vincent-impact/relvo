@@ -966,3 +966,13 @@ relu est un écran poussé (`R-Relu`, `R-Relu-Lecture`) : son nom, quand et ce q
 dessous, puis la carte « Ce qui en est sorti » avant le fil. Vérifié en local : l'historique, et
 un échange relu après un vrai tour qui passe un sujet en urgent ; l'échange de Relvo terminé, que
 la base locale n'a pas, par les tests du domaine et du rendu.
+
+### 2026-12-18 — M43.5 : Relvo agit, Relvo retrouve un message
+
+Le fil de l'échange quitte entièrement l'ancien rendu. Un geste de Relvo est un bloc violet
+cerné (`R-Action`) dont la phrase est celle de l'échange relu, avec « Voir » et « Annuler » en
+pilules ; les gestes qui se suivent se lisent d'abord, puis ce qu'ils ont touché, une fois. Ce
+qu'il fait tient en une ligne sous un anneau, ses recherches en une ligne qui les compte, et un
+message qu'il désigne est une carte de verre qui nomme ses pièces jointes (`R-Messages`) — le
+domaine les lui donne (`getMessagesDesignes`). Les règles sont pures (`lib/echange-fil.ts`).
+Vérifié en local sur deux vrais tours : un sujet remis en priorité normale, un message retrouvé.

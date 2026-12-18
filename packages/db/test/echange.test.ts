@@ -24,6 +24,7 @@ import {
   instantFinJourParis,
   searchKnowledge,
   getMessageEnContexte,
+  createAttachment,
   getMessagesDesignes,
   resoudrePersonne,
   searchMessages,
@@ -720,6 +721,19 @@ describe("la recherche de messages de l'échange", () => {
         (m) => m.extrait,
       ),
     ).toEqual(["Message 5", "Message 0"]);
+    // Un message désigné nomme ses pièces jointes ; sans pièce, rien n'est posé.
+    await createAttachment(db, {
+      messageId: ids[5]!,
+      name: "Devis enseigne.pdf",
+      mimeType: "application/pdf",
+      externalId: "att-devis",
+    });
+    const [avecPiece, sansPiece] = await getMessagesDesignes(db, [
+      ids[5]!,
+      ids[0]!,
+    ]);
+    expect(avecPiece?.pieces).toEqual(["Devis enseigne.pdf"]);
+    expect(sansPiece).not.toHaveProperty("pieces");
     expect(await getMessagesDesignes(autre.db, ids)).toEqual([]);
     expect(await getMessageEnContexte(autre.db, ids[0]!)).toBeNull();
   });

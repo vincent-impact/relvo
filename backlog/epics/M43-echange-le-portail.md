@@ -26,7 +26,7 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 | M43.2 | **Un échange de Relvo, à part et nommé** : sa question en formulaire, son terme | `R-Echange`, `R-Echange-Fin`, `R-Lecture` | 🟡 sur la branche — `relvo-chat/echange-relvo.tsx`, règles dans `lib/echange-relvo.ts` ; l'en-tête des écrans poussés depuis Relvo (`echange-entete.tsx`), la question en formulaire (`question-de-relvo.tsx`), la lecture en carte vivante (`lecture-vivante.tsx`), les pièces communes d'un fil (`tour.tsx`) ; l'ancien composer, la ligne d'attente et le formulaire à cocher d'avant sont retirés |
 | M43.3 | **L'historique tenu côté serveur** : tout échange, avec ce qu'il a produit. Invariant n° 23 réécrit | Un échange d'un autre appareil se retrouve ; ses résultats sont enregistrés | 🟡 sur la branche — table `relvo_exchanges`, `domain/echanges.ts` ; chaque tour s'enregistre à la fin du flux (`server/ia/echange/tour.ts`, `server/echanges.ts`) ; ce qui en est sorti et son résumé (`lib/echange-resultats.ts`) ; l'épuration de ce qui a été effacé depuis (`lib/echange-epuration.ts`) ; le stockage sur l'appareil et le titre demandé au modèle sont retirés ; invariants n° 23, 24 et 36 récrits |
 | M43.4 | **Relire un échange** : ses résultats d'abord | `R-Historique`, `R-Relu`, `R-Relu-Lecture` | 🟡 sur la branche — l'historique fond les échanges du dirigeant et ceux de Relvo terminés (`echangesTerminesDeRelvo`, `historiqueDeRelvo`, `historiqueFondu`) ; la page `/relvo/historique` redessinée, « Nouvel échange » en première ligne ; un échange relu est un écran poussé qui montre d'abord « Ce qui en est sorti » (`ce-qui-en-est-sorti.tsx`) — `?reprendre=<id>` pour un échange du dirigeant, son adresse pour un échange de Relvo terminé |
-| M43.5 | **Relvo agit** : ce qu'il a fait, à voir ou à annuler ; il retrouve un message | `R-Action`, `R-Messages` | ⬜ |
+| M43.5 | **Relvo agit** : ce qu'il a fait, à voir ou à annuler ; il retrouve un message | `R-Action`, `R-Messages` | 🟡 sur la branche — un geste est un bloc violet cerné, sa phrase écrite une fois (`gesteDeLaSortie`), « Voir » et « Annuler » en pilules ; ce que les gestes ont touché se montre une fois sous leurs blocs (`objetsDesGestes`) ; ce que Relvo fait tient en une ligne sous un anneau (`phraseEnCours`), ses recherches en une ligne qui les compte ; un message désigné est une carte de verre qui nomme ses pièces jointes (`message-retrouve.tsx`) ; le fil n'a plus rien de l'ancien rendu |
 | M43.6 | **Le bouton du dock** : pastille rouge (échanges qui attendent), ondes (travail en cours), cumulables ; le prochain parcours à faire ne compte pas dans la pastille | `R-Dock` | ⬜ |
 | M43.7 | **Les instructions qui valent partout**, sur cette page | `R-Instructions` | ⬜ |
 | M43.8 | **La dictée** : toute la page écoute (existant, à reporter dans le nouveau rendu) | `R-Ecoute` | ⬜ |
@@ -103,3 +103,18 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 - **L'historique relit les questions les plus récentes du compte**, bornées en nombre (M43.4) :
   au-delà, un très vieil échange de Relvo n'y remonte plus. Les échanges du dirigeant, eux, sont
   listés jusqu'à deux cents.
+- **« Annuler » disparaît au lieu de se griser** (M43.5) quand sa fenêtre est passée : un bouton
+  sans effet ne reste pas. La planche ne montre que le geste tout juste fait.
+- **Deux gestes de suite montrent leurs deux sujets** (M43.5), chacun une fois, sous les deux
+  blocs — `R-Action` n'en montre qu'un. Un geste annulé retire sa carte.
+- **« Je regarde le sujet … » ne nomme le sujet que si l'échange l'a déjà montré** (M43.5) :
+  l'outil ne reçoit qu'un bout de titre, qui n'est pas un nom. Sinon, « Je lis la fiche… ».
+- **La ligne des recherches ne dit plus ce qui a été cherché** (M43.5), seulement combien, comme
+  sur `R-Messages`.
+- **La pilule d'une réponse préparée dit « Relire la réponse »** (M43.5), pas « Voir » : c'est
+  le geste attendu.
+- **Une conversation que Relvo liste est la ligne de la page Conversations** (M43.5), sans sa
+  tâche ni la couleur de ses sujets, que l'outil ne porte pas. Contacts, indicateurs, dossiers et
+  instructions trouvées tiennent dans une carte de verre : leurs pages ne sont pas reconstruites.
+- **La carte d'un message nomme au plus trois pièces jointes** (M43.5), et ne les ouvre pas :
+  l'appui ouvre le message.

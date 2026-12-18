@@ -71,6 +71,39 @@ export function Respire({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Ce que Relvo est EN TRAIN de faire : un anneau qui tourne, et la phrase —
+ * « Je regarde le sujet Ouverture Nîmes… ». Les points de suspension sont les
+ * siens.
+ */
+export function EnTrainDe({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 text-[13px] leading-[18px] text-secondaire">
+      <span
+        aria-hidden
+        className="size-3.5 flex-none animate-spin rounded-full border-2 border-relvo/25 border-t-relvo"
+      />
+      <span className="min-w-0">{children}…</span>
+    </p>
+  );
+}
+
+/** Une ligne discrète du fil : ce que Relvo a cherché, ce qui n'est plus là. */
+export function Discret({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-[13px] leading-[18px] text-secondaire">{children}</p>
+  );
+}
+
+/** Ce que Relvo liste et que le produit n'a pas en lignes : une carte de verre, un filet entre ses rangs. */
+export function CarteDeLignes({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="verre divide-y divide-contour-clair overflow-hidden rounded-(--rayon-ligne)">
+      {children}
+    </div>
+  );
+}
+
 /** Le bloc violet cerné : ce que Relvo a fait, ce qu'il demande, où il en est. */
 export const BLOC_VIOLET =
   "rounded-(--rayon-ligne) border-[1.5px] border-relvo-filet bg-relvo-voile";
