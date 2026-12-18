@@ -10,7 +10,9 @@ import {
   TacheDuFil,
   type TacheDuFilData,
 } from "@/components/conversations/tache-du-fil";
-import { MessageBubble } from "@/components/shared/message-bubble";
+import { AttachmentList } from "@/components/shared/attachment-preview";
+import { LinkifiedText } from "@/components/shared/linkified-text";
+import { ListeVide } from "@/components/shared/liste-vide";
 import type { DecisionDuFil, ReponseDeLaTache } from "@/lib/conversation-page";
 import type { TaskItemData } from "@/lib/task-item-data";
 import { folderVisual } from "@/lib/folders";
@@ -28,7 +30,8 @@ import type { ThreadMessageData } from "@/lib/conversation-row";
 //     e-mail dit le sien, en gras ; le dernier et les non lus sont ouverts, le
 //     reste est replié en une ligne. Dans un fil à plusieurs, un e-mail dit à
 //     qui il est parti, sous le nom de qui l'écrit.
-//   • WhatsApp → BULLES.
+//   • messagerie → BULLES : en verre ce qu'on reçoit, en violet plein ce
+//     qu'on a écrit ; dans un groupe, la bulle nomme qui parle.
 //
 // ── LES ÉTIQUETTES DE SUJET découpent le fil, UNE LIGNE LE SUIT ──────────────
 // Chaque suite de messages d'un même sujet est coiffée de son étiquette, et ce
@@ -47,27 +50,57 @@ import type { ThreadMessageData } from "@/lib/conversation-row";
 // « Attacher des messages à un sujet » passe le fil en sélection : chaque
 // message reçoit une case, et l'on coche CEUX qui entrent dans le sujet.
 
-function Bubble({
+/**
+ * Une bulle de messagerie (M42.6, planche `P-WhatsApp`) : ce qu'on reçoit est
+ * en verre, à gauche ; ce qu'on a écrit, en violet plein, à droite. Dans un
+ * GROUPE, la bulle nomme qui parle — une fois par suite du même expéditeur ;
+ * avec une personne, l'en-tête de la page le dit déjà. L'heure suit le texte.
+ */
+function Bulle({
   m,
-  continued = false,
+  nomme,
 }: {
   m: ThreadMessageData;
-  /** Suit une bulle du même expéditeur : l'en-tête n'est pas répété. */
-  continued?: boolean;
+  /** Dire qui parle, au-dessus du texte. */
+  nomme: boolean;
 }) {
+  const sortant = m.direction === "outgoing";
+  const texte = m.content.trim();
   return (
-    <MessageBubble
-      data={{
-        id: m.id,
-        direction: m.direction,
-        actor: m.direction === "outgoing" ? "user" : "contact",
-        senderName: m.senderName,
-        time: m.time,
-        content: m.content,
-        attachments: m.attachments,
-        continued,
-      }}
-    />
+    <div
+      className={cn(
+        "flex max-w-[78%] flex-col gap-1.5",
+        sortant ? "items-end self-end" : "items-start self-start",
+      )}
+    >
+      {/* Pas de bulle vide au-dessus d'une photo sans légende. */}
+      {texte || (nomme && !sortant) ? (
+        <div
+          className={cn(
+            "px-3 py-2 text-[14px] leading-5 [overflow-wrap:anywhere] whitespace-pre-wrap",
+            sortant
+              ? "rounded-[18px_18px_4px_18px] bg-relvo text-white [&_a]:text-white"
+              : "verre rounded-[18px_18px_18px_4px] text-encre",
+          )}
+        >
+          {nomme && !sortant ? (
+            <span className="block text-[12px] leading-4 font-extrabold text-relvo-texte">
+              {m.senderName}
+            </span>
+          ) : null}
+          {texte ? <LinkifiedText text={m.content} /> : null}
+          <span
+            className={cn(
+              "ml-2 text-[11px] whitespace-nowrap",
+              sortant ? "text-white/80" : "text-secondaire",
+            )}
+          >
+            {m.time}
+          </span>
+        </div>
+      ) : null}
+      <AttachmentList attachments={m.attachments} />
+    </div>
   );
 }
 
@@ -209,17 +242,16 @@ export function ConversationThread({
   // aucune mention : elle se répétait à chaque ouverture, pour rien.
   const empty =
     messages.length === 0 ? (
-      <p className="px-6 py-10 text-center text-[14px] font-light text-gris">
+      <div className="px-4 pt-2.5">
         {NETTOYAGE_ACTIF ? (
-          <>
-            Aucun message récent dans cette conversation. Relvo ne garde que
-            trente jours ce qu’aucun sujet ne porte ; les messages plus anciens
-            restent {isEmail ? "dans votre boîte" : "sur votre téléphone"}.
-          </>
+          <ListeVide
+            titre="Aucun message récent."
+            detail={`Relvo ne garde que trente jours ce qu'aucun sujet ne porte ; les messages plus anciens restent ${isEmail ? "dans votre boîte" : "sur votre téléphone"}.`}
+          />
         ) : (
-          "Aucun message dans cette conversation."
+          <ListeVide titre="Aucun message dans cette conversation." />
         )}
-      </p>
+      </div>
     ) : null;
 
   if (selection) {
@@ -252,7 +284,13 @@ export function ConversationThread({
                 <Check className="size-3.5" strokeWidth={3} />
               </span>
               <span className="pointer-events-none min-w-0 flex-1">
-                {isEmail ? <EmailMessage data={m} /> : <Bubble m={m} />}
+                {isEmail ? (
+                  <EmailMessage data={m} />
+                ) : (
+                  <span className="flex flex-col">
+                    <Bulle m={m} nomme={genre === "groupe"} />
+                  </span>
+                )}
                 {m.subject ? (
                   <span className="mt-1 block truncate text-[11.5px] text-gris">
                     Dans « {m.subject.title} »
@@ -286,7 +324,6 @@ export function ConversationThread({
     }
   }
   const dernier = messages[messages.length - 1]?.id;
-  const inset = isEmail ? "" : "mx-4 my-1";
   const tache = (
     t: TacheDuFilData,
     fiche: TaskItemData | undefined,
@@ -300,7 +337,6 @@ export function ConversationThread({
       reponse={reponseDe?.(t.id) ?? "aucune"}
       occupe={occupe}
       onRediger={(refaire) => onRediger?.(t.id, refaire)}
-      className={inset}
     />
   );
 
@@ -330,9 +366,7 @@ export function ConversationThread({
     if (m.subject) dejaVus.add(m.subject.id);
   }
   return (
-    <div
-      className={cn("flex flex-col pb-3", isEmail ? "px-4 pt-2.5" : "pt-1.5")}
-    >
+    <div className="flex flex-col px-4 pt-2.5 pb-3">
       {empty}
       {suites.map((suite) => (
         <section
@@ -340,7 +374,7 @@ export function ConversationThread({
           className={cn("flex flex-col", aDesSujets && "mb-3")}
         >
           {aDesSujets ? (
-            <div className={cn("flex", isEmail ? "" : "px-4")}>
+            <div className="flex">
               <EtiquetteDeSujet
                 sujet={suite.sujet}
                 reprise={suite.reprise}
@@ -351,11 +385,9 @@ export function ConversationThread({
           {/* Le trait du sujet longe ses messages et leurs tâches. */}
           <div
             className={cn(
-              "flex flex-col",
-              isEmail && "gap-2",
+              "flex flex-col gap-2",
               aDesSujets &&
                 "ml-0.5 border-l-[3px] border-transparent pt-2 pb-0.5 pl-2.5",
-              aDesSujets && !isEmail && "ml-[18px] pl-0",
             )}
             style={
               aDesSujets && suite.sujet
@@ -390,14 +422,12 @@ export function ConversationThread({
                       )}
                     </div>
                   ) : (
+                    // Deux bulles du même expéditeur se serrent.
                     <div
                       id={`message-${m.id}`}
-                      className={cn(
-                        "flex flex-col px-[18px]",
-                        suit ? "pt-0.5 pb-[7px]" : "py-[7px]",
-                      )}
+                      className={cn("flex flex-col", suit && "-mt-1")}
                     >
-                      <Bubble m={m} continued={suit} />
+                      <Bulle m={m} nomme={genre === "groupe" && !suit} />
                     </div>
                   )}
                   {(tachesDe.get(m.id) ?? []).map((t) =>

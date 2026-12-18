@@ -564,6 +564,32 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
   });
 });
 
+describe("un groupe de messagerie (M42.6)", () => {
+  const fil = lire("src/components/conversations/conversation-thread.tsx");
+
+  it("ce qu'on reçoit est en verre, ce qu'on écrit en violet plein", () => {
+    expect(fil).toContain('"verre rounded-[18px_18px_18px_4px] text-encre"');
+    expect(fil).toContain("rounded-[18px_18px_4px_18px] bg-relvo text-white");
+    // plus la bulle partagée de l'ancien rendu, ni ses couleurs d'acteur
+    expect(fil).not.toMatch(/MessageBubble|bg-actor-/);
+  });
+
+  it("dans un groupe la bulle nomme qui parle, une fois par suite ; à deux, jamais", () => {
+    expect(fil).toContain('nomme={genre === "groupe" && !suit}');
+  });
+
+  it("le fil a la même mise en page pour un e-mail et pour une messagerie", () => {
+    expect(fil).toContain('<div className="flex flex-col px-4 pt-2.5 pb-3">');
+    expect(fil).not.toMatch(/px-\[18px\]|ml-\[18px\]/);
+  });
+
+  it("il n'a pas de ligne « De … · À … », et son champ dit « Message »", () => {
+    const page = lire("src/components/conversations/conversation-detail.tsx");
+    expect(page).toMatch(/\{isEmail \? \(\s*<>\s*<LigneDeA/);
+    expect(page).toContain('isEmail ? "Votre réponse" : "Message"');
+  });
+});
+
 describe("le menu de la page (M42.9)", () => {
   it("avec une personne : sa fiche, ranger, faire taire", () => {
     const gestes = gestesDuMenu({

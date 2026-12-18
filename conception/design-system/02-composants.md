@@ -322,6 +322,14 @@ ligne** — qui, le début du texte, quand —, teintée de violet quand c'est l
 longe ses messages** et leurs tâches jusqu'au dernier ; ce qu'aucun sujet ne porte est coiffé de
 « Sans sujet », sans trait.
 
+**Dans le fil, un message de messagerie est une bulle** (`conversations/conversation-thread`) :
+**en verre, à gauche, ce qu'on reçoit ; en violet plein, à droite, ce qu'on a écrit** — le coin
+du côté de qui parle est resserré. L'heure suit le texte, sur la même ligne. **Dans un groupe,
+la bulle nomme qui parle**, en violet, une fois par suite du même expéditeur ; avec une
+personne, l'en-tête le dit déjà. Les pièces se posent sous la bulle ; une photo sans légende
+n'a pas de bulle vide au-dessus d'elle. Le fil a la même mise en page pour un e-mail et pour
+une messagerie : l'étiquette du sujet, son trait, et dessous les messages et leurs tâches.
+
 **Dans le fil, une tâche est un seul bloc, toujours violet** (`conversations/tache-du-fil`,
 règles dans `lib/conversation-page`), sous le message qui l'a fait naître : fond violet le plus
 clair, bord violet — la voix de Relvo, qu'on ne confond pas avec un message. En tête, sa case,

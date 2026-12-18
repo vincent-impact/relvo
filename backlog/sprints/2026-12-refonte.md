@@ -878,3 +878,10 @@ passent à 16 px. Vérifié à l'écran contre `P-Fil` et `P-Plusieurs` ; le cho
 boîtes n'a pas pu se voir à l'écran (la démo n'en a qu'une de reliée) : il est tenu par le test
 de la règle. Aucun e-mail n'a été envoyé pendant la vérification.
 
+
+### 2026-12-18 — M42.6 : un groupe WhatsApp
+
+Les bulles du fil : en verre ce qu'on reçoit, en violet plein ce qu'on a écrit, l'heure dans la
+bulle ; dans un groupe, le nom de qui parle, une fois par suite. Le fil n'a plus qu'une mise en
+page, e-mail ou messagerie. `MessageBubble` reste au fil de l'échange avec Relvo (M43). Le fil
+vide est une carte commune. Vérifié à l'écran contre `P-WhatsApp`, en groupe et à deux.
