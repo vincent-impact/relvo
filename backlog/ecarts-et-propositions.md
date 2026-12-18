@@ -3074,6 +3074,29 @@ ne porte que ce qui est retenu.
 - **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
   pictogramme change quand la planche de son écran le montre autrement.
 
+### Conversations : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M41 (« Tes choix me
+vont »). Les écarts de construction de M41 valent décision, dont ceux qui changent un
+comportement :
+
+- **« Afficher » se pose comme un filtre** : « À traiter » et « Ignorées » se lisent en
+  pastille et se comptent sur le bouton ; l'adresse nue est la liste entière, et un ancien lien
+  y mène.
+- **Choisir un sujet proposé par la recherche filtre la liste** : il n'ouvre pas sa fiche. La
+  recherche ne propose que les sujets en cours qu'une conversation nourrit et les contacts à
+  qui l'on parle ; c'est la base qui cherche.
+- **Annuler « Ignorer » est une réactivation**, journalisée et comptée au backoffice. **Annuler
+  « Réactiver » ignore de nouveau, par vous** : ce que Relvo a relu reste importé ; si la
+  relecture est incomplète, rien ne s'annule.
+- **Au-delà de trois sujets, la confirmation compte les autres.** « Classer » ne s'annule pas :
+  il ouvre l'onglet Sujets.
+- **Deux états vides de plus que les planches** — aucune ignorée, aucune conversation — et un
+  filtre de trop passe avant « Rien à traiter ».
+- **La ligne et les filtres** : l'icône de boîte est le logo du canal ; trois sujets nommés au
+  plus, puis « +N » ; le non-lu est un point ; la boîte ne se propose qu'à partir de deux ;
+  l'adresse dit `?boite=`.
+
 ### La fiche d'un sujet : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M40 (« Tes choix me
