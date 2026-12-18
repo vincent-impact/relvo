@@ -641,8 +641,15 @@ crayon d'un dossier. Un tap range ; un toast annule.
 
 **La page Sujets est une liste, et une seule.** On y travaille, on n'y construit rien : les
 dossiers n'y forment pas un arbre, et rien ne s'y range en le déposant. Une activité choisie
-restreint la liste et ses trois compteurs à ses sujets ; ce qu'on regarde — l'activité, l'état
-— tient dans l'adresse, pour qu'on y revienne en quittant une fiche. Un sujet se range
+restreint la liste et ses trois compteurs à ses sujets ; ce qu'on regarde — l'activité, l'état,
+les filtres posés — tient dans l'adresse, pour qu'on y revienne en quittant une fiche, et pour
+qu'un autre écran puisse y mener tout filtré. **On y cherche un contact, un sujet ou un
+dossier, et on y filtre par contact, par dossier, par état.** Un dossier appartient à une
+activité : **le filtre Dossier n'existe que lorsqu'une activité est regardée** — ou qu'il n'y
+en a qu'une —, et changer d'activité le retire ; la recherche, elle, trouve un dossier depuis
+n'importe où, et le choisir pose son activité avec lui. Les contacts qu'on propose sont ceux
+que les sujets regardés nomment. **Les trois compteurs ne suivent que l'activité** : ce que
+les filtres et la recherche laissent se lit au-dessus de la liste. Un sujet se range
 depuis sa fiche ; un dossier se construit depuis la sienne. **Un sujet que le dirigeant crée
 lui-même, il l'a vu** : il n'est ni nouveau, ni allumé.
 

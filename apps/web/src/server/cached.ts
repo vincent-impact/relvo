@@ -4,7 +4,7 @@ import {
   countUnsortedConversations,
   enrichSubjects,
   enrichTasks,
-  listActivities,
+  listActivityTree,
   listSubjectsByStatus,
   getOverdueTasks,
   getUntriagedTasks,
@@ -61,8 +61,9 @@ export const TENANT_DATA_TAG = "tenant-data";
 // TaskItemData (+ folderIcon, inFolder, createdAt : la ligne d'une tâche, M38.1) ;
 // v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3) ;
 // v24 = « En retard » sans coupe à cinquante (M38.7) ; v25 = le fil des sujets
-// porte les activités, et chaque ligne la sienne (M39.2).
-const CACHE_V = "v26";
+// porte les activités, et chaque ligne la sienne (M39.2) ; v27 = chaque activité
+// porte ses dossiers, chaque ligne ses contacts (M39.5).
+const CACHE_V = "v27";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 
@@ -184,7 +185,7 @@ export const cachedFilFeed = unstable_cache(
       listSubjectsByStatus(db, "validated"),
       listSubjectsByStatus(db, "closed"),
       countUnsortedConversations(db),
-      listActivities(db),
+      listActivityTree(db),
     ]);
 
     // Un seul enrichSubjects pour les 3 paniers (6 requêtes batchées), redécoupé
@@ -206,6 +207,11 @@ export const cachedFilFeed = unstable_cache(
         id: a.id,
         name: a.name,
         color: a.color,
+        dossiers: a.dossiers.map((d) => ({
+          id: d.id,
+          name: d.name,
+          icon: d.icon,
+        })),
       })),
     };
   },

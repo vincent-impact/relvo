@@ -72,7 +72,13 @@ créer.
 **Chercher, puis filtrer** (`shared/recherche`). En tête d'une liste : la barre de recherche,
 une pilule en verre ; à sa droite le bouton des filtres, qui ouvre leur feuille et porte le
 nombre de filtres posés ; dessous, chaque filtre posé en pastille violette, qui **se retire
-d'un toucher** sans rouvrir la feuille.
+d'un toucher** sans rouvrir la feuille. Le champ où l'on tape devient blanc, cerclé de violet.
+Pendant la frappe, **ce que la recherche propose** se lit dans une carte en verre sous le
+champ, une ligne par proposition : une tuile — à la couleur de l'activité pour un dossier, les
+initiales pour un contact —, le nom en gras, et à droite ce que c'est. Dans la feuille des
+filtres, **un choix est une puce** : grise au repos, violette pâle cerclée de violet quand
+elle est prise ; chaque choix se pose aussitôt, la liste suit derrière la feuille, et le
+bouton principal dit ce qu'il reste à voir.
 
 **Une zone de toucher fait 44 px**, même quand ce qu'elle porte est plus petit : la case, un
 petit bouton, la croix d'une pastille débordent de leur dessin.

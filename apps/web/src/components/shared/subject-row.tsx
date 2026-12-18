@@ -45,6 +45,8 @@ export type SubjectRowData = {
   activityId?: string | null;
   /** Son premier contact, et la boîte par où il est arrivé (« rh@ », « WhatsApp »). */
   contactName?: string | null;
+  /** Tous ses contacts : ce par quoi la page Sujets cherche et filtre (M39.5). */
+  contacts?: { id: string; name: string }[];
   boite?: string | null;
   /** En cours, terminé, ou à la corbeille. */
   status?: "open" | "validated" | "closed";
@@ -242,6 +244,7 @@ export function toSubjectRowData(e: EnrichedSubject): SubjectRowData {
     folderChainIds: e.folderChainIds,
     activityId: e.subject.activityId,
     contactName: e.contactNames[0] ?? null,
+    contacts: e.contacts,
     boite: e.boite,
     status: e.subject.status,
     openedAt: e.subject.createdAt.toISOString(),

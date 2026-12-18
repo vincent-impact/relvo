@@ -573,3 +573,14 @@ une ligne en verre ; ses fonds et sa confirmation restent ceux d'avant jusqu'à 
 tests de plus. Vérifié à l'écran sur En cours et Terminés ; la corbeille de la démo est vide,
 sa ligne est tenue par les tests et se verra avec M39.8.
 
+### 2026-12-18 — M39.5 : la recherche et les filtres
+
+Sous les cases, la recherche « Contact, sujet ou dossier » et le bouton des filtres — les
+pièces communes de M35, qui servent là leur premier écran. Pendant la frappe, des
+propositions : dossiers avec leur activité, contacts, sujets ; choisir un dossier pose son
+activité et son filtre. La feuille « Filtrer » : contact, dossier de l'activité regardée
+(sur « Toutes », elle dit pourquoi il n'y en a pas), état. Un filtre posé se lit sous la
+recherche et se retire d'un toucher ; tout tient dans l'adresse. Les compteurs ne suivent que
+l'activité, comme sur les planches — le backlog de l'étude disait aussi « les filtres » : à
+confirmer. Seize tests de plus. Vérifié à l'écran sur la démo locale.
+

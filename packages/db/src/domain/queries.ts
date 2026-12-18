@@ -600,6 +600,8 @@ export type EnrichedSubject = {
   subject: Subject;
   /** Noms des contacts rattachés (résolus depuis contactIds). */
   contactNames: string[];
+  /** Les mêmes, avec leur identifiant : ce par quoi la page Sujets filtre (M39.5). */
+  contacts: { id: string; name: string }[];
   /** Tâches ouvertes (tous acteurs) → marqueur « À faire ». */
   openTaskCount: number;
   /** Suggestions de Relvo en attente : tâches IA ouvertes + actions ouvertes. */
@@ -744,11 +746,15 @@ export async function enrichSubjects(
         m.subjectId === subject.id && (m.receivedAt?.getTime() ?? 0) > opened,
     ).length;
 
+    const contacts = subject.contactIds.flatMap((id) => {
+      const name = nameById.get(id);
+      return name ? [{ id, name }] : [];
+    });
+
     return {
       subject,
-      contactNames: subject.contactIds
-        .map((id) => nameById.get(id))
-        .filter((n): n is string => Boolean(n)),
+      contactNames: contacts.map((c) => c.name),
+      contacts,
       openTaskCount: openTasks.length,
       suggestionCount: aiOpenTasks.length + actionCount,
       unreadCount,

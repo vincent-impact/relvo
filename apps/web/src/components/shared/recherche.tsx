@@ -34,7 +34,9 @@ export function BarreRecherche({
       aria-label={label}
       data-slot="barre-recherche"
       className={cn(
-        "verre flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3.5 text-secondaire",
+        // Le champ où l'on tape devient blanc, cerclé de violet : le verre est
+        // une règle hors couche, d'où le « ! ».
+        "verre flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-3.5 text-secondaire focus-within:border-relvo! focus-within:bg-white! focus-within:shadow-[inset_0_0_0_1px_var(--relvo)]",
         className,
       )}
     >

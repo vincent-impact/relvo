@@ -25,7 +25,7 @@ la construction des dossiers par M45.
 | M39.2  | **Les pastilles d'activité** en tête ; la liste et les compteurs suivent ; masquées avec une seule activité | `W-Liste-Activite`, `W-Seule` | 🟡 sur la branche — `PastillesDActivite`, les règles dans `lib/sujets.ts` ; vérifié à l'écran sur un compte à trois activités, puis à une seule ; voir « Écarts » |
 | M39.3  | **Trois cases En cours · Terminés · Corbeille**, des totaux | Les compteurs suivent l'activité et les filtres | 🟡 sur la branche — les cases de l'accueil deviennent une forme commune (`shared/cases.tsx`), la page Sujets passe au nouveau rendu : titre, cases, pastilles au défilement, « Ajouter un sujet » en première ligne ; l'activité et les filtres les feront suivre avec M39.2 et M39.5 |
 | M39.4  | **La ligne d'un sujet** : tranche à la couleur de l'activité avec l'icône du dossier ; états à droite (Urgent, Nouveau, En attente, À terminer ?) ; barre des tâches et date d'ouverture ; plus de compteur de messages | `S-Formes` | 🟡 sur la branche — `SubjectRow` récrite en verre, la même partout (page Sujets, fiche d'un dossier, recherche, échange) ; ses règles dans `lib/sujet-ligne.ts` ; le domaine donne à un sujet sa boîte et la date où la corbeille l'effacera (`effacementDuSujet`, la borne du nettoyage) ; le balayage accepte une ligne en verre |
-| M39.5  | **La recherche « Contact, sujet ou dossier »** et les **filtres** (contact, dossier, état) ; le filtre Dossier seulement quand une activité est choisie ; un dossier trouvé vient avec son activité | `W-Filtres*`, `W-Recherche*`, `W-Contact`, `W-Dossier` | ⬜ |
+| M39.5  | **La recherche « Contact, sujet ou dossier »** et les **filtres** (contact, dossier, état) ; le filtre Dossier seulement quand une activité est choisie ; un dossier trouvé vient avec son activité | `W-Filtres*`, `W-Recherche*`, `W-Contact`, `W-Dossier` | 🟡 sur la branche — la recherche et le bouton de filtres sous les cases (`shared/recherche`, qui trouve là son premier écran), les propositions pendant la frappe (`feed/suggestions-de-sujets.tsx`), la feuille « Filtrer » (`feed/filtres-de-sujets.tsx`), les filtres posés, le compte ; règles dans `lib/sujets.ts` ; le fil des sujets porte les dossiers de chaque activité et les contacts de chaque ligne |
 | M39.6  | **Les gestes sur En cours** : à droite terminer, à gauche corbeille, annulables ; confirmation s'il reste des tâches, qui dit combien | `S-Geste-*` | ⬜ |
 | M39.7  | **Terminés** : remettre en cours ; supprimer pour de bon, toujours confirmé | `S-Termines*` | ⬜ — voir « Écarts » |
 | M39.8  | **La corbeille à trente jours** : la ligne dit les jours restants ; l'effacement suit les règles de conservation (`04` §11, `domain/nettoyage.ts`) | La simulation du nettoyage et l'écran disent la même chose | ⬜ |
@@ -69,6 +69,25 @@ la construction des dossiers par M45.
   l'après-midi dit « depuis aujourd'hui ». L'année s'écrit quand ce n'est plus la même.
 - **Les icônes de dossier restent celles du registre, pleines** (M39.4), comme sur la ligne
   d'une tâche (M38.1) ; la planche les dessine au trait.
+- **⚠️ Les compteurs des cases ne suivent pas les filtres** (M39.5), seulement l'activité : c'est
+  ce que montrent `W-Contact` et `W-Dossier` (vingt en cours, « 2 sujets » au-dessus de la
+  liste) et ce que disent les spécifications (§4.3). Le « fait quand » de M39.3, dans le
+  backlog de l'étude, dit « l'activité et les filtres ». La planche est suivie ; à confirmer
+  par le dirigeant — basculer tient en une ligne.
+- **Un filtre se pose aussitôt** (M39.5) : la liste suit derrière la feuille, « Afficher N
+  sujets » la ferme. La planche ne dit pas si les choix attendent le bouton.
+- **Les contacts proposés sont ceux des sujets regardés** (M39.5), les plus présents d'abord —
+  six dans la feuille, les autres par son champ de recherche. Un contact sans sujet ne se
+  propose pas : il ne trouverait rien.
+- **La recherche propose à partir de deux lettres, trois par genre** (M39.5) ; toucher un
+  sujet proposé ouvre sa fiche. Sous les propositions, la liste est toujours restreinte à ce
+  qu'on tape — `W-Recherche-Dossier` ne montre que les propositions.
+- **« Ajouter un sujet » se retire quand la liste est restreinte** (M39.5), comme sur
+  `W-Contact` et `W-Recherche`.
+- **Les filtres et ce qu'on tape tiennent dans l'adresse** (M39.5) : la page Activités (M45)
+  y mènera par `?activite=…&dossier=…`.
+- **Un compte qui n'a pas encore d'activités n'a pas de filtre Dossier** (M39.5) : la feuille
+  n'en parle pas autrement que sur « Toutes ».
 - **Le dernier jour de la corbeille dit « effacé demain »** (M39.4) : c'est le passage du matin
   suivant qui emporte le sujet. La planche ne montre que « effacé dans 3 j ».
 
