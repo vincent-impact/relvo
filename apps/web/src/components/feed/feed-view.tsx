@@ -1,56 +1,57 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  SubjectKpiTabs,
-  type SubjectTab,
-} from "@/components/feed/subject-kpi-tabs";
+  CasesDeSujets,
+  PastillesDeSujets,
+} from "@/components/feed/cases-de-sujets";
 import { SwipeableSubject } from "@/components/feed/swipeable-subject";
 import { SwipeableDoneSubject } from "@/components/feed/swipeable-done-subject";
+import { HAUT_DES_PASTILLES } from "@/components/shared/cases";
 import {
-  SubjectRow,
-  type SubjectRowData,
-} from "@/components/shared/subject-row";
+  LigneAjouterContenu,
+  ligneAjouterClasses,
+} from "@/components/shared/ligne-ajouter";
 import { ListPanel } from "@/components/shared/list-panel";
 import {
   RELVO_LINK,
   RelvoBlock,
   RelvoSentence,
 } from "@/components/shared/relvo-block";
+import {
+  SubjectRow,
+  type SubjectRowData,
+} from "@/components/shared/subject-row";
+import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
+import {
+  type CaseDeSujets,
+  type ListesDeSujets,
+  caseDemandee,
+  compteursDesSujets,
+} from "@/lib/sujets";
+import { cn } from "@/lib/utils";
 
-// La page Sujets (client) — UNE SEULE VUE, la liste (M39.1). Un sujet se
-// termine ou part à la corbeille d'un balayage. La carte KPI est une BARRE
-// D'ONGLETS chiffrée par STATUT (En cours · Terminés · Corbeille). Tout est
-// instantané côté client sur les lignes déjà chargées — toutes : rien n'est
-// coupé.
+// LA PAGE SUJETS, L'ESPACE DE TRAVAIL (M39.1, M39.3 ; planches `S-Liste`,
+// `S-Liste-Defile`) — une seule vue, la liste, que trois cases chiffrées
+// choisissent : En cours · Terminés · Corbeille. Un sujet se termine ou part à
+// la corbeille d'un balayage. Tout est instantané côté client sur les lignes
+// déjà chargées — toutes : rien n'est coupé, et chaque case compte ce que sa
+// liste montre (`lib/sujets.ts`).
 //
-// Onglets = un seul axe, le statut (2026-07-24) : « Urgents » et « Nouveaux » ont
-// été retirés (marqueurs, pas des états — déjà distingués dans la liste des
-// Ouverts). Validés et Fermés sont les deux familles terminales récupérables
-// (Fermés = soft delete, réouvrable).
+// Les cases sortent par le haut quand la page défile, et se réduisent en
+// pastilles collées — le même geste que sur l'accueil.
 
-type Tagged = { row: SubjectRowData; basket: "ouvert" | "done" };
-
-// L'état vide GUIDE : c'est dans un onglet vide qu'on apprend le geste. Les
-// ouverts, eux, sont dans la voix de Relvo (ci-dessous) : c'est lui qui les
-// remplit, et c'est lui qui dit par où commencer quand rien n'est arrivé.
-const EMPTY: Record<SubjectTab, string> = {
-  ouverts: "Aucun sujet en cours.",
-  valides:
+// L'état vide GUIDE : c'est dans une liste vide qu'on apprend le geste. Les
+// sujets en cours, eux, sont dans la voix de Relvo (ci-dessous) : c'est lui
+// qui les ouvre, et c'est lui qui dit par où commencer quand rien n'est arrivé.
+const VIDE: Record<Exclude<CaseDeSujets, "encours">, string> = {
+  termines:
     "Aucun sujet terminé. Glissez un sujet vers la droite pour le terminer.",
-  fermes:
+  corbeille:
     "La corbeille est vide. Glissez un sujet vers la gauche pour l'y mettre.",
 };
-
-// Onglet initial déduit de l'URL. `?urgent=1` / `?nouveau=1` (anciens liens)
-// retombent sur « Ouverts » : ces sujets y vivent, distingués visuellement.
-function initialTab(params: URLSearchParams): SubjectTab {
-  if (params.get("statut") === "valide") return "valides";
-  if (params.get("statut") === "ferme") return "fermes";
-  return "ouverts";
-}
 
 export function FeedView({
   ouverts,
@@ -65,27 +66,35 @@ export function FeedView({
   hasChannels?: boolean;
 }) {
   const params = useSearchParams();
-  const [tab, setTab] = useState<SubjectTab>(() => initialTab(params));
-  const counts: Record<SubjectTab, number> = useMemo(
-    () => ({
-      ouverts: ouverts.length,
-      valides: valides.length,
-      fermes: fermes.length,
-    }),
-    [ouverts, valides, fermes],
+  const [ouverte, setOuverte] = useState<CaseDeSujets>(() =>
+    caseDemandee(params.get("statut")),
   );
+  const listes: ListesDeSujets<SubjectRowData> = {
+    encours: ouverts,
+    termines: valides,
+    corbeille: fermes,
+  };
+  const compteurs = compteursDesSujets(listes);
+  const liste = listes[ouverte];
 
-  // Liste de base selon l'onglet, chaque ligne taguée par panier (rendu adapté).
-  const base: Tagged[] = useMemo(() => {
-    if (tab === "valides")
-      return valides.map((row) => ({ row, basket: "done" as const }));
-    if (tab === "fermes")
-      return fermes.map((row) => ({ row, basket: "done" as const }));
-    return ouverts.map((row) => ({ row, basket: "ouvert" as const }));
-  }, [tab, ouverts, valides, fermes]);
+  // Les cases sortent par le haut : elles se réduisent en pastilles collées.
+  const repere = useRef<HTMLDivElement | null>(null);
+  const reduit = usePasseLeHaut(repere);
 
-  function renderRow({ row, basket }: Tagged) {
-    if (basket === "ouvert") {
+  /** Ouvrir une liste ; depuis les pastilles, elle commence juste sous elles. */
+  function ouvrir(c: CaseDeSujets) {
+    const zone = zoneDe(repere.current);
+    if (reduit && zone && repere.current) {
+      zone.scrollTop +=
+        repere.current.getBoundingClientRect().top -
+        zone.getBoundingClientRect().top +
+        1;
+    }
+    setOuverte(c);
+  }
+
+  function ligne(row: SubjectRowData) {
+    if (ouverte === "encours") {
       return (
         <SwipeableSubject
           key={row.id}
@@ -97,8 +106,8 @@ export function FeedView({
         </SwipeableSubject>
       );
     }
-    // Terminal (validé / fermé) : ← Supprimer · → Remettre. C'est désormais le
-    // SEUL chemin de réouverture — les boutons de la fiche Sujet ont été retirés.
+    // Terminé ou à la corbeille : ← Supprimer · → Remettre. C'est le SEUL
+    // chemin pour remettre un sujet en cours — la fiche n'en porte aucun.
     return (
       <SwipeableDoneSubject key={row.id} subjectId={row.id}>
         <SubjectRow data={row} tone="done" linkable={false} />
@@ -108,34 +117,71 @@ export function FeedView({
 
   return (
     <>
-      <SubjectKpiTabs active={tab} onChange={setTab} counts={counts} />
+      {/* Sans hauteur : collé en haut dès que la page défile, il porte la
+          bande des pastilles par-dessus la liste, sans rien déplacer. */}
+      <div className="sticky top-0 z-20 h-0">
+        {reduit ? (
+          <div className="absolute inset-x-0 top-0">
+            <PastillesDeSujets
+              ouverte={ouverte}
+              onOuvrir={ouvrir}
+              compteurs={compteurs}
+            />
+          </div>
+        ) : null}
+      </div>
 
-      <div className="pt-3" />
+      <div className="relative px-5 pt-3.5" inert={reduit}>
+        <CasesDeSujets
+          ouverte={ouverte}
+          onOuvrir={ouvrir}
+          compteurs={compteurs}
+        />
+        {/* Le repère : il sort par le haut quand le bas des cases arrive
+            sous la bande des pastilles. */}
+        <div
+          ref={repere}
+          aria-hidden
+          className="absolute inset-x-0"
+          style={{ bottom: HAUT_DES_PASTILLES }}
+        />
+      </div>
 
-      {base.length === 0 && tab === "ouverts" ? (
-        // Rien d'ouvert : Relvo dit ce qu'il fera, et par où commencer. Le
-        // « + » reste la porte de l'utilisateur, le bloc ne l'enferme pas.
-        <RelvoBlock className="mx-4">
-          <RelvoSentence>
-            {hasChannels
-              ? "Je n’ai pas encore ouvert de sujet. Dès que je lis votre courrier, chaque sujet — un devis, une relance, un litige — apparaît ici. Vous pouvez aussi en ouvrir une vous-même avec le +."
-              : "Je n’ai encore rien à lire. Reliez la boîte où arrivent vos fournisseurs et vos clients : je lis le courrier des dernières semaines et j’ouvre ici vos premiers sujets."}
-          </RelvoSentence>
-          {!hasChannels ? (
-            <Link href="/canaux" className={RELVO_LINK}>
-              → Relier ma boîte e-mail
-            </Link>
-          ) : null}
-        </RelvoBlock>
-      ) : null}
+      <div className="flex flex-col px-4 pt-3">
+        {/* On n'ouvre un sujet que là où il arrivera : dans « En cours ». */}
+        {ouverte === "encours" ? (
+          <Link
+            href="/sujets/nouveau"
+            className={cn(ligneAjouterClasses, "mb-1.5")}
+          >
+            <LigneAjouterContenu>Ajouter un sujet</LigneAjouterContenu>
+          </Link>
+        ) : null}
 
-      {base.length === 0 && tab !== "ouverts" ? (
-        <p className="px-[22px] py-10 text-center text-[14px] font-light text-gris">
-          {EMPTY[tab]}
-        </p>
-      ) : null}
+        {liste.length === 0 && ouverte === "encours" ? (
+          // Rien en cours : Relvo dit ce qu'il fera, et par où commencer.
+          <RelvoBlock className="mt-1.5">
+            <RelvoSentence>
+              {hasChannels
+                ? "Je n’ai pas encore ouvert de sujet. Dès que je lis votre courrier, chaque sujet — un devis, une relance, un litige — apparaît ici."
+                : "Je n’ai encore rien à lire. Reliez la boîte où arrivent vos fournisseurs et vos clients : je lis le courrier des dernières semaines et j’ouvre ici vos premiers sujets."}
+            </RelvoSentence>
+            {!hasChannels ? (
+              <Link href="/canaux" className={RELVO_LINK}>
+                → Relier ma boîte e-mail
+              </Link>
+            ) : null}
+          </RelvoBlock>
+        ) : null}
 
-      {base.length > 0 ? <ListPanel>{base.map(renderRow)}</ListPanel> : null}
+        {liste.length === 0 && ouverte !== "encours" ? (
+          <p className="px-2 py-10 text-center text-[14px] text-secondaire">
+            {VIDE[ouverte]}
+          </p>
+        ) : null}
+      </div>
+
+      {liste.length > 0 ? <ListPanel>{liste.map(ligne)}</ListPanel> : null}
     </>
   );
 }

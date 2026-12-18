@@ -89,17 +89,19 @@ tâche est une ligne en verre à elle seule** (`TaskItem`, planche
 `V-Tache-Formes`) : elle se coche, se glisse sur un jour, porte son liseré — une suite de
 tâches est une suite de lignes en verre (`ListeDeTaches`), jamais une carte autour.
 
-**Les trois cases de l'accueil sont des onglets, pas des indicateurs** (`CasesDeTaches`,
-planche `V-Jour`). Chacune porte son pictogramme, son chiffre et son mot ; celle qui est
-ouverte est pleine, au violet de Relvo, les deux autres en verre ; « En retard » s'écrit en
-rouge dès qu'il compte. Une seule liste se lit dessous, et la case compte ce que cette liste
-montre. Une liste vide se dit d'une ligne en verre (`ListeVide`) : ce qui est vrai, puis où
+**Trois cases en tête de page sont des onglets, pas des indicateurs** (`shared/cases.tsx`,
+planches `V-Jour`, `S-Liste`). Chacune porte son pictogramme, son chiffre et son mot ; celle
+qui est ouverte est pleine, au violet de Relvo, les deux autres en verre. Une seule liste se
+lit dessous, et la case compte ce que cette liste montre. L'accueil a les siennes —
+Aujourd'hui · À faire · En retard, où « En retard » s'écrit en rouge dès qu'il compte
+(`CasesDeTaches`) —, la page Sujets les siennes — En cours · Terminés · Corbeille
+(`CasesDeSujets`) : la même forme, le même geste. Une liste vide se dit d'une ligne en verre (`ListeVide`) : ce qui est vrai, puis où
 regarder — jamais une illustration. « À faire » et « En retard » disent d'abord, en petit, ce
 qu'elles montrent et dans quel ordre (`ListeAFaire`, `ListeEnRetard`) ; une longue liste
 montre ses premières tâches, puis un lien « N autres tâches… » qui la déplie.
 
-**Quand l'accueil défile, les trois cases se réduisent en pastilles** (`PastillesDeTaches`,
-planches `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup`) : le bonjour sort de l'écran, et les
+**Quand la page défile, les trois cases se réduisent en pastilles** (planches
+`V-Jour-Charge-Defile`, `V-AFaire-Beaucoup`, `S-Liste-Defile`) : le titre sort de l'écran, et les
 cases reviennent en trois pilules sur une bande de verre collée en haut — le chiffre et le mot
 sur une ligne, la même liste ouverte, le même geste. Sous « Aujourd'hui », la semaine se colle
 juste dessous, sur sa propre bande. Le dock ne bouge pas. Un repère posé dans la page dit quand

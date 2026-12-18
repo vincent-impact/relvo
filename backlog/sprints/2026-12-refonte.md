@@ -545,3 +545,11 @@ règles (`lib/arbre-depot.ts`) ; `/dossiers` et `/memoire` retombent sur Sujets.
 trois cases (M39.3) se construisent avant les pastilles d'activité (M39.2) : elles portent la
 page au nouveau rendu, où les pastilles se posent.
 
+### 2026-12-18 — M39.3 : trois cases, En cours · Terminés · Corbeille
+
+Les cases de l'accueil deviennent une forme commune (`shared/cases.tsx`) ; la page Sujets
+prend les siennes, d'après `S-Liste` et `S-Liste-Defile` : le titre sans ciel, trois cases
+qui ouvrent chacune sa liste, des pastilles collées quand la page défile, « Ajouter un sujet »
+en première ligne de ce qui est en cours. Les règles sont pures (`lib/sujets.ts`), trois
+tests. Vérifié à l'écran sur la démo. Les lignes gardent leur ancienne forme jusqu'à M39.4.
+

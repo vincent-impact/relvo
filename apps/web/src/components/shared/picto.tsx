@@ -114,6 +114,7 @@ export const Clock = plein(P.Clock, "Clock");
 export const PencilSimple = plein(P.PencilSimple, "PencilSimple");
 export const FloppyDisk = plein(P.FloppyDisk, "FloppyDisk");
 export const Trash = plein(P.Trash, "Trash");
+export const CheckCircle = plein(P.CheckCircle, "CheckCircle");
 export const EyeSlash = plein(P.EyeSlash, "EyeSlash");
 export const FolderOpen = plein(P.FolderOpen, "FolderOpen");
 export const ArrowBendUpLeft = plein(P.ArrowBendUpLeft, "ArrowBendUpLeft");
