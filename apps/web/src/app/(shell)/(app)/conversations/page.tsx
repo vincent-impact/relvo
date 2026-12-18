@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import {
   type TenantDb,
-  getConversationRangs,
+  countConversationItems,
   listActivityTree,
   listBoitesDeConversations,
   listConversationItems,
@@ -11,9 +11,7 @@ import {
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { ConversationFilters } from "@/components/conversations/conversation-filters";
 import { ConversationList } from "@/components/conversations/conversation-list";
-import { RelvoHeader } from "@/components/layout/relvo-header";
 import { Screen } from "@/components/layout/screen";
-import { RowsSkeleton } from "@/components/shared/screen-skeletons";
 import {
   CONVERSATIONS_PAGE_SIZE,
   toConversationRowData,
@@ -32,19 +30,25 @@ import {
 } from "@/lib/sujets";
 import { getTenantDb } from "@/server/auth-context";
 
-// Conversations (M32.1) — la liste, par RANG : « à traiter » (la conversation
-// porte une tâche ouverte), « à classer » (toutes les autres), « ignorées ».
-// Le rang se déduit des tâches, il n'est jugé nulle part ; les trois compteurs
-// sont des totaux, ils ne retombent pas à zéro quand on a regardé.
+// CONVERSATIONS (M41 ; `ecarts`, « Conversations : une seule liste, une
+// recherche, des filtres » ; planches `C-*`). Une seule liste : toutes les
+// conversations sauf les ignorées. Sous le titre, la recherche et le bouton
+// des filtres, qui restent en haut quand la page défile ; « Afficher » — dans
+// la feuille — restreint à ce qui est à traiter, ou montre les ignorées.
 //
 // Ce qu'on regarde vit dans l'adresse (`lib/conversations.ts`) : la page est
-// linkable, et c'est la BASE qui filtre — jamais un tri côté navigateur sur
-// une liste tronquée par la pagination.
+// linkable, et c'est la BASE qui cherche et qui filtre — jamais un tri côté
+// navigateur sur une liste tronquée par la pagination.
 //
-// PERF (M9.19) : le hero s'affiche instantanément ; la liste stream dans un
-// <Suspense>.
+// PERF : le titre s'affiche aussitôt ; la liste arrive dans un <Suspense>.
 
-async function List({ regard }: { regard: RegardSurConversations }) {
+async function List({
+  regard,
+  total,
+}: {
+  regard: RegardSurConversations;
+  total: number;
+}) {
   const db = await getTenantDb();
   const page = await listConversationItems(db, {
     ...criteresDe(regard),
@@ -63,10 +67,26 @@ async function List({ regard }: { regard: RegardSurConversations }) {
         // affichée.
         key={adresseDesConversations(regard)}
         regard={regard}
+        total={total}
         initialItems={page.items.map(toConversationRowData)}
         initialCursor={page.nextCursor}
         noneAtAll={noneAtAll}
       />
+    </div>
+  );
+}
+
+// Le squelette fait la taille de ce qu'il remplace : la ligne de compte, puis
+// quelques lignes en verre.
+function ConversationsSquelette() {
+  return (
+    <div aria-hidden className="animate-pulse">
+      <div className="mx-5 mt-4 mb-3 h-3 w-28 rounded-full bg-fond-puce" />
+      <div className="flex flex-col gap-1.5 px-4">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="verre h-[82px] rounded-(--rayon-ligne)" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -129,29 +149,37 @@ export default async function ConversationsPage({
     }),
   ]);
   const regard = regardDemande(demande, boites, noms);
-  const [rangs, propositions] = await Promise.all([
-    // Les totaux des trois rangs, bornés par les mêmes critères que la liste.
-    getConversationRangs(db, criteresDe(regard)),
+  const [total, propositions] = await Promise.all([
+    // Ce que ce regard montre : compté comme la liste est lue.
+    countConversationItems(db, criteresDe(regard)),
     proposer(db, regard.q),
   ]);
 
   return (
     <Screen>
       <PollRefresh />
-      {/* Pas de sous-titre : l'indicateur cerclé, juste dessous, dit déjà
-          « 14 à traiter », et l'état vide de la liste dit le reste. */}
-      <RelvoHeader title="Conversations" className="pb-[46px]" />
+      <header
+        className="px-5"
+        style={{ paddingTop: "calc(env(safe-area-inset-top) + 22px)" }}
+      >
+        <h1 className="font-heading text-[28px] leading-9 font-extrabold tracking-[-0.02em] text-encre">
+          Conversations
+        </h1>
+        <p className="text-[13px] leading-[18px] text-secondaire">
+          Vos échanges, par e-mail et par WhatsApp
+        </p>
+      </header>
 
       <ConversationFilters
         regard={regard}
         boites={boites}
-        rangs={rangs}
+        total={total}
         noms={noms}
         propositions={propositions}
       />
 
-      <Suspense fallback={<RowsSkeleton count={5} />}>
-        <List regard={regard} />
+      <Suspense fallback={<ConversationsSquelette />}>
+        <List regard={regard} total={total} />
       </Suspense>
     </Screen>
   );

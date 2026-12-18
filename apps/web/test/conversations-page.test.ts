@@ -9,6 +9,7 @@ import {
   filtresPoses,
   listeRestreinte,
   motDeNature,
+  phraseDuCompte,
   regardDemande,
 } from "@/lib/conversations";
 
@@ -22,22 +23,22 @@ const BOITES = [
 ];
 
 describe("ce que l'adresse demande", () => {
-  it("sans rien : à traiter, aucun filtre", () => {
+  it("sans rien : toute la liste, aucun filtre", () => {
     expect(regardDemande({}, BOITES)).toEqual({
-      rang: "a-traiter",
       filtres: AUCUN_FILTRE,
       q: "",
     });
   });
 
-  it("un rang inconnu ouvre « à traiter », les anciens liens mènent à « à classer »", () => {
-    expect(regardDemande({ filtre: "nimporte" }, BOITES).rang).toBe(
-      "a-traiter",
-    );
-    expect(regardDemande({ filtre: "ignorees" }, BOITES).rang).toBe("ignorees");
-    expect(regardDemande({ filtre: "sans-sujet" }, BOITES).rang).toBe(
-      "a-classer",
-    );
+  it("« Afficher » restreint à ce qui est à traiter, ou montre les ignorées ; tout autre lien mène à la liste entière", () => {
+    const affiche = (filtre: string) =>
+      regardDemande({ filtre }, BOITES).filtres.afficher;
+    expect(affiche("a-traiter")).toBe("a-traiter");
+    expect(affiche("ignorees")).toBe("ignorees");
+    // les liens d'avant la liste unique, et n'importe quoi
+    for (const ancien of ["a-classer", "sans-sujet", "suivies", "nimporte"]) {
+      expect(affiche(ancien), ancien).toBeNull();
+    }
   });
 
   it("une boîte que le compte n'a pas ne filtre rien ; l'ancien canal WhatsApp vaut la messagerie", () => {
@@ -85,6 +86,19 @@ describe("les filtres posés", () => {
       { cle: "sujet", mot: "Sans sujet" },
     ]);
     expect(filtresPoses(AUCUN_FILTRE, BOITES)).toEqual([]);
+    // « Afficher » se pose comme un filtre, et se retire comme eux
+    expect(
+      filtresPoses(
+        { ...AUCUN_FILTRE, afficher: "ignorees", boite: "b-rh" },
+        BOITES,
+      ),
+    ).toEqual([
+      { cle: "afficher", mot: "Ignorées" },
+      { cle: "boite", mot: "rh@" },
+    ]);
+    expect(
+      filtresPoses({ ...AUCUN_FILTRE, afficher: "a-traiter" }, BOITES),
+    ).toEqual([{ cle: "afficher", mot: "À traiter" }]);
   });
 
   it("la feuille propose les cinq natures, par leurs mots", () => {
@@ -100,13 +114,13 @@ describe("les filtres posés", () => {
 
 describe("ce que la base reçoit, et l'adresse qui le porte", () => {
   const regard = regardDemande(
-    { filtre: "a-classer", boite: "b-rh", nature: "publicite", sujet: "sans" },
+    { filtre: "a-traiter", boite: "b-rh", nature: "publicite", sujet: "sans" },
     BOITES,
   );
 
   it("le rang et les filtres, dans les mots du domaine", () => {
     expect(criteresDe(regard)).toEqual({
-      filter: "a_classer",
+      filter: "a_traiter",
       boite: "b-rh",
       nature: "advertising",
       sujet: "sans",
@@ -115,8 +129,12 @@ describe("ce que la base reçoit, et l'adresse qui le porte", () => {
       subjectId: undefined,
       folderId: undefined,
     });
+    expect(
+      criteresDe(regardDemande({ filtre: "ignorees" }, BOITES)).filter,
+    ).toBe("ignored");
+    // sans rien : la liste, toutes les conversations sauf les ignorées
     expect(criteresDe(regardDemande({}, BOITES))).toEqual({
-      filter: "a_traiter",
+      filter: "toutes",
       boite: undefined,
       nature: undefined,
       sujet: undefined,
@@ -129,11 +147,11 @@ describe("ce que la base reçoit, et l'adresse qui le porte", () => {
 
   it("l'adresse n'écrit que ce qui filtre, et se relit telle quelle", () => {
     expect(adresseDesConversations(regardDemande({}, BOITES))).toBe(
-      "/conversations?filtre=a-traiter",
+      "/conversations",
     );
     const adresse = adresseDesConversations(regard);
     expect(adresse).toBe(
-      "/conversations?filtre=a-classer&boite=b-rh&nature=publicite&sujet=sans",
+      "/conversations?filtre=a-traiter&boite=b-rh&nature=publicite&sujet=sans",
     );
     const relue = Object.fromEntries(new URL(adresse, "http://x").searchParams);
     expect(regardDemande(relue, BOITES)).toEqual(regard);
@@ -144,6 +162,20 @@ describe("ce que la base reçoit, et l'adresse qui le porte", () => {
     expect(compteDeConversations(1)).toBe("1 conversation");
     expect(compteDeConversations(0)).toBe("Aucune conversation");
   });
+
+  it("la ligne de compte dit ce que la liste montre — et, pour les ignorées, ce que c'est", () => {
+    expect(phraseDuCompte(54, null)).toBe("54 conversations");
+    expect(phraseDuCompte(6, "a-traiter")).toBe("6 conversations");
+    expect(phraseDuCompte(23, "ignorees")).toBe(
+      "23 conversations ignorées. Elles ne reçoivent plus rien.",
+    );
+    expect(phraseDuCompte(1, "ignorees")).toBe(
+      "1 conversation ignorée. Elle ne reçoit plus rien.",
+    );
+    // rien à compter : l'état vide parle à sa place
+    expect(phraseDuCompte(0, null)).toBeNull();
+    expect(phraseDuCompte(0, "ignorees")).toBeNull();
+  });
 });
 
 describe("la recherche de la page (M41.3)", () => {
@@ -153,15 +185,11 @@ describe("la recherche de la page (M41.3)", () => {
     const r = regardDemande({ q: " nim " }, BOITES);
     expect(r.q).toBe(" nim ");
     expect(criteresDe(r).q).toBe("nim");
-    expect(adresseDesConversations(r)).toBe(
-      "/conversations?filtre=a-traiter&q=+nim+",
-    );
+    expect(adresseDesConversations(r)).toBe("/conversations?q=+nim+");
     // rien que des blancs : rien à chercher, rien dans l'adresse
     const vide = regardDemande({ q: "  " }, BOITES);
     expect(criteresDe(vide).q).toBeUndefined();
-    expect(adresseDesConversations(vide)).toBe(
-      "/conversations?filtre=a-traiter",
-    );
+    expect(adresseDesConversations(vide)).toBe("/conversations");
   });
 
   it("un choix de la recherche ne se pose que si la page sait le nommer", () => {
@@ -202,13 +230,13 @@ describe("la recherche de la page (M41.3)", () => {
 
   it("l'adresse porte ses choix, et se relit telle quelle", () => {
     const r = regardDemande(
-      { filtre: "a-classer", contact: "c-1", dossier: "d-1", q: "dev" },
+      { filtre: "a-traiter", contact: "c-1", dossier: "d-1", q: "dev" },
       BOITES,
       NOMS,
     );
     const adresse = adresseDesConversations(r);
     expect(adresse).toBe(
-      "/conversations?filtre=a-classer&dossier=d-1&contact=c-1&q=dev",
+      "/conversations?filtre=a-traiter&dossier=d-1&contact=c-1&q=dev",
     );
     const relue = Object.fromEntries(new URL(adresse, "http://x").searchParams);
     expect(regardDemande(relue, BOITES, NOMS)).toEqual(r);

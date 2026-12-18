@@ -163,6 +163,10 @@ maintien, pour la même raison.
   dessous. Elle paraît quand les onglets arrivent en haut, là où ils passaient : rien ne saute.
   Un onglet ouvert depuis la bande commence sous elle, même court ; la page ne retrouve son
   en-tête qu'en revenant en haut.
+- **Ce qui se colle** : sur la page Conversations, la recherche et le bouton des filtres
+  restent en haut quand la liste défile. C'est la même rangée, qui prend son verre en se
+  collant : le champ ne change pas de place, et taper y ramène la page là où ce qu'il propose
+  se lit.
 - **Ce qui reste en haut** : l'en-tête d'une conversation et de l'échange avec Relvo, où l'on
   doit toujours savoir à qui l'on parle ; le fil défile entre lui et la zone de réponse, et
   reste lisible jusqu'à son dernier message quand la zone de réponse grandit.

@@ -13,20 +13,26 @@ import { NATURE_LABELS } from "@/lib/conversation-row";
 // sur une liste tronquée par la pagination. Module pur : la page, la feuille
 // des filtres et l'action du défilement lisent les mêmes règles.
 
-// LE RANG (M32.1) : à traiter (une tâche ouverte tient à la conversation), à
-// classer (toutes les autres), ignorées. Les anciens liens
-// `?filtre=sans-sujet` et `?filtre=suivies` mènent à « à classer ».
-const RANGS = {
+// CE QU'ON AFFICHE (M41.1) : une seule liste — toutes les conversations sauf
+// les ignorées. « Afficher » la restreint à ce qui est à traiter (une tâche
+// ouverte tient à la conversation), ou montre les ignorées à la place. Tout
+// autre `?filtre=` — les anciens liens `a-classer`, `sans-sujet`, `suivies` —
+// mène à la liste entière.
+const AFFICHAGES = {
   "a-traiter": "a_traiter",
-  "a-classer": "a_classer",
   ignorees: "ignored",
 } as const satisfies Record<string, ConversationFilter>;
 
-export type RangDeConversations = keyof typeof RANGS;
+export type AffichageDeConversations = keyof typeof AFFICHAGES;
 
-const ANCIENS_RANGS: Record<string, RangDeConversations> = {
-  "sans-sujet": "a-classer",
-  suivies: "a-classer",
+/** Ce que « Afficher » propose, après « Tout », dans l'ordre de la feuille. */
+export const AFFICHAGES_A_CHOISIR = Object.keys(
+  AFFICHAGES,
+) as AffichageDeConversations[];
+
+export const MOT_D_AFFICHAGE: Record<AffichageDeConversations, string> = {
+  "a-traiter": "À traiter",
+  ignorees: "Ignorées",
 };
 
 /** La nature par laquelle on filtre, telle que l'adresse l'écrit. */
@@ -53,6 +59,8 @@ export const MOT_DE_PRESENCE: Record<PresenceDeSujet, string> = {
 
 /** Les filtres posés sur la liste — `null` : celui-là ne filtre rien. */
 export type FiltresDeConversations = {
+  /** Ce qu'on affiche — `null` : tout, sans les ignorées. */
+  afficher: AffichageDeConversations | null;
   /** La boîte par où elle est arrivée : une adresse reliée, ou la messagerie. */
   boite: string | null;
   nature: NatureFiltree | null;
@@ -67,6 +75,7 @@ export type FiltresDeConversations = {
 };
 
 export const AUCUN_FILTRE: FiltresDeConversations = {
+  afficher: null,
   boite: null,
   nature: null,
   sujet: null,
@@ -89,15 +98,14 @@ export const AUCUN_NOM: NomsDesFiltres = {
 };
 
 export type RegardSurConversations = {
-  rang: RangDeConversations;
   filtres: FiltresDeConversations;
   /** Ce qu'on tape dans la recherche. */
   q: string;
 };
 
 /**
- * Ce que l'adresse demande, ramené à ce qui existe : un rang inconnu ouvre
- * « à traiter », une boîte que le compte n'a pas ne filtre rien, et un
+ * Ce que l'adresse demande, ramené à ce qui existe : un affichage inconnu
+ * montre toute la liste, une boîte que le compte n'a pas ne filtre rien, et un
  * contact, un sujet ou un dossier que la page ne sait pas nommer non plus.
  * L'ancien `?canal=whatsapp` vaut la messagerie.
  */
@@ -120,11 +128,8 @@ export function regardDemande(
   const boite =
     demande.boite ?? (demande.canal === "whatsapp" ? "whatsapp" : null);
   return {
-    rang:
-      f in RANGS
-        ? (f as RangDeConversations)
-        : (ANCIENS_RANGS[f] ?? "a-traiter"),
     filtres: {
+      afficher: f in AFFICHAGES ? (f as AffichageDeConversations) : null,
       boite: boites.some((b) => b.id === boite) ? boite : null,
       nature:
         demande.nature && demande.nature in NATURES
@@ -166,6 +171,9 @@ export function filtresPoses(
     ...(f.nourrit && noms.sujet
       ? [{ cle: "nourrit" as const, mot: `Sujet : ${noms.sujet}` }]
       : []),
+    ...(f.afficher
+      ? [{ cle: "afficher" as const, mot: MOT_D_AFFICHAGE[f.afficher] }]
+      : []),
     ...(boite ? [{ cle: "boite" as const, mot: boite.mot }] : []),
     ...(f.nature
       ? [{ cle: "nature" as const, mot: motDeNature(f.nature) }]
@@ -187,9 +195,10 @@ export function criteresDe(regard: RegardSurConversations): {
   subjectId?: string;
   folderId?: string;
 } {
-  const { boite, nature, sujet, contact, nourrit, dossier } = regard.filtres;
+  const { afficher, boite, nature, sujet, contact, nourrit, dossier } =
+    regard.filtres;
   return {
-    filter: RANGS[regard.rang],
+    filter: afficher ? AFFICHAGES[afficher] : "toutes",
     boite: boite ?? undefined,
     nature: nature ? NATURES[nature] : undefined,
     sujet: sujet ?? undefined,
@@ -204,8 +213,10 @@ export function criteresDe(regard: RegardSurConversations): {
 export function adresseDesConversations(
   regard: RegardSurConversations,
 ): string {
-  const q = new URLSearchParams({ filtre: regard.rang });
-  const { boite, nature, sujet, contact, nourrit, dossier } = regard.filtres;
+  const q = new URLSearchParams();
+  const { afficher, boite, nature, sujet, contact, nourrit, dossier } =
+    regard.filtres;
+  if (afficher) q.set("filtre", afficher);
   if (boite) q.set("boite", boite);
   if (nature) q.set("nature", nature);
   if (sujet) q.set("sujet", sujet);
@@ -213,12 +224,29 @@ export function adresseDesConversations(
   if (contact) q.set("contact", contact);
   if (nourrit) q.set("nourrit", nourrit);
   if (regard.q.trim()) q.set("q", regard.q);
-  return `/conversations?${q.toString()}`;
+  const suite = q.toString();
+  return suite ? `/conversations?${suite}` : "/conversations";
 }
 
 /** « 54 conversations », « 1 conversation », « Aucune conversation ». */
 export const compteDeConversations = (n: number) =>
   n === 0 ? "Aucune conversation" : `${n} conversation${n > 1 ? "s" : ""}`;
+
+/**
+ * La ligne de compte, au-dessus de la liste : combien elle en montre — et,
+ * pour les ignorées, ce que c'est d'être ignorée. Rien à compter, rien à
+ * dire : l'état vide parle à sa place.
+ */
+export function phraseDuCompte(
+  n: number,
+  afficher: AffichageDeConversations | null,
+): string | null {
+  if (n === 0) return null;
+  if (afficher !== "ignorees") return compteDeConversations(n);
+  return n > 1
+    ? `${n} conversations ignorées. Elles ne reçoivent plus rien.`
+    : "1 conversation ignorée. Elle ne reçoit plus rien.";
+}
 
 /** Ce qu'on tape, ou un filtre : la liste n'est plus toute la liste. */
 export const listeRestreinte = (regard: RegardSurConversations) =>

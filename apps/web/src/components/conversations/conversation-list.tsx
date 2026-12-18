@@ -28,10 +28,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { ConversationRowData } from "@/lib/conversation-row";
-import type {
-  RangDeConversations,
-  RegardSurConversations,
+import {
+  type RegardSurConversations,
+  listeRestreinte,
+  phraseDuCompte,
 } from "@/lib/conversations";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { LigneDeConversation } from "@/components/conversations/ligne-de-conversation";
 
@@ -39,48 +41,52 @@ import { LigneDeConversation } from "@/components/conversations/ligne-de-convers
 // (`LigneDeConversation`, M41.2) : à qui l'on parle, par quelle boîte, le
 // dernier message, la tâche qui attend et les sujets qu'elle nourrit.
 //
-// Ne rend QUE les lignes : les filtres vivent dans l'URL et sont rendus par
+// Ne rend QUE la ligne de compte et les lignes : les filtres vivent dans l'URL et sont rendus par
 // `ConversationFilters`, hors du <Suspense> de la liste. Changer de filtre est
 // donc une NAVIGATION — la page remonte ce composant (clé), et l'état local
 // (scroll infini, retraits optimistes) repart proprement du filtre affiché.
 //
-// Swipe gauche = Ignorer — on écarte la SOURCE, pas le message. Dans le filtre
-// « Ignorées », le même geste devient Réactiver : se dédire doit coûter
+// Swipe gauche = Ignorer — on écarte la SOURCE, pas le message. Quand on
+// affiche les ignorées, le même geste devient Réactiver : se dédire doit coûter
 // exactement le même effort que faire taire. Swipe droite = Classer : il ouvre
 // la conversation sur son onglet Sujets, le seul endroit où l'on affecte.
 
 // Vides HONNÊTES : « rien à traiter » (le travail est fait) n'est pas « aucune
-// conversation » (il n'y a rien du tout). Confondre les deux ferait croire à une
-// perte de données le jour où l'ingestion tombe en panne.
-const EMPTY: Record<RangDeConversations, { title: string; hint: string }> = {
+// conversation » (il n'y a rien du tout), ni « aucune ne correspond » (un
+// filtre de trop). Confondre ferait croire à une perte de données le jour où
+// l'ingestion tombe en panne.
+const EMPTY = {
+  tout: {
+    title: "Aucune conversation",
+    hint: "Vos échanges apparaîtront ici dès leur arrivée.",
+  },
   "a-traiter": {
     title: "Rien à traiter",
     hint: "Aucune conversation ne porte de tâche à faire.",
-  },
-  "a-classer": {
-    title: "Rien à classer",
-    hint: "Les conversations sans tâche à faire apparaîtront ici.",
   },
   ignorees: {
     title: "Aucune conversation ignorée",
     hint: "Les sources que vous faites taire s'accumulent ici, et se réactivent d'un geste.",
   },
-};
+  filtre: {
+    title: "Aucune conversation ne correspond",
+    hint: "Retirez un filtre pour en voir davantage.",
+  },
+} as const;
 
 function ConversationRow({
   data,
-  filter,
+  reviving,
   onRemove,
 }: {
   data: ConversationRowData;
-  filter: RangDeConversations;
+  /** On regarde les ignorées : le geste rend la source au flux ; ailleurs il l'en sort. */
+  reviving: boolean;
   onRemove: (id: string) => void;
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  // Dans « Ignorées », le geste rend la source au flux ; ailleurs il l'en sort.
-  const reviving = filter === "ignorees";
   // Une conversation où des sujets sont EN COURS : l'ignorer n'est pas anodin,
   // on NOMME les sujets avant (invariant n°8). Jamais « un ou plusieurs sujets ».
   const enCours = !reviving && data.sujets.length > 0;
@@ -218,18 +224,21 @@ function ConversationRow({
 
 export function ConversationList({
   regard,
+  total,
   initialItems,
   initialCursor,
   noneAtAll = false,
 }: {
   /** Ce qu'on regarde : le défilement charge la suite de la même liste. */
   regard: RegardSurConversations;
+  /** Combien de conversations ce regard montre — le total, pas ce qui est chargé. */
+  total: number;
   initialItems: ConversationRowData[];
   initialCursor: string | null;
   /** Le compte n'a AUCUNE conversation : rien n'est encore arrivé (compte neuf). */
   noneAtAll?: boolean;
 }) {
-  const filter = regard.rang;
+  const { afficher } = regard.filtres;
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
   const [loading, setLoading] = useState(false);
@@ -283,7 +292,14 @@ export function ConversationList({
     return () => obs.disconnect();
   }, [cursor, loadMore]);
 
-  const empty = EMPTY[filter];
+  // Un seul filtre — « Afficher » — et rien de tapé : la liste dit son état.
+  // Tout autre regard qui ne trouve rien est un filtre de trop.
+  const autreFiltre = listeRestreinte({
+    ...regard,
+    filtres: { ...regard.filtres, afficher: null },
+  });
+  const empty = EMPTY[autreFiltre ? "filtre" : (afficher ?? "tout")];
+  const compte = phraseDuCompte(total, afficher);
 
   return (
     <div>
@@ -308,16 +324,25 @@ export function ConversationList({
           </p>
         </div>
       ) : (
-        <div className="mt-2 flex flex-col gap-1.5 px-4">
-          {items.map((c) => (
-            <ConversationRow
-              key={c.id}
-              data={c}
-              filter={filter}
-              onRemove={remove}
-            />
-          ))}
-        </div>
+        <>
+          {compte ? (
+            <p className="px-5 pt-3.5 pb-2.5 text-[12px] leading-[18px] text-secondaire">
+              {compte}
+            </p>
+          ) : null}
+          <div
+            className={cn("flex flex-col gap-1.5 px-4", !compte && "pt-3.5")}
+          >
+            {items.map((c) => (
+              <ConversationRow
+                key={c.id}
+                data={c}
+                reviving={afficher === "ignorees"}
+                onRemove={remove}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {cursor ? (

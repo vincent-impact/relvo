@@ -11,7 +11,7 @@ import {
   createFolderInActivity,
   createSubject,
   createTask,
-  getConversationRangs,
+  countConversationItems,
   getConversationThread,
   ignoreConversation,
   ingestInboundEmail,
@@ -612,6 +612,19 @@ describe("le filtre par boîte (M41.5)", () => {
   });
 });
 
+/** Combien de conversations dans chaque rang, comptées comme la liste les compte. */
+async function rangs(
+  db: Parameters<typeof countConversationItems>[0],
+  opts: Parameters<typeof countConversationItems>[1] = {},
+) {
+  const [aTraiter, aClasser, ignorees] = await Promise.all(
+    (["a_traiter", "a_classer", "ignored"] as const).map((filter) =>
+      countConversationItems(db, { ...opts, filter }),
+    ),
+  );
+  return { aTraiter, aClasser, ignorees };
+}
+
 describe("la recherche de la page (M41.3)", () => {
   it("par contact, par sujet ou par dossier, sans casse ni accent — et ce qu'elle reconnaît se choisit", async () => {
     const { emailChannel, db } = await makeAccountWithChannels(
@@ -673,7 +686,7 @@ describe("la recherche de la page (M41.3)", () => {
     expect(await trouve({ q: "fuite" })).toEqual([roux.conversationId]);
     expect(await trouve({ q: "introuvable" })).toEqual([]);
     // Les totaux suivent la recherche, comme la liste.
-    expect((await getConversationRangs(db, { q: "jerome" })).aClasser).toBe(1);
+    expect((await rangs(db, { q: "jerome" })).aClasser).toBe(1);
 
     // Ce que la recherche reconnaît : les contacts à qui l'on parle, les
     // sujets en cours qu'une conversation nourrit, avec leur dossier.
@@ -774,18 +787,33 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
       },
     });
 
-    expect(await getConversationRangs(db)).toEqual({
+    expect(await rangs(db)).toEqual({
       aTraiter: 1,
       aClasser: 2,
       ignorees: 1,
     });
+    // LA LISTE (M41.1) : tout ce qui n'est pas ignoré, les deux rangs réunis —
+    // et son compte est celui de ce qu'elle montre.
+    const toutes = await listConversationItems(db, { filter: "toutes" });
+    expect(toutes.items.map((c) => c.id).sort()).toEqual(
+      [karim.conversationId, lucas.conversationId, mail.conversationId].sort(),
+    );
+    expect(await countConversationItems(db, { filter: "toutes" })).toBe(3);
+    expect(
+      await countConversationItems(db, {
+        filter: "toutes",
+        boite: BOITE_WHATSAPP,
+      }),
+    ).toBe(2);
     // Lire ne change rien aux totaux.
     await markConversationRead(db, karim.conversationId);
-    expect((await getConversationRangs(db)).aTraiter).toBe(1);
+    expect((await rangs(db)).aTraiter).toBe(1);
     // Le sélecteur fin borne les totaux comme la liste.
-    expect(
-      await getConversationRangs(db, { channelType: ChannelType.email }),
-    ).toEqual({ aTraiter: 0, aClasser: 1, ignorees: 0 });
+    expect(await rangs(db, { channelType: ChannelType.email })).toEqual({
+      aTraiter: 0,
+      aClasser: 1,
+      ignorees: 0,
+    });
 
     const aTraiter = await listConversationItems(db, { filter: "a_traiter" });
     expect(aTraiter.items.map((c) => c.id)).toEqual([karim.conversationId]);
@@ -820,12 +848,12 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
 
     // Le critère « sujet » : avec un sujet en cours, ou sans — il borne la
     // liste et les totaux, comme le canal et la nature.
-    expect(await getConversationRangs(db, { sujet: "avec" })).toEqual({
+    expect(await rangs(db, { sujet: "avec" })).toEqual({
       aTraiter: 1,
       aClasser: 0,
       ignorees: 0,
     });
-    expect(await getConversationRangs(db, { sujet: "sans" })).toEqual({
+    expect(await rangs(db, { sujet: "sans" })).toEqual({
       aTraiter: 0,
       aClasser: 2,
       ignorees: 1,
@@ -844,12 +872,8 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
       where: { id: sujet.id },
       data: { status: "validated" },
     });
-    expect((await getConversationRangs(db, { sujet: "avec" })).aTraiter).toBe(
-      0,
-    );
-    expect((await getConversationRangs(db, { sujet: "sans" })).aTraiter).toBe(
-      1,
-    );
+    expect((await rangs(db, { sujet: "avec" })).aTraiter).toBe(0);
+    expect((await rangs(db, { sujet: "sans" })).aTraiter).toBe(1);
     await prisma.subject.update({
       where: { id: sujet.id },
       data: { status: "open" },
@@ -860,7 +884,7 @@ describe("les trois rangs de la liste (M32.1, M32.2)", () => {
       where: { id: tache.id },
       data: { status: "done" },
     });
-    expect(await getConversationRangs(db)).toMatchObject({
+    expect(await rangs(db)).toMatchObject({
       aTraiter: 0,
       aClasser: 3,
     });

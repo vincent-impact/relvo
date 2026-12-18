@@ -19,7 +19,7 @@ puces à la couleur de l'activité.
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M41.1 | **Une seule liste** : toutes les conversations sauf les ignorées ; les cases disparaissent | `C-Liste`, `C-Defile` | ⬜ |
+| M41.1 | **Une seule liste** : toutes les conversations sauf les ignorées ; les cases disparaissent | `C-Liste`, `C-Defile` | 🟡 sur la branche — le filtre `toutes` du domaine et `countConversationItems`, qui compte comme la liste lit ; le titre sans ciel, la ligne de compte (`phraseDuCompte`), « Afficher » dans la feuille (`?filtre=a-traiter\|ignorees`, tout autre lien mène à la liste entière) ; la recherche et les filtres collés au défilement (`conversations/conversation-filters.tsx`) ; `getConversationRangs` est retirée |
 | M41.2 | **La ligne** : à qui l'on parle, **par quelle boîte**, le dernier message ; la tâche qui attend ; les sujets nourris en puces à la couleur de l'activité | `C-Formes` | 🟡 sur la branche — `conversations/ligne-de-conversation.tsx`, règles dans `lib/conversation-row.ts` (`etiquettesDIgnoree`, `apercuDeLigne`) ; la tâche qui attend vient du domaine (`ConversationListItem.tache`) ; tenu par `conversation-ligne-rendu.test.ts` |
 | M41.3 | **La recherche de la page**, par contact, sujet ou dossier ; elle propose ce qu'elle reconnaît | `C-Recherche`, `C-Recherche-Dossier` | 🟡 sur la branche — la barre et la carte de la page Sujets (`shared/suggestions-de-recherche.tsx`), l'ordre dossier, sujet, contact ; la base cherche, sans casse ni accent (`matiereDeRecherche`, `listConversationItems({ q, contactId, subjectId, folderId })`) ; un choix devient un filtre posé (`?contact=`, `?nourrit=`, `?dossier=`) ; la règle est dans `04 §8` |
 | M41.4 | **Les filtres** : Afficher (Tout, À traiter, Ignorées), **Boîte**, Nature, Sujet ; posés, ils s'affichent sous la recherche | `C-Filtres`, `C-Filtre-Actif`, `C-A-Traiter`, `C-Ignorees` | 🟡 sur la branche — `conversations/filtres-de-conversations.tsx` : Boîte, Nature, Sujet, posés en pastilles, comptés sur le bouton ; règles dans `lib/conversations.ts` ; les puces d'une feuille de filtres sont communes (`shared/recherche.tsx`). « Afficher » y entre avec M41.1, quand les cases disparaissent |
@@ -60,5 +60,12 @@ puces à la couleur de l'activité.
   contacts à qui l'on parle (M41.3) — rien qui mènerait à une liste vide par construction.
 - **Ce qu'on tape part après un court délai** (M41.3) : la liste n'est pas chargée en entier,
   c'est la base qui cherche.
+- **« Afficher » se pose comme un filtre** (M41.1) : « À traiter » et « Ignorées » se lisent en
+  pastille et se comptent sur le bouton, comme sur `C-A-Traiter` et `C-Ignorees` ; « Tout effacer »
+  les retire aussi.
+- **L'adresse nue est la liste entière** (M41.1) : `/conversations`, sans `?filtre=` ; les anciens
+  liens `a-classer`, `sans-sujet`, `suivies` y mènent.
+- **Taper dans la recherche quand la page a défilé la ramène sous la rangée collée** (M41.1) :
+  c'est là que se lit ce qu'elle propose ; la planche ne dessine pas ce cas.
 - **Un token de plus** (M41.2) : `--vous-fond` / `--vous-texte`, le bleu de « Ignorée par vous »,
   que le nouveau rendu n'avait pas.

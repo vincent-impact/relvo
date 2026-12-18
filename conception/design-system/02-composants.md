@@ -281,7 +281,9 @@ filtrant rien (« Toutes », « Avec ou sans »), celle qui est prise cerclée d
 pose aussitôt — la liste suit derrière la feuille —, le bouton plein dit ce qu'il reste à voir,
 « Tout effacer » retire tout. Ce qui est posé se lit sur la page en pastilles violet pâle, que
 l'on retire d'un toucher. Les sujets se filtrent par contact, dossier et état ; les
-conversations par **boîte** — à partir de deux —, nature et présence d'un sujet.
+conversations par ce qu'on **affiche** — tout, ce qui est à traiter, les ignorées —, par
+**boîte** — à partir de deux —, nature et présence d'un sujet. Sous les pastilles, **une ligne
+compte ce que la liste montre** ; pour les ignorées, elle dit aussi ce que c'est de l'être.
 
 **L'avis de tri se lit en badges, jamais en phrase dans une liste.** La **nature** d'une
 conversation est toujours en violet plein : c'est son pictogramme qui la distingue, pas sa

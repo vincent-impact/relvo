@@ -580,15 +580,17 @@ export async function getConversation(db: TenantDb, id: string) {
   );
 }
 
-/** Les trois filtres de la surface de tri (cf. 02-modele-donnees §5bis). */
 /**
- * Les filtres de la liste. Les trois RANGS de la page Conversations (M32.1) :
- * `a_traiter` — la conversation porte une tâche ouverte —, `a_classer` —
- * toutes les autres conversations actives —, `ignored`. `unsorted` et
- * `followed` sont les filtres d'avant : le compteur « sans sujet » et
- * l'échange s'en servent encore.
+ * Les filtres de la liste. La page Conversations en montre une seule (M41.1) :
+ * `toutes` — celles qui ne sont pas ignorées —, que l'on restreint à
+ * `a_traiter` — la conversation porte une tâche ouverte — ou que l'on quitte
+ * pour `ignored`. `a_classer` est le complément de `a_traiter` dans `toutes` :
+ * le rang d'une conversation, que sa page lit encore. `unsorted` et `followed`
+ * sont les filtres d'avant : le compteur « sans sujet » et l'échange s'en
+ * servent encore.
  */
 export type ConversationFilter =
+  | "toutes"
   | "a_traiter"
   | "a_classer"
   | "unsorted"
@@ -613,19 +615,23 @@ function conversationFilterWhere(
   }
   // LE RANG SE DÉDUIT (M30.3, M32.1) : « à traiter » dès qu'une tâche ouverte
   // tient à la conversation, « à classer » sinon. Rien n'est jugé à part.
+  const aTraiter = { tasks: { some: { status: TaskStatus.open } } };
   if (filter === "a_traiter") {
-    return {
-      status: ConversationStatus.active,
-      tasks: { some: { status: TaskStatus.open } },
-    };
+    return { status: ConversationStatus.active, ...aTraiter };
   }
+  // Un fil de messagerie vidé sort des listes jusqu'à son prochain message.
+  const vivante = { lastMessageId: { not: null } };
   if (filter === "a_classer") {
     return {
       status: ConversationStatus.active,
       tasks: { none: { status: TaskStatus.open } },
-      // Un fil de messagerie vidé sort des listes jusqu'à son prochain message.
-      lastMessageId: { not: null },
+      ...vivante,
     };
+  }
+  // LA LISTE (M41.1) : tout ce qui n'est pas ignoré — les deux rangs réunis,
+  // au message près.
+  if (filter === "toutes") {
+    return { status: ConversationStatus.active, OR: [aTraiter, vivante] };
   }
   // « Suivies » : conversations actives dont le dernier message EST couvert par
   // un sujet (le complément exact de « Sans sujet »).
@@ -1358,33 +1364,23 @@ function selonSujet(sujet: PresenceDeSujet): Prisma.ConversationWhereInput {
     : { subjects: { none: enCours } };
 }
 
-/** Les trois totaux du sélecteur de la page Conversations (M32.1). */
-export type ConversationRangs = {
-  aTraiter: number;
-  aClasser: number;
-  ignorees: number;
-};
-
 /**
- * Combien de conversations dans chaque rang — des TOTAUX : ils ne retombent
- * pas à zéro quand on a regardé. Le sélecteur fin (canal, nature, sujet) les borne
- * comme il borne la liste.
+ * Combien de conversations la liste montre (M41.1) — le TOTAL, pas ce qui est
+ * chargé : il compte avec le même filtre et les mêmes bornes que
+ * `listConversationItems`, et ne retombe pas quand on a regardé.
  */
-export async function getConversationRangs(
+export async function countConversationItems(
   db: TenantDb,
-  opts: CriteresDeConversations = {},
-): Promise<ConversationRangs> {
-  const borne = await bornesDe(db, opts);
-  const compter = (filter: ConversationFilter) =>
-    db.conversation.count({
-      where: { AND: [conversationFilterWhere(filter), ...borne] },
-    });
-  const [aTraiter, aClasser, ignorees] = await Promise.all([
-    compter("a_traiter"),
-    compter("a_classer"),
-    compter("ignored"),
-  ]);
-  return { aTraiter, aClasser, ignorees };
+  opts: CriteresDeConversations & { filter?: ConversationFilter } = {},
+): Promise<number> {
+  return db.conversation.count({
+    where: {
+      AND: [
+        conversationFilterWhere(opts.filter ?? "unsorted"),
+        ...(await bornesDe(db, opts)),
+      ],
+    },
+  });
 }
 
 /**

@@ -11,16 +11,19 @@ import {
 } from "@/components/ui/sheet";
 import {
   type FiltresDeConversations,
+  AFFICHAGES_A_CHOISIR,
   AUCUN_FILTRE,
   MOT_DE_PRESENCE,
+  MOT_D_AFFICHAGE,
   NATURES_A_FILTRER,
   compteDeConversations,
   motDeNature,
 } from "@/lib/conversations";
 
 // LA FEUILLE « FILTRER » DE LA PAGE CONVERSATIONS (M41.4, planche `C-Filtres`)
-// — la boîte par où la conversation est arrivée, sa nature, la présence d'un
-// sujet en cours. Chaque choix se pose aussitôt : la liste suit derrière la
+// — ce qu'on affiche (tout, ce qui est à traiter, les ignorées — M41.1), la
+// boîte par où la conversation est arrivée, sa nature, la présence d'un sujet
+// en cours. Chaque choix se pose aussitôt : la liste suit derrière la
 // feuille, et le bouton dit ce qu'il reste à voir. Les règles sont dans
 // `lib/conversations.ts`.
 
@@ -48,9 +51,32 @@ export function FiltresDeConversationsSheet({
         <div className="flex min-h-11 items-center pr-14">
           <SheetTitle>Filtrer</SheetTitle>
           <SheetDescription className="sr-only">
-            Filtrer les conversations par boîte, par nature ou selon qu’un sujet
-            s’en nourrit
+            Choisir ce qu’on affiche, et filtrer les conversations par boîte,
+            par nature ou selon qu’un sujet s’en nourrit
           </SheetDescription>
+        </div>
+
+        <TitreDeFiltre>Afficher</TitreDeFiltre>
+        <div
+          role="radiogroup"
+          aria-label="Afficher"
+          className="flex flex-wrap gap-2"
+        >
+          <ChoixDeFiltre
+            pris={filtres.afficher === null}
+            onClick={() => onFiltrer({ afficher: null })}
+          >
+            Tout
+          </ChoixDeFiltre>
+          {AFFICHAGES_A_CHOISIR.map((a) => (
+            <ChoixDeFiltre
+              key={a}
+              pris={filtres.afficher === a}
+              onClick={() => onFiltrer({ afficher: a })}
+            >
+              {MOT_D_AFFICHAGE[a]}
+            </ChoixDeFiltre>
+          ))}
         </div>
 
         {boites.length > 1 ? (

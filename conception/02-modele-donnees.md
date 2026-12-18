@@ -422,7 +422,9 @@ lieu : la première prend le fil depuis son début, sans ce qu'un sujet porte d�
 
 **Le rang d'une conversation se déduit**, il n'est stocké nulle part : « à traiter » dès qu'une
 tâche ouverte tient à elle, « à classer » sinon, « ignorée » à part. La liste de Conversations
-compte chaque rang en totaux : regarder n'est pas traiter, un compteur ne tombe pas à la visite.
+réunit les deux premiers — tout ce qui n'est pas ignoré — et se restreint à ce qui est à
+traiter ; les ignorées ne se voient qu'à part. Ce qu'elle compte est un total : regarder n'est
+pas traiter, un compte ne tombe pas à la visite.
 
 Sur une conversation orpheline, Relvo dépose son **avis de tri** en deux parts — l'**action** :
 à traiter, à considérer, rien à faire ; la **nature**, toujours posée : professionnel, publicité,

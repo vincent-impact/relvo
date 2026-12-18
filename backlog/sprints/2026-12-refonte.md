@@ -768,3 +768,15 @@ filtre exact, posé en pastille (`?contact=`, `?nourrit=`, `?dossier=`) ; la pag
 ce qu'elle sait nommer (`nomsDesFiltres`). Vérifié à l'écran : la carte pendant la frappe, un
 contact choisi, sa pastille, la liste et les totaux qui suivent.
 
+### 2026-12-18 — M41.1 : une seule liste
+
+Les trois cases et le ciel partent : un titre, une ligne dessous, la recherche, et toutes les
+conversations qui ne sont pas ignorées. Le domaine gagne le filtre `toutes` — les deux rangs
+réunis — et `countConversationItems`, qui compte avec le filtre et les bornes de la liste ;
+`getConversationRangs` n'a plus de lecteur et s'en va. « Afficher » entre dans la feuille et se
+pose comme un filtre : `afficher` rejoint les filtres du regard, qui n'a plus de rang ; l'adresse
+nue est la liste entière. La rangée de la recherche se colle en haut au défilement
+(`usePasseLeHaut`) : la même rangée, qui prend son verre — pas une copie, le champ garde ce
+qu'on y tape. Vérifié à l'écran : la liste, la page défilée, la feuille, « À traiter » et
+« Ignorées » posés, leur ligne de compte.
+

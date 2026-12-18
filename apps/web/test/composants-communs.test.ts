@@ -306,6 +306,34 @@ describe("la feuille du bas", () => {
     }
   });
 
+  it("la page Conversations n'a qu'une liste : ni ciel ni cases, et sa recherche se colle", () => {
+    const page = lire("src/app/(shell)/(app)/conversations/page.tsx");
+    expect(page).not.toContain("RelvoHeader");
+    expect(page).toContain("Vos échanges, par e-mail et par WhatsApp");
+    // le compte est celui de la liste : les mêmes critères
+    expect(page).toContain("countConversationItems(db, criteresDe(regard))");
+    const regard = lire(
+      "src/components/conversations/conversation-filters.tsx",
+    );
+    expect(regard).not.toContain("IndicatorTabs");
+    // la même rangée, collée — pas une copie du champ
+    expect(regard).toContain("usePasseLeHaut(repere)");
+    expect(regard).toMatch(/"sticky top-0 z-20[^"]*"/);
+    expect(regard.match(/<BarreRecherche/g)).toHaveLength(1);
+    // « Afficher » est le premier groupe de la feuille
+    const feuille = lire(
+      "src/components/conversations/filtres-de-conversations.tsx",
+    );
+    expect(feuille.indexOf('aria-label="Afficher"')).toBeGreaterThan(-1);
+    expect(feuille.indexOf('aria-label="Afficher"')).toBeLessThan(
+      feuille.indexOf('aria-label="Nature"'),
+    );
+    // la liste dit combien elle en montre
+    expect(
+      lire("src/components/conversations/conversation-list.tsx"),
+    ).toContain("phraseDuCompte(total, afficher)");
+  });
+
   it("la recherche est la même sur la page Sujets et sur la page Conversations", () => {
     const sujets = lire("src/components/feed/feed-view.tsx");
     const conversations = lire(
