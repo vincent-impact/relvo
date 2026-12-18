@@ -910,3 +910,19 @@ cas « par Relvo, avec sa nature » est tenu par le rendu du composant en test. 
 pas été déclenché : c'est le geste déjà vérifié depuis la liste (M41.6).
 
 M42 est construite sur la branche ; ses choix de construction sont dans l'épique, à valider.
+
+### 2026-12-18 — M43.3 : l'historique des échanges, côté serveur
+
+M42 est validée (« Tes choix me vont »). M43 commence par son historique, dont le portail a
+besoin pour ses « Derniers échanges ». La question laissée par l'épique est tranchée à
+l'ouverture : un échange reste tant que le compte existe, rien ne s'efface à la main (`ecarts`).
+Une table (`relvo_exchanges`), un domaine qui garde l'échange tel qu'on le lui donne
+(`domain/echanges.ts`), et l'application qui sait le lire : chaque tour s'enregistre à la fin du
+flux, avec ce qui en est sorti — une ligne par geste, leur compte en une phrase
+(`lib/echange-resultats.ts`). Un geste annulé se retient ; un échange relu est épuré de ce que
+le nettoyage a effacé depuis, et récrit sans (`lib/echange-epuration.ts`). Le stockage sur
+l'appareil part (IndexedDB, sa bibliothèque), le titre demandé au modèle aussi : l'intitulé, ce
+sont les premiers mots du dirigeant, comme sur les planches. Invariants n° 23, 24 et 36 récrits.
+La page de l'historique lit le serveur dans son rendu d'avant : M43.4 la redessine. Vérifié en
+local par un vrai tour (une tâche créée, annulée depuis le fil, l'échange rouvert et relu dans
+l'historique).

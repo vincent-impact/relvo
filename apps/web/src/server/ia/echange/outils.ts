@@ -136,7 +136,12 @@ export type ConversationLigne = {
 };
 
 export type SortieOutil =
-  | { type: "affaires"; titre: string; sujets: SubjectRowData[] }
+  | {
+      type: "affaires";
+      titre: string;
+      sujets: SubjectRowData[];
+      effaces?: number;
+    }
   | {
       type: "affaire";
       sujet: SubjectRowData;
@@ -144,7 +149,7 @@ export type SortieOutil =
       fiche: string;
       taches: TaskItemData[];
     }
-  | { type: "taches"; titre: string; taches: TaskItemData[] }
+  | { type: "taches"; titre: string; taches: TaskItemData[]; effaces?: number }
   | { type: "indicateurs"; lignes: { libelle: string; valeur: number }[] }
   | {
       type: "contacts";
@@ -157,7 +162,12 @@ export type SortieOutil =
    * Une RECHERCHE de messages : de la matière pour Relvo, une ligne discrète
    * dans le fil — jamais des cartes (R19). `criteres` dit ce qui a été cherché.
    */
-  | { type: "messages"; messages: MessageTrouve[]; criteres?: string }
+  | {
+      type: "messages";
+      messages: MessageTrouve[];
+      criteres?: string;
+      effaces?: number;
+    }
   /** Un message relu avec ses voisins : une ligne discrète, comme une recherche. */
   | {
       type: "message";
@@ -165,27 +175,51 @@ export type SortieOutil =
       fil: MessageEnContexte["fil"];
     }
   /** Les messages que Relvo DÉSIGNE : les seuls qui se rendent en cartes. */
-  | { type: "messages-montres"; messages: MessageTrouve[] }
+  | { type: "messages-montres"; messages: MessageTrouve[]; effaces?: number }
   | {
       type: "conversations";
       titre: string;
       conversations: ConversationLigne[];
+      effaces?: number;
     }
   | { type: "memoire"; connaissances: ConnaissanceTrouvee[] }
   /** La lecture du courrier récent (M7.19), une ligne par boîte — rendue en carte vivante. */
   | { type: "lecture"; lectures: LectureLigne[] }
   // Les gestes — une phrase signée ✦, l'objet rendu, et ce que « Annuler » défait.
-  | { type: "tache-creee"; tache: TaskItemData; annulation: Annulation }
-  | { type: "tache-modifiee"; tache: TaskItemData; annulation: Annulation }
-  | { type: "tache-cochee"; tache: TaskItemData; annulation: Annulation }
+  // `efface` : ce que le geste a touché n'existe plus (`lib/echange-epuration`) —
+  // la phrase reste, sa carte et sa porte s'en vont.
+  | {
+      type: "tache-creee";
+      tache: TaskItemData;
+      annulation: Annulation;
+      efface?: true;
+    }
+  | {
+      type: "tache-modifiee";
+      tache: TaskItemData;
+      annulation: Annulation;
+      efface?: true;
+    }
+  | {
+      type: "tache-cochee";
+      tache: TaskItemData;
+      annulation: Annulation;
+      efface?: true;
+    }
   | { type: "tache-supprimee"; titre: string; annulation: Annulation }
-  | { type: "affaire-creee"; sujet: SubjectRowData; annulation: Annulation }
+  | {
+      type: "affaire-creee";
+      sujet: SubjectRowData;
+      annulation: Annulation;
+      efface?: true;
+    }
   | {
       type: "affaire-modifiee";
       sujet: SubjectRowData;
-      /** « validée », « rouverte », « marquée urgente », « résumé mis à jour »… */
+      /** Ce qui lui est arrivé, à lire après son intitulé : « est maintenant urgent », « est rangé dans Clients ». */
       geste: string;
       annulation: Annulation;
+      efface?: true;
     }
   | {
       type: "brouillon";
@@ -204,6 +238,7 @@ export type SortieOutil =
       conversationId: string;
       messageId: string;
       texte: string;
+      efface?: true;
     }
   | {
       type: "note";
@@ -232,6 +267,15 @@ export type SortieOutil =
       geste: "créée" | "déplacée";
       nom: string;
       annulation: Annulation;
+    }
+  /**
+   * Ce qu'un échange RELU montrait et que le nettoyage a effacé depuis (04 §11) :
+   * il n'en reste que la mention, jamais le contenu.
+   */
+  | {
+      type: "efface";
+      quoi: "message" | "sujet" | "conversation";
+      nombre: number;
     }
   | { type: "introuvable"; message: string }
   | { type: "erreur"; message: string };
@@ -1786,8 +1830,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             return {
               type: "affaire-modifiee",
               geste: vers
-                ? `rangé dans ${cheminDuRangement(vers)}`
-                : "sorti de son dossier",
+                ? `est rangé dans ${cheminDuRangement(vers)}`
+                : "est sorti de son dossier",
               sujet: (await lignesAffaires([s.id]))[0]!,
               annulation: {
                 type: "affaire-rangee",
@@ -1814,8 +1858,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
           return {
             type: "affaire-modifiee",
             geste: folderId
-              ? `rangée dans ${cheminDe(tree, folderId)}`
-              : "sortie de son dossier",
+              ? `est rangé dans ${cheminDe(tree, folderId)}`
+              : "est sorti de son dossier",
             sujet: (await lignesAffaires([s.id]))[0]!,
             annulation: {
               type: "affaire-rangee",
@@ -1933,10 +1977,10 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             sujet: (await lignesAffaires([cible.id]))[0]!,
             geste:
               statut === "validee"
-                ? "terminé"
+                ? "est terminé"
                 : statut === "fermee"
-                  ? "mis à la corbeille"
-                  : "remis en cours",
+                  ? "est à la corbeille"
+                  : "est remis en cours",
             annulation: {
               type: "statut",
               id: cible.id,
@@ -1973,7 +2017,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
           return {
             type: "affaire-modifiee",
             sujet: (await lignesAffaires([cible.id]))[0]!,
-            geste: urgent ? "marquée urgente" : "plus urgente",
+            geste: urgent ? "est maintenant urgent" : "n’est plus urgent",
             annulation: {
               type: "priorite",
               id: cible.id,
@@ -2004,7 +2048,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
           return {
             type: "affaire-modifiee",
             sujet: (await lignesAffaires([cible.id]))[0]!,
-            geste: "résumé mis à jour",
+            geste: "a un nouveau texte",
             annulation: {
               type: "resume",
               id: cible.id,

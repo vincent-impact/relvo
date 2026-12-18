@@ -366,10 +366,11 @@ mot dit ce que le geste fait vraiment.
     surface plein écran accessible partout.
 22. L'échange est **plein écran**, ouvert depuis un bouton présent au même endroit sur toutes les
     pages, et **conscient de la page d'origine**.
-23. Les échanges sont **éphémères, côté client**. Ce qui persiste, ce sont les **actions et leurs
-    résultats**, pas le dialogue.
-24. **Sessions implicites** : reprise de l'échange en cours en deçà d'un court délai, sinon
-    nouvel échange.
+23. **L'historique garde tout échange, avec ce qui en est sorti.** Il est tenu côté serveur :
+    un échange se retrouve d'un appareil à l'autre, se relit — ses résultats d'abord — et se
+    reprend. Il reste tant que le compte existe ; rien ne s'y efface à la main.
+24. **Sessions implicites** : reprise de l'échange en cours en deçà d'un court délai, d'où
+    qu'on l'ouvre, sinon nouvel échange.
 25. **Action-capable dès le premier jour** : chaque opération de l'interface a un outil
     correspondant qui appelle **la même fonction métier**. Les actions sont rendues en blocs
     visuels **annulables**.
@@ -402,8 +403,8 @@ mot dit ce que le geste fait vraiment.
 34. *Périmé — voir le n° 43.*
 35. *Périmé — voir le n° 40.*
 36. **Relvo parle en premier** : ce qu'il attend de l'utilisateur est une `RelvoQuestion`
-    persistée, qui porte le badge du bouton et la notification. Le dialogue reste éphémère ;
-    les questions et leurs réponses persistent.
+    persistée, qui porte le badge du bouton et la notification. Un échange de Relvo n'a pas
+    d'autre mémoire que ses questions et leurs réponses.
 37. **Deux familles de chiffres, jamais mêlées** : ce que Relvo a fait (cumulatif) et où en est
     l'utilisateur (flux). Aucun « temps gagné » estimé, nulle part.
 38. **L'usage d'inférence se montre en pourcentage du plafond, jamais en euros.**

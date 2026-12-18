@@ -378,6 +378,7 @@ model Account {
   activities            Activity[]
   channelActivities     ChannelActivity[]
   organisationSnapshots OrganisationSnapshot[]
+  relvoExchanges        RelvoExchange[]
   contactActivities     ContactActivity[]
   folders               Folder[]
   relvoQuestions        RelvoQuestion[]
@@ -1415,6 +1416,36 @@ model RelvoQuestion {
   @@index([accountId, folderId])
   @@index([accountId, subjectId])
   @@map("relvo_questions")
+}
+
+/// Un ÉCHANGE du dirigeant avec Relvo (M43.3, `domain/echanges.ts`) : ce qu'il
+/// a demandé, ce que Relvo a répondu, et ce qui en est sorti. Tenu côté serveur :
+/// il se retrouve d'un appareil à l'autre, et se garde tant que le compte existe.
+/// Les échanges de RELVO — une question, une lecture — n'ont pas de ligne ici :
+/// leur état est la `RelvoQuestion` et le `ChannelCatchup`.
+model RelvoExchange {
+  /// Posé par l'appareil qui ouvre l'échange : il le nomme dès le premier tour.
+  id             String   @id @db.Uuid
+  accountId      String   @map("account_id") @db.Uuid
+  /// Les premiers mots du dirigeant.
+  title          String
+  /// La page d'où l'échange est parti, pour le rouvrir tel quel.
+  page           String?
+  /// Les messages de l'interface, rejoués tels quels au tour suivant.
+  messages       Json
+  /// Ce qui en est sorti, prêt à lire : [{ texte, href }].
+  results        Json
+  /// Ce qui en est sorti, en une ligne : « 2 sujets modifiés ».
+  summary        String
+  /// Les appels d'outil dont le geste a été annulé depuis le fil.
+  cancelledCalls String[] @default([]) @map("cancelled_calls")
+  createdAt      DateTime @default(now()) @map("created_at")
+  lastTurnAt     DateTime @default(now()) @map("last_turn_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, lastTurnAt])
+  @@map("relvo_exchanges")
 }
 
 /// Outbox de suppression de fichiers (M4.6).

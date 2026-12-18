@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateUIMessages } from "ai";
 import { z } from "zod";
+import { ECHANGE_MESSAGES_MAX } from "@relvo/db";
 import { getCurrentAccountId } from "@/server/auth-context";
 import { repondreAuTour, type RelvoUIMessage } from "@/server/ia/echange";
 
@@ -9,13 +10,17 @@ import { repondreAuTour, type RelvoUIMessage } from "@/server/ia/echange";
 // ⚠️ `/api` est hors du proxy (PITFALLS.md #30) : la session se vérifie ICI,
 // et un anonyme reçoit 401, jamais une redirection — l'appelant est un fetch.
 // L'identifiant du compte vient de la session, jamais du corps (invariant 1).
-// Le corps est ce que le transport du SDK envoie : les messages de
-// l'interface, plus la page d'origine et le drapeau de discussion générale.
+// Le corps est ce que le transport du SDK envoie : l'identifiant de l'échange,
+// les messages de l'interface, plus la page d'origine et le drapeau de
+// discussion générale.
 
 export const maxDuration = 60;
 
 const Corps = z.object({
-  messages: z.array(z.unknown()).min(1).max(200),
+  // L'échange, nommé par l'appareil qui l'ouvre : c'est sous ce nom qu'il se
+  // garde et se retrouve (M43.3).
+  id: z.uuid(),
+  messages: z.array(z.unknown()).min(1).max(ECHANGE_MESSAGES_MAX),
   from: z.string().max(500).nullable().optional(),
   general: z.boolean().optional(),
 });
@@ -48,6 +53,7 @@ export async function POST(request: Request) {
 
   return repondreAuTour({
     accountId,
+    echangeId: corps.data.id,
     messages,
     from: corps.data.from ?? null,
     general: corps.data.general ?? false,

@@ -15,6 +15,7 @@ import { migrerBoiteAction } from "@/server/actions/channels";
 import { connectEmailChannelAction } from "@/server/actions/email";
 import { getTenantDb } from "@/server/auth-context";
 import { revalidateTenantData } from "@/server/cached";
+import { noterAnnulation } from "@/server/echanges";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 
 // Server Actions de l'ÉCHANGE avec Relvo : défaire un geste depuis son bloc
@@ -22,8 +23,23 @@ import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 // La logique vit dans le domaine ; ici la session, et le cache à invalider —
 // le badge du bouton, l'accueil, les sujets.
 
-export async function annulerGesteAction(annulation: Annulation) {
+export async function annulerGesteAction(
+  annulation: Annulation,
+  /** L'échange et l'appel d'outil d'où vient le geste : l'historique retient qu'il est défait (M43.3). */
+  origine?: { echangeId: string; appel: string },
+) {
   const result = await domainAction((db) => defaireGeste(db, annulation));
+  if (result.ok && origine) {
+    try {
+      await noterAnnulation(
+        await getTenantDb(),
+        origine.echangeId,
+        origine.appel,
+      );
+    } catch (err) {
+      console.error("[relvo] annulation non retenue dans l'échange", err);
+    }
+  }
   if (result.ok) {
     revalidatePath("/");
     revalidatePath("/fil");

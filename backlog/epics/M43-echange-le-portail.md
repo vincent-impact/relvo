@@ -24,7 +24,7 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 | ----- | ---- | ---------- | ---- |
 | M43.1 | **Le portail unique, sans onglets** : « Relvo vous demande » en tête, une ligne par échange qui attend, une ligne vivante pour ce qu'il fait ; repliées en une seule dès qu'on lui parle, jamais dans le fil | `R-Nouveau`, `R-Calme`, `R-Fil` | ⬜ |
 | M43.2 | **Un échange de Relvo, à part et nommé** : sa question en formulaire, son terme | `R-Echange`, `R-Echange-Fin`, `R-Lecture` | ⬜ |
-| M43.3 | **L'historique tenu côté serveur** : tout échange, avec ce qu'il a produit. Invariant n° 23 réécrit | Un échange d'un autre appareil se retrouve ; ses résultats sont enregistrés | ⬜ |
+| M43.3 | **L'historique tenu côté serveur** : tout échange, avec ce qu'il a produit. Invariant n° 23 réécrit | Un échange d'un autre appareil se retrouve ; ses résultats sont enregistrés | 🟡 sur la branche — table `relvo_exchanges`, `domain/echanges.ts` ; chaque tour s'enregistre à la fin du flux (`server/ia/echange/tour.ts`, `server/echanges.ts`) ; ce qui en est sorti et son résumé (`lib/echange-resultats.ts`) ; l'épuration de ce qui a été effacé depuis (`lib/echange-epuration.ts`) ; le stockage sur l'appareil et le titre demandé au modèle sont retirés ; invariants n° 23, 24 et 36 récrits |
 | M43.4 | **Relire un échange** : ses résultats d'abord | `R-Historique`, `R-Relu`, `R-Relu-Lecture` | ⬜ |
 | M43.5 | **Relvo agit** : ce qu'il a fait, à voir ou à annuler ; il retrouve un message | `R-Action`, `R-Messages` | ⬜ |
 | M43.6 | **Le bouton du dock** : pastille rouge (échanges qui attendent), ondes (travail en cours), cumulables ; le prochain parcours à faire ne compte pas dans la pastille | `R-Dock` | ⬜ |
@@ -35,9 +35,25 @@ prise en main devient des parcours (M46). Les échanges de Relvo séparés du fi
 
 - **L'historique côté serveur garde le texte des échanges** : c'est une donnée nouvelle du
   compte. Sa durée de conservation et sa suppression avec le compte se posent dans `04` §11 et
-  dans `02` avec M43.3 — l'étude ne les dit pas. **À demander en ouvrant M43.3.**
+  dans `02` avec M43.3 — l'étude ne les dit pas. **À demander en ouvrant M43.3.** → **Tranché le
+  2026-12-18** : gardé tant que le compte existe, sans effacement à la main (`ecarts`,
+  « L'historique des échanges »).
 - **Les invariants n° 24** (sessions implicites : reprise de l'échange en cours en deçà d'un
   court délai) et **n° 36** (« le dialogue reste éphémère ; les questions et leurs réponses
   persistent ») bougent avec le n° 23, que l'étude est seule à citer.
 - **Les instructions qui valent partout** sont celles du dossier « Général » (`/relvo/instructions`,
   M28.1) : leur page existe, leur support change avec M36.8.
+
+**Écarts de construction** :
+
+- **L'intitulé d'un échange, ce sont les premiers mots du dirigeant** (M43.3), comme sur
+  `R-Historique` et `R-Relu` : le titre demandé au modèle à la fin du premier tour (M10.4) est
+  retiré, et son appel avec lui.
+- **Un geste annulé depuis le fil se retient dans l'échange** (M43.3) : relu, il ne compte plus
+  dans ce qui en est sorti. L'étude ne le dit pas ; sans cela un échange relu dirait « fait » ce
+  qui a été défait.
+- **Ce qu'un appareil gardait de ses anciens échanges est effacé** à sa première ouverture
+  (M43.3) : ils ne sont pas repris côté serveur.
+- **Les gestes de Relvo sur un sujet se disent en une phrase** (M43.3) — « Ouverture Nîmes est
+  maintenant urgent. » — comme sur `R-Action`, au lieu de « « Ouverture Nîmes » : marquée
+  urgente. ».

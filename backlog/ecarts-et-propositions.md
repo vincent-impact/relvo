@@ -3083,6 +3083,16 @@ on répond d'office dans le dernier objet reçu — ou celui de la tâche —, e
 boîte qui écrit, à qui, et l'objet : un objet en cours, ou « Nouvel objet ». On peut donc
 toujours écrire un nouvel e-mail à quelqu'un depuis sa conversation. Épique : M42.5.
 
+### L'historique des échanges : gardé tant que le compte existe, sans effacement à la main
+
+**`tranché`** par le dirigeant · Le 2026-12-18, à l'ouverture de M43.3 (la question était
+laissée par l'épique). **Un échange avec Relvo reste tant que le compte existe** : c'est « l'historique
+garde tout échange » pris au mot ; supprimer le compte l'efface. Un message ou un sujet qu'il
+montrait et que le nettoyage a effacé depuis s'y lit comme « effacé », sans son contenu.
+**Rien ne s'efface à la main** : « Effacer mon historique » disparaît avec le stockage sur
+l'appareil, comme sur la planche `R-Historique`. Écarté : une conservation d'un an ou de trente
+jours ; l'effacement d'un échange à la fois ou de tout l'historique. Épique : M43 (M43.3).
+
 ### La page d'une conversation : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M42 (« Tes choix me

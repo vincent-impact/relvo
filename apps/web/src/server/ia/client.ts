@@ -89,7 +89,6 @@ export type Sollicitation =
   | "analyse-piece-jointe" // B3
   | "ingestion-connaissances" // B4
   | "echange" // C1
-  | "titre-echange" // C2
   | "dictee" // M22 : une dictée du dirigeant transcrite vers le composer
   | "banc-essai"; // M7.17, hors production
 

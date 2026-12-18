@@ -26,6 +26,8 @@ import { tierDuTour, type TierTour } from "./tier";
 
 export type EntreeTour = {
   accountId: string;
+  /** L'échange que ce tour prolonge : il s'enregistre sous ce nom (M43.3). Absent sur un banc d'essai. */
+  echangeId?: string;
   messages: RelvoUIMessage[];
   /** La page d'origine (`?from=`), ou null. */
   from: string | null;

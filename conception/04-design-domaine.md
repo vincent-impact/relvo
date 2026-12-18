@@ -860,6 +860,12 @@ sans sujet il expirerait aussitôt, et un fournisseur qui rejoue son historique 
 le nettoyage a effacé pour le faire trier une seconde fois. Relvo n'est pas l'archive : l'original
 reste dans la boîte ou sur le téléphone, que le nettoyage ne touche jamais.
 
+**Un échange avec Relvo se garde tant que le compte existe.** L'historique est une trace : le
+nettoyage n'y touche pas, et rien ne s'y efface à la main. Mais il ne devient pas l'archive que
+Relvo refuse d'être : un échange qui avait montré un message, et que l'on relit après que ce
+message a expiré, n'en montre plus que la mention — sa copie est retirée de l'échange à ce
+moment-là. Ce que Relvo y avait *dit* reste.
+
 Le nettoyage passe **une fois par jour**, compte par compte, et sait dire d'avance ce qu'il
 retirerait — par les mêmes filtres. Son passage est **armé par un interrupteur** de
 l'application ; tant qu'il ne l'est pas, il simule, et rien à l'écran ne promet ce qui n'a pas

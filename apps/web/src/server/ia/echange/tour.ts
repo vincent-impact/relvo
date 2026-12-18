@@ -9,6 +9,7 @@ import {
   type TenantDb,
 } from "@relvo/db";
 import { expireTenantData } from "@/server/cached";
+import { enregistrerLeTour } from "@/server/echanges";
 import { envoyerDansConversation, relireCeQuiEstParti } from "@/server/envoi";
 import { chat, EchecSollicitation } from "../client";
 import { inferenceDisponible, NIVEAU_RETENU } from "../config";
@@ -27,7 +28,8 @@ import { arretDuTour } from "./tier";
 //      clé de cache du compte.
 //   4. La mesure consignée à la fin du flux (`logAiSolicitation`), dans
 //      `after()` — un tour coûte ce qu'il coûte, qu'il ait abouti ou non.
-//   5. Ce qui arrête un tour avant la fin — le plafond d'étapes, la sortie
+//   5. Le tour fini s'enregistre dans l'historique (`server/echanges.ts`).
+//   6. Ce qui arrête un tour avant la fin — le plafond d'étapes, la sortie
 //      trop longue — voyage en métadonnée du message : le fil le dit.
 
 export type { EntreeTour };
@@ -139,6 +141,21 @@ export async function repondreAuTour(entree: EntreeTour): Promise<Response> {
   return appel.flux.toUIMessageStreamResponse<RelvoUIMessage>({
     originalMessages: messages,
     sendReasoning: false,
+    // Le tour fini s'ENREGISTRE (M43.3) : l'échange se retrouve d'un appareil
+    // à l'autre, avec ce qui en est sorti. Avant que le flux se ferme : quand
+    // l'écran peut de nouveau agir, l'échange est déjà gardé.
+    onEnd: async ({ messages: tous }) => {
+      if (!entree.echangeId) return;
+      try {
+        await enregistrerLeTour(db, {
+          id: entree.echangeId,
+          page: entree.from,
+          messages: tous,
+        });
+      } catch (err) {
+        console.error("[relvo] échange non enregistré", err);
+      }
+    },
     messageMetadata: ({ part }): MetaRelvo | undefined => {
       if (part.type === "start") return { tier: tour.tier };
       if (part.type === "finish") {

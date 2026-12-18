@@ -19,13 +19,7 @@ import { InvitationNotifications } from "@/components/relvo-chat/invitation-noti
 import { AttenteRelvo } from "@/components/relvo-chat/attente-relvo";
 import type { EchangeRelvo } from "@relvo/db";
 import type { RelvoUIMessage } from "@/server/ia/echange/outils";
-import { doitReprendre, titreParDefaut } from "@/lib/echanges-regles";
-import {
-  dernierEchange,
-  lireEchange,
-  sauverEchange,
-  type EchangeStocke,
-} from "@/lib/echanges-store";
+import type { EchangePourLEcran } from "@/server/echanges";
 
 // L'échange avec Relvo, plein écran (M10.1 à M10.6, M10.14). Relvo parle en
 // premier (invariant 36) : l'état vide est un BLOC DE RELVO avec des invites
@@ -37,11 +31,12 @@ import {
 // (`from`), et la puce de contexte s'efface d'un × pour passer en discussion
 // générale — sans quitter la page, le retour reste celui d'origine.
 //
-// La mémoire est celle de l'APPAREIL (invariant 23, 05 §11.3) : l'échange se
-// sauve dans IndexedDB à chaque tour ; à l'ouverture, l'échange en cours se
-// rouvre s'il date de moins de cinq minutes (05 §11.2), sinon un nouvel
-// échange — `?nouveau=1` en force un, `?reprendre=<id>` rouvre un échange de
-// l'historique. Le titre est demandé à la fin du premier tour (M10.4).
+// La mémoire est celle du COMPTE (invariant 23, 05 §11.3) : le serveur
+// enregistre l'échange à la fin de chaque tour, et c'est lui qui dit lequel
+// ouvrir — celui qu'on reprend de l'historique (`?reprendre=<id>`), le dernier
+// s'il a moins de cinq minutes (05 §11.2), sinon un échange neuf
+// (`?nouveau=1` en force un). L'écran garde l'échange qu'il a ouvert : une
+// page qui se recalcule sous lui ne le lui change pas.
 //
 // Relvo parle en premier (invariant 36), mais il NE MÉLANGE PAS ce qu'il a à
 // dire avec la discussion du dirigeant (05 §11.12, recette de l'alpha) : ses
@@ -50,21 +45,32 @@ import {
 // attend — et nulle part ailleurs : l'accueil et le dock les annoncent déjà,
 // l'historique est celui des échanges du dirigeant.
 
-type Initial = Pick<EchangeStocke, "id" | "titre" | "creeLe" | "messages">;
-
 export function RelvoChatShell({
+  echange,
+  cle,
+  ...reste
+}: Omit<Parameters<typeof RelvoSession>[0], "initial"> & {
+  /** L'échange à ouvrir, tel que le serveur le garde — ou un échange neuf. */
+  echange: EchangePourLEcran;
+  /** Ce qu'on a demandé à ouvrir : tant qu'il ne change pas, l'écran garde son échange. */
+  cle: string;
+}) {
+  return <RelvoSession key={cle} initial={echange} {...reste} />;
+}
+
+function RelvoSession({
+  initial: ouvert,
   backHref,
   from,
   contextLabel,
   prompts,
   initialText = "",
   dicte = null,
-  nouveau = false,
-  reprendre = null,
   attend = [],
   pending = 0,
   clePublique = null,
 }: {
+  initial: EchangePourLEcran;
   backHref: string;
   /** La page d'origine, transmise à chaque tour. */
   from: string | null;
@@ -75,10 +81,6 @@ export function RelvoChatShell({
   initialText?: string;
   /** Une dictée depuis le disque du dock (M22.8) : ENVOYÉE en premier tour, sans relecture. */
   dicte?: string | null;
-  /** « + Nouvel échange » : on ne rouvre rien. */
-  nouveau?: boolean;
-  /** Un échange de l'historique à rouvrir. */
-  reprendre?: string | null;
   /** Les échanges de Relvo qui attendent — une ligne chacun en tête de l'échange vide. */
   attend?: EchangeRelvo[];
   /** Ceux qui attendent une RÉPONSE : tant qu'il y en a, pas d'invitation aux notifications. */
@@ -86,92 +88,16 @@ export function RelvoChatShell({
   /** La clé publique VAPID : l'invitation à activer les notifications, quand rien n'attend de réponse. */
   clePublique?: string | null;
 }) {
-  // Ce que l'appareil sait de l'échange à ouvrir — lu AVANT de monter le fil,
-  // parce que les messages initiaux du hook ne se posent qu'une fois.
-  const [initial, setInitial] = useState<Initial | null>(null);
-  useEffect(() => {
-    let vivant = true;
-    (async () => {
-      if (reprendre) {
-        const e = await lireEchange(reprendre);
-        if (e && vivant) return setInitial(e);
-      }
-      if (!nouveau && !initialText) {
-        const d = await dernierEchange();
-        if (d && doitReprendre(d.dernierTourLe) && vivant) return setInitial(d);
-      }
-      if (vivant) {
-        setInitial({
-          id: crypto.randomUUID(),
-          titre: null,
-          creeLe: new Date().toISOString(),
-          messages: [],
-        });
-      }
-    })();
-    return () => {
-      vivant = false;
-    };
-  }, [reprendre, nouveau, initialText]);
-
-  if (!initial) {
-    return (
-      <MobileFrame>
-        <RelvoHeader back={backHref} title="Relvo" tail={false} />
-        <main className="entre-ecran min-h-0 flex-1 overflow-y-auto bg-background px-4 pt-4">
-          <SkyTail className="-mx-4 -mt-4" />
-          <div className="h-[150px] animate-pulse rounded-(--rayon-carte) border border-relvo-filet bg-relvo-pale" />
-        </main>
-      </MobileFrame>
-    );
-  }
-
-  return (
-    <RelvoSession
-      key={initial.id}
-      initial={initial}
-      backHref={backHref}
-      from={from}
-      contextLabel={contextLabel}
-      prompts={prompts}
-      initialText={initialText}
-      dicte={dicte}
-      attend={attend}
-      pending={pending}
-      clePublique={clePublique}
-    />
-  );
-}
-
-function RelvoSession({
-  initial,
-  backHref,
-  from,
-  contextLabel,
-  prompts,
-  initialText,
-  dicte,
-  attend,
-  pending,
-  clePublique,
-}: {
-  initial: Initial;
-  backHref: string;
-  from: string | null;
-  contextLabel: string | null;
-  prompts: string[];
-  initialText: string;
-  dicte: string | null;
-  attend: EchangeRelvo[];
-  pending: number;
-  clePublique: string | null;
-}) {
+  // L'échange ouvert est gardé tel qu'il est arrivé : le serveur peut
+  // recalculer la page (un geste annulé invalide ses données) sans que le fil
+  // en cours change sous les yeux.
+  const [initial] = useState(ouvert);
+  useEffect(oublierLaMemoireLocale, []);
   // Une invite touchée se pose dans le composer : le composant repart avec
   // ce texte (la clé change), l'utilisateur l'envoie ou le corrige.
   const [seed, setSeed] = useState(initialText);
   const [seedKey, setSeedKey] = useState(0);
   const [general, setGeneral] = useState(false);
-  const [titre, setTitre] = useState<string | null>(initial.titre);
 
   // La page et le mode voyagent avec CHAQUE tour (corps de la requête), pas
   // avec le transport : la bascule en discussion générale vaut dès le tour
@@ -184,27 +110,6 @@ function RelvoSession({
       id: initial.id,
       transport,
       messages: initial.messages,
-      onFinish: ({ messages: tous }) => {
-        // Le titre, à la fin du PREMIER tour (M10.4) : un appel de
-        // classification ; en attendant, le repli posé à la sauvegarde.
-        if (initial.titre) return;
-        if (tous.filter((m) => m.role === "assistant").length !== 1) return;
-        const question = texteDe(tous.find((m) => m.role === "user"));
-        const reponse = texteDe(
-          [...tous].reverse().find((m) => m.role === "assistant"),
-        );
-        if (!question || !reponse) return;
-        void fetch("/api/relvo/titre", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question, reponse }),
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j: { titre?: string | null } | null) => {
-            if (j?.titre) setTitre(j.titre);
-          })
-          .catch(() => undefined);
-      },
     });
   const busy = status === "submitted" || status === "streaming";
 
@@ -220,19 +125,6 @@ function RelvoSession({
     url.searchParams.delete("dicte");
     window.history.replaceState(null, "", url.toString());
   }, [dicte, messages.length, sendMessage, from, general]);
-
-  // La sauvegarde sur l'appareil, à chaque tour posé — jamais en plein flux.
-  useEffect(() => {
-    if (status === "streaming" || messages.length === 0) return;
-    void sauverEchange({
-      id: initial.id,
-      titre: titre ?? titreParDefaut(texteDe(messages[0]) ?? ""),
-      creeLe: initial.creeLe,
-      dernierTourLe: new Date().toISOString(),
-      page: from,
-      messages,
-    });
-  }, [messages, status, titre, initial.id, initial.creeLe, from]);
 
   function fill(text: string) {
     setSeed(text);
@@ -331,6 +223,8 @@ function RelvoSession({
           </RelvoBlock>
         ) : (
           <RelvoFil
+            echangeId={initial.id}
+            annules={initial.annules}
             messages={messages}
             status={status}
             error={error}
@@ -355,13 +249,14 @@ function RelvoSession({
   );
 }
 
-/** Le texte d'un message de l'interface, ou null. */
-function texteDe(m: RelvoUIMessage | undefined): string | null {
-  if (!m) return null;
-  const t = m.parts
-    .filter((p) => p.type === "text")
-    .map((p) => p.text)
-    .join("\n")
-    .trim();
-  return t || null;
+/**
+ * Les échanges vivaient sur l'appareil, dans IndexedDB, avant de passer côté
+ * serveur (M43.3) : ce qu'il en reste ne se relit plus nulle part, on l'efface.
+ */
+function oublierLaMemoireLocale() {
+  try {
+    indexedDB.deleteDatabase("relvo-echanges");
+  } catch {
+    // Sans IndexedDB (navigation privée stricte), il n'y a rien à oublier.
+  }
 }

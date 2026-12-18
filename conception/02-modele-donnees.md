@@ -806,6 +806,24 @@ tâche artificielle que le produit refuse. Tant qu'une question est ouverte, ell
 du bouton Relvo. La réponse devient un champ de la fiche, un objet du
 compte ou une instruction ; la question elle-même n'est jamais injectée dans les prompts.
 
+## Échange (`RelvoExchange`)
+
+Un **échange du dirigeant avec Relvo** (`05 §11.3`) : ce qu'il a demandé, ce que Relvo a
+répondu, et ce qui en est sorti. Il est tenu côté serveur pour se retrouver d'un appareil à
+l'autre et se relire.
+
+Il porte son **identifiant**, posé par l'appareil qui l'ouvre ; son **intitulé** — les premiers
+mots du dirigeant —, la **page** d'où il est parti et son début, qui ne bougent plus après le
+premier tour ; ses **messages**, tels que l'écran les rejoue ; **ce qui en est sorti**, prêt à
+lire — une ligne par geste, avec où le voir — et résumé en une phrase ; les **gestes annulés**
+depuis le fil ; et la date de son dernier tour.
+
+Il n'a **aucune relation** vers ce qu'il a touché : une tâche créée dans un échange est une
+tâche comme une autre, et l'échange n'en garde que la trace. Il part avec le compte.
+
+Les **échanges de Relvo** — une question, une lecture de boîte — n'ont pas de ligne ici : leur
+état est la `RelvoQuestion` et le rattrapage du canal.
+
 ## PushSubscription
 
 Un **abonnement push** : un appareil qui a accepté de recevoir les notifications de Relvo — le

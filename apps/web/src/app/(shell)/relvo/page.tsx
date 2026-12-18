@@ -6,6 +6,7 @@ import { ErreurDeConnexion } from "@/components/settings/erreur-de-connexion";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { getTenantDb, requireAccountId } from "@/server/auth-context";
 import { echangesDeRelvo } from "@/server/echanges-relvo";
+import { echangeAOuvrir } from "@/server/echanges";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
 import { clePubliquePush } from "@/server/push/envoyer";
 
@@ -49,7 +50,7 @@ export default async function ConversationPage({
   // `dicte` : une dictée depuis le disque du dock (M22.8), envoyée d'elle-même
   // en premier tour d'un nouvel échange.
   // `nouveau` force un nouvel échange ; `reprendre` rouvre un échange de
-  // l'historique de l'appareil (M10.3, M10.4). `connected` : le retour de la
+  // l'historique (M43.3) — le serveur dit lequel ouvrir. `connected` : le retour de la
   // page du fournisseur, la boîte confiée à la dernière étape de la prise en
   // main — la lecture se suit dans SON échange.
   const { from, q, dicte, nouveau, reprendre, connected, erreur } =
@@ -93,17 +94,24 @@ export default async function ConversationPage({
   // Depuis l'accueil, pas de puce « Contexte » : elle ne changeait rien aux
   // invites, et une puce qui ne change rien est une rangée en trop.
 
+  // Une suggestion ou une dictée commence un échange neuf.
+  const texte = q?.trim() || "";
+  const dictee = dicte?.trim() || null;
+  const neuf = nouveau === "1" || Boolean(dictee) || Boolean(texte);
+  const reprise = reprendre?.trim() || null;
+  const echange = await echangeAOuvrir(db, { reprendre: reprise, neuf });
+
   return (
     <>
       <RelvoChatShell
+        echange={echange}
+        cle={reprise ?? (neuf ? "neuf" : "courant")}
         backHref={backHref}
         from={from ?? null}
         contextLabel={contextLabel}
         prompts={prompts}
-        initialText={q?.trim() || ""}
-        dicte={dicte?.trim() || null}
-        nouveau={nouveau === "1" || Boolean(dicte?.trim())}
-        reprendre={reprendre?.trim() || null}
+        initialText={texte}
+        dicte={dictee}
         attend={tout.echanges}
         pending={pending}
         clePublique={clePubliquePush()}

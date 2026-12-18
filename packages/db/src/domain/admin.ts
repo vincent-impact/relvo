@@ -270,6 +270,7 @@ export async function deleteAccount(
   await prisma.knowledgeDocument.deleteMany({ where: cible });
   await prisma.contact.deleteMany({ where: cible });
   await prisma.eventLog.deleteMany({ where: cible });
+  await prisma.relvoExchange.deleteMany({ where: cible });
   await adminDb.$transaction(
     async (tx) => {
       await logEvent(tx as Tx, {

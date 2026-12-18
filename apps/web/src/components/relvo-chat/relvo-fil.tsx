@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { createContext, useContext, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getToolName, isToolUIPart, type UIMessagePart } from "ai";
@@ -31,6 +31,7 @@ import type {
   DossierLigne,
 } from "@/server/ia/echange/outils";
 import { annulable, type Annulation } from "@/lib/relvo-annulation";
+import { motDeLEfface } from "@/lib/echange-epuration";
 import { phraseArret, phraseErreur } from "@/lib/echange-erreurs";
 import { annulerGesteAction } from "@/server/actions/relvo";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,15 @@ import { cn } from "@/lib/utils";
 // filet, sans ombre (02-composants : une carte ne contient pas une carte).
 
 type Part = UIMessagePart<never, OutilsRelvoUI>;
+
+/**
+ * L'échange que le fil montre : un geste annulé s'y retient (M43.3), et un
+ * geste déjà annulé — dans cet écran ou un autre — s'y lit comme tel.
+ */
+const Echange = createContext<{ id: string | null; annules: Set<string> }>({
+  id: null,
+  annules: new Set(),
+});
 
 /** Le texte de Relvo : des paragraphes, et rien d'autre. Un Markdown égaré est aplani. */
 export function TexteRelvo({ texte }: { texte: string }) {
@@ -144,20 +154,29 @@ function BlocAction({
   phrase,
   voir,
   annulation,
+  appel,
   children,
 }: {
   phrase: React.ReactNode;
   /** La porte vers l'objet : href et libellé. */
   voir: { href: string; label: string } | null;
   annulation: Annulation;
+  /** L'appel d'outil qui a fait le geste : c'est lui que l'échange retient comme annulé. */
+  appel: string;
   children?: React.ReactNode;
 }) {
-  const [etat, setEtat] = useState<"fait" | "annule">("fait");
+  const echange = useContext(Echange);
+  const [etat, setEtat] = useState<"fait" | "annule">(
+    echange.annules.has(appel) ? "annule" : "fait",
+  );
   const [pending, start] = useTransition();
   const actif = etat === "fait" && annulable(annulation);
   function annuler() {
     start(async () => {
-      const res = await annulerGesteAction(annulation);
+      const res = await annulerGesteAction(
+        annulation,
+        echange.id ? { echangeId: echange.id, appel } : undefined,
+      );
       if (res.ok) {
         setEtat("annule");
         toast.success(res.data.fait);
@@ -409,7 +428,7 @@ function Taches({
   );
 }
 
-function Sortie({ sortie }: { sortie: SortieOutil }) {
+function Sortie({ sortie, appel }: { sortie: SortieOutil; appel: string }) {
   switch (sortie.type) {
     case "affaires":
       return sortie.sujets.length ? <Sujets sujets={sortie.sujets} /> : null;
@@ -484,7 +503,10 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
     case "contact":
       return (
         <>
-          <Sortie sortie={{ type: "contacts", contacts: [sortie.contact] }} />
+          <Sortie
+            sortie={{ type: "contacts", contacts: [sortie.contact] }}
+            appel={appel}
+          />
           <Sujets sujets={sortie.sujets} />
         </>
       );
@@ -516,6 +538,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
             label: "Voir dans les Dossiers",
           }}
           annulation={sortie.annulation}
+          appel={appel}
         />
       );
     case "tache-creee":
@@ -544,6 +567,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
             label: "Voir",
           }}
           annulation={sortie.annulation}
+          appel={appel}
         >
           <Taches taches={[t]} />
         </BlocAction>
@@ -560,6 +584,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
           }
           voir={null}
           annulation={sortie.annulation}
+          appel={appel}
         />
       );
     case "affaire-creee":
@@ -573,6 +598,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
           }
           voir={{ href: `/sujets/${sortie.sujet.id}`, label: "Voir" }}
           annulation={sortie.annulation}
+          appel={appel}
         >
           <Sujets sujets={[sortie.sujet]} />
         </BlocAction>
@@ -588,6 +614,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
           }
           voir={{ href: `/sujets/${sortie.sujet.id}`, label: "Voir" }}
           annulation={sortie.annulation}
+          appel={appel}
         >
           <Sujets sujets={[sortie.sujet]} />
         </BlocAction>
@@ -606,6 +633,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
             label: "Voir la réponse préparée",
           }}
           annulation={sortie.annulation}
+          appel={appel}
         >
           <div className="mt-2.5 rounded-(--rayon-sous-carte) border border-(--filet) bg-white px-3.5 py-2.5">
             <p className="line-clamp-4 text-[13.5px] leading-[18px] font-light whitespace-pre-line text-noir">
@@ -664,6 +692,7 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
               : null
           }
           annulation={sortie.annulation}
+          appel={appel}
         />
       );
     case "activite":
@@ -677,7 +706,14 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
           }
           voir={null}
           annulation={sortie.annulation}
+          appel={appel}
         />
+      );
+    case "efface":
+      return (
+        <RelvoSentence className="text-gris">
+          {motDeLEfface(sortie.quoi, sortie.nombre)}
+        </RelvoSentence>
       );
     case "introuvable":
     case "erreur":
@@ -698,7 +734,9 @@ function BlocOutil({ part }: { part: Part }) {
         </RelvoSentence>
       );
     case "output-available":
-      return <Sortie sortie={part.output as SortieOutil} />;
+      return (
+        <Sortie sortie={part.output as SortieOutil} appel={part.toolCallId} />
+      );
     case "output-error":
       return (
         <RelvoSentence className="text-gris">
@@ -848,11 +886,17 @@ function BlocErreur({
 }
 
 export function RelvoFil({
+  echangeId = null,
+  annules = [],
   messages,
   status,
   error,
   onRetry,
 }: {
+  /** L'échange que ce fil montre, pour y retenir un geste annulé. */
+  echangeId?: string | null;
+  /** Les appels d'outil dont le geste est déjà annulé. */
+  annules?: string[];
   messages: RelvoUIMessage[];
   status: "submitted" | "streaming" | "ready" | "error";
   error: Error | undefined;
@@ -862,31 +906,37 @@ export function RelvoFil({
   const attend =
     status === "submitted" ||
     (status === "streaming" && dernier?.role === "user");
+  const [echange] = useState(() => ({
+    id: echangeId,
+    annules: new Set(annules),
+  }));
   return (
-    <div className="flex flex-col gap-3">
-      {messages.map((m) =>
-        m.role === "user" ? (
-          <TourDirigeant key={m.id} message={m} />
-        ) : (
-          <TourRelvo
-            key={m.id}
-            message={m}
-            enCours={status === "streaming" && m === dernier}
-          />
-        ),
-      )}
-      {attend ? (
-        <RelvoBlock className="pb-2.5" label="Relvo réfléchit">
-          <RelvoSentence className="text-gris">
-            Je regarde
-            <Respire className="ml-1" />
-          </RelvoSentence>
-        </RelvoBlock>
-      ) : null}
-      {status === "error" ? (
-        <BlocErreur message={error?.message} onRetry={onRetry} />
-      ) : null}
-    </div>
+    <Echange value={echange}>
+      <div className="flex flex-col gap-3">
+        {messages.map((m) =>
+          m.role === "user" ? (
+            <TourDirigeant key={m.id} message={m} />
+          ) : (
+            <TourRelvo
+              key={m.id}
+              message={m}
+              enCours={status === "streaming" && m === dernier}
+            />
+          ),
+        )}
+        {attend ? (
+          <RelvoBlock className="pb-2.5" label="Relvo réfléchit">
+            <RelvoSentence className="text-gris">
+              Je regarde
+              <Respire className="ml-1" />
+            </RelvoSentence>
+          </RelvoBlock>
+        ) : null}
+        {status === "error" ? (
+          <BlocErreur message={error?.message} onRetry={onRetry} />
+        ) : null}
+      </div>
+    </Echange>
   );
 }
 

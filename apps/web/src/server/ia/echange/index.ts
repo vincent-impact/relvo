@@ -3,5 +3,4 @@ export * from "./construire";
 export * from "./conversions";
 export * from "./outils";
 export * from "./tier";
-export * from "./titre";
 export * from "./tour";
