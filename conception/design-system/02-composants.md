@@ -219,7 +219,9 @@ nettoyage appliquera (`effacementDuSujet`), jamais un calcul de l'écran. Ses r�
 pose derrière elle — un fond de couleur se lirait à travers ; dès qu'elle glisse, elle est
 blanche et son fond d'action paraît, aux mêmes coins. Sur un sujet en cours, le fond est
 **violet** vers la droite — « Terminer » — et **rouge** vers la gauche — « Corbeille » : une
-colonne où le pictogramme surmonte son mot, du côté que la ligne découvre. Quand le geste
+colonne où le pictogramme surmonte son mot, du côté que la ligne découvre. Un troisième fond,
+**gris**, est celui de ce qui **retire sans rien effacer** : une conversation qui sort d'un
+sujet — « Retirer » — reste entière dans Conversations. Quand le geste
 demande une confirmation, la ligne **reste ouverte** sur cette colonne tant que la feuille
 est là.
 
@@ -366,7 +368,9 @@ pas lié ». Puis leur avancée en tête — le mot, la barre, « 2/5 » —,
 on y est. **Conversations** : « Ajouter une conversation » en première ligne, puis une ligne en
 verre par conversation — les initiales dans un disque violet pâle, le nom et le moment, la
 boîte par où elle arrive (« WhatsApp », « direction@ »), le dernier message sur une ligne, et
-le nombre de non-lus s'il y en a ; elle ouvre la conversation dans son écran.
+le nombre de non-lus s'il y en a ; elle ouvre la conversation dans son écran. Sur un sujet en
+cours, elle se **retire du sujet** d'un balayage vers la gauche ; le bandeau — « Conversation
+retirée du sujet », son nom dessous — la remet.
 **Documents** : une ligne en verre par pièce — sa forme, violette sur une tuile blanche, son
 nom et le moment, ce que Relvo y a lu ; elle ouvre la pièce. Sans rien, chacune des deux
 listes le dit sous son pictogramme.

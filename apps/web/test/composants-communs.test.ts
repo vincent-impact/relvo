@@ -256,11 +256,35 @@ describe("la feuille du bas", () => {
     expect(geste).toContain('label: "Annuler"');
   });
 
-  it("une ligne en verre montre son geste en colonne, sur le violet ou le rouge", () => {
+  it("une ligne en verre montre son geste en colonne : violet, rouge, ou gris pour ce qui retire sans effacer", () => {
     const balayage = lire("src/components/shared/swipe-row.tsx");
     expect(balayage).toContain("const COLONNE = 104;");
     expect(balayage).toMatch(/danger: "bg-urgent"/);
     expect(balayage).toMatch(/brand: "bg-relvo"/);
+    expect(balayage).toMatch(/neutre: "bg-secondaire"/);
+  });
+
+  it("une conversation se retire du sujet d'un balayage, et le bandeau la remet", () => {
+    const liste = lire("src/components/subject/subject-conversations-list.tsx");
+    // la ligne commune, en verre, un seul sens : vers la gauche, sur le gris
+    expect(liste).toContain("<SwipeRow");
+    expect(liste).toContain('label: "Retirer"');
+    expect(liste).toContain('tone: "neutre"');
+    expect(liste).not.toMatch(/<SwipeRow[^>]*\bright=/);
+    // c'est le geste « délier » de la page d'une conversation, et son retour
+    expect(liste).toContain("delierConversationAction({");
+    expect(liste).toContain("annulerDeliaisonAction({");
+    expect(liste).toContain('toast("Conversation retirée du sujet", {');
+    expect(liste).toContain('label: "Annuler"');
+    // un sujet fini ne se défait pas
+    expect(lire("src/app/(shell)/(app)/sujets/[id]/page.tsx")).toContain(
+      'retirable={subject.status === "open"}',
+    );
+  });
+
+  it("le corps de la fiche ne rend qu'un volet, celui de l'onglet ouvert", () => {
+    const corps = lire("src/components/subject/subject-body.tsx");
+    expect(corps).toContain("{volets[tab]}");
   });
 
   it("« Nouveau sujet » est une feuille : un intitulé, des puces, aucun clavier d'office", () => {

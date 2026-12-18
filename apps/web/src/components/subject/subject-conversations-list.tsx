@@ -5,10 +5,12 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
+import { SwipeRow } from "@/components/shared/swipe-row";
 import {
   type Picto,
   ChatsCircle,
   Envelope,
+  MinusCircle,
   Users,
   WhatsappLogo,
 } from "@/components/shared/picto";
@@ -21,7 +23,11 @@ import {
   type AddConversationSubmit,
   type AddConvBoite,
 } from "@/components/subject/add-conversation-dialog";
-import { extendSubjectToConversationAction } from "@/server/actions/subject-conversations";
+import {
+  annulerDeliaisonAction,
+  delierConversationAction,
+  extendSubjectToConversationAction,
+} from "@/server/actions/subject-conversations";
 import { cn } from "@/lib/utils";
 
 // Conversations d'un sujet, en LISTE (2026-07-27). On abandonne le fil embarqué
@@ -39,19 +45,28 @@ const CHANNEL_ICON: Record<string, Picto> = {
 function ConversationRow({
   row,
   fromHref,
+  onRetirer,
 }: {
   row: ConversationRowData;
   fromHref: string;
+  /** Balayée vers la gauche, elle sort du sujet — absent : elle ne se balaie pas. */
+  onRetirer?: () => void;
 }) {
+  const router = useRouter();
   const unread = row.unreadCount > 0;
   const isGroup = row.type === "whatsapp_group";
   const ChannelIcon = CHANNEL_ICON[row.channelType] ?? Envelope;
   const initials = isGroup ? null : initialsFor(row.interlocutorName);
 
-  return (
+  const href = `/conversations/${row.id}?from=${encodeURIComponent(fromHref)}`;
+  const ligne = (
     <Link
-      href={`/conversations/${row.id}?from=${encodeURIComponent(fromHref)}`}
+      href={href}
       data-list-row
+      // Sous le doigt, c'est le balayage qui décide : un toucher franc ouvre
+      // (`onTap`), et le lien reste là pour le clavier.
+      onClick={onRetirer ? (e) => e.preventDefault() : undefined}
+      draggable={false}
       className="verre flex items-center gap-3 rounded-(--rayon-ligne) py-2.5 pr-3.5 pl-3 text-left active:bg-white/70"
     >
       <span
@@ -98,6 +113,21 @@ function ConversationRow({
       </span>
     </Link>
   );
+  if (!onRetirer) return ligne;
+  return (
+    <SwipeRow
+      verre
+      onTap={() => router.push(href)}
+      left={{
+        onAct: onRetirer,
+        label: "Retirer",
+        icon: MinusCircle,
+        tone: "neutre",
+      }}
+    >
+      {ligne}
+    </SwipeRow>
+  );
 }
 
 export function SubjectConversationsList({
@@ -108,10 +138,13 @@ export function SubjectConversationsList({
   addContacts,
   boites,
   boiteParContact,
+  retirable = false,
 }: {
   subjectId: string;
   subjectTitle: string;
   rows: ConversationRowData[];
+  /** Une conversation se retire du sujet d'un balayage (sujet en cours). */
+  retirable?: boolean;
   availableChannels: ("email" | "whatsapp")[];
   addContacts: AddConvContact[];
   boites: AddConvBoite[];
@@ -123,6 +156,50 @@ export function SubjectConversationsList({
   // Retour depuis la conversation → on ramène sur l'ONGLET conversations du
   // sujet (pas l'onglet par défaut), sinon désorientation.
   const fromHref = `/sujets/${subjectId}?tab=conversations`;
+
+  // RETIRER une conversation du sujet (M40.8, planches `F-Conversation-Retirer`,
+  // `-Retiree`) : ses messages en sortent, rien n'est effacé — elle reste dans
+  // Conversations —, et le bandeau la remet. C'est le geste « délier » de la
+  // page d'une conversation, pris par l'autre bout (`domain/affectation.ts`).
+  function retirer(row: ConversationRowData) {
+    startTransition(async () => {
+      const res = await delierConversationAction({
+        subjectId,
+        conversationId: row.id,
+      });
+      if (!res.ok) {
+        toast.error(res.message);
+        router.refresh();
+        return;
+      }
+      const d = res.data;
+      router.refresh();
+      toast("Conversation retirée du sujet", {
+        // Ce qui en sortait avec une tâche à faire ne reste pas sans sujet.
+        description: d.sujetCree
+          ? `${row.title} — un sujet s'ouvre pour ce qui en sort`
+          : row.title,
+        duration: 8000,
+        action: {
+          label: "Annuler",
+          onClick: () => {
+            void annulerDeliaisonAction({
+              subjectId: d.subjectId,
+              conversationId: d.conversationId,
+              messageIds: d.messageIds,
+              taskIds: d.taskIds,
+              sujetCreeId: d.sujetCree?.id ?? null,
+              actualiteReprise: d.actualiteReprise,
+              lien: d.lien,
+            }).then((r) => {
+              if (r.ok) router.refresh();
+              else toast.error(r.message);
+            });
+          },
+        },
+      });
+    });
+  }
 
   // « Ajouter » à ce sujet, c'est écrire à quelqu'un d'autre à son propos —
   // e-mail : la conversation avec ce contact ; WhatsApp : le fil existant.
@@ -171,7 +248,12 @@ export function SubjectConversationsList({
       ) : (
         <div className="flex flex-col gap-1.5">
           {rows.map((row) => (
-            <ConversationRow key={row.id} row={row} fromHref={fromHref} />
+            <ConversationRow
+              key={row.id}
+              row={row}
+              fromHref={fromHref}
+              onRetirer={retirable ? () => retirer(row) : undefined}
+            />
           ))}
         </div>
       )}

@@ -20,7 +20,7 @@ type SwipeAction = {
   onAct: () => void;
   label: string;
   icon: Picto;
-  tone: "danger" | "success" | "warning" | "brand";
+  tone: "danger" | "success" | "warning" | "brand" | "neutre";
   /** Ne PAS replier la ligne au déclenchement — elle revient en place et `onAct`
    *  prend le relais (ex. ouvrir une confirmation avant d'écarter). */
   keepOnAct?: boolean;
@@ -31,15 +31,18 @@ const TONE_BG: Record<SwipeAction["tone"], string> = {
   success: "bg-(--green-600)",
   warning: "bg-(--amber-600)",
   brand: "bg-brand",
+  neutre: "bg-secondaire",
 };
 
-// Sous une ligne en verre, deux fonds seulement : le violet de Relvo pour ce
-// qui se fait, le rouge pour ce qui écarte ou efface.
+// Sous une ligne en verre, trois fonds : le violet de Relvo pour ce qui se
+// fait, le rouge pour ce qui écarte ou efface, et le gris pour ce qui RETIRE
+// sans rien effacer — une conversation qui sort d'un sujet y reste entière.
 const FOND_VERRE: Record<SwipeAction["tone"], string> = {
   danger: "bg-urgent",
   success: "bg-relvo",
   warning: "bg-relvo",
   brand: "bg-relvo",
+  neutre: "bg-secondaire",
 };
 
 export function SwipeRow({

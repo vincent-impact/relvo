@@ -231,6 +231,8 @@ export default async function SujetPage({
             subjectTitle={subject.title}
             rows={rows}
             availableChannels={availableChannels}
+            // Un sujet fini ne se défait pas : on le remet d'abord en cours.
+            retirable={subject.status === "open"}
             addContacts={addContacts}
             boites={boites}
             boiteParContact={boiteParContact}
@@ -269,8 +271,7 @@ export default async function SujetPage({
                 couleur={couleur}
               />
             }
-            // Renommer un sujet est le geste de correction le plus fréquent
-            // (Relvo devine l'intitulé) : il se fait sur place.
+            // L'intitulé se lit ici ; il se renomme dans le menu.
             titre={<h1 className={TITRE_DE_FICHE}>{subject.title}</h1>}
             provenance={provenanceDeFiche(
               contacts.map((c) => c.name),

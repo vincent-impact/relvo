@@ -48,8 +48,10 @@ export async function extendSubjectToConversationAction(input: {
 }
 
 // ── L'affectation à la main (M30.5, M32.9) ──────────────────────────────────
-// L'onglet Sujets d'une conversation est le seul endroit où l'on affecte :
-// délier — avec un toast qui annule —, et attacher des messages choisis.
+// On affecte depuis l'onglet Sujets d'une conversation : délier — avec un
+// toast qui annule —, et attacher des messages choisis. La fiche d'un sujet
+// délie aussi, d'un balayage sur la ligne de la conversation (M40.8) : le
+// même geste, pris par l'autre bout.
 
 function revaliderLAffectation(conversationId: string, subjectIds: string[]) {
   for (const id of subjectIds) revalidatePath(`/sujets/${id}`);

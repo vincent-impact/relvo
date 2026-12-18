@@ -49,6 +49,11 @@ export function SubjectBody({
 }) {
   const [tab, setTab] = useState<SubjectTab>(defaultTab);
 
+  const volets: Record<SubjectTab, React.ReactNode> = {
+    informations: informationsPane,
+    conversations: conversationsPane,
+    documents: documentsPane,
+  };
   const onglets = ongletsDeFiche({
     tachesOuvertes: tasksCount,
     conversations: conversationsCount,
@@ -76,9 +81,10 @@ export function SubjectBody({
             }))}
           />
           <div className="px-4 pt-3.5 text-[14px]">
-            {tab === "informations" ? informationsPane : null}
-            {tab === "conversations" ? conversationsPane : null}
-            {tab === "documents" ? documentsPane : null}
+            {/* UN seul enfant, jamais trois places dont deux vides : un
+                volet arrive du serveur, et React, en développement, réclame
+                une clé à ce qui se charge encore parmi plusieurs enfants. */}
+            {volets[tab]}
           </div>
         </main>
       </FondMotifs>

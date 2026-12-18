@@ -709,3 +709,11 @@ nomme la destination et annule. La carte de choix à boutons radio sort de « No
 pour être commune. Vérifié à l'écran, avec deux activités d'essai posées puis retirées : la
 feuille, le passage dans une autre activité, l'annulation.
 
+### 2026-12-18 — M40.8 : retirer une conversation du sujet
+
+Sur la fiche d'un sujet en cours, la ligne d'une conversation se balaie vers la gauche : fond
+gris, « Retirer ». C'est le geste « délier » de la page d'une conversation, pris par l'autre
+bout — ses messages sortent du sujet, rien n'est effacé — ; le bandeau nomme la conversation et
+annule. `04` ne dit plus qu'on affecte « à un seul endroit ». Le corps de la fiche ne rend plus
+qu'un volet à la fois : React, en développement, réclamait une clé au volet qui se chargeait
+encore. Vérifié à l'écran : le balayage, le bandeau, l'annulation qui remet la conversation.

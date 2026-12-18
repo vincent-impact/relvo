@@ -80,6 +80,7 @@ export const Buildings = plein(P.Buildings, "Buildings");
 export const LinkSimple = plein(P.LinkSimple, "LinkSimple");
 export const ArrowsMerge = plein(P.ArrowsMerge, "ArrowsMerge");
 export const DotsThree = plein(P.DotsThreeOutline, "DotsThree");
+export const MinusCircle = plein(P.MinusCircle, "MinusCircle");
 
 // La fiche, les tâches, les marqueurs
 export const ListChecks = plein(P.ListChecks, "ListChecks");

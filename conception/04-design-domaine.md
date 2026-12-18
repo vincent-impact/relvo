@@ -313,9 +313,11 @@ défait. Deux sujets que rien ne rapprochait se fusionnent de la même façon. U
 ne se fusionne pas ; un sujet terminé qui en absorbe un en cours s'y remet. **Relvo ne fusionne jamais
 seul.**
 
-**On affecte à un seul endroit** : l'onglet Sujets de la page d'une conversation. Il liste les
-sujets que ses messages portent, ce qui n'a pas de sujet, et porte les deux gestes. La fiche d'un
-sujet n'affecte pas : elle ajoute une conversation où écrire (§4).
+**On affecte depuis la conversation** : l'onglet Sujets de sa page liste les sujets que ses
+messages portent, ce qui n'a pas de sujet, et porte les deux gestes — délier, attacher. La fiche
+d'un sujet n'attache rien : elle ajoute une conversation où écrire (§4), et **retire** une
+conversation du sujet — le geste « délier », pris par l'autre bout : ses messages en sortent,
+rien n'est effacé, et il s'annule de la même façon. Un sujet fini ne se défait pas.
 
 **Le fil se lit dans l'ordre du temps.** Les étiquettes de sujet le découpent ; une tâche se
 lit sous le message qui l'a créée, avec sa date en un mot. Dans la conversation d'une personne,
