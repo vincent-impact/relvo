@@ -427,8 +427,11 @@ qu'il était à la corbeille a été lu sans lui. Remettre dit « je reprends ce
 ⚠️ **Un sujet à la corbeille s'efface au bout de trente jours — et il le dit.** Le garder pour
 toujours ferait de Relvo l'archive de ce qu'on a écarté. Mais une destruction différée derrière
 un geste annoncé comme réversible serait le pire des deux mondes : le geste dit donc l'échéance
-au moment où il est fait, la ligne du sujet dit ce qu'il lui reste, et sa fiche porte sa date
-d'effacement — la date que le nettoyage appliquera, jamais un calcul de l'écran. Le remettre
+au moment où il est fait, la corbeille la rappelle en tête de sa liste, la ligne du sujet dit
+ce qu'il lui reste, et sa fiche porte sa date d'effacement — la date que le nettoyage
+appliquera, jamais un calcul de l'écran. Ces phrases descendent toutes de la borne du
+nettoyage, et un test tient leur accord ; si le nettoyage ne passait plus, l'écran ne
+promettrait plus rien. Le remettre
 en cours d'ici là annule le compte à rebours. Un sujet **terminé** ne s'efface jamais (§11).
 
 Quand un sujet part à la corbeille en portant encore une conversation active, Relvo propose

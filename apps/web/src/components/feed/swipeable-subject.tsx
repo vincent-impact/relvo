@@ -14,14 +14,12 @@ import { ignoreConversationAction } from "@/server/actions/conversations";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { cn } from "@/lib/utils";
-import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
+import { SUJET_A_LA_CORBEILLE } from "@/lib/nettoyage";
 import { resteAFaire } from "@/lib/sujets";
 
 // La corbeille se défait trente jours durant, puis le sujet s'efface (le
 // nettoyage) : le geste le dit au moment où il est fait, pas trente jours après.
-const SUJET_FERME = NETTOYAGE_ACTIF
-  ? "À la corbeille pour trente jours"
-  : "À la corbeille";
+const SUJET_FERME = SUJET_A_LA_CORBEILLE;
 
 // UN SUJET EN COURS SE BALAIE (M39.6, planches `S-Geste-*`) :
 //  - vers la DROITE, le terminer — fond violet, « Terminer » à gauche ;

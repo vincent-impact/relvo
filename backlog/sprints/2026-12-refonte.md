@@ -604,3 +604,11 @@ qui attendait le dirigeant — un geste qui efface — se lève par constat : le
 déjà, et `04` le dit ; rien ne se récrit. Deux tests de plus. Vérifié à l'écran : la
 confirmation, remettre puis annuler.
 
+### 2026-12-18 — M39.8 : la corbeille à trente jours
+
+La corbeille dit son délai en tête de sa liste, d'après `S-Corbeille`. Les trois endroits qui
+en parlent — cette phrase, le bandeau du geste, la ligne — et la date de la fiche ne portent
+plus de chiffre à eux : ils descendent de la borne du nettoyage, la fiche lit la règle du
+domaine au lieu de la recalculer, et un test tient l'accord. Quatre tests de plus. Vérifié à
+l'écran : un sujet jeté, « effacé dans 30 j », puis remis en cours.
+

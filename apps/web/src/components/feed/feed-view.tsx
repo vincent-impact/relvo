@@ -34,6 +34,7 @@ import {
   type SubjectRowData,
 } from "@/components/shared/subject-row";
 import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
+import { PROMESSE_DE_LA_CORBEILLE } from "@/lib/nettoyage";
 import { MOT_ETAT_DE_SUJET } from "@/lib/sujet-ligne";
 import {
   type ActiviteDeSujets,
@@ -322,6 +323,16 @@ export function FeedView({
         {restreinte ? (
           <p className="px-1 pb-2.5 text-[12px] leading-[18px] text-secondaire">
             {compteDeSujets(liste.length)}
+          </p>
+        ) : null}
+
+        {/* La corbeille dit son délai là où elle se lit (M39.8) — seulement
+            si le nettoyage passe vraiment. */}
+        {ouverte === "corbeille" &&
+        liste.length > 0 &&
+        PROMESSE_DE_LA_CORBEILLE ? (
+          <p className="px-1 pb-2.5 text-[12px] leading-[18px] text-secondaire">
+            {PROMESSE_DE_LA_CORBEILLE}
           </p>
         ) : null}
 

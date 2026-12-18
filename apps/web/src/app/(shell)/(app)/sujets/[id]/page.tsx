@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Hourglass } from "@/components/shared/picto";
 import {
-  RETENTION_SANS_SUJET_JOURS,
+  effacementDuSujet,
   etapeDesTaches,
   etatDePiece,
   getProcheDe,
@@ -119,6 +119,9 @@ export default async function SujetPage({
   }));
 
   const rows = conversationRows.map(toConversationRowData);
+
+  // La date que la corbeille promet : la même règle que le nettoyage qui la tient.
+  const effaceLe = effacementDuSujet(subject);
 
   const hasHeroChips =
     subject.status === "validated" ||
@@ -250,11 +253,8 @@ export default async function SujetPage({
                     // temps de le remettre en cours.
                     <HeroChip>
                       À la corbeille
-                      {NETTOYAGE_ACTIF && subject.closedAt
-                        ? ` · effacé le ${new Date(
-                            subject.closedAt.getTime() +
-                              RETENTION_SANS_SUJET_JOURS * 86_400_000,
-                          ).toLocaleDateString("fr-FR", {
+                      {NETTOYAGE_ACTIF && effaceLe
+                        ? ` · effacé le ${effaceLe.toLocaleDateString("fr-FR", {
                             day: "numeric",
                             month: "long",
                             timeZone: "Europe/Paris",
