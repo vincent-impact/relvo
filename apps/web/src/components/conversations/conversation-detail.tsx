@@ -2,16 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronDown, ChevronRight, X } from "lucide-react";
-import {
-  type Picto,
-  ChatsCircle,
-  Envelope,
-  ListChecks,
-  Tray,
-  Users,
-  WhatsappLogo,
-} from "@/components/shared/picto";
+import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 import type { ConversationParticipant } from "@relvo/db";
 import { ConversationThread } from "@/components/conversations/conversation-thread";
@@ -34,8 +25,15 @@ import {
   SubjectPickerDialog,
   type SubjectPickerOption,
 } from "@/components/messages/subject-picker-dialog";
-import { RelvoHeader } from "@/components/layout/relvo-header";
-import { Screen } from "@/components/layout/screen";
+import {
+  FicheDefilante,
+  type SousLaBande,
+} from "@/components/layout/fiche-defilante";
+import {
+  EnteteDeConversation,
+  EnteteReduit,
+  PUCE_D_ENTETE,
+} from "@/components/conversations/page-entete";
 import { RecipientComposer } from "@/components/shared/recipient-composer";
 import { SegTabs } from "@/components/shared/seg-tabs";
 import type { TaskItemData } from "@/components/subject/task-item";
@@ -46,10 +44,7 @@ import {
 import { sendEmailReplyAction } from "@/server/actions/email";
 import { sendWhatsAppReplyAction } from "@/server/actions/whatsapp";
 import { attacherMessagesAction } from "@/server/actions/subject-conversations";
-import { initialsFor } from "@/lib/display";
 import { boutonRepondreA, designer, type RepondreA } from "@/lib/repondre-a";
-import { guessContactKind } from "@/lib/contact-avatar";
-import { ContactAvatarIcon } from "@/components/contacts/contact-avatar-icon";
 import {
   ContactCreateDialog,
   type ContactPrefill,
@@ -58,43 +53,35 @@ import {
   type IgnoreData,
   type NatureCle,
   type ThreadMessageData,
-  libelleDeNature,
 } from "@/lib/conversation-row";
-import { AvisDuFil } from "@/components/conversations/avis-badges";
+import { type QuiDeLaPage, motDeRelvo } from "@/lib/conversation-page";
+import { AvisBadges } from "@/components/conversations/avis-badges";
 import { TrouARelire } from "@/components/conversations/trou-a-relire";
 import type { TrouData } from "@/lib/trou";
 import { cn } from "@/lib/utils";
 
-// LA PAGE D'UNE CONVERSATION (M32.3 à M32.5, M32.8 à M32.10) — la fiche d'un
-// sujet vue de l'autre côté : un fil, des tâches, des sujets.
+// LA PAGE D'UNE CONVERSATION (M42, planches `P-*`) — la fiche d'un sujet vue
+// de l'autre côté : un fil, des tâches, des sujets. On y lit, on y décide et
+// on y répond.
 //
-//   · L'EN-TÊTE dit à qui l'on parle : le contact (un appui ouvre sa fiche),
-//     son entreprise, le canal et son identifiant. Un groupe ou un fil à
-//     plusieurs déplie ses participants.
-//   · LA ZONE DE LECTURE RAPIDE, sur le ciel : le rang et la nature, puis
-//     l'actualité — de quoi parlent les derniers échanges.
-//   · TROIS ONGLETS : Fil, Tâches, Sujets, chacun avec son pictogramme. L'onglet
-//     Sujets est LE SEUL ENDROIT OÙ L'ON AFFECTE : « Ajouter à un sujet » y
-//     passe le fil en sélection. Sous eux le corps est blanc : le ciel s'arrête
-//     au bord des onglets, il ne reprend pas dans ce qui défile.
+//   · L'EN-TÊTE, sans ciel (`page-entete.tsx`) : à qui l'on parle, par quelle
+//     boîte c'est arrivé, la nature posée par Relvo, et un mot de Relvo. Il
+//     part avec la page ; défilée, elle en garde une bande collée, avec les
+//     onglets (`layout/fiche-defilante.tsx`). Le rang n'y est plus.
+//   · TROIS ONGLETS : Fil, Tâches, Sujets. L'onglet Sujets est LE SEUL ENDROIT
+//     OÙ L'ON AFFECTE : « Ajouter à un sujet » y passe le fil en sélection.
 //   · LE COMPOSER EST CELUI DU FIL : il est là qu'un sujet porte la
 //     conversation ou non, et seulement dans l'onglet Fil — on ne répond pas
 //     depuis une liste de tâches ou de sujets. Une conversation ignorée n'en a
 //     pas : elle ne reçoit ni n'envoie.
 
-const CHANNEL_ICON: Record<string, Picto> = {
-  email: Envelope,
-  whatsapp: WhatsappLogo,
-};
-const CHANNEL_LABEL: Record<string, string> = {
-  email: "E-mail",
-  whatsapp: "WhatsApp",
-};
-
 export type Onglet = "fil" | "taches" | "sujets";
 
 export type FicheData = {
-  rang: "a_traiter" | "a_classer" | "ignoree";
+  /** Ignorée : elle ne reçoit ni n'envoie. */
+  ignoree: boolean;
+  /** Sa boîte, en court : « contact@ », « WhatsApp ». */
+  boite: string;
   nature: NatureCle | null;
   actualite: { title: string; summary: string } | null;
   genre: "personne" | "groupe" | "fil";
@@ -108,15 +95,6 @@ export type FicheData = {
 
 /** Combien d'objets en cours se montrent d'emblée ; les autres sont derrière « Autres… ». */
 const OBJETS_VISIBLES = 3;
-
-const RANG: Record<FicheData["rang"], string> = {
-  a_traiter: "À traiter",
-  a_classer: "À classer",
-  ignoree: "Ignorée",
-};
-
-const PUCE_CIEL =
-  "inline-flex h-6 items-center rounded-(--rayon-pilule) px-2.5 text-[12px] font-medium";
 
 export function ConversationDetail({
   conversationId,
@@ -182,9 +160,7 @@ export function ConversationDetail({
   );
 
   const isEmail = channelType === "email";
-  const ChannelIcon = CHANNEL_ICON[channelType] ?? Envelope;
-  const channelLabel = CHANNEL_LABEL[channelType] ?? "Messagerie";
-  const ignoree = fiche.rang === "ignoree";
+  const ignoree = fiche.ignoree;
   const aPlusieurs = fiche.genre !== "personne";
 
   // ── Le sujet que porte un envoi ──
@@ -321,10 +297,6 @@ export function ConversationDetail({
     }
     openCreateForParticipant(p);
   }
-  const premier: ConversationParticipant | null = fiche.contact
-    ? { name: fiche.contact.name, contactId: fiche.contact.id, raw: null }
-    : (participants[0] ?? null);
-
   // ── L'envoi ──
   // E-mail : à tous les destinataires du fil ; messagerie : dans le fil.
   async function handleSend(text: string) {
@@ -488,10 +460,6 @@ export function ConversationDetail({
     return () => ro.disconnect();
   }, [composerLa, selection, repondre]);
 
-  // Les participants d'un groupe ou d'un fil à plusieurs sont REPLIÉS : vingt
-  // personnes surchargeraient le ciel. Un appui sur le sélecteur les déplie.
-  const [membersOpen, setMembersOpen] = useState(false);
-
   // Le fil s'ouvre EN BAS, sur le dernier message. Sauf quand on vient d'une
   // TÂCHE (« Voir le message ») : il s'ouvre sur le message qui l'a fait
   // naître, surligné le temps de le trouver.
@@ -599,211 +567,53 @@ export function ConversationDetail({
           .map((r) => ({ name: r, contactId: null, raw: r })),
       ];
   const ouvertes = taches.filter((t) => t.status !== "done").length;
-  // La zone de lecture n'a de cadre que si elle a quelque chose à dire.
-  const aLire = ignoree || fiche.actualite !== null;
-  const kind = guessContactKind({
-    isGroup,
-    name: premier?.name ?? title,
-    raw: premier?.raw ?? null,
-  });
+
+  // ── L'en-tête, et ce que la page en garde une fois défilée ──
+  const qui: QuiDeLaPage = {
+    genre: fiche.genre,
+    titre: title,
+    contact: fiche.contact,
+    identifiant: fiche.identifiant,
+    participants: isGroup ? participants.length : tous.length,
+  };
+  // Une conversation ignorée dit sa nature elle-même, avec qui l'a fait taire.
+  const nature = ignoree ? null : fiche.nature;
+  // Ouvrir un onglet ; depuis la bande collée, son volet commence juste sous
+  // elle — que le geste vienne des onglets ou d'une étiquette du fil.
+  const sousLaBandeRef = useRef<SousLaBande | null>(null);
+  function ouvrir(v: Onglet) {
+    sousLaBandeRef.current?.();
+    setOnglet(v);
+    if (v !== "fil") setSelection(null);
+  }
+  const rangee = (className: string) => (
+    <SegTabs
+      libelle="Contenu de la conversation"
+      className={className}
+      value={onglet}
+      onValueChange={(v) => ouvrir(v as Onglet)}
+      options={[
+        { value: "fil", label: "Fil" },
+        { value: "taches", label: "Tâches", count: ouvertes || undefined },
+        {
+          value: "sujets",
+          label: "Sujets",
+          count: fiche.sujets.length || undefined,
+        },
+      ]}
+    />
+  );
+  // Ce que le bas de l'écran réserve : la zone de réponse (ou la barre de
+  // sélection), mesurée — le fil reste lisible jusqu'à son dernier message.
+  const reserve =
+    composerLa || selection
+      ? `${(composerHeight ?? 64) + 12}px`
+      : "calc(24px + env(safe-area-inset-bottom))";
 
   return (
     <>
-      {/* Le ciel reste VISIBLE, hors du défilement : le retour, l'interlocuteur
-          et les onglets sont toujours à portée. */}
-      <div className="relative z-20 flex-none">
-        <RelvoHeader
-          back={backTo}
-          titleFull
-          title={title}
-          tail={false}
-          className="pb-[42px]"
-        >
-          <div className="space-y-2 pt-1">
-            {/* À qui l'on parle : le contact, son entreprise, le canal. */}
-            {aPlusieurs ? (
-              <button
-                type="button"
-                onClick={() => setMembersOpen((o) => !o)}
-                aria-expanded={membersOpen}
-                className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/12 px-2.5 text-[12.5px] font-medium text-white active:bg-white/25"
-              >
-                {isGroup ? (
-                  <Users className="size-[13px]" />
-                ) : (
-                  <ChannelIcon className="size-[13px]" />
-                )}
-                {isGroup
-                  ? `${participants.length} membre${participants.length > 1 ? "s" : ""}`
-                  : `${tous.length} participant${tous.length > 1 ? "s" : ""}`}
-                <ChevronDown
-                  className={cn(
-                    "size-3.5 text-white/70 transition-transform",
-                    membersOpen && "rotate-180",
-                  )}
-                  strokeWidth={2.4}
-                  aria-hidden
-                />
-              </button>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                {premier ? (
-                  <button
-                    type="button"
-                    onClick={() => tapParticipant(premier)}
-                    aria-label={
-                      premier.contactId
-                        ? "Voir le contact"
-                        : "Enregistrer ce contact"
-                    }
-                    className="chiffre relative grid size-9 flex-none place-items-center rounded-full bg-white text-[13px] text-relvo before:absolute before:-inset-1 before:content-[''] active:opacity-80"
-                  >
-                    {premier.contactId ? (
-                      (initialsFor(premier.name) ?? "?")
-                    ) : (
-                      <ContactAvatarIcon kind={kind} className="size-[17px]" />
-                    )}
-                  </button>
-                ) : null}
-                <div className="min-w-0 flex-1 text-[12.5px] leading-4 text-white/90">
-                  {fiche.contact?.company ? (
-                    <div className="truncate font-medium text-white">
-                      {fiche.contact.company}
-                    </div>
-                  ) : null}
-                  <div className="flex items-center gap-1.5">
-                    <ChannelIcon
-                      className="size-[13px] flex-none"
-                      aria-label={channelLabel}
-                    />
-                    <span className="truncate">
-                      {fiche.identifiant ?? channelLabel}
-                    </span>
-                  </div>
-                </div>
-                {premier && !premier.contactId ? (
-                  <button
-                    type="button"
-                    onClick={() => openCreateForParticipant(premier)}
-                    className="h-7 flex-none rounded-full border border-white/35 px-2.5 text-[12px] font-medium whitespace-nowrap text-white active:bg-white/10"
-                  >
-                    Enregistrer
-                  </button>
-                ) : null}
-              </div>
-            )}
-
-            {aPlusieurs && membersOpen ? (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {tous.map((p, i) => (
-                  <button
-                    key={`${p.contactId ?? p.raw ?? p.name}-${i}`}
-                    type="button"
-                    onClick={() => tapParticipant(p)}
-                    className="inline-flex h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-white/12 pr-2 pl-1 text-[12.5px] font-medium text-white active:bg-white/20"
-                  >
-                    <span className="chiffre grid size-5 flex-none place-items-center rounded-full bg-white/25 text-[11px]">
-                      {p.contactId ? (
-                        (initialsFor(p.name) ?? "?")
-                      ) : (
-                        <ContactAvatarIcon
-                          kind={guessContactKind({ name: p.name, raw: p.raw })}
-                          className="size-[12px]"
-                        />
-                      )}
-                    </span>
-                    <span className="truncate">{p.name}</span>
-                    {p.contactId ? (
-                      <ChevronRight
-                        className="size-3.5 flex-none text-white/55"
-                        strokeWidth={2.2}
-                        aria-hidden
-                      />
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            {/* LA ZONE DE LECTURE RAPIDE : le rang et la nature, puis
-                l'actualité. Ignorée : qui l'a fait taire, et ce qu'elle
-                n'importe plus. */}
-            <div
-              className={cn(
-                aLire &&
-                  "rounded-xl border border-white/15 bg-white/10 px-3 py-2.5",
-              )}
-            >
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span
-                  className={cn(
-                    PUCE_CIEL,
-                    fiche.rang === "a_traiter"
-                      ? "bg-white text-relvo"
-                      : "bg-white/20 text-white",
-                  )}
-                >
-                  {RANG[fiche.rang]}
-                </span>
-                {fiche.nature ? (
-                  <span className={cn(PUCE_CIEL, "bg-white/20 text-white")}>
-                    {libelleDeNature(fiche.nature, channelType)}
-                  </span>
-                ) : null}
-              </div>
-              {ignoree ? (
-                <div className="mt-2">
-                  <AvisDuFil ignore={ignore} canal={channelType} />
-                </div>
-              ) : fiche.actualite ? (
-                <>
-                  <div className="mt-2 text-[15px] leading-5 font-medium text-white">
-                    {fiche.actualite.title}
-                  </div>
-                  {fiche.actualite.summary ? (
-                    <p className="mt-1 text-[13px] leading-[18px] text-white/90">
-                      {fiche.actualite.summary}
-                    </p>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-
-            {/* Le trou (M25.10) : rendue au travail, mais ce qu'elle a reçu
-                pendant qu'elle était ignorée n'a pas pu être relu. */}
-            {gap ? (
-              <TrouARelire conversationId={conversationId} trou={gap} />
-            ) : null}
-          </div>
-        </RelvoHeader>
-        <SegTabs
-          overlap
-          fort
-          value={onglet}
-          onValueChange={(v) => {
-            setOnglet(v as Onglet);
-            if (v !== "fil") setSelection(null);
-          }}
-          options={[
-            { value: "fil", label: "Fil", icon: ChatsCircle },
-            {
-              value: "taches",
-              label: "Tâches",
-              icon: ListChecks,
-              count: ouvertes || undefined,
-            },
-            {
-              value: "sujets",
-              label: "Sujets",
-              icon: Tray,
-              count: fiche.sujets.length || undefined,
-            },
-          ]}
-        />
-      </div>
-
-      <Screen
-        entree
+      <FicheDefilante
+        sousLaBandeRef={sousLaBandeRef}
         // Le fond de la page suit l'onglet ouvert.
         motif={
           onglet === "fil"
@@ -812,12 +622,58 @@ export function ConversationDetail({
               ? "taches"
               : "sujets"
         }
-        bottomInset={
-          composerLa || selection ? composerHeight : onglet === "fil" ? 64 : 24
+        entete={
+          <EnteteDeConversation
+            retour={backTo}
+            qui={qui}
+            boite={fiche.boite}
+            canal={channelType}
+            nature={nature}
+            mot={ignoree ? null : motDeRelvo(fiche.actualite)}
+            participants={
+              // Un fil à plusieurs nomme ceux qui y parlent : un appui ouvre
+              // la fiche, ou la crée.
+              fiche.genre === "fil"
+                ? tous.map((p, i) => (
+                    <button
+                      key={`${p.contactId ?? p.raw ?? p.name}-${i}`}
+                      type="button"
+                      onClick={() => tapParticipant(p)}
+                      className={cn(PUCE_D_ENTETE, "px-3")}
+                    >
+                      <span className="truncate">{p.name}</span>
+                    </button>
+                  ))
+                : null
+            }
+          >
+            {ignoree ? (
+              <div className="verre space-y-1.5 rounded-(--rayon-ligne) px-3.5 py-3 text-[13px] leading-[18px] text-encre">
+                <AvisBadges ignore={ignore} canal={channelType} />
+                {ignore?.note ? <p>{ignore.note}</p> : null}
+              </div>
+            ) : gap ? (
+              // Le trou (M25.10) : rendue au travail, mais ce qu'elle a reçu
+              // pendant qu'elle était ignorée n'a pas pu être relu.
+              <TrouARelire conversationId={conversationId} trou={gap} />
+            ) : null}
+          </EnteteDeConversation>
         }
+        reduit={
+          <EnteteReduit
+            retour={backTo}
+            qui={qui}
+            boite={fiche.boite}
+            canal={channelType}
+            nature={nature}
+          />
+        }
+        rangee={rangee}
+        reserve={reserve}
+        voletClassName="pt-1"
       >
         {onglet === "fil" ? (
-          <>
+          <div>
             <ConversationThread
               messages={messages}
               channelType={channelType}
@@ -825,12 +681,12 @@ export function ConversationDetail({
               taches={taches}
               selection={selection}
               onToggle={basculer}
-              onSujets={() => setOnglet("sujets")}
+              onSujets={() => ouvrir("sujets")}
               sous={sous}
               trailing={relvoTrailing}
             />
             <div ref={finDuFil} aria-hidden />
-          </>
+          </div>
         ) : onglet === "taches" ? (
           <OngletTaches taches={taches} />
         ) : (
@@ -842,7 +698,7 @@ export function ConversationDetail({
             onAttacher={commencerLAttache}
           />
         )}
-      </Screen>
+      </FicheDefilante>
 
       {/* En bas, dans le fil : le composer — ou la barre de sélection pendant
           qu'on choisit les messages à attacher. Rien dans les onglets Tâches et

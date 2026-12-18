@@ -293,6 +293,25 @@ teinte. « Ignorée par vous » est bleu, la couleur de l'utilisateur ; « sans 
 de violet, neutre. La phrase qui dit pourquoi une conversation est ignorée se lit en tête du
 fil, sous les mêmes badges.
 
+**La page d'une conversation s'ouvre sur son en-tête, sans ciel** (`conversations/page-entete`,
+règles dans `lib/conversation-page`). Le retour, un bouton carré en verre ; puis **à qui l'on
+parle** : un disque blanc — des initiales, un groupe, une enveloppe pour un fil à plusieurs —,
+son nom en grand, et dessous l'autre nom que sa fiche porte puis son adresse ou son numéro ; à
+plusieurs, ce que c'est et combien y parlent, et un fil d'e-mails nomme ses participants, une
+puce en verre chacun. Puis **par où c'est arrivé** — « Reçu sur contact@ », en verre ; la
+messagerie se nomme seule —, **la nature** que Relvo a posée, en violet pâle, et **un mot de
+Relvo** : une carte en verre signée de son nom, qui dit en une phrase de quoi parlent les
+derniers échanges. Le rang ne s'y lit pas : c'est la liste qui le dit. Défilée, la page garde
+une bande : le retour, le disque en petit, le nom, et la boîte suivie de la nature.
+
+**Dans le fil, un e-mail est une carte en verre** (`conversations/email-message`) : qui l'écrit
+et quand, **son objet en gras**, son texte, ses pièces ; dans un fil à plusieurs, à qui il est
+parti se lit sous le nom. Le dernier et les non lus sont ouverts ; les autres tiennent sur **une
+ligne** — qui, le début du texte, quand —, teintée de violet quand c'est l'utilisateur qui a
+écrit. **Une étiquette nomme le sujet**, bordée de sa couleur, et **un trait de cette couleur
+longe ses messages** et leurs tâches jusqu'au dernier ; ce qu'aucun sujet ne porte est coiffé de
+« Sans sujet », sans trait.
+
 **Une présentation unique par entité, partout.** Une tâche se rend de la même façon dans la
 liste d'un sujet et dans une liste à plat ; seul le contexte affiché varie (le badge du sujet
 apparaît dans la liste à plat ; dans la liste d'un jour, seule l'heure reste à dire). Deux rendus

@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { type TrouData, phraseDuRetour, trouARelire } from "@/lib/trou";
 import { relireLeTrouAction } from "@/server/actions/conversations";
 
-// Le trou d'une conversation ACTIVE (M25.10), en tête de son fil, sur le
-// violet : ce qu'elle a reçu pendant qu'elle était ignorée n'est pas dans
+// Le trou d'une conversation ACTIVE (M25.10), sous son en-tête, en verre : ce
+// qu'elle a reçu pendant qu'elle était ignorée n'est pas dans
 // Relvo, et un geste le relit chez le fournisseur. N'apparaît que lorsque la
 // relecture faite au retour n'a pas abouti — sinon il n'y a plus de trou.
 
@@ -29,7 +29,7 @@ export function TrouARelire({
     });
   }
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-[12.5px] leading-[1.4] text-white">
+    <div className="verre flex items-center gap-3 rounded-(--rayon-ligne) px-3.5 py-2.5 text-[13px] leading-[18px] text-encre">
       <p className="min-w-0 flex-1">{trouARelire(trou)}</p>
       <Button
         type="button"

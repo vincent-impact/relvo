@@ -1,4 +1,3 @@
-import { ChevronUp } from "lucide-react";
 import {
   AttachmentList,
   type AttachmentPreviewData,
@@ -8,15 +7,15 @@ import { LinkifiedText } from "@/components/shared/linkified-text";
 import { initialsFor } from "@/lib/display";
 import { cn } from "@/lib/utils";
 
-// Rendu d'un message EMAIL dans le fil (M6ter, invariant n°13bis) — PLEINE
-// LARGEUR, jamais une bulle. Un email est long et structuré ; la bulle
-// l'étrangle (cf. Gmail/Superhuman/Outlook). C'est l'EN-TÊTE qui porte
-// l'information (avatar + expéditeur + date), le sortant se signalant par « Moi »
-// et une teinte TRÈS légère — le texte reste sur fond clair dans les deux sens.
-//
-// Type STRUCTUREL délibérément minimal : le fil de conversation
-// (ThreadMessageData) ET la fiche sujet (MessageBubbleData) le satisfont tous
-// deux, ce qui rend le rendu e-mail identique sur les deux surfaces.
+// Un E-MAIL dans le fil (M42.1, planche `P-Fil`) — PLEINE LARGEUR, jamais une
+// bulle : un e-mail est long et structuré, la bulle l'étrangle. Une carte en
+// verre : qui l'écrit et quand, son OBJET en gras, puis son texte et ses
+// pièces. Le sortant se signale par « Moi » ; le texte reste sur fond clair
+// dans les deux sens.
+
+/** Le disque de celui qui écrit, dans le fil. */
+export const DISQUE_DU_FIL =
+  "grid size-[30px] flex-none place-items-center rounded-full bg-relvo-pale text-[10px] font-extrabold text-relvo-texte";
 
 export type EmailMessageData = {
   direction: "incoming" | "outgoing";
@@ -24,6 +23,10 @@ export type EmailMessageData = {
   time?: string | null;
   content: string;
   contentHtml?: string | null;
+  /** Son objet, sans ses « Re: » — dit en tête du texte. */
+  objet?: string | null;
+  /** Dans un fil à plusieurs : à qui il est parti. */
+  aQui?: string | null;
   /** Toutes les pièces du message — jamais la première seulement. */
   attachments?: AttachmentPreviewData[];
 };
@@ -42,77 +45,70 @@ export function EmailMessage({
 
   const entete = (
     <>
-      <span
-        className={cn(
-          "chiffre grid size-[26px] flex-none place-items-center rounded-full text-[11px]",
-          outgoing
-            ? "bg-actor-me text-white"
-            : "bg-actor-ext-fond text-actor-ext",
-        )}
-      >
+      <span aria-hidden className={DISQUE_DU_FIL}>
         {initials}
       </span>
-      <span className="min-w-0 truncate text-[13px] font-medium text-noir">
-        {senderName}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] leading-[18px] font-bold text-encre">
+          {senderName}
+        </span>
+        {data.aQui ? (
+          <span className="block truncate text-[12px] leading-4 text-secondaire">
+            {data.aQui}
+          </span>
+        ) : null}
       </span>
       {data.time ? (
-        <span className="ml-auto text-[12px] font-normal whitespace-nowrap text-gris">
+        <span className="flex-none text-[12px] whitespace-nowrap text-secondaire">
           {data.time}
         </span>
-      ) : null}
-      {onReplier ? (
-        <ChevronUp
-          aria-hidden
-          className={cn("size-4 flex-none text-gris", !data.time && "ml-auto")}
-          strokeWidth={2}
-        />
       ) : null}
     </>
   );
 
   return (
-    <article
-      className={cn(
-        // Padding resserré : sur mobile l'espace horizontal est rare, la bulle
-        // e-mail ne doit pas le gaspiller (item 2026-07-23).
-        // Carte blanche DANS LES DEUX SENS (02-composants, « Rendu et fond ») :
-        // c'est l'en-tête — l'avatar bleu « M » et « Moi » — qui dit le sortant,
-        // jamais une teinte sous du texte long.
-        "rounded-(--rayon-carte) border border-(--filet) bg-white px-3 py-3 shadow-carte",
-      )}
-    >
+    <article className="verre flex flex-col rounded-(--rayon-ligne) pt-2.5 pr-3.5 pb-3 pl-3">
       {/* Dans un fil, un e-mail ouvert se REPLIE comme il s'est déplié : son
-          en-tête entier est le geste, et le chevron à droite le dit — au même
-          endroit que celui qui dépliait. */}
+          en-tête entier est le geste. */}
       {onReplier ? (
         <button
           type="button"
           onClick={onReplier}
           aria-expanded
           aria-label={`Replier l'e-mail de ${senderName}`}
-          className="-mx-1.5 -mt-1.5 mb-1 flex w-[calc(100%+12px)] items-center gap-2 rounded-xl px-1.5 pt-1.5 pb-1 text-left active:bg-(--fond-puce)"
+          className="flex items-center gap-2.5 text-left"
         >
           {entete}
         </button>
       ) : (
-        <header className="mb-2 flex items-center gap-2">{entete}</header>
+        <header className="flex items-center gap-2.5">{entete}</header>
       )}
+
+      {data.objet ? (
+        <p className="mt-2 text-[14px] leading-5 font-extrabold wrap-anywhere text-encre">
+          {data.objet}
+        </p>
+      ) : null}
 
       {data.contentHtml ? (
         // Rendu fidèle du HTML d'origine, isolé dans un iframe.
-        <EmailHtmlFrame html={data.contentHtml} />
+        <div className={data.objet ? "mt-1" : "mt-2"}>
+          <EmailHtmlFrame html={data.contentHtml} />
+        </div>
       ) : data.content.trim() ? (
         // Repli texte : e-mails sans partie HTML, nos envois, e-mails d'avant la
         // capture du HTML (migration sans backfill).
-        <div className="text-[15px] leading-normal wrap-anywhere whitespace-pre-wrap text-(--text-primary)">
+        <div
+          className={cn(
+            "text-[14px] leading-[21px] wrap-anywhere whitespace-pre-wrap text-encre",
+            data.objet ? "mt-1" : "mt-2",
+          )}
+        >
           <LinkifiedText text={data.content} />
         </div>
       ) : null}
 
-      <AttachmentList
-        attachments={data.attachments}
-        className={data.content.trim() ? "mt-2.5" : undefined}
-      />
+      <AttachmentList attachments={data.attachments} className="mt-2" />
     </article>
   );
 }

@@ -413,25 +413,31 @@ describe("la feuille du bas", () => {
   });
 
   it("la fiche défilée : une bande en verre, l'en-tête réduit et les onglets", () => {
-    const corps = lire("src/components/subject/subject-body.tsx");
+    // le mécanisme est écrit une fois, pour la fiche et la page d'une conversation
+    const ecran = lire("src/components/layout/fiche-defilante.tsx");
     // collée sans hauteur, elle ne déplace rien ; elle ne paraît que défilée
-    expect(corps).toContain('<div className="sticky top-0 z-20 h-0">');
-    expect(corps).toMatch(/\{reduit \? \(\s*<div className="verre /);
+    expect(ecran).toContain('<div className="sticky top-0 z-20 h-0">');
+    expect(ecran).toMatch(/\{colle \? \(\s*<div className="verre /);
+    // les mêmes onglets, écrits une fois
+    expect(ecran.match(/\{rangee\(/g)).toHaveLength(2);
+    // sous la bande, l'en-tête ne se touche ni ne se voit
+    expect(ecran).toContain(
+      '<div className={cn(colle && "invisible")} inert={colle}>',
+    );
+    // le repère porte son seuil : la hauteur de l'en-tête réduit
+    expect(ecran).toContain("style={{ top: `calc(-1 * ${HAUT_REDUIT})` }}");
+
+    const corps = lire("src/components/subject/subject-body.tsx");
+    expect(corps).toContain("<FicheDefilante");
     // le retour, l'intitulé sur une ligne, les autres actions
     expect(corps).toContain("<RetourDeFiche href={retour} />");
     expect(corps).toMatch(/<h1 className="[^"]*truncate[^"]*text-\[17px\]/);
     expect(corps).toContain("{menu}");
-    // les mêmes onglets, écrits une fois
     expect(corps.match(/<SegTabs/g)).toHaveLength(1);
-    expect(corps.match(/\{rangee\(/g)).toHaveLength(2);
-    // sous la bande, l'en-tête ne se touche ni ne se voit
-    expect(corps).toContain(
-      '<div className={cn(reduit && "invisible")} inert={reduit}>',
-    );
-    // le repère porte son seuil : la hauteur de l'en-tête réduit
-    expect(corps).toContain("style={{ top: `calc(-1 * ${HAUT_REDUIT})` }}");
+    // ouvrir un onglet depuis la bande pose son volet juste sous elle
+    expect(corps).toContain("sousLaBandeRef.current?.();");
     // un onglet court ouvert depuis la bande tient sous elle
-    expect(corps).toContain("aDefile ? { minHeight: VOLET_TENU }");
+    expect(ecran).toContain("aDefile ? { minHeight: VOLET_TENU }");
     // la flèche de la fiche est écrite une fois, pour l'en-tête et sa réduction
     const entete = lire("src/components/subject/fiche-entete.tsx");
     expect(entete).toContain("export function RetourDeFiche(");

@@ -32,9 +32,9 @@
 > construite** (M40.1 à M40.9), ses choix validés par le dirigeant (`ecarts`). **M41,
 > Conversations, est construite** : la ligne (M41.2), le filtre par boîte (M41.5), la feuille
 > des filtres (M41.4), la recherche (M41.3), la liste unique (M41.1), les gestes (M41.6), les
-> états vides (M41.7) ; **ses choix de construction attendent la validation du dirigeant**.
-> **M42, la page d'une conversation, est la suivante.** Le journal ci-dessous dit chaque
-> item ; l'épique dit ses écarts.
+> états vides (M41.7) ; ses choix sont validés par le dirigeant (`ecarts`). **M42, la page
+> d'une conversation, est en cours** : l'épique dit, item par item, ce qui est construit. Le
+> journal ci-dessous dit chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
@@ -86,7 +86,6 @@ Dans l'ordre où cela bloque :
 | La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
 | Les instructions qui valent partout, une fois « Général » disparu : en écrit-on de nouvelles, et où vivent-elles ? | M42 | la page de l'échange, l'invariant n° 42 |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
-| Le choix de l'objet en répondant par e-mail à une personne | M42.5 | — |
 | La durée de conservation de l'historique des échanges | M43.3 | — |
 | La fiche d'un contact | M44.7 | — |
 | La migration d'une boîte vers le relais Google, à dessiner | M45.10 | — |
@@ -807,3 +806,18 @@ démonstration, qui a des tâches ouvertes — c'est la même carte, tenue par s
 
 M41 est construite sur la branche ; ses choix de construction sont dans l'épique, à valider.
 
+### 2026-12-18 — M42.1 : l'en-tête d'une conversation
+
+M41 est validée (« Tes choix me vont »). Avant de commencer M42, la question laissée à
+l'enregistrement est posée au dirigeant : **le choix de l'objet d'un e-mail vivra dans la
+feuille qu'ouvre « De … · À … »** (`ecarts`) — M42.5 le construira.
+
+L'en-tête de la page n'a plus de ciel (`conversations/page-entete.tsx`, règles dans
+`lib/conversation-page.ts`) : à qui l'on parle, « Reçu sur … », la nature, un mot de Relvo ;
+le rang n'y est plus. Il part avec la page et laisse une bande collée : le mécanisme de la
+fiche d'un sujet est extrait (`layout/fiche-defilante.tsx`) et sert aux deux écrans — `Screen`
+ne pose plus de motif. Le fil prend le rendu de `P-Fil` : l'e-mail en verre qui dit son objet,
+replié en une ligne, l'étiquette du sujet et son trait. La fiche du domaine dit la boîte.
+Vérifié à l'écran contre `P-Fil` et `P-Plusieurs`, et la bande sur une conversation longue ;
+les onglets, la tâche dans le fil et la zone de réponse gardent l'ancien rendu jusqu'à leurs
+items.

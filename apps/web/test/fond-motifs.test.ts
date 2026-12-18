@@ -84,14 +84,11 @@ describe("le fond à motifs — son dessin", () => {
       /<\/svg><main class="relative">le contenu<\/main><\/div>$/,
     );
     // … et elle est transparente : sinon son fond couvrirait le motif
-    expect(lire("src/components/layout/screen.tsx")).toMatch(
-      /motif \? "relative" : "fond-halos"/,
-    );
-    const fiche = lire("src/components/subject/subject-body.tsx");
-    expect(/<main className="([^"]+)"/.exec(fiche)?.[1]).toMatch(
+    const fiche = lire("src/components/layout/fiche-defilante.tsx");
+    expect(/<main\s+className="([^"]+)"/.exec(fiche)?.[1]).toMatch(
       /\brelative\b/,
     );
-    expect(/<main className="([^"]+)"/.exec(fiche)?.[1]).not.toMatch(
+    expect(/<main\s+className="([^"]+)"/.exec(fiche)?.[1]).not.toMatch(
       /fond-halos|bg-/,
     );
   });
@@ -104,6 +101,7 @@ describe("le fond à motifs — où il vit", () => {
     expect(fiche).toMatch(/conversations: "conversations"/);
     expect(fiche).toMatch(/documents: "documents"/);
     expect(fiche).toContain("motif={MOTIF_DE_L_ONGLET[tab]}");
+    expect(fiche).toContain("<FicheDefilante");
 
     const conversation = lire(
       "src/components/conversations/conversation-detail.tsx",
@@ -118,9 +116,10 @@ describe("le fond à motifs — où il vit", () => {
       .filter((f) => /<FondMotifs\b|\smotif=\{/.test(readFileSync(f, "utf8")))
       .map((f) => f.slice(ROOT.length + 1))
       .sort();
+    // les deux écrans à onglets le demandent ; un seul composant le pose
     expect(porteurs).toEqual([
       "src/components/conversations/conversation-detail.tsx",
-      "src/components/layout/screen.tsx",
+      "src/components/layout/fiche-defilante.tsx",
       "src/components/subject/subject-body.tsx",
     ]);
   });

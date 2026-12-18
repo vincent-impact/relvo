@@ -33,8 +33,7 @@ ouvert** ([`02-composants.md`](02-composants.md), « Rendu et fond »).
 L'en-tête est un **ciel** : un dégradé violet, qui porte **une seule rangée** — le titre de la
 page, gros, et à sa droite les boutons propres à la page ; sur un écran poussé, la flèche
 retour précède le titre. Le qualificatif se lit au-dessus (le dossier sur une fiche) ou en
-dessous, en petites capitales. Un titre long — une
-fiche, une conversation — replie sur deux lignes **à droite de la flèche**, jamais sous elle :
+dessous, en petites capitales. Un titre long replie sur deux lignes **à droite de la flèche**, jamais sous elle :
 une rangée de boutons seule au-dessus du titre est un étage de plus sur chaque écran poussé. La
 rangée respire sous la barre d'état du téléphone : collée à l'heure et à la batterie, elle
 étouffe.
@@ -46,8 +45,7 @@ qui suit — la première carte, un en-tête de zone, le bloc de Relvo — que l
 dans le fond, sur la hauteur d'une carte et demie, sans prendre de place : un fondu qui
 finissait au bord de l'en-tête était brutal. **La première carte chevauche toujours le bas du
 ciel** : c'est elle qui lie les deux zones, et le ciel réserve la place par son dégradé, jamais
-par une bordure. Quand le ciel est fixe (une conversation, l'échange), sa queue est en tête de
-ce qui défile.
+par une bordure. Quand le ciel est fixe (l'échange), sa queue est en tête de ce qui défile.
 
 **La fiche d'un contact est une carte de visite dans le ciel** : le portrait au centre — les
 initiales, ou la silhouette d'un visage en attendant une photo —, le nom dessous, puis ce que
@@ -160,18 +158,19 @@ maintien, pour la même raison.
   lui.
 - **Ce qui part avec la page** : l'en-tête, sur une liste et sur une fiche. Le haut de l'écran
   rend alors toute sa hauteur au contenu.
-- **Ce qui se réduit** : sur la fiche d'un sujet, l'en-tête parti laisse une bande en verre
-  collée en haut — le retour, l'intitulé sur une ligne, les autres actions, et les onglets
-  dessous. Elle paraît quand les onglets arrivent en haut, là où ils passaient : rien ne saute.
+- **Ce qui se réduit** : sur la fiche d'un sujet et la page d'une conversation, l'en-tête parti
+  laisse une bande en verre collée en haut — le retour, le nom sur une ligne, les autres
+  actions, et les onglets dessous (`layout/fiche-defilante`, écrit une fois pour les deux).
+  Une conversation s'ouvre sur son dernier message : elle paraît donc déjà réduite. Elle paraît quand les onglets arrivent en haut, là où ils passaient : rien ne saute.
   Un onglet ouvert depuis la bande commence sous elle, même court ; la page ne retrouve son
   en-tête qu'en revenant en haut.
 - **Ce qui se colle** : sur la page Conversations, la recherche et le bouton des filtres
   restent en haut quand la liste défile. C'est la même rangée, qui prend son verre en se
   collant : le champ ne change pas de place, et taper y ramène la page là où ce qu'il propose
   se lit.
-- **Ce qui reste en haut** : l'en-tête d'une conversation et de l'échange avec Relvo, où l'on
-  doit toujours savoir à qui l'on parle ; le fil défile entre lui et la zone de réponse, et
-  reste lisible jusqu'à son dernier message quand la zone de réponse grandit.
+- **Ce qui reste en haut** : l'en-tête de l'échange avec Relvo ; dans une conversation, la
+  bande réduite dit toujours à qui l'on parle. Le fil défile jusqu'à la zone de réponse, et
+  reste lisible jusqu'à son dernier message quand elle grandit.
 - **Un écran poussé entre de la droite** et repart vers la droite ; un onglet du dock change
   sans mouvement.
 

@@ -24,10 +24,10 @@ import { getTenantDb } from "@/server/auth-context";
 
 // La page d'une conversation (M32) — la fiche d'un sujet vue de l'autre côté :
 // un fil, des tâches, des sujets. Le serveur assemble ce que l'écran pose
-// autour du fil — le rang, la nature, l'actualité, l'interlocuteur, les tâches
+// autour du fil — la boîte, la nature, l'actualité, l'interlocuteur, les tâches
 // et les sujets (`getConversationFiche`) ; le composant client
 // `ConversationDetail` rend l'en-tête, les trois onglets et le composer, et
-// possède son propre <Screen>. Ouvrir la page vaut LECTURE de ses messages
+// possède sa propre zone de défilement. Ouvrir la page vaut LECTURE de ses messages
 // entrants (MarkConversationRead).
 
 const ONGLETS: readonly Onglet[] = ["fil", "taches", "sujets"];
@@ -130,7 +130,8 @@ export default async function ConversationDetailPage({
         externalThreadId={thread.externalThreadId}
         messages={messages}
         fiche={{
-          rang: fiche.rang,
+          ignoree: fiche.rang === "ignoree",
+          boite: fiche.boite,
           nature: fiche.nature,
           actualite: fiche.actualite,
           genre: fiche.genre,

@@ -483,6 +483,8 @@ describe("la fiche d'une conversation (M30.3, M32)", () => {
       rang: "a_classer",
       genre: "personne",
       canal: "email",
+      // sa boîte, en court — ce que l'en-tête de sa page dit (« Reçu sur … »)
+      boite: `${c.moi.split("@")[0]}@`,
       identifiant: KARIM,
       actualite: null,
       sujets: [],

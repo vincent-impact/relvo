@@ -22,6 +22,7 @@ import {
 } from "../generated/prisma/enums";
 import type { Task } from "../generated/prisma/client";
 import type { TenantDb } from "../tenant";
+import { boiteCourte } from "./channels";
 import { contactDisplayName } from "./contacts";
 import { normalizeSubjectLine, replySubjectLine } from "./conversations";
 import { assertFound } from "./errors";
@@ -51,6 +52,8 @@ export type ConversationFiche = {
   actualite: { title: string; summary: string } | null;
   genre: "personne" | "groupe" | "fil";
   canal: "email" | "whatsapp";
+  /** Sa boîte, en court : « WhatsApp », « rh@ » — la même que sur sa ligne. */
+  boite: string;
   /** La fiche de l'interlocuteur, quand il en a une. */
   contact: { id: string; name: string; company: string | null } | null;
   /** Son adresse ou son numéro, tel qu'il se lit. */
@@ -97,7 +100,7 @@ export async function getConversationFiche(
         actualiteSummary: true,
         interlocutorRaw: true,
         participantsRaw: true,
-        channel: { select: { type: true } },
+        channel: { select: { type: true, identifier: true } },
         contact: {
           select: {
             id: true,
@@ -203,6 +206,7 @@ export async function getConversationFiche(
       : null,
     genre,
     canal: email ? "email" : "whatsapp",
+    boite: boiteCourte(c.channel),
     contact: c.contact
       ? {
           id: c.contact.id,

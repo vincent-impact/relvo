@@ -2,9 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
-import { EmailMessage } from "@/components/conversations/email-message";
+import {
+  DISQUE_DU_FIL,
+  EmailMessage,
+} from "@/components/conversations/email-message";
 import { MessageBubble } from "@/components/shared/message-bubble";
 import { useFeuilleDeTache } from "@/components/subject/feuille-de-tache";
 import type { TaskItemData } from "@/lib/task-item-data";
@@ -16,21 +19,22 @@ import { cn } from "@/lib/utils";
 import type { ThreadMessageData } from "@/lib/conversation-row";
 import { jourDecale, jourParis } from "@relvo/db/temps";
 
-// LE FIL D'UNE CONVERSATION (M32.6, M32.7) — une timeline, dans l'ordre du temps.
+// LE FIL D'UNE CONVERSATION (M42, planches `P-Fil`, `P-WhatsApp`) — une
+// timeline, dans l'ordre du temps.
 //
 // ── On diverge sur le RENDU, jamais sur le domaine ───────────────────────────
 //   • e-mail   → PLEINE LARGEUR (EmailMessage), pas de bulle. Dans la
-//     conversation d'une personne, plusieurs objets s'enchaînent : l'objet
-//     COIFFE chaque e-mail, le dernier et les non lus sont ouverts, le reste
-//     est replié. Dans un fil à plusieurs, un e-mail qui n'est pas parti à
-//     tous le dit.
+//     conversation d'une personne, plusieurs objets s'enchaînent : chaque
+//     e-mail dit le sien, en gras ; le dernier et les non lus sont ouverts, le
+//     reste est replié en une ligne. Dans un fil à plusieurs, un e-mail dit à
+//     qui il est parti, sous le nom de qui l'écrit.
 //   • WhatsApp → BULLES.
 //
 // ── LES ÉTIQUETTES DE SUJET découpent le fil, UNE LIGNE LE SUIT ──────────────
 // Chaque suite de messages d'un même sujet est coiffée de son étiquette, et ce
 // qui n'en a pas de « Sans sujet » — seulement quand le fil porte au moins un
-// sujet. De l'étiquette part une LIGNE, sur le bord gauche, dans la couleur du
-// sujet : elle longe ses messages et leurs tâches jusqu'au dernier, et s'arrête
+// sujet. De l'étiquette part un TRAIT, sur le bord gauche, à la couleur du
+// sujet : il longe ses messages et leurs tâches jusqu'au dernier, et s'arrête
 // où un autre sujet commence. Un sujet qui reprend plus bas se reconnaît à sa
 // couleur, et son étiquette dit « suite ». L'étiquette mène à l'onglet Sujets :
 // on n'affecte nulle part ailleurs. Pas de filtre par sujet.
@@ -89,9 +93,8 @@ function couleurDuSujet(sujet: NonNullable<ThreadMessageData["subject"]>) {
 }
 
 /**
- * L'étiquette qui ouvre une suite de messages : son sujet, ou « Sans sujet ».
- * Sa pastille est posée SUR la ligne du sujet, dans la gouttière : c'est d'elle
- * que la ligne part.
+ * L'étiquette qui ouvre une suite de messages : son sujet, bordé de sa
+ * couleur, ou « Sans sujet ». C'est d'elle que le trait part.
  */
 function EtiquetteDeSujet({
   sujet,
@@ -108,27 +111,22 @@ function EtiquetteDeSujet({
       type="button"
       onClick={onOuvrir}
       className={cn(
-        "relative flex h-6 max-w-full items-center gap-1.5 self-start text-[12px] font-medium",
-        sujet ? "text-relvo" : "text-gris",
+        "flex h-[30px] max-w-full items-center gap-1.5 self-start rounded-lg border-l-4 bg-encre/6 pr-2.5 pl-[9px] text-[12.5px]",
+        sujet
+          ? "font-extrabold text-encre"
+          : "border-contour-clair font-bold text-secondaire",
       )}
+      style={sujet ? { borderLeftColor: couleurDuSujet(sujet) } : undefined}
     >
-      <i
-        aria-hidden
-        className={cn(
-          "absolute top-1/2 -left-[13px] size-[9px] -translate-y-1/2 rounded-full",
-          !sujet && "border-2 border-(--gris-clair) bg-white",
-        )}
-        style={sujet ? { background: couleurDuSujet(sujet) } : undefined}
-      />
       <span className="truncate">{sujet ? sujet.title : "Sans sujet"}</span>
       {reprise ? (
-        <span className="flex-none font-normal text-gris">· suite</span>
+        <span className="flex-none font-semibold text-secondaire">· suite</span>
       ) : null}
     </button>
   );
 }
 
-/** Un e-mail replié : qui, quand, et sa première ligne — un appui l'ouvre. */
+/** Un e-mail replié : qui, sa première ligne, quand — un appui l'ouvre. */
 function EmailReplie({
   m,
   onOuvrir,
@@ -143,32 +141,22 @@ function EmailReplie({
       type="button"
       onClick={onOuvrir}
       aria-expanded={false}
-      className="flex w-full items-center gap-2 rounded-(--rayon-carte) border border-(--filet) bg-(--fond-enfonce) px-3 py-2.5 text-left active:bg-(--fond-puce)"
+      className={cn(
+        "flex h-12 w-full items-center gap-2.5 rounded-(--rayon-ligne) pr-3 pl-2 text-left",
+        // Ce que j'ai écrit se reconnaît à sa teinte ; le reste est en verre.
+        sortant ? "border border-relvo/12 bg-relvo/7" : "verre",
+      )}
     >
-      <span
-        className={cn(
-          "chiffre grid size-[26px] flex-none place-items-center rounded-full text-[11px]",
-          sortant
-            ? "bg-actor-me text-white"
-            : "bg-actor-ext-fond text-actor-ext",
-        )}
-      >
+      <span aria-hidden className={DISQUE_DU_FIL}>
         {sortant ? "M" : (initialsFor(m.senderName) ?? "E")}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2">
-          <span className="truncate text-[13px] font-medium text-noir">
-            {nom}
-          </span>
-          <span className="ml-auto flex-none text-[12px] text-gris">
-            {m.time}
-          </span>
-        </span>
-        <span className="block truncate text-[12.5px] text-gris">
-          {m.content.replace(/\s+/g, " ").trim() || "—"}
-        </span>
+      <span className="max-w-[45%] flex-none truncate text-[13px] font-bold text-encre">
+        {nom}
       </span>
-      <ChevronDown className="size-4 flex-none text-gris" strokeWidth={2} />
+      <span className="min-w-0 flex-1 truncate text-[13px] text-secondaire">
+        {m.content.replace(/\s+/g, " ").trim() || "—"}
+      </span>
+      <span className="flex-none text-[12px] text-secondaire">{m.time}</span>
     </button>
   );
 }
@@ -400,37 +388,18 @@ export function ConversationThread({
     });
     if (m.subject) dejaVus.add(m.subject.id);
   }
-  // L'abscisse de la ligne : dans la gouttière, à gauche des cartes et des bulles.
-  const rail = isEmail ? "-left-[10px]" : "left-[8px]";
-
   return (
     <div
-      className={cn(
-        "flex flex-col pb-3",
-        isEmail ? "gap-2 px-4 pt-3" : "pt-1.5",
-      )}
+      className={cn("flex flex-col pb-3", isEmail ? "px-4 pt-2.5" : "pt-1.5")}
     >
       {empty}
       {suites.map((suite) => (
         <section
           key={suite.messages[0]!.id}
-          className={cn(
-            "relative flex flex-col",
-            isEmail ? "gap-2" : aDesSujets && "mt-2",
-          )}
+          className={cn("flex flex-col", aDesSujets && "mb-3")}
         >
-          {aDesSujets && suite.sujet ? (
-            <span
-              aria-hidden
-              className={cn(
-                "absolute top-3 bottom-0 w-[3px] rounded-full",
-                rail,
-              )}
-              style={{ background: couleurDuSujet(suite.sujet) }}
-            />
-          ) : null}
           {aDesSujets ? (
-            <div className={cn("relative flex", isEmail ? "" : "px-[18px]")}>
+            <div className={cn("flex", isEmail ? "" : "px-4")}>
               <EtiquetteDeSujet
                 sujet={suite.sujet}
                 reprise={suite.reprise}
@@ -438,56 +407,67 @@ export function ConversationThread({
               />
             </div>
           ) : null}
-          {suite.messages.map((m, i) => {
-            const suit = follows(suite.messages[i - 1], m);
-            const ouvert =
-              gestes.get(m.id) ?? (m.id === dernier || Boolean(m.nonLu));
-            return (
-              <div key={m.id} className="contents">
-                {isEmail ? (
-                  // L'ancre d'un message : une tâche y mène (« Voir le message »).
-                  <div
-                    id={`message-${m.id}`}
-                    className="flex flex-col gap-1 rounded-(--rayon-carte)"
-                  >
-                    {genre === "personne" && m.objet ? (
-                      <div className="truncate px-1 text-[12px] font-medium text-gris">
-                        Objet · {m.objet}
-                      </div>
-                    ) : null}
-                    {ouvert ? (
-                      <EmailMessage
-                        data={m}
-                        onReplier={() => poser(m.id, false)}
-                      />
-                    ) : (
-                      <EmailReplie m={m} onOuvrir={() => poser(m.id, true)} />
-                    )}
-                    {m.aQui ? (
-                      <div className="px-1 text-right text-[11.5px] text-gris">
-                        {m.aQui}
-                      </div>
-                    ) : null}
-                  </div>
-                ) : (
-                  <div
-                    id={`message-${m.id}`}
-                    className={cn(
-                      "flex flex-col px-[18px]",
-                      suit ? "pt-0.5 pb-[7px]" : "py-[7px]",
-                    )}
-                  >
-                    <Bubble m={m} continued={suit} />
-                  </div>
-                )}
-                {(tachesDe.get(m.id) ?? []).map((t) => (
-                  <TacheDuFil key={t.id} task={t} inset={inset}>
-                    {sous[t.id] ?? null}
-                  </TacheDuFil>
-                ))}
-              </div>
-            );
-          })}
+          {/* Le trait du sujet longe ses messages et leurs tâches. */}
+          <div
+            className={cn(
+              "flex flex-col",
+              isEmail && "gap-2",
+              aDesSujets &&
+                "ml-0.5 border-l-[3px] border-transparent pt-2 pb-0.5 pl-2.5",
+              aDesSujets && !isEmail && "ml-[18px] pl-0",
+            )}
+            style={
+              aDesSujets && suite.sujet
+                ? { borderLeftColor: couleurDuSujet(suite.sujet) }
+                : undefined
+            }
+          >
+            {suite.messages.map((m, i) => {
+              const suit = follows(suite.messages[i - 1], m);
+              const ouvert =
+                gestes.get(m.id) ?? (m.id === dernier || Boolean(m.nonLu));
+              return (
+                <div key={m.id} className="contents">
+                  {isEmail ? (
+                    // L'ancre d'un message : une tâche y mène (« Voir le message »).
+                    <div
+                      id={`message-${m.id}`}
+                      className="rounded-(--rayon-ligne)"
+                    >
+                      {ouvert ? (
+                        <EmailMessage
+                          data={{
+                            ...m,
+                            // Avec une personne, plusieurs objets s'enchaînent :
+                            // chaque e-mail dit le sien.
+                            objet: genre === "personne" ? m.objet : null,
+                          }}
+                          onReplier={() => poser(m.id, false)}
+                        />
+                      ) : (
+                        <EmailReplie m={m} onOuvrir={() => poser(m.id, true)} />
+                      )}
+                    </div>
+                  ) : (
+                    <div
+                      id={`message-${m.id}`}
+                      className={cn(
+                        "flex flex-col px-[18px]",
+                        suit ? "pt-0.5 pb-[7px]" : "py-[7px]",
+                      )}
+                    >
+                      <Bubble m={m} continued={suit} />
+                    </div>
+                  )}
+                  {(tachesDe.get(m.id) ?? []).map((t) => (
+                    <TacheDuFil key={t.id} task={t} inset={inset}>
+                      {sous[t.id] ?? null}
+                    </TacheDuFil>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
         </section>
       ))}
       {sansMessage.map((t) => (

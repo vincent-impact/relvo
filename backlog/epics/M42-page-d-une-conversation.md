@@ -25,7 +25,7 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M42.1 | **L'en-tête** : à qui l'on parle, « Reçu sur … », la nature, un mot de Relvo ; le rang disparaît ; pas de dock | `P-Fil` | ⬜ |
+| M42.1 | **L'en-tête** : à qui l'on parle, « Reçu sur … », la nature, un mot de Relvo ; le rang disparaît ; pas de dock | `P-Fil` | 🟡 sur la branche — `conversations/page-entete.tsx`, règles dans `lib/conversation-page.ts` ; l'en-tête part avec la page et laisse une bande collée (`layout/fiche-defilante.tsx`, extrait de la fiche d'un sujet, qui s'en sert aussi) ; dans le fil, l'e-mail en verre, l'étiquette du sujet et son trait (`P-Fil`) ; `boite` entre dans la fiche du domaine |
 | M42.2 | **Trois onglets soulignés, centrés** : Fil · Tâches · Sujets | `P-Taches`, `P-Sujets` | ⬜ |
 | M42.3 | **La tâche dans le fil, un seul composant, toujours violet** : intitulé, décision à prendre et ses choix, « Rédiger la réponse » | `P-Decision`, `P-Decidee` | ⬜ |
 | M42.4 | **La réponse préparée** arrive dans la zone de réponse (invariant n° 9) | `P-Brouillon` | ⬜ |
@@ -41,7 +41,9 @@ Un e-mail se déplie et se replie ; une ligne de couleur longe les messages d'un
   personne propose les objets en cours et « Nouvel objet » (M32.11). Les planches `P-*` ne
   montrent que « De … · À … ». Sans objet à choisir, on ne peut plus écrire un nouvel e-mail à
   quelqu'un depuis sa conversation : **à vérifier sur `P-Fil` et `P-Brouillon`, et à demander
-  si les planches ne le montrent pas.**
+  si les planches ne le montrent pas.** → **Tranché le 2026-12-18** : il vit dans la feuille
+  qu'ouvre « De … · À … » (`ecarts`, « Répondre par e-mail : l'objet se choisit dans la
+  feuille »).
 - **« De … »** suppose le choix de la boîte d'envoi quand plusieurs peuvent répondre (M24.8) :
   il reste, sous cette forme.
 - **L'étiquette de sujet dans le fil** (M32.6) est gardée par l'étude ; l'étiquette « suite » et

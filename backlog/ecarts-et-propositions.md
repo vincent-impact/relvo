@@ -3074,6 +3074,15 @@ ne porte que ce qui est retenu.
 - **Les icônes suivent la maquette, écran par écran** : pas de passage général au trait. Un
   pictogramme change quand la planche de son écran le montre autrement.
 
+### Répondre par e-mail : l'objet se choisit dans la feuille de « De … · À … »
+
+**`tranché`** par le dirigeant · Le 2026-12-18, à l'ouverture de M42. Les planches `P-Fil` et
+`P-Brouillon` ne montrent que « De contact@ · À Atelier Lumen » : le choix de l'objet d'un
+e-mail à une personne (M32.11) n'y est pas. **Il vit dans la feuille qu'ouvre cette ligne** :
+on répond d'office dans le dernier objet reçu — ou celui de la tâche —, et la feuille dit la
+boîte qui écrit, à qui, et l'objet : un objet en cours, ou « Nouvel objet ». On peut donc
+toujours écrire un nouvel e-mail à quelqu'un depuis sa conversation. Épique : M42.5.
+
 ### Conversations : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M41 (« Tes choix me
