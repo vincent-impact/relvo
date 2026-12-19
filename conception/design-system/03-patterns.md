@@ -221,6 +221,14 @@ en feuille, **« Changer d'activité »** : ce que le déplacement emporte — l
 sujets le suivent, comptés —, les activités en lignes de choix, « Déplacer le dossier ». Sur
 la fiche d'une activité, où il n'y a qu'elle à l'écran, la ligne maintenue ouvre cette feuille.
 
+**Le menu d'une activité** est le bouton aux trois points de sa fiche, et la feuille de toutes
+les fiches : son nom, puis « Renommer » et, en rouge, « Supprimer l'activité ». **Supprimer
+n'efface rien**, et la feuille le dit avant tout : ce que l'activité porte — ses dossiers, ses
+sujets, ses instructions, comptés — « rejoint une autre activité. Laquelle ? », les autres
+activités en lignes de choix, le bouton rouge, éteint tant que rien n'est choisi, et
+« Annuler ». Le geste ne se défait pas ; on revient à l'arborescence. La dernière activité
+d'un compte ne se supprime pas : son menu ne le propose pas.
+
 **Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
 « À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —
 « Aucune messagerie », ce que cela empêche dans la voix de Relvo, et le geste qui y remédie en

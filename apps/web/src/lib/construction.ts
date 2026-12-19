@@ -548,3 +548,93 @@ export function consigneDuDossier(activite: string | null): string {
 /** Le bandeau, une fois le dossier passé : il annule. */
 export const bandeauDuDeplacement = (activite: string) =>
   `Passé dans ${activite}`;
+
+// ── Le menu d'une activité, sa suppression (M45.8, planche `A-Supprimer`) ────
+
+/** Ce que le menu d'une activité propose. */
+export type GesteDActivite = "renommer" | "supprimer";
+
+/**
+ * Les gestes du menu. La dernière activité d'un compte ne se supprime pas : ce
+ * qu'elle porte n'aurait nulle part où aller.
+ */
+export function gestesDeLActivite(autres: number): GesteDActivite[] {
+  return autres > 0 ? ["renommer", "supprimer"] : ["renommer"];
+}
+
+/** Un nom d'activité tient en une ligne. */
+export const NOM_D_ACTIVITE_MAX = 80;
+
+type Porte = { mot: string; pluriel: boolean; feminin: boolean };
+
+/**
+ * Supprimer une activité n'efface rien (planche `A-Supprimer`) : la feuille
+ * dit ce qu'elle porte — compté —, et demande où cela va.
+ */
+export function suppressionDeLActivite(
+  nom: string,
+  contenu: { dossiers: number; sujets: number; instructions: number },
+) {
+  const un = (n: number, seul: string, plusieurs: string): string =>
+    n === 1 ? seul : plusieurs;
+  const portes: Porte[] = [];
+  if (contenu.dossiers > 0) {
+    portes.push({
+      mot: un(
+        contenu.dossiers,
+        "son dossier",
+        `ses ${contenu.dossiers} dossiers`,
+      ),
+      pluriel: contenu.dossiers > 1,
+      feminin: false,
+    });
+  }
+  if (contenu.sujets > 0) {
+    portes.push({
+      mot: un(contenu.sujets, "son sujet", `ses ${contenu.sujets} sujets`),
+      pluriel: contenu.sujets > 1,
+      feminin: false,
+    });
+  }
+  if (contenu.instructions > 0) {
+    portes.push({
+      mot: un(contenu.instructions, "son instruction", "ses instructions"),
+      pluriel: contenu.instructions > 1,
+      feminin: true,
+    });
+  }
+  let phrase: string;
+  if (portes.length === 0) {
+    phrase =
+      "Ses messageries et ses contacts rejoignent une autre activité. Laquelle ?";
+  } else {
+    const liste =
+      portes.length === 1
+        ? portes[0]!.mot
+        : `${portes
+            .slice(0, -1)
+            .map((p) => p.mot)
+            .join(", ")} et ${portes.at(-1)!.mot}`;
+    // Seule, une chose garde son nombre et son genre ; à plusieurs, le masculin pluriel.
+    const pluriel = portes.length > 1 || portes[0]!.pluriel;
+    const feminin = portes.length === 1 && portes[0]!.feminin;
+    const efface = `effacé${feminin ? "e" : ""}${pluriel ? "s" : ""}`;
+    const sujet = `${feminin ? "elle" : "il"}${pluriel ? "s" : ""}`;
+    phrase = `${liste.charAt(0).toUpperCase()}${liste.slice(1)} ${
+      pluriel ? "ne sont pas" : "n’est pas"
+    } ${efface} : ${sujet} ${
+      pluriel ? "rejoignent" : "rejoint"
+    } une autre activité. Laquelle ?`;
+  }
+  return {
+    question: `Supprimer ${nom} ?`,
+    phrase,
+    confirmer: "Supprimer l’activité",
+    garder: "Annuler",
+  } as const;
+}
+
+/** Le bandeau, une fois l'activité supprimée : où est passé ce qu'elle portait. */
+export function bandeauDeLaSuppression(nom: string, arrivee: string) {
+  return { mot: `${nom} est supprimée`, detail: `Tout a rejoint ${arrivee}` };
+}

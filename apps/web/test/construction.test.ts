@@ -7,6 +7,7 @@ import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
   ACTIVITES,
+  bandeauDeLaSuppression,
   bandeauDuDeplacement,
   CHANGER_D_ACTIVITE,
   consigneDuDossier,
@@ -24,6 +25,7 @@ import {
   etatDeWhatsApp,
   FEUILLE_DE_BOITE,
   FEUILLE_DE_WHATSAPP,
+  gestesDeLActivite,
   ficheDeLActivite,
   MOT_A_RELIER,
   MOT_DU_DEPLACEMENT,
@@ -41,6 +43,7 @@ import {
   SANS_MESSAGERIE,
   sansMessagerie,
   suiteDuDeplacement,
+  suppressionDeLActivite,
   sujetsDuDossier,
   titreDuSertA,
 } from "@/lib/construction";
@@ -754,6 +757,74 @@ describe("les dossiers se construisent ici (M45.7)", () => {
     // La souris n'y passe pas : un clic un peu lent n'est pas un maintien.
     expect(lire("src/hooks/use-appui-long.ts")).toMatch(
       /if \(e\.pointerType === "mouse"\) return;/,
+    );
+  });
+});
+
+// Supprimer une activité (M45.8, planche `A-Supprimer`) : rien n'est effacé.
+describe("le menu d'une activité, sa suppression (M45.8)", () => {
+  it("le menu renomme, et supprime tant qu'il reste une autre activité", () => {
+    expect(gestesDeLActivite(2)).toEqual(["renommer", "supprimer"]);
+    // La dernière activité d'un compte ne se supprime pas.
+    expect(gestesDeLActivite(0)).toEqual(["renommer"]);
+    const menu = lire("src/components/activites/menu-d-activite.tsx");
+    // La feuille de toutes les fiches, jamais un menu de plus.
+    expect(menu).toMatch(/<LignesDeMenu/);
+    expect(menu).toMatch(/danger: geste === "supprimer"/);
+    expect(menu).not.toMatch(/autoFocus/);
+  });
+
+  it("la suppression dit ce que l'activité porte, compté, et demande où cela va", () => {
+    expect(
+      suppressionDeLActivite("VM Coaching", {
+        dossiers: 2,
+        sujets: 5,
+        instructions: 3,
+      }),
+    ).toEqual({
+      question: "Supprimer VM Coaching ?",
+      phrase:
+        "Ses 2 dossiers, ses 5 sujets et ses instructions ne sont pas effacés : ils rejoignent une autre activité. Laquelle ?",
+      confirmer: "Supprimer l’activité",
+      garder: "Annuler",
+    });
+    const dire = (c: {
+      dossiers: number;
+      sujets: number;
+      instructions: number;
+    }) => suppressionDeLActivite("X", c).phrase;
+    // Seule, une chose garde son nombre et son genre.
+    expect(dire({ dossiers: 1, sujets: 0, instructions: 0 })).toBe(
+      "Son dossier n’est pas effacé : il rejoint une autre activité. Laquelle ?",
+    );
+    expect(dire({ dossiers: 0, sujets: 0, instructions: 1 })).toBe(
+      "Son instruction n’est pas effacée : elle rejoint une autre activité. Laquelle ?",
+    );
+    expect(dire({ dossiers: 0, sujets: 0, instructions: 4 })).toBe(
+      "Ses instructions ne sont pas effacées : elles rejoignent une autre activité. Laquelle ?",
+    );
+    expect(dire({ dossiers: 1, sujets: 1, instructions: 0 })).toBe(
+      "Son dossier et son sujet ne sont pas effacés : ils rejoignent une autre activité. Laquelle ?",
+    );
+    // Vide, elle a encore ses messageries et ses contacts à confier.
+    expect(dire({ dossiers: 0, sujets: 0, instructions: 0 })).toBe(
+      "Ses messageries et ses contacts rejoignent une autre activité. Laquelle ?",
+    );
+  });
+
+  it("il faut choisir où cela va ; le bouton est rouge, et l'on revient à l'arborescence", () => {
+    const menu = lire("src/components/activites/menu-d-activite.tsx");
+    // Une seule autre activité : il n'y a rien à choisir.
+    expect(menu).toMatch(/autres\.length === 1 \? autres\[0\]!\.id : null/);
+    expect(menu).toMatch(/disabled=\{enCours \|\| !arrivee\}/);
+    expect(menu).toMatch(/className="bg-urgent"/);
+    expect(menu).toMatch(/router\.replace\(ACTIVITES\)/);
+    expect(bandeauDeLaSuppression("VM Coaching", "Personnel")).toEqual({
+      mot: "VM Coaching est supprimée",
+      detail: "Tout a rejoint Personnel",
+    });
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /deleteActivity\(db, \{ id, versActivityId \}\)/,
     );
   });
 });

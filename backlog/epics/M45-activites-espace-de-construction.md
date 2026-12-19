@@ -26,7 +26,7 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.5  | **Une boîte à reconnecter** : le dit dans la liste et dans Paramètres ; « Reconnecter avec Google » | `A-Boite-Alerte`, `A-Boite-Reconnecter` | 🟡 sur la branche — la ligne « À reconnecter · plus rien depuis … », la feuille et son bouton (`reconnecterUneBoiteAction`, retour à la fiche) ; Paramètres le dit déjà (M44.1), sur la ligne Messageries tant que la page Canaux existe. Une boîte de l'agrégateur dit « Reconnecter », sans nommer Google |
 | M45.6  | **WhatsApp** : un interrupteur par activité | `A-WhatsApp` | 🟡 sur la branche — l'interrupteur sur sa ligne, sa feuille (`activites/feuille-whatsapp.tsx`) : état, un interrupteur par activité qui agit tout de suite (`brancherWhatsAppAction`), « Retirer WhatsApp ». Sans WhatsApp relié, « Relier WhatsApp » garde le geste d'aujourd'hui, depuis la fiche (M46.7 le reprendra) |
 | M45.7  | **Créer un dossier** (son activité, son icône), **le changer d'activité** par une feuille ou en le glissant | `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser` | 🟡 sur la branche — « Ajouter un dossier » et la feuille « Nouveau dossier », la poignée et la feuille « Changer d'activité », le glisser dans l'arbre (`activites/dossiers.tsx`, `arbre.tsx`) ; le bandeau annule. Sur la fiche, la ligne maintenue ouvre la feuille |
-| M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | ⬜ |
+| M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | 🟡 sur la branche — le menu de la fiche (`activites/menu-d-activite.tsx`) : Renommer, Supprimer l'activité ; la feuille dit ce qu'elle porte, demande où cela va, et l'on revient à l'arborescence. Changer la couleur ou le métier d'une activité n'a pas de planche : voir « Écarts de construction » |
 | M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | ⬜ — attend M46.4 |
 | M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — non dessiné |
 
@@ -58,3 +58,8 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   domaine sait le faire (`updateFolderInActivity`, `deleteFolderInActivity`) et l'échange avec
   Relvo aussi, mais aucun écran de l'espace de construction ne le propose. À trancher avec le
   dirigeant avant que l'ancienne fiche d'un dossier (`/memoire/[id]`) ne parte (M37.8).
+- **Le menu d'une activité** (M45.8) : les planches dessinent le bouton aux trois points et la
+  feuille « Supprimer … ? », pas le menu lui-même. Il propose **Renommer** — le geste de toutes
+  les fiches — et **Supprimer l'activité**. **Changer sa couleur ou son métier** n'a pas de
+  planche et n'est pas construit : le domaine sait le faire (`updateActivity`), l'échange avec
+  Relvo aussi. À trancher avec le dirigeant.

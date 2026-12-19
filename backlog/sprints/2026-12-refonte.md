@@ -1183,3 +1183,15 @@ d'un dossier, pas seulement ceux en cours. Le même geste des deux côtés (`use
 le bandeau annule. Sur la fiche, où rien ne se glisse, la ligne maintenue ouvre la feuille
 (`use-appui-long`). Vérifié en local : un dossier créé, déplacé par la feuille, ramené en le
 glissant. Renommer et supprimer un dossier n'ont pas de planche : noté dans l'épique.
+
+### 2026-12-19 — M45.8 : supprimer une activité
+
+Le bouton aux trois points de la fiche ouvre la feuille de toutes les fiches : Renommer, et
+en rouge Supprimer l'activité — absent quand c'est la dernière. La suppression n'efface rien
+(`deleteActivity`, M36.9) : la feuille dit ce que l'activité porte, compté par le domaine
+(`contenuDeLActivite`, lu avec la fiche), demande quelle activité le reçoit, et le bouton
+rouge reste éteint tant que rien n'est choisi ; ensuite on revient à l'arborescence. Les
+gestes de dossier et d'activité font maintenant relire tout le compte : chaque ligne de sujet
+porte son dossier et la couleur de son activité. Vérifié en local : une activité renommée, une
+activité d'essai supprimée — ses dossiers et sa boîte ont rejoint l'autre. Changer la couleur
+ou le métier n'a pas de planche : noté dans l'épique.

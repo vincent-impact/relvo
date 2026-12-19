@@ -51,7 +51,7 @@ export type DossierADeplacer = {
 };
 
 /** Les activités, en lignes de choix : un rond, le point de l'activité, son nom. */
-function ChoixDActivite({
+export function ChoixDActivite({
   nom,
   activites,
   prise,

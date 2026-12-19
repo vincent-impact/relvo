@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DossiersDeFiche } from "@/components/activites/dossiers-de-fiche";
 import type { BoiteMontree } from "@/components/activites/feuille-de-boite";
+import { MenuDActivite } from "@/components/activites/menu-d-activite";
 import { Messageries } from "@/components/activites/messageries";
 import { RetourDeFiche } from "@/components/subject/fiche-entete";
 import { Instructions } from "@/components/shared/instructions";
@@ -44,7 +45,7 @@ export function FicheDActivite({
   peutRelierUneBoite,
   ongletOuvert,
   maintenant,
-  action,
+  contenu,
 }: {
   activite: ActiviteMontree;
   /** Toutes les activités du compte, dans leur ordre. */
@@ -62,8 +63,8 @@ export function FicheDActivite({
   peutRelierUneBoite: boolean;
   ongletOuvert: OngletDActivite;
   maintenant: Date;
-  /** Le bouton de droite de l'en-tête : les autres actions. */
-  action?: React.ReactNode;
+  /** Ce qu'elle porte : ce que sa suppression déplacerait. */
+  contenu: { dossiers: number; sujets: number; instructions: number };
 }) {
   const [onglet, setOnglet] = useState<OngletDActivite>(ongletOuvert);
   const couleur = couleurActivite(activite.color) ?? "var(--contour)";
@@ -87,7 +88,11 @@ export function FicheDActivite({
       >
         <div className="flex justify-between">
           <RetourDeFiche href={ACTIVITES} />
-          {action}
+          <MenuDActivite
+            activite={activite}
+            autres={activites.filter((a) => a.id !== activite.id)}
+            contenu={contenu}
+          />
         </div>
         <div className="flex items-center gap-3 px-1 pt-3.5 pb-3">
           <span

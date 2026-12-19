@@ -57,6 +57,7 @@ export default async function ActivitePage({
         peutRelierUneBoite={fiche.peutRelierUneBoite}
         ongletOuvert={ongletDemande(onglet)}
         maintenant={new Date()}
+        contenu={fiche.contenu}
       />
       <Suspense fallback={null}>
         <ErreurDeConnexion

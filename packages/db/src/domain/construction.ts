@@ -8,6 +8,7 @@ import {
 import type { TenantDb, Tx } from "../tenant";
 import { listActivities } from "./activities";
 import { listActivityTree } from "./activity-folders";
+import { contenuDeLActivite } from "./activity-suppression";
 import { boiteCourte, isNeverConnected, MAX_EMAIL_CHANNELS } from "./channels";
 import { numeroLisible } from "./conversation-fiche";
 import { listActivityInstructions } from "./knowledge";
@@ -143,6 +144,11 @@ export type ActiviteOuverte = {
   instructions: Awaited<ReturnType<typeof listActivityInstructions>>;
   /** Toutes les activités du compte, dans leur ordre — celle-ci comprise. */
   activites: ActiviteCourte[];
+  /**
+   * Ce qu'elle porte — ses dossiers, tous ses sujets, ses instructions : ce
+   * qui rejoindrait une autre activité si on la supprimait.
+   */
+  contenu: Awaited<ReturnType<typeof contenuDeLActivite>>;
   /** Il reste une place pour une boîte e-mail (dix par compte). */
   peutRelierUneBoite: boolean;
 };
@@ -166,7 +172,7 @@ export async function ouvrirLActivite(
   if (!z.uuid().safeParse(id).success) return null;
   const activite = await db.activity.findFirst({ where: { id } });
   if (!activite) return null;
-  const [activites, arbre, sujets, canaux, derniers, instructions] =
+  const [activites, arbre, sujets, canaux, derniers, instructions, contenu] =
     await Promise.all([
       listActivities(db),
       listActivityTree(db),
@@ -194,6 +200,7 @@ export async function ouvrirLActivite(
         _max: { receivedAt: true },
       }),
       listActivityInstructions(db, id),
+      contenuDeLActivite(db, id),
     ]);
   const courtes: ActiviteCourte[] = activites.map((a) => ({
     id: a.id,
@@ -245,6 +252,7 @@ export async function ouvrirLActivite(
     })),
     instructions,
     activites: courtes,
+    contenu,
     peutRelierUneBoite: email.length < MAX_EMAIL_CHANNELS,
   };
 }

@@ -3,12 +3,15 @@
 import {
   type ActionResult,
   createFolderInActivity,
+  deleteActivity,
   moveFolderToActivity,
   serveActivity,
   setChannelActivities,
+  updateActivity,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
+import { revalidateTenantData } from "@/server/cached";
 import { reconnectChannelAction } from "@/server/actions/channels";
 import { connectEmailChannelAction } from "@/server/actions/email";
 import { connectWhatsAppChannelAction } from "@/server/actions/whatsapp";
@@ -35,10 +38,14 @@ function relireLesActivites() {
   revalidatePath("/parametres");
 }
 
-/** Un dossier a changé : la page Sujets le montre aussi. */
+/**
+ * Un dossier ou une activité a changé : chaque ligne de sujet porte son
+ * dossier et la couleur de son activité — tout le compte se relit.
+ */
 function relireLesDossiers() {
   relireLesActivites();
   revalidatePath("/fil");
+  revalidateTenantData();
 }
 
 /**
@@ -127,5 +134,39 @@ export async function changerDActiviteAction(
     return { id: d.id, name: d.name };
   });
   if (r.ok) relireLesDossiers();
+  return r;
+}
+
+/** RENOMME UNE ACTIVITÉ (M45.8) — depuis le menu de sa fiche. Journalisé. */
+export async function renommerLActiviteAction(
+  id: string,
+  name: string,
+): Promise<ActionResult<{ id: string; name: string }>> {
+  const r = await domainAction(async (db) => {
+    const a = await updateActivity(db, id, { name });
+    return { id: a.id, name: a.name };
+  });
+  if (r.ok) relireLesDossiers();
+  return r;
+}
+
+/**
+ * SUPPRIME UNE ACTIVITÉ (M45.8, M36.9) : rien n'est effacé — ses dossiers, ses
+ * sujets, ses instructions, ses boîtes et ses contacts rejoignent l'activité
+ * que le dirigeant choisit (`deleteActivity`, journalisé avec son bilan).
+ */
+export async function supprimerLActiviteAction(
+  id: string,
+  versActivityId: string,
+): Promise<ActionResult<{ vers: string }>> {
+  const r = await domainAction(async (db) => {
+    const bilan = await deleteActivity(db, { id, versActivityId });
+    return { vers: bilan.vers.name };
+  });
+  if (r.ok) {
+    relireLesDossiers();
+    // Les tâches, les contacts, les conversations portaient sa couleur.
+    revalidatePath("/", "layout");
+  }
   return r;
 }
