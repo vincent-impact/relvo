@@ -1134,3 +1134,15 @@ Proposé par l'étude, construit tel quel. Une activité que ni boîte ni WhatsA
 ambre — « Aucune messagerie », « Sans boîte ni WhatsApp, je ne peux rien ranger dans cette
 activité. », et « Relier une boîte e-mail » en bouton plein. Rien n'est bloqué : ses dossiers
 et ses instructions restent ouverts. Vérifié en local sur une activité sans messagerie.
+
+### 2026-12-19 — M45.4 : une boîte
+
+Toucher une boîte, sur la fiche d'une activité, ouvre sa feuille : son état (« Connectée »,
+et quand elle a reçu son dernier message), « Elle sert à » avec ses activités nommées, et
+« Retirer cette boîte ». « Modifier » montre un interrupteur par activité du compte ; le jeu
+part en entier (`setChannelActivities`, déjà journalisé) et « Enregistrer » reste éteint tant
+que rien n'a changé. Le retrait est celui de la page Canaux (`deleteChannelAction`), derrière
+la feuille de confirmation en rouge. La règle proposée par l'étude — changer les activités
+d'une boîte ne déplace pas ce qui est déjà rangé — est dans `04`. Vérifié en local : une boîte
+branchée sur une seconde activité dit « sert aussi à… » dans la liste, puis débranchée ; le
+retrait n'a pas été confirmé en local, où le stockage est celui de la production.

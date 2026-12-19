@@ -258,3 +258,91 @@ export const RELIER_UNE_BOITE = {
 /** Dix boîtes sont reliées : il n'y a plus de place. */
 export const PLUS_DE_PLACE =
   "Dix boîtes e-mail sont reliées à ce compte : retirez-en une pour en relier une autre.";
+
+// ── Une boîte, sa feuille (M45.4, planches `A-Boite`, `A-Boite-Changer`, `A-Boite-Retirer`) ──
+
+/** Ce que la feuille dit de l'accès à une boîte : un point, un mot, une phrase. */
+export type EtatDeBoite = {
+  ton: "ok" | "alerte";
+  titre: string;
+  phrase: string | null;
+};
+
+/**
+ * Une boîte que Relvo ne peut plus lire : son fournisseur dit autre chose que
+ * « connectée ». Une boîte sans configuration n'a personne à qui le demander —
+ * elle n'a rien à reconnecter.
+ */
+export const aReconnecter = (boite: { statut: string | null }) =>
+  boite.statut !== null && boite.statut !== "connected";
+
+/**
+ * L'état d'une boîte, en tête de sa feuille. Reliée, elle dit ce qu'on sait
+ * d'elle de plus récent : Relvo la lit encore, ou quand elle a reçu son dernier
+ * message — jamais une date de lecture qu'on n'a pas.
+ */
+export function etatDeLaBoite(
+  boite: Pick<BoiteDeFiche, "dernierMessage" | "enLecture"> & {
+    statut: string | null;
+  },
+  now: Date,
+): EtatDeBoite {
+  if (aReconnecter(boite)) {
+    return { ton: "alerte", titre: "À reconnecter", phrase: null };
+  }
+  const quand = quandLeDernierMessage(boite.dernierMessage, now);
+  return {
+    ton: "ok",
+    titre: "Connectée",
+    phrase: boite.enLecture
+      ? "Je lis son courrier récent."
+      : quand
+        ? `Dernier message ${quand}`
+        : "Aucun message reçu pour l’instant.",
+  };
+}
+
+/** « Le Comptoir des Arènes et VM Coaching » — les activités qu'une boîte sert, nommées. */
+export function nomsDesActivites(activites: readonly Nommee[]): string {
+  const noms = activites.map((a) => a.name);
+  return noms.length <= 1
+    ? (noms[0] ?? "Aucune activité")
+    : `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
+}
+
+/** Les mots de la feuille d'une boîte. */
+export const FEUILLE_DE_BOITE = {
+  sertA: "Elle sert à",
+  modifier: "Modifier",
+  retirer: "Retirer cette boîte",
+  /** La règle de rangement, dite par Relvo sous les interrupteurs. */
+  regle:
+    "Avec une seule activité, tout ce qui arrive s’y range. Avec plusieurs, je range chaque message d’après ce qu’il concerne. Ce qui est déjà rangé ne bouge pas.",
+  enregistrer: "Enregistrer",
+} as const;
+
+/** Le titre de la feuille où l'on change ce qu'une boîte sert : « contact@ sert à ». */
+export const titreDuSertA = (courte: string) => `${courte} sert à`;
+
+/** Le jeu d'activités a-t-il changé ? L'ordre ne compte pas. */
+export function aChangeDActivites(
+  avant: readonly string[],
+  apres: ReadonlySet<string>,
+): boolean {
+  return avant.length !== apres.size || avant.some((id) => !apres.has(id));
+}
+
+/**
+ * Retirer une boîte (planche `A-Boite-Retirer`) : le seul geste de la page qui
+ * efface. La feuille dit ce qu'il emporte, et qu'il ne se défait pas.
+ */
+export function retraitDeLaBoite(courte: string) {
+  return {
+    question: `Retirer ${courte} ?`,
+    phrase:
+      "Les messages et les pièces reçus par cette boîte seront effacés de Relvo, et la boîte sera déconnectée. Cela ne se défait pas.",
+    confirmer: "Retirer la boîte",
+    garder: "Annuler",
+    fait: `${courte} est retirée.`,
+  } as const;
+}

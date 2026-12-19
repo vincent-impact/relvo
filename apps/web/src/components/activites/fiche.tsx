@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { LigneDeDossier } from "@/components/activites/arbre";
-import {
-  type BoiteMontree,
-  Messageries,
-} from "@/components/activites/messageries";
+import type { BoiteMontree } from "@/components/activites/feuille-de-boite";
+import { Messageries } from "@/components/activites/messageries";
 import { RetourDeFiche } from "@/components/subject/fiche-entete";
 import { Instructions } from "@/components/shared/instructions";
 import { SegTabs } from "@/components/shared/seg-tabs";
@@ -40,6 +38,7 @@ export type ActiviteMontree = {
 
 export function FicheDActivite({
   activite,
+  activites,
   boites,
   whatsapp,
   dossiers,
@@ -50,6 +49,8 @@ export function FicheDActivite({
   action,
 }: {
   activite: ActiviteMontree;
+  /** Toutes les activités du compte, dans leur ordre. */
+  activites: readonly { id: string; name: string; color: string }[];
   boites: readonly BoiteMontree[];
   whatsapp: BoiteMontree | null;
   dossiers: readonly {
@@ -126,6 +127,7 @@ export function FicheDActivite({
         {onglet === "messageries" ? (
           <Messageries
             activityId={activite.id}
+            activites={activites}
             boites={boites}
             whatsapp={whatsapp}
             peutRelierUneBoite={peutRelierUneBoite}

@@ -7,21 +7,28 @@ import { LigneDeDossier } from "@/components/activites/arbre";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
   ACTIVITES,
+  aChangeDActivites,
   aLActivite,
+  aReconnecter,
   auxActivites,
   type BoiteDeFiche,
   direDeLActivite,
   direDeLaBoite,
   direDeWhatsApp,
   estDepliee,
+  etatDeLaBoite,
+  FEUILLE_DE_BOITE,
   ficheDeLActivite,
   MOT_A_RELIER,
   motDuPli,
+  nomsDesActivites,
   ongletDemande,
   ongletsDeLActivite,
+  retraitDeLaBoite,
   SANS_MESSAGERIE,
   sansMessagerie,
   sujetsDuDossier,
+  titreDuSertA,
 } from "@/lib/construction";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) : ce que la page Activités
@@ -324,5 +331,96 @@ describe("une activité sans messagerie (M45.2)", () => {
     expect(lire("src/components/activites/fiche.tsx")).not.toMatch(
       /sansMessagerie|aRelier/,
     );
+  });
+});
+
+// La feuille d'une boîte (M45.4, planches `A-Boite`, `A-Boite-Changer`,
+// `A-Boite-Retirer`).
+describe("la feuille d'une boîte (M45.4)", () => {
+  const now = new Date("2026-12-19T10:00:00+01:00");
+
+  it("dit son état : reliée, et ce qu'on sait d'elle de plus récent", () => {
+    expect(
+      etatDeLaBoite(
+        {
+          statut: "connected",
+          enLecture: false,
+          dernierMessage: new Date("2026-12-19T08:12:00+01:00"),
+        },
+        now,
+      ),
+    ).toEqual({
+      ton: "ok",
+      titre: "Connectée",
+      phrase: "Dernier message à 8 h 12",
+    });
+    expect(
+      etatDeLaBoite(
+        { statut: "connected", enLecture: true, dernierMessage: null },
+        now,
+      ).phrase,
+    ).toBe("Je lis son courrier récent.");
+    // Une boîte sans configuration n'a rien à reconnecter.
+    expect(aReconnecter({ statut: null })).toBe(false);
+    expect(aReconnecter({ statut: "connected" })).toBe(false);
+    expect(aReconnecter({ statut: "error" })).toBe(true);
+    expect(
+      etatDeLaBoite(
+        { statut: null, enLecture: false, dernierMessage: null },
+        now,
+      ),
+    ).toEqual({
+      ton: "ok",
+      titre: "Connectée",
+      phrase: "Aucun message reçu pour l’instant.",
+    });
+  });
+
+  it("nomme ce qu'elle sert, et « Modifier » ouvre un interrupteur par activité", () => {
+    expect(FEUILLE_DE_BOITE.sertA).toBe("Elle sert à");
+    expect(
+      nomsDesActivites([{ id: "c", name: "Le Comptoir des Arènes" }]),
+    ).toBe("Le Comptoir des Arènes");
+    expect(
+      nomsDesActivites([
+        { id: "c", name: "Le Comptoir des Arènes" },
+        { id: "v", name: "VM Coaching" },
+      ]),
+    ).toBe("Le Comptoir des Arènes et VM Coaching");
+    expect(nomsDesActivites([])).toBe("Aucune activité");
+    expect(titreDuSertA("contact@")).toBe("contact@ sert à");
+    const feuille = lire("src/components/activites/feuille-de-boite.tsx");
+    expect(feuille).toMatch(/<InterrupteursDActivites/);
+    // L'interrupteur est celui du registre, jamais un dessin de plus.
+    expect(feuille).toMatch(/from "@\/components\/ui\/switch"/);
+  });
+
+  it("le jeu part en entier, seulement s'il a changé, et ce qui est déjà rangé ne bouge pas", () => {
+    expect(aChangeDActivites(["c"], new Set(["c"]))).toBe(false);
+    expect(aChangeDActivites(["c", "v"], new Set(["v", "c"]))).toBe(false);
+    expect(aChangeDActivites(["c"], new Set(["c", "v"]))).toBe(true);
+    expect(aChangeDActivites(["c"], new Set(["v"]))).toBe(true);
+    expect(aChangeDActivites(["c"], new Set())).toBe(true);
+    expect(FEUILLE_DE_BOITE.regle).toContain(
+      "Ce qui est déjà rangé ne bouge pas.",
+    );
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /setChannelActivities\(db, \{ channelId, activityIds \}\)/,
+    );
+  });
+
+  it("retirer une boîte se confirme, en rouge, en disant ce que cela efface", () => {
+    expect(retraitDeLaBoite("contact@")).toMatchObject({
+      question: "Retirer contact@ ?",
+      phrase:
+        "Les messages et les pièces reçus par cette boîte seront effacés de Relvo, et la boîte sera déconnectée. Cela ne se défait pas.",
+      confirmer: "Retirer la boîte",
+      garder: "Annuler",
+    });
+    const feuille = lire("src/components/activites/feuille-de-boite.tsx");
+    expect(feuille).toMatch(/<FeuilleDeConfirmation/);
+    expect(feuille).toMatch(/ton="efface"/);
+    // Le retrait est celui de toujours : la ligne part, la file efface les fichiers.
+    expect(feuille).toMatch(/deleteChannelAction\(b\.id\)/);
   });
 });

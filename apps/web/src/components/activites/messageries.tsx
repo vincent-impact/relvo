@@ -4,12 +4,16 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
+import {
+  type BoiteMontree,
+  FeuilleDeBoite,
+} from "@/components/activites/feuille-de-boite";
+import { Chevron } from "@/components/parametres/icones";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { ChatTrait, EnvelopeTrait } from "@/components/shared/picto";
 import {
-  type BoiteDeFiche,
   direDeLaBoite,
   direDeWhatsApp,
   MOT_DES_MESSAGERIES,
@@ -17,6 +21,7 @@ import {
   RELIER_UNE_BOITE,
   SANS_MESSAGERIE,
 } from "@/lib/construction";
+import { cn } from "@/lib/utils";
 import { relierUneBoiteAction } from "@/server/actions/activites";
 
 // LES MESSAGERIES D'UNE ACTIVITÉ (M45.3, planche `A-Fiche-Messageries`) — ce
@@ -29,20 +34,23 @@ import { relierUneBoiteAction } from "@/server/actions/activites";
 // sert l'activité. Une carte ambre le dit à la place de la phrase, dans la voix
 // de Relvo, avec le geste qui y remédie en bouton plein. Rien n'est bloqué.
 
-/** Une boîte de la fiche : ce qu'il faut pour la nommer et la décrire. */
-export type BoiteMontree = BoiteDeFiche & { id: string };
+// UNE BOÎTE S'OUVRE (M45.4) : sa ligne porte un chevron, et ouvre sa feuille —
+// son état, ce qu'elle sert, de quoi la retirer (`feuille-de-boite.tsx`).
 
 const LIGNE =
   "verre flex min-h-[60px] w-full items-center gap-3 rounded-(--rayon-ligne) px-3 py-2 text-left";
 
 export function Messageries({
   activityId,
+  activites,
   boites,
   whatsapp,
   peutRelierUneBoite,
   maintenant,
 }: {
   activityId: string;
+  /** Toutes les activités du compte : ce qu'une boîte peut servir. */
+  activites: readonly { id: string; name: string; color: string }[];
   boites: readonly BoiteMontree[];
   whatsapp: BoiteMontree | null;
   peutRelierUneBoite: boolean;
@@ -50,6 +58,9 @@ export function Messageries({
   maintenant: Date;
 }) {
   const [feuille, setFeuille] = useState(false);
+  // La boîte qu'on a ouverte reste nommée pendant que sa feuille se ferme.
+  const [choisie, setChoisie] = useState<string | null>(null);
+  const [ouverte, setOuverte] = useState(false);
   const dW = whatsapp ? direDeWhatsApp(whatsapp, activityId, maintenant) : null;
   // Rien ne la relie : aucune de ces boîtes ne la sert, WhatsApp non plus.
   const aRelier =
@@ -87,14 +98,24 @@ export function Messageries({
         {boites.map((b) => {
           const d = direDeLaBoite(b, activityId, maintenant);
           return (
-            <li key={b.id} className={LIGNE}>
-              <CorpsDeLigne
-                serree
-                icone={<EnvelopeTrait className="size-[22px]" />}
-                label={b.courte}
-                dire={d.dire}
-                alerte={d.alerte}
-              />
+            <li key={b.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setChoisie(b.id);
+                  setOuverte(true);
+                }}
+                className={cn(LIGNE, "pressable")}
+              >
+                <CorpsDeLigne
+                  serree
+                  icone={<EnvelopeTrait className="size-[22px]" />}
+                  label={b.courte}
+                  dire={d.dire}
+                  alerte={d.alerte}
+                />
+                <Chevron />
+              </button>
             </li>
           );
         })}
@@ -124,6 +145,13 @@ export function Messageries({
         open={feuille}
         onOpenChange={setFeuille}
         activityId={activityId}
+      />
+      <FeuilleDeBoite
+        boite={boites.find((b) => b.id === choisie) ?? null}
+        activites={activites}
+        maintenant={maintenant}
+        open={ouverte}
+        onOpenChange={setOuverte}
       />
     </>
   );

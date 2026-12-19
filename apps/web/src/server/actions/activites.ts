@@ -1,6 +1,8 @@
 "use server";
 
-import { type ActionResult } from "@relvo/db";
+import { type ActionResult, setChannelActivities } from "@relvo/db";
+import { revalidatePath } from "next/cache";
+import { domainAction } from "@/lib/action-result";
 import { connectEmailChannelAction } from "@/server/actions/email";
 import { retourVersLActivite } from "@/server/courrier/retour";
 
@@ -17,4 +19,26 @@ export async function relierUneBoiteAction(
   activityId: string,
 ): Promise<ActionResult<{ url: string }>> {
   return connectEmailChannelAction(retourVersLActivite(activityId));
+}
+
+/** Ce que les pages de construction montrent a changé. */
+function relireLesActivites() {
+  revalidatePath("/activites", "layout");
+  revalidatePath("/parametres");
+}
+
+/**
+ * CE QU'UNE BOÎTE SERT (M45.4) : le jeu entier de ses activités, d'un geste —
+ * la feuille « contact@ sert à ». Ce qui est déjà rangé ne bouge pas : seule la
+ * réception à venir suit (`setChannelActivities`, journalisé).
+ */
+export async function servirLesActivitesAction(
+  channelId: string,
+  activityIds: string[],
+): Promise<ActionResult<{ id: string; name: string }[]>> {
+  const r = await domainAction((db) =>
+    setChannelActivities(db, { channelId, activityIds }),
+  );
+  if (r.ok) relireLesActivites();
+  return r;
 }

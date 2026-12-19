@@ -44,6 +44,7 @@ export default async function ActivitePage({
     <Screen>
       <FicheDActivite
         activite={fiche.activite}
+        activites={fiche.activites}
         boites={boites}
         whatsapp={whatsapp}
         dossiers={fiche.dossiers}

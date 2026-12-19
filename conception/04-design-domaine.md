@@ -270,7 +270,11 @@ d'un geste ; un sujet sans domicile n'apparaît nulle part.
 **Ce que sert une boîte se dit depuis l'activité.** Une boîte e-mail se relie depuis la fiche
 d'une activité, et **sert celle-là** : c'est le geste qui le dit, personne n'a à le répéter.
 Une boîte qui ne sert aucune activité n'est pas cachée pour autant : chaque fiche la montre,
-et dit qu'il reste à la brancher. **Une activité sans messagerie n'est pas bloquée** : rien n'y
+et dit qu'il reste à la brancher. **Changer ce que sert une boîte ne déplace rien** : ses
+activités se donnent en entier, d'un geste, et seule la réception à venir les suit — ce qui est
+déjà rangé reste où il est, parce qu'un sujet rangé a été vu là où il est. **Retirer une boîte
+efface** ses messages et ses pièces, et ne se défait pas : c'est le seul geste de construction
+qui efface, et il se confirme. **Une activité sans messagerie n'est pas bloquée** : rien n'y
 arrive seul, et elle le dit (« À relier ») ; on y range à la main, on y écrit ses dossiers et
 ses instructions.
 

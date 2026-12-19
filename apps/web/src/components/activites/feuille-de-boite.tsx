@@ -1,0 +1,287 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
+import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
+import { couleurActivite } from "@/lib/activites";
+import {
+  aChangeDActivites,
+  type BoiteDeFiche,
+  type EtatDeBoite,
+  etatDeLaBoite,
+  FEUILLE_DE_BOITE,
+  nomsDesActivites,
+  retraitDeLaBoite,
+  titreDuSertA,
+} from "@/lib/construction";
+import { cn } from "@/lib/utils";
+import { servirLesActivitesAction } from "@/server/actions/activites";
+import { deleteChannelAction } from "@/server/actions/channels";
+
+// LA FEUILLE D'UNE BOÎTE (M45.4, planches `A-Boite`, `A-Boite-Changer`,
+// `A-Boite-Retirer`) — ce qu'ouvre une boîte e-mail, sur la fiche d'une
+// activité : SON ÉTAT (un point, un mot, ce qu'on sait d'elle de plus récent),
+// CE QU'ELLE SERT — une carte qui nomme ses activités, et « Modifier » —, et en
+// pied, en rouge, « Retirer cette boîte ».
+//
+// « Modifier » change la feuille en place : un interrupteur par activité du
+// compte, la règle de rangement dite par Relvo, « Enregistrer ». Le jeu part
+// EN ENTIER, d'un geste ; ce qui est déjà rangé ne bouge pas.
+//
+// Retirer efface les messages et les pièces de la boîte et ne se défait pas :
+// c'est la feuille de confirmation qui le dit, bouton rouge.
+
+type Activite = { id: string; name: string; color: string };
+
+/** Une boîte de la fiche : de quoi la nommer, dire son état et ce qu'elle sert. */
+export type BoiteMontree = Omit<BoiteDeFiche, "activites"> & {
+  id: string;
+  /** Ce que son fournisseur dit de son accès ; rien pour une boîte sans configuration. */
+  statut: string | null;
+  /** Le fournisseur qui la lit. */
+  provider: string | null;
+  activites: readonly Activite[];
+};
+
+/** Le point d'une activité, à sa couleur. */
+export function PointDActivite({
+  couleur,
+  className,
+}: {
+  couleur: string;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn("flex-none rounded-full", className)}
+      style={{ background: couleurActivite(couleur) ?? "var(--contour)" }}
+    />
+  );
+}
+
+/** L'état, en carte : un point vert ou ambre, un mot, une phrase. */
+export function CarteDEtat({ etat }: { etat: EtatDeBoite }) {
+  return (
+    <div className="flex items-center gap-3 rounded-(--rayon-bloc) bg-fond-puce px-3.5 py-3">
+      <span
+        aria-hidden
+        className={cn(
+          "size-3 flex-none rounded-full",
+          etat.ton === "ok" ? "bg-fait" : "bg-attente",
+        )}
+      />
+      <span className="min-w-0">
+        <span className="block text-[15px] leading-[21px] font-extrabold text-encre-feuille">
+          {etat.titre}
+        </span>
+        {etat.phrase ? (
+          <span className="block text-[13px] leading-[18px] text-secondaire">
+            {etat.phrase}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Un interrupteur par activité du compte, dans un cadre : le point de
+ * l'activité, son nom, l'interrupteur. Écrit une fois, pour une boîte e-mail
+ * et pour WhatsApp.
+ */
+export function InterrupteursDActivites({
+  activites,
+  allumees,
+  onBasculer,
+  disabled = false,
+}: {
+  activites: readonly Activite[];
+  allumees: ReadonlySet<string>;
+  onBasculer: (id: string, sert: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <ul className="overflow-hidden rounded-(--rayon-bloc) border border-filet">
+      {activites.map((a) => (
+        <li
+          key={a.id}
+          className="flex h-[54px] items-center gap-3 border-t border-filet pr-3 pl-3.5 first:border-t-0"
+        >
+          <PointDActivite couleur={a.color} className="size-3.5" />
+          <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-encre-feuille">
+            {a.name}
+          </span>
+          <Switch
+            aria-label={a.name}
+            checked={allumees.has(a.id)}
+            disabled={disabled}
+            onCheckedChange={(sert) => onBasculer(a.id, sert)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function FeuilleDeBoite({
+  boite,
+  activites,
+  maintenant,
+  open,
+  onOpenChange,
+}: {
+  /** La boîte qu'on regarde ; elle reste pendant que la feuille se ferme. */
+  boite: BoiteMontree | null;
+  /** Toutes les activités du compte, dans leur ordre. */
+  activites: readonly Activite[];
+  maintenant: Date;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [vue, setVue] = useState<"etat" | "changer">("etat");
+  const [allumees, setAllumees] = useState<ReadonlySet<string>>(new Set());
+  const [retrait, setRetrait] = useState(false);
+  const [enCours, depart] = useTransition();
+  if (!boite) return null;
+  const actuelles = boite.activites.map((a) => a.id);
+  const mots = retraitDeLaBoite(boite.courte);
+
+  function modifier() {
+    setAllumees(new Set(actuelles));
+    setVue("changer");
+  }
+
+  function basculer(id: string, sert: boolean) {
+    const suite = new Set(allumees);
+    if (sert) suite.add(id);
+    else suite.delete(id);
+    setAllumees(suite);
+  }
+
+  function enregistrer(b: BoiteMontree) {
+    depart(async () => {
+      const r = await servirLesActivitesAction(b.id, [...allumees]);
+      if (!r.ok) {
+        toast.error(r.message);
+        return;
+      }
+      onOpenChange(false);
+    });
+  }
+
+  function retirer(b: BoiteMontree) {
+    depart(async () => {
+      const r = await deleteChannelAction(b.id);
+      setRetrait(false);
+      if (r.ok) toast.success(mots.fait);
+      else toast.error(r.message);
+    });
+  }
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onOpenChange={(o) => !enCours && onOpenChange(o)}
+        // Refermée, elle se rouvrira sur l'état — pas pendant qu'elle descend.
+        onOpenChangeComplete={(o) => !o && setVue("etat")}
+      >
+        <SheetContent side="bottom" showCloseButton={false}>
+          {vue === "etat" ? (
+            <div className="flex flex-col gap-3.5">
+              <SheetDescription className="sr-only">
+                L’état de cette boîte, les activités qu’elle sert, et de quoi la
+                retirer.
+              </SheetDescription>
+              <TeteDeFeuille titre={boite.courte} />
+              <CarteDEtat etat={etatDeLaBoite(boite, maintenant)} />
+              <button
+                type="button"
+                onClick={modifier}
+                className="flex min-h-14 w-full items-center gap-2.5 rounded-(--rayon-bloc) border border-filet py-2 pr-3 pl-3.5 text-left active:bg-fond-puce"
+              >
+                {boite.activites.length > 0 ? (
+                  <span aria-hidden className="flex flex-none -space-x-1">
+                    {boite.activites.map((a) => (
+                      <PointDActivite
+                        key={a.id}
+                        couleur={a.color}
+                        className="size-3 ring-2 ring-white"
+                      />
+                    ))}
+                  </span>
+                ) : null}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] leading-4 font-bold text-secondaire">
+                    {FEUILLE_DE_BOITE.sertA}
+                  </span>
+                  <span
+                    className={cn(
+                      "block text-[15px] leading-[21px] font-bold",
+                      boite.activites.length > 0
+                        ? "text-encre-feuille"
+                        : "text-attente-texte",
+                    )}
+                  >
+                    {nomsDesActivites(boite.activites)}
+                  </span>
+                </span>
+                <span className="flex-none text-[13.5px] font-extrabold text-relvo-texte">
+                  {FEUILLE_DE_BOITE.modifier}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenChange(false);
+                  setRetrait(true);
+                }}
+                className="h-11 self-center px-4 text-[14px] font-bold text-urgent"
+              >
+                {FEUILLE_DE_BOITE.retirer}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3.5">
+              <SheetDescription className="sr-only">
+                Un interrupteur par activité : celles que cette boîte sert.
+              </SheetDescription>
+              <TeteDeFeuille titre={titreDuSertA(boite.courte)} />
+              <InterrupteursDActivites
+                activites={activites}
+                allumees={allumees}
+                onBasculer={basculer}
+                disabled={enCours}
+              />
+              <p className="-mt-1 text-[13px] leading-[19px] text-secondaire">
+                {FEUILLE_DE_BOITE.regle}
+              </p>
+              <Button
+                disabled={enCours || !aChangeDActivites(actuelles, allumees)}
+                onClick={() => enregistrer(boite)}
+              >
+                {FEUILLE_DE_BOITE.enregistrer}
+              </Button>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+      <FeuilleDeConfirmation
+        open={retrait}
+        onOpenChange={(o) => !enCours && setRetrait(o)}
+        question={mots.question}
+        phrase={mots.phrase}
+        confirmer={mots.confirmer}
+        garder={mots.garder}
+        ton="efface"
+        enCours={enCours}
+        onConfirmer={() => retirer(boite)}
+      />
+    </>
+  );
+}

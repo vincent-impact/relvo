@@ -182,6 +182,15 @@ sur chaque fiche, sa phrase en ambre. « Relier une boîte e-mail » ouvre une f
 que Relvo lira et ce que Google demandera, puis part chez Google ; le retour ramène à la
 fiche, et une connexion revenue en échec le dit une fois.
 
+**Une boîte s'ouvre en feuille.** Sa ligne porte un chevron ; la feuille porte son nom court,
+puis **son état** dans une carte grise — un point vert ou ambre, un mot, ce qu'on sait d'elle
+de plus récent —, **ce qu'elle sert** dans une carte bordée — « Elle sert à », ses activités
+nommées derrière leurs points, « Modifier » en violet —, et en pied, seul et en rouge,
+« Retirer cette boîte ». « Modifier » change la feuille en place : **un interrupteur par
+activité** du compte dans un cadre, la règle de rangement dans la voix de Relvo, et
+« Enregistrer », éteint tant que rien n'a changé. Le retrait passe par la feuille de
+confirmation, bouton rouge : elle dit ce qui s'efface et que cela ne se défait pas.
+
 **Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
 « À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —
 « Aucune messagerie », ce que cela empêche dans la voix de Relvo, et le geste qui y remédie en
