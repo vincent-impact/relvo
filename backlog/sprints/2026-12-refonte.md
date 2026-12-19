@@ -1405,3 +1405,10 @@ lundi, lues du relevé, sur elles-mêmes et ce qui reste ouvert — en retard, d
 Ce qui est daté plus tard se compte à part, et l'écran saura dire « demain » quand tout l'est.
 Sans rien à faire ni rien de fait, il n'y a pas de chiffre. Sept tests, dont celui de l'épique :
 à jour avec des tâches demain, cent pour cent.
+
+### 2026-12-19 — M47.3 : la performance
+
+Le rythme des sept derniers jours face à l'habitude des six semaines qui les précèdent, tous
+les jours comptés, lus du relevé. Un compte de moins de six semaines se compare aux jours qu'il
+a ; avant deux semaines de relevé, ou quand l'habitude est vide, la mesure ne dit rien — aucun
+écart ne se calcule sur zéro. Six tests, dont un journal construit jour par jour.
