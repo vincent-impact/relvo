@@ -255,7 +255,7 @@ pnpm db:migrate      # nouvelle migration
 pnpm db:generate     # ⚠️ après TOUTE migration (#33)
 pnpm db:seed         # jeu de démonstration — LOCAL seulement : il n'existe pas en production ; c'est sur lui que tourne `eval:echange`
 pnpm --filter web ia:journal   # le compteur de l'inférence relu : coût, cache, silencieux
-curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/matin   # le cron du matin à la main : le nettoyage (réel — `NETTOYAGE_ACTIF`), le filet de la déduplication (M25.8), drainage, brief, abonnements Gmail, le lundi le relevé de ce que Relvo a ignoré (M25.11), la première lecture des groupes du jour (M29.5) — la seconde part du cron de la mi-journée, `/api/cron/catch-up` —, et le compte des comptes qui restent à passer aux activités (M37.6)
+curl -H "Authorization: Bearer $CRON_SECRET" <app>/api/cron/matin   # le cron du matin à la main : les semaines finies jugées pour le Bilan (M47, avant le nettoyage), le nettoyage (réel — `NETTOYAGE_ACTIF`), le filet de la déduplication (M25.8), drainage, brief, abonnements Gmail, le lundi le relevé de ce que Relvo a ignoré (M25.11), la première lecture des groupes du jour (M29.5) — la seconde part du cron de la mi-journée, `/api/cron/catch-up` —, et le compte des comptes qui restent à passer aux activités (M37.6)
 pnpm --filter web push:essai <e-mail>   # pose une question de test et la pousse (M12.9)
 pnpm --filter web admin:role <e-mail> admin|ceo   # donne ou retire le rôle admin, journalisé (M21.1) — effectif à la prochaine connexion
 pnpm --filter web boites:migrer <e-mail> [adresse]   # propose à un compte de passer une boîte de l'agrégateur au relais Gmail (M24.9) — question poussée, rien ne bascule avant son retour de Google

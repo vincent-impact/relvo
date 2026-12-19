@@ -25,7 +25,7 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M47.1 | **Trancher les définitions** : « à faire jusqu'à maintenant » (tâches sans date comprises ?), la moyenne (celle de l'utilisateur), la fenêtre de la performance (sept jours), l'étoile d'une semaine, les seuils des quatre verdicts, « message qui ne demandait rien » | Chaque mesure a une définition écrite dans `04` | ✅ **tranché le 2026-12-19** — sept réponses du dirigeant (`ecarts`, « Le Bilan : ce que chaque chiffre mesure ») ; les définitions sont dans `04` §15 |
+| M47.1 | **Trancher les définitions** : « à faire jusqu'à maintenant » (tâches sans date comprises ?), la moyenne (celle de l'utilisateur), la fenêtre de la performance (sept jours), l'étoile d'une semaine, les seuils des quatre verdicts, « message qui ne demandait rien » | Chaque mesure a une définition écrite dans `04` | 🟡 sur la branche — tranché le 2026-12-19 par sept réponses du dirigeant (`ecarts`, « Le Bilan : ce que chaque chiffre mesure ») ; les définitions sont dans `04` §15, et le **relevé quotidien** qui les rend lisibles est posé (`DailyTally`, `domain/releve.ts`) |
 | M47.2 | **L'efficacité** : part des tâches à faire jusqu'à maintenant qui sont faites ; les tâches datées dans le futur ne comptent pas | À jour avec des tâches demain : 100 % (test) | ⬜ — attend M47.1 |
 | M47.3 | **La performance** : le rythme récent face à la moyenne propre de l'utilisateur | Testée sur un journal construit | ⬜ — attend M47.1 |
 | M47.4 | **L'élan** : tâches résolues par semaine sur six semaines, la moyenne, l'étoile | Idem | ⬜ — attend M47.1 |
@@ -46,6 +46,32 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
   à trente jours et une tâche sans date jamais faite se retire à deux mois (`04` §11). « Tout »
   (M47.6) et les six semaines de l'élan (M47.4) ne se lisent donc que du journal
   (`EventLog`), jamais des lignes vivantes : à vérifier mesure par mesure en écrivant M47.1.
+  **Vérifié : le journal ne suffit pas non plus** — un sujet effacé emporte ses tâches et ses
+  entrées de journal. D'où le relevé quotidien, tranché le 2026-12-19.
 - **« Message qui ne demandait rien »** n'a pas d'équivalent nommé dans le domaine : conversation
   ignorée par Relvo, message lu sans tâche ni sujet, filtre de bruit — trois réalités
   différentes, à choisir.
+
+**Écarts de construction** (2026-12-19) :
+
+- **M47.1 — Le relevé est tenu par la base pour les tâches et les sujets**, par deux triggers,
+  et non par chaque geste du domaine. Une quinzaine de fonctions créent, cochent, rouvrent,
+  retirent, fusionnent ou effacent : un compteur noté geste par geste en aurait oublié un. Ce
+  que Relvo fait — lire, préparer une réponse — passe par deux fonctions seulement, et se note
+  là (`noterAuReleve`).
+- **M47.1 — « Écarté n'est pas arrivé », « fait reste fait ».** Une tâche ouverte supprimée,
+  retirée par Relvo ou par le nettoyage sort des arrivées du jour où elle était née ; une
+  tâche faite qu'on supprime, ou qui part avec son sujet, reste faite. Même règle pour un
+  sujet : la corbeille et la fusion le retirent des arrivées, l'effacement d'un sujet terminé
+  ne retire rien. Le solde reste ainsi ce qui est arrivé moins ce qui est résolu.
+- **M47.1 — La reprise de l'existant est une estimation pour ce que Relvo a lu.** Les tâches
+  et les sujets repartent de ce que la base tient encore, par les mêmes règles. Les messages
+  lus repartent du journal des lectures : chaque lecture compte ses messages — ceux qu'on a
+  écrits soi-même écartés tant qu'ils existent encore —, et ceux qui ne demandaient rien sont
+  ce nombre moins les tâches nées de la lecture. Ce qui a été lu avant la lecture en cinq
+  questions n'est pas repris.
+- **M47.1 — Un message lu se compte le jour où Relvo le lit**, pas le jour où il est arrivé :
+  le courrier lu à la connexion d'une boîte compte ce jour-là.
+- **M47.4 — L'étoile se juge au cron du matin, avant le nettoyage**, pour les semaines finies
+  depuis moins de quatre semaines : un passage manqué se rattrape, et un compte existant a ses
+  étoiles récentes dès la livraison. Une semaine où rien n'a été fait ne se juge pas.

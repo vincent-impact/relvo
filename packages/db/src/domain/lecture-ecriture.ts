@@ -35,6 +35,7 @@ import {
   noterActiviteDuContactParSujet,
 } from "./contact-activities";
 import { completeContactByRelvo } from "./fiche-sujet";
+import { noterAuReleve } from "./releve";
 import {
   dossierDansLActivite,
   indicesDActivite,
@@ -883,6 +884,8 @@ export async function appliquerLecture(
       .map((t) => titreNorme(t.title)),
   );
   const taskIds: string[] = [];
+  /** Les messages dont une tâche est née : les autres ne demandaient rien. */
+  const messagesAvecTache = new Set<string>();
   /** Les tâches nées DANS le sujet — celles qui comptent pour dire qu'il reste à faire. */
   let tachesDuSujet = 0;
   const parMessage = new Map(lus.map((m) => [m.id, m]));
@@ -930,6 +933,7 @@ export async function appliquerLecture(
       }),
     });
     taskIds.push(task.id);
+    messagesAvecTache.add((sien ?? messageDesTaches).id);
   }
 
   // ── Relvo propose, le dirigeant valide : seulement quand plus rien n'est ouvert ──
@@ -1064,6 +1068,14 @@ export async function appliquerLecture(
       rienASur: data.rienASur,
       proposal: (data.proposal ?? null) as Prisma.InputJsonValue | null,
     },
+  });
+
+  // ── Le relevé du jour (M47.1) : ce que Relvo vient de lire à la place du
+  // dirigeant — les messages REÇUS —, et ceux qui ne demandaient rien de lui.
+  const recus = lus.filter((m) => m.direction === "incoming");
+  await noterAuReleve(db, {
+    messagesLus: recus.length,
+    messagesSansTache: recus.filter((m) => !messagesAvecTache.has(m.id)).length,
   });
 
   return {

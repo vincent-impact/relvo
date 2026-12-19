@@ -14,6 +14,7 @@ import {
 } from "@relvo/db";
 import { getStorage } from "@relvo/storage";
 import { renouvelerLesAbonnements } from "@/server/gmail/abonnement";
+import { jugerLesSemainesFinies } from "@/server/bilan";
 import { passerLaDeduplication } from "@/server/deduplication";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
 import { completerLesPiecesPortees } from "@/server/medias";
@@ -27,6 +28,9 @@ import { expireTenantData } from "@/server/cached";
 // Paris), déclenché par Vercel Cron (cf. vercel.json). Deux crons au plus sur le
 // plan : celui-ci regroupe ce qui se fait le matin.
 //
+//   ·  D'abord, LES SEMAINES FINIES se jugent (M47.4, `server/bilan`) : ce qui
+//      était encore en retard le dimanche soir — l'étoile d'une semaine au
+//      Bilan. Avant le nettoyage : le jugement se lit de ce qui existe encore.
 //   0. Le nettoyage (`server/nettoyage`) : les sujets fermés depuis trente
 //      jours s'effacent, ce qu'aucun sujet ne porte depuis trente jours expire.
 //      EN PREMIER : les fichiers qu'il lâche partent au drainage qui suit.
@@ -87,7 +91,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  // Le nettoyage d'abord, sous son budget : un compte non atteint attend
+  // Les semaines finies se jugent avant que le nettoyage n'efface quoi que ce soit.
+  const semaines = await jugerLesSemainesFinies().catch((e) => {
+    console.error("[cron] matin — jugement des semaines interrompu", e);
+    return null;
+  });
+  console.info("[cron] matin — semaines jugées", semaines);
+
+  // Le nettoyage ensuite, sous son budget : un compte non atteint attend
   // demain. Une erreur ici ne prive personne de son brief.
   const nettoyage = await passerLeNettoyage({ budgetMs: 90_000 }).catch((e) => {
     console.error("[cron] matin — nettoyage interrompu", e);
@@ -173,6 +184,7 @@ export async function GET(request: Request) {
   console.info("[cron] matin — comptes à passer aux activités", aPasser);
 
   return NextResponse.json({
+    semaines,
     nettoyage,
     deduplication,
     drainage: { ...drainage, remaining },

@@ -992,6 +992,10 @@ n'estime aucun temps gagné. **Un chiffre ne s'affiche que s'il est testé** : c
 une fonction du domaine, lue aussi par le backoffice, et un test fabrique la matière puis relit
 le chiffre. Les jours sont ceux de Paris ; une semaine va du lundi au dimanche.
 
+**Ses chiffres se lisent du relevé quotidien** (`02-modele-donnees.md`), et de ce qui est
+encore ouvert — jamais d'un recompte des tâches ou du journal, que le nettoyage entame. Ce qui
+est fait reste fait : terminer un sujet puis l'effacer ne retire rien de ce qu'on y a accompli.
+
 **L'efficacité — le travail achevé.** La part de ce qui était à faire **jusqu'à maintenant**
 et qui est fait. Est « fait » ce qui a été coché depuis lundi. Reste « à faire jusqu'à
 maintenant » ce qui est en retard, ce qui est daté d'aujourd'hui, **et ce qui n'a pas de
@@ -1001,11 +1005,12 @@ de « Cette semaine », sur l'accueil.
 
 **La performance — le rythme, face à sa propre moyenne.** Les tâches faites par jour sur les
 sept derniers jours, comparées à ce que le dirigeant fait d'habitude : les tâches faites par
-jour sur les six semaines qui précèdent ces sept jours, tous les jours comptés. L'écart se dit
-en part de l'habitude. La moyenne est la sienne, jamais celle des autres comptes.
+jour sur les six semaines qui précèdent ces sept jours, tous les jours comptés — un compte
+plus jeune se compare à ce qu'il a. L'écart se dit en part de l'habitude. La moyenne est la
+sienne, jamais celle des autres comptes.
 
 **L'élan — six semaines.** Les tâches faites par semaine, la semaine en cours comprise, et le
-trait de leur moyenne. **Une semaine a son étoile quand elle s'est finie sans retard** : le
+trait de la moyenne des semaines finies. **Une semaine a son étoile quand elle s'est finie sans retard** : le
 dimanche soir, aucune tâche datée de cette semaine ou d'avant n'était encore ouverte, et au
 moins une tâche y a été faite. Un retard rattrapé dans la semaine ne la retire pas. La semaine
 en cours n'en a jamais : elle n'est pas finie. L'étoile se juge une fois, à la fin de la

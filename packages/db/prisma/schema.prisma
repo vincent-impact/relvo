@@ -379,6 +379,7 @@ model Account {
   organisationSnapshots OrganisationSnapshot[]
   relvoExchanges        RelvoExchange[]
   parcours              AccountParcours[]
+  releve                DailyTally[]
   notedInboxes          NotedInbox[]
   contactActivities     ContactActivity[]
   folders               Folder[]
@@ -1500,6 +1501,47 @@ model AccountParcours {
 
   @@id([accountId, key])
   @@map("account_parcours")
+}
+
+/// LE RELEVÉ D'UN JOUR (M47.1, `domain/releve.ts`) — ce que le Bilan compte, par
+/// compte et par jour de Paris : des NOMBRES SEULS, jamais un contenu. Le
+/// nettoyage efface les tâches, les sujets et les messages ; il ne touche pas
+/// au relevé, et c'est ce qui laisse lire six semaines d'élan et « depuis
+/// toujours ». Sans ligne, le jour n'a rien compté.
+///
+/// ⚠️ Les quatre premiers compteurs sont tenus PAR LA BASE (déclencheurs
+/// `tasks_releve` et `subjects_releve`) : aucun geste ne peut les oublier. Une
+/// tâche arrive le jour où elle naît et se fait le jour où on la coche ; une
+/// tâche OUVERTE qui disparaît — supprimée, retirée — n'est pas arrivée, une
+/// tâche FAITE qui s'efface reste faite. Même règle pour un sujet : mis à la
+/// corbeille ou absorbé, il n'est pas arrivé ; terminé, il le reste.
+/// Les trois suivants sont notés par le geste de Relvo (`noterAuReleve`).
+model DailyTally {
+  accountId        String   @map("account_id") @db.Uuid
+  day              DateTime @db.Date
+  /// Les tâches nées ce jour-là, moins celles qu'on a écartées depuis.
+  tasksArrived     Int      @default(0) @map("tasks_arrived")
+  /// Les tâches cochées ce jour-là, moins celles qu'on a rouvertes.
+  tasksDone        Int      @default(0) @map("tasks_done")
+  /// Les sujets ouverts ce jour-là, moins ceux partis à la corbeille.
+  subjectsOpened   Int      @default(0) @map("subjects_opened")
+  /// Les sujets terminés ce jour-là, moins ceux remis en cours.
+  subjectsFinished Int      @default(0) @map("subjects_finished")
+  /// Les messages REÇUS que Relvo a lus ce jour-là.
+  messagesRead     Int      @default(0) @map("messages_read")
+  /// Parmi eux, ceux dont sa lecture n'a tiré aucune tâche.
+  messagesQuiet    Int      @default(0) @map("messages_quiet")
+  /// Les réponses que Relvo a préparées ce jour-là.
+  repliesPrepared  Int      @default(0) @map("replies_prepared")
+  /// Porté par le DIMANCHE : ce qui était encore en retard à la fin de la
+  /// semaine. Nul tant qu'elle n'est pas jugée ; jugé une fois, gardé — c'est
+  /// l'étoile de la semaine (`jugerLaSemaine`).
+  lateAtWeekEnd    Int?     @map("late_at_week_end")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, day])
+  @@map("daily_tallies")
 }
 
 /// Outbox de suppression de fichiers (M4.6).

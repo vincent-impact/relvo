@@ -1387,3 +1387,14 @@ bout — ouverte une fois aux comptes qui existaient, jamais aux autres, reprise
 quittée, listée, comptée dans Paramètres, proposée chez Relvo, rejouée, hors de la chaîne. Il
 tient aussi que le moteur — le hook, le cadre d'un écran, la page, l'état du domaine — ne nomme
 aucun parcours.
+
+### 2026-12-19 — M47.1 : les définitions, et le relevé quotidien
+
+Les sept définitions du Bilan sont tranchées et écrites (`04` §15). En les écrivant, un constat :
+ni les tâches ni le journal ne tiennent six semaines — un sujet effacé emporte les deux. Le
+dirigeant a tranché pour un relevé quotidien : une ligne par compte et par jour, des nombres
+seuls, que le nettoyage n'efface pas. Les tâches et les sujets y sont tenus par la base, par
+deux triggers ; ce que Relvo lit et prépare, par son geste ; l'étoile d'une semaine finie, par
+le cron du matin, avant le nettoyage. La migration reprend l'existant. Les choix de
+construction sont dans l'épique.
+

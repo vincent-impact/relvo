@@ -3,6 +3,7 @@
 // retard. Chaque case compte CE QUE SA LISTE MONTRE, rien d'autre : un chiffre
 // au-dessus d'une liste qui n'en a pas autant ferait douter de l'application.
 
+import { jourPlus, lundiDe } from "@relvo/db/temps";
 import { grilleDuMois, moisDe } from "@/lib/tache-date";
 
 export type CaseDeTaches = "aujourdhui" | "afaire" | "retard";
@@ -114,16 +115,11 @@ export const motDesAutres = (n: number) =>
 // « AAAA-MM », lus en UTC : des jours de calendrier, pas des instants.
 
 /** Le jour d'après, ou d'avant, à `n` jours. */
-export function jourPlus(jour: string, n: number): string {
-  const d = new Date(`${jour}T00:00:00.000Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+export { jourPlus };
 
 /** Les sept jours de la semaine d'un jour, du lundi au dimanche. */
 export function semaineDe(jour: string): string[] {
-  const d = new Date(`${jour}T00:00:00.000Z`);
-  const lundi = jourPlus(jour, -((d.getUTCDay() + 6) % 7));
+  const lundi = lundiDe(jour);
   return Array.from({ length: 7 }, (_, i) => jourPlus(lundi, i));
 }
 

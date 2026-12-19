@@ -121,6 +121,18 @@ export function dateNue(jour: string): Date {
   return new Date(`${jour}T00:00:00.000Z`);
 }
 
+/** Un jour (`AAAA-MM-JJ`) décalé de `n` jours — du calendrier pur, sans fuseau. */
+export function jourPlus(jour: string, n: number): string {
+  const d = dateNue(jour);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Le lundi de la semaine d'un jour : une semaine va du lundi au dimanche. */
+export function lundiDe(jour: string): string {
+  return jourPlus(jour, -((dateNue(jour).getUTCDay() + 6) % 7));
+}
+
 /** Le jour civil français décalé de `jours`, en date nue. */
 export function jourDecale(at: Date, jours: number): Date {
   const d = debutDuJourParis(at);

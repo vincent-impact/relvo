@@ -5,6 +5,7 @@ import type { TenantDb, Tx } from "../tenant";
 import { assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
+import { noterAuReleve } from "./releve";
 import { taskProvenanceSchema } from "./tasks";
 
 // Domaine Actions (M3.11). Une Action trace une opération concrète (typiquement
@@ -81,6 +82,8 @@ export async function createDraftReply(
       actor: "ai",
       metadata: avecOrigine({ sources: data.sources ?? [] }, origine),
     });
+    // Le relevé du jour (M47.1) : une réponse préparée de plus.
+    await noterAuReleve(tx as Tx, { reponsesPreparees: 1 });
     return action;
   });
 }

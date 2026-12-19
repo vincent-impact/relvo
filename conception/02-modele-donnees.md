@@ -865,6 +865,32 @@ parcours — en écrire un nouveau ne la touche pas. Rien n'est journalisé : un
 décision, et ce qu'un parcours fait — une activité créée, une boîte reliée — l'est par les
 fonctions qu'il appelle. La ligne part avec le compte.
 
+## Relevé quotidien (`DailyTally`)
+
+**Ce que le Bilan compte, par compte et par jour de Paris** (`04 §15`). Des **nombres seuls** :
+les tâches arrivées et faites, les sujets ouverts et terminés, les messages que Relvo a lus,
+ceux qui ne demandaient rien, les réponses qu'il a préparées. Aucun contenu, aucun identifiant
+de ce qui a été compté. Sans ligne, le jour n'a rien compté.
+
+**Il existe parce que le nettoyage efface.** Un sujet fermé part avec ses tâches et son journal,
+un message sans sujet expire : rien de ce qui se recompterait depuis ces tables ne tient au-delà
+de la conservation. Le relevé, lui, reste — le nettoyage n'y touche pas — et c'est ce qui laisse
+lire plusieurs semaines, et « depuis toujours ». La ligne part avec le compte.
+
+**Les tâches et les sujets y sont tenus par la base**, à chaque écriture, par deux triggers :
+aucun des gestes qui créent, cochent, rouvrent, retirent ou fusionnent ne peut l'oublier, et
+aucun ne s'en occupe. Une tâche arrive le jour où elle naît et se fait le jour où on la coche.
+**Une tâche ouverte qui disparaît n'est pas arrivée ; une tâche faite qui s'efface reste faite.**
+La règle est la même pour un sujet : mis à la corbeille ou absorbé par un autre, il n'est pas
+arrivé ; terminé, il le reste, même effacé.
+
+**Ce que Relvo fait est noté par son geste** — la lecture qui s'applique, la réponse qu'il
+prépare.
+
+Le **dimanche** porte en plus ce qui était encore en retard à la fin de la semaine : nul tant
+que la semaine n'est pas jugée, jugé une fois par le cron du matin, et gardé. C'est l'étoile
+d'une semaine.
+
 ## PushSubscription
 
 Un **abonnement push** : un appareil qui a accepté de recevoir les notifications de Relvo — le
@@ -960,6 +986,8 @@ que le test lit.
 | `subjects_taches_suivent_l_activite` | `subjects` | trigger : un sujet qui change d'activité emmène ses tâches |
 | `tasks_activite_du_sujet` | `tasks` | trigger : la tâche d'un sujet a l'activité de ce sujet — la base la pose, quoi qu'on écrive |
 | `tasks_activite_requise` | `tasks` | trigger de contrainte, vérifié à la fin de la transaction : une tâche a une activité dès que son compte en a une |
+| `tasks_releve` | `tasks` | trigger : le relevé quotidien suit chaque tâche — arrivée le jour où elle naît, faite le jour où on la coche ; ouverte, sa disparition la retire ; faite, elle reste comptée |
+| `subjects_releve` | `subjects` | trigger : le relevé quotidien suit chaque sujet — ouvert le jour où il s'ouvre, terminé le jour où on le termine ; à la corbeille ou absorbé, il n'est pas arrivé ; terminé, il le reste |
 | `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |
 | `account_parcours_step_positif` | `account_parcours` | vérification : l'écran où l'on s'est arrêté dans un parcours ne se compte pas en négatif |
 
