@@ -319,23 +319,26 @@ de temps en temps.
 
 ## Cas Y — Il connecte sa boîte e-mail
 
-Il vient d'installer Relvo. Depuis la fiche d'une activité, dans Paramètres, il relie sa boîte e-mail chez son fournisseur,
-et revient dans l'application.
+Il vient de créer son activité. Relvo lui propose la suite : relier sa boîte e-mail — le même
+geste l'attend sur la fiche d'une activité, dans Paramètres.
 
-**Ce que voit l'utilisateur.** Relvo lui parle, dans l'échange : « Je lis votre courrier des
-dernières semaines. » Une carte s'y met à jour — messages trouvés, messages lus, sujets
-ouvertes. Pendant ce temps, Relvo lui explique en deux phrases ce
-qu'il appelle un sujet. Les premiers sujets apparaissent sous la carte, comme partout ailleurs.
-Quand plusieurs sujets se ressemblent, Relvo propose des dossiers à cocher, tirés de son
-courrier. Il répond, ou il passe. À la fin,
-Relvo dit ce qu'il a lu, ouvert et mis en sourdine, et lui propose d'entrer.
+**Ce que voit l'utilisateur.** D'abord ce que Relvo fera de sa boîte : lire, relever ce qu'il y
+a à faire, préparer des réponses qui ne partent pas seules. Puis les écrans que son fournisseur
+va lui présenter, un par un, en vraies captures, le bouton à toucher désigné sur chacune —
+l'avertissement qu'il faut passer, les cases qu'il faut toutes cocher. Sur le dernier, il part
+chez son fournisseur, et revient dans l'application. « contact@ est reliée. » Relvo lui demande
+quelles activités elle sert : la sienne est déjà cochée. Puis « Je lis contact@. » : une carte
+se met à jour — ce qui est lu, les sujets ouverts —, et ses premières tâches apparaissent
+dessous, comme partout ailleurs. Quand plusieurs sujets se ressemblent, Relvo propose des
+dossiers à cocher, tirés de son courrier. Il répond, ou il passe.
 
 **Ce qui pourrait le surprendre.** Relvo n'a pas fini quand lui a fini : une ligne discrète le
 dit, l'application est déjà utilisable, et les sujets continuent d'arriver. Ou bien Relvo n'a
 encore rien trouvé, parce que le fournisseur livre le courrier à son rythme : il le dit, et
-n'insiste pas. Rien ne l'a empêché d'entrer, à aucun moment ; s'il ferme l'application au milieu,
-Relvo reprend l'échange où il en était. Le même échange, plus court, revient quand il connecte un
-autre canal.
+n'insiste pas. Ou bien il a oublié une case chez son fournisseur : Relvo le lui dit — « Il
+manque une case. » —, lui rappelle laquelle, et il réessaie. Rien ne l'a empêché d'entrer, à
+aucun moment ; s'il ferme l'application au milieu, il reprend où il en était. Le même parcours
+revient quand il relie une autre boîte.
 
 ---
 

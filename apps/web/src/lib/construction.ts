@@ -1,6 +1,7 @@
 import { ACTIVITES } from "@/lib/activites";
 import { quandLeDernierMessage } from "@/lib/contacts";
-import { ACTIVITE, adresseDuParcours } from "@/lib/parcours";
+import { ACTIVITE, BOITE, adresseDuParcours } from "@/lib/parcours";
+import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) — ses règles, pures : où
@@ -328,16 +329,19 @@ export function direDeWhatsApp(
   };
 }
 
-/** Relier une boîte e-mail : ce que la feuille dit avant de partir chez Google. */
-export const RELIER_UNE_BOITE = {
-  geste: "Relier une boîte e-mail",
-  titre: "Relier une boîte e-mail",
-  phrase:
-    "Relvo lit les boîtes gérées par Google : une adresse Gmail, ou votre adresse professionnelle si vous la consultez dans Gmail.",
-  detail:
-    "Google vous demandera d’autoriser Relvo à lire vos e-mails et à répondre depuis votre adresse. Rien d’autre.",
-  bouton: "Continuer avec Google",
-} as const;
+/**
+ * « Relier une boîte e-mail », depuis la fiche d'une activité : le geste lance
+ * le parcours (M46.5), qui dit ce que Google demandera avant d'y partir, puis
+ * ramène à la fiche. La boîte reliée de là sert cette activité.
+ */
+export const RELIER_UNE_BOITE = { geste: "Relier une boîte e-mail" } as const;
+
+export function relierUneBoiteDepuis(activityId: string): string {
+  return adresseDUneAutreBoite(
+    adresseDuParcours(BOITE.cle, ficheDeLActivite(activityId)),
+    { activite: activityId },
+  );
+}
 
 /** Dix boîtes sont reliées : il n'y a plus de place. */
 export const PLUS_DE_PLACE =

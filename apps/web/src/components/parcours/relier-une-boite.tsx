@@ -1,0 +1,289 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import {
+  type ActiviteAServir,
+  ActivitesServies,
+  CaptureDeGoogle,
+  CarteDEchec,
+  CeQueRelvoFera,
+} from "@/components/parcours/boite-ecrans";
+import { LectureDeLaBoite } from "@/components/parcours/boite-lecture";
+import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
+import {
+  type CarteVivanteData,
+  phraseLecture,
+} from "@/components/shared/carte-vivante";
+import { PollRefresh } from "@/components/shared/poll-refresh";
+import type { TaskItemData } from "@/components/subject/task-item";
+import { useParcours } from "@/hooks/use-parcours";
+import { adresseDuParcours, type Parcours } from "@/lib/parcours";
+import {
+  type BrouillonDeBoite,
+  CAPTURES_DE_GOOGLE,
+  type EchecDeLaBoite,
+  ECRANS_DE_LA_BOITE,
+  MOTS_DE_LA_BOITE as MOTS,
+  rangDeLEcranDeBoite,
+  titreDeLaBoiteReliee,
+  titreDeLaLecture,
+} from "@/lib/parcours-boite";
+import { servirLesActivitesAction } from "@/server/actions/activites";
+import { partirChezGoogleAction } from "@/server/actions/parcours";
+
+// « RELIER UNE BOÎTE E-MAIL » (M46.5, planches `B-Email-*`) — ce que Relvo
+// fera, puis les quatre écrans de Google montrés AVANT d'y aller, sur de
+// vraies captures où le geste est désigné : c'est là qu'on se perd. Le
+// cinquième écran part chez Google ; on en revient sur le sixième — quelles
+// activités la boîte sert —, puis on la regarde lire.
+//
+// Revenu sans les deux autorisations, le parcours le dit à la place du
+// cinquième écran : « Il manque une case ».
+
+/** La boîte que ce passage a reliée, vue du serveur. */
+export type BoiteReliee = {
+  id: string;
+  /** « contact@ » */
+  courte: string;
+  /** Les activités cochées au départ. */
+  cochees: string[];
+  lecture: CarteVivanteData;
+  taches: TaskItemData[];
+};
+
+export function RelierUneBoite({
+  parcours,
+  depart,
+  brouillon,
+  retour,
+  activite,
+  echec: echecAuRetour,
+  boite,
+  activites,
+  suivant,
+}: {
+  parcours: Parcours;
+  depart: number;
+  brouillon: BrouillonDeBoite;
+  retour: string;
+  /** L'activité d'où le parcours est lancé : la boîte la servira. */
+  activite: string | null;
+  /** Le retour de Google en échec, s'il vient d'avoir lieu. */
+  echec: EchecDeLaBoite | null;
+  /** La boîte reliée ; null tant qu'on n'est pas revenu de Google. */
+  boite: BoiteReliee | null;
+  activites: readonly ActiviteAServir[];
+  suivant: Parcours | null;
+}) {
+  const p = useParcours<BrouillonDeBoite>({
+    parcours,
+    depart,
+    brouillon,
+    retour,
+  });
+  const [echec, setEchec] = useState(echecAuRetour);
+  const [cochees, setCochees] = useState(() => new Set(boite?.cochees ?? []));
+  const [enRoute, partir] = useTransition();
+
+  const ecran = ECRANS_DE_LA_BOITE[p.ecran] ?? "presentation";
+  const commun = {
+    parcours,
+    courant: p.ecran,
+    onRetour: p.precedent,
+    onQuitter: p.quitter,
+  };
+
+  /** Chez Google. La page s'en va : le bouton attend jusque-là. */
+  function chezGoogle() {
+    partir(async () => {
+      const r = await partirChezGoogleAction({ activite, retour });
+      if (!r.ok) {
+        toast.error(r.message);
+        return;
+      }
+      window.location.assign(r.data.url);
+    });
+  }
+
+  /** Vers un écran des captures, l'échec oublié. */
+  function revoir(vers: number) {
+    setEchec(null);
+    p.aller(vers);
+  }
+
+  if (echec) {
+    return (
+      <EcranDeParcours
+        {...commun}
+        courant={rangDeLEcranDeBoite("cases")}
+        onRetour={() => revoir(rangDeLEcranDeBoite("continuer"))}
+        titre={echec.titre}
+        action={{
+          mot: MOTS.echec.reessayer,
+          enCours: enRoute,
+          onClick: chezGoogle,
+        }}
+        second={{
+          mot: MOTS.echec.revoir,
+          onClick: () => revoir(rangDeLEcranDeBoite("adresse")),
+        }}
+      >
+        <CarteDEchec echec={echec} />
+      </EcranDeParcours>
+    );
+  }
+
+  switch (ecran) {
+    case "presentation":
+      return (
+        <EcranDeParcours
+          {...commun}
+          titre={MOTS.presentation.titre}
+          texte={MOTS.presentation.texte}
+          action={{
+            mot: MOTS.presentation.action,
+            onClick: () => p.suivant(),
+          }}
+        >
+          <CeQueRelvoFera />
+        </EcranDeParcours>
+      );
+
+    case "adresse":
+    case "avertissement":
+    case "continuer":
+      return (
+        <EcranDeParcours
+          {...commun}
+          dessin={<CaptureDeGoogle ecran={ecran} />}
+          titre={CAPTURES_DE_GOOGLE[ecran].titre}
+          texte={
+            ecran === "avertissement" ? (
+              <>
+                Il le fait pour toute application qu’il n’a pas encore validée.
+                Touchez <b>Accéder à Relvo (non sécurisée)</b>.
+              </>
+            ) : (
+              MOTS[ecran]
+            )
+          }
+          action={{ mot: "Continuer", onClick: () => p.suivant() }}
+        />
+      );
+
+    case "cases":
+      return (
+        <EcranDeParcours
+          {...commun}
+          dessin={<CaptureDeGoogle ecran="cases" />}
+          titre={CAPTURES_DE_GOOGLE.cases.titre}
+          texte={
+            <>
+              Lire vos e-mails et y répondre : il me faut les deux. Puis{" "}
+              <b>Continuer</b>, en bas de la page de Google.
+            </>
+          }
+          action={{ mot: MOTS.partir, enCours: enRoute, onClick: chezGoogle }}
+        />
+      );
+
+    case "activites": {
+      if (!boite) return null;
+      const servir = () =>
+        partir(async () => {
+          const r = await servirLesActivitesAction(boite.id, [...cochees]);
+          if (!r.ok) {
+            toast.error(r.message);
+            return;
+          }
+          p.suivant();
+        });
+      return (
+        <EcranDeParcours
+          {...commun}
+          // Reliée : on ne retourne pas chez Google, la croix quitte.
+          onRetour={undefined}
+          titre={titreDeLaBoiteReliee(boite.courte)}
+          texte={MOTS.activites.texte}
+          action={{
+            mot: "Continuer",
+            // Une boîte qui ne sert rien ne range rien d'elle-même.
+            eteint: cochees.size === 0,
+            enCours: enRoute,
+            onClick: servir,
+          }}
+        >
+          <ActivitesServies
+            activites={activites}
+            cochees={cochees}
+            onBascule={(id, sert) =>
+              setCochees((avant) => {
+                const apres = new Set(avant);
+                if (sert) apres.add(id);
+                else apres.delete(id);
+                return apres;
+              })
+            }
+          />
+        </EcranDeParcours>
+      );
+    }
+
+    default: {
+      if (!boite) return null;
+      const tourne =
+        boite.lecture.status === "pending" ||
+        boite.lecture.status === "running";
+      return (
+        <EcranDeParcours
+          {...commun}
+          // La boîte lit : il n'y a plus rien à reprendre, la croix termine.
+          onRetour={undefined}
+          onQuitter={() => p.terminer()}
+          titre={titreDeLaLecture(boite.courte, tourne)}
+          texte={
+            tourne
+              ? MOTS.lecture.texte
+              : phraseLecture({ ...boite.lecture, channelName: null })
+          }
+          suite={
+            suivant ? (
+              <ParcoursSuivant
+                parcours={suivant}
+                annonce={tourne ? MOTS.lecture.pendant : undefined}
+              />
+            ) : undefined
+          }
+          action={
+            suivant
+              ? {
+                  mot: "Continuer",
+                  enCours: p.enCours,
+                  onClick: () =>
+                    p.terminer(adresseDuParcours(suivant.cle, retour)),
+                }
+              : {
+                  mot: MOTS.lecture.accueil,
+                  enCours: p.enCours,
+                  onClick: () => p.terminer("/"),
+                }
+          }
+          second={
+            suivant
+              ? {
+                  mot: MOTS.lecture.accueil,
+                  enCours: p.enCours,
+                  onClick: () => p.terminer("/"),
+                }
+              : undefined
+          }
+        >
+          <LectureDeLaBoite lecture={boite.lecture} taches={boite.taches} />
+          {/* Les chiffres montent tant qu'il lit. */}
+          {tourne ? <PollRefresh intervalMs={5_000} /> : null}
+        </EcranDeParcours>
+      );
+    }
+  }
+}

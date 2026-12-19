@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
+import { buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
   type BoiteMontree,
@@ -15,8 +15,11 @@ import {
 } from "@/components/activites/feuille-whatsapp";
 import { Chevron } from "@/components/parametres/icones";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
-import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
-import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import {
+  LigneAjouter,
+  LigneAjouterContenu,
+  ligneAjouterClasses,
+} from "@/components/shared/ligne-ajouter";
 import {
   ChatTrait,
   EnvelopeTrait,
@@ -32,13 +35,11 @@ import {
   MOT_DES_MESSAGERIES,
   PLUS_DE_PLACE,
   RELIER_UNE_BOITE,
+  relierUneBoiteDepuis,
   SANS_MESSAGERIE,
 } from "@/lib/construction";
 import { cn } from "@/lib/utils";
-import {
-  relierUneBoiteAction,
-  relierWhatsAppAction,
-} from "@/server/actions/activites";
+import { relierWhatsAppAction } from "@/server/actions/activites";
 
 // LES MESSAGERIES D'UNE ACTIVITÉ (M45.3, planche `A-Fiche-Messageries`) — ce
 // qui relie une activité : une ligne de verre par boîte
@@ -96,7 +97,6 @@ export function Messageries({
   /** L'instant de la lecture : les dates se disent par rapport à lui. */
   maintenant: Date;
 }) {
-  const [feuille, setFeuille] = useState(false);
   // La boîte qu'on a ouverte reste nommée pendant que sa feuille se ferme.
   const [choisie, setChoisie] = useState<string | null>(null);
   const [ouverte, setOuverte] = useState(false);
@@ -132,10 +132,15 @@ export function Messageries({
             </p>
           </div>
           {peutRelierUneBoite ? (
-            <Button onClick={() => setFeuille(true)}>
+            // Un lien vers un parcours ne se précharge pas : l'ouvrir le note.
+            <Link
+              href={relierUneBoiteDepuis(activityId)}
+              prefetch={false}
+              className={buttonVariants()}
+            >
               <EnvelopeTrait className="size-5" />
               {RELIER_UNE_BOITE.geste}
-            </Button>
+            </Link>
           ) : (
             <p className="text-[13px] leading-[19px] text-encre">
               {PLUS_DE_PLACE}
@@ -210,20 +215,19 @@ export function Messageries({
       </ul>
       {/* Sans messagerie, le geste est déjà dans la carte. */}
       {aRelier ? null : peutRelierUneBoite ? (
-        <LigneAjouter className="mt-3" onClick={() => setFeuille(true)}>
-          {RELIER_UNE_BOITE.geste}
-        </LigneAjouter>
+        <Link
+          href={relierUneBoiteDepuis(activityId)}
+          prefetch={false}
+          className={cn(ligneAjouterClasses, "mt-3")}
+        >
+          <LigneAjouterContenu>{RELIER_UNE_BOITE.geste}</LigneAjouterContenu>
+        </Link>
       ) : (
         <p className="mt-3 px-1 text-[13px] leading-[19px] text-secondaire">
           {PLUS_DE_PLACE}
         </p>
       )}
       {whatsapp ? null : <RelierWhatsApp activityId={activityId} />}
-      <RelierUneBoite
-        open={feuille}
-        onOpenChange={setFeuille}
-        activityId={activityId}
-      />
       {whatsapp ? (
         <FeuilleWhatsApp
           activityId={activityId}
@@ -268,54 +272,5 @@ function RelierWhatsApp({ activityId }: { activityId: string }) {
     >
       {FEUILLE_DE_WHATSAPP.relier}
     </LigneAjouter>
-  );
-}
-
-/**
- * La feuille qui précède Google : ce que Relvo lira, ce que Google demandera.
- * La boîte reliée d'ici sert l'activité de la fiche.
- */
-export function RelierUneBoite({
-  open,
-  onOpenChange,
-  activityId,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  activityId: string;
-}) {
-  const [enCours, depart] = useTransition();
-  function relier() {
-    depart(async () => {
-      const r = await relierUneBoiteAction(activityId);
-      if (r.ok) {
-        window.location.href = r.data.url;
-        return;
-      }
-      onOpenChange(false);
-      toast.error(r.message);
-    });
-  }
-  return (
-    <Sheet open={open} onOpenChange={(o) => !enCours && onOpenChange(o)}>
-      <SheetContent side="bottom" showCloseButton={false}>
-        <SheetDescription className="sr-only">
-          {RELIER_UNE_BOITE.detail}
-        </SheetDescription>
-        <div className="flex flex-col gap-3.5">
-          <TeteDeFeuille titre={RELIER_UNE_BOITE.titre} />
-          <p className="text-[15px] leading-[22px] text-encre-feuille">
-            {RELIER_UNE_BOITE.phrase}
-          </p>
-          <p className="text-[13px] leading-[19px] text-secondaire">
-            {RELIER_UNE_BOITE.detail}
-          </p>
-          <Button disabled={enCours} onClick={relier}>
-            <EnvelopeTrait className="size-5" />
-            {enCours ? "Ouverture…" : RELIER_UNE_BOITE.bouton}
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
   );
 }

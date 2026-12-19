@@ -9,15 +9,29 @@ import {
 } from "@relvo/db";
 import { CreerUneActivite } from "@/components/parcours/creer-une-activite";
 import { Decouvrir } from "@/components/parcours/decouvrir";
+import { RelierUneBoite } from "@/components/parcours/relier-une-boite";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
-import { ACTIVITE, type Parcours, parcoursSuivant } from "@/lib/parcours";
+import {
+  ACTIVITE,
+  BOITE,
+  type Parcours,
+  parcoursSuivant,
+  retourSur,
+} from "@/lib/parcours";
 import {
   couleurProposee,
   ecranDeReprise,
   lireLeBrouillon,
 } from "@/lib/parcours-activite";
+import {
+  echecDeLaBoite,
+  lireLeBrouillonDeBoite,
+  repriseDeLaBoite,
+} from "@/lib/parcours-boite";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
+import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
+import { boiteDuParcours } from "@/server/parcours-boite";
 
 // LES ÉCRANS DE CHAQUE PARCOURS, par clé (M46.10) : un composant serveur qui
 // lit ce dont le parcours a besoin et rend ses écrans. Écrire un nouveau
@@ -45,9 +59,10 @@ const decouvrir: EcransDeParcours = async ({
   depart,
   retour,
 }) => {
-  const [etats, activites] = await Promise.all([
+  const [etats, activites, relie] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
+    messageriesReliees(db),
   ]);
   return (
     <Decouvrir
@@ -58,13 +73,12 @@ const decouvrir: EcransDeParcours = async ({
       ))}
       depart={depart}
       retour={retour}
-      // Un compte qui a déjà une activité n'a pas à en créer une pour commencer.
-      suivant={parcoursSuivant(
-        parcours.cle,
-        etats,
-        undefined,
-        activites.length > 0 ? [ACTIVITE.cle] : [],
-      )}
+      // Un compte qui a déjà une activité n'a pas à en créer une pour
+      // commencer ; ni à relier une boîte, s'il en a une.
+      suivant={parcoursSuivant(parcours.cle, etats, undefined, [
+        ...(activites.length > 0 ? [ACTIVITE.cle] : []),
+        ...(relie.boites.length > 0 ? [BOITE.cle] : []),
+      ])}
     />
   );
 };
@@ -119,6 +133,85 @@ const activite: EcransDeParcours = async ({
           Date.now() - APERCU.joursOuvert * 86_400_000,
         ).toISOString(),
       }}
+      // Un compte qui a déjà une boîte n'a pas à en relier une pour continuer.
+      suivant={parcoursSuivant(
+        parcours.cle,
+        etats,
+        undefined,
+        relie.boites.length > 0 ? [BOITE.cle] : [],
+      )}
+    />
+  );
+};
+
+const dit = (v: string | string[] | undefined) =>
+  typeof v === "string" && v ? v : null;
+
+/**
+ * « Relier une boîte e-mail » (M46.5). L'adresse dit d'où l'on vient — de
+ * Google (`?connected=1`, `?erreur=<motif>`), de la fiche d'une activité
+ * (`?activite=`), d'une adresse notée (`?adresse=`) — ; le compte garde le
+ * reste : la boîte que ce passage reliait, et où ramène sa croix.
+ */
+const boite: EcransDeParcours = async ({
+  parcours,
+  db,
+  depart,
+  brouillon,
+  retour,
+  query,
+}) => {
+  const [etats, activites] = await Promise.all([
+    etatsDesParcours(db),
+    listActivities(db),
+  ]);
+  const garde = lireLeBrouillonDeBoite(brouillon);
+  const reliee = await boiteDuParcours(db, {
+    channelId: garde.channelId,
+    voulue: garde.activite,
+    activites,
+  });
+  const erreur = dit(query.erreur);
+  const voulue = dit(query.activite);
+  const reprise = repriseDeLaBoite({
+    etape: depart,
+    brouillon: garde,
+    reliee: reliee != null,
+    aDesActivites: activites.length > 0,
+    deGoogle: dit(query.connected) != null || erreur != null,
+    pourUneAutre:
+      voulue != null ||
+      dit(query.adresse) != null ||
+      dit(query.nouvelle) != null,
+  });
+  // Un passage neuf oublie la boîte du précédent.
+  const laBoite = reprise.brouillon.channelId ? reliee : null;
+  return (
+    <RelierUneBoite
+      // Une autre boîte, un autre retour de Google : l'écran repart de ce que
+      // le serveur en dit. La même boîte qui lit garde l'écran qu'on regarde.
+      key={`${laBoite?.id ?? ""}:${erreur ?? ""}`}
+      parcours={parcours}
+      depart={reprise.ecran}
+      brouillon={reprise.brouillon}
+      // L'adresse du retour de Google ne dit plus d'où l'on était parti.
+      retour={dit(query.retour) ? retour : retourSur(reprise.brouillon.retour)}
+      activite={
+        activites.some((a) => a.id === voulue)
+          ? voulue
+          : reprise.brouillon.activite
+      }
+      echec={
+        erreur && estUnMotifDeRetour(erreur) && !laBoite
+          ? echecDeLaBoite(erreur, MOTIFS_DE_RETOUR[erreur])
+          : null
+      }
+      boite={laBoite}
+      activites={activites.map((a) => ({
+        id: a.id,
+        name: a.name,
+        color: a.color,
+      }))}
       suivant={parcoursSuivant(parcours.cle, etats)}
     />
   );
@@ -127,4 +220,5 @@ const activite: EcransDeParcours = async ({
 export const ECRANS_DES_PARCOURS: Record<string, EcransDeParcours> = {
   decouvrir,
   activite,
+  boite,
 };

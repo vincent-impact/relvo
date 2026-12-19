@@ -13,7 +13,8 @@ import {
 } from "@/components/parcours/activite-ecrans";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import { useParcours } from "@/hooks/use-parcours";
-import { adresseDuParcours, type Parcours } from "@/lib/parcours";
+import { adresseDuParcours, BOITE, type Parcours } from "@/lib/parcours";
+import { adresseDUneAutreBoite, relierLAdresse } from "@/lib/parcours-boite";
 import {
   activiteACreer,
   bilanDeLActivite,
@@ -298,6 +299,19 @@ export function CreerUneActivite({
       // Elle est créée : plus de retour en arrière, la croix termine.
       const creee = b.creee;
       const fin = (vers?: string) => p.terminer(vers);
+      // Une adresse qu'elle a notée et qui n'est pas reliée : c'est la suite,
+      // même pour un compte qui a déjà relié d'autres boîtes.
+      const aRelier =
+        creee?.notees.find((n) => n.type === "email")?.value ?? null;
+      const suite = aRelier ? BOITE : suivant;
+      const versLaSuite = !suite
+        ? undefined
+        : suite.cle === BOITE.cle && creee
+          ? adresseDUneAutreBoite(adresseDuParcours(BOITE.cle, retour), {
+              activite: creee.id,
+              adresse: aRelier,
+            })
+          : adresseDuParcours(suite.cle, retour);
       return (
         <EcranDeParcours
           parcours={parcours}
@@ -305,15 +319,18 @@ export function CreerUneActivite({
           onQuitter={() => fin()}
           titre={titreDeLaFin(creee?.nom ?? b.nom)}
           suite={
-            suivant ? (
-              <ParcoursSuivant parcours={suivant} annonce="La suite" />
+            suite ? (
+              <ParcoursSuivant
+                parcours={suite}
+                annonce="La suite"
+                nom={aRelier ? relierLAdresse(aRelier) : undefined}
+              />
             ) : undefined
           }
           action={{
-            mot: suivant ? MOTS.prete.suite : MOTS.prete.terminer,
+            mot: suite ? MOTS.prete.suite : MOTS.prete.terminer,
             enCours: p.enCours,
-            onClick: () =>
-              fin(suivant ? adresseDuParcours(suivant.cle, retour) : undefined),
+            onClick: () => fin(versLaSuite),
           }}
           second={{
             mot: MOTS.prete.autre,

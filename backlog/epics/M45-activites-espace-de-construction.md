@@ -52,8 +52,8 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   introuvable.
 - **Le dock reste** sous la fiche d'une activité, comme sous les autres écrans ouverts depuis
   Paramètres : les spécifications ne le retirent que d'une conversation et des parcours (§3).
-- **« Relier une boîte e-mail »** ouvre la feuille d'aujourd'hui, dans le rendu des feuilles :
-  le parcours qui l'entoure est M46.5.
+- **« Relier une boîte e-mail »** lance le parcours du même nom depuis M46.5 : la feuille
+  posée par M45.3 est retirée.
 - **Renommer un dossier, changer son icône, le supprimer** n'ont pas de planche (M45.7) : le
   domaine sait le faire (`updateFolderInActivity`, `deleteFolderInActivity`) et l'échange avec
   Relvo aussi, mais aucun écran de l'espace de construction ne le propose. À trancher avec le

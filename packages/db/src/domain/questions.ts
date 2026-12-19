@@ -15,7 +15,6 @@ import {
   listFolderProposals,
 } from "./folders";
 import { createNote } from "./knowledge";
-import { MAX_EMAIL_CHANNELS } from "./channels";
 
 // Domaine QUESTIONS DE RELVO (M18.9, livré par M10 — 02 RelvoQuestion, 05
 // §11.12) : l'objet par lequel Relvo parle en premier. Une question porte une
@@ -208,12 +207,6 @@ async function appliquerDestination(
   data: z.infer<typeof answerQuestionSchema>,
   origine?: Origine,
 ): Promise<QuestionOutcome> {
-  if (estUneEtapeBoite(q.originStep)) {
-    // La boîte se connecte par la page du fournisseur, et c'est la connexion
-    // qui ferme l'étape (`resolveMailboxStep`) ; une réponse directe — « non,
-    // c'est tout » — est notée.
-    return { kind: "noted" };
-  }
   if (canalDeLEtapeDeMigration(q.originStep)) {
     // La migration d'une boîte (M24.9) se fait par le consentement Google, et
     // c'est la bascule qui ferme la question (`migrateChannelToGmail`).
@@ -414,8 +407,6 @@ export type OpenQuestion = {
   text: string;
   proposedAnswers: ProposedAnswer[];
   originStep: string | null;
-  /** La boîte à lire : chaque réponse ouvre la page de connexion du fournisseur. */
-  connecteBoite: boolean;
   /** La boîte à passer au relais Gmail (M24.9) : la réponse rouvre le consentement sur ce canal. */
   migreBoite: string | null;
   /** La fiche concernée, pour la nommer dans l'échange. */
@@ -443,13 +434,10 @@ export async function listOpenQuestions(
       folder: { select: { name: true } },
     },
   });
-  const rang = (step: string | null) => {
-    // La migration d'une boîte (M24.9) passe devant tout : elle a été poussée
-    // au dirigeant, c'est pour elle qu'il ouvre l'échange.
-    if (canalDeLEtapeDeMigration(step)) return -1;
-    const i = SCRIPT_PRISE_EN_MAIN.findIndex((e) => e.step === step);
-    return i === -1 ? SCRIPT_PRISE_EN_MAIN.length : i;
-  };
+  // La migration d'une boîte (M24.9) passe devant tout : elle a été poussée
+  // au dirigeant, c'est pour elle qu'il ouvre l'échange.
+  const rang = (step: string | null) =>
+    canalDeLEtapeDeMigration(step) ? -1 : 0;
   rows.sort(
     (a, b) =>
       rang(a.originStep) - rang(b.originStep) ||
@@ -458,20 +446,9 @@ export async function listOpenQuestions(
   return rows.slice(0, opts.limit ?? 5).map((r) => ({
     id: r.id,
     scope: r.scope,
-    // Les étapes de la boîte se lisent VIVANTES — leur texte et leurs
-    // propositions sont ceux du script d'aujourd'hui, jamais ceux enregistrés
-    // quand l'étape a été posée : une boîte proposée avant la décision
-    // « l'e-mail, c'est Gmail » (M24) ne se propose plus.
-    text:
-      r.originStep && estUneEtapeBoite(r.originStep)
-        ? texteDeLEtape(r.originStep, r.text)
-        : r.text,
-    proposedAnswers:
-      r.originStep && estUneEtapeBoite(r.originStep)
-        ? propositionsDeLEtape(r.originStep, r.proposedAnswers)
-        : readProposedAnswers(r.proposedAnswers),
+    text: r.text,
+    proposedAnswers: readProposedAnswers(r.proposedAnswers),
     originStep: r.originStep,
-    connecteBoite: estUneEtapeBoite(r.originStep),
     migreBoite: canalDeLEtapeDeMigration(r.originStep),
     about: r.subject
       ? { kind: "subject", label: r.subject.title }
@@ -489,81 +466,24 @@ export async function listOpenQuestions(
   }));
 }
 
-/** Le texte fixe d'une étape du script ; le texte enregistré quand l'étape se calcule depuis le compte. */
-function texteDeLEtape(step: string, enregistre: string): string {
-  const etape = SCRIPT_PRISE_EN_MAIN.find((e) => e.step === step);
-  return typeof etape?.text === "string" ? etape.text : enregistre;
-}
-
-/** Les propositions fixes d'une étape ; celles enregistrées quand elles se calculent. */
-function propositionsDeLEtape(
-  step: string,
-  enregistrees: unknown,
-): ProposedAnswer[] {
-  const etape = SCRIPT_PRISE_EN_MAIN.find((e) => e.step === step);
-  return Array.isArray(etape?.proposedAnswers)
-    ? [...etape.proposedAnswers]
-    : readProposedAnswers(enregistrees);
-}
-
-export function estUneEtapeBoite(step: string | null): boolean {
-  return step != null && (ETAPES_BOITE as readonly string[]).includes(step);
-}
-
 export function countOpenQuestions(db: TenantDb): Promise<number> {
   return db.relvoQuestion.count({ where: { status: QuestionStatus.open } });
 }
 
 // ─────────────────────────────────────────────────────────────
-// Le script de la prise en main (M10.16, 05 §11.11) — ses étapes en texte fixe
+// Les étapes — ce qui a fait naître une question, hors d'un sujet
 // ─────────────────────────────────────────────────────────────
 
 export const CLE_AUTRE = "autre";
-/**
- * La boîte que la dernière étape propose : UNE, Gmail — l'e-mail entre dans
- * Relvo par le relais Gmail, et par lui seul (M24, `ecarts`, « L'e-mail, c'est
- * Gmail »). L'indication lève le doute d'une adresse pro, qui n'a rien de
- * google dans son nom et se lit pourtant dans Gmail. Proposée VIVANTE par
- * `listOpenQuestions`, jamais relue de la question enregistrée : une étape
- * posée avant la décision ne propose plus ce qui n'existe plus.
- */
-export const BOITES_PROPOSEES = [
-  {
-    key: "gmail",
-    label: "Relier ma boîte Gmail",
-    hint: "Une adresse pro lue dans Gmail aussi",
-  },
-] as const satisfies readonly ProposedAnswer[];
-
-/**
- * « Une autre boîte ? » (M24.8) : posée après la première, une fois. Les
- * dirigeants ont souvent une boîte par activité — un magasin, un chantier.
- */
-export const AUTRE_BOITE_PROPOSEE = [
-  {
-    key: "gmail",
-    label: "Relier une autre boîte Gmail",
-    hint: "Une adresse pro lue dans Gmail aussi",
-  },
-  { key: "non", label: "Non, c'est tout pour l'instant" },
-] as const satisfies readonly ProposedAnswer[];
-
-/** Les étapes dont une réponse ouvre le consentement de la boîte, et que la connexion ferme. */
-export const ETAPES_BOITE = [
-  "prise-en-main/premiere-boite",
-  "prise-en-main/autre-boite",
-] as const;
-/** La clé qui, dans ces étapes, ouvre la page du fournisseur. */
-export const CLE_RELIER_BOITE = "gmail";
 
 /**
  * La MIGRATION d'une boîte de l'agrégateur vers le relais Gmail (M24.9,
  * `migration-gmail.ts`) : une question par canal, hors script, dont l'étape
- * porte l'identifiant du canal ; la même clé que les étapes de boîte ouvre le
- * consentement Google — sur ce canal, pas sur un nouveau.
+ * porte l'identifiant du canal ; sa clé ouvre le consentement Google — sur ce
+ * canal, pas sur un nouveau.
  */
 export const ETAPE_MIGRATION_GMAIL = "migration-gmail";
-export const CLE_MIGRER_BOITE = CLE_RELIER_BOITE;
+export const CLE_MIGRER_BOITE = "gmail";
 
 export function etapeDeMigration(channelId: string): string {
   return `${ETAPE_MIGRATION_GMAIL}/${channelId}`;
@@ -585,154 +505,20 @@ export const CLE_VOIR_IGNOREES = "voir";
 
 export const ETAPES = {
   /**
-   * Ces trois-là NE SE POSENT PLUS (M46.4) : le parcours « Créer une activité »
-   * demande le métier et propose les dossiers. Elles nomment ce que des
-   * comptes ont répondu avant lui, et que leur historique montre encore.
+   * LA PRISE EN MAIN ÉTAIT UN SCRIPT (M13.2) ; ce sont des parcours (M46.4,
+   * M46.5) : « Créer une activité » demande le métier et propose les dossiers,
+   * « Relier une boîte e-mail » confie la boîte. Ces cinq étapes NE SE POSENT
+   * PLUS ; elles nomment ce que des comptes ont répondu avant, et que leur
+   * historique montre encore.
    */
   secteurs: "prise-en-main/secteurs",
   domainesTypiques: "prise-en-main/domaines-typiques",
   premiereInstruction: "prise-en-main/premiere-instruction",
-  /** La boîte à lire : se ferme à la connexion, pas par une réponse. */
   premiereBoite: "prise-en-main/premiere-boite",
-  /** « Une autre boîte ? », après la première (M24.8) ; « non » répond, la connexion ferme. */
   autreBoite: "prise-en-main/autre-boite",
   /** Préfixe : l'étape porte l'identifiant du rattrapage — une par lecture. */
   finDeLecture: "prise-en-main/fin-de-lecture",
 } as const;
-
-export type CompteScript = {
-  /** Les boîtes e-mail connectées au moins une fois chez le fournisseur. */
-  boitesEmail: number;
-};
-
-export type EtapeScript = {
-  step: (typeof ETAPES)[keyof typeof ETAPES];
-  /** Le texte, fixe ou calculé depuis le compte (« un autre métier » n'a pas « votre métier »). */
-  text: string | ((compte: CompteScript) => string);
-  /** Les réponses, fixes ou calculées depuis le compte (les domaines typiques des secteurs). */
-  proposedAnswers:
-    | ProposedAnswer[]
-    | ((compte: CompteScript) => ProposedAnswer[]);
-  /** L'étape ne se pose que si elle a encore quelque chose à apprendre. */
-  applicable: (compte: CompteScript) => boolean;
-};
-
-/**
- * Les étapes du script, dans l'ordre, dans la voix de Relvo — aucun appel au
- * modèle pour les mener (05 §11.11). Chaque réponse a sa destination dans
- * `appliquerDestination`. Peu nombreuses, jamais bloquantes.
- */
-export const SCRIPT_PRISE_EN_MAIN: readonly EtapeScript[] = [
-  {
-    // Relvo se configure par ses parcours ; la boîte se confie ici. La
-    // réponse ouvre la page de connexion du fournisseur ; l'étape se ferme à
-    // la connexion (`resolveMailboxStep`), pas au clic — revenir en arrière la
-    // laisse ouverte, et elle se repose.
-    step: ETAPES.premiereBoite,
-    text: "Maintenant, confiez-moi la boîte où arrivent vos fournisseurs et vos clients — une boîte lue dans Gmail, même avec votre adresse pro : je lis le courrier des deux dernières semaines et j'ouvre vos premiers sujets.",
-    proposedAnswers: [...BOITES_PROPOSEES],
-    applicable: (c) => c.boitesEmail === 0,
-  },
-  {
-    // Après la première boîte, une fois : le même geste, et « non » répond.
-    step: ETAPES.autreBoite,
-    text: "Une autre boîte à me confier ? Beaucoup de dirigeants en ont une par activité — un magasin, un chantier, une marque. Je la lirai de la même façon.",
-    proposedAnswers: [...AUTRE_BOITE_PROPOSEE],
-    applicable: (c) => c.boitesEmail >= 1 && c.boitesEmail < MAX_EMAIL_CHANNELS,
-  },
-];
-
-/**
- * Pose les étapes du script qui restent à poser — idempotent : une étape déjà
- * posée, répondue ou écartée ne revient pas, une étape sans rien à apprendre
- * ne se pose pas. Appelé à l'ouverture de l'échange ; le même script rejoue,
- * plus court, à chaque connexion d'un canal (05 §11.11).
- */
-export async function ensureOnboardingQuestions(
-  db: TenantDb,
-  accountId: string,
-): Promise<number> {
-  const [account, deja, boitesEmail] = await Promise.all([
-    db.account.findUnique({ where: { id: accountId }, select: { id: true } }),
-    db.relvoQuestion.findMany({
-      where: { originStep: { not: null } },
-      select: { originStep: true },
-    }),
-    // Les boîtes e-mail qui comptent : connectées chez le fournisseur, ou sans
-    // configuration (le jeu de démonstration) — jamais un orphelin de la page
-    // de connexion (`isNeverConnected`).
-    db.channel.count({
-      where: {
-        type: "email",
-        OR: [
-          { config: { is: null } },
-          { config: { externalAccountId: { not: null } } },
-        ],
-      },
-    }),
-  ]);
-  if (!account) return 0;
-  const compte: CompteScript = { boitesEmail };
-  const posees = new Set(deja.map((d) => d.originStep));
-  let n = 0;
-  for (const etape of SCRIPT_PRISE_EN_MAIN) {
-    if (posees.has(etape.step)) continue;
-    if (!etape.applicable(compte)) continue;
-    await askQuestion(db, {
-      scope: QuestionScope.account,
-      text: typeof etape.text === "function" ? etape.text(compte) : etape.text,
-      proposedAnswers:
-        typeof etape.proposedAnswers === "function"
-          ? etape.proposedAnswers(compte)
-          : etape.proposedAnswers,
-      originStep: etape.step,
-    });
-    n++;
-  }
-  n += await ensureFolderProposalQuestions(db);
-  return n;
-}
-
-/**
- * La BOÎTE EST CONNECTÉE : l'étape de boîte encore ouverte — « première
- * boîte » ou « une autre boîte ? » — se ferme, répondue par la connexion
- * elle-même — c'est le geste qui vaut réponse, pas le clic sur l'option
- * (revenir en arrière de la page du fournisseur ne ferme rien). Appelé par le
- * retour de connexion ; sans étape ouverte, ne fait rien.
- */
-export async function resolveMailboxStep(
-  db: TenantDb,
-  identifier: string | null,
-): Promise<{ resolved: boolean }> {
-  const q = await db.relvoQuestion.findFirst({
-    where: {
-      originStep: { in: [...ETAPES_BOITE] },
-      status: QuestionStatus.open,
-    },
-    select: { id: true, text: true, originStep: true },
-  });
-  if (!q) return { resolved: false };
-  const answer = identifier
-    ? `Boîte connectée : ${identifier}`
-    : "Boîte connectée";
-  await db.relvoQuestion.update({
-    where: { id: q.id },
-    data: { status: QuestionStatus.answered, answer, answeredAt: new Date() },
-  });
-  await logEvent(db as Tx, {
-    entityType: "system",
-    entityId: q.id,
-    eventType: EVENT_TYPES.questionAnswered,
-    title: `Réponse à Relvo : ${q.text}`,
-    description: answer,
-    actor: Actor.system,
-    metadata: {
-      outcome: "mailbox-connected",
-      originStep: q.originStep,
-    },
-  });
-  return { resolved: true };
-}
 
 /**
  * Les DOMAINES PROPOSÉS PAR LE COURRIER (M17.10) : une question par

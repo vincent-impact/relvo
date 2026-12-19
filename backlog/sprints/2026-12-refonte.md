@@ -1268,3 +1268,22 @@ le parcours (M45.9). Le champ et la grille d'icônes d'un dossier sont extraits 
 les six écrans contre leurs planches, la reprise, un nom déjà pris, une adresse mal écrite,
 « Créer une autre activité », le retour sur la page Activités ; l'activité d'essai est retirée
 par le domaine. Les choix de construction sont dans l'épique.
+
+### 2026-12-19 — M46.5 : « Relier une boîte e-mail »
+
+Sept écrans : ce que Relvo fera, les quatre captures de Google avec le geste désigné, les
+activités servies, la lecture. Avant de partir chez Google, le compte garde la boîte préparée,
+l'activité d'où l'on vient et la page de retour ; le relais ramène au parcours, qui reprend au
+bon écran (`repriseDeLaBoite`) — l'écran « Il manque une case. » quand les deux autorisations
+ne sont pas données, et la même carte pour tout autre échec. La boîte reliée demande ses
+activités, puis le parcours montre la lecture : la carte vivante de l'échange et les premières
+tâches relevées. Il se lance à la fin de « Créer une activité », pour l'adresse qu'elle a
+notée, et depuis la fiche d'une activité, dont la feuille est retirée. Le script de prise en
+main disparaît du domaine avec ses deux dernières questions ; une migration écarte celles qui
+restaient ouvertes. Préparer une boîte et partir chez Google tient en une fonction
+(`relierUneBoiteGmail`), que l'action d'avant et celle du parcours appellent. Vérifié en local,
+sur le compte de démonstration : les écrans contre leurs planches, les deux écrans d'échec, la
+boîte reliée et ses cases, la lecture, le retour vers la fiche. ⚠️ Le départ réel chez Google
+et son retour ne se vérifient pas en local : à faire sur un téléphone avant la mise en
+production. Les choix de construction sont dans l'épique ; M46.12 (refaire les captures)
+reste ouvert.

@@ -35,7 +35,7 @@ jamais dans le stockage du navigateur.
 | M46.2  | **Où les retrouver** : Paramètres › Parcours (faits, à faire, « Rejouer ») ; chez Relvo, une ligne pour le prochain ; dans un échange, Relvo propose le parcours | `B-Retrouver-Plus`, `B-Retrouver-Relvo`, `B-Retrouver-Echange` | ⬜ [proposé] |
 | M46.3  | **Découvrir Relvo**, six écrans, illustrations à main levée (SVG repris des planches). Remplace les six diapositives de `/bienvenue` | `B-Decouvrir-1` à `-6` | 🟡 sur la branche — six écrans (`parcours/decouvrir.tsx`, mots dans `lib/parcours-decouvrir.ts`), les dessins repris des planches (`parcours/dessins/`), la garde de première connexion (`parcoursAOuvrir`) ; `/bienvenue`, ses diapositives et `markWelcomeSeen` sont retirés, l'adresse mène au parcours. Voir « Écarts de construction » |
 | M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | 🟡 sur la branche — six écrans (`parcours/creer-une-activite.tsx`, `parcours/activite-ecrans.tsx`, règles dans `lib/parcours-activite.ts`) ; l'activité se crée d'un geste, en entier (`fonderLActivite`, `domain/activity-creation.ts`) ; les douze métiers et leurs dossiers types (`domain/metiers.ts`) ; la messagerie notée (`NotedInbox`, `domain/messageries-notees.ts`), honorée au retour de Google et de l'agrégateur ; le script de prise en main ne demande plus que la boîte, qui passe à M46.5. Voir « Écarts de construction » |
-| M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | ⬜ |
+| M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | 🟡 sur la branche — sept écrans (`parcours/relier-une-boite.tsx`, `parcours/boite-ecrans.tsx`, `parcours/boite-lecture.tsx`, règles dans `lib/parcours-boite.ts`) ; le départ chez Google garde sa trace sur le compte (`partirChezGoogleAction`) et le relais ramène au parcours ; l'écran d'échec ; les activités servies ; la lecture et les premières tâches (`server/parcours-boite.ts`) ; il se lance depuis la fin de « Créer une activité » et depuis la fiche d'une activité ; le script de prise en main est retiré. Voir « Écarts de construction » |
 | M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | ⬜ |
 | M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | ⬜ — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
 | M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` | ⬜ |
@@ -109,5 +109,32 @@ jamais dans le stockage du navigateur.
   activité se listent par nom, partout, depuis M45.
 - **Le numéro WhatsApp déjà relié s'affiche tel que la base le tient** (M46.4, « +33600000000 ») :
   l'application n'a aucune mise en forme de numéro.
-- **L'écran de fin dit « Terminer »** tant que « Relier une boîte e-mail » n'existe pas (M46.4) :
-  « La suite : relier <adresse> » arrive avec M46.5.
+- **Le parcours garde sur le compte, avant de partir chez Google**, la boîte préparée, l'activité
+  d'où l'on vient et la page où revenir (M46.5) : c'est ce qui permet de reprendre au bon écran
+  au retour (`/parcours/boite?connected=1`, ou `?erreur=<motif>`).
+- **Les autres échecs s'affichent sur le même écran que la case manquante** (M46.5) — refus,
+  délai dépassé, boîte déjà reliée… — sous le titre « Ce n'est pas fait. », avec la phrase que
+  les autres pages disent déjà : la planche ne dessine que la case manquante.
+- **L'adresse notée ne préremplit pas la page de Google** (M46.5) : une adresse professionnelle
+  qui n'est pas un compte Google y afficherait une erreur. Elle nomme seulement la suite, à la
+  fin de « Créer une activité ».
+- **La carte de la lecture est celle de l'échange** (M46.5, `LectureVivante`) : son chiffre du
+  milieu compte les messages, là où `B-Email-7` écrit « tâches relevées » — une lecture ne
+  compte pas ses tâches, et un écran n'affiche pas un chiffre qui n'existe pas.
+- **« Vos premières tâches »** sont les trois premières que Relvo a relevées depuis la demande
+  de lecture, en lignes de tâche ordinaires (M46.5).
+- **Sur l'écran des activités, « Continuer » est éteint sans case cochée** (M46.5) ; cet écran
+  et celui de la lecture n'ont pas de flèche de retour — la boîte est reliée —, et la croix de
+  la lecture termine le parcours. Un compte sans activité passe du retour de Google à la
+  lecture.
+- **La feuille « Relier une boîte e-mail » de la fiche d'une activité est retirée** (M46.5) : le
+  geste lance le parcours, qui y ramène.
+- **Les deux dernières questions du script sont retirées** (M46.5) — « la boîte à lire », « une
+  autre boîte ? » —, et celles qui restaient ouvertes sont écartées par la migration. « Une
+  autre boîte ? » n'a pas d'équivalent tant que la fin d'une lecture (M46.6, « Relier une autre
+  boîte ») n'est pas construite.
+- **Les captures de Google sont servies telles qu'au dépôt** (M46.5), depuis `public/parcours/` :
+  l'adresse du développeur se lit sur deux d'entre elles, l'ancien logo sur une, et un fichier
+  de `public/` se lit sans session. Les refaire est M46.12, ouvert.
+- **« Pendant que je lis : Relier WhatsApp »** apparaîtra quand ce parcours existera (M46.7,
+  M46.11) ; d'ici là le dernier écran dit « Aller à l'accueil ».

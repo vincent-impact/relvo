@@ -1,11 +1,9 @@
 import {
   completeChannelConnection,
-  ensureOnboardingQuestions,
   honorerLesNotes,
   isDomainError,
   migrateChannelToGmail,
   requestChannelCatchup,
-  resolveMailboxStep,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { NextResponse, after } from "next/server";
@@ -33,9 +31,10 @@ import {
 // avec un `code` et le `state` du départ. Hors du proxy (`/api/*`) : la
 // session se lit ici, et l'état du départ doit répondre dans le cookie de ce
 // navigateur — sans l'un ou l'autre, rien n'est écrit. Puis : le code contre
-// les jetons, l'adresse de la boîte, le canal finalisé par le domaine, l'étape
-// « première boîte » de la prise en main fermée (05 §11.11), et la page de
-// retour, qui dit le résultat.
+// les jetons, l'adresse de la boîte, le canal finalisé par le domaine, les
+// activités qui l'avaient notée servies (M46.4), et la page de retour, qui dit
+// le résultat — le parcours « Relier une boîte e-mail » quand c'est lui qui
+// est parti (M46.5).
 
 export const dynamic = "force-dynamic";
 
@@ -111,9 +110,6 @@ export async function GET(req: Request) {
             : null,
         ),
       });
-      // La boîte confiée ferme l'étape « première boîte » : c'est la
-      // connexion qui vaut réponse, jamais le clic.
-      await resolveMailboxStep(db, adresse);
     }
     // Une activité l'avait notée en se créant (M46.4) : la boîte la sert. Sans
     // cela la connexion tient quand même — elle se règle depuis sa fiche.
@@ -122,8 +118,6 @@ export async function GET(req: Request) {
     } catch (err) {
       console.error("[gmail] notes non honorées", { adresse }, err);
     }
-    // Les étapes qui restent se posent.
-    await ensureOnboardingQuestions(db, accountId);
     // La boîte publie ses changements dès maintenant (M24.3). Sans sujet
     // configuré, ou si Google refuse, la connexion tient quand même : le cron
     // du matin reposera l'abonnement.

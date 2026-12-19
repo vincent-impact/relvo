@@ -28,6 +28,7 @@ import {
   FEUILLE_DE_WHATSAPP,
   gestesDeLActivite,
   ficheDeLActivite,
+  relierUneBoiteDepuis,
   MOT_A_RELIER,
   MOT_DU_DEPLACEMENT,
   motDeLaPoignee,
@@ -305,12 +306,16 @@ describe("la fiche d'une activité (M45.3)", () => {
     expect(page).toMatch(/ouvrirLActivite\(db, id\)/);
     expect(page).toMatch(/avecLeurEtat\(db, fiche\.boites\)/);
     expect(page).toMatch(/notFound\(\)/);
-    const action = lire("src/server/actions/activites.ts");
-    expect(action).toMatch(
-      /connectEmailChannelAction\(retourVersLActivite\(activityId\)\)/,
+    // « Relier une boîte e-mail » lance le parcours (M46.5), qui sait de
+    // quelle activité on part et y ramène.
+    expect(relierUneBoiteDepuis("75714856-b7a5-4543-b482-202aa0407daf")).toBe(
+      "/parcours/boite?retour=%2Factivites%2F75714856-b7a5-4543-b482-202aa0407daf&activite=75714856-b7a5-4543-b482-202aa0407daf",
+    );
+    expect(lire("src/server/actions/activites.ts")).not.toMatch(
+      /relierUneBoiteAction/,
     );
     // La boîte sert l'activité, et elle seule : le lien se pose avec le canal préparé.
-    expect(lire("src/server/actions/email.ts")).toMatch(
+    expect(lire("src/server/gmail/relier.ts")).toMatch(
       /setChannelActivities\(db, \{\s+channelId: prepare\.channel\.id,\s+activityIds: \[activite\],/,
     );
   });
@@ -364,9 +369,11 @@ describe("une activité sans messagerie (M45.2)", () => {
     expect(messageries).toMatch(
       /aRelier \? \(\s+<div className="[^"]*bg-attente-fond/,
     );
-    expect(messageries).toMatch(
-      /<Button onClick=\{\(\) => setFeuille\(true\)\}>/,
-    );
+    // Le geste mène au parcours « Relier une boîte e-mail » — plus de feuille.
+    expect(
+      messageries.split("href={relierUneBoiteDepuis(activityId)}"),
+    ).toHaveLength(3);
+    expect(messageries).not.toMatch(/setFeuille\(|<Sheet\b/);
     // Les deux autres onglets restent ouverts : la fiche ne dépend pas d'elle.
     expect(lire("src/components/activites/fiche.tsx")).not.toMatch(
       /sansMessagerie|aRelier/,
@@ -887,7 +894,7 @@ describe("ce que la page des messageries faisait en passant", () => {
     expect(lire("src/server/actions/channels.ts")).not.toMatch(
       /reprendreConnexionAction/,
     );
-    expect(lire("src/server/actions/email.ts")).toMatch(
+    expect(lire("src/server/gmail/relier.ts")).toMatch(
       /prepareChannelConnection\(db, \{/,
     );
   });

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { ensureOnboardingQuestions } from "@relvo/db";
+import { ensureFolderProposalQuestions } from "@relvo/db";
 import { Suspense } from "react";
 import { RelvoChatShell } from "@/components/relvo-chat/relvo-chat-shell";
 import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
@@ -65,14 +65,14 @@ export default async function ConversationPage({
   const { from, q, dicte, nouveau, reprendre, retour, connected, erreur } =
     await searchParams;
   const backHref = from && from !== "/relvo" ? from : "/";
-  const accountId = await requireAccountId();
+  await requireAccountId();
   const db = await getTenantDb();
 
-  // Relvo parle en premier (invariant 36, 05 §11.12) : les étapes du script
-  // qui restent à poser naissent ici. Mais il ne mélange pas ce qu'il a à
-  // dire avec la discussion : chaque chose est un ÉCHANGE À PART, et l'échange
-  // vide n'en montre que la ligne.
-  await ensureOnboardingQuestions(db, accountId);
+  // Relvo parle en premier (invariant 36, 05 §11.12) : les dossiers que le
+  // courrier propose au fil de l'eau se demandent ici. Mais il ne mélange pas
+  // ce qu'il a à dire avec la discussion : chaque chose est un ÉCHANGE À PART,
+  // et l'échange vide n'en montre que la ligne.
+  await ensureFolderProposalQuestions(db);
   const tout = await echangesDeRelvo(db, { connected: connected === "1" });
 
   // Revenu du fournisseur : la lecture de la boîte se suit dans son échange.

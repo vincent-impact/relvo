@@ -9,14 +9,19 @@ import {
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
-import { ACTIVITE, parcoursDe } from "@/lib/parcours";
+import { ACTIVITE, BOITE, parcoursDe, retourSur } from "@/lib/parcours";
 import {
   type ActiviteACreer,
   BROUILLON_VIDE,
   type BrouillonDActivite,
   rangDeLEcran,
 } from "@/lib/parcours-activite";
+import {
+  type BrouillonDeBoite,
+  rangDeLEcranDeBoite,
+} from "@/lib/parcours-boite";
 import { revalidateTenantData } from "@/server/cached";
+import { relierUneBoiteGmail } from "@/server/gmail/relier";
 
 // Server Actions des PARCOURS (M46.1) : où l'on en est, et qu'il est joué. La
 // trace vit dans le domaine, jamais dans le navigateur. Seul un parcours que
@@ -95,4 +100,36 @@ export async function fonderLActiviteAction(
     revalidateTenantData();
   }
   return r;
+}
+
+/**
+ * LE PARCOURS « RELIER UNE BOÎTE E-MAIL » PART CHEZ GOOGLE (M46.5) : la boîte
+ * se prépare, et le compte garde — AVANT de partir — ce que le parcours devra
+ * retrouver en revenant par une adresse neuve : la boîte, l'activité d'où on
+ * l'a lancé, la page où ramène sa croix. Rend l'URL de Google ; c'est l'écran
+ * qui y va.
+ */
+export async function partirChezGoogleAction(input: {
+  activite: string | null;
+  retour: string | null;
+}): Promise<ActionResult<{ url: string }>> {
+  const r = await relierUneBoiteGmail("parcours", input.activite);
+  if (!r.ok) return r;
+  const brouillon: BrouillonDeBoite = {
+    channelId: r.data.channelId,
+    activite: input.activite,
+    retour: input.retour ? retourSur(input.retour) : null,
+  };
+  // Sans cette trace, le retour de Google ne saurait plus de quelle boîte il
+  // s'agit : on ne part pas.
+  const garde = await domainAction(async (db) => {
+    await avancerLeParcours(db, {
+      cle: BOITE.cle,
+      etape: rangDeLEcranDeBoite("cases"),
+      brouillon,
+    });
+    return null;
+  });
+  if (!garde.ok) return garde;
+  return { ok: true, data: { url: r.data.url } };
 }

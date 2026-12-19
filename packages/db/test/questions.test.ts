@@ -7,15 +7,13 @@ import {
   createSubject,
   listerInstructionsPartout,
   dismissQuestion,
-  ensureOnboardingQuestions,
+  ensureFolderProposalQuestions,
   ETAPES,
   EVENT_TYPES,
   listOpenQuestions,
   poserFinDeLecture,
   prisma,
   requestChannelCatchup,
-  resolveMailboxStep,
-  SCRIPT_PRISE_EN_MAIN,
   tenantDb,
   titreInstruction,
 } from "../src/index";
@@ -236,142 +234,36 @@ describe("répondre, écarter", () => {
   });
 });
 
-describe("le script de la prise en main", () => {
-  it("ne demande plus le métier, les dossiers ni la première règle : le parcours « Créer une activité » les porte (M46.4)", async () => {
-    const { account, db } = await makeAccount("q-script@test.fr");
-    // Il ne reste que la boîte : la première, puis « une autre ? ».
-    expect(SCRIPT_PRISE_EN_MAIN.map((e) => e.step)).toEqual([
-      ETAPES.premiereBoite,
-      ETAPES.autreBoite,
-    ]);
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(1);
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(0);
-    const ouvertes = await listOpenQuestions(db);
-    expect(ouvertes.map((o) => o.originStep)).toEqual([ETAPES.premiereBoite]);
-    expect(ouvertes[0]!.connecteBoite).toBe(true);
-    // Une seule boîte proposée, Gmail (M24) — et proposée vivante : la liste
-    // du domaine, pas celle enregistrée avec la question.
-    expect(ouvertes[0]!.proposedAnswers.map((p) => p.key)).toEqual(["gmail"]);
-    // Écartée, elle ne se repose pas.
-    await dismissQuestion(db, ouvertes[0]!.id);
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(0);
+describe("la prise en main n'est plus un script (M46.4, M46.5)", () => {
+  it("ne pose plus aucune étape : les parcours demandent le métier, les dossiers et la boîte ; il ne reste que les dossiers que le courrier propose", async () => {
+    const { db } = await makeAccount("q-script@test.fr");
+    // Un compte neuf, sans boîte ni activité : Relvo n'a rien à demander.
+    expect(await ensureFolderProposalQuestions(db)).toBe(0);
+    expect(await listOpenQuestions(db)).toEqual([]);
+    expect(await countOpenQuestions(db)).toBe(0);
   });
 
-  it("l'étape « première boîte » se ferme à la connexion, jamais au clic, et ne se repose pas à une boîte connectée", async () => {
-    const { account, db } = await makeAccount("q-boite@test.fr", ["food"]);
-    await ensureOnboardingQuestions(db, account.id);
-    const boite = (await listOpenQuestions(db)).find(
-      (o) => o.originStep === ETAPES.premiereBoite,
-    );
-    expect(boite).toBeDefined();
-    const channel = await prisma.channel.create({
-      data: {
-        accountId: account.id,
-        name: "Gmail",
-        type: "email",
-        identifier: "pro@test.fr",
-      },
+  it("une étape d'avant, encore répondue dans l'historique, se relit telle qu'elle a été posée", async () => {
+    const { db } = await makeAccount("q-script-avant@test.fr");
+    // Les étapes gardent leur nom : c'est par lui que l'historique les range.
+    expect(ETAPES.premiereBoite).toBe("prise-en-main/premiere-boite");
+    expect(ETAPES.autreBoite).toBe("prise-en-main/autre-boite");
+    const q = await askQuestion(db, {
+      scope: "account",
+      text: "Une autre boîte à me confier ?",
+      proposedAnswers: [{ key: "non", label: "Non, c'est tout" }],
+      originStep: ETAPES.autreBoite,
     });
-    await prisma.channelConfig.create({
-      data: {
-        accountId: account.id,
-        channelId: channel.id,
-        provider: "unipile",
-        externalAccountId: "acc_q_boite",
-        status: "connected",
-      },
+    const [ouverte] = await listOpenQuestions(db);
+    // Plus de lecture « vivante » : le texte et les réponses sont ceux enregistrés.
+    expect(ouverte!.text).toBe("Une autre boîte à me confier ?");
+    expect(ouverte!.proposedAnswers.map((p) => p.key)).toEqual(["non"]);
+    // Elle se répond comme toute question : notée, sans rien toucher du compte.
+    const { outcome } = await answerQuestion(db, q.id, {
+      key: "non",
+      answer: "Non, c'est tout",
     });
-    expect(await resolveMailboxStep(db, "pro@test.fr")).toEqual({
-      resolved: true,
-    });
-    const fermee = await prisma.relvoQuestion.findUniqueOrThrow({
-      where: { id: boite!.id },
-    });
-    expect(fermee.status).toBe("answered");
-    expect(fermee.answer).toContain("pro@test.fr");
-    expect(await resolveMailboxStep(db, "pro@test.fr")).toEqual({
-      resolved: false,
-    });
-    // Une boîte connectée : l'étape n'a plus rien à apprendre.
-    const { account: a2, db: db2 } = await makeAccount("q-boite2@test.fr", [
-      "food",
-    ]);
-    const c2 = await prisma.channel.create({
-      data: {
-        accountId: a2.id,
-        name: "Gmail",
-        type: "email",
-        identifier: "deja@test.fr",
-      },
-    });
-    await prisma.channelConfig.create({
-      data: {
-        accountId: a2.id,
-        channelId: c2.id,
-        provider: "unipile",
-        externalAccountId: "acc_q_boite2",
-        status: "connected",
-      },
-    });
-    await ensureOnboardingQuestions(db2, a2.id);
-    expect(
-      (await listOpenQuestions(db2)).map((o) => o.originStep),
-    ).not.toContain(ETAPES.premiereBoite);
-  });
-
-  it("une boîte en cours de connexion ne compte pas ; reliée, « une autre boîte ? » se pose une fois", async () => {
-    const { account, db } = await makeAccount("q-script-rien@test.fr");
-    // Une boîte pré-créée mais jamais connectée ne compte pas : l'étape se pose.
-    const boite = await prisma.channel.create({
-      data: {
-        accountId: account.id,
-        name: "Gmail",
-        type: "email",
-        identifier: "En attente de connexion…",
-      },
-    });
-    await prisma.channelConfig.create({
-      data: {
-        accountId: account.id,
-        channelId: boite.id,
-        provider: "unipile",
-        status: "pending",
-      },
-    });
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(1);
-    expect((await listOpenQuestions(db)).map((o) => o.originStep)).toEqual([
-      ETAPES.premiereBoite,
-    ]);
-    // Connectée : il reste « une autre boîte ? » (M24.8), une fois ; « non »
-    // y répond, et plus rien ne se pose.
-    await prisma.channelConfig.updateMany({
-      where: { channelId: boite.id },
-      data: { externalAccountId: "acc_rien", status: "connected" },
-    });
-    await resolveMailboxStep(db, "rien@test.fr");
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(1);
-    const autre = (await listOpenQuestions(db)).find(
-      (o) => o.originStep === ETAPES.autreBoite,
-    );
-    expect(autre?.connecteBoite).toBe(true);
-    expect(autre?.proposedAnswers.map((p) => p.key)).toEqual(["gmail", "non"]);
-    await answerQuestion(db, autre!.id, { key: "non", answer: "Non" });
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(0);
-    // Une seconde boîte reliée ferme aussi une étape « une autre boîte ? » ouverte.
-    const encore = await prisma.relvoQuestion.update({
-      where: { id: autre!.id },
-      data: { status: "open", answer: null, answeredAt: null },
-    });
-    expect(await resolveMailboxStep(db, "deux@test.fr")).toEqual({
-      resolved: true,
-    });
-    expect(
-      (
-        await prisma.relvoQuestion.findUniqueOrThrow({
-          where: { id: encore.id },
-        })
-      ).answer,
-    ).toContain("deux@test.fr");
+    expect(outcome.kind).toBe("noted");
   });
 });
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   answerQuestion,
   createChannel,
-  ensureOnboardingQuestions,
   estUneBoiteMigree,
   etapeDeMigration,
   EVENT_TYPES,
@@ -70,18 +69,21 @@ describe("proposeGmailMigration", () => {
     expect(seconde.deja).toBe(true);
     expect(seconde.question.id).toBe(premiere.question.id);
 
-    // Elle passe devant les étapes du script : c'est pour elle que le
-    // dirigeant, prévenu, ouvre l'échange.
-    await ensureOnboardingQuestions(
-      db,
-      (await db.account.findFirstOrThrow()).id,
-    );
+    // Elle passe devant tout ce que Relvo demande d'autre, même posé avant :
+    // c'est pour elle que le dirigeant, prévenu, ouvre l'échange.
+    await prisma.relvoQuestion.create({
+      data: {
+        accountId: (await db.account.findFirstOrThrow()).id,
+        scope: "account",
+        text: "Une question posée avant.",
+        askedAt: new Date(Date.now() - 86_400_000),
+      },
+    });
     const ouvertes = await listOpenQuestions(db);
     expect(ouvertes.length).toBeGreaterThan(1);
     expect(ouvertes[0]!.id).toBe(premiere.question.id);
     const q = ouvertes[0]!;
     expect(q.migreBoite).toBe(boite.id);
-    expect(q.connecteBoite).toBe(false);
     expect(q.proposedAnswers.map((p) => p.key)).toEqual(["gmail"]);
 
     expect(await listPendingGmailMigrations(db)).toEqual([boite.id]);

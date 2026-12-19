@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { ensureOnboardingQuestions, enrichSubjects } from "@relvo/db";
+import { ensureFolderProposalQuestions, enrichSubjects } from "@relvo/db";
 import { EchangeRelvo } from "@/components/relvo-chat/echange-relvo";
 import {
   toSubjectRowData,
@@ -40,12 +40,12 @@ export default async function EchangeRelvoPage({
   const [{ cle: brute }, { from }] = await Promise.all([params, searchParams]);
   const cle = decodeURIComponent(brute);
   const backHref = from && from !== cle ? from : "/relvo";
-  const accountId = await requireAccountId();
+  await requireAccountId();
   const db = await getTenantDb();
 
-  // Les étapes du script qui restent à poser naissent ici aussi : ouvrir la
-  // prise en main depuis une notification ne doit rien rater.
-  await ensureOnboardingQuestions(db, accountId);
+  // Les dossiers que le courrier propose se demandent ici aussi : ouvrir un
+  // échange depuis une notification ne doit rien rater.
+  await ensureFolderProposalQuestions(db);
   const tout = await echangesDeRelvo(db);
   const echange = tout.echanges.find((e) => e.cle === cle) ?? null;
 

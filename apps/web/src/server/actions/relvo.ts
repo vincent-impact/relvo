@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import {
   type Annulation,
   type AnswerQuestionInput,
-  BOITES_PROPOSEES,
   answerQuestion,
   defaireGeste,
   dismissQuestion,
@@ -12,7 +11,6 @@ import {
 } from "@relvo/db";
 import { domainAction } from "@/lib/action-result";
 import { migrerBoiteAction } from "@/server/actions/channels";
-import { connectEmailChannelAction } from "@/server/actions/email";
 import { getTenantDb } from "@/server/auth-context";
 import { revalidateTenantData } from "@/server/cached";
 import { noterAnnulation } from "@/server/echanges";
@@ -77,24 +75,6 @@ export async function repondreQuestionAction(
     revalidateTenantData();
   }
   return result;
-}
-
-/**
- * La boîte confiée à la dernière étape de la prise en main (05 §11.11) : la
- * connexion ordinaire d'un canal — Gmail, par le relais (M24.2) —, avec retour
- * dans l'échange, c'est là que la lecture se suit. La question n'est PAS
- * répondue ici : c'est la connexion qui la ferme (`/api/gmail/retour`),
- * revenir en arrière la laisse ouverte.
- */
-export async function connecterBoiteDepuisEchangeAction(choix: string) {
-  if (!BOITES_PROPOSEES.some((b) => b.key === choix)) {
-    return {
-      ok: false as const,
-      code: "VALIDATION" as const,
-      message: "Boîte inconnue.",
-    };
-  }
-  return connectEmailChannelAction("relvo");
 }
 
 /**

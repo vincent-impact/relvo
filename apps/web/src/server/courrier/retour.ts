@@ -1,11 +1,13 @@
 import { ACTIVITES } from "@/lib/activites";
 import { ficheDeLActivite } from "@/lib/construction";
+import { BOITE, adresseDuParcours } from "@/lib/parcours";
 
 // La PAGE DE RETOUR d'une connexion de boîte (M5, M13.2, M24.2) : d'où
 // l'utilisateur est parti vers le fournisseur — la fiche d'une activité
 // (M45.3 : la boîte qu'on y relie la sert), ou l'échange avec Relvo quand
-// c'est la prise en main qui demande la boîte (05 §11.11) ; la page Activités
-// quand on ne sait plus d'où il venait — et ce
+// c'est une question de Relvo qui rouvre Google (la migration d'une boîte), le
+// parcours « Relier une boîte e-mail » (M46.5), qui reprend où il en était ; la
+// page Activités quand on ne sait plus d'où il venait — et ce
 // qu'on lui dit en revenant : `connected=1` (la page se
 // rafraîchit jusqu'à voir la lecture), ou `erreur=<motif>` (la page le dit).
 // Le même vocabulaire pour l'agrégateur et pour le relais Gmail.
@@ -15,11 +17,13 @@ const DEPUIS_UNE_ACTIVITE = "activite:";
 export type RetourConnexion =
   | "activites"
   | "relvo"
+  | "parcours"
   | `${typeof DEPUIS_UNE_ACTIVITE}${string}`;
 
 const RETOURS = {
   activites: ACTIVITES,
   relvo: "/relvo?from=%2F",
+  parcours: adresseDuParcours(BOITE.cle),
 } as const;
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -38,7 +42,7 @@ export function activiteDuRetour(retour: RetourConnexion): string | null {
 
 /** Une page de retour que l'on connaît — ce qui arrive du navigateur se vérifie. */
 export function estUnRetour(v: unknown): v is RetourConnexion {
-  if (v === "activites" || v === "relvo") return true;
+  if (v === "activites" || v === "relvo" || v === "parcours") return true;
   return (
     typeof v === "string" &&
     v.startsWith(DEPUIS_UNE_ACTIVITE) &&

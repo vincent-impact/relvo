@@ -812,8 +812,8 @@ alors la référence de l'**sujet qui l'a provoquée** — nullable, la plupart 
 ## RelvoQuestion
 
 Une **question de Relvo** : ce qu'il aurait besoin de savoir pour mieux faire, formulé à
-l'ouverture d'un sujet — « Narbonne est-il une franchise ? » —, ou posé par une étape de la
-prise en main et du rattrapage (`05 §11.11`). C'est l'objet par lequel **Relvo parle en
+l'ouverture d'un sujet — « Narbonne est-il une franchise ? » —, ou posé par une étape du
+rattrapage (`05 §11.11`). C'est l'objet par lequel **Relvo parle en
 premier** (`05 §11.12`).
 
 Elle porte une **portée** — un contact, un dossier, un sujet ou le compte —, un texte, les

@@ -2,7 +2,6 @@ import {
   canalDeLEtapeDeMigration,
   ETAPE_RELEVE_IGNOREES,
   ETAPES,
-  estUneEtapeBoite,
 } from "./questions";
 import { ETAPE_DOMAINE_PROPOSE } from "./folders";
 import { QuestionStatus } from "../generated/prisma/enums";
@@ -234,16 +233,13 @@ export function regrouperEchangesRelvo(input: {
     };
     switch (nature) {
       case "prise-en-main": {
-        const boite = ouvertes.some((q) => estUneEtapeBoite(q.originStep));
         groupes.set(cle, {
           ...base,
           titre: "Prise en main",
           sousTitre:
             ouvertes.length === 1
-              ? boite
-                ? "Il reste la boîte à lire"
-                : "Il reste une étape"
-              : `Il reste ${ouvertes.length} étapes${boite ? " · la boîte à lire en dernier" : ""}`,
+              ? "Il reste une étape"
+              : `Il reste ${ouvertes.length} étapes`,
         });
         break;
       }

@@ -7,7 +7,6 @@ import type { OpenQuestion, QuestionOutcome } from "@relvo/db";
 import { QuestionAChoix } from "@/components/relvo-chat/question-de-relvo";
 import { BlocDAction, Phrase, TourDeRelvo } from "@/components/relvo-chat/tour";
 import {
-  connecterBoiteDepuisEchangeAction,
   ecarterQuestionAction,
   migrerBoiteDepuisEchangeAction,
   repondreQuestionAction,
@@ -148,25 +147,7 @@ export function useQuestionsRelvo(
       setLibre(true);
       return opts.onEcrire?.();
     }
-    // La boîte à lire (05 §11.11) : la clé « gmail » ouvre le consentement
-    // Google (la même que `CLE_RELIER_BOITE` du domaine — pas d'import d'une
-    // valeur de `@relvo/db` dans un composant client), et c'est la connexion
-    // qui fermera la question — pas ce clic. « Non, c'est tout » répond.
-    if (question.connecteBoite && key === "gmail") {
-      setBusyKey(key);
-      setError(null);
-      start(async () => {
-        const res = await connecterBoiteDepuisEchangeAction(key);
-        if (res.ok) {
-          window.location.href = res.data.url;
-          return;
-        }
-        setBusyKey(null);
-        setError(res.message);
-      });
-      return;
-    }
-    // La boîte à passer au relais (M24.9) : la même clé rouvre le consentement
+    // La boîte à passer au relais (M24.9) : la clé « gmail » rouvre le consentement
     // Google sur CE canal, et c'est la bascule qui fermera la question.
     if (question.migreBoite && key === "gmail") {
       const channelId = question.migreBoite;
@@ -195,8 +176,7 @@ export function useQuestionsRelvo(
   }
 
   /** La question en cours accepte une réponse écrite — pas une boîte. */
-  const accepteTexteLibre =
-    question != null && !question.connecteBoite && !question.migreBoite;
+  const accepteTexteLibre = question != null && !question.migreBoite;
 
   return {
     question,
@@ -249,8 +229,7 @@ export function QuestionsRelvoVue({
             // Une boîte ne s'écrit pas : pas de réponse libre à cette étape.
             // Et quand une réponse proposée s'écrit déjà (« Un autre
             // métier », « Il en manque »), le lien ferait doublon.
-            ...(question.connecteBoite ||
-            question.migreBoite ||
+            ...(question.migreBoite ||
             question.proposedAnswers.some((p) => p.libre)
               ? []
               : [

@@ -228,17 +228,16 @@ recherche : chaque liste a la sienne, en tête. Un
 écran de configuration n'a pas sa place dans une barre qu'on regarde trente fois par jour : il
 a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 
-### La prise en main est le premier échange, pas un tutoriel
+### La prise en main se fait en parcours, pas en tutoriel
 
 Personne n'apprend Relvo par des infobulles. La première connexion s'ouvre sur le parcours
 **« Découvrir Relvo »** — six écrans dessinés à main levée, une idée par écran, qui disent ce
 que Relvo fait : du contexte, pas un mode d'emploi. Ce qui se construit ensuite passe par un
 second parcours, **« Créer une activité »** : son nom, sa couleur, son métier, où elle reçoit
-ses messages, ses dossiers. Puis, dans **l'échange avec Relvo**, Relvo **prend la parole** : il
-demande — sous la forme des formulaires du produit — la boîte où arrive le courrier. À
-la connexion de ce premier canal, il dit qu'il lit le courrier récent, montre ce qu'il trouve à
-mesure et explique en deux phrases ce qu'il faut savoir. Le temps de la lecture est le temps de
-la prise en main, et rien n'est bloqué pendant qu'il travaille ; la lecture **se voit d'où qu'on
+ses messages, ses dossiers. Un troisième, **« Relier une boîte e-mail »**, confie à Relvo la
+boîte où arrive le courrier : il montre les écrans du fournisseur avant d'y envoyer, parce que
+c'est là qu'on se perd. À la connexion, Relvo lit le courrier récent et montre ce qu'il trouve
+à mesure. Rien n'est bloqué pendant qu'il travaille ; la lecture **se voit d'où qu'on
 soit** — l'accueil la dit, le disque du dock respire. Le détail vit dans `05-ia.md` §11.11.
 
 ### Relvo rend les mêmes composants que l'interface

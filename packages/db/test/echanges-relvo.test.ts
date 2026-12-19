@@ -151,9 +151,7 @@ describe("regrouper les échanges de Relvo", () => {
     ]);
     const prise = echanges[1]!;
     expect(prise.titre).toBe("Prise en main");
-    expect(prise.sousTitre).toBe(
-      "Il reste 2 étapes · la boîte à lire en dernier",
-    );
+    expect(prise.sousTitre).toBe("Il reste 2 étapes");
     expect(prise.ouvertes).toEqual(["regle", "boite"]);
     expect(prise.passees).toEqual(["metier"]);
     expect(echanges[0]!.titre).toBe("Votre boîte contact@tastycrousty.fr");
