@@ -290,3 +290,100 @@ export async function elanDuCompte(
     await retardPasEncoreJuge(db, releve, aujourdhui),
   );
 }
+
+// ─────────────────────────────────────────────────────────────
+// La pression, et la réponse — quatorze jours glissants (M47.5)
+// ─────────────────────────────────────────────────────────────
+
+/** Quatorze jours, aujourd'hui compris. */
+export const PRESSION_JOURS = 14;
+
+export type Verdict = "avance" | "suit" | "monte" | "depasse";
+export type SousPression = "taches" | "sujets";
+
+/**
+ * Les seuils du verdict : la part de ce qui est arrivé et reste en attente.
+ * Jusqu'à `suit`, on suit ; jusqu'à `monte`, la pression monte ; au-delà, elle
+ * dépasse. Les sujets se terminent plus lentement qu'ils ne s'ouvrent : leurs
+ * seuils sont plus larges. Ce sont ceux qui redonnent les planches.
+ */
+export const SEUILS_DE_PRESSION: Record<
+  SousPression,
+  { suit: number; monte: number }
+> = {
+  taches: { suit: 0.1, monte: 0.4 },
+  sujets: { suit: 0.3, monte: 0.7 },
+};
+
+/**
+ * Le verdict, du solde rapporté à ce qui est arrivé. On prend de l'avance
+ * quand on résout plus qu'il n'arrive, au-delà du premier seuil ; sans rien
+ * d'arrivé, tout ce qu'on résout est de l'avance.
+ */
+export function verdictDeLaPression(
+  arrivees: number,
+  resolues: number,
+  quoi: SousPression,
+): Verdict {
+  const seuils = SEUILS_DE_PRESSION[quoi];
+  if (arrivees === 0) return resolues > 0 ? "avance" : "suit";
+  const part = (arrivees - resolues) / arrivees;
+  if (part < -seuils.suit) return "avance";
+  if (part <= seuils.suit) return "suit";
+  if (part <= seuils.monte) return "monte";
+  return "depasse";
+}
+
+export type Pression = {
+  /** Un point par jour, du plus ancien à aujourd'hui. */
+  jours: { jour: string; arrivees: number; resolues: number }[];
+  /** La pression : ce qui est arrivé sur la période. */
+  arrivees: number;
+  /** La réponse : ce qui a été résolu. */
+  resolues: number;
+  /** Ce qui est arrivé moins ce qui est résolu — négatif quand on prend de l'avance. */
+  solde: number;
+  verdict: Verdict;
+};
+
+/** La règle : quatorze jours du relevé, pour les tâches ou pour les sujets. */
+export function pressionEtReponse(
+  releve: JourDeReleve[],
+  aujourdhui: string,
+  quoi: SousPression,
+): Pression {
+  const debut = jourPlus(aujourdhui, -(PRESSION_JOURS - 1));
+  const jours = releve
+    .filter((j) => j.jour >= debut && j.jour <= aujourdhui)
+    .map((j) => ({
+      jour: j.jour,
+      arrivees: quoi === "taches" ? j.tachesArrivees : j.sujetsOuverts,
+      resolues: quoi === "taches" ? j.tachesFaites : j.sujetsTermines,
+    }));
+  const arrivees = jours.reduce((n, j) => n + j.arrivees, 0);
+  const resolues = jours.reduce((n, j) => n + j.resolues, 0);
+  return {
+    jours,
+    arrivees,
+    resolues,
+    solde: arrivees - resolues,
+    verdict: verdictDeLaPression(arrivees, resolues, quoi),
+  };
+}
+
+/** La pression et la réponse d'un compte, tâches puis sujets. */
+export async function pressionDuCompte(
+  db: TenantDb | Tx,
+  now: Date = new Date(),
+): Promise<Record<SousPression, Pression>> {
+  const aujourdhui = jourParis(now);
+  const releve = await lireLeReleve(
+    db,
+    jourPlus(aujourdhui, -(PRESSION_JOURS - 1)),
+    aujourdhui,
+  );
+  return {
+    taches: pressionEtReponse(releve, aujourdhui, "taches"),
+    sujets: pressionEtReponse(releve, aujourdhui, "sujets"),
+  };
+}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  closeSubject,
   completeTask,
   createActivity,
+  createSubject,
   createTask,
   dateNue,
   efficacite,
@@ -15,9 +17,13 @@ import {
   jugerLesSemaines,
   lundiDe,
   performanceDuCompte,
+  pressionDuCompte,
+  pressionEtReponse,
   prisma,
   rythmeFaceALHabitude,
   tenantDb,
+  validateSubject,
+  verdictDeLaPression,
   type JourDeReleve,
 } from "../src/index";
 
@@ -431,5 +437,116 @@ describe("l'élan — six semaines, leur moyenne, l'étoile (M47.4)", () => {
     const t = await createTask(c.db, { title: "La première" });
     await completeTask(c.db, t.id);
     expect(await elanDuCompte(c.db)).toBeNull();
+  });
+});
+
+describe("la pression, et la réponse — quatorze jours (M47.5)", () => {
+  it("les quatre verdicts des tâches, par les chiffres des planches", () => {
+    // 39 arrivées, 49 résolues : on résout plus qu'il n'arrive.
+    expect(verdictDeLaPression(39, 49, "taches")).toBe("avance");
+    // À l'équilibre, ou presque.
+    expect(verdictDeLaPression(40, 38, "taches")).toBe("suit");
+    // 64 arrivées, 57 résolues : sept en attente.
+    expect(verdictDeLaPression(64, 57, "taches")).toBe("monte");
+    // 74 arrivées, 34 résolues : quarante en attente.
+    expect(verdictDeLaPression(74, 34, "taches")).toBe("depasse");
+  });
+
+  it("les quatre verdicts des sujets : ils se terminent plus lentement, leurs seuils sont plus larges", () => {
+    expect(verdictDeLaPression(10, 15, "sujets")).toBe("avance");
+    // 23 ouverts, 17 terminés : les tâches diraient que la pression monte.
+    expect(verdictDeLaPression(23, 17, "sujets")).toBe("suit");
+    expect(verdictDeLaPression(23, 17, "taches")).toBe("monte");
+    // 29 ouverts, 9 terminés.
+    expect(verdictDeLaPression(29, 9, "sujets")).toBe("monte");
+    expect(verdictDeLaPression(30, 5, "sujets")).toBe("depasse");
+  });
+
+  it("aux seuils, et sans rien d'arrivé", () => {
+    // Dix pour cent tout juste : on suit encore. Un de plus : la pression monte.
+    expect(verdictDeLaPression(100, 90, "taches")).toBe("suit");
+    expect(verdictDeLaPression(100, 89, "taches")).toBe("monte");
+    expect(verdictDeLaPression(100, 60, "taches")).toBe("monte");
+    expect(verdictDeLaPression(100, 59, "taches")).toBe("depasse");
+    expect(verdictDeLaPression(100, 110, "taches")).toBe("suit");
+    expect(verdictDeLaPression(100, 111, "taches")).toBe("avance");
+    // Rien n'est arrivé : on suit ; ce qu'on résout est de l'avance.
+    expect(verdictDeLaPression(0, 0, "taches")).toBe("suit");
+    expect(verdictDeLaPression(0, 3, "sujets")).toBe("avance");
+  });
+
+  it("la règle : quatorze jours, un point par jour, le solde", () => {
+    const J = "2026-12-19";
+    const releve = releveDe(J, () => 0).map((j, i, tous) => {
+      const ilYA = tous.length - 1 - i;
+      return {
+        ...j,
+        tachesArrivees: ilYA < 14 ? 5 : 100,
+        tachesFaites: ilYA < 14 ? 4 : 100,
+        sujetsOuverts: ilYA === 0 ? 3 : 0,
+        sujetsTermines: ilYA === 13 ? 1 : 0,
+      };
+    });
+    const t = pressionEtReponse(releve, J, "taches");
+    expect(t.jours).toHaveLength(14);
+    expect(t.jours[0]!.jour).toBe("2026-12-06");
+    expect(t.jours[13]).toEqual({ jour: J, arrivees: 5, resolues: 4 });
+    // Ce qui est plus vieux que quatorze jours n'y est pas.
+    expect(t).toMatchObject({ arrivees: 70, resolues: 56, solde: 14 });
+    expect(t.verdict).toBe("monte");
+
+    const s = pressionEtReponse(releve, J, "sujets");
+    expect(s).toMatchObject({ arrivees: 3, resolues: 1, solde: 2 });
+    // Deux en attente sur trois ouverts : sous le second seuil des sujets.
+    expect(s.verdict).toBe("monte");
+  });
+
+  it("se lit d'un journal construit : tâches et sujets, jour par jour", async () => {
+    const c = await decor("bilan-r1@relvo.test");
+    const j = aujourdhui();
+    // Il y a trois jours : quatre tâches arrivent, une est faite le lendemain.
+    for (let i = 0; i < 3; i++) await tache(c, { neeLe: jourPlus(j, -3) });
+    await tache(c, { neeLe: jourPlus(j, -3), faiteLe: jourPlus(j, -2) });
+    // Il y a vingt jours : hors de la période.
+    await tache(c, { neeLe: jourPlus(j, -20), faiteLe: jourPlus(j, -20) });
+    // Aujourd'hui : deux sujets s'ouvrent, l'un est terminé, un troisième part à la corbeille.
+    const a = await createSubject(c.db, {
+      title: "Mariage Lefèvre",
+      activityId: c.activite.id,
+    });
+    await createSubject(c.db, {
+      title: "Devis terrasse",
+      activityId: c.activite.id,
+    });
+    const jete = await createSubject(c.db, {
+      title: "Publicité",
+      activityId: c.activite.id,
+    });
+    await validateSubject(c.db, a.id);
+    await closeSubject(c.db, jete.id);
+
+    const p = await pressionDuCompte(c.db);
+    expect(p.taches).toMatchObject({
+      arrivees: 4,
+      resolues: 1,
+      solde: 3,
+      verdict: "depasse",
+    });
+    expect(p.taches.jours.at(-4)).toMatchObject({ arrivees: 4, resolues: 0 });
+    expect(p.taches.jours.at(-3)).toMatchObject({ arrivees: 0, resolues: 1 });
+    // Ce qui est écarté n'est pas arrivé : le sujet jeté ne pèse pas.
+    expect(p.sujets).toMatchObject({
+      arrivees: 2,
+      resolues: 1,
+      solde: 1,
+      verdict: "monte",
+    });
+  });
+
+  it("un compte sans rien suit : il n'y a aucune pression", async () => {
+    const c = await decor("bilan-r2@relvo.test");
+    const p = await pressionDuCompte(c.db);
+    expect(p.taches).toMatchObject({ arrivees: 0, solde: 0, verdict: "suit" });
+    expect(p.taches.jours).toHaveLength(14);
   });
 });

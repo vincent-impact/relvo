@@ -1420,3 +1420,11 @@ moyenne est celui des semaines finies que le compte a vécues : la semaine en co
 ne le tire pas vers le bas. L'étoile se lit du jugement gardé sur le dimanche ; la dernière
 semaine finie, entre minuit et le cron du matin, se lit à l'instant par le même calcul. Une
 semaine jamais jugée n'a pas d'étoile. Six tests.
+
+### 2026-12-19 — M47.5 : la pression, et la réponse
+
+Quatorze jours du relevé, un point par jour, pour les tâches puis pour les sujets : ce qui
+arrive, ce qui est résolu, le solde. Le verdict se lit du solde rapporté à ce qui est arrivé,
+par deux seuils — dix et quarante pour cent pour les tâches, trente et soixante-dix pour les
+sujets, qui se terminent plus lentement. Les quatre verdicts sont atteints par les chiffres des
+planches, dans les deux familles ; les bornes ont leur test. Six tests.
