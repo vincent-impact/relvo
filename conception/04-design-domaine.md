@@ -267,6 +267,11 @@ boîte qui sert une activité n'a rien à faire deviner, et Relvo n'y est pas in
 rien ne naît sans activité.** Un sujet rangé dans la mauvaise activité se voit et se corrige
 d'un geste ; un sujet sans domicile n'apparaît nulle part.
 
+**Ce que sert une boîte se dit depuis l'activité.** Une boîte e-mail se relie depuis la fiche
+d'une activité, et **sert celle-là** : c'est le geste qui le dit, personne n'a à le répéter.
+Une boîte qui ne sert aucune activité n'est pas cachée pour autant : chaque fiche la montre,
+et dit qu'il reste à la brancher.
+
 **Le contact apprend du rangement.** Sur une boîte qui ne dit pas l'activité à elle seule, le
 contact dont Relvo range le message dans un sujet prend l'activité de ce sujet — sur preuve
 seulement : un rangement par défaut n'apprend rien. C'est ce qui fait de lui un indice à la

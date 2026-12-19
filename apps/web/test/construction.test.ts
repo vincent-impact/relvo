@@ -4,12 +4,20 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LigneDeDossier } from "@/components/activites/arbre";
+import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
   ACTIVITES,
+  aLActivite,
+  auxActivites,
+  type BoiteDeFiche,
   direDeLActivite,
+  direDeLaBoite,
+  direDeWhatsApp,
   estDepliee,
   ficheDeLActivite,
   motDuPli,
+  ongletDemande,
+  ongletsDeLActivite,
   sujetsDuDossier,
 } from "@/lib/construction";
 
@@ -104,5 +112,178 @@ describe("l'arborescence activités › dossiers (M45.1)", () => {
     expect(page).toMatch(/arbreDesActivites\(db\)/);
     // Sans cases chiffrées : c'est l'espace de construction, pas celui de travail.
     expect(page).not.toMatch(/CasesDeSujets|cases-de-sujets/);
+  });
+});
+
+// La fiche d'une activité (M45.3, planches `A-Fiche-Messageries`,
+// `A-Fiche-Dossiers`, `A-Fiche-Instructions`).
+describe("la fiche d'une activité (M45.3)", () => {
+  const comptoir = { id: "c", name: "Le Comptoir des Arènes" };
+  const coaching = { id: "v", name: "VM Coaching" };
+  const perso = { id: "p", name: "Personnel" };
+  const now = new Date("2026-12-19T10:00:00+01:00");
+  const boite = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
+    courte: "contact@",
+    activites: [comptoir],
+    dernierMessage: null,
+    enLecture: false,
+    ...b,
+  });
+
+  it("a trois onglets, et s'ouvre sur ses messageries", () => {
+    expect(ongletDemande(undefined)).toBe("messageries");
+    expect(ongletDemande("dossiers")).toBe("dossiers");
+    expect(ongletDemande("instructions")).toBe("instructions");
+    expect(ongletDemande("journal")).toBe("messageries");
+    expect(ficheDeLActivite("c")).toBe("/activites/c");
+    expect(ficheDeLActivite("c", "messageries")).toBe("/activites/c");
+    expect(ficheDeLActivite("c", "instructions")).toBe(
+      "/activites/c?onglet=instructions",
+    );
+  });
+
+  it("compte ce que chaque onglet tient : les messageries qui la servent, ses dossiers, ses instructions", () => {
+    const onglets = ongletsDeLActivite(
+      {
+        boites: [
+          boite(),
+          boite({ courte: "compta@", activites: [comptoir, coaching] }),
+          // Une boîte qui ne sert aucune activité se montre, sans compter.
+          boite({ courte: "perdue@", activites: [] }),
+        ],
+        whatsapp: boite({ courte: "WhatsApp", activites: [comptoir] }),
+        dossiers: [1, 2, 3],
+        instructions: [1, 2],
+      },
+      "c",
+    );
+    expect(onglets.map((o) => [o.mot, o.compte])).toEqual([
+      ["Messageries", 3],
+      ["Dossiers", 3],
+      ["Instructions", 2],
+    ]);
+    // WhatsApp ne compte que s'il sert cette activité.
+    expect(
+      ongletsDeLActivite(
+        {
+          boites: [],
+          whatsapp: boite({ activites: [coaching] }),
+          dossiers: [],
+          instructions: [],
+        },
+        "c",
+      )[0]!.compte,
+    ).toBe(0);
+  });
+
+  it("fond l'article d'un nom derrière « à »", () => {
+    expect(aLActivite("VM Coaching")).toBe("à VM Coaching");
+    expect(aLActivite("Le Comptoir des Arènes")).toBe("au Comptoir des Arènes");
+    expect(aLActivite("Les Halles")).toBe("aux Halles");
+    expect(aLActivite("La Table")).toBe("à La Table");
+    expect(auxActivites([comptoir, coaching])).toBe(
+      "au Comptoir des Arènes et à VM Coaching",
+    );
+    expect(auxActivites([comptoir, coaching, perso])).toBe(
+      "au Comptoir des Arènes, à VM Coaching et à Personnel",
+    );
+  });
+
+  it("une boîte partagée le dit dans la liste", () => {
+    expect(
+      direDeLaBoite(boite({ activites: [comptoir, coaching] }), "c", now),
+    ).toEqual({ dire: "E-mail · sert aussi à VM Coaching", alerte: false });
+    // Vue de l'autre activité, c'est l'autre nom.
+    expect(
+      direDeLaBoite(boite({ activites: [comptoir, coaching] }), "v", now).dire,
+    ).toBe("E-mail · sert aussi au Comptoir des Arènes");
+  });
+
+  it("sinon une boîte dit qu'elle est lue, ou quand elle a reçu son dernier message", () => {
+    expect(direDeLaBoite(boite({ enLecture: true }), "c", now).dire).toBe(
+      "E-mail · lecture en cours",
+    );
+    expect(
+      direDeLaBoite(
+        boite({ dernierMessage: new Date("2026-12-19T08:12:00+01:00") }),
+        "c",
+        now,
+      ).dire,
+    ).toBe("E-mail · dernier message à 8 h 12");
+    expect(
+      direDeLaBoite(
+        boite({ dernierMessage: new Date("2026-12-18T18:00:00+01:00") }),
+        "c",
+        now,
+      ).dire,
+    ).toBe("E-mail · dernier message hier");
+    // Aucune date qu'on n'ait pas : elle ne dit que ce qu'elle est.
+    expect(direDeLaBoite(boite(), "c", now).dire).toBe("E-mail");
+  });
+
+  it("une boîte qui ne sert aucune activité demande l'attention", () => {
+    expect(direDeLaBoite(boite({ activites: [] }), "c", now)).toEqual({
+      dire: "Ne sert aucune activité",
+      alerte: true,
+    });
+  });
+
+  it("WhatsApp dit qui d'autre il sert, qu'il serve cette activité ou non", () => {
+    const w = (activites: BoiteDeFiche["activites"]) =>
+      boite({ courte: "WhatsApp", activites });
+    expect(direDeWhatsApp(w([comptoir, coaching]), "c", now)).toEqual({
+      sert: true,
+      dire: "Sert aussi à VM Coaching",
+      alerte: false,
+    });
+    expect(direDeWhatsApp(w([comptoir, coaching]), "p", now)).toEqual({
+      sert: false,
+      dire: "Sert au Comptoir des Arènes et à VM Coaching",
+      alerte: false,
+    });
+    expect(direDeWhatsApp(w([comptoir]), "c", now).dire).toBe(
+      "Ne sert que cette activité",
+    );
+    expect(direDeWhatsApp(w([]), "c", now)).toEqual({
+      sert: false,
+      dire: "Ne sert aucune activité",
+      alerte: true,
+    });
+  });
+
+  it("la ligne d'une messagerie est celle des réglages, un cran plus serrée", () => {
+    const html = renderToStaticMarkup(
+      createElement(CorpsDeLigne, {
+        serree: true,
+        icone: null,
+        label: "perdue@",
+        dire: "Ne sert aucune activité",
+        alerte: true,
+      }),
+    );
+    expect(html).toContain("perdue@");
+    expect(html).toContain("text-attente-texte");
+    expect(html).toContain("size-10");
+  });
+
+  it("lit le domaine, réconcilie l'état des boîtes, et relie une boîte à l'activité d'où l'on part", () => {
+    const page = lire("src/app/(shell)/(app)/activites/[id]/page.tsx");
+    expect(page).toMatch(/ouvrirLActivite\(db, id\)/);
+    expect(page).toMatch(/avecLeurEtat\(db, fiche\.boites\)/);
+    expect(page).toMatch(/notFound\(\)/);
+    const action = lire("src/server/actions/activites.ts");
+    expect(action).toMatch(
+      /connectEmailChannelAction\(retourVersLActivite\(activityId\)\)/,
+    );
+    // La boîte sert l'activité, et elle seule : le lien se pose avec le canal préparé.
+    expect(lire("src/server/actions/email.ts")).toMatch(
+      /setChannelActivities\(db, \{\s+channelId: prepare\.channel\.id,\s+activityIds: \[activite\],/,
+    );
+  });
+
+  it("les instructions d'une activité s'écrivent dans sa fiche, l'ajout après la liste", () => {
+    const fiche = lire("src/components/activites/fiche.tsx");
+    expect(fiche).toMatch(/domicile=\{\{ activityId: activite\.id \}\}/);
+    expect(fiche).toMatch(/ajoutEnFin/);
   });
 });

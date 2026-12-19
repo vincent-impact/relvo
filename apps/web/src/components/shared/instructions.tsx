@@ -24,7 +24,9 @@ import {
 
 // DES INSTRUCTIONS (M43.7, planche `R-Instructions`) — ce que Relvo doit savoir
 // ou faire. « Ajouter une instruction » en première ligne, puis une ligne de
-// verre par instruction : ce qu'elle dit, et le crayon qui l'ouvre. Une
+// verre par instruction : ce qu'elle dit, et le crayon qui l'ouvre. Sur la
+// fiche d'une activité (M45.3, planche `A-Fiche-Instructions`), l'ajout suit
+// la liste, comme dans ses deux autres onglets (`ajoutEnFin`). Une
 // instruction est une phrase : la feuille n'a qu'un champ. Elle s'y désactive
 // — Relvo ne l'applique plus, elle reste écrite — et s'y supprime, confirmé.
 // Seul le dirigeant les écrit ici (invariant 20) : rien n'y porte le signe de
@@ -43,24 +45,36 @@ export function Instructions({
   domicile,
   instructions,
   intro,
+  ajoutEnFin = false,
 }: {
   domicile: DomicileDInstruction;
   instructions: InstructionData[];
   /** La phrase qui dit ce que ces instructions sont. */
   intro: string;
+  /** « Ajouter une instruction » après la liste, et non en première ligne. */
+  ajoutEnFin?: boolean;
 }) {
   // Ce que la feuille montre : rien, une instruction neuve, ou celle qu'on modifie.
   const [ouverte, setOuverte] = useState<InstructionData | "neuve" | null>(
     null,
   );
+  const ajouter = (
+    <LigneAjouter className="mt-3" onClick={() => setOuverte("neuve")}>
+      Ajouter une instruction
+    </LigneAjouter>
+  );
   return (
     <>
       <p className="px-1 text-[13px] leading-[19px] text-secondaire">{intro}</p>
-      <LigneAjouter className="mt-3" onClick={() => setOuverte("neuve")}>
-        Ajouter une instruction
-      </LigneAjouter>
+      {ajoutEnFin ? null : ajouter}
       {instructions.length > 0 ? (
-        <ul className="mt-6 flex flex-col gap-1.5">
+        <ul
+          className={
+            ajoutEnFin
+              ? "mt-3 flex flex-col gap-1.5"
+              : "mt-6 flex flex-col gap-1.5"
+          }
+        >
           {instructions.map((n) => (
             <li
               key={n.id}
@@ -94,6 +108,7 @@ export function Instructions({
           ))}
         </ul>
       ) : null}
+      {ajoutEnFin ? ajouter : null}
       {ouverte ? (
         <FeuilleDInstruction
           // Une feuille par instruction : son champ repart de ce qu'elle dit.

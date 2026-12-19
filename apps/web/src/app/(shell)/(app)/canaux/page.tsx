@@ -20,7 +20,7 @@ import { RelvoHeader } from "@/components/layout/relvo-header";
 import { Screen } from "@/components/layout/screen";
 import { RowsSkeleton } from "@/components/shared/screen-skeletons";
 import { getTenantDb } from "@/server/auth-context";
-import { fournisseurDe } from "@/server/courrier";
+import { statutReconcilie } from "@/server/boites";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import {
   demanderLecturesManquantes,
@@ -29,13 +29,10 @@ import {
 import { estEnPanne } from "@/server/ia/pipeline/rattrapage-regles";
 import { boiteEnMiseEnRoute, carteEnAttente } from "@/server/lecture-en-cours";
 import {
-  type ChannelConfigStatus,
   MAX_EMAIL_CHANNELS,
   isNeverConnected,
   listPendingGmailMigrations,
-  setChannelConfigStatus,
 } from "@relvo/db";
-import type { TenantDb } from "@relvo/db";
 
 export const metadata: Metadata = { title: "Messageries — Relvo" };
 
@@ -319,59 +316,5 @@ export default async function CanauxPage({
         />
       </Suspense>
     </Screen>
-  );
-}
-
-/** Au-delà, la page n'attend plus le fournisseur : elle affiche ce qu'elle sait. */
-const DELAI_FOURNISSEUR_MS = 3000;
-
-/**
- * Le statut à afficher pour un canal, réconcilié avec le fournisseur (M5.8,
- * PITFALLS #53). Le statut stocké n'est qu'un souvenir : une reconnexion
- * abandonnée ou un webhook d'état perdu le laissent faux — « En attente » sur
- * une boîte qui livre son courrier. Quand le compte existe chez le fournisseur,
- * on lui demande l'état de ses sources ; s'il diffère de ce qu'on a en base, on
- * corrige la base par le domaine et on affiche la vérité. Sans réponse (délai,
- * fournisseur non configuré, libellé inconnu), on garde ce qu'on savait. Un
- * canal désactivé par l'utilisateur n'est jamais réconcilié.
- */
-async function statutReconcilie(
-  db: TenantDb,
-  ch: {
-    channelId: string;
-    provider: string | null;
-    stored: ChannelConfigStatus;
-    externalAccountId: string | null;
-  },
-): Promise<ChannelConfigStatus> {
-  if (!ch.externalAccountId || ch.stored === "disabled") return ch.stored;
-  // Le fournisseur derrière le canal dit l'état (M24.1) — l'agrégateur ou le
-  // relais Gmail, par le même contrat.
-  const status = await avecDelai(
-    fournisseurDe(ch.provider).then((f) =>
-      f.etatDuCompte(ch.externalAccountId!),
-    ),
-  );
-  if (!status || status === ch.stored) return ch.stored;
-  try {
-    await setChannelConfigStatus(db, ch.channelId, status, new Date());
-  } catch (err) {
-    console.error(
-      "[canaux] statut non réconcilié",
-      { channelId: ch.channelId },
-      err,
-    );
-  }
-  return status;
-}
-
-/** `null` si la promesse n'a pas répondu dans le délai — jamais une erreur. */
-function avecDelai<T>(promise: Promise<T>): Promise<T | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const delai = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), DELAI_FOURNISSEUR_MS);
-  });
-  return Promise.race([promise.catch(() => null), delai]).finally(() =>
-    clearTimeout(timer),
   );
 }

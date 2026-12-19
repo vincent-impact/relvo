@@ -14,6 +14,61 @@ import { cn } from "@/lib/utils";
 export const LIGNE_DE_REGLAGES =
   "verre pressable flex w-full items-center gap-3 rounded-(--rayon-ligne) text-left";
 
+/**
+ * Ce que la ligne MONTRE — son icône dans son carré, son nom, sa phrase —,
+ * sans ce qui la rend touchable : une ligne peut pousser un écran, ouvrir une
+ * feuille, ou ne rien ouvrir. `serree` : la ligne d'une messagerie, sur la
+ * fiche d'une activité (planche `A-Fiche-Messageries`), un cran plus petite.
+ */
+export function CorpsDeLigne({
+  icone,
+  label,
+  dire,
+  alerte = false,
+  serree = false,
+}: {
+  icone: React.ReactNode;
+  label: string;
+  dire: React.ReactNode;
+  alerte?: boolean;
+  serree?: boolean;
+}) {
+  return (
+    <>
+      <span
+        className={cn(
+          "grid flex-none place-items-center bg-relvo-voile text-relvo",
+          serree ? "size-10 rounded-[13px]" : "size-11 rounded-(--rayon-champ)",
+        )}
+      >
+        {icone}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span
+          className={cn(
+            "block truncate font-extrabold text-encre",
+            serree
+              ? "text-[15.5px] leading-[21px]"
+              : "text-[16px] leading-[22px]",
+          )}
+        >
+          {label}
+        </span>
+        {alerte ? (
+          <span className="flex items-center gap-1.5 text-[12.5px] leading-[17px] font-extrabold text-attente-texte">
+            <WarningCircleTrait aria-hidden className="size-[15px] flex-none" />
+            <span className="truncate">{dire}</span>
+          </span>
+        ) : (
+          <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
+            {dire}
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
 export function LigneDeReglages({
   href,
   icone,
@@ -40,24 +95,7 @@ export function LigneDeReglages({
       transitionTypes={[ECRAN_POUSSE]}
       className={cn(LIGNE_DE_REGLAGES, "min-h-16 px-3 py-2.5", className)}
     >
-      <span className="grid size-11 flex-none place-items-center rounded-(--rayon-champ) bg-relvo-voile text-relvo">
-        {icone}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[16px] leading-[22px] font-extrabold text-encre">
-          {label}
-        </span>
-        {alerte ? (
-          <span className="flex items-center gap-1.5 text-[12.5px] leading-[17px] font-extrabold text-attente-texte">
-            <WarningCircleTrait aria-hidden className="size-[15px] flex-none" />
-            <span className="truncate">{dire}</span>
-          </span>
-        ) : (
-          <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
-            {dire}
-          </span>
-        )}
-      </span>
+      <CorpsDeLigne icone={icone} label={label} dire={dire} alerte={alerte} />
       {fin}
       <Chevron />
     </Link>

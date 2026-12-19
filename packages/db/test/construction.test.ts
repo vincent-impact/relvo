@@ -5,8 +5,12 @@ import {
   createActivity,
   createChannel,
   createFolderInActivity,
+  createNote,
   createSubject,
+  ouvrirLActivite,
   prisma,
+  sertLActivite,
+  setChannelConfigStatus,
   setChannelActivities,
   tenantDb,
   upsertChannelConfig,
@@ -131,5 +135,136 @@ describe("l'arbre des activités", () => {
     expect((await arbreDesActivites(db))[0]!.boites).toEqual([
       { id: rh.id, courte: "rh@" },
     ]);
+  });
+});
+
+describe("la fiche d'une activité (M45.3)", () => {
+  it("montre ses boîtes, le WhatsApp du compte, ses dossiers et ses instructions", async () => {
+    const { db, comptoir, coaching, boite } = await decor(
+      "construction-3@relvo.test",
+    );
+    const contact = await boite("contact@comptoir.test");
+    const compta = await boite("compta@comptoir.test");
+    const coach = await boite("coach@vm.test");
+    const whatsapp = await boite("33600000000", "whatsapp");
+    await setChannelActivities(db, {
+      channelId: contact.id,
+      activityIds: [comptoir.id],
+    });
+    await setChannelActivities(db, {
+      channelId: compta.id,
+      activityIds: [coaching.id, comptoir.id],
+    });
+    await setChannelActivities(db, {
+      channelId: coach.id,
+      activityIds: [coaching.id],
+    });
+    await setChannelActivities(db, {
+      channelId: whatsapp.id,
+      activityIds: [coaching.id],
+    });
+    await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Clients",
+      icon: "users",
+    });
+    await createNote(db, {
+      activityId: comptoir.id,
+      name: "Tutoyer les fournisseurs",
+      content: "Tutoyer les fournisseurs.",
+    });
+
+    const fiche = (await ouvrirLActivite(db, comptoir.id))!;
+    expect(fiche.activite).toEqual({
+      id: comptoir.id,
+      name: "Le Comptoir des Arènes",
+      color: "teal",
+      metier: "Restauration",
+    });
+    // Ses boîtes seulement, dans l'ordre où elles ont été reliées.
+    expect(fiche.boites.map((b) => b.courte)).toEqual(["contact@", "compta@"]);
+    // Une boîte partagée dit toutes ses activités, dans l'ordre des activités.
+    expect(fiche.boites[1]!.activites.map((a) => a.name)).toEqual([
+      "Le Comptoir des Arènes",
+      "VM Coaching",
+    ]);
+    // WhatsApp est unique : la fiche le montre même s'il ne la sert pas.
+    expect(fiche.whatsapp?.id).toBe(whatsapp.id);
+    expect(sertLActivite(fiche.whatsapp!, comptoir.id)).toBe(false);
+    expect(sertLActivite(fiche.whatsapp!, coaching.id)).toBe(true);
+    expect(fiche.dossiers).toEqual([
+      expect.objectContaining({ name: "Clients", icon: "users", enCours: 0 }),
+    ]);
+    expect(fiche.instructions.map((n) => n.name)).toEqual([
+      "Tutoyer les fournisseurs",
+    ]);
+    expect(fiche.activites.map((a) => a.name)).toEqual([
+      "Le Comptoir des Arènes",
+      "VM Coaching",
+    ]);
+    expect(fiche.peutRelierUneBoite).toBe(true);
+  });
+
+  it("une boîte qui ne sert aucune activité se montre sur chaque fiche, après les siennes", async () => {
+    const { db, comptoir, coaching, boite } = await decor(
+      "construction-4@relvo.test",
+    );
+    const perdue = await boite("perdue@comptoir.test");
+    const contact = await boite("contact@comptoir.test");
+    await setChannelActivities(db, {
+      channelId: contact.id,
+      activityIds: [comptoir.id],
+    });
+    const chezComptoir = (await ouvrirLActivite(db, comptoir.id))!;
+    expect(chezComptoir.boites.map((b) => b.id)).toEqual([
+      contact.id,
+      perdue.id,
+    ]);
+    expect(chezComptoir.boites[1]!.activites).toEqual([]);
+    expect(
+      (await ouvrirLActivite(db, coaching.id))!.boites.map((b) => b.id),
+    ).toEqual([perdue.id]);
+    expect(chezComptoir.whatsapp).toBeNull();
+  });
+
+  it("dit l'état d'une boîte, et ne montre pas celle qui n'a jamais été connectée", async () => {
+    const { db, comptoir, boite } = await decor("construction-5@relvo.test");
+    const rh = await boite("rh@comptoir.test");
+    const orpheline = await boite("orpheline@comptoir.test");
+    for (const b of [rh, orpheline]) {
+      await setChannelActivities(db, {
+        channelId: b.id,
+        activityIds: [comptoir.id],
+      });
+      await upsertChannelConfig(db, b.id, {
+        provider: "gmail",
+        status: "pending",
+        connectionData: null,
+      });
+    }
+    await completeChannelConnection(db, rh.id, {
+      externalAccountId: "compte-rh",
+      identifier: rh.identifier,
+    });
+    await setChannelConfigStatus(db, rh.id, "error");
+
+    const fiche = (await ouvrirLActivite(db, comptoir.id))!;
+    expect(fiche.boites).toHaveLength(1);
+    expect(fiche.boites[0]).toMatchObject({
+      id: rh.id,
+      provider: "gmail",
+      statut: "error",
+      externalAccountId: "compte-rh",
+      dernierMessage: null,
+      enLecture: false,
+    });
+  });
+
+  it("une activité qui n'existe pas ne s'ouvre pas", async () => {
+    const { db } = await decor("construction-6@relvo.test");
+    expect(
+      await ouvrirLActivite(db, "00000000-0000-4000-8000-000000000000"),
+    ).toBeNull();
+    expect(await ouvrirLActivite(db, "pas-un-identifiant")).toBeNull();
   });
 });

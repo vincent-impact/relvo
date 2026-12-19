@@ -165,6 +165,23 @@ peut se replier, et l'appareil le retient ; **toucher un dossier ouvre la page S
 sur lui**. La lecture vient du domaine (`arbreDesActivites`), les phrases de
 `lib/construction.ts`, le rendu de `components/activites/`.
 
+**La fiche d'une activité** est un écran poussé depuis l'arborescence : la flèche, puis **qui
+elle est** — un carré à sa couleur, son nom, son métier s'il y en a un —, et **trois onglets
+soulignés**, chacun avec son compte : **Messageries** (ce qui la relie), **Dossiers** (ce qui
+la range), **Instructions** (ce que Relvo doit savoir ou faire pour elle). Chaque onglet
+commence par une phrase qui dit ce qu'il tient, et **son ajout suit sa liste** — ici la liste
+est courte et se lit d'abord. L'onglet ouvert s'écrit dans l'adresse.
+
+**Une messagerie est une ligne de réglages, un cran plus serrée** (`parametres/ligne`,
+`CorpsDeLigne`) : son pictogramme dans un carré violet pâle, son nom court (« contact@ »), et
+dessous **une seule chose, la plus utile** — elle sert aussi une autre activité (« sert aussi
+à… », l'article du nom fondu : « au Comptoir… ») ; Relvo la lit encore ; sinon quand elle a
+reçu son dernier message. **WhatsApp est unique** : chaque fiche le montre, qu'il serve
+l'activité ou non, et dit qui d'autre il sert. Une boîte qui ne sert aucune activité se montre
+sur chaque fiche, sa phrase en ambre. « Relier une boîte e-mail » ouvre une feuille qui dit ce
+que Relvo lira et ce que Google demandera, puis part chez Google ; le retour ramène à la
+fiche, et une connexion revenue en échec le dit une fois.
+
 ## La liste
 
 **Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes

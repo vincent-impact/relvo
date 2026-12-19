@@ -1111,3 +1111,18 @@ les activités, leurs boîtes reliées, WhatsApp, leurs dossiers et leurs sujets
 phrases dans `lib/construction.ts`. La ligne Messageries reste dans Paramètres jusqu'à ce que
 l'onglet Messageries d'une activité remplace la page Canaux. Vérifié en local, sur trois
 activités d'essai : l'arbre, le pli retenu, un dossier ouvert dans Sujets.
+
+### 2026-12-19 — M45.3 : la fiche d'une activité
+
+La fiche `/activites/[id]` s'ouvre depuis la bande d'une activité : un carré à sa couleur, son
+nom, son métier, puis trois onglets — Messageries, Dossiers, Instructions — dont l'adresse
+garde celui qu'on regarde. Une lecture du domaine (`ouvrirLActivite`) porte tout : les boîtes
+qui servent l'activité, le WhatsApp du compte, ses dossiers, ses instructions. Une boîte dit
+qu'elle est partagée, ou quand elle a reçu son dernier message. « Relier une boîte e-mail »
+part chez Google et revient à la fiche ; la boîte sert l'activité d'où on l'a reliée
+(`RetourConnexion` sait revenir à une activité). L'état d'une boîte se réconcilie avec son
+fournisseur par un module commun (`server/boites.ts`), que la page Canaux lit aussi tant
+qu'elle existe. Les instructions sont celles de M43.7, l'ajout après la liste. Vérifié en
+local : les trois onglets sur trois activités, une boîte partagée, le départ vers Google et
+la boîte préparée liée à son activité. Les feuilles d'une boîte et de WhatsApp sont M45.4 à
+M45.6 ; le menu de la fiche vient avec M45.8.

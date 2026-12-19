@@ -21,7 +21,7 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | ------ | ---- | ---------- | ---- |
 | M45.1  | **L'arborescence activités › dossiers**, sans cases ; toucher un dossier ouvre Sujets filtré ; tout replier | `A-Arbre`, `A-Arbre-Plie` | 🟡 sur la branche — la page `/activites`, sa lecture (`arbreDesActivites`), ses règles (`lib/construction.ts`) ; la ligne Activités dans Paramètres. La poignée d'un dossier et « Ajouter un dossier » viennent avec M45.7, « Ajouter une activité » avec M45.9 |
 | M45.2  | **Une activité sans messagerie** : « À relier », sans blocage | `A-Arbre-Relier`, `A-Fiche-Relier` | ⬜ [proposé] |
-| M45.3  | **La fiche d'une activité**, trois onglets : Messageries · Dossiers · Instructions | `A-Fiche-Messageries`, `A-Fiche-Dossiers`, `A-Fiche-Instructions` | ⬜ |
+| M45.3  | **La fiche d'une activité**, trois onglets : Messageries · Dossiers · Instructions | `A-Fiche-Messageries`, `A-Fiche-Dossiers`, `A-Fiche-Instructions` | 🟡 sur la branche — la fiche `/activites/[id]`, sa lecture (`ouvrirLActivite`), ses trois onglets ; « Relier une boîte e-mail » part chez Google et la boîte sert l'activité. Voir « Écarts de construction » |
 | M45.4  | **Une boîte** : son état, « Elle sert à » et ses interrupteurs par activité, « Retirer cette boîte » (efface ses messages, ne se défait pas). Une boîte partagée le dit dans la liste | `A-Boite`, `A-Boite-Changer`, `A-Boite-Retirer` | ⬜ |
 | M45.5  | **Une boîte à reconnecter** : le dit dans la liste et dans Paramètres ; « Reconnecter avec Google » | `A-Boite-Alerte`, `A-Boite-Reconnecter` | ⬜ |
 | M45.6  | **WhatsApp** : un interrupteur par activité | `A-WhatsApp` | ⬜ |
@@ -40,3 +40,17 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   [proposée] de l'étude (spéc. §2) : elle se pose dans `04` avec M45.4.
 - **La description et les connaissances d'un dossier** n'ont pas d'onglet dans la fiche d'une
   activité : voir M36.13.
+
+**Écarts de construction** (branche `refonte`) :
+
+- **« lue ce matin » devient « dernier message … »** (M45.3). La planche dit quand une boîte a
+  été lue ; le dépôt ne garde pas cette date (`lastSyncAt` est celle de la connexion). La ligne
+  dit ce qui est vrai : quand la boîte a reçu son dernier message, les mots de la planche pour
+  WhatsApp. Pendant la lecture du courrier récent, elle dit « lecture en cours ».
+- **Une boîte qui ne sert aucune activité** se montre sur chaque fiche, en ambre (M45.3) : le
+  domaine permet cet état (M36.5), aucune planche ne le dessine, et la cacher la rendrait
+  introuvable.
+- **Le dock reste** sous la fiche d'une activité, comme sous les autres écrans ouverts depuis
+  Paramètres : les spécifications ne le retirent que d'une conversation et des parcours (§3).
+- **« Relier une boîte e-mail »** ouvre la feuille d'aujourd'hui, dans le rendu des feuilles :
+  le parcours qui l'entoure est M46.5.

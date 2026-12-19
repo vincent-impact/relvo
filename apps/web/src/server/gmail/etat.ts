@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import type { RetourConnexion } from "@/server/courrier/retour";
+import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
 
 // L'ÉTAT d'un consentement en cours (M24.2) : ce qu'on retrouve au retour de
 // Google — quel canal, quelle page de retour, quelle boîte s'il s'agit d'une
@@ -53,7 +53,7 @@ export function lireEtat(brut: string): EtatConnexion | null {
     if (
       typeof v.nonce !== "string" ||
       typeof v.channelId !== "string" ||
-      (v.retour !== "canaux" && v.retour !== "relvo")
+      !estUnRetour(v.retour)
     ) {
       return null;
     }

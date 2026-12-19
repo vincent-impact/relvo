@@ -15,7 +15,12 @@ import {
   perimetresManquants,
   urlDeConsentement,
 } from "@/server/gmail/oauth";
-import { pageDeRetour } from "@/server/courrier/retour";
+import {
+  activiteDuRetour,
+  estUnRetour,
+  pageDeRetour,
+  retourVersLActivite,
+} from "@/server/courrier/retour";
 
 // LA CONNEXION GMAIL (M24.2), sans réseau : les jetons se chiffrent et se
 // relisent, une altération se refuse, l'URL du consentement demande ce qu'il
@@ -158,5 +163,25 @@ describe("le consentement", () => {
     expect(pageDeRetour("canaux", { erreur: "perimetres" })).toBe(
       "/canaux?erreur=perimetres",
     );
+  });
+
+  it("revient à la fiche de l'activité d'où la boîte a été reliée (M45.3)", () => {
+    const id = "8303cca8-4eea-40ba-b8ac-db9def1efed5";
+    const retour = retourVersLActivite(id);
+    expect(activiteDuRetour(retour)).toBe(id);
+    expect(activiteDuRetour("canaux")).toBeNull();
+    expect(pageDeRetour(retour, { connected: true })).toBe(
+      `/activites/${id}?connected=1`,
+    );
+    expect(pageDeRetour(retour, { erreur: "refus" })).toBe(
+      `/activites/${id}?erreur=refus`,
+    );
+    // L'état du départ garde ce retour ; ce qui n'en est pas un est refusé.
+    expect(
+      lireEtat(JSON.stringify({ nonce: "n", channelId: "c", retour }))?.retour,
+    ).toBe(retour);
+    expect(estUnRetour("activite:../../admin")).toBe(false);
+    expect(estUnRetour("activite:")).toBe(false);
+    expect(estUnRetour("ailleurs")).toBe(false);
   });
 });

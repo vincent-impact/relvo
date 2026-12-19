@@ -1,3 +1,4 @@
+import { quandLeDernierMessage } from "@/lib/contacts";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) — ses règles, pures : où
@@ -9,9 +10,26 @@ import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 /** L'arborescence : une page ouverte depuis Paramètres. */
 export const ACTIVITES = "/activites";
 
-/** La fiche d'une activité. */
-export function ficheDeLActivite(id: string): string {
-  return `${ACTIVITES}/${id}`;
+/** Les trois onglets de la fiche d'une activité, dans l'ordre. */
+export const ONGLETS_D_ACTIVITE = [
+  { cle: "messageries", mot: "Messageries" },
+  { cle: "dossiers", mot: "Dossiers" },
+  { cle: "instructions", mot: "Instructions" },
+] as const;
+
+export type OngletDActivite = (typeof ONGLETS_D_ACTIVITE)[number]["cle"];
+
+/** L'onglet qu'une adresse demande (`?onglet=`) ; sans demande, ses messageries. */
+export function ongletDemande(demande: string | null | undefined) {
+  return (
+    ONGLETS_D_ACTIVITE.find((o) => o.cle === demande)?.cle ?? "messageries"
+  );
+}
+
+/** La fiche d'une activité — sur ses messageries, ou sur l'onglet nommé. */
+export function ficheDeLActivite(id: string, onglet?: OngletDActivite): string {
+  const page = `${ACTIVITES}/${id}`;
+  return onglet && onglet !== "messageries" ? `${page}?onglet=${onglet}` : page;
 }
 
 const compte = (n: number, un: string, plusieurs: string) =>
@@ -84,3 +102,141 @@ export const AUCUNE_ACTIVITE = {
     "Une activité, c’est une entreprise, une association, ou « Personnel » : elle range vos sujets et porte ses messageries.",
   lien: { href: "/relvo", mot: "Demander à Relvo d’en créer une" },
 } as const;
+
+// ── La fiche d'une activité (M45.3, planches `A-Fiche-*`) ────────────────────
+
+/** Ce que chaque onglet dit de lui, sous la rangée. */
+export const MOT_DES_MESSAGERIES =
+  "Ce qui arrive ici est rangé dans cette activité.";
+export const MOT_DES_DOSSIERS =
+  "Des dossiers pour ranger les sujets de cette activité.";
+export const MOT_DES_INSTRUCTIONS =
+  "Ce que Relvo doit savoir ou faire pour cette activité. Les instructions qui valent partout sont chez Relvo.";
+
+type Nommee = { id: string; name: string };
+
+/** Une boîte, pour ce que la fiche en dit. */
+export type BoiteDeFiche = {
+  courte: string;
+  /** Toutes les activités qu'elle sert. */
+  activites: readonly Nommee[];
+  dernierMessage: Date | string | null;
+  enLecture: boolean;
+};
+
+/**
+ * Le nom d'une activité derrière « à » : « à VM Coaching », « au Comptoir des
+ * Arènes », « aux Halles ». L'article du nom se fond, comme on le dit.
+ */
+export function aLActivite(nom: string): string {
+  const article = /^(le|les)\s+(.+)$/i.exec(nom.trim());
+  if (!article) return `à ${nom.trim()}`;
+  return `${article[1]!.toLowerCase() === "le" ? "au" : "aux"} ${article[2]}`;
+}
+
+/** « au Comptoir des Arènes et à VM Coaching ». */
+export function auxActivites(activites: readonly Nommee[]): string {
+  const mots = activites.map((a) => aLActivite(a.name));
+  return mots.length <= 1
+    ? (mots[0] ?? "")
+    : `${mots.slice(0, -1).join(", ")} et ${mots.at(-1)}`;
+}
+
+/** Les AUTRES activités qu'une boîte sert, vue d'une fiche. */
+const lesAutres = (boite: BoiteDeFiche, activityId: string) =>
+  boite.activites.filter((a) => a.id !== activityId);
+
+/** Les onglets, avec leur compte : les messageries qui servent l'activité, ses dossiers, ses instructions. */
+export function ongletsDeLActivite(
+  fiche: {
+    boites: readonly BoiteDeFiche[];
+    whatsapp: BoiteDeFiche | null;
+    dossiers: readonly unknown[];
+    instructions: readonly unknown[];
+  },
+  activityId: string,
+) {
+  const sert = (b: BoiteDeFiche) =>
+    b.activites.some((a) => a.id === activityId);
+  const comptes: Record<OngletDActivite, number> = {
+    messageries:
+      fiche.boites.filter(sert).length +
+      (fiche.whatsapp && sert(fiche.whatsapp) ? 1 : 0),
+    dossiers: fiche.dossiers.length,
+    instructions: fiche.instructions.length,
+  };
+  return ONGLETS_D_ACTIVITE.map((o) => ({ ...o, compte: comptes[o.cle] }));
+}
+
+/** Ce qu'une ligne dit sous son nom : une phrase, et si elle demande l'attention. */
+export type DireDUneBoite = { dire: string; alerte: boolean };
+
+/**
+ * La ligne d'une boîte e-mail (planche `A-Fiche-Messageries`) : « E-mail », puis
+ * ce qui compte le plus — elle ne sert aucune activité (rien ne dit où ranger
+ * ce qu'elle reçoit) ; elle sert aussi une autre activité ; Relvo la lit
+ * encore ; sinon, quand elle a reçu son dernier message.
+ */
+export function direDeLaBoite(
+  boite: BoiteDeFiche,
+  activityId: string,
+  now: Date,
+): DireDUneBoite {
+  if (boite.activites.length === 0) {
+    return { dire: "Ne sert aucune activité", alerte: true };
+  }
+  const autres = lesAutres(boite, activityId);
+  const quand = quandLeDernierMessage(boite.dernierMessage, now);
+  const suite =
+    autres.length > 0
+      ? `sert aussi ${auxActivites(autres)}`
+      : boite.enLecture
+        ? "lecture en cours"
+        : quand
+          ? `dernier message ${quand}`
+          : null;
+  return { dire: suite ? `E-mail · ${suite}` : "E-mail", alerte: false };
+}
+
+/**
+ * La ligne de WhatsApp (planches `A-Fiche-Messageries`, `A-Fiche-Relier`). Il
+ * est unique : chaque fiche le montre, qu'il la serve ou non, et dit qui
+ * d'autre il sert.
+ */
+export function direDeWhatsApp(
+  boite: BoiteDeFiche,
+  activityId: string,
+  now: Date,
+): DireDUneBoite & { sert: boolean } {
+  const sert = boite.activites.some((a) => a.id === activityId);
+  const autres = lesAutres(boite, activityId);
+  if (!sert) {
+    return autres.length > 0
+      ? { sert, dire: `Sert ${auxActivites(autres)}`, alerte: false }
+      : { sert, dire: "Ne sert aucune activité", alerte: true };
+  }
+  if (autres.length > 0) {
+    return { sert, dire: `Sert aussi ${auxActivites(autres)}`, alerte: false };
+  }
+  const quand = quandLeDernierMessage(boite.dernierMessage, now);
+  return {
+    sert,
+    dire: quand ? `Dernier message ${quand}` : "Ne sert que cette activité",
+    alerte: false,
+  };
+}
+
+/** Relier une boîte e-mail : ce que la feuille dit avant de partir chez Google. */
+export const RELIER_UNE_BOITE = {
+  geste: "Relier une boîte e-mail",
+  titre: "Relier une boîte e-mail",
+  phrase:
+    "Relvo lit les boîtes gérées par Google : une adresse Gmail, ou votre adresse professionnelle si vous la consultez dans Gmail.",
+  detail:
+    "Google vous demandera d’autoriser Relvo à lire vos e-mails et à répondre depuis votre adresse. Rien d’autre.",
+  bouton: "Continuer avec Google",
+} as const;
+
+/** Dix boîtes sont reliées : il n'y a plus de place. */
+export const PLUS_DE_PLACE =
+  "Dix boîtes e-mail sont reliées à ce compte : retirez-en une pour en relier une autre.";

@@ -8,6 +8,7 @@ import {
   ok,
   prepareChannelConnection,
   sendEmailReply,
+  setChannelActivities,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -16,7 +17,11 @@ import { revalidateTenantData } from "@/server/cached";
 import { getCurrentAccountId } from "@/server/auth-context";
 import { trierConversation } from "@/server/ia/pipeline/tri";
 import { courrierEmailSender } from "@/server/courrier";
-import type { RetourConnexion } from "@/server/courrier/retour";
+import {
+  type RetourConnexion,
+  activiteDuRetour,
+  estUnRetour,
+} from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
 import { gmailConfigure } from "@/server/gmail/oauth";
 
@@ -30,8 +35,11 @@ import { gmailConfigure } from "@/server/gmail/oauth";
  * celui qu'un retour en arrière a laissé sans compte (PITFALLS #70), jamais un
  * second —, pose l'état du consentement et rend l'URL de Google. Le client y
  * redirige ; `/api/gmail/retour` finalise (adresse, jetons chiffrés, statut
- * connecté). `retour` : la page où l'utilisateur revient — Canaux, ou l'échange
- * quand c'est la prise en main qui demande la boîte (05 §11.11).
+ * connecté). `retour` : la page où l'utilisateur revient — Canaux, l'échange
+ * quand c'est la prise en main qui demande la boîte (05 §11.11), ou la fiche
+ * d'une ACTIVITÉ (M45.3) : la boîte qu'on relie de là la sert, elle et elle
+ * seule — le lien se pose avec le canal préparé, une boîte jamais connectée
+ * ne comptant nulle part.
  */
 export async function connectEmailChannelAction(
   retour: RetourConnexion = "canaux",
@@ -42,13 +50,24 @@ export async function connectEmailChannelAction(
       "Le relais Gmail n'est pas configuré (GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET).",
     );
   }
-  const created = await domainAction((db) =>
-    prepareChannelConnection(db, {
+  if (!estUnRetour(retour)) {
+    return err("VALIDATION", "Page de retour inconnue.");
+  }
+  const activite = activiteDuRetour(retour);
+  const created = await domainAction(async (db) => {
+    const prepare = await prepareChannelConnection(db, {
       type: "email",
       name: "Boîte Gmail",
       provider: "gmail",
-    }),
-  );
+    });
+    if (activite) {
+      await setChannelActivities(db, {
+        channelId: prepare.channel.id,
+        activityIds: [activite],
+      });
+    }
+    return prepare;
+  });
   if (!created.ok) return created;
 
   try {
@@ -57,6 +76,7 @@ export async function connectEmailChannelAction(
       retour,
     });
     revalidatePath("/canaux");
+    revalidatePath("/activites", "layout");
     // Les états vides lisent le nombre de boîtes depuis le cache tenant
     // (M19.9) : une boîte reliée doit cesser d'être demandée tout de suite.
     revalidateTenantData();

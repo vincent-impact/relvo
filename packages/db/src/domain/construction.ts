@@ -1,7 +1,15 @@
-import { ChannelType } from "../generated/prisma/enums";
+import { z } from "zod";
+import {
+  CatchupStatus,
+  type ChannelConfigStatus,
+  ChannelType,
+  MessageDirection,
+} from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
+import { listActivities } from "./activities";
 import { listActivityTree } from "./activity-folders";
-import { boiteCourte, isNeverConnected } from "./channels";
+import { boiteCourte, isNeverConnected, MAX_EMAIL_CHANNELS } from "./channels";
+import { listActivityInstructions } from "./knowledge";
 
 // L'ESPACE DE CONSTRUCTION (M45) — ce que lit la page Activités : chaque
 // activité avec ce qui la RELIE (ses boîtes e-mail, WhatsApp) et ce qui la
@@ -69,4 +77,152 @@ export async function arbreDesActivites(
       })),
     };
   });
+}
+
+// ── La fiche d'une activité (M45.3) ──────────────────────────────────────────
+
+type ActiviteCourte = { id: string; name: string; color: string };
+
+/** Une boîte, telle que la fiche d'une activité la montre. */
+export type BoiteAConstruire = {
+  id: string;
+  type: ChannelType;
+  identifier: string;
+  /** « contact@ », « WhatsApp ». */
+  courte: string;
+  /** Le fournisseur qui la lit ; rien pour une boîte sans configuration. */
+  provider: string | null;
+  /**
+   * Ce que le fournisseur a dit de son accès, la dernière fois qu'on l'a su —
+   * un souvenir, que l'écran réconcilie (`PITFALLS.md` #53).
+   */
+  statut: ChannelConfigStatus | null;
+  /** Son compte chez le fournisseur : ce par quoi on lui demande son état. */
+  externalAccountId: string | null;
+  /** TOUTES les activités qu'elle sert, dans l'ordre des activités. */
+  activites: ActiviteCourte[];
+  /** Quand elle a reçu son dernier message. */
+  dernierMessage: Date | null;
+  /** Relvo lit encore son courrier récent. */
+  enLecture: boolean;
+};
+
+export type ActiviteOuverte = {
+  activite: ActiviteCourte & { metier: string | null };
+  /**
+   * Ses boîtes e-mail, dans l'ordre où elles ont été reliées — puis celles qui
+   * ne servent AUCUNE activité : rien ne dit où ranger ce qu'elles reçoivent,
+   * et chaque fiche les montre pour qu'on le dise.
+   */
+  boites: BoiteAConstruire[];
+  /** Le WhatsApp du compte, qu'il serve cette activité ou non ; `null` s'il n'est pas relié. */
+  whatsapp: BoiteAConstruire | null;
+  dossiers: {
+    id: string;
+    name: string;
+    icon: string | null;
+    enCours: number;
+  }[];
+  instructions: Awaited<ReturnType<typeof listActivityInstructions>>;
+  /** Toutes les activités du compte, dans leur ordre — celle-ci comprise. */
+  activites: ActiviteCourte[];
+  /** Il reste une place pour une boîte e-mail (dix par compte). */
+  peutRelierUneBoite: boolean;
+};
+
+/** Une boîte sert-elle cette activité ? */
+export const sertLActivite = (
+  boite: Pick<BoiteAConstruire, "activites">,
+  activityId: string,
+) => boite.activites.some((a) => a.id === activityId);
+
+/**
+ * Tout ce que la fiche d'une activité montre, en une lecture : ses
+ * messageries, ses dossiers, ses instructions. Une boîte jamais connectée n'y
+ * est pas — elle se reprend au prochain « Relier ». `null` : cette activité
+ * n'existe pas, ou plus.
+ */
+export async function ouvrirLActivite(
+  db: TenantDb | Tx,
+  id: string,
+): Promise<ActiviteOuverte | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const activite = await db.activity.findFirst({ where: { id } });
+  if (!activite) return null;
+  const [activites, arbre, canaux, derniers, instructions] = await Promise.all([
+    listActivities(db),
+    listActivityTree(db),
+    db.channel.findMany({
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        type: true,
+        identifier: true,
+        config: {
+          select: { provider: true, status: true, externalAccountId: true },
+        },
+        activities: { select: { activityId: true } },
+        catchups: {
+          orderBy: { requestedAt: "desc" },
+          take: 1,
+          select: { status: true },
+        },
+      },
+    }),
+    db.message.groupBy({
+      by: ["channelId"],
+      where: { direction: MessageDirection.incoming },
+      _max: { receivedAt: true },
+    }),
+    listActivityInstructions(db, id),
+  ]);
+  const courtes: ActiviteCourte[] = activites.map((a) => ({
+    id: a.id,
+    name: a.name,
+    color: a.color,
+  }));
+  const reliees = canaux.filter((c) => !isNeverConnected(c));
+  const boites: BoiteAConstruire[] = reliees.map((c) => {
+    const lecture = c.catchups[0]?.status;
+    return {
+      id: c.id,
+      type: c.type,
+      identifier: c.identifier,
+      courte: boiteCourte(c),
+      provider: c.config?.provider ?? null,
+      statut: c.config?.status ?? null,
+      externalAccountId: c.config?.externalAccountId ?? null,
+      // Dans l'ordre des activités, pas dans celui où on les a branchées.
+      activites: courtes.filter((a) =>
+        c.activities.some((l) => l.activityId === a.id),
+      ),
+      dernierMessage:
+        derniers.find((d) => d.channelId === c.id)?._max.receivedAt ?? null,
+      enLecture:
+        lecture === CatchupStatus.pending || lecture === CatchupStatus.running,
+    };
+  });
+  const email = boites.filter((b) => b.type === ChannelType.email);
+  return {
+    activite: {
+      id: activite.id,
+      name: activite.name,
+      color: activite.color,
+      metier: activite.metier,
+    },
+    boites: [
+      ...email.filter((b) => sertLActivite(b, id)),
+      ...email.filter((b) => b.activites.length === 0),
+    ],
+    whatsapp: boites.find((b) => b.type === ChannelType.whatsapp) ?? null,
+    dossiers: (arbre.find((a) => a.id === id)?.dossiers ?? []).map((d) => ({
+      id: d.id,
+      name: d.name,
+      icon: d.icon,
+      enCours: d.enCours,
+    })),
+    instructions,
+    activites: courtes,
+    peutRelierUneBoite: email.length < MAX_EMAIL_CHANNELS,
+  };
 }

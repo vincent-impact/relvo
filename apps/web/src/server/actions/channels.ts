@@ -28,6 +28,7 @@ import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
 
 function revalidateChannels() {
   revalidatePath("/canaux");
+  revalidatePath("/activites", "layout");
   // Les états vides lisent le nombre de boîtes depuis le cache tenant (M19.9).
   revalidateTenantData();
 }

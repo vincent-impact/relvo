@@ -1,16 +1,48 @@
+import { ficheDeLActivite } from "@/lib/construction";
+
 // La PAGE DE RETOUR d'une connexion de boîte (M5, M13.2, M24.2) : d'où
-// l'utilisateur est parti vers le fournisseur — la page des canaux, ou
-// l'échange avec Relvo quand c'est la prise en main qui demande la boîte (05
-// §11.11) — et ce qu'on lui dit en revenant : `connected=1` (la page se
+// l'utilisateur est parti vers le fournisseur — la page des canaux, la fiche
+// d'une activité (M45.3 : la boîte qu'on y relie la sert), ou l'échange avec
+// Relvo quand c'est la prise en main qui demande la boîte (05 §11.11) — et ce
+// qu'on lui dit en revenant : `connected=1` (la page se
 // rafraîchit jusqu'à voir la lecture), ou `erreur=<motif>` (la page le dit).
 // Le même vocabulaire pour l'agrégateur et pour le relais Gmail.
 
-export type RetourConnexion = "canaux" | "relvo";
+const DEPUIS_UNE_ACTIVITE = "activite:";
 
-const RETOURS: Record<RetourConnexion, string> = {
+export type RetourConnexion =
+  | "canaux"
+  | "relvo"
+  | `${typeof DEPUIS_UNE_ACTIVITE}${string}`;
+
+const RETOURS = {
   canaux: "/canaux",
   relvo: "/relvo?from=%2F",
-};
+} as const;
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Le retour vers la fiche d'une activité : la boîte qu'on relie de là la sert. */
+export function retourVersLActivite(activityId: string): RetourConnexion {
+  return `${DEPUIS_UNE_ACTIVITE}${activityId}`;
+}
+
+/** L'activité d'où l'on est parti — `null` pour les autres pages de retour. */
+export function activiteDuRetour(retour: RetourConnexion): string | null {
+  return retour.startsWith(DEPUIS_UNE_ACTIVITE)
+    ? retour.slice(DEPUIS_UNE_ACTIVITE.length)
+    : null;
+}
+
+/** Une page de retour que l'on connaît — ce qui arrive du navigateur se vérifie. */
+export function estUnRetour(v: unknown): v is RetourConnexion {
+  if (v === "canaux" || v === "relvo") return true;
+  return (
+    typeof v === "string" &&
+    v.startsWith(DEPUIS_UNE_ACTIVITE) &&
+    UUID.test(v.slice(DEPUIS_UNE_ACTIVITE.length))
+  );
+}
 
 /** Les motifs d'un retour en échec, tels que la page les dit. */
 export const MOTIFS_DE_RETOUR = {
@@ -34,7 +66,10 @@ export function pageDeRetour(
   retour: RetourConnexion,
   resultat: { connected: true } | { erreur: MotifDeRetour },
 ): string {
-  const page = RETOURS[retour];
+  const activite = activiteDuRetour(retour);
+  const page = activite
+    ? ficheDeLActivite(activite)
+    : RETOURS[retour as keyof typeof RETOURS];
   const sep = page.includes("?") ? "&" : "?";
   return "connected" in resultat
     ? `${page}${sep}connected=1`

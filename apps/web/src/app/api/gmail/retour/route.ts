@@ -10,7 +10,11 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, after } from "next/server";
 import { expireTenantData } from "@/server/cached";
 import { fournisseurDe } from "@/server/courrier";
-import { type MotifDeRetour, pageDeRetour } from "@/server/courrier/retour";
+import {
+  type MotifDeRetour,
+  type RetourConnexion,
+  pageDeRetour,
+} from "@/server/courrier/retour";
 import { getCurrentAccountId } from "@/server/auth-context";
 import { tenantDb } from "@/lib/tenant-db";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
@@ -159,12 +163,13 @@ export async function GET(req: Request) {
     return retour(etat.retour, "google");
   }
   revalidatePath("/canaux");
+  revalidatePath("/activites", "layout");
   revalidatePath("/relvo");
   expireTenantData();
   return redirigerVers(pageDeRetour(etat.retour, { connected: true }));
 }
 
-function retour(page: "canaux" | "relvo", erreur: MotifDeRetour) {
+function retour(page: RetourConnexion, erreur: MotifDeRetour) {
   return redirigerVers(pageDeRetour(page, { erreur }));
 }
 
