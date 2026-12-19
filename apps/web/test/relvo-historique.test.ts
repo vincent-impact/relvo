@@ -201,22 +201,19 @@ describe("un échange relu — ses résultats d'abord", () => {
     ).toEqual([]);
   });
 
-  it("Relvo redit ce qu'il a lu, et s'il n'avait pas de question", () => {
+  it("Relvo redit ce qu'il a lu", () => {
     expect(
       finDeLecture({
         titre: "Lecture de compta@atelier.fr",
         messagesImported: 96,
-        questions: 0,
       }),
     ).toEqual([
       "J’ai fini de lire compta@atelier.fr : 96 messages sur les deux dernières semaines.",
-      "Je n’avais aucune question sur cette boîte.",
     ]);
     expect(
       finDeLecture({
         titre: "Lecture de votre boîte",
         messagesImported: 1,
-        questions: 2,
       }),
     ).toEqual([
       "J’ai fini de lire votre boîte : 1 message sur les deux dernières semaines.",

@@ -67,6 +67,7 @@ export * from "./reply-match";
 export * from "./decisions";
 export * from "./accounts";
 export * from "./catchup";
+export * from "./lecture-finie";
 export * from "./metiers";
 export * from "./messageries-notees";
 export * from "./activity-creation";

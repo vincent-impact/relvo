@@ -26,12 +26,15 @@ export function CorpsDeLigne({
   dire,
   alerte = false,
   serree = false,
+  entiere = false,
 }: {
   icone: React.ReactNode;
   label: string;
   dire: React.ReactNode;
   alerte?: boolean;
   serree?: boolean;
+  /** La phrase se lit en entier, sur deux lignes s'il le faut. */
+  entiere?: boolean;
 }) {
   return (
     <>
@@ -60,7 +63,12 @@ export function CorpsDeLigne({
             <span className="truncate">{dire}</span>
           </span>
         ) : (
-          <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
+          <span
+            className={cn(
+              "block text-[12.5px] leading-[17px] text-secondaire",
+              !entiere && "truncate",
+            )}
+          >
             {dire}
           </span>
         )}

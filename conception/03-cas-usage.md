@@ -330,12 +330,15 @@ chez son fournisseur, et revient dans l'application. « contact@ est reliée. »
 quelles activités elle sert : la sienne est déjà cochée. Puis « Je lis contact@. » : une carte
 se met à jour — ce qui est lu, les sujets ouverts —, et ses premières tâches apparaissent
 dessous, comme partout ailleurs. Quand plusieurs sujets se ressemblent, Relvo propose des
-dossiers à cocher, tirés de son courrier. Il répond, ou il passe.
+dossiers à cocher, tirés de son courrier. Il répond, ou il passe. Quand Relvo a fini, il le
+lui annonce : « C'est lu. Voici ce que vous avez à faire. », et les premières tâches.
 
 **Ce qui pourrait le surprendre.** Relvo n'a pas fini quand lui a fini : une ligne discrète le
 dit, l'application est déjà utilisable, et les sujets continuent d'arriver. Ou bien Relvo n'a
 encore rien trouvé, parce que le fournisseur livre le courrier à son rythme : il le dit, et
-n'insiste pas. Ou bien il a oublié une case chez son fournisseur : Relvo le lui dit — « Il
+n'insiste pas — et s'il n'y trouve rien à faire, il ne le dérange pas pour le dire : c'est en
+ouvrant la lecture qu'on lit « Rien ne vous attend. », et qu'on peut lui demander de lire deux
+semaines de plus. Ou bien il a oublié une case chez son fournisseur : Relvo le lui dit — « Il
 manque une case. » —, lui rappelle laquelle, et il réessaie. Rien ne l'a empêché d'entrer, à
 aucun moment ; s'il ferme l'application au milieu, il reprend où il en était. Le même parcours
 revient quand il relie une autre boîte.

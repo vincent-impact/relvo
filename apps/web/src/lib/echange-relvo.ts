@@ -101,13 +101,9 @@ export function resultatsDeLecture(l: {
 export function finDeLecture(l: {
   titre: string;
   messagesImported: number;
-  questions: number;
 }): string[] {
   const boite = l.titre.replace(/^Lecture de /, "");
   return [
     `J’ai fini de lire ${boite} : ${l.messagesImported} ${l.messagesImported > 1 ? "messages" : "message"} sur les deux dernières semaines.`,
-    ...(l.questions === 0
-      ? ["Je n’avais aucune question sur cette boîte."]
-      : []),
   ];
 }

@@ -1287,3 +1287,19 @@ boîte reliée et ses cases, la lecture, le retour vers la fiche. ⚠️ Le dép
 et son retour ne se vérifient pas en local : à faire sur un téléphone avant la mise en
 production. Les choix de construction sont dans l'épique ; M46.12 (refaire les captures)
 reste ouvert.
+
+### 2026-12-19 — M46.6 : la fin d'une lecture
+
+Tranché en route par le dirigeant : l'annonce remplace la question de fin de lecture, et une
+lecture sans rien à faire ne notifie pas (`ecarts`). La lecture finie, son échange montre un
+écran et non un fil : « C'est lu. Voici ce que vous avez à faire. », trois chiffres, les
+premières tâches, « Voir mes tâches » ; ou « Rien ne vous attend. », avec « Lire deux semaines
+de plus » et « Relier une autre boîte ». Le bilan se lit du domaine (`domain/lecture-finie.ts`) :
+les tâches que Relvo a relevées dans cette boîte et qui restent ouvertes — le parcours « Relier
+une boîte e-mail » compte désormais les mêmes. L'annonce est une question sans réponse, posée à
+la clôture seulement s'il y a des tâches, close quand l'écran s'affiche ; l'issue « lecture
+étendue » d'une réponse disparaît, « deux semaines de plus » est un geste à lui. Vérifié en
+local, sur le compte de démonstration : les deux écrans contre leurs planches, la ligne du
+portail, le badge qui s'éteint à l'ouverture ; les lectures d'essai sont retirées. ⚠️ « Lire
+deux semaines de plus » n'a pas été touché en local — il lancerait une vraie lecture chez le
+fournisseur ; le domaine le tient par ses tests. Les choix de construction sont dans l'épique.

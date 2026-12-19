@@ -281,13 +281,11 @@ export async function executerTranche(
 
     // ── 3. Clôture ou enchaînement ───────────────────────────────────────
     // Une ligne qui se clôt POUR DE BON (le courrier est lu, ou plus rien ne
-    // la reprendra) pose la question de fin de lecture, qui rappelle le
-    // dirigeant (badge, notification — 05 §11.11, invariant 36).
-    const finDeLecture = async (ligne: {
-      subjectsOpened: number;
-      conversationsIgnored: number;
-    }) => {
-      const q = await poserFinDeLecture(db, { id: due.id, ...ligne });
+    // la reprendra) ANNONCE ce qu'il y a à faire, et c'est l'annonce qui
+    // rappelle le dirigeant (badge, notification — 05 §11.11, invariant 36).
+    // Une lecture qui ne laisse rien à faire ne dit rien (M46.6).
+    const finDeLecture = async () => {
+      const q = await poserFinDeLecture(db, due.id);
       if (q) {
         await notifierQuestion(due.accountId, {
           id: q.id,
@@ -297,11 +295,11 @@ export async function executerTranche(
       }
     };
     if (arret) {
-      const fini = await finishCatchup(db, due.id, {
+      await finishCatchup(db, due.id, {
         status: "capped",
         reason: arret,
       });
-      if (arret === "tranches-epuisees") await finDeLecture(fini);
+      if (arret === "tranches-epuisees") await finDeLecture();
       bilan.fin = arret;
       bilan.clos = true;
     } else {
@@ -313,20 +311,20 @@ export async function executerTranche(
         ? peutClore({ emptyRounds, requestedAt: due.requestedAt, restants })
         : restants === 0;
       if (importDone && cloturable) {
-        const fini = await finishCatchup(db, due.id, {
+        await finishCatchup(db, due.id, {
           status: "done",
           reason: "courrier-epuise",
         });
-        await finDeLecture(fini);
+        await finDeLecture();
         bilan.fin = "courrier-epuise";
         bilan.clos = true;
       } else if (opts.nuit && catchup.nightRuns >= RATTRAPAGE.nuitsMax) {
         // Dernière nuit permise : ce qui reste est laissé à la main.
-        const fini = await finishCatchup(db, due.id, {
+        await finishCatchup(db, due.id, {
           status: "capped",
           reason: "nuits-epuisees",
         });
-        await finDeLecture(fini);
+        await finDeLecture();
         bilan.fin = "nuits-epuisees";
         bilan.clos = true;
       } else {

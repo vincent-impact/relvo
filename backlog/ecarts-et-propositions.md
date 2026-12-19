@@ -3143,6 +3143,19 @@ s'affichent donc pas dans Relvo, et les trois captures de WhatsApp ne sont plus 
 Écarté : le numéro et le code dans Relvo, comme sur `B-WhatsApp-1` et `B-WhatsApp-2`, tant
 qu'un essai réel n'est pas possible ; garder le QR code. Épique : M46 (M46.7, M46.12).
 
+### La fin d'une lecture s'annonce
+
+**`tranché`** par le dirigeant · Le 2026-12-19, en construisant M46.6. L'étude dessine la fin
+d'une lecture comme une annonce (`B-Email-Fin`, `B-Email-Vide`) ; le dépôt posait une question
+— « Est-ce que ça ressemble à votre activité ? », quatre réponses —, qui portait le badge et la
+notification. **L'annonce remplace la question** : l'écran de la planche, tel quel ; le badge
+et la notification restent, portés par l'annonce, et l'ouvrir la clôt. « Il en manque » et
+« Il y en a trop » disparaissent ; « Lire deux semaines de plus » ne reste que sur la lecture
+qui n'a rien trouvé à faire. **Une lecture sans rien à faire ne notifie pas** : son écran
+existe, chez Relvo, sur la ligne de la lecture, mais rien ne sonne. Écarté : l'annonce suivie
+de la question ; « deux semaines de plus » aussi quand il y a des tâches ; une notification
+pour dire qu'il n'y a rien. Épique : M46 (M46.6).
+
 ### « Ce qui change » annonce ce qui est livré
 
 **`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M46. Les deux phrases du

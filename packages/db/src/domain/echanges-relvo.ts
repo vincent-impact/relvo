@@ -139,6 +139,9 @@ export function titreDeQuestion(text: string, max = 80): string {
   return `${(espace > max / 2 ? coupe.slice(0, espace) : coupe).replace(/[\s,;:.!?]+$/, "")}…`;
 }
 
+/** Sous le nom d'une lecture finie dont l'annonce n'a pas été vue. */
+export const LECTURE_A_VOIR = "C'est lu : voici ce que vous avez à faire";
+
 function sousTitreLecture(l: LecturePourEchange): string {
   const compteurs = [
     pluriel(l.subjectsOpened, "sujet ouvert", "sujets ouverts"),
@@ -209,12 +212,12 @@ export function regrouperEchangesRelvo(input: {
     const nature = natureDeLaCle(cle);
     const existant = groupes.get(cle);
     if (existant) {
-      // Une lecture vivante porte sa question de fin : finie, elle dit ce
-      // qu'elle attend plutôt que ce qu'elle a compté.
+      // Une lecture porte l'annonce de sa fin (M46.6) : finie, elle dit
+      // qu'il y a de quoi faire plutôt que ce qu'elle a compté.
       existant.ouvertes = ouvertes.map((q) => q.id);
       existant.passees = passees.map((q) => q.id);
       if (ouvertes.length > 0 && !existant.enCours) {
-        existant.sousTitre = pluriel(ouvertes.length, "question", "questions");
+        existant.sousTitre = LECTURE_A_VOIR;
       }
       continue;
     }
@@ -255,13 +258,13 @@ export function regrouperEchangesRelvo(input: {
         break;
       }
       case "lecture": {
-        // Une question de fin de lecture dont la lecture n'est plus montrée :
-        // l'échange reste, nommé par la question.
+        // L'annonce d'une lecture finie depuis longtemps, pas encore vue :
+        // l'échange reste, tant qu'elle attend.
         groupes.set(cle, {
           ...base,
           lectureId: cle.slice("lecture:".length),
           titre: "Lecture de votre boîte",
-          sousTitre: pluriel(ouvertes.length, "question", "questions"),
+          sousTitre: LECTURE_A_VOIR,
         });
         break;
       }

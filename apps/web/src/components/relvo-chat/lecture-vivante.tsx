@@ -34,7 +34,16 @@ export function introDeLecture(c: CarteVivanteData): string {
   return `Je lis ${quoi}, sur les deux dernières semaines. Vous pouvez fermer cet écran : je continue, et je vous préviens à la fin.`;
 }
 
-function Chiffre({ n, un, des }: { n: number; un: string; des: string }) {
+/** Un chiffre de lecture et ce qu'il compte, accordé. */
+export function Chiffre({
+  n,
+  un,
+  des,
+}: {
+  n: number;
+  un: string;
+  des: string;
+}) {
   return (
     <div className="min-w-0 rounded-(--rayon-champ) bg-white px-2.5 py-2">
       {/* La clé change avec le chiffre : il se pose à nouveau (`.arrive`). */}

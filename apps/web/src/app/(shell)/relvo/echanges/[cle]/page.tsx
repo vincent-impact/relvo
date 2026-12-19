@@ -1,6 +1,12 @@
 import { after } from "next/server";
-import { ensureFolderProposalQuestions, enrichSubjects } from "@relvo/db";
+import {
+  bilanDeLecture,
+  ensureFolderProposalQuestions,
+  enrichSubjects,
+  enrichTasks,
+} from "@relvo/db";
 import { EchangeRelvo } from "@/components/relvo-chat/echange-relvo";
+import { FinDeLecture } from "@/components/relvo-chat/fin-de-lecture";
 import {
   toSubjectRowData,
   type SubjectRowData,
@@ -16,7 +22,9 @@ import {
   finDeLecture,
   resultatsDeLecture,
 } from "@/lib/echange-relvo";
+import { chiffresDeLaFin, finDeLaLecture } from "@/lib/fin-de-lecture";
 import { quandLEchange } from "@/lib/relvo-portail";
+import { toTaskItemData } from "@/lib/task-item-data";
 import { relancerLignesEnPanne } from "@/server/ia/pipeline/rattrapage";
 import { estEnPanne } from "@/server/ia/pipeline/rattrapage-regles";
 
@@ -25,7 +33,8 @@ import { estEnPanne } from "@/server/ia/pipeline/rattrapage-regles";
 // `boite:<canal>`, `question:<id>`. La notification, la ligne de l'accueil et
 // la tête de l'échange vide mènent ici. `from` garde la page d'origine.
 // Terminé, l'échange n'attend plus rien : l'historique y mène, et il se RELIT
-// (M43.4) — ce qui en est sorti d'abord.
+// (M43.4) — ce qui en est sorti d'abord. Une LECTURE FINIE n'est plus un fil :
+// tant que son échange vit, elle s'annonce (M46.6, `FinDeLecture`).
 
 /** Sujets montrés sous la carte d'une lecture ; « Tous les sujets » pour le reste. */
 const AFFAIRES_DU_MOMENT = 5;
@@ -59,6 +68,26 @@ export default async function EchangeRelvoPage({
   const passees = (echange?.passees ?? termine?.passees ?? [])
     .map((id) => tout.passees.get(id) ?? passe?.passees.get(id))
     .filter((q): q is NonNullable<typeof q> => q != null);
+
+  // La lecture est finie : Relvo annonce ce qu'il y a à faire, ou rien.
+  const bilan =
+    echange?.lectureId && echange.lectureId !== CLE_LECTURE_EN_ATTENTE
+      ? await bilanDeLecture(db, echange.lectureId)
+      : null;
+  if (echange && bilan?.finie) {
+    return (
+      <FinDeLecture
+        lectureId={bilan.id}
+        titre={`Lecture de ${bilan.courte}`}
+        backHref={backHref}
+        annonce={finDeLaLecture(bilan)}
+        aVoir={echange.ouvertes.length > 0}
+        chiffres={chiffresDeLaFin(bilan)}
+        taches={(await enrichTasks(db, bilan.premieres)).map(toTaskItemData)}
+        plusLoin={bilan.plusLoin}
+      />
+    );
+  }
 
   const lecture = echange?.lectureId
     ? (tout.cartes.get(echange.lectureId) ?? null)
@@ -116,7 +145,6 @@ export default async function EchangeRelvoPage({
                 ? finDeLecture({
                     titre: termine.titre,
                     messagesImported: termine.lecture.messagesImported,
-                    questions: termine.passees.length,
                   })
                 : [],
             }

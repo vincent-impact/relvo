@@ -7,7 +7,8 @@ import {
   answerQuestion,
   defaireGeste,
   dismissQuestion,
-  requestChannelCatchup,
+  lireDeuxSemainesDePlus,
+  voirLAnnonceDeLecture,
 } from "@relvo/db";
 import { domainAction } from "@/lib/action-result";
 import { migrerBoiteAction } from "@/server/actions/channels";
@@ -58,16 +59,6 @@ export async function repondreQuestionAction(
   const result = await domainAction((db) =>
     answerQuestion(db, id, input, CHAT),
   );
-  if (result.ok && result.data.outcome.kind === "lecture-etendue") {
-    // « Lisez deux semaines de plus » (05 §11.11) : la lecture suivante sur
-    // le même canal, même mécanique ; la carte vivante repart dans l'échange.
-    const { channelId, since } = result.data.outcome;
-    const db = await getTenantDb();
-    const catchup = await requestChannelCatchup(db, { channelId, since });
-    await lancerTranche(catchup.id).catch((e) =>
-      console.error("[ia] lecture étendue non lancée", e),
-    );
-  }
   if (result.ok) {
     revalidatePath("/");
     revalidatePath("/memoire");
@@ -84,6 +75,42 @@ export async function repondreQuestionAction(
  */
 export async function migrerBoiteDepuisEchangeAction(channelId: string) {
   return migrerBoiteAction(channelId, "relvo");
+}
+
+/**
+ * L'annonce de la fin d'une lecture est VUE (M46.6) : le dirigeant l'a ouverte,
+ * le badge s'éteint. Sans effet quand elle l'était déjà.
+ */
+export async function voirLaFinDeLectureAction(lectureId: string) {
+  const result = await domainAction((db) =>
+    voirLAnnonceDeLecture(db, lectureId, CHAT),
+  );
+  if (result.ok && result.data > 0) {
+    revalidatePath("/");
+    revalidatePath("/relvo");
+    revalidateTenantData();
+  }
+  return result;
+}
+
+/**
+ * « Lire deux semaines de plus » (M46.6, 05 §11.11) : la lecture des deux
+ * semaines d'avant sur la même boîte, lancée comme toute lecture. Rend la
+ * clé de son échange : c'est là qu'elle se regarde.
+ */
+export async function lireDeuxSemainesDePlusAction(lectureId: string) {
+  const result = await domainAction(async (db) => {
+    const lecture = await lireDeuxSemainesDePlus(db, lectureId);
+    return { cle: `lecture:${lecture.id}`, id: lecture.id };
+  });
+  if (result.ok) {
+    await lancerTranche(result.data.id).catch((e) =>
+      console.error("[ia] lecture étendue non lancée", e),
+    );
+    revalidatePath("/relvo");
+    revalidateTenantData();
+  }
+  return result;
 }
 
 /** Écarte une question : jamais reposée. */

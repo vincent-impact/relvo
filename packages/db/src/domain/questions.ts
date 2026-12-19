@@ -15,6 +15,7 @@ import {
   listFolderProposals,
 } from "./folders";
 import { createNote } from "./knowledge";
+import { bilanDeLecture } from "./lecture-finie";
 
 // Domaine QUESTIONS DE RELVO (M18.9, livré par M10 — 02 RelvoQuestion, 05
 // §11.12) : l'objet par lequel Relvo parle en premier. Une question porte une
@@ -131,8 +132,6 @@ export type QuestionOutcome =
       folderName: string;
       portee?: "activite" | "partout";
     }
-  /** « Lisez deux semaines de plus » : l'application ouvre la lecture suivante sur ce canal. */
-  | { kind: "lecture-etendue"; channelId: string; since: Date }
   /** Un domaine proposé par le courrier, créé, et ses sujets rangés. */
   | { kind: "folder-created"; name: string; reclassees: number }
   /** Le relevé de ce que Relvo a ignoré : l'application mène à la liste. */
@@ -220,7 +219,8 @@ async function appliquerDestination(
       : { kind: "noted" };
   }
   if (q.originStep?.startsWith(`${ETAPES.finDeLecture}/`)) {
-    return appliquerFinDeLecture(db, q, data, origine);
+    // La fin d'une lecture est une ANNONCE (M46.6) : elle ne demande rien.
+    return { kind: "noted" };
   }
   if (q.originStep?.startsWith(`${ETAPE_DOMAINE_PROPOSE}/`)) {
     if (data.key !== "oui") return { kind: "noted" };
@@ -301,61 +301,6 @@ async function instruireDepuisReponse(
     ...(ou ? {} : { portee: "partout" as const }),
   };
 }
-
-/**
- * La FIN DE LECTURE (05 §11.11) : « Oui, c'est ça » est noté ; « Il en
- * manque » et « Il y en a trop » s'écrivent et deviennent une instruction de
- * Général — ce que Relvo doit ouvrir, ou laisser ; « Lisez deux semaines de
- * plus » demande la lecture suivante sur le même canal, que l'application lance.
- */
-async function appliquerFinDeLecture(
-  db: TenantDb,
-  q: {
-    originStep: string | null;
-    folderId: string | null;
-    subjectId: string | null;
-  },
-  data: z.infer<typeof answerQuestionSchema>,
-  origine?: Origine,
-): Promise<QuestionOutcome> {
-  if (data.key === "manque") {
-    return instruireDepuisReponse(
-      db,
-      q,
-      "Ce qui manquait à la première lecture",
-      data.answer,
-      origine,
-    );
-  }
-  if (data.key === "trop") {
-    return instruireDepuisReponse(
-      db,
-      q,
-      "Ce qui était en trop à la première lecture",
-      data.answer,
-      origine,
-    );
-  }
-  if (data.key === "deux-semaines") {
-    const catchupId = q.originStep!.slice(`${ETAPES.finDeLecture}/`.length);
-    const lecture = assertFound(
-      await db.channelCatchup.findFirst({
-        where: { id: catchupId },
-        select: { channelId: true, since: true },
-      }),
-      "Rattrapage",
-    );
-    return {
-      kind: "lecture-etendue",
-      channelId: lecture.channelId,
-      since: new Date(lecture.since.getTime() - FENETRE_SUIVANTE_MS),
-    };
-  }
-  return { kind: "noted" };
-}
-
-/** La lecture suivante remonte d'autant que la première : deux semaines de plus. */
-const FENETRE_SUIVANTE_MS = 14 * 86_400_000;
 
 /** Le nom proposé, tel que la question le cite entre guillemets. */
 export function nomProposeDe(question: string): string {
@@ -516,7 +461,7 @@ export const ETAPES = {
   premiereInstruction: "prise-en-main/premiere-instruction",
   premiereBoite: "prise-en-main/premiere-boite",
   autreBoite: "prise-en-main/autre-boite",
-  /** Préfixe : l'étape porte l'identifiant du rattrapage — une par lecture. */
+  /** Préfixe : l'ANNONCE de la fin d'une lecture (M46.6) — l'étape porte l'identifiant du rattrapage, une par lecture. */
   finDeLecture: "prise-en-main/fin-de-lecture",
 } as const;
 
@@ -557,62 +502,66 @@ export async function ensureFolderProposalQuestions(
   return n;
 }
 
-/** Le pluriel d'un compteur de la fin de lecture, en langage client. */
-function compte(n: number, un: string, plusieurs: string): string {
-  return `${n} ${n > 1 ? plusieurs : un}`;
+/** Ce que l'annonce d'une lecture finie dit, et que la notification porte. */
+export function texteDeLAnnonce(l: { courte: string; taches: number }): string {
+  return l.taches > 1
+    ? `C'est lu : ${l.taches} tâches vous attendent sur ${l.courte}.`
+    : `C'est lu : une tâche vous attend sur ${l.courte}.`;
 }
 
 /**
- * La FIN DE LECTURE du courrier (05 §11.11) : quand une ligne de rattrapage se
- * clôt avec au moins un sujet ouvert, Relvo le dit et demande si ça
- * ressemble à l'activité du dirigeant — c'est cette question qui porte le
- * badge et la notification (invariant 36). Une par lecture ; rien pour une
- * lecture vide. Rend la question, ou null.
+ * LA FIN D'UNE LECTURE S'ANNONCE (M46.6, 05 §11.11) : quand une lecture se
+ * clôt et qu'elle a relevé de quoi faire, Relvo le dit — c'est cette annonce
+ * qui porte le badge et la notification (invariant 36). Elle ne demande rien :
+ * l'ouvrir la clôt (`voirLAnnonceDeLecture`). Une par lecture, jamais reposée ;
+ * RIEN pour une lecture qui ne laisse rien à faire — on ne dérange pas pour
+ * dire qu'il n'y a rien. Rend l'annonce, ou null.
  */
-export async function poserFinDeLecture(
-  db: TenantDb,
-  lecture: {
-    id: string;
-    subjectsOpened: number;
-    conversationsIgnored: number;
-  },
-) {
-  if (lecture.subjectsOpened < 1) return null;
-  const compteurs = [
-    compte(lecture.subjectsOpened, "sujet ouvert", "sujets ouverts"),
-    ...(lecture.conversationsIgnored > 0
-      ? [
-          compte(
-            lecture.conversationsIgnored,
-            "message mis de côté",
-            "messages mis de côté",
-          ),
-        ]
-      : []),
-  ].join(", ");
+export async function poserFinDeLecture(db: TenantDb, lectureId: string) {
+  const originStep = `${ETAPES.finDeLecture}/${lectureId}`;
+  const deja = await db.relvoQuestion.findFirst({ where: { originStep } });
+  if (deja) return deja.status === QuestionStatus.open ? deja : null;
+  const bilan = await bilanDeLecture(db, lectureId);
+  if (!bilan || bilan.taches < 1) return null;
   return askQuestion(db, {
     scope: QuestionScope.account,
-    text: `J'ai fini de lire votre courrier : ${compteurs}. Est-ce que ça ressemble à votre activité ?`,
-    proposedAnswers: [
-      { key: "oui", label: "Oui, c'est ça" },
-      {
-        key: "manque",
-        label: "Il en manque",
-        hint: "Dites-moi ce que j'aurais dû ouvrir",
-        libre: true,
-      },
-      {
-        key: "trop",
-        label: "Il y en a trop",
-        hint: "Dites-moi ce que je dois laisser",
-        libre: true,
-      },
-      {
-        key: "deux-semaines",
-        label: "Lisez deux semaines de plus",
-        hint: "Le courrier des jours quatorze à vingt-huit",
-      },
-    ],
-    originStep: `${ETAPES.finDeLecture}/${lecture.id}`,
+    text: texteDeLAnnonce(bilan),
+    originStep,
   });
+}
+
+/**
+ * L'ANNONCE EST VUE : le dirigeant a ouvert la fin de sa lecture, plus rien ne
+ * l'y rappelle. Sans réponse — il n'y avait pas de question. Rend le nombre
+ * d'annonces closes (zéro quand elle l'était déjà).
+ */
+export async function voirLAnnonceDeLecture(
+  db: TenantDb,
+  lectureId: string,
+  origine?: Origine,
+): Promise<number> {
+  const ouvertes = await db.relvoQuestion.findMany({
+    where: {
+      originStep: `${ETAPES.finDeLecture}/${lectureId}`,
+      status: QuestionStatus.open,
+    },
+  });
+  for (const q of ouvertes) {
+    await db.relvoQuestion.update({
+      where: { id: q.id },
+      data: { status: QuestionStatus.answered, answeredAt: new Date() },
+    });
+    await logEvent(db as Tx, {
+      entityType: "system",
+      entityId: q.id,
+      eventType: EVENT_TYPES.questionAnswered,
+      title: `Annonce vue : ${q.text}`,
+      actor: Actor.user,
+      metadata: avecOrigine(
+        { key: "vue", outcome: "noted", originStep: q.originStep },
+        origine,
+      ),
+    });
+  }
+  return ouvertes.length;
 }

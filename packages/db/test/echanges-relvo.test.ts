@@ -5,6 +5,7 @@ import {
   echangesTerminesDeRelvo,
   ETAPES,
   etapeDeMigration,
+  LECTURE_A_VOIR,
   regrouperEchangesRelvo,
   resumeDeLecture,
   titreDeQuestion,
@@ -167,7 +168,7 @@ describe("regrouper les échanges de Relvo", () => {
     expect(sujet.subjectId).toBe("sujet-1");
   });
 
-  it("une lecture vivante porte sa question de fin ; une lecture finie sans question disparaît", () => {
+  it("une lecture porte l'annonce de sa fin (M46.6) ; une lecture finie sans annonce disparaît", () => {
     const echanges = regrouperEchangesRelvo({
       questions: [
         q({
@@ -201,8 +202,8 @@ describe("regrouper les échanges de Relvo", () => {
     ]);
     expect(echanges[0]!.ouvertes).toEqual(["fin"]);
     expect(echanges[0]!.enCours).toBe(false);
-    // Finie, elle dit ce qu'elle attend ; sans question, ce qu'elle a compté.
-    expect(echanges[0]!.sousTitre).toBe("1 question");
+    // Finie, elle dit qu'il y a de quoi faire ; sans annonce, ce qu'elle a compté.
+    expect(echanges[0]!.sousTitre).toBe(LECTURE_A_VOIR);
     expect(echanges[1]!.sousTitre).toBe(
       "Terminée · 0 sujet ouvert, 0 message lu",
     );

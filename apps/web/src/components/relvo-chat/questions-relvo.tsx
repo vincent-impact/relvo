@@ -43,8 +43,6 @@ function phraseOutcome(o: QuestionOutcome): string {
           : `C’est noté dans le dossier ${o.folderName} : je l’appliquerai.`;
     case "folder-created":
       return `C’est fait : le dossier « ${o.name} » existe, ${o.reclassees} sujet${o.reclassees > 1 ? "s y sont rangées" : " y est rangée"}.`;
-    case "lecture-etendue":
-      return "C’est parti : je lis deux semaines de plus. Les sujets apparaîtront à mesure.";
     case "ignorees-a-revoir":
       return "Voici la liste des conversations que j’ai mises de côté.";
     case "noted":
@@ -54,11 +52,7 @@ function phraseOutcome(o: QuestionOutcome): string {
 
 /** Relvo a-t-il FAIT quelque chose de la réponse, ou seulement noté ? */
 function estUnGeste(o: QuestionOutcome): boolean {
-  return (
-    o.kind === "instruction" ||
-    o.kind === "folder-created" ||
-    o.kind === "lecture-etendue"
-  );
+  return o.kind === "instruction" || o.kind === "folder-created";
 }
 
 export function useQuestionsRelvo(

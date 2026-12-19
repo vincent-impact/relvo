@@ -36,7 +36,7 @@ jamais dans le stockage du navigateur.
 | M46.3  | **Découvrir Relvo**, six écrans, illustrations à main levée (SVG repris des planches). Remplace les six diapositives de `/bienvenue` | `B-Decouvrir-1` à `-6` | 🟡 sur la branche — six écrans (`parcours/decouvrir.tsx`, mots dans `lib/parcours-decouvrir.ts`), les dessins repris des planches (`parcours/dessins/`), la garde de première connexion (`parcoursAOuvrir`) ; `/bienvenue`, ses diapositives et `markWelcomeSeen` sont retirés, l'adresse mène au parcours. Voir « Écarts de construction » |
 | M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | 🟡 sur la branche — six écrans (`parcours/creer-une-activite.tsx`, `parcours/activite-ecrans.tsx`, règles dans `lib/parcours-activite.ts`) ; l'activité se crée d'un geste, en entier (`fonderLActivite`, `domain/activity-creation.ts`) ; les douze métiers et leurs dossiers types (`domain/metiers.ts`) ; la messagerie notée (`NotedInbox`, `domain/messageries-notees.ts`), honorée au retour de Google et de l'agrégateur ; le script de prise en main ne demande plus que la boîte, qui passe à M46.5. Voir « Écarts de construction » |
 | M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | 🟡 sur la branche — sept écrans (`parcours/relier-une-boite.tsx`, `parcours/boite-ecrans.tsx`, `parcours/boite-lecture.tsx`, règles dans `lib/parcours-boite.ts`) ; le départ chez Google garde sa trace sur le compte (`partirChezGoogleAction`) et le relais ramène au parcours ; l'écran d'échec ; les activités servies ; la lecture et les premières tâches (`server/parcours-boite.ts`) ; il se lance depuis la fin de « Créer une activité » et depuis la fiche d'une activité ; le script de prise en main est retiré. Voir « Écarts de construction » |
-| M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | ⬜ |
+| M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | 🟡 sur la branche — **tranché le 2026-12-19** : l'annonce remplace la question de fin de lecture, et une lecture sans rien à faire ne notifie pas (`ecarts`, « La fin d'une lecture s'annonce ») ; l'écran `relvo-chat/fin-de-lecture.tsx`, règles dans `lib/fin-de-lecture.ts`, bilan dans `domain/lecture-finie.ts` (`bilanDeLecture`, `tachesRelevees`, `lireDeuxSemainesDePlus`) ; l'annonce (`poserFinDeLecture`, `voirLAnnonceDeLecture`). Voir « Écarts de construction » |
 | M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | ⬜ — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
 | M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` | ⬜ |
 | M46.9  | **« Ce qui change »**, huit étapes, à la première connexion d'un compte migré ; ses activités et ses boîtes partagées viennent de M37 | `B-Change-*` ; s'ouvre une seule fois, se rejoue depuis Paramètres | ⬜ — après M37 ; son dernier écran est tranché (M49.4, M49.5, 2026-12-19) |
@@ -131,10 +131,34 @@ jamais dans le stockage du navigateur.
   geste lance le parcours, qui y ramène.
 - **Les deux dernières questions du script sont retirées** (M46.5) — « la boîte à lire », « une
   autre boîte ? » —, et celles qui restaient ouvertes sont écartées par la migration. « Une
-  autre boîte ? » n'a pas d'équivalent tant que la fin d'une lecture (M46.6, « Relier une autre
-  boîte ») n'est pas construite.
+  autre boîte ? » est devenu « Relier une autre boîte », à la fin d'une lecture (M46.6).
 - **Les captures de Google sont servies telles qu'au dépôt** (M46.5), depuis `public/parcours/` :
   l'adresse du développeur se lit sur deux d'entre elles, l'ancien logo sur une, et un fichier
   de `public/` se lit sans session. Les refaire est M46.12, ouvert.
 - **« Pendant que je lis : Relier WhatsApp »** apparaîtra quand ce parcours existera (M46.7,
   M46.11) ; d'ici là le dernier écran dit « Aller à l'accueil ».
+- **« Ce qu'il y a à faire » se compte en tâches** (M46.6) : celles que Relvo a relevées dans
+  cette boîte depuis que la lecture a été demandée, et qui restent ouvertes. Une lecture qui a
+  ouvert des sujets sans laisser de tâche est donc « sans rien à faire » — avant, c'est un
+  sujet ouvert qui déclenchait la question.
+- **L'annonce est une `RelvoQuestion` sans réponse à donner** (M46.6, invariant 36) : elle
+  porte le badge et la notification, et se clôt quand l'écran s'affiche — par un effet, pas au
+  rendu du serveur, qu'une adresse préchargée déclencherait. Une annonce d'avant, avec ses
+  quatre réponses, s'ouvre sur le même écran et se clôt de même.
+- **« Il en manque » et « Il y en a trop » disparaissent** avec la question (M46.6) : ce que
+  Relvo doit ouvrir ou laisser s'écrit dans les instructions.
+- **L'écran d'annonce vit autant que l'échange de la lecture** (M46.6) : tant que l'annonce
+  n'est pas vue, puis deux heures après la fin de la lecture ; ensuite la lecture est dans
+  l'historique, et se relit comme avant (M43.4, `R-Relu-Lecture`). Une lecture sans rien à
+  faire n'a donc son écran que deux heures.
+- **« Lire deux semaines de plus » ne s'offre pas toujours** (M46.6) : il faut qu'il reste au
+  moins une semaine de courrier importable devant la fenêtre lue — un message de plus de trente
+  jours ne s'importe plus — et qu'aucune lecture plus récente n'existe sur la boîte. En
+  pratique : une fois par boîte, dans les jours qui suivent sa première lecture.
+- **Le troisième chiffre dit « ignorées »** (M46.6), comme la carte de lecture : ce sont des
+  conversations qu'il compte, là où `B-Email-Fin` écrit « ignorés ».
+- **« Relier une autre boîte »** lance le parcours pour une boîte neuve et ramène à la page
+  d'où l'on venait (M46.6) ; « Voir mes tâches » et « Aller à l'accueil » mènent à l'accueil,
+  qui est la page des tâches.
+- **La période lue se dit d'après la lecture** (M46.6) : « les deux dernières semaines », ou
+  « les quatre dernières semaines » après une lecture étendue.

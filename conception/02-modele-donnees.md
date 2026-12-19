@@ -816,6 +816,10 @@ l'ouverture d'un sujet — « Narbonne est-il une franchise ? » —, ou posé p
 rattrapage (`05 §11.11`). C'est l'objet par lequel **Relvo parle en
 premier** (`05 §11.12`).
 
+Une question peut n'être qu'une **annonce** : la fin d'une lecture dit ce qu'il y a à faire et
+n'attend aucune réponse — elle porte le badge comme une question, et se clôt quand le
+dirigeant l'ouvre.
+
 Elle porte une **portée** — un contact, un dossier, un sujet ou le compte —, un texte, les
 **réponses proposées** quand elle se pose en formulaire, un statut — ouverte, répondue,
 écartée —, la réponse, ce qui l'a fait naître — un sujet, ou l'étape d'un script —, et les

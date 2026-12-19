@@ -1,9 +1,11 @@
 import {
   type TenantDb,
+  PREMIERES_TACHES,
   boiteCourte,
   enrichTasks,
   getLatestChannelCatchup,
   isNeverConnected,
+  tachesRelevees,
 } from "@relvo/db";
 import type { BoiteReliee } from "@/components/parcours/relier-une-boite";
 import { carteDepuisRattrapage } from "@/components/shared/carte-vivante";
@@ -15,9 +17,6 @@ import { carteEnAttente } from "@/server/lecture-en-cours";
 // fois revenu de Google : la boîte que ce passage reliait — si elle l'est —,
 // ce qu'elle sert déjà, où en est sa première lecture, et les premières
 // tâches que Relvo en a tirées.
-
-/** Les tâches montrées sous la lecture ; le reste est sur l'accueil. */
-const PREMIERES_TACHES = 3;
 
 /**
  * La boîte du passage en cours ; `null` tant qu'elle n'est pas reliée chez son
@@ -47,15 +46,11 @@ export async function boiteDuParcours(
   if (!canal || isNeverConnected(canal)) return null;
 
   const rattrapage = await getLatestChannelCatchup(db, canal.id);
-  // Les tâches nées depuis que la lecture a été demandée, dans l'ordre où
-  // Relvo les a relevées : ce sont « les premières ».
+  // Les tâches que cette lecture a relevées (`tachesRelevees`), dans l'ordre
+  // où Relvo les a trouvées : ce sont « les premières ».
   const nees = rattrapage
     ? await db.task.findMany({
-        where: {
-          status: "open",
-          sourceActor: "ai",
-          createdAt: { gte: rattrapage.requestedAt },
-        },
+        where: tachesRelevees(rattrapage),
         orderBy: { createdAt: "asc" },
         take: PREMIERES_TACHES,
       })
