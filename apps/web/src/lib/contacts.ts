@@ -176,6 +176,114 @@ export function surligner(nom: string, recherche: string): Morceau[] {
   return morceaux;
 }
 
+// ── Les groupes (M44.6, planche `M-Contacts-Groupes`) ──────────────────────
+
+/** Ce que l'annuaire reçoit d'un groupe (`listerGroupes`, dans le domaine). */
+export type GroupeDAnnuaire = {
+  id: string;
+  title: string;
+  lastMessageAt: Date | string | null;
+  ignore: boolean;
+  activites: ActiviteDeContact[];
+};
+
+export type LigneDeGroupe = {
+  id: string;
+  nom: string;
+  /** « Dernier message hier » — rien tant que le groupe n'a rien dit. */
+  dessous: string | null;
+  /** Ignoré : la ligne le dit, à la place des points. */
+  ignore: boolean;
+  points: PointDActivite[];
+};
+
+const PARIS = "Europe/Paris";
+const jourDeParis = (d: Date) =>
+  new Intl.DateTimeFormat("fr-CA", { timeZone: PARIS }).format(d);
+
+/**
+ * Quand le dernier message est arrivé, à l'échelle où cela se lit :
+ * « à 9 h 12 » aujourd'hui, « hier », « lundi » dans la semaine, puis
+ * « le 9 déc. » — avec l'année quand ce n'est plus la même.
+ */
+export function quandLeDernierMessage(
+  date: Date | string | null | undefined,
+  now: Date,
+): string | null {
+  if (!date) return null;
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return null;
+  const jours = Math.round(
+    (Date.parse(jourDeParis(now)) - Date.parse(jourDeParis(d))) / 86_400_000,
+  );
+  if (jours <= 0) {
+    const [h, m] = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: PARIS,
+      hour: "numeric",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .format(d)
+      .split(":");
+    return `à ${Number(h)} h ${m}`;
+  }
+  if (jours === 1) return "hier";
+  if (jours < 7)
+    return new Intl.DateTimeFormat("fr-FR", {
+      timeZone: PARIS,
+      weekday: "long",
+    }).format(d);
+  const memeAnnee = jourDeParis(now).slice(0, 4) === jourDeParis(d).slice(0, 4);
+  return `le ${new Intl.DateTimeFormat("fr-FR", {
+    timeZone: PARIS,
+    day: "numeric",
+    month: "short",
+    ...(memeAnnee ? {} : { year: "numeric" }),
+  }).format(d)}`;
+}
+
+export function ligneDeGroupe(
+  groupe: GroupeDAnnuaire,
+  now: Date,
+): LigneDeGroupe {
+  const quand = quandLeDernierMessage(groupe.lastMessageAt, now);
+  return {
+    id: groupe.id,
+    nom: groupe.title,
+    dessous: quand ? `Dernier message ${quand}` : null,
+    ignore: groupe.ignore,
+    points: groupe.ignore ? [] : pointsDActivite(groupe.activites),
+  };
+}
+
+/** Les groupes que la recherche trouve, par leur nom, sans casse ni accent. */
+export function chercherDesGroupes<G extends { nom: string }>(
+  groupes: G[],
+  recherche: string,
+): G[] {
+  const q = sansAccent(recherche);
+  return q ? groupes.filter((g) => sansAccent(g.nom).includes(q)) : groupes;
+}
+
+/** L'onglet Groupes : ce qu'il dit en tête, et quand il n'a rien à montrer. */
+export const MOT_DES_GROUPES =
+  "Vos groupes WhatsApp. Un groupe s’ouvre sur sa conversation.";
+
+export function groupesVides(recherche: string): {
+  titre: string;
+  detail: string | null;
+} {
+  return sansAccent(recherche)
+    ? { titre: "Aucun groupe ne correspond.", detail: null }
+    : {
+        titre: "Aucun groupe pour le moment.",
+        detail: "Un groupe WhatsApp apparaît ici dès son premier message.",
+      };
+}
+
+/** D'où l'on vient quand on ouvre un groupe : l'onglet Groupes, pour y revenir. */
+export const RETOUR_AUX_GROUPES = "/contacts?tab=groupes";
+
 /** « 2 contacts », « 1 contact », « Aucun contact ». */
 export function compteDeContacts(n: number): string {
   if (n === 0) return "Aucun contact";

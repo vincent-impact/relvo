@@ -25,7 +25,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Le lien vers le parcours « Installer Relvo » attend M46 |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
 | M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | 🟡 sur la branche — « Ajouter un contact » ouvre encore la page de création, jusqu'à M44.8 |
-| M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | ⬜ |
+| M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | 🟡 sur la branche |
 | M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | ⬜ — tranché le 2026-12-19 : comme la planche (`ecarts`) |
 | M44.8 | **Modifier, créer, supprimer un contact** ; ses activités | `M-Contact-Modifier`, `M-Contact-Nouveau` | ⬜ |
 | M44.9 | **Le retrait** de Canaux, Usage, Rechercher, Préférences comme pages ; le plafond mensuel de l'Usage n'est pas repris | Leurs adresses redirigent (M35.5) | ⬜ |
@@ -88,4 +88,9 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   — la planche le pose sans carte, avec un bouton cerclé.
 - **La recherche ne trouve que par le nom et l'entreprise** (M44.5), comme le dit son champ ;
   l'ancienne cherchait aussi dans la fonction.
+- **Le point d'un groupe est l'activité des sujets qu'il nourrit** (M44.6) : un groupe n'a pas
+  d'activité à lui dans le modèle. Sans sujet — ou avec des sujets à la corbeille seulement —,
+  il n'a pas de point. Un groupe ignoré n'en porte pas.
+- **Un groupe qui n'a encore rien dit va en dernier** (M44.6), sans date ; l'ancienne liste le
+  posait en tête.
 

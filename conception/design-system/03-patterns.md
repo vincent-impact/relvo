@@ -108,6 +108,14 @@ est trouvé. On cherche par le nom ou par l'entreprise, sans casse ni accent, su
 l'annuaire dit qu'il se remplit tout seul, et sans boîte reliée il mène à en relier une.
 Règles dans `lib/contacts.ts`.
 
+**Un groupe de la messagerie a la ligne d'un contact, et s'ouvre sur sa conversation.**
+L'onglet Groupes le dit d'une phrase, puis une seule carte en verre, le groupe qui a parlé le
+plus récemment en tête : le pictogramme d'un groupe dans le disque, son nom, « Dernier message
+hier » — l'heure le jour même, le jour dans la semaine, la date au-delà —, et au bout un point
+à la couleur de chaque activité dont il nourrit un sujet. **Un groupe ignoré le dit** :
+« Ignoré », dans une étiquette grise, à la place des points. De sa conversation, la flèche
+ramène à l'onglet.
+
 **Le Profil est un formulaire nu, posé sur le fond** : prénom et nom côte à côte, l'e-mail, le
 bouton principal — pas de carte autour, les champs sont leur propre matière. Dessous, une
 ligne de réglages (`parametres/ligne`, la ligne de Paramètres) pousse l'écran du mot de passe :

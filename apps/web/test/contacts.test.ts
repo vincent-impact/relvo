@@ -5,12 +5,17 @@ import {
   annuaireParLettre,
   annuaireVide,
   chercherDesContacts,
+  chercherDesGroupes,
   compteDeContacts,
   type ContactDAnnuaire,
+  groupesVides,
   ligneDeContact,
+  ligneDeGroupe,
   lignesTrouvees,
   motDuRole,
   pointsDActivite,
+  quandLeDernierMessage,
+  RETOUR_AUX_GROUPES,
   ROLES,
   surligner,
 } from "@/lib/contacts";
@@ -267,7 +272,9 @@ describe("l'annuaire — la page", () => {
   });
 
   it("dit les activités d'une ligne à qui ne voit pas les points", () => {
-    expect(annuaire).toMatch(/role="img"\s+aria-label=\{points\.map/);
+    expect(lire("src/components/contacts/annuaire-ligne.tsx")).toMatch(
+      /role="img"\s+aria-label=\{points\.map/,
+    );
   });
 
   it("n'a plus son ancien annuaire sous le ciel", () => {
@@ -281,6 +288,137 @@ describe("l'annuaire — la page", () => {
         existsSync(join(ROOT, `src/components/contacts/${ancien}.tsx`)),
         ancien,
       ).toBe(false);
+    }
+  });
+});
+
+// Les groupes (M44.6, planche `M-Contacts-Groupes`) : un groupe s'ouvre sur sa
+// conversation, dit quand il a parlé pour la dernière fois, porte les points de
+// ses activités — et « Ignoré » à leur place quand il l'est.
+describe("l'annuaire — les groupes", () => {
+  // Un vendredi, 10 h 30 à Paris.
+  const now = new Date("2026-12-18T09:30:00Z");
+
+  it("dit quand le dernier message est arrivé, à l'échelle où cela se lit", () => {
+    const quand = (iso: string) => quandLeDernierMessage(iso, now);
+    expect(quand("2026-12-18T08:12:00Z")).toBe("à 9 h 12");
+    expect(quand("2026-12-17T20:00:00Z")).toBe("hier");
+    expect(quand("2026-12-14T08:00:00Z")).toBe("lundi");
+    expect(quand("2026-12-09T08:00:00Z")).toBe("le 9 déc.");
+    expect(quand("2025-11-03T08:00:00Z")).toBe("le 3 nov. 2025");
+    expect(quandLeDernierMessage(null, now)).toBeNull();
+  });
+
+  it("compte les jours à Paris, pas en heures écoulées", () => {
+    // 23 h 50 la veille à Paris : c'est « hier », quarante minutes plus tôt.
+    const minuit = new Date("2026-12-17T23:30:00Z"); // 0 h 30 le 18, à Paris
+    expect(quandLeDernierMessage("2026-12-17T22:50:00Z", minuit)).toBe("hier");
+    expect(quandLeDernierMessage("2026-12-17T23:10:00Z", minuit)).toBe(
+      "à 0 h 10",
+    );
+  });
+
+  it("la ligne dit le nom, le dernier message, et les points de ses activités", () => {
+    expect(
+      ligneDeGroupe(
+        {
+          id: "g1",
+          title: "Équipe du Comptoir",
+          lastMessageAt: "2026-12-18T08:12:00Z",
+          ignore: false,
+          activites: [COMPTOIR],
+        },
+        now,
+      ),
+    ).toEqual({
+      id: "g1",
+      nom: "Équipe du Comptoir",
+      dessous: "Dernier message à 9 h 12",
+      ignore: false,
+      points: [{ nom: "Le Comptoir", couleur: "var(--activite-sarcelle)" }],
+    });
+  });
+
+  it("un groupe ignoré le dit, et ne porte pas de point ; un groupe muet ne dit pas de date", () => {
+    const ignore = ligneDeGroupe(
+      {
+        id: "g2",
+        title: "Famille",
+        lastMessageAt: "2026-12-17T10:00:00Z",
+        ignore: true,
+        activites: [COMPTOIR],
+      },
+      now,
+    );
+    expect(ignore).toMatchObject({
+      ignore: true,
+      points: [],
+      dessous: "Dernier message hier",
+    });
+    expect(
+      ligneDeGroupe(
+        {
+          id: "g3",
+          title: "Neuf",
+          lastMessageAt: null,
+          ignore: false,
+          activites: [],
+        },
+        now,
+      ).dessous,
+    ).toBeNull();
+  });
+
+  it("se cherche par son nom, sans casse ni accent", () => {
+    const groupes = [{ nom: "Équipe du Comptoir" }, { nom: "Famille" }];
+    expect(chercherDesGroupes(groupes, "equipe")).toEqual([groupes[0]]);
+    expect(chercherDesGroupes(groupes, "")).toEqual(groupes);
+    expect(chercherDesGroupes(groupes, "roche")).toEqual([]);
+  });
+
+  it("vide, dit pourquoi : aucun groupe encore, ou aucun qui corresponde", () => {
+    expect(groupesVides("")).toEqual({
+      titre: "Aucun groupe pour le moment.",
+      detail: "Un groupe WhatsApp apparaît ici dès son premier message.",
+    });
+    expect(groupesVides("roche")).toEqual({
+      titre: "Aucun groupe ne correspond.",
+      detail: null,
+    });
+  });
+
+  it("s'ouvre sur sa conversation, d'où la flèche ramène à l'onglet", () => {
+    const onglet = lire("src/components/contacts/contacts-groups.tsx");
+    expect(RETOUR_AUX_GROUPES).toBe("/contacts?tab=groupes");
+    expect(onglet).toContain(
+      "href={`/conversations/${g.id}?from=${encodeURIComponent(RETOUR_AUX_GROUPES)}`}",
+    );
+    expect(onglet).toContain("{MOT_DES_GROUPES}");
+    expect(onglet).toMatch(
+      /g\.ignore \? \(\s*<span className=\{ETIQUETTE_D_ANNUAIRE\}>Ignoré<\/span>\s*\) : \(\s*<PointsDActivite/,
+    );
+    expect(lire("src/app/(shell)/(app)/contacts/page.tsx")).toContain(
+      "listerGroupes(db)",
+    );
+  });
+
+  it("la ligne d'un groupe est celle d'un contact : les mêmes pièces", () => {
+    const pieces = lire("src/components/contacts/annuaire-ligne.tsx");
+    for (const piece of [
+      "LIGNE_D_ANNUAIRE",
+      "DISQUE_D_ANNUAIRE",
+      "ETIQUETTE_D_ANNUAIRE",
+      "PointsDActivite",
+    ]) {
+      expect(pieces, piece).toContain(
+        `export ${piece === "PointsDActivite" ? "function" : "const"} ${piece}`,
+      );
+      for (const fichier of ["annuaire", "contacts-groups"]) {
+        expect(
+          lire(`src/components/contacts/${fichier}.tsx`),
+          `${fichier} · ${piece}`,
+        ).toContain(piece);
+      }
     }
   });
 });

@@ -1413,33 +1413,6 @@ export function countUnsortedConversations(db: TenantDb): Promise<number> {
   return db.conversation.count({ where: conversationFilterWhere("unsorted") });
 }
 
-/**
- * Un groupe (WhatsApp) — surface « Groupes » de l'annuaire (2026-07-24). Un
- * groupe N'EST PAS un Contact dans le modèle : c'est une conversation de type
- * `whatsapp_group` (il « EST » son propre interlocuteur). L'onglet Groupes de
- * /contacts se sert donc ici, pas dans la table Contact.
- */
-export type ConversationGroupItem = {
-  id: string;
-  title: string;
-  lastMessageAt: Date | null;
-};
-
-export async function listConversationGroups(
-  db: TenantDb,
-): Promise<ConversationGroupItem[]> {
-  const rows = await db.conversation.findMany({
-    where: { type: ConversationType.whatsapp_group },
-    orderBy: [{ lastMessageAt: "desc" }, { createdAt: "desc" }],
-    select: { id: true, title: true, lastMessageAt: true },
-  });
-  return rows.map((r) => ({
-    id: r.id,
-    title: r.title,
-    lastMessageAt: r.lastMessageAt,
-  }));
-}
-
 /** Le verdict de Relvo tel que la liste et le fil l'affichent (02, « Le verdict de tri »). */
 /** L'avis de Relvo : l'ACTION (`verdict`) et la NATURE, sa confiance, sa raison. */
 export type ConversationTriage = {

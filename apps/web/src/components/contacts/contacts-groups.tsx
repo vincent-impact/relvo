@@ -1,76 +1,78 @@
-"use client";
-
 import Link from "next/link";
-import { Users } from "@/components/shared/picto";
-import { ListPanel } from "@/components/shared/list-panel";
+import {
+  DISQUE_D_ANNUAIRE,
+  ETIQUETTE_D_ANNUAIRE,
+  LIGNE_D_ANNUAIRE,
+  PointsDActivite,
+} from "@/components/contacts/annuaire-ligne";
+import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
+import { ListeVide } from "@/components/shared/liste-vide";
+import { UsersTrait } from "@/components/shared/picto";
+import {
+  groupesVides,
+  type LigneDeGroupe,
+  MOT_DES_GROUPES,
+  RETOUR_AUX_GROUPES,
+} from "@/lib/contacts";
 
-// Onglet « Groupes » de l'annuaire (2026-07-24). Un groupe n'est PAS un Contact :
-// c'est une conversation WhatsApp de type `whatsapp_group` (il est son propre
-// interlocuteur). On liste donc les groupes ici, et chaque ligne mène droit à la
-// conversation du groupe. L'annuaire lui donne ce que sa recherche trouve.
-
-export type DirectoryGroup = {
-  id: string;
-  title: string;
-  /** Dernière activité, préformatée côté serveur. */
-  time: string;
-};
+// L'ONGLET « GROUPES » DE L'ANNUAIRE (M44.6, planche `M-Contacts-Groupes`). Un
+// groupe n'est PAS un contact : c'est une conversation de la messagerie, et il
+// est son propre interlocuteur. Sa ligne — la même que celle d'un contact —
+// S'OUVRE SUR SA CONVERSATION, d'où la flèche ramène ici. Au bout de la ligne,
+// un point à la couleur de chaque activité dont il nourrit un sujet ; un
+// groupe ignoré le dit à la place : « Ignoré ». Les règles sont dans
+// `lib/contacts.ts`.
 
 export function ContactsGroups({
-  groups,
-  aucun,
+  groupes,
   recherche,
 }: {
   /** Les groupes à montrer — ceux que la recherche trouve. */
-  groups: DirectoryGroup[];
-  /** Le compte n'a aucun groupe. */
-  aucun: boolean;
+  groupes: LigneDeGroupe[];
   recherche: string;
 }) {
-  const filtered = groups;
-  const query = recherche;
-
-  if (aucun) {
+  if (groupes.length === 0) {
+    const vide = groupesVides(recherche);
     return (
-      <p className="px-[22px] py-10 text-center text-[14px] font-light text-gris">
-        Aucun groupe. Les groupes WhatsApp apparaissent ici dès leur premier
-        message.
-      </p>
+      <div className="pt-0.5">
+        <ListeVide picto={UsersTrait} titre={vide.titre} detail={vide.detail} />
+      </div>
     );
   }
-
-  if (filtered.length === 0) {
-    return (
-      <p className="px-[22px] py-10 text-center text-[14px] font-light text-gris">
-        Aucun groupe pour « {query.trim()} ».
-      </p>
-    );
-  }
-
-  // La même ligne que l'annuaire : un groupe est un tiers (ambre Externe), le
-  // pictogramme dit « groupe », l'onglet dit déjà « WhatsApp ».
   return (
-    <ListPanel className="mt-1">
-      {filtered.map((g) => (
-        <Link
-          key={g.id}
-          data-list-row
-          href={`/conversations/${g.id}?from=${encodeURIComponent("/contacts?tab=groupes")}`}
-          className="flex items-center gap-3 border-b border-(--filet) px-3.5 py-2.5 active:bg-(--fond-enfonce)"
-        >
-          <span className="grid size-10 flex-none place-items-center rounded-full bg-actor-ext-fond text-actor-ext">
-            <Users className="size-[18px]" />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[14.5px] leading-[18px] font-normal text-noir">
-            {g.title}
-          </span>
-          {g.time ? (
-            <span className="chiffre flex-none text-[13px] text-gris">
-              {g.time}
+    <div className="flex flex-col gap-2.5 pt-0.5">
+      <p className="px-1.5 text-[13px] leading-[19px] text-secondaire">
+        {MOT_DES_GROUPES}
+      </p>
+      <div className="verre overflow-hidden rounded-(--rayon-ligne)">
+        {groupes.map((g) => (
+          <Link
+            key={g.id}
+            href={`/conversations/${g.id}?from=${encodeURIComponent(RETOUR_AUX_GROUPES)}`}
+            transitionTypes={[ECRAN_POUSSE]}
+            className={LIGNE_D_ANNUAIRE}
+          >
+            <span aria-hidden className={DISQUE_D_ANNUAIRE}>
+              <UsersTrait className="size-5" />
             </span>
-          ) : null}
-        </Link>
-      ))}
-    </ListPanel>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15.5px] leading-[21px] font-extrabold text-encre">
+                {g.nom}
+              </span>
+              {g.dessous ? (
+                <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
+                  {g.dessous}
+                </span>
+              ) : null}
+            </span>
+            {g.ignore ? (
+              <span className={ETIQUETTE_D_ANNUAIRE}>Ignoré</span>
+            ) : (
+              <PointsDActivite points={g.points} />
+            )}
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

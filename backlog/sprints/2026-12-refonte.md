@@ -1047,3 +1047,12 @@ n'a vérifiée : les planches ne la dessinent pas, `04` la demande — à confir
 annuaire sous le ciel et son cache sont retirés ; le plafond de l'ancien rendu descend d'un
 fichier. Vérifié en local : la liste, une recherche qui trouve, une qui ne trouve rien.
 
+### 2026-12-19 — M44.6 : les groupes de la messagerie
+
+L'onglet Groupes prend le rendu de `M-Contacts-Groupes` : une phrase, puis une carte en verre,
+la ligne d'un contact — le pictogramme d'un groupe, son nom, « Dernier message hier ». Un
+groupe s'ouvre sur sa conversation, d'où la flèche ramène à l'onglet ; ignoré, il le dit. Le
+point au bout de la ligne est l'activité des sujets que le groupe nourrit : le modèle ne donne
+pas d'activité à un groupe (`listerGroupes`, dans le domaine). Vérifié en local : la liste, un
+groupe ignoré ouvert et le retour.
+

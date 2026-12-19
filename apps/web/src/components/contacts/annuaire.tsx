@@ -4,9 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import {
-  ContactsGroups,
-  type DirectoryGroup,
-} from "@/components/contacts/contacts-groups";
+  DISQUE_D_ANNUAIRE,
+  ETIQUETTE_D_ANNUAIRE,
+  LIGNE_D_ANNUAIRE,
+  PointsDActivite,
+} from "@/components/contacts/annuaire-ligne";
+import { ContactsGroups } from "@/components/contacts/contacts-groups";
 import { ListeVide } from "@/components/shared/liste-vide";
 import {
   LigneAjouterContenu,
@@ -19,10 +22,11 @@ import {
   annuaireParLettre,
   annuaireVide,
   compteDeContacts,
+  chercherDesGroupes,
   type ContactDAnnuaire,
   type LigneDeContact,
+  type LigneDeGroupe,
   lignesTrouvees,
-  type PointDActivite,
   sansAccent,
   surligner,
 } from "@/lib/contacts";
@@ -40,37 +44,6 @@ import {
 // Les règles sont dans `lib/contacts.ts`.
 
 type Onglet = "contacts" | "groupes";
-
-/** Les points d'activité au bout d'une ligne ; leurs noms pour qui ne les voit pas. */
-export function PointsDActivite({ points }: { points: PointDActivite[] }) {
-  if (points.length === 0) return null;
-  return (
-    <span
-      role="img"
-      aria-label={points.map((p) => p.nom).join(", ")}
-      className="flex flex-none gap-1"
-    >
-      {points.map((p) => (
-        <span
-          key={p.nom}
-          className="size-2.5 rounded-full"
-          style={{ background: p.couleur }}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** La ligne d'un contact ou d'un groupe : un disque, un nom, une ligne dessous, ce qui la termine. */
-export const LIGNE_D_ANNUAIRE =
-  "flex min-h-[58px] w-full items-center gap-3 border-t border-filet px-3 py-2 text-left first:border-t-0";
-
-/** Une étiquette au bout d'une ligne : « À compléter », « Ignoré ». Elle dit un état, elle ne se touche pas. */
-export const ETIQUETTE_D_ANNUAIRE =
-  "flex h-6 flex-none items-center rounded-full bg-fond-puce px-[9px] text-[12px] font-bold text-secondaire";
-
-export const DISQUE_D_ANNUAIRE =
-  "grid size-10 flex-none place-items-center rounded-full bg-relvo-pale text-[14px] font-extrabold text-relvo-texte";
 
 function LigneContact({
   ligne,
@@ -132,7 +105,8 @@ export function Annuaire({
   ongletInitial = "contacts",
 }: {
   contacts: ContactDAnnuaire[];
-  groupes: DirectoryGroup[];
+  /** Les groupes de la messagerie, leur ligne déjà dite par le serveur (l'heure dépend du jour). */
+  groupes: LigneDeGroupe[];
   /** Sans boîte reliée, l'annuaire vide mène à en relier une. */
   aUneBoite: boolean;
   /** L'onglet ouvert à l'arrivée — au retour d'un groupe, `?tab=groupes`. */
@@ -147,10 +121,10 @@ export function Annuaire({
     () => (cherche ? lignesTrouvees(contacts, recherche) : []),
     [cherche, contacts, recherche],
   );
-  const groupesTrouves = useMemo(() => {
-    const q = sansAccent(recherche);
-    return q ? groupes.filter((g) => sansAccent(g.title).includes(q)) : groupes;
-  }, [groupes, recherche]);
+  const groupesTrouves = useMemo(
+    () => chercherDesGroupes(groupes, recherche),
+    [groupes, recherche],
+  );
 
   const vide = annuaireVide(aUneBoite);
 
@@ -179,11 +153,7 @@ export function Annuaire({
       />
 
       {onglet === "groupes" ? (
-        <ContactsGroups
-          groups={groupesTrouves}
-          aucun={groupes.length === 0}
-          recherche={recherche}
-        />
+        <ContactsGroups groupes={groupesTrouves} recherche={recherche} />
       ) : cherche ? (
         <div className="flex flex-col gap-2.5 pt-0.5">
           <p className="px-1.5 text-[12.5px] leading-[17px] text-secondaire">
