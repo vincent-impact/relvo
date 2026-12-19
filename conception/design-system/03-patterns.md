@@ -191,6 +191,13 @@ activité** du compte dans un cadre, la règle de rangement dans la voix de Relv
 « Enregistrer », éteint tant que rien n'a changé. Le retrait passe par la feuille de
 confirmation, bouton rouge : elle dit ce qui s'efface et que cela ne se défait pas.
 
+**Une boîte que Relvo ne peut plus lire le dit avant tout le reste.** Dans la liste, sa
+phrase commence par « À reconnecter », seul en ambre et en gras, puis depuis quand elle se
+tait (« plus rien depuis hier ») ; le point d'exclamation cerclé prend la place du chevron.
+Dans sa feuille, le point de l'état passe à l'ambre, Relvo dit qui ne le laisse plus lire et
+depuis quand il n'a rien reçu, et **un bouton plein** rouvre la boîte chez son fournisseur —
+« Reconnecter avec Google » pour une boîte du relais. Le retour ramène à la fiche.
+
 **Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
 « À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —
 « Aucune messagerie », ce que cela empêche dans la voix de Relvo, et le geste qui y remédie en

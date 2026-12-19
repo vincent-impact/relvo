@@ -140,7 +140,35 @@ export type BoiteDeFiche = {
   activites: readonly Nommee[];
   dernierMessage: Date | string | null;
   enLecture: boolean;
+  /**
+   * Ce que son fournisseur dit de son accès ; rien pour une boîte sans
+   * configuration, qui n'a personne à qui le demander.
+   */
+  statut: string | null;
+  /** Le fournisseur qui la lit. */
+  provider: string | null;
 };
+
+/**
+ * Une boîte que Relvo ne peut plus lire (M45.5) : son fournisseur dit autre
+ * chose que « connectée ». Une boîte sans configuration n'a rien à reconnecter.
+ */
+export const aReconnecter = (boite: { statut: string | null }) =>
+  boite.statut !== null && boite.statut !== "connected";
+
+/** Le mot qui alerte, dans la liste et en tête de la feuille. */
+export const MOT_A_RECONNECTER = "À reconnecter";
+
+/**
+ * Depuis quand une boîte se tait : « hier », « lundi », « le 9 déc. », « 9 h 12 »
+ * — la date de son dernier message, à dire derrière « depuis ».
+ */
+export function depuisLeDernierMessage(
+  date: Date | string | null,
+  now: Date,
+): string | null {
+  return quandLeDernierMessage(date, now)?.replace(/^à /, "") ?? null;
+}
 
 /**
  * Le nom d'une activité derrière « à » : « à VM Coaching », « au Comptoir des
@@ -186,23 +214,52 @@ export function ongletsDeLActivite(
   return ONGLETS_D_ACTIVITE.map((o) => ({ ...o, compte: comptes[o.cle] }));
 }
 
-/** Ce qu'une ligne dit sous son nom : une phrase, et si elle demande l'attention. */
-export type DireDUneBoite = { dire: string; alerte: boolean };
+/**
+ * Ce qu'une ligne dit sous son nom : une phrase, et si elle demande
+ * l'attention. `aReconnecter` : la phrase suit le mot « À reconnecter », seul
+ * en ambre — `dire` peut alors être vide.
+ */
+export type DireDUneBoite = {
+  dire: string;
+  alerte: boolean;
+  aReconnecter: boolean;
+};
+
+const ordinaire = (dire: string): DireDUneBoite => ({
+  dire,
+  alerte: false,
+  aReconnecter: false,
+});
+const enAlerte = (dire: string): DireDUneBoite => ({
+  dire,
+  alerte: true,
+  aReconnecter: false,
+});
+
+/** Une boîte à reconnecter : « À reconnecter · plus rien depuis hier ». */
+function direDeLaPanne(boite: BoiteDeFiche, now: Date): DireDUneBoite {
+  const depuis = depuisLeDernierMessage(boite.dernierMessage, now);
+  return {
+    dire: depuis ? `plus rien depuis ${depuis}` : "",
+    alerte: false,
+    aReconnecter: true,
+  };
+}
 
 /**
- * La ligne d'une boîte e-mail (planche `A-Fiche-Messageries`) : « E-mail », puis
- * ce qui compte le plus — elle ne sert aucune activité (rien ne dit où ranger
- * ce qu'elle reçoit) ; elle sert aussi une autre activité ; Relvo la lit
- * encore ; sinon, quand elle a reçu son dernier message.
+ * La ligne d'une boîte e-mail (planches `A-Fiche-Messageries`, `A-Boite-Alerte`) :
+ * ce qui compte le plus, d'abord — Relvo ne peut plus la lire ; elle ne sert
+ * aucune activité (rien ne dit où ranger ce qu'elle reçoit) ; puis « E-mail »
+ * et : elle sert aussi une autre activité ; Relvo la lit encore ; sinon, quand
+ * elle a reçu son dernier message.
  */
 export function direDeLaBoite(
   boite: BoiteDeFiche,
   activityId: string,
   now: Date,
 ): DireDUneBoite {
-  if (boite.activites.length === 0) {
-    return { dire: "Ne sert aucune activité", alerte: true };
-  }
+  if (aReconnecter(boite)) return direDeLaPanne(boite, now);
+  if (boite.activites.length === 0) return enAlerte("Ne sert aucune activité");
   const autres = lesAutres(boite, activityId);
   const quand = quandLeDernierMessage(boite.dernierMessage, now);
   const suite =
@@ -213,7 +270,7 @@ export function direDeLaBoite(
         : quand
           ? `dernier message ${quand}`
           : null;
-  return { dire: suite ? `E-mail · ${suite}` : "E-mail", alerte: false };
+  return ordinaire(suite ? `E-mail · ${suite}` : "E-mail");
 }
 
 /**
@@ -230,17 +287,18 @@ export function direDeWhatsApp(
   const autres = lesAutres(boite, activityId);
   if (!sert) {
     return autres.length > 0
-      ? { sert, dire: `Sert ${auxActivites(autres)}`, alerte: false }
-      : { sert, dire: "Ne sert aucune activité", alerte: true };
+      ? { sert, ...ordinaire(`Sert ${auxActivites(autres)}`) }
+      : { sert, ...enAlerte("Ne sert aucune activité") };
   }
   if (autres.length > 0) {
-    return { sert, dire: `Sert aussi ${auxActivites(autres)}`, alerte: false };
+    return { sert, ...ordinaire(`Sert aussi ${auxActivites(autres)}`) };
   }
   const quand = quandLeDernierMessage(boite.dernierMessage, now);
   return {
     sert,
-    dire: quand ? `Dernier message ${quand}` : "Ne sert que cette activité",
-    alerte: false,
+    ...ordinaire(
+      quand ? `Dernier message ${quand}` : "Ne sert que cette activité",
+    ),
   };
 }
 
@@ -268,27 +326,36 @@ export type EtatDeBoite = {
   phrase: string | null;
 };
 
-/**
- * Une boîte que Relvo ne peut plus lire : son fournisseur dit autre chose que
- * « connectée ». Une boîte sans configuration n'a personne à qui le demander —
- * elle n'a rien à reconnecter.
- */
-export const aReconnecter = (boite: { statut: string | null }) =>
-  boite.statut !== null && boite.statut !== "connected";
+/** Le relais Google lit cette boîte : c'est chez lui qu'on la reconnecte. */
+const parGoogle = (boite: { provider: string | null }) =>
+  boite.provider === "gmail";
 
 /**
  * L'état d'une boîte, en tête de sa feuille. Reliée, elle dit ce qu'on sait
  * d'elle de plus récent : Relvo la lit encore, ou quand elle a reçu son dernier
- * message — jamais une date de lecture qu'on n'a pas.
+ * message — jamais une date de lecture qu'on n'a pas. À RECONNECTER (M45.5,
+ * planche `A-Boite-Reconnecter`), Relvo dit qui ne le laisse plus lire, et
+ * depuis quand il n'a rien reçu.
  */
 export function etatDeLaBoite(
-  boite: Pick<BoiteDeFiche, "dernierMessage" | "enLecture"> & {
-    statut: string | null;
-  },
+  boite: Pick<
+    BoiteDeFiche,
+    "dernierMessage" | "enLecture" | "statut" | "provider"
+  >,
   now: Date,
 ): EtatDeBoite {
   if (aReconnecter(boite)) {
-    return { ton: "alerte", titre: "À reconnecter", phrase: null };
+    const depuis = depuisLeDernierMessage(boite.dernierMessage, now);
+    const cause = parGoogle(boite)
+      ? "Google ne me laisse plus lire cette boîte."
+      : "Je ne peux plus lire cette boîte.";
+    return {
+      ton: "alerte",
+      titre: MOT_A_RECONNECTER,
+      phrase: depuis
+        ? `${cause} Je n’ai rien reçu d’elle depuis ${depuis}.`
+        : cause,
+    };
   }
   const quand = quandLeDernierMessage(boite.dernierMessage, now);
   return {
@@ -301,6 +368,13 @@ export function etatDeLaBoite(
         : "Aucun message reçu pour l’instant.",
   };
 }
+
+/**
+ * Le bouton qui reconnecte : chez Google pour une boîte du relais ; une boîte
+ * que l'agrégateur lit encore se reconnecte chez lui, sans nommer Google.
+ */
+export const motDeLaReconnexion = (boite: { provider: string | null }) =>
+  parGoogle(boite) ? "Reconnecter avec Google" : "Reconnecter";
 
 /** « Le Comptoir des Arènes et VM Coaching » — les activités qu'une boîte sert, nommées. */
 export function nomsDesActivites(activites: readonly Nommee[]): string {

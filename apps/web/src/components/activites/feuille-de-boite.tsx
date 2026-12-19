@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
+import { EnvelopeTrait } from "@/components/shared/picto";
 import { couleurActivite } from "@/lib/activites";
 import {
   aChangeDActivites,
@@ -14,12 +15,16 @@ import {
   type EtatDeBoite,
   etatDeLaBoite,
   FEUILLE_DE_BOITE,
+  motDeLaReconnexion,
   nomsDesActivites,
   retraitDeLaBoite,
   titreDuSertA,
 } from "@/lib/construction";
 import { cn } from "@/lib/utils";
-import { servirLesActivitesAction } from "@/server/actions/activites";
+import {
+  reconnecterUneBoiteAction,
+  servirLesActivitesAction,
+} from "@/server/actions/activites";
 import { deleteChannelAction } from "@/server/actions/channels";
 
 // LA FEUILLE D'UNE BOÎTE (M45.4, planches `A-Boite`, `A-Boite-Changer`,
@@ -34,16 +39,17 @@ import { deleteChannelAction } from "@/server/actions/channels";
 //
 // Retirer efface les messages et les pièces de la boîte et ne se défait pas :
 // c'est la feuille de confirmation qui le dit, bouton rouge.
+//
+// À RECONNECTER (M45.5, planche `A-Boite-Reconnecter`) : le point passe à
+// l'ambre, Relvo dit qui ne le laisse plus lire et depuis quand, et le bouton
+// plein rouvre la boîte chez son fournisseur — « Reconnecter avec Google » pour
+// le relais. Rien n'est supprimé ; le retour ramène à la fiche.
 
 type Activite = { id: string; name: string; color: string };
 
 /** Une boîte de la fiche : de quoi la nommer, dire son état et ce qu'elle sert. */
 export type BoiteMontree = Omit<BoiteDeFiche, "activites"> & {
   id: string;
-  /** Ce que son fournisseur dit de son accès ; rien pour une boîte sans configuration. */
-  statut: string | null;
-  /** Le fournisseur qui la lit. */
-  provider: string | null;
   activites: readonly Activite[];
 };
 
@@ -129,12 +135,15 @@ export function InterrupteursDActivites({
 }
 
 export function FeuilleDeBoite({
+  activityId,
   boite,
   activites,
   maintenant,
   open,
   onOpenChange,
 }: {
+  /** La fiche d'où l'on regarde : une reconnexion y ramène. */
+  activityId: string;
   /** La boîte qu'on regarde ; elle reste pendant que la feuille se ferme. */
   boite: BoiteMontree | null;
   /** Toutes les activités du compte, dans leur ordre. */
@@ -150,6 +159,7 @@ export function FeuilleDeBoite({
   if (!boite) return null;
   const actuelles = boite.activites.map((a) => a.id);
   const mots = retraitDeLaBoite(boite.courte);
+  const etat = etatDeLaBoite(boite, maintenant);
 
   function modifier() {
     setAllumees(new Set(actuelles));
@@ -171,6 +181,17 @@ export function FeuilleDeBoite({
         return;
       }
       onOpenChange(false);
+    });
+  }
+
+  function reconnecter(b: BoiteMontree) {
+    depart(async () => {
+      const r = await reconnecterUneBoiteAction(b.id, activityId);
+      if (r.ok) {
+        window.location.href = r.data.url;
+        return;
+      }
+      toast.error(r.message);
     });
   }
 
@@ -199,7 +220,13 @@ export function FeuilleDeBoite({
                 retirer.
               </SheetDescription>
               <TeteDeFeuille titre={boite.courte} />
-              <CarteDEtat etat={etatDeLaBoite(boite, maintenant)} />
+              <CarteDEtat etat={etat} />
+              {etat.ton === "alerte" ? (
+                <Button disabled={enCours} onClick={() => reconnecter(boite)}>
+                  <EnvelopeTrait className="size-5" />
+                  {enCours ? "Ouverture…" : motDeLaReconnexion(boite)}
+                </Button>
+              ) : null}
               <button
                 type="button"
                 onClick={modifier}

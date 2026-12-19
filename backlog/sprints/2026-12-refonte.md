@@ -1146,3 +1146,14 @@ la feuille de confirmation en rouge. La règle proposée par l'étude — change
 d'une boîte ne déplace pas ce qui est déjà rangé — est dans `04`. Vérifié en local : une boîte
 branchée sur une seconde activité dit « sert aussi à… » dans la liste, puis débranchée ; le
 retrait n'a pas été confirmé en local, où le stockage est celui de la production.
+
+### 2026-12-19 — M45.5 : une boîte à reconnecter
+
+Une boîte dont le fournisseur ne dit plus « connectée » passe devant tout le reste : sa ligne
+dit « À reconnecter · plus rien depuis hier », le point d'exclamation cerclé à la place du
+chevron ; sa feuille dit « Google ne me laisse plus lire cette boîte », depuis quand, et
+« Reconnecter avec Google » rouvre le consentement sur la même adresse — le retour ramène à
+la fiche de l'activité (`reconnectChannelAction` prend la page de retour, vérifiée). Une boîte
+que l'agrégateur lit encore dit « Reconnecter », sans nommer Google : sa migration reste la
+question de M45.10. Vérifié en local sur une boîte d'essai mise en panne par le domaine : la
+ligne, la feuille, le départ vers Google sur la bonne adresse.

@@ -14,7 +14,7 @@ import { revalidateTenantData } from "@/server/cached";
 import { domainAction } from "@/lib/action-result";
 import { connectEmailChannelAction } from "@/server/actions/email";
 import { fournisseurDe } from "@/server/courrier";
-import type { RetourConnexion } from "@/server/courrier/retour";
+import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
 import { gmailConfigure } from "@/server/gmail/oauth";
 import {
@@ -70,7 +70,10 @@ export async function deleteChannelAction(id: string) {
  */
 export async function reconnectChannelAction(
   channelId: string,
+  /** D'où l'on part, et où le fournisseur ramène : la fiche d'une activité (M45.5). */
+  depuis: RetourConnexion = "canaux",
 ): Promise<ActionResult<{ url: string }>> {
+  const retour: RetourConnexion = estUnRetour(depuis) ? depuis : "canaux";
   const found = await domainAction(async (db) => {
     const channel = await db.channel.findFirst({
       where: { id: channelId },
@@ -94,7 +97,7 @@ export async function reconnectChannelAction(
     if (found.data.provider === "gmail") {
       const url = await demarrerConnexionGmail({
         channelId,
-        retour: "canaux",
+        retour,
         adresse: found.data.externalAccountId,
       });
       return ok({ url });
@@ -102,7 +105,7 @@ export async function reconnectChannelAction(
     const url = await createReconnectHostedAuthLink({
       channelId,
       accountId: found.data.externalAccountId,
-      ...urlsDeConnexion("canaux"),
+      ...urlsDeConnexion(retour),
     });
     if (!url) {
       return err(

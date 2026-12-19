@@ -12,10 +12,16 @@ import { Chevron } from "@/components/parametres/icones";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
-import { ChatTrait, EnvelopeTrait } from "@/components/shared/picto";
 import {
+  ChatTrait,
+  EnvelopeTrait,
+  WarningCircleTrait,
+} from "@/components/shared/picto";
+import {
+  type DireDUneBoite,
   direDeLaBoite,
   direDeWhatsApp,
+  MOT_A_RECONNECTER,
   MOT_DES_MESSAGERIES,
   PLUS_DE_PLACE,
   RELIER_UNE_BOITE,
@@ -37,8 +43,26 @@ import { relierUneBoiteAction } from "@/server/actions/activites";
 // UNE BOÎTE S'OUVRE (M45.4) : sa ligne porte un chevron, et ouvre sa feuille —
 // son état, ce qu'elle sert, de quoi la retirer (`feuille-de-boite.tsx`).
 
+//
+// UNE BOÎTE À RECONNECTER (M45.5, planche `A-Boite-Alerte`) le dit dans la
+// liste : « À reconnecter », seul en ambre et en gras, puis depuis quand elle se
+// tait ; le point d'exclamation cerclé remplace le chevron.
+
 const LIGNE =
   "verre flex min-h-[60px] w-full items-center gap-3 rounded-(--rayon-ligne) px-3 py-2 text-left";
+
+/** La phrase d'une ligne — précédée de « À reconnecter » quand la boîte se tait. */
+function DireDeLigne({ d }: { d: DireDUneBoite }) {
+  if (!d.aReconnecter) return d.dire;
+  return (
+    <>
+      <span className="font-extrabold text-attente-texte">
+        {MOT_A_RECONNECTER}
+      </span>
+      {d.dire ? ` · ${d.dire}` : null}
+    </>
+  );
+}
 
 export function Messageries({
   activityId,
@@ -111,10 +135,18 @@ export function Messageries({
                   serree
                   icone={<EnvelopeTrait className="size-[22px]" />}
                   label={b.courte}
-                  dire={d.dire}
+                  dire={<DireDeLigne d={d} />}
                   alerte={d.alerte}
                 />
-                <Chevron />
+                {/* À reconnecter : le point d'exclamation prend la place du chevron. */}
+                {d.aReconnecter ? (
+                  <WarningCircleTrait
+                    aria-hidden
+                    className="size-[22px] flex-none text-attente-texte"
+                  />
+                ) : (
+                  <Chevron />
+                )}
               </button>
             </li>
           );
@@ -147,6 +179,7 @@ export function Messageries({
         activityId={activityId}
       />
       <FeuilleDeBoite
+        activityId={activityId}
         boite={boites.find((b) => b.id === choisie) ?? null}
         activites={activites}
         maintenant={maintenant}

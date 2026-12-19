@@ -10,6 +10,7 @@ import {
   aChangeDActivites,
   aLActivite,
   aReconnecter,
+  depuisLeDernierMessage,
   auxActivites,
   type BoiteDeFiche,
   direDeLActivite,
@@ -20,6 +21,7 @@ import {
   FEUILLE_DE_BOITE,
   ficheDeLActivite,
   MOT_A_RELIER,
+  motDeLaReconnexion,
   motDuPli,
   nomsDesActivites,
   ongletDemande,
@@ -137,6 +139,8 @@ describe("la fiche d'une activité (M45.3)", () => {
     activites: [comptoir],
     dernierMessage: null,
     enLecture: false,
+    statut: "connected",
+    provider: "gmail",
     ...b,
   });
 
@@ -202,7 +206,10 @@ describe("la fiche d'une activité (M45.3)", () => {
   it("une boîte partagée le dit dans la liste", () => {
     expect(
       direDeLaBoite(boite({ activites: [comptoir, coaching] }), "c", now),
-    ).toEqual({ dire: "E-mail · sert aussi à VM Coaching", alerte: false });
+    ).toMatchObject({
+      dire: "E-mail · sert aussi à VM Coaching",
+      alerte: false,
+    });
     // Vue de l'autre activité, c'est l'autre nom.
     expect(
       direDeLaBoite(boite({ activites: [comptoir, coaching] }), "v", now).dire,
@@ -232,7 +239,7 @@ describe("la fiche d'une activité (M45.3)", () => {
   });
 
   it("une boîte qui ne sert aucune activité demande l'attention", () => {
-    expect(direDeLaBoite(boite({ activites: [] }), "c", now)).toEqual({
+    expect(direDeLaBoite(boite({ activites: [] }), "c", now)).toMatchObject({
       dire: "Ne sert aucune activité",
       alerte: true,
     });
@@ -241,12 +248,12 @@ describe("la fiche d'une activité (M45.3)", () => {
   it("WhatsApp dit qui d'autre il sert, qu'il serve cette activité ou non", () => {
     const w = (activites: BoiteDeFiche["activites"]) =>
       boite({ courte: "WhatsApp", activites });
-    expect(direDeWhatsApp(w([comptoir, coaching]), "c", now)).toEqual({
+    expect(direDeWhatsApp(w([comptoir, coaching]), "c", now)).toMatchObject({
       sert: true,
       dire: "Sert aussi à VM Coaching",
       alerte: false,
     });
-    expect(direDeWhatsApp(w([comptoir, coaching]), "p", now)).toEqual({
+    expect(direDeWhatsApp(w([comptoir, coaching]), "p", now)).toMatchObject({
       sert: false,
       dire: "Sert au Comptoir des Arènes et à VM Coaching",
       alerte: false,
@@ -254,7 +261,7 @@ describe("la fiche d'une activité (M45.3)", () => {
     expect(direDeWhatsApp(w([comptoir]), "c", now).dire).toBe(
       "Ne sert que cette activité",
     );
-    expect(direDeWhatsApp(w([]), "c", now)).toEqual({
+    expect(direDeWhatsApp(w([]), "c", now)).toMatchObject({
       sert: false,
       dire: "Ne sert aucune activité",
       alerte: true,
@@ -344,6 +351,7 @@ describe("la feuille d'une boîte (M45.4)", () => {
       etatDeLaBoite(
         {
           statut: "connected",
+          provider: "gmail",
           enLecture: false,
           dernierMessage: new Date("2026-12-19T08:12:00+01:00"),
         },
@@ -356,7 +364,12 @@ describe("la feuille d'une boîte (M45.4)", () => {
     });
     expect(
       etatDeLaBoite(
-        { statut: "connected", enLecture: true, dernierMessage: null },
+        {
+          statut: "connected",
+          provider: "gmail",
+          enLecture: true,
+          dernierMessage: null,
+        },
         now,
       ).phrase,
     ).toBe("Je lis son courrier récent.");
@@ -366,7 +379,12 @@ describe("la feuille d'une boîte (M45.4)", () => {
     expect(aReconnecter({ statut: "error" })).toBe(true);
     expect(
       etatDeLaBoite(
-        { statut: null, enLecture: false, dernierMessage: null },
+        {
+          statut: null,
+          provider: null,
+          enLecture: false,
+          dernierMessage: null,
+        },
         now,
       ),
     ).toEqual({
@@ -422,5 +440,69 @@ describe("la feuille d'une boîte (M45.4)", () => {
     expect(feuille).toMatch(/ton="efface"/);
     // Le retrait est celui de toujours : la ligne part, la file efface les fichiers.
     expect(feuille).toMatch(/deleteChannelAction\(b\.id\)/);
+  });
+});
+
+// Une boîte à reconnecter (M45.5, planches `A-Boite-Alerte`,
+// `A-Boite-Reconnecter`).
+describe("une boîte à reconnecter (M45.5)", () => {
+  const now = new Date("2026-12-19T10:00:00+01:00");
+  const hier = new Date("2026-12-18T18:00:00+01:00");
+  const enPanne = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
+    courte: "rh@",
+    activites: [{ id: "c", name: "Le Comptoir des Arènes" }],
+    dernierMessage: hier,
+    enLecture: false,
+    statut: "error",
+    provider: "gmail",
+    ...b,
+  });
+
+  it("le dit dans la liste, avant tout le reste : « À reconnecter · plus rien depuis hier »", () => {
+    expect(direDeLaBoite(enPanne(), "c", now)).toEqual({
+      dire: "plus rien depuis hier",
+      alerte: false,
+      aReconnecter: true,
+    });
+    // Même partagée, même sans activité : c'est la panne qui se dit.
+    expect(
+      direDeLaBoite(enPanne({ activites: [] }), "c", now).aReconnecter,
+    ).toBe(true);
+    // Sans message connu, le mot suffit.
+    expect(
+      direDeLaBoite(enPanne({ dernierMessage: null }), "c", now).dire,
+    ).toBe("");
+    expect(
+      depuisLeDernierMessage(new Date("2026-12-19T09:12:00+01:00"), now),
+    ).toBe("9 h 12");
+    const liste = lire("src/components/activites/messageries.tsx");
+    // Le point d'exclamation cerclé prend la place du chevron.
+    expect(liste).toMatch(/d\.aReconnecter \? \(\s+<WarningCircleTrait/);
+  });
+
+  it("sa feuille dit qui ne laisse plus lire, depuis quand, et offre de la reconnecter", () => {
+    expect(etatDeLaBoite(enPanne(), now)).toEqual({
+      ton: "alerte",
+      titre: "À reconnecter",
+      phrase:
+        "Google ne me laisse plus lire cette boîte. Je n’ai rien reçu d’elle depuis hier.",
+    });
+    expect(motDeLaReconnexion(enPanne())).toBe("Reconnecter avec Google");
+    // Une boîte que l'agrégateur lit encore ne nomme pas Google.
+    const agregee = enPanne({ provider: "unipile", dernierMessage: null });
+    expect(etatDeLaBoite(agregee, now).phrase).toBe(
+      "Je ne peux plus lire cette boîte.",
+    );
+    expect(motDeLaReconnexion(agregee)).toBe("Reconnecter");
+  });
+
+  it("la reconnexion ramène à la fiche d'où l'on est parti, sans rien supprimer", () => {
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /reconnectChannelAction\(channelId, retourVersLActivite\(activityId\)\)/,
+    );
+    const action = lire("src/server/actions/channels.ts");
+    // Ce qui arrive du navigateur se vérifie.
+    expect(action).toMatch(/estUnRetour\(depuis\) \? depuis : "canaux"/);
+    expect(action).toMatch(/urlsDeConnexion\(retour\)/);
   });
 });

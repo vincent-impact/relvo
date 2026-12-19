@@ -3,6 +3,7 @@
 import { type ActionResult, setChannelActivities } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
+import { reconnectChannelAction } from "@/server/actions/channels";
 import { connectEmailChannelAction } from "@/server/actions/email";
 import { retourVersLActivite } from "@/server/courrier/retour";
 
@@ -41,4 +42,15 @@ export async function servirLesActivitesAction(
   );
   if (r.ok) relireLesActivites();
   return r;
+}
+
+/**
+ * RECONNECTE UNE BOÎTE depuis la fiche d'une activité (M45.5) : la même boîte,
+ * chez son fournisseur — rien n'est supprimé —, et le retour ramène à la fiche.
+ */
+export async function reconnecterUneBoiteAction(
+  channelId: string,
+  activityId: string,
+): Promise<ActionResult<{ url: string }>> {
+  return reconnectChannelAction(channelId, retourVersLActivite(activityId));
 }
