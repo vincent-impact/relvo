@@ -1412,3 +1412,11 @@ Le rythme des sept derniers jours face à l'habitude des six semaines qui les pr
 les jours comptés, lus du relevé. Un compte de moins de six semaines se compare aux jours qu'il
 a ; avant deux semaines de relevé, ou quand l'habitude est vide, la mesure ne dit rien — aucun
 écart ne se calcule sur zéro. Six tests, dont un journal construit jour par jour.
+
+### 2026-12-19 — M47.4 : l'élan
+
+Six semaines de tâches faites, lues du relevé, celle en cours la dernière. Le trait de la
+moyenne est celui des semaines finies que le compte a vécues : la semaine en cours, pas finie,
+ne le tire pas vers le bas. L'étoile se lit du jugement gardé sur le dimanche ; la dernière
+semaine finie, entre minuit et le cron du matin, se lit à l'instant par le même calcul. Une
+semaine jamais jugée n'a pas d'étoile. Six tests.

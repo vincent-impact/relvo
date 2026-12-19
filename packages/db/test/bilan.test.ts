@@ -6,10 +6,13 @@ import {
   dateNue,
   efficacite,
   efficaciteDeLaSemaine,
+  elanDesSemaines,
+  elanDuCompte,
   instantDebutJourParis,
   jourParis,
   jourPlus,
   jourVide,
+  jugerLesSemaines,
   lundiDe,
   performanceDuCompte,
   prisma,
@@ -272,5 +275,161 @@ describe("la performance — le rythme, face à sa propre moyenne (M47.3)", () =
     const t = await createTask(c.db, { title: "La première" });
     await completeTask(c.db, t.id);
     expect(await performanceDuCompte(c.db)).toBeNull();
+  });
+});
+
+describe("l'élan — six semaines, leur moyenne, l'étoile (M47.4)", () => {
+  // Le samedi 19 décembre 2026 : la semaine en cours commence le lundi 14.
+  const J = "2026-12-19";
+  const LUNDIS = [
+    "2026-11-09",
+    "2026-11-16",
+    "2026-11-23",
+    "2026-11-30",
+    "2026-12-07",
+    "2026-12-14",
+  ];
+  /** Le relevé des planches : 11, 16, 9, 13, 14, puis 9 cette semaine. */
+  function planche(retards: Record<string, number>): JourDeReleve[] {
+    const faites = [11, 16, 9, 13, 14, 9];
+    return releveDe(J, () => 0).map((j) => {
+      const semaine = LUNDIS.indexOf(j.jour);
+      return {
+        ...j,
+        tachesFaites: semaine >= 0 ? faites[semaine]! : 0,
+        retardEnFinDeSemaine: retards[j.jour] ?? null,
+      };
+    });
+  }
+
+  it("la règle : six semaines du lundi au dimanche, celle en cours la dernière", () => {
+    const e = elanDesSemaines(planche({}), J, "2026-01-05")!;
+    expect(e.semaines.map((s) => s.lundi)).toEqual(LUNDIS);
+    expect(e.semaines.map((s) => s.faites)).toEqual([11, 16, 9, 13, 14, 9]);
+    expect(e.semaines.map((s) => s.enCours)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    // La moyenne est celle des semaines finies : la semaine en cours ne la tire pas.
+    expect(e.moyenne).toBeCloseTo(12.6);
+  });
+
+  it("l'étoile : une semaine jugée sans retard — et la dernière, pas encore jugée, se lit à l'instant", () => {
+    const e = elanDesSemaines(
+      planche({ "2026-11-15": 0, "2026-11-22": 0, "2026-11-29": 2 }),
+      J,
+      "2026-01-05",
+      0,
+    )!;
+    expect(e.semaines.map((s) => s.etoile)).toEqual([
+      true, // jugée sans retard
+      true,
+      false, // deux tâches étaient en retard
+      false, // jamais jugée : on n'invente pas
+      true, // la dernière finie, lue à l'instant
+      false, // en cours : jamais d'étoile
+    ]);
+    // Encore en retard à l'instant : pas d'étoile pour la dernière.
+    expect(
+      elanDesSemaines(planche({}), J, "2026-01-05", 1)!.semaines[4]!.etoile,
+    ).toBe(false);
+    // Le jugement gardé l'emporte sur ce qu'on lirait à l'instant.
+    expect(
+      elanDesSemaines(planche({ "2026-12-13": 3 }), J, "2026-01-05", 0)!
+        .semaines[4]!.etoile,
+    ).toBe(false);
+  });
+
+  it("une semaine sans rien de fait n'a pas d'étoile, même sans retard", () => {
+    const vide = releveDe(J, () => 0).map((j) => ({
+      ...j,
+      retardEnFinDeSemaine: j.jour === "2026-12-13" ? 0 : null,
+    }));
+    expect(
+      elanDesSemaines(vide, J, "2026-01-05")!.semaines.some((s) => s.etoile),
+    ).toBe(false);
+  });
+
+  it("la moyenne ne compte que les semaines que le compte a vécues", () => {
+    // Né le mercredi 25 novembre : les deux premières semaines ne sont pas les siennes.
+    const e = elanDesSemaines(planche({}), J, "2026-11-25")!;
+    expect(e.moyenne).toBeCloseTo((9 + 13 + 14) / 3);
+    // Avant deux semaines de relevé : pas d'élan.
+    expect(elanDesSemaines(planche({}), J, "2026-12-10")).toBeNull();
+    expect(elanDesSemaines(planche({}), J, null)).toBeNull();
+  });
+
+  it("se lit d'un journal construit, étoiles comprises", async () => {
+    const c = await decor("bilan-l1@relvo.test");
+    const j = aujourdhui();
+    const lundi = lundiDe(j);
+    // Il y a deux semaines : une tâche faite, une autre restée en retard — jugée.
+    await tache(c, {
+      neeLe: jourPlus(lundi, -21),
+      faiteLe: jourPlus(lundi, -12),
+    });
+    const enRetard = await tache(c, {
+      neeLe: jourPlus(lundi, -13),
+      pourLe: jourPlus(lundi, -10),
+    });
+    // La semaine dernière : deux tâches faites dans les temps, rien en retard…
+    await tache(c, {
+      neeLe: jourPlus(lundi, -6),
+      faiteLe: jourPlus(lundi, -5),
+      pourLe: jourPlus(lundi, -5),
+    });
+    await tache(c, {
+      neeLe: jourPlus(lundi, -4),
+      faiteLe: jourPlus(lundi, -3),
+    });
+    // … sauf celle d'il y a deux semaines : elle l'était encore dimanche.
+    expect((await elanDuCompte(c.db))!.semaines.map((s) => s.etoile)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+
+    // Elle est retirée : elle n'a jamais compté. La semaine dernière a son étoile.
+    await prisma.task.update({
+      where: { id: enRetard.id },
+      data: { status: "deleted" },
+    });
+    const e = (await elanDuCompte(c.db))!;
+    expect(e.semaines.map((s) => s.faites)).toEqual([0, 0, 0, 1, 2, 0]);
+    expect(e.semaines.map((s) => s.etoile)).toEqual([
+      false,
+      false,
+      false,
+      false, // pas encore jugée, et ce n'est pas la dernière
+      true,
+      false,
+    ]);
+
+    // Le cron du matin juge : les deux semaines gardent leur étoile.
+    expect(await jugerLesSemaines(c.db)).toBe(2);
+    expect((await elanDuCompte(c.db))!.semaines.map((s) => s.etoile)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+    ]);
+    // Trois semaines finies depuis son premier jour : zéro, une, deux tâches.
+    expect(e.moyenne).toBeCloseTo(1);
+  });
+
+  it("un compte qui vient de naître n'a pas d'élan", async () => {
+    const c = await decor("bilan-l2@relvo.test");
+    const t = await createTask(c.db, { title: "La première" });
+    await completeTask(c.db, t.id);
+    expect(await elanDuCompte(c.db)).toBeNull();
   });
 });

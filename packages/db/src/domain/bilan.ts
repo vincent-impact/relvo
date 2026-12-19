@@ -1,6 +1,11 @@
 import { TaskStatus } from "../generated/prisma/client";
 import type { TenantDb, Tx } from "../tenant";
-import { lireLeReleve, totalDuReleve, type JourDeReleve } from "./releve";
+import {
+  lireLeReleve,
+  retardALaFinDe,
+  totalDuReleve,
+  type JourDeReleve,
+} from "./releve";
 import {
   dateNue,
   debutDuJourParis,
@@ -176,4 +181,112 @@ export async function performanceDuCompte(
     totalDuReleve(db),
   ]);
   return rythmeFaceALHabitude(releve, aujourdhui, depuis);
+}
+
+// ─────────────────────────────────────────────────────────────
+// L'élan — six semaines, leur moyenne, l'étoile (M47.4)
+// ─────────────────────────────────────────────────────────────
+
+/** Six semaines, celle en cours comprise. */
+export const ELAN_SEMAINES = 6;
+
+export type SemaineDElan = {
+  /** Le lundi qui l'ouvre, « AAAA-MM-JJ ». */
+  lundi: string;
+  /** Les tâches faites dans la semaine. */
+  faites: number;
+  /** La semaine en cours : elle n'est pas finie, elle n'a pas d'étoile. */
+  enCours: boolean;
+  /** Finie sans retard : rien n'était en retard le dimanche soir, et on y a fait quelque chose. */
+  etoile: boolean;
+};
+
+export type Elan = {
+  /** De la plus ancienne à celle en cours. */
+  semaines: SemaineDElan[];
+  /** La moyenne des semaines finies que le compte a vécues. */
+  moyenne: number;
+};
+
+/**
+ * La règle. L'étoile d'une semaine finie se lit du jugement gardé sur son
+ * dimanche (`jugerLesSemaines`) ; la dernière semaine finie, tant que le cron
+ * du matin ne l'a pas jugée, se lit de `retardDeLaDerniere` — le même calcul,
+ * fait à l'instant. Une semaine jamais jugée n'a pas d'étoile : on ne
+ * l'invente pas après coup. Rien avant deux semaines de relevé.
+ */
+export function elanDesSemaines(
+  releve: JourDeReleve[],
+  aujourdhui: string,
+  depuis: string | null,
+  retardDeLaDerniere: number | null = null,
+): Elan | null {
+  if (!assezDeReleve(depuis, aujourdhui)) return null;
+  const parJour = new Map(releve.map((j) => [j.jour, j]));
+  const lundiEnCours = lundiDe(aujourdhui);
+  const semaines: SemaineDElan[] = [];
+  const vecues: number[] = [];
+  for (let i = ELAN_SEMAINES - 1; i >= 0; i--) {
+    const lundi = jourPlus(lundiEnCours, -7 * i);
+    const dimanche = jourPlus(lundi, 6);
+    let faites = 0;
+    for (let k = 0; k < 7; k++) {
+      faites += parJour.get(jourPlus(lundi, k))?.tachesFaites ?? 0;
+    }
+    const enCours = i === 0;
+    const retard = enCours
+      ? null
+      : (parJour.get(dimanche)?.retardEnFinDeSemaine ??
+        (i === 1 ? retardDeLaDerniere : null));
+    semaines.push({
+      lundi,
+      faites,
+      enCours,
+      etoile: retard === 0 && faites > 0,
+    });
+    if (!enCours && dimanche >= depuis) vecues.push(faites);
+  }
+  return {
+    semaines,
+    moyenne: vecues.length
+      ? vecues.reduce((n, f) => n + f, 0) / vecues.length
+      : 0,
+  };
+}
+
+/** Le dimanche de la dernière semaine finie. */
+export const dernierDimanche = (aujourdhui: string) =>
+  jourPlus(lundiDe(aujourdhui), -1);
+
+/**
+ * Ce qui était en retard à la fin de la dernière semaine finie, quand le cron
+ * du matin ne l'a pas encore jugée — sinon rien à lire : le relevé le porte.
+ */
+export async function retardPasEncoreJuge(
+  db: TenantDb | Tx,
+  releve: JourDeReleve[],
+  aujourdhui: string,
+): Promise<number | null> {
+  const dimanche = dernierDimanche(aujourdhui);
+  const juge = releve.find((j) => j.jour === dimanche)?.retardEnFinDeSemaine;
+  return juge == null ? retardALaFinDe(db, dimanche) : null;
+}
+
+/** L'élan d'un compte, maintenant. */
+export async function elanDuCompte(
+  db: TenantDb | Tx,
+  now: Date = new Date(),
+): Promise<Elan | null> {
+  const aujourdhui = jourParis(now);
+  const [releve, { depuis }] = await Promise.all([
+    lireLeReleve(db, debutDuBilan(aujourdhui), aujourdhui),
+    totalDuReleve(db),
+  ]);
+  if (!assezDeReleve(depuis, aujourdhui)) return null;
+  return elanDesSemaines(
+    releve,
+    aujourdhui,
+    depuis,
+    await retardPasEncoreJuge(db, releve, aujourdhui),
+  );
 }
