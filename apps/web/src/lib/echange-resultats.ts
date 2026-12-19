@@ -1,5 +1,6 @@
 import type { Annulation } from "@relvo/db";
 import type { RelvoUIMessage, SortieOutil } from "@/server/ia/echange/outils";
+import { ficheDeLActivite } from "@/lib/construction";
 import { premiersMots } from "@/lib/echanges-regles";
 
 // CE QUI EST SORTI D'UN ÉCHANGE (M43.3, M43.5) — pur, tenu par
@@ -134,12 +135,15 @@ export function gesteDeLaSortie(s: SortieOutil): GesteDeRelvo | null {
             : s.geste === "modifiée"
               ? `J’ai modifié l’instruction « ${s.titre} ».`
               : `J’ai retiré l’instruction « ${s.titre} ».`,
-        // Celle qui vaut partout se voit sur la page de Relvo (M43.7).
+        // Celle d'une activité se voit dans sa fiche, à l'onglet Instructions
+        // (M45.3) ; celle qui vaut partout, sur la page de Relvo (M43.7).
         voir: s.folderId
           ? `/memoire/${s.folderId}`
-          : s.partout && s.geste !== "supprimée"
-            ? "/relvo/instructions"
-            : null,
+          : s.activityId
+            ? ficheDeLActivite(s.activityId, "instructions")
+            : s.partout && s.geste !== "supprimée"
+              ? "/relvo/instructions"
+              : null,
         annulation: s.annulation,
         compte:
           s.geste === "créée"

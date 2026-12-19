@@ -253,6 +253,8 @@ export type SortieOutil =
       domaine: string;
       /** Nul quand c'est une activité qui la porte, ou qu'elle vaut partout. */
       folderId: string | null;
+      /** L'activité qui la porte : « Voir » ouvre ses instructions (M45.3). */
+      activityId?: string;
       /** Elle n'a ni dossier ni activité : elle vaut partout (M43.7). */
       partout?: true;
       annulation: Annulation;
@@ -2324,6 +2326,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               titre: n.name,
               domaine: r.activite.name,
               folderId: null,
+              activityId: r.activite.id,
               annulation: { type: "note", id: n.id, a: a() },
             };
           }
@@ -2391,6 +2394,9 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             titre: apres.name,
             domaine: n.domicile.nom,
             folderId: n.domicile.folderId,
+            ...(n.domicile.activityId
+              ? { activityId: n.domicile.activityId }
+              : {}),
             ...(n.domicile.partout ? { partout: true as const } : {}),
             annulation: { type: "note-modifiee", id: n.id, precedent, a: a() },
           };
@@ -2416,6 +2422,9 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             titre: n.name,
             domaine: n.domicile.nom,
             folderId: n.domicile.folderId,
+            ...(n.domicile.activityId
+              ? { activityId: n.domicile.activityId }
+              : {}),
             annulation: {
               type: "note-supprimee",
               precedent: {

@@ -74,3 +74,6 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
     mènent à la page Activités, où l'activité à relier le dit.
   Un canal resté sans compte (`PITFALLS.md` #70) ne se montre plus : le geste qui relie le
   reprend.
+- **« Voir », dans l'échange, ouvre les instructions de l'activité** (M45.3) : une instruction
+  que Relvo écrit, modifie ou retire pour une activité mène à sa fiche, onglet Instructions.
+  Un échange d'avant, qui ne gardait pas l'activité, n'a pas de « Voir ».

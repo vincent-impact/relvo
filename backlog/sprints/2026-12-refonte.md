@@ -1209,3 +1209,9 @@ du fournisseur et pendant la lecture (`server/boites.ts`). Un retour de connexio
 perdu l'origine dit son motif sur la page Activités. Le cliquet de l'ancien rendu descend de
 49 à 45. M35.5 et M44.9 n'attendent plus rien. Vérifié en local : Paramètres en alerte, la
 bande, les redirections, le motif d'un retour perdu.
+
+### 2026-12-19 — M45.3 : « Voir » mène aux instructions de l'activité
+
+Dans l'échange, une instruction posée pour une activité n'avait rien à ouvrir. Sa sortie garde
+maintenant l'activité (`activityId`, optionnel : les échanges d'avant se relisent tels quels),
+et « Voir » ouvre la fiche de l'activité à l'onglet Instructions.

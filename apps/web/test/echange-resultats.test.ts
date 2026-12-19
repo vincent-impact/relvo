@@ -116,7 +116,7 @@ describe("un geste de Relvo se dit d'une phrase", () => {
     });
   });
 
-  it("une instruction dit où elle vaut : son activité, ou partout — et celle-ci se voit sur la page de Relvo (M43.7)", () => {
+  it("une instruction dit où elle vaut : son activité, ou partout — et se voit là où elle vit (M43.7, M45.3)", () => {
     const annulation = {
       type: "note" as const,
       id: "5f0c1a52-6a56-4c57-9d1b-0d5e6a3f9a11",
@@ -145,13 +145,26 @@ describe("un geste de Relvo se dit d'une phrase", () => {
         titre: "Marée",
         domaine: "Le Comptoir des Arènes",
         folderId: null,
+        activityId: "9b2f7c1e-3a44-4d0e-8b1f-7c5d2e9a6f10",
         annulation,
       }),
     ).toMatchObject({
       phrase:
         "J’ai ajouté l’instruction « Marée » dans Le Comptoir des Arènes.",
-      voir: null,
+      // Elle se voit dans la fiche de son activité, à l'onglet Instructions.
+      voir: "/activites/9b2f7c1e-3a44-4d0e-8b1f-7c5d2e9a6f10?onglet=instructions",
     });
+    // Un échange d'avant, qui ne dit pas l'activité : rien à ouvrir.
+    expect(
+      gesteDeLaSortie({
+        type: "note",
+        geste: "créée",
+        titre: "Marée",
+        domaine: "Le Comptoir des Arènes",
+        folderId: null,
+        annulation,
+      }),
+    ).toMatchObject({ voir: null });
   });
 
   it("un message parti ne se défait pas ; une lecture n'est pas un geste", () => {
