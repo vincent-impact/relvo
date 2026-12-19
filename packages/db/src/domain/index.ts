@@ -43,6 +43,7 @@ export * from "./sujet-texte";
 export * from "./subject-conversations";
 export * from "./messages";
 export * from "./reception";
+export * from "./annuaire";
 export * from "./annuaire-messagerie";
 export * from "./lecture-groupes";
 export * from "./deduplication";

@@ -1035,3 +1035,15 @@ sortent : **le champ nommé** (`shared/champ`), que reprendront le formulaire d'
 les écrans d'entrée, et **la ligne de réglages** (`parametres/ligne`). Vérifié en local : les
 deux écrans, à côté de leurs planches.
 
+### 2026-12-19 — M44.5 : l'annuaire
+
+Contacts prend le rendu de `M-Contacts` : la recherche « Nom ou entreprise », deux onglets
+soulignés avec leur compte, « Ajouter un contact » en première ligne, puis une carte en verre
+par lettre. Une ligne dit le nom, l'entreprise et le rôle, et porte au bout un point à la
+couleur de chaque activité que le contact sert — une lecture du domaine les donne d'une requête
+(`listerAnnuaire`). Dès qu'on cherche, il reste ce qui est trouvé, compté, le passage marqué
+dans le nom. « À compléter » reste sur la ligne d'une fiche que Relvo a créée et que personne
+n'a vérifiée : les planches ne la dessinent pas, `04` la demande — à confirmer. L'ancien
+annuaire sous le ciel et son cache sont retirés ; le plafond de l'ancien rendu descend d'un
+fichier. Vérifié en local : la liste, une recherche qui trouve, une qui ne trouve rien.
+

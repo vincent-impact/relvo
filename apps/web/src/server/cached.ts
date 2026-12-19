@@ -328,33 +328,6 @@ export const cachedMemoire = unstable_cache(
   CACHE,
 );
 
-// ── Contacts — déjà plats (select sans Date) ─────────────────────────────────
-export type CachedContact = {
-  id: string;
-  firstName: string | null;
-  lastName: string;
-  company: string | null;
-  jobTitle: string | null;
-  status: string;
-};
-
-export const cachedContacts = unstable_cache(
-  (accountId: string): Promise<CachedContact[]> =>
-    tenantDb(accountId).contact.findMany({
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        company: true,
-        jobTitle: true,
-        status: true,
-      },
-    }),
-  ["contacts", CACHE_V],
-  CACHE,
-);
-
 // Le compte a-t-il relié une boîte ? C'est ce qui sépare « rien n'est encore
 // arrivé » de « rien à montrer » dans les états vides (M19.9).
 export const cachedChannelCount = unstable_cache(

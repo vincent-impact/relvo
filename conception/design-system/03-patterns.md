@@ -95,6 +95,19 @@ l'interrupteur reste, éteint — on voit ce qu'on n'a pas. Un changement se lit
 ne demande pas un message de plus. L'espace se montre par un pourcentage et une jauge, rouges
 quand il est plein. Règles dans `lib/assistant.ts`.
 
+**L'annuaire est rangé par lettre, une carte en verre par lettre.** En tête, la recherche
+« Nom ou entreprise », puis deux onglets soulignés — Contacts · Groupes —, chacun avec son
+compte, zéro compris ; « Ajouter un contact » est la première ligne. La lettre est la première
+du nom tel qu'il s'écrit — « Karim Benali » sous K. **Une ligne** : un disque violet pâle à ses
+initiales, son nom en gras, dessous son entreprise et son rôle, et **au bout un point à la
+couleur de chaque activité qu'il sert** — leurs noms sont dits à qui ne voit pas les points.
+Une fiche créée par Relvo et pas encore vérifiée porte « À compléter », dans une étiquette
+grise. **Dès qu'on cherche**, les lettres et l'ajout s'effacent : il reste ce qui est trouvé,
+compté (« 2 contacts »), le passage trouvé marqué dans le nom, et les onglets comptent ce qui
+est trouvé. On cherche par le nom ou par l'entreprise, sans casse ni accent, sur place. Vide,
+l'annuaire dit qu'il se remplit tout seul, et sans boîte reliée il mène à en relier une.
+Règles dans `lib/contacts.ts`.
+
 **Le Profil est un formulaire nu, posé sur le fond** : prénom et nom côte à côte, l'e-mail, le
 bouton principal — pas de carte autour, les champs sont leur propre matière. Dessous, une
 ligne de réglages (`parametres/ligne`, la ligne de Paramètres) pousse l'écran du mot de passe :

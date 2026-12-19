@@ -1,16 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
 import Link from "next/link";
 import { Users } from "@/components/shared/picto";
-import { useContactsSearch } from "@/components/contacts/contacts-search-context";
 import { ListPanel } from "@/components/shared/list-panel";
 
 // Onglet « Groupes » de l'annuaire (2026-07-24). Un groupe n'est PAS un Contact :
 // c'est une conversation WhatsApp de type `whatsapp_group` (il est son propre
 // interlocuteur). On liste donc les groupes ici, et chaque ligne mène droit à la
-// conversation du groupe. Filtré en direct par la recherche du hero (contexte
-// partagé, comme l'annuaire des contacts).
+// conversation du groupe. L'annuaire lui donne ce que sa recherche trouve.
 
 export type DirectoryGroup = {
   id: string;
@@ -19,22 +16,21 @@ export type DirectoryGroup = {
   time: string;
 };
 
-function fold(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toUpperCase();
-}
+export function ContactsGroups({
+  groups,
+  aucun,
+  recherche,
+}: {
+  /** Les groupes à montrer — ceux que la recherche trouve. */
+  groups: DirectoryGroup[];
+  /** Le compte n'a aucun groupe. */
+  aucun: boolean;
+  recherche: string;
+}) {
+  const filtered = groups;
+  const query = recherche;
 
-export function ContactsGroups({ groups }: { groups: DirectoryGroup[] }) {
-  const { query } = useContactsSearch();
-
-  const filtered = useMemo(() => {
-    const q = fold(query.trim());
-    return q ? groups.filter((g) => fold(g.title).includes(q)) : groups;
-  }, [groups, query]);
-
-  if (groups.length === 0) {
+  if (aucun) {
     return (
       <p className="px-[22px] py-10 text-center text-[14px] font-light text-gris">
         Aucun groupe. Les groupes WhatsApp apparaissent ici dès leur premier

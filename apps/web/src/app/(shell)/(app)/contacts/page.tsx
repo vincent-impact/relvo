@@ -1,86 +1,45 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { Plus } from "lucide-react";
-import { listConversationGroups } from "@relvo/db";
-import { RelvoHeader, SKY_BTN } from "@/components/layout/relvo-header";
+import type { Metadata } from "next";
+import { listConversationGroups, listerAnnuaire } from "@relvo/db";
+import { Annuaire } from "@/components/contacts/annuaire";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Screen } from "@/components/layout/screen";
-import { ContactsTabs } from "@/components/contacts/contacts-tabs";
-import { ContactsSearchField } from "@/components/contacts/contacts-search-field";
-import { ContactsSearchProvider } from "@/components/contacts/contacts-search-context";
-import { RowsSkeleton } from "@/components/shared/screen-skeletons";
-import { cachedChannelCount, cachedContacts } from "@/server/cached";
-import { getTenantDb, requireAccountId } from "@/server/auth-context";
 import { formatRelative } from "@/lib/display";
+import { PARAMETRES } from "@/lib/parametres";
+import { getTenantDb } from "@/server/auth-context";
 
-// Contacts (M9.22, Direction B) — annuaire de premier rang (3e onglet du dock).
-// Répertoire façon agenda : recherche dans le hero (filtre en direct) + sections
-// alphabétiques par nom de famille + ajout manuel d'un contact (bouton +).
-//
-// PERF (M9.19) : hero instantané (compteur = count léger) ; l'annuaire stream
-// dans un <Suspense>, servi depuis le cache serveur. Le filtrage/groupement est
-// 100 % client (cf. ContactsDirectory) — pas de refetch à la frappe.
+export const metadata: Metadata = { title: "Contacts — Relvo" };
 
-async function ContactsBody({
-  accountId,
-  defaultTab,
-}: {
-  accountId: string;
-  defaultTab: "contacts" | "groupes";
-}) {
-  const db = await getTenantDb();
-  const [contacts, groups, channels] = await Promise.all([
-    cachedContacts(accountId),
-    listConversationGroups(db),
-    cachedChannelCount(accountId),
-  ]);
-  return (
-    <ContactsTabs
-      defaultTab={defaultTab}
-      hasChannels={channels > 0}
-      contacts={contacts}
-      groups={groups.map((g) => ({
-        id: g.id,
-        title: g.title,
-        time: formatRelative(g.lastMessageAt) ?? "",
-      }))}
-    />
-  );
-}
+// Contacts — un écran poussé depuis Paramètres (M44.5, planche `M-Contacts`) :
+// l'annuaire, qui se remplit tout seul, et les groupes de la messagerie. Tout
+// est chargé d'une lecture (`listerAnnuaire`) : la recherche et le rangement
+// par lettre se font sur place (`components/contacts/annuaire.tsx`).
 
 export default async function ContactsPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  const accountId = await requireAccountId();
-  const { tab } = await searchParams;
-  const defaultTab = tab === "groupes" ? "groupes" : "contacts";
+  const db = await getTenantDb();
+  const [{ tab }, contacts, groupes, boites] = await Promise.all([
+    searchParams,
+    listerAnnuaire(db),
+    listConversationGroups(db),
+    db.channel.count(),
+  ]);
 
   return (
-    <ContactsSearchProvider>
-      <Screen>
-        {/* Pas de sous-titre : l'indicateur cerclé dit déjà « 20 contacts ». */}
-        <RelvoHeader
-          back="/parametres"
-          title="Contacts"
-          className="pb-[38px]"
-          action={
-            <Link
-              href="/contacts/nouveau"
-              aria-label="Nouveau contact"
-              className={SKY_BTN}
-            >
-              <Plus className="size-[18px]" strokeWidth={2.4} />
-            </Link>
-          }
-        >
-          <ContactsSearchField />
-        </RelvoHeader>
-
-        <Suspense fallback={<RowsSkeleton count={6} />}>
-          <ContactsBody accountId={accountId} defaultTab={defaultTab} />
-        </Suspense>
-      </Screen>
-    </ContactsSearchProvider>
+    <Screen>
+      <EnteteDEcran retour={PARAMETRES} titre="Contacts" />
+      <Annuaire
+        contacts={contacts}
+        groupes={groupes.map((g) => ({
+          id: g.id,
+          title: g.title,
+          time: formatRelative(g.lastMessageAt) ?? "",
+        }))}
+        aUneBoite={boites > 0}
+        ongletInitial={tab === "groupes" ? "groupes" : "contacts"}
+      />
+    </Screen>
   );
 }

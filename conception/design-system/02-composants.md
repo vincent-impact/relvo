@@ -260,11 +260,10 @@ un choix dans le texte ; la **carte vivante** (`CarteVivante`) — une phrase qu
 est et trois compteurs qui se posent quand ils changent. Un écran qui recopie le bloc à la
 main diverge en une semaine.
 
-**Un état vide guide, dans la voix de Relvo, quand c'est Relvo qui remplit.** Les sujets
-ouvertes, l'annuaire, les conversations, les boîtes, les nouvelles : vides, ils sont un bloc de
-Relvo qui dit ce qu'il fera et par où commencer — relier la première boîte quand rien n'est
-arrivé, ou ce que le « + » permet sinon. Un onglet que l'utilisateur remplit par un geste
-(validés, fermés) garde un texte nu qui enseigne le geste.
+**Un état vide guide.** Les sujets, les conversations, l'annuaire : vide, une liste est une
+carte en verre (`ListeVide`) qui dit ce qui est vrai — « L'annuaire se remplit tout seul » —,
+puis quoi en attendre, et mène à relier la première boîte quand rien n'est encore arrivé. Un
+onglet que l'utilisateur remplit par un geste garde une phrase qui enseigne le geste.
 
 **Chaque phrase de Relvo pointe sa preuve.** Un bloc de Relvo qui parle d'un sujet, d'une tâche
 ou d'un message porte sous la phrase le lien vers cet objet, ou l'objet lui-même en sous-carte ;

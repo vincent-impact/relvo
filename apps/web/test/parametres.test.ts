@@ -99,14 +99,14 @@ describe("Paramètres — la page", () => {
   it("pousse chaque page, dont la flèche ramène à Paramètres", () => {
     expect(page.match(/transitionTypes=\{\[ECRAN_POUSSE\]\}/g)).toHaveLength(2);
     // Les pages pas encore reconstruites gardent leur ciel.
-    for (const fichier of ["canaux", "contacts", "recherche"]) {
+    for (const fichier of ["canaux", "recherche"]) {
       expect(
         lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
         fichier,
       ).toMatch(/<RelvoHeader\s+back="\/parametres"/);
     }
     // Les pages reconstruites : l'en-tête d'un écran poussé, sans ciel.
-    for (const fichier of ["assistant", "profil"]) {
+    for (const fichier of ["assistant", "profil", "contacts"]) {
       expect(
         lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
         fichier,

@@ -24,7 +24,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ✅ sur la branche (M35.5) — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu ; montrée seulement si le rôle est en base et dans le jeton |
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Le lien vers le parcours « Installer Relvo » attend M46 |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
-| M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | ⬜ |
+| M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | 🟡 sur la branche — « Ajouter un contact » ouvre encore la page de création, jusqu'à M44.8 |
 | M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | ⬜ |
 | M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | ⬜ — tranché le 2026-12-19 : comme la planche (`ecarts`) |
 | M44.8 | **Modifier, créer, supprimer un contact** ; ses activités | `M-Contact-Modifier`, `M-Contact-Nouveau` | ⬜ |
@@ -77,4 +77,15 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   ligne du Profil dit « En définir un ». La planche ne dessine pas ce cas.
 - **Le champ nommé est une pièce commune** (M44.4, `shared/champ`) : le formulaire d'un contact
   (M44.8) et les écrans d'entrée (M48) le reprennent.
+- **« À compléter » reste sur la ligne** (M44.5), dans une étiquette grise avant les points :
+  les planches ne la montrent pas, `04` la demande (« un contact automatique reste « à
+  compléter » tant que l'utilisateur ne l'a pas vérifié »). À confirmer au compte rendu.
+- **Le rôle se lit tel qu'il est tenu** (M44.5) : « Client », pas « Cliente » — Relvo ne
+  devine pas un genre —, et rien quand la fiche n'a pas de rôle (« Candidate » n'est pas un
+  des cinq). La fonction (`jobTitle`) ne se montre plus dans la liste.
+- **L'annuaire vide est la carte des autres listes vides** (M44.5, `shared/liste-vide`) : le
+  pictogramme dans un disque, les deux phrases, et « Relier une boîte e-mail » en lien violet
+  — la planche le pose sans carte, avec un bouton cerclé.
+- **La recherche ne trouve que par le nom et l'entreprise** (M44.5), comme le dit son champ ;
+  l'ancienne cherchait aussi dans la fonction.
 
