@@ -33,7 +33,7 @@ jamais dans le stockage du navigateur.
 | ------ | ---- | ---------- | ---- |
 | M46.1  | **Le moteur d'un parcours** : plein écran, sans dock, une idée par écran, une action en bas, la barre d'avancement, quitter et reprendre ; le dernier écran propose le suivant. État par compte : à faire, fait. `05` §11.11 réécrit | Un parcours quitté reprend où il en était | 🟡 sur la branche — l'état par compte (`AccountParcours`, `domain/parcours.ts`), les règles (`lib/parcours.ts`), le cadre d'un écran (`parcours/ecran.tsx`), l'état à l'écran (`hooks/use-parcours.ts`), la route `/parcours/<clé>` hors dock ; `welcome_seen_at` est reprise, sa colonne part avec M49.8 |
 | M46.2  | **Où les retrouver** : Paramètres › Parcours (faits, à faire, « Rejouer ») ; chez Relvo, une ligne pour le prochain ; dans un échange, Relvo propose le parcours | `B-Retrouver-Plus`, `B-Retrouver-Relvo`, `B-Retrouver-Echange` | ⬜ [proposé] |
-| M46.3  | **Découvrir Relvo**, six écrans, illustrations à main levée (SVG repris des planches). Remplace les six diapositives de `/bienvenue` | `B-Decouvrir-1` à `-6` | ⬜ |
+| M46.3  | **Découvrir Relvo**, six écrans, illustrations à main levée (SVG repris des planches). Remplace les six diapositives de `/bienvenue` | `B-Decouvrir-1` à `-6` | 🟡 sur la branche — six écrans (`parcours/decouvrir.tsx`, mots dans `lib/parcours-decouvrir.ts`), les dessins repris des planches (`parcours/dessins/`), la garde de première connexion (`parcoursAOuvrir`) ; `/bienvenue`, ses diapositives et `markWelcomeSeen` sont retirés, l'adresse mène au parcours. Voir « Écarts de construction » |
 | M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | ⬜ — les métiers et leurs dossiers types sont tranchés (M36.12, 2026-12-19) |
 | M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | ⬜ |
 | M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | ⬜ |
@@ -67,3 +67,16 @@ jamais dans le stockage du navigateur.
 - **La première connexion d'un compte neuf** ouvre aujourd'hui `/bienvenue` puis le script ;
   avec M46.3 et M46.4, `welcome_seen_at` cède la place à l'état des parcours : migration et
   `02` dans le même commit.
+
+**Écarts de construction** (branche `refonte`) :
+
+- **Le dessin 5 dit « Réponse préparée »**, pas « Mon brouillon » (M46.3) : la planche a été
+  dessinée avant que le mot soit tranché (`ecarts`, « réponse préparée »). C'est le seul mot
+  changé dans un tracé repris.
+- **« Plus tard », sur le dernier écran de « Découvrir Relvo »**, le tient pour fait (M46.3) :
+  les six écrans ont été vus, seul le parcours suivant est remis. Sur le premier écran, il le
+  laisse à faire.
+- **La colonne `welcome_seen_at` reste en base** jusqu'à M49.8 (M46.1) : la retirer dans la même
+  livraison casserait l'application d'avant pendant le déploiement. L'épique demandait
+  « migration et `02` dans le même commit » : la migration reprend la trace, `02` ne décrit
+  plus la colonne, et sa suppression est notée dans M49.8.

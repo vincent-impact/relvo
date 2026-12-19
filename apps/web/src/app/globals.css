@@ -256,6 +256,13 @@
   /* ── Les dessins à main levée des parcours ──────────────────────────────── */
   --dessin-lilas: #cfc8ff;
   --dessin-sable: #f2d2b0;
+  --dessin-sable-clair: #f8e3cc; /* le dessus d'un carton */
+  --dessin-carton: #ddb58c; /* son côté, à l'ombre */
+  --dessin-menthe: #cfefd8; /* la bulle d'une messagerie */
+  --dessin-eau: #d3efe9; /* la chemise d'un dossier */
+  --dessin-eau-fonce: #bfe6de; /* la porte de la boutique */
+  --dessin-crayon: #ffd66b;
+  --dessin-creme: #fff8ec; /* le mur de la boutique */
   --dessin-papier: #fffdf4;
 
   /* ── Rayons comptés ─────────────────────────────────────────────────────── */
@@ -384,14 +391,6 @@
     var(--ciel-bas) 0,
     #c5befb 56px,
     rgb(197 190 251 / 0) 150px
-  );
-  /* Le ciel PLEIN des diapositives de première connexion : tout l'écran,
-     sans fondu — il n'y a encore rien de blanc à rejoindre. */
-  --ciel-plein: linear-gradient(
-    180deg,
-    var(--nuit) 0,
-    var(--relvo) 45%,
-    var(--relvo-clair) 100%
   );
   /* Le ciel haut de la connexion : près de la moitié de l'écran. */
   --ciel-haut: linear-gradient(

@@ -1238,3 +1238,16 @@ un dessin ou une question, une action et au plus un second geste), l'état à l'
 Sortir d'un parcours est une navigation complète (`PITFALLS.md` #60). Le registre est vide :
 chaque parcours y entre avec son item. `05` §11.11 dit ce qu'est un parcours ; `02` dit son
 état. Tenu par `parcours.test.ts` des deux côtés, sur un registre d'essai.
+
+### 2026-12-19 — M46.3 : « Découvrir Relvo »
+
+Six écrans dessinés à main levée remplacent les six diapositives. Les tracés sont repris des
+planches par un extracteur — géométrie intacte, couleurs passées en tokens (sept teintes de
+dessin de plus dans `01-tokens`) — et le logo se pose par-dessus depuis son composant. La
+garde du cadre demande au moteur ce que Relvo ouvre de lui-même (`parcoursAOuvrir`) : à la
+première connexion, ce parcours. `/bienvenue` y mène ; les diapositives, leur action, leur
+ciel plein et l'étape-formulaire, qui n'avait plus d'autre emploi, sont retirés. Le cliquet de
+l'ancien rendu descend de 45 à 43. Le dernier écran proposera « Créer une activité » dès que
+ce parcours existera (M46.4). Vérifié en local : les six écrans contre leurs planches, la
+reprise à l'écran atteint, la garde sur un compte qui ne l'a jamais ouvert, « Plus tard » qui
+ramène à l'accueil sans y revenir.

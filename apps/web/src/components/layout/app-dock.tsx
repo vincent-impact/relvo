@@ -9,7 +9,7 @@ import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 //
 // Le dock cède la place sur le DÉTAIL d'une conversation (`/conversations/x`),
 // où le composer de réponse ou les boutons « Ignorer » / « Ouvrir un sujet »
-// prennent son ancrage. L'échange (`/relvo`) et les premiers pas (`/bienvenue`)
+// prennent son ancrage. L'échange (`/relvo`) et les parcours (`/parcours/<clé>`)
 // vivent hors du groupe `(app)` et n'ont pas de dock. Les LISTES et les fiches
 // (sujet, contact en carte de visite) gardent le dock.
 

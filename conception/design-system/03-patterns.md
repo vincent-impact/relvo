@@ -405,18 +405,32 @@ l'interrupteur « Relvo l'applique » et, en pied, « Supprimer cette instructio
 désactivée, la ligne s'éteint et le dit d'une puce. C'est la liste des instructions d'une
 activité : seul change l'endroit où elles valent.
 
-## La première connexion : le ciel plein, puis le bloc de Relvo
+## Un parcours : une idée par écran
 
-Un compte qui n'a jamais vu les diapositives ne voit pas le cadre : le groupe `(app)` l'envoie
-sur `/bienvenue`, hors dock — on ne montre pas une barre d'onglets avant d'avoir dit à quoi elle
-sert. L'écran est le **ciel plein** (`--ciel-plein`, sans fondu : il n'y a encore rien à
-rejoindre), « Passer » en haut à droite — il mène à la dernière diapositive, jamais hors de la
-séquence. Six diapositives se glissent, en `scroll-snap` natif : une illustration faite de
-**morceaux du produit**, un titre, une phrase fine, puis les points et « Continuer ».
+Un parcours (`05-ia.md` §11.11) est **plein écran, sans dock**, posé sur le fond de la page.
+Tous ses écrans ont le même cadre (`parcours/ecran.tsx`) :
 
-La dernière est un **bloc de Relvo posé sur le ciel**, qui propose deux choses : « Configurer
-Relvo » ouvre l'échange, où il pose ses questions et demande la boîte **en dernier** ; « Plus
-tard » ramène à l'accueil. La trace « vues » est sur le compte : on ne les remontre jamais.
+- **en tête**, un bouton en verre — la croix sur le premier écran, qui quitte ; la flèche
+  ensuite, qui recule d'un écran — et **la barre d'avancement**, un trait par écran, pleins
+  jusqu'à celui qu'on regarde ; dessous, en violet, le signe des parcours et son nom,
+  « Parcours · Découvrir Relvo » ;
+- **au milieu, une idée**. Quand l'écran porte un **dessin à main levée**, il prend la place et
+  l'idée se lit dessous : un titre en grand, une phrase. Quand il pose une **question**, son
+  titre est en tête et ce qu'on y règle dessous, qui défile si l'écran est petit ;
+- **en bas, une action** — le bouton plein, toujours au même endroit — et au plus un second
+  geste qui n'engage rien, en lien : « Plus tard ». Quand ce second geste est un vrai choix, il
+  est un bouton cerné.
+
+**Le dernier écran propose le parcours suivant** dans un bloc violet au-dessus de l'action :
+« Ensuite », son nom, sa taille. Ce bloc n'est pas un bouton : l'action y mène.
+
+D'un écran à l'autre, l'idée arrive de la droite ; la barre se remplit. On ne glisse pas : on
+avance par l'action, on recule par la flèche.
+
+**La première connexion ouvre « Découvrir Relvo »** : un compte qui ne l'a jamais ouvert ne
+voit pas le cadre de l'application — on ne montre pas une barre d'onglets avant d'avoir dit à
+quoi elle sert. Six écrans dessinés disent ce que Relvo fait, pas comment on s'en sert. « Plus
+tard », sur le premier, ramène à l'accueil : le parcours reste à faire, et ne s'impose plus.
 
 ## Cibles tactiles et zones sûres
 

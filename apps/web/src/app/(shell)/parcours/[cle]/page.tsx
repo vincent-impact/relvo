@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 import { etatDuParcours, noterParcoursPropose } from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
 import { ecranDeDepart, parcoursDe, retourSur } from "@/lib/parcours";
@@ -32,9 +31,9 @@ export default async function ParcoursPage({
   const account = await requireAccount();
   const db = await getTenantDb();
   const etat = await etatDuParcours(db, parcours.cle);
-  if (!etat?.proposeLe) {
-    after(() => noterParcoursPropose(db, parcours.cle));
-  }
+  // Noté AVANT de rendre : en sortant, la garde du layout doit déjà le savoir
+  // — sinon elle ramènerait ici. Une écriture, à la première ouverture seulement.
+  if (!etat?.proposeLe) await noterParcoursPropose(db, parcours.cle);
 
   const retour = typeof query.retour === "string" ? query.retour : undefined;
   return (

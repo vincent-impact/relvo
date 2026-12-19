@@ -1,5 +1,9 @@
-import type { Account, TenantDb } from "@relvo/db";
-import type { Parcours } from "@/lib/parcours";
+import { type Account, etatsDesParcours, type TenantDb } from "@relvo/db";
+import { Decouvrir } from "@/components/parcours/decouvrir";
+import { DessinALaMain } from "@/components/parcours/dessins/dessin";
+import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
+import { type Parcours, parcoursSuivant } from "@/lib/parcours";
+import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 
 // LES ÉCRANS DE CHAQUE PARCOURS, par clé (M46.10) : un composant serveur qui
 // lit ce dont le parcours a besoin et rend ses écrans. Écrire un nouveau
@@ -19,4 +23,29 @@ export type EcransDeParcours = (props: {
   query: Record<string, string | string[] | undefined>;
 }) => React.ReactNode | Promise<React.ReactNode>;
 
-export const ECRANS_DES_PARCOURS: Record<string, EcransDeParcours> = {};
+/** « Découvrir Relvo » (M46.3) : six dessins, et le parcours qui suit. */
+const decouvrir: EcransDeParcours = async ({
+  parcours,
+  account,
+  db,
+  depart,
+  retour,
+}) => {
+  const etats = await etatsDesParcours(db);
+  return (
+    <Decouvrir
+      parcours={parcours}
+      prenom={account.firstName}
+      dessins={ECRANS_DE_DECOUVRIR.map((e) => (
+        <DessinALaMain key={e.dessin} dessin={DESSINS_DE_DECOUVRIR[e.dessin]} />
+      ))}
+      depart={depart}
+      retour={retour}
+      suivant={parcoursSuivant(parcours.cle, etats)}
+    />
+  );
+};
+
+export const ECRANS_DES_PARCOURS: Record<string, EcransDeParcours> = {
+  decouvrir,
+};

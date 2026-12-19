@@ -1,12 +1,15 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
+import * as DESSINS from "@/components/parcours/dessins/decouvrir";
+import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import {
   adresseDuParcours,
   barreDAvancement,
+  DECOUVRIR,
   ecranDeDepart,
   enTeteDuParcours,
   type EtatDeParcours,
@@ -17,6 +20,7 @@ import {
   parcoursSuivant,
   retourSur,
 } from "@/lib/parcours";
+import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 
 // LES PARCOURS (M46) : le moteur — où l'on reprend, ce que dit la barre, ce
 // que Relvo ouvre de lui-même, ce qui suit — tenu sur un registre d'essai,
@@ -251,6 +255,84 @@ describe("l'écran d'un parcours", () => {
     expect(html).toContain("Ensuite");
     expect(html).toContain("Le second");
     expect(html).toContain("2 étapes");
+  });
+});
+
+describe("« Découvrir Relvo » (M46.3)", () => {
+  it("six écrans, un dessin chacun, autant que sa barre en compte", () => {
+    expect(ECRANS_DE_DECOUVRIR).toHaveLength(DECOUVRIR.ecrans);
+    expect(DECOUVRIR.taille).toBe("6 écrans");
+    const dessins = ECRANS_DE_DECOUVRIR.map((e) => e.dessin);
+    expect(new Set(dessins).size).toBe(6);
+    for (const nom of dessins) {
+      const d = DESSINS[nom];
+      expect(d.dire.length, nom).toBeGreaterThan(20);
+      expect(d.cadre, nom).toMatch(/^-?\d+ -?\d+ \d+ \d+$/);
+      expect(d.trace, nom).toContain("<path");
+    }
+  });
+
+  it("salue par le prénom, et dit ce que Relvo fait — les titres de la planche", () => {
+    expect(ECRANS_DE_DECOUVRIR.map((e) => e.titre("Nora"))).toEqual([
+      "Bonjour Nora.",
+      "Je range vos tâches dans des sujets.",
+      "Et je classe ces sujets dans vos dossiers.",
+      "Une activité est connectée.",
+      "Je prépare vos réponses.",
+      "Et vous me parlez quand vous voulez.",
+    ]);
+    expect(ECRANS_DE_DECOUVRIR[0].titre("")).toBe("Bonjour.");
+    expect(ECRANS_DE_DECOUVRIR[4].texte).toContain(
+      "Rien ne part sans votre accord.",
+    );
+  });
+
+  it("un dessin se nomme pour qui ne le voit pas, et porte le logo par-dessus", () => {
+    const html = renderToStaticMarkup(
+      createElement(DessinALaMain, { dessin: DESSINS.DECOUVRIR_1 }),
+    );
+    expect(html).toContain('role="img"');
+    expect(html).toContain(
+      'aria-label="Des messages arrivent, Relvo les lit, des tâches en sortent."',
+    );
+    expect(html).toContain('viewBox="0 0 342 376"');
+    expect(html).toContain("Rappeler M. Roux");
+    // Le logo vient de son composant : aucun tracé ne le redessine.
+    expect(html).toContain('<g transform="translate(135 140)">');
+    expect(DESSINS.DECOUVRIR_1.trace).not.toContain("M38 76V31");
+  });
+
+  it("les dessins ne portent aucune couleur en dur, ni le mot « brouillon »", () => {
+    for (const d of Object.values(DESSINS)) {
+      expect(d.trace).not.toMatch(/#[0-9a-fA-F]{6}\b/);
+      expect(d.trace).not.toMatch(/fill="var|stroke="var/);
+      expect(`${d.trace} ${d.dire}`.toLowerCase()).not.toContain("brouillon");
+    }
+    const css = lire("src/app/globals.css");
+    const tokens = new Set(
+      Object.values(DESSINS).flatMap((d) =>
+        [...d.trace.matchAll(/var\((--[a-z-]+)\)/g)].map((m) => m[1]),
+      ),
+    );
+    expect(tokens.size).toBeGreaterThan(5);
+    for (const t of tokens) expect(css, t).toMatch(new RegExp(`${t}:`));
+  });
+
+  it("s'ouvre à la première connexion : la garde du cadre le demande au moteur", () => {
+    const layout = lire("src/app/(shell)/(app)/layout.tsx");
+    expect(layout).toContain("parcoursAOuvrir(");
+    expect(layout).not.toContain("welcomeSeenAt");
+    expect(parcoursAOuvrir({ creeLe: jour("2026-12-19") }, [])?.cle).toBe(
+      "decouvrir",
+    );
+  });
+
+  it("les diapositives n'existent plus : leur adresse mène au parcours", () => {
+    expect(existsSync(join(ROOT, "src/app/(shell)/bienvenue"))).toBe(false);
+    expect(existsSync(join(ROOT, "src/components/bienvenue"))).toBe(false);
+    expect(lire("next.config.ts")).toMatch(
+      /source: "\/bienvenue",\s+destination: "\/parcours\/decouvrir"/,
+    );
   });
 });
 

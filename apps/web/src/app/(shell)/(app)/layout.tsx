@@ -4,8 +4,10 @@ import { MobileFrame } from "@/components/layout/mobile-frame";
 import {
   countActiveCatchups,
   countEchangesEnAttente,
+  etatsDesParcours,
   tenantDb,
 } from "@relvo/db";
+import { adresseDuParcours, parcoursAOuvrir } from "@/lib/parcours";
 import { requireAccount } from "@/server/auth-context";
 
 // Chrome mobile-first commun aux vues structurées : colonne unique pleine
@@ -25,17 +27,22 @@ export default async function AppLayout({
   // Garde-fou tenant (le proxy redirige déjà les anonymes, ceinture + bretelles).
   const account = await requireAccount();
 
-  // La première connexion (01 §11, M19.9) : tant que les diapositives n'ont
-  // pas été vues — terminées ou passées —, le chrome de l'application ne se
-  // montre pas. La trace est sur le compte, jamais dans le navigateur.
-  if (!account.welcomeSeenAt) redirect("/bienvenue");
-
   // Le badge du bouton Relvo : les ÉCHANGES de Relvo qui attendent une
   // réponse (invariant 36, 05 §11.12) — pas les questions une à une : la
   // prise en main est un seul échange. Compté à chaque rendu, sans cache : une
   // question naît aussi hors de toute action de l'écran (une lecture,
   // le rattrapage), et un badge en retard est un badge faux.
   const db = tenantDb(account.id);
+
+  // Ce que Relvo ouvre de lui-même (M46, 05 §11.11) : « Découvrir Relvo » à la
+  // première connexion, puis chaque mise à jour, une fois. Tant que ce parcours
+  // n'a pas été ouvert, le chrome de l'application ne se montre pas. La trace
+  // est sur le compte, jamais dans le navigateur.
+  const aOuvrir = parcoursAOuvrir(
+    { creeLe: account.createdAt },
+    await etatsDesParcours(db),
+  );
+  if (aOuvrir) redirect(adresseDuParcours(aOuvrir.cle));
   // Relvo lit le courrier : le disque du dock RESPIRE, d'où qu'on soit — le
   // travail se voit sans ouvrir la fiche d'une activité. Un décompte indexé aussi.
   const [pendingQuestions, lecturesActives] = await Promise.all([

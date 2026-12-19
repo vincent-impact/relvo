@@ -230,9 +230,10 @@ a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 
 ### La prise en main est le premier échange, pas un tutoriel
 
-Personne n'apprend Relvo par des infobulles. La première connexion s'ouvre sur une courte série
-de **diapositives à glisser**, une phrase par diapositive, qui disent ce que Relvo fait — du
-contexte, pas un mode d'emploi —, puis ouvre **l'échange avec Relvo**. Relvo **prend la
+Personne n'apprend Relvo par des infobulles. La première connexion s'ouvre sur le parcours
+**« Découvrir Relvo »** — six écrans dessinés à main levée, une idée par écran, qui disent ce
+que Relvo fait : du contexte, pas un mode d'emploi. La configuration se fait ensuite dans
+**l'échange avec Relvo**. Relvo **prend la
 parole** : il demande le métier, propose les dossiers, retient une première règle — sous la
 forme des formulaires du produit — et demande **en dernier** la boîte où arrive le courrier. À
 la connexion de ce premier canal, il dit qu'il lit le courrier récent, montre ce qu'il trouve à

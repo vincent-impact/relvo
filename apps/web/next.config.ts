@@ -124,6 +124,13 @@ const nextConfig: NextConfig = {
       // Les messageries vivent dans chaque activité (M45) : la page Canaux
       // n'existe plus, son adresse mène à l'espace de construction.
       { source: "/canaux", destination: "/activites", permanent: true },
+      // Les diapositives de première connexion sont le parcours « Découvrir
+      // Relvo » (M46.3).
+      {
+        source: "/bienvenue",
+        destination: "/parcours/decouvrir",
+        permanent: true,
+      },
       // Les Réglages à onglets ont éclaté en pages (M18) ; les liens profonds
       // `?tab=` retombent sur la bonne. `/parametres` seul est la page du dock.
       ...(

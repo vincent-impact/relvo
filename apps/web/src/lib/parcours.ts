@@ -44,8 +44,16 @@ export type EtatDeParcours = {
   faitLe: Date | null;
 };
 
+export const DECOUVRIR: Parcours = {
+  cle: "decouvrir",
+  nom: "Découvrir Relvo",
+  icone: "decouvrir",
+  ecrans: 6,
+  taille: "6 écrans",
+};
+
 /** Tous les parcours, dans l'ordre où la page Parcours les liste. */
-export const PARCOURS: readonly Parcours[] = [];
+export const PARCOURS: readonly Parcours[] = [DECOUVRIR];
 
 /** La page Paramètres › Parcours. */
 export const LES_PARCOURS = "/parcours";

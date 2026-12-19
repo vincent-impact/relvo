@@ -107,8 +107,17 @@ Bilan et à ses graphiques.
 ## Les dessins à main levée
 
 Les parcours sont illustrés de dessins au trait : l'encre pour le trait, et des aplats
-**décalés** du trait, comme un coloriage qui dépasse — `--dessin-lilas`, `--dessin-sable`, sur
-`--dessin-papier`. Ces trois teintes ne sortent pas des dessins.
+**décalés** du trait, comme un coloriage qui dépasse. Les mêmes objets reviennent, chacun avec
+sa teinte : la bulle d'une messagerie (`--dessin-menthe`), le carton d'un sujet
+(`--dessin-sable`, `--dessin-sable-clair` dessus, `--dessin-carton` à l'ombre), la chemise d'un
+dossier (`--dessin-eau`), la boutique d'une activité (`--dessin-creme` pour son mur,
+`--dessin-eau-fonce` pour sa porte, et la couleur de l'activité pour son enseigne), la feuille
+des instructions (`--dessin-papier`) et son crayon (`--dessin-crayon`) ; ce que Relvo fait
+est en `--dessin-lilas`. Ces teintes ne sortent pas des dessins.
+
+Les tracés sont **repris des planches**, tels quels (`components/parcours/dessins/`) : leur
+tremblé vient d'une graine fixe, on ne les retouche pas à la main. Le logo n'est jamais dans un
+tracé : il se pose par-dessus, depuis son composant.
 
 ## Les fichiers — la couleur qu'on leur connaît déjà
 

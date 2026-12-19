@@ -90,9 +90,15 @@ export async function seedDemoAccount(storage?: SeedStorage) {
       // Secteur du compte de démonstration : sélectionne le socle food (05 §10.1).
       sectors: ["food"],
       emailVerified: new Date(),
-      // Le compte de démonstration a déjà ses boîtes : les diapositives de
-      // première connexion (M19.9) n'ont rien à lui promettre.
-      welcomeSeenAt: new Date(),
+      // Le compte de démonstration a déjà ses boîtes : « Découvrir Relvo »
+      // (M46.3) n'a rien à lui promettre — il l'a fait.
+      parcours: {
+        create: {
+          key: "decouvrir",
+          proposedAt: new Date(),
+          doneAt: new Date(),
+        },
+      },
       // Son accès est ouvert d'emblée : la porte de l'alpha (M21.6) ne vaut
       // que pour les inscriptions.
       activatedAt: new Date(),
