@@ -14,7 +14,8 @@ import { cn } from "@/lib/utils";
 // CE QUE RELVO A FAIT POUR VOUS (M47.7, planche `M-Bilan-Suite`) — la seconde
 // famille de chiffres, à part (invariant n° 37) : ce qu'il a lu, ce qui ne
 // demandait rien, ce qu'il a préparé. Ce mois-ci, ou depuis toujours : les deux
-// sont déjà là, le segment ne fait que choisir lequel on lit.
+// sont déjà là, le segment ne fait que choisir lequel on lit. Tant que Relvo
+// n'a rien lu ni rien préparé, la zone le dit — sans segment, sans zéro (M47.9).
 
 const PERIODES: { cle: PeriodeDeRelvo; mot: string }[] = [
   { cle: "mois", mot: MOTS_DU_BILAN.relvo.mois },
@@ -40,16 +41,41 @@ const ICONES: Record<
   ),
 };
 
-export function CeQueRelvoAFaitPourVous({ fait }: { fait: CeQueRelvoAFait }) {
+function Titre() {
+  return (
+    <h2 className="flex min-w-0 items-center gap-1.5 text-[13px] leading-[18px] font-extrabold whitespace-nowrap text-secondaire">
+      <RelvoLogo size={20} title="" className="flex-none text-relvo" />
+      <span className="truncate">{MOTS_DU_BILAN.relvo.titre}</span>
+    </h2>
+  );
+}
+
+export function CeQueRelvoAFaitPourVous({
+  fait,
+  matiere = true,
+}: {
+  fait: CeQueRelvoAFait;
+  /** Relvo a-t-il déjà lu ou préparé quelque chose (`matiereDuBilan`) ? */
+  matiere?: boolean;
+}) {
   const [periode, setPeriode] = useState<PeriodeDeRelvo>("mois");
   const chiffres = fait[periode];
+  if (!matiere) {
+    return (
+      <section>
+        <div className="flex min-h-[38px] items-center px-1 pt-3">
+          <Titre />
+        </div>
+        <p className="verre mt-1.5 rounded-(--rayon-ligne) px-3.5 py-3 text-[13px] leading-[19px] text-secondaire">
+          {MOTS_DU_BILAN.relvo.manque}
+        </p>
+      </section>
+    );
+  }
   return (
     <section>
       <div className="flex min-h-[38px] items-center justify-between gap-2 px-1 pt-3">
-        <h2 className="flex min-w-0 items-center gap-1.5 text-[13px] leading-[18px] font-extrabold whitespace-nowrap text-secondaire">
-          <RelvoLogo size={20} title="" className="flex-none text-relvo" />
-          <span className="truncate">{MOTS_DU_BILAN.relvo.titre}</span>
-        </h2>
+        <Titre />
         <div
           role="group"
           aria-label={MOTS_DU_BILAN.relvo.periode}

@@ -60,6 +60,8 @@ export const MOTS_DU_BILAN = {
     lus: "messages lus à votre place",
     sansTache: "ne demandaient rien de vous",
     preparees: "réponses préparées",
+    manque:
+      "Dès que Relvo aura lu votre courrier, vous verrez ici ce qu’il a fait pour vous.",
   },
 } as const;
 
@@ -364,16 +366,19 @@ export type MatiereDuBilan = {
   performance: boolean;
   elan: boolean;
   pression: boolean;
+  relvo: boolean;
 };
 
 /**
  * Ce que chaque carte a de quoi montrer. L'efficacité attend la première
  * tâche ; la performance et l'élan, deux semaines de relevé ; la pression, une
  * messagerie reliée — ou, sans elle, quelque chose d'arrivé ou de résolu sur
- * la période. Une carte sans matière dit ce qui lui manque, et aucun chiffre.
+ * la période ; la zone de Relvo, un premier message lu ou une première réponse
+ * préparée, depuis toujours. Une carte sans matière dit ce qui lui manque, et
+ * aucun chiffre — pas même un zéro.
  */
 export function matiereDuBilan(
-  b: Pick<Bilan, "efficacite" | "performance" | "elan" | "pression">,
+  b: Pick<Bilan, "efficacite" | "performance" | "elan" | "pression" | "relvo">,
   relie: boolean,
 ): MatiereDuBilan {
   const bouge = (p: Pression) => p.arrivees > 0 || p.resolues > 0;
@@ -382,6 +387,7 @@ export function matiereDuBilan(
     performance: b.performance !== null,
     elan: b.elan !== null,
     pression: relie || bouge(b.pression.taches) || bouge(b.pression.sujets),
+    relvo: b.relvo.tout.lus > 0 || b.relvo.tout.preparees > 0,
   };
 }
 

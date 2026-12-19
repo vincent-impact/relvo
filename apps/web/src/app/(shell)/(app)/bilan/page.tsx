@@ -103,7 +103,7 @@ export default async function BilanPage({
           </section>
         )}
 
-        <CeQueRelvoAFaitPourVous fait={bilan.relvo} />
+        <CeQueRelvoAFaitPourVous fait={bilan.relvo} matiere={matiere.relvo} />
       </div>
     </Screen>
   );

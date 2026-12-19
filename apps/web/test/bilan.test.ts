@@ -407,19 +407,20 @@ describe("ce que Relvo a fait pour vous", () => {
 });
 
 describe("sans matière, une carte le dit (M47.9)", () => {
-  const neuf: Pick<Bilan, "efficacite" | "performance" | "elan" | "pression"> =
-    {
-      efficacite: {
-        faites: 0,
-        total: 0,
-        part: null,
-        plusTard: 0,
-        plusTardDemain: false,
-      },
-      performance: null,
-      elan: null,
-      pression: { taches: VIDE, sujets: VIDE },
-    };
+  const RIEN = { lus: 0, sansTache: 0, preparees: 0 };
+  const neuf: Omit<Bilan, "aujourdhui"> = {
+    efficacite: {
+      faites: 0,
+      total: 0,
+      part: null,
+      plusTard: 0,
+      plusTardDemain: false,
+    },
+    performance: null,
+    elan: null,
+    pression: { taches: VIDE, sujets: VIDE },
+    relvo: { mois: RIEN, tout: RIEN },
+  };
 
   it("un compte neuf : rien n'a de matière", () => {
     expect(matiereDuBilan(neuf, false)).toEqual({
@@ -427,6 +428,7 @@ describe("sans matière, une carte le dit (M47.9)", () => {
       performance: false,
       elan: false,
       pression: false,
+      relvo: false,
     });
   });
 
@@ -461,6 +463,13 @@ describe("sans matière, une carte le dit (M47.9)", () => {
         false,
       ),
     ).toMatchObject({ performance: true, elan: true });
+    // Un premier message lu, même un autre mois : la zone de Relvo se montre.
+    expect(
+      matiereDuBilan(
+        { ...neuf, relvo: { mois: RIEN, tout: { ...RIEN, lus: 3 } } },
+        false,
+      ).relvo,
+    ).toBe(true);
   });
 
   it("une carte sans matière dit ce qui lui manque, et ne montre aucun chiffre", () => {
@@ -476,6 +485,32 @@ describe("sans matière, une carte le dit (M47.9)", () => {
       expect(carte).not.toContain("<svg");
       expect(carte.replace(/<[^>]+>/g, "")).not.toMatch(/\d/);
     }
+  });
+
+  it("la zone de Relvo, tant qu'il n'a rien lu : une phrase, ni segment ni zéro", () => {
+    const vide = rendre(
+      createElement(CeQueRelvoAFaitPourVous, {
+        fait: neuf.relvo,
+        matiere: false,
+      }),
+    );
+    expect(vide).toContain("Ce que Relvo a fait pour vous");
+    expect(vide).toContain(MOTS_DU_BILAN.relvo.manque);
+    expect(vide).not.toContain("<button");
+    expect(vide).not.toContain("messages lus à votre place");
+    expect(vide.replace(/<[^>]+>/g, "")).not.toMatch(/\d/);
+    // Un mois sans rien, mais une histoire : les zéros du mois sont vrais.
+    const debutDeMois = rendre(
+      createElement(CeQueRelvoAFaitPourVous, {
+        fait: { mois: RIEN, tout: { lus: 3, sansTache: 2, preparees: 0 } },
+        matiere: true,
+      }),
+    );
+    expect(debutDeMois).toContain(">Ce mois<");
+    expect(debutDeMois).toContain(">0<");
+    expect(lire("src/app/(shell)/(app)/bilan/page.tsx")).toContain(
+      "matiere={matiere.relvo}",
+    );
   });
 
   it("l'écran s'ouvre toujours : sans messagerie, la pression mène à en relier une", () => {
