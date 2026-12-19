@@ -78,6 +78,7 @@ export * from "./echanges-relvo";
 export * from "./echanges";
 export * from "./parcours";
 export * from "./releve";
+export * from "./bilan";
 export * from "./releve-ignorees";
 export * from "./migration-gmail";
 export * from "./notifications";

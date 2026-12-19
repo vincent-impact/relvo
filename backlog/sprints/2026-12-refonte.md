@@ -1398,3 +1398,10 @@ deux triggers ; ce que Relvo lit et prépare, par son geste ; l'étoile d'une se
 le cron du matin, avant le nettoyage. La migration reprend l'existant. Les choix de
 construction sont dans l'épique.
 
+### 2026-12-19 — M47.2 : l'efficacité
+
+La part de ce qui était à faire jusqu'à maintenant et qui est fait : les tâches cochées depuis
+lundi, lues du relevé, sur elles-mêmes et ce qui reste ouvert — en retard, du jour, sans date.
+Ce qui est daté plus tard se compte à part, et l'écran saura dire « demain » quand tout l'est.
+Sans rien à faire ni rien de fait, il n'y a pas de chiffre. Sept tests, dont celui de l'épique :
+à jour avec des tâches demain, cent pour cent.
