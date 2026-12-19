@@ -25,7 +25,7 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M47.1 | **Trancher les définitions** : « à faire jusqu'à maintenant » (tâches sans date comprises ?), la moyenne (celle de l'utilisateur), la fenêtre de la performance (sept jours), l'étoile d'une semaine, les seuils des quatre verdicts, « message qui ne demandait rien » | Chaque mesure a une définition écrite dans `04` | ⬜ **[ouvert]** |
+| M47.1 | **Trancher les définitions** : « à faire jusqu'à maintenant » (tâches sans date comprises ?), la moyenne (celle de l'utilisateur), la fenêtre de la performance (sept jours), l'étoile d'une semaine, les seuils des quatre verdicts, « message qui ne demandait rien » | Chaque mesure a une définition écrite dans `04` | ✅ **tranché le 2026-12-19** — sept réponses du dirigeant (`ecarts`, « Le Bilan : ce que chaque chiffre mesure ») ; les définitions sont dans `04` §15 |
 | M47.2 | **L'efficacité** : part des tâches à faire jusqu'à maintenant qui sont faites ; les tâches datées dans le futur ne comptent pas | À jour avec des tâches demain : 100 % (test) | ⬜ — attend M47.1 |
 | M47.3 | **La performance** : le rythme récent face à la moyenne propre de l'utilisateur | Testée sur un journal construit | ⬜ — attend M47.1 |
 | M47.4 | **L'élan** : tâches résolues par semaine sur six semaines, la moyenne, l'étoile | Idem | ⬜ — attend M47.1 |
@@ -33,14 +33,12 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 | M47.6 | **Ce que Relvo a fait** : messages lus, ceux qui ne demandaient rien, réponses préparées ; ce mois, ou tout | Chiffres lus du journal, testés | ⬜ — attend M47.1 |
 | M47.7 | **L'écran** : deux indicateurs, l'élan, le panneau Tâches / Sujets à faire glisser, la zone de Relvo | Les sept planches ; états courant, à jour, dépassé | ⬜ |
 | M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | ⬜ — le parcours « Ce qui change » l'annonce déjà (M46.9, écran 6 : « Dans Paramètres › Bilan ») et dessine le Bilan en miniature : lever le rappel de `parcours-change.test.ts`, et accorder la miniature à l'écran construit |
-| M47.9 | **Le compte neuf** : que montre le Bilan sans historique ? | Un état vide existe | ⬜ **[ouvert]** — non dessiné |
+| M47.9 | **Le compte neuf** : que montre le Bilan sans historique ? | Un état vide existe | ⬜ — **tranché le 2026-12-19** : l'écran s'ouvre toujours, une carte sans matière dit ce qui lui manque, sans chiffre |
 
 **À trancher avant de construire.**
 
-- **M47.1**, la quatrième des sept décisions. Les hypothèses prises par le concepteur sont dans
-  la spéc. §4.10 ; aucune n'est validée. Le nom « Efficacité » est gardé avec un doute exprimé
-  (« Avancement » avait été proposé).
-- **M47.9** : l'état vide d'un compte neuf.
+- **M47.1** et **M47.9** sont tranchés (2026-12-19) : rien ne reste ouvert dans l'épique. Le
+  nom « Efficacité » est gardé avec un doute exprimé (« Avancement » avait été proposé).
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 

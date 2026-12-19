@@ -210,8 +210,8 @@ jamais dans le stockage du navigateur.
   l'arbre ne le voit pas tant qu'il n'est pas passé.
 - **« Rien n'a été perdu. »** (M46.9, écran 1) est la phrase de la planche, gardée telle
   quelle ; le passage, lui, relève ce qui ne passe pas (`04`, « Ce qui ne passe pas » : ce
-  qu'on avait déposé dans « Général », la description d'un dossier qui disparaît). **À
-  trancher par le dirigeant** : garder la phrase, ou la nuancer.
+  qu'on avait déposé dans « Général », la description d'un dossier qui disparaît). **Tranché
+  par le dirigeant le 2026-12-19** : la phrase reste.
 - **Deux écrans dessinent ce qui n'est pas encore construit** (M46.9) : la miniature de
   l'accueil porte la progression de la semaine (M38.10), et l'écran 6 annonce le Bilan
   « dans Paramètres › Bilan » (M47). Les deux se livrent avant la mise en production ;

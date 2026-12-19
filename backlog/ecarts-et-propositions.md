@@ -3050,6 +3050,26 @@ pression et la réponse pour les tâches puis pour les sujets dans un panneau à
 ce que Relvo a fait. **Les règles de calcul restent à trancher** ; d'ici là, aucun chiffre ne
 s'affiche. Épique : M47, qui reprend M26.
 
+### Le Bilan : ce que chaque chiffre mesure
+
+**`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M47. Les hypothèses du
+concepteur n'étaient pas validées ; sept réponses les fixent.
+
+- **L'efficacité compte les tâches sans date** dans « à faire jusqu'à maintenant », avec celles
+  en retard et celles du jour — l'hypothèse du concepteur, contre ma recommandation de les
+  écarter. Les faites sont celles de la semaine ; une tâche datée plus tard ne compte pas.
+- **La performance** compare les sept derniers jours aux six semaines qui les précèdent.
+- **L'étoile d'une semaine** : rien en retard le dimanche soir, et au moins une tâche faite.
+- **Les verdicts** se tirent du solde rapporté aux arrivées, avec les seuils qui redonnent les
+  planches : dix et quarante pour cent pour les tâches, trente et soixante-dix pour les sujets.
+- **« Ne demandait rien de vous »** : un message lu dont Relvo n'a tiré aucune tâche.
+- **Un relevé quotidien** tient les chiffres longs : des nombres seuls, par compte et par jour,
+  que le nettoyage n'efface pas.
+- **Le compte neuf** (M47.9) : l'écran s'ouvre toujours, et une carte sans matière dit ce qui
+  lui manque, sans chiffre.
+
+Les définitions sont dans `04-design-domaine.md` §15. Épique : M47 (M47.1, M47.9).
+
 ### Entrer dans Relvo, dans le nouveau rendu
 
 **`tranché`** · Le 2026-12-16, proposé par le concepteur et validé en bloc par le dirigeant.
@@ -3195,6 +3215,30 @@ Restent ouverts, sans réponse à ce jour : la migration d'une boîte vers le re
 (M45.10 — il ne reste que la question que Relvo pose dans l'échange) ; changer la couleur ou le
 métier d'une activité ; renommer un dossier, changer son icône, le supprimer (à trancher avant
 M37.8). M45.9 attend M46.4. Épique : M45.
+
+### Les parcours : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M46 (« Tes choix me
+vont, garde la phrase »). Les écarts de construction de M46 valent décision, dont ceux qui
+changent un comportement :
+
+- **« Ce qui change » s'ouvre au passage du compte aux activités**, pas à une date, une fois,
+  et avant tout autre parcours ; un compte né avec les activités ne le voit pas.
+- **« Rien n'a été perdu. »** reste telle quelle sur son premier écran, bien que le passage
+  relève ce qui ne passe pas.
+- **Les lignes des activités ne se touchent pas** sur l'écran « Voici vos activités » ;
+  plusieurs boîtes partagées se vérifient à la suite.
+- **La carte « Reliez votre première boîte »** ne se montre que si rien n'est relié et qu'il
+  n'y a aucune tâche.
+- **WhatsApp se relie par un code, en trois écrans** ; relié hors d'une activité, il les sert
+  toutes.
+- **Les notifications ne se demandent qu'à la fin d'« Installer Relvo »** ; l'invitation de
+  l'échange est retirée.
+- **Un parcours est fait quand le compte a déjà ce qu'il sert à faire.**
+- **La feuille « Relier une boîte e-mail » et les dernières questions du script de prise en
+  main sont retirées.**
+
+Reste ouvert : M46.12, les captures à refaire. Épique : M46.
 
 ### Paramètres, Assistant, Contacts : les choix de construction sont validés
 

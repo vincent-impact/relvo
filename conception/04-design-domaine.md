@@ -981,3 +981,52 @@ fiche, et un message sans sujet se voit comme tel.
 > **Le jour où l'on duplique la logique métier « parce que l'e-mail est différent », on aura deux
 > produits à maintenir**, et Relvo perdra ce qui fait sa valeur : réunifier des canaux dans un
 > même espace de travail.
+
+---
+
+## 15. Le Bilan : ce que chaque chiffre mesure
+
+Le Bilan dit où en est le dirigeant, et ce que Relvo a fait pour lui — **deux familles de
+chiffres, jamais mêlées** (`01-principes.md` §14, invariant n° 37). Il ne liste aucun sujet et
+n'estime aucun temps gagné. **Un chiffre ne s'affiche que s'il est testé** : chaque mesure est
+une fonction du domaine, lue aussi par le backoffice, et un test fabrique la matière puis relit
+le chiffre. Les jours sont ceux de Paris ; une semaine va du lundi au dimanche.
+
+**L'efficacité — le travail achevé.** La part de ce qui était à faire **jusqu'à maintenant**
+et qui est fait. Est « fait » ce qui a été coché depuis lundi. Reste « à faire jusqu'à
+maintenant » ce qui est en retard, ce qui est daté d'aujourd'hui, **et ce qui n'a pas de
+date**. Une tâche datée plus tard ne compte pas : elle se dit à part, sans peser. Une tâche
+retirée — par le dirigeant, par Relvo, par le nettoyage — n'a jamais compté. C'est le chiffre
+de « Cette semaine », sur l'accueil.
+
+**La performance — le rythme, face à sa propre moyenne.** Les tâches faites par jour sur les
+sept derniers jours, comparées à ce que le dirigeant fait d'habitude : les tâches faites par
+jour sur les six semaines qui précèdent ces sept jours, tous les jours comptés. L'écart se dit
+en part de l'habitude. La moyenne est la sienne, jamais celle des autres comptes.
+
+**L'élan — six semaines.** Les tâches faites par semaine, la semaine en cours comprise, et le
+trait de leur moyenne. **Une semaine a son étoile quand elle s'est finie sans retard** : le
+dimanche soir, aucune tâche datée de cette semaine ou d'avant n'était encore ouverte, et au
+moins une tâche y a été faite. Un retard rattrapé dans la semaine ne la retire pas. La semaine
+en cours n'en a jamais : elle n'est pas finie. L'étoile se juge une fois, à la fin de la
+semaine, et se garde.
+
+**La pression, et la réponse — quatorze jours glissants**, par jour, pour les tâches puis pour
+les sujets. La pression est ce qui arrive : les tâches nées, les sujets ouverts. La réponse est
+ce qui est résolu : les tâches faites, les sujets terminés. Un sujet mis à la corbeille, une
+tâche retirée ne sont ni l'un ni l'autre : ce qui est écarté n'est pas arrivé. **Le solde** est
+ce qui est arrivé moins ce qui est résolu, sur la période. **Le verdict** se lit du solde
+rapporté à ce qui est arrivé — « Vous prenez de l'avance » quand on résout plus qu'il n'arrive,
+« Vous suivez » tant que l'écart est faible, « La pression monte », puis « La pression vous
+dépasse ». Les sujets se terminent plus lentement qu'ils ne s'ouvrent : leurs seuils sont plus
+larges que ceux des tâches. Les seuils vivent avec la règle, tenus par un test.
+
+**Ce que Relvo a fait** — ce mois-ci, ou depuis toujours. **Les messages lus à la place du
+dirigeant** : les messages reçus que Relvo a lus. **Ceux qui ne demandaient rien** : ceux dont
+sa lecture n'a tiré aucune tâche — rangés dans un sujet pour information, laissés sans sujet,
+ou d'une conversation qu'il a ignorée. **Les réponses préparées** : celles qu'il a écrites,
+envoyées ou non.
+
+**Sans matière, une carte le dit, et ne montre aucun chiffre.** L'efficacité attend la
+première tâche ; la performance et l'élan, deux semaines d'historique ; la pression, une
+messagerie reliée. L'écran s'ouvre toujours.

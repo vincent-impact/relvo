@@ -57,9 +57,8 @@
 > WhatsApp » par un code (M46.7), « Installer Relvo » et les notifications (M46.8), « Ce qui
 > change », qui s'ouvre au passage du compte (M46.9), la mise à jour factice (M46.10), la
 > chaîne et l'accueil sans messagerie (M46.11). Reste M46.12, **[ouvert]** : les captures à
-> refaire. **Ses choix attendent la validation du dirigeant**, avec une phrase à trancher
-> (« Rien n'a été perdu. », premier écran de « Ce qui change »). **Suite : M47, le Bilan** —
-> M47.1 et M47.9 sont **[ouverts]**, à trancher avant de construire. Le journal ci-dessous dit
+> refaire. Ses choix sont validés par le dirigeant (`ecarts`). **M47, le Bilan, est en
+> cours** : ses définitions sont tranchées (M47.1, M47.9 — `04` §15). Le journal ci-dessous dit
 > chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
