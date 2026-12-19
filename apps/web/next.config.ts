@@ -111,6 +111,9 @@ const nextConfig: NextConfig = {
         destination: "/assistant",
         permanent: true,
       },
+      // Rechercher n'est plus une page (M44.9) : chaque page a sa recherche.
+      // Celle des sujets reprend ce qu'on cherchait (`?q=` suit la redirection).
+      { source: "/recherche", destination: "/fil", permanent: true },
       // Un contact s'ajoute dans une feuille de l'annuaire (M44.8) : la page
       // de création n'existe plus.
       {

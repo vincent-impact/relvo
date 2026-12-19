@@ -38,7 +38,6 @@ function revalidateSubjects() {
   revalidatePath("/fil");
   revalidatePath("/sujets/[id]", "page");
   revalidatePath("/memoire/[id]", "page");
-  revalidatePath("/recherche");
   revalidateTenantData();
 }
 

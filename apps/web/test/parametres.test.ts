@@ -31,9 +31,18 @@ describe("Paramètres — ce que la page ouvre", () => {
       ["Messageries", "/canaux"],
       ["Contacts", "/contacts"],
       ["Assistant", "/assistant"],
-      ["Rechercher", "/recherche"],
     ]);
     expect(PROFIL).toBe("/profil");
+  });
+
+  it("ne porte plus Rechercher : chaque page a sa recherche, et l'adresse mène à celle des sujets (M44.9)", () => {
+    expect(ENTREES_PARAMETRES.map((e) => e.href)).not.toContain("/recherche");
+    expect(existsSync(join(ROOT, "src/app/(shell)/(app)/recherche"))).toBe(
+      false,
+    );
+    expect(lire("next.config.ts")).toMatch(
+      /source: "\/recherche", destination: "\/fil", permanent: true/,
+    );
   });
 
   it("pose le Backoffice en dernier, pour les seuls administrateurs", () => {
@@ -98,8 +107,9 @@ describe("Paramètres — la page", () => {
 
   it("pousse chaque page, dont la flèche ramène à Paramètres", () => {
     expect(page.match(/transitionTypes=\{\[ECRAN_POUSSE\]\}/g)).toHaveLength(2);
-    // Les pages pas encore reconstruites gardent leur ciel.
-    for (const fichier of ["canaux", "recherche"]) {
+    // La page pas encore reconstruite garde son ciel : les messageries
+    // passent dans chaque activité avec M45.
+    for (const fichier of ["canaux"]) {
       expect(
         lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
         fichier,

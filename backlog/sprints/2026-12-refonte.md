@@ -1078,3 +1078,10 @@ conversation. Partis : la page `/contacts/nouveau` (redirigée), l'ancienne fich
 champs multiples, le dialogue de création. Vérifié en local : un rôle corrigé, une adresse
 incomplète refusée, un contact ajouté avec son activité, puis supprimé après confirmation.
 
+### 2026-12-19 — M44.9 : Rechercher n'est plus une page
+
+La page `/recherche` et sa ligne dans Paramètres sont parties : chaque liste a sa recherche.
+L'adresse redirige vers la page Sujets, qui cherchait déjà la même chose. Usage et Préférences
+étaient parties avec M44.3. **Canaux reste** : ce qui la remplace est M45 (les messageries dans
+chaque activité) ; l'item se ferme avec elle.
+

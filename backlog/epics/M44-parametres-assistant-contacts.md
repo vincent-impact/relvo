@@ -28,7 +28,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | 🟡 sur la branche |
 | M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | 🟡 sur la branche |
 | M44.8 | **Modifier, créer, supprimer un contact** ; ses activités | `M-Contact-Modifier`, `M-Contact-Nouveau` | 🟡 sur la branche |
-| M44.9 | **Le retrait** de Canaux, Usage, Rechercher, Préférences comme pages ; le plafond mensuel de l'Usage n'est pas repris | Leurs adresses redirigent (M35.5) | ⬜ |
+| M44.9 | **Le retrait** de Canaux, Usage, Rechercher, Préférences comme pages ; le plafond mensuel de l'Usage n'est pas repris | Leurs adresses redirigent (M35.5) | 🟡 sur la branche — Usage et Préférences (M44.3), puis Rechercher, sont parties ; **Canaux part avec M45**, qui porte les messageries dans chaque activité |
 
 **Tranché avant de construire.**
 
@@ -123,4 +123,9 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   genre.
 - **`/contacts/nouveau` redirige vers l'annuaire** (M44.8) : la création est une feuille.
 - **La fonction (`jobTitle`) n'est plus saisie nulle part** ; le champ reste au modèle.
+- **Canaux reste jusqu'à M45** (M44.9). L'item la retire, mais ce qui la remplace — les
+  messageries dans chaque activité — est M45 : la retirer avant laisserait un compte sans
+  endroit où relier une boîte. Sa ligne quitte Paramètres et son adresse redirige avec M45.
+- **`/recherche` mène à la page Sujets** (M44.9), qui cherche « Contact, sujet ou dossier » :
+  c'est ce que la page cherchait. Ce qu'on avait tapé suit (`?q=`).
 

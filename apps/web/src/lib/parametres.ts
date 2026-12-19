@@ -11,7 +11,6 @@ export type IconeParametres =
   | "messageries"
   | "contacts"
   | "assistant"
-  | "rechercher"
   | "backoffice";
 
 export type EntreeParametres = {
@@ -52,12 +51,6 @@ export const ENTREES_PARAMETRES: EntreeParametres[] = [
     label: "Assistant",
     dire: "Sa lecture, les notifications, l’espace",
     icone: "assistant",
-  },
-  {
-    href: "/recherche",
-    label: "Rechercher",
-    dire: "Un sujet, par son titre ou un contact",
-    icone: "rechercher",
   },
 ];
 

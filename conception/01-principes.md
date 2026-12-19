@@ -223,7 +223,8 @@ contexte de la page d'origine. Quand Relvo attend une réponse, le bouton porte 
 
 Tout ce qu'on ouvre moins d'une fois par jour vit derrière la dernière place, **Paramètres** :
 une page, pas un volet. Le compte en tête, qui ouvre le Profil ; puis une ligne par page — les
-Messageries, les Contacts, l'Assistant, la Recherche ; « Se déconnecter » en pied. Un
+Messageries, les Contacts, l'Assistant ; « Se déconnecter » en pied. Il n'y a pas de page de
+recherche : chaque liste a la sienne, en tête. Un
 écran de configuration n'a pas sa place dans une barre qu'on regarde trente fois par jour : il
 a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 

@@ -42,7 +42,6 @@ export const DOCK_DROITE: PlaceDuDock[] = [
       "/assistant",
       "/canaux",
       "/contacts",
-      "/recherche",
     ),
   },
 ];
