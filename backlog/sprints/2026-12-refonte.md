@@ -40,11 +40,19 @@
 > Assistant et Contacts, est construite** : la page Paramètres, ses comptes et son alerte
 > (M44.1), la page Assistant (M44.3), le Profil et son mot de passe (M44.4), l'annuaire (M44.5)
 > et ses groupes (M44.6), la fiche d'un contact (M44.7), sa modification et sa création
-> (M44.8), le retrait de Rechercher (M44.9). Restent, parce qu'ils attendent leurs pages : les
-> lignes Activités, Bilan et Parcours de Paramètres, et le retrait de Canaux (M45, M47, M46).
-> Ses choix sont validés par le dirigeant (`ecarts`). **M45, Activités, est en cours** :
-> l'épique dit, item par item, ce qui est construit. Le journal ci-dessous dit chaque item ;
-> l'épique dit ses écarts.
+> (M44.8), le retrait de Rechercher puis de Canaux (M44.9). Restent, parce qu'ils attendent
+> leurs pages : les lignes Bilan et Parcours de Paramètres (M47, M46).
+> Ses choix sont validés par le dirigeant (`ecarts`). **M45, Activités, l'espace de
+> construction, est construite** : l'arborescence (M45.1), « À relier » (M45.2), la fiche d'une
+> activité et ses trois onglets (M45.3), la feuille d'une boîte (M45.4), la boîte à reconnecter
+> (M45.5), WhatsApp et son interrupteur par activité (M45.6), créer un dossier et le changer
+> d'activité (M45.7), le menu d'une activité et sa suppression qui n'efface rien (M45.8) ; la
+> page Canaux est retirée, Paramètres porte la ligne Activités. Restent M45.9, qui attend le
+> parcours de création (M46.4), et M45.10, **[ouvert]**, à dessiner. **Ses choix attendent la
+> validation du dirigeant** : l'épique les liste sous « Écarts de construction », avec trois
+> gestes que les planches ne dessinent pas (changer la couleur ou le métier d'une activité ;
+> renommer, changer l'icône ou supprimer un dossier ; la migration d'une boîte). Le journal
+> ci-dessous dit chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
