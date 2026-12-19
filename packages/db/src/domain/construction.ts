@@ -9,6 +9,7 @@ import type { TenantDb, Tx } from "../tenant";
 import { listActivities } from "./activities";
 import { listActivityTree } from "./activity-folders";
 import { boiteCourte, isNeverConnected, MAX_EMAIL_CHANNELS } from "./channels";
+import { numeroLisible } from "./conversation-fiche";
 import { listActivityInstructions } from "./knowledge";
 
 // L'ESPACE DE CONSTRUCTION (M45) — ce que lit la page Activités : chaque
@@ -90,6 +91,8 @@ export type BoiteAConstruire = {
   identifier: string;
   /** « contact@ », « WhatsApp ». */
   courte: string;
+  /** Le numéro d'une messagerie, lisible (« +33 6 12 34 56 78 ») ; rien pour une boîte e-mail. */
+  numero: string | null;
   /** Le fournisseur qui la lit ; rien pour une boîte sans configuration. */
   provider: string | null;
   /**
@@ -189,6 +192,8 @@ export async function ouvrirLActivite(
       type: c.type,
       identifier: c.identifier,
       courte: boiteCourte(c),
+      numero:
+        c.type === ChannelType.whatsapp ? numeroLisible(c.identifier) : null,
       provider: c.config?.provider ?? null,
       statut: c.config?.status ?? null,
       externalAccountId: c.config?.externalAccountId ?? null,

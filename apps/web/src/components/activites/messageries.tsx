@@ -4,10 +4,15 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
 import {
   type BoiteMontree,
   FeuilleDeBoite,
 } from "@/components/activites/feuille-de-boite";
+import {
+  FeuilleWhatsApp,
+  useBranchements,
+} from "@/components/activites/feuille-whatsapp";
 import { Chevron } from "@/components/parametres/icones";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
@@ -21,14 +26,19 @@ import {
   type DireDUneBoite,
   direDeLaBoite,
   direDeWhatsApp,
+  FEUILLE_DE_WHATSAPP,
   MOT_A_RECONNECTER,
+  motDeLInterrupteur,
   MOT_DES_MESSAGERIES,
   PLUS_DE_PLACE,
   RELIER_UNE_BOITE,
   SANS_MESSAGERIE,
 } from "@/lib/construction";
 import { cn } from "@/lib/utils";
-import { relierUneBoiteAction } from "@/server/actions/activites";
+import {
+  relierUneBoiteAction,
+  relierWhatsAppAction,
+} from "@/server/actions/activites";
 
 // LES MESSAGERIES D'UNE ACTIVITÉ (M45.3, planche `A-Fiche-Messageries`) — ce
 // que faisait la page Canaux, depuis l'activité : une ligne de verre par boîte
@@ -43,6 +53,11 @@ import { relierUneBoiteAction } from "@/server/actions/activites";
 // UNE BOÎTE S'OUVRE (M45.4) : sa ligne porte un chevron, et ouvre sa feuille —
 // son état, ce qu'elle sert, de quoi la retirer (`feuille-de-boite.tsx`).
 
+//
+// WHATSAPP (M45.6, planche `A-WhatsApp`) : sa ligne porte L'INTERRUPTEUR de
+// l'activité qu'on regarde, et le reste de la ligne ouvre sa feuille — un
+// interrupteur par activité. Tant qu'il n'est pas relié, « Relier WhatsApp »
+// tient sa place, en pointillé : relié d'ici, il sert cette activité.
 //
 // UNE BOÎTE À RECONNECTER (M45.5, planche `A-Boite-Alerte`) le dit dans la
 // liste : « À reconnecter », seul en ambre et en gras, puis depuis quand elle se
@@ -85,7 +100,21 @@ export function Messageries({
   // La boîte qu'on a ouverte reste nommée pendant que sa feuille se ferme.
   const [choisie, setChoisie] = useState<string | null>(null);
   const [ouverte, setOuverte] = useState(false);
-  const dW = whatsapp ? direDeWhatsApp(whatsapp, activityId, maintenant) : null;
+  const [feuilleWhatsApp, setFeuilleWhatsApp] = useState(false);
+  const [, depart] = useTransition();
+  // Ce que WhatsApp sert, à l'instant : la ligne et la feuille le partagent.
+  const { allumees, brancher } = useBranchements(whatsapp);
+  const activite = activites.find((a) => a.id === activityId);
+  const dW = whatsapp
+    ? direDeWhatsApp(
+        {
+          ...whatsapp,
+          activites: activites.filter((a) => allumees.has(a.id)),
+        },
+        activityId,
+        maintenant,
+      )
+    : null;
   // Rien ne la relie : aucune de ces boîtes ne la sert, WhatsApp non plus.
   const aRelier =
     !dW?.sert &&
@@ -152,13 +181,29 @@ export function Messageries({
           );
         })}
         {whatsapp && dW ? (
-          <li className={LIGNE}>
-            <CorpsDeLigne
-              serree
-              icone={<ChatTrait className="size-[22px]" />}
-              label="WhatsApp"
-              dire={dW.dire}
-              alerte={dW.alerte}
+          // Deux gestes sur une ligne : la ligne ouvre la feuille, l'interrupteur
+          // branche l'activité — il est posé à côté du bouton, jamais dedans.
+          <li className={cn(LIGNE, "relative")}>
+            <button
+              type="button"
+              onClick={() => setFeuilleWhatsApp(true)}
+              className="flex min-w-0 flex-1 items-center gap-3 text-left after:absolute after:inset-0 after:rounded-(--rayon-ligne)"
+            >
+              <CorpsDeLigne
+                serree
+                icone={<ChatTrait className="size-[22px]" />}
+                label="WhatsApp"
+                dire={<DireDeLigne d={dW} />}
+                alerte={dW.alerte}
+              />
+            </button>
+            <Switch
+              className="z-10"
+              aria-label={motDeLInterrupteur(activite?.name ?? "")}
+              checked={dW.sert}
+              onCheckedChange={(sert) =>
+                depart(() => brancher(activityId, sert))
+              }
             />
           </li>
         ) : null}
@@ -173,11 +218,24 @@ export function Messageries({
           {PLUS_DE_PLACE}
         </p>
       )}
+      {whatsapp ? null : <RelierWhatsApp activityId={activityId} />}
       <RelierUneBoite
         open={feuille}
         onOpenChange={setFeuille}
         activityId={activityId}
       />
+      {whatsapp ? (
+        <FeuilleWhatsApp
+          activityId={activityId}
+          whatsapp={whatsapp}
+          activites={activites}
+          allumees={allumees}
+          onBrancher={(id, sert) => depart(() => brancher(id, sert))}
+          maintenant={maintenant}
+          open={feuilleWhatsApp}
+          onOpenChange={setFeuilleWhatsApp}
+        />
+      ) : null}
       <FeuilleDeBoite
         activityId={activityId}
         boite={boites.find((b) => b.id === choisie) ?? null}
@@ -187,6 +245,29 @@ export function Messageries({
         onOpenChange={setOuverte}
       />
     </>
+  );
+}
+
+/**
+ * Sans WhatsApp relié, la ligne qui le relie : l'écran du code à scanner
+ * s'ouvre, et WhatsApp sert l'activité d'où l'on part.
+ */
+function RelierWhatsApp({ activityId }: { activityId: string }) {
+  const [enCours, depart] = useTransition();
+  return (
+    <LigneAjouter
+      className="mt-2"
+      disabled={enCours}
+      onClick={() =>
+        depart(async () => {
+          const r = await relierWhatsAppAction(activityId);
+          if (r.ok) window.location.href = r.data.url;
+          else toast.error(r.message);
+        })
+      }
+    >
+      {FEUILLE_DE_WHATSAPP.relier}
+    </LigneAjouter>
   );
 }
 

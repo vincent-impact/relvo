@@ -50,8 +50,41 @@ type Activite = { id: string; name: string; color: string };
 /** Une boîte de la fiche : de quoi la nommer, dire son état et ce qu'elle sert. */
 export type BoiteMontree = Omit<BoiteDeFiche, "activites"> & {
   id: string;
+  /** Le numéro de WhatsApp, lisible ; rien pour une boîte e-mail. */
+  numero: string | null;
   activites: readonly Activite[];
 };
+
+/**
+ * Les deux gestes qu'une boîte e-mail et WhatsApp ont en commun, écrits une
+ * fois : la RECONNECTER chez son fournisseur — le retour ramène à la fiche —,
+ * et la RETIRER, ce qui efface ses messages et ses pièces.
+ */
+export function useGestesDeBoite(activityId: string) {
+  const [enCours, depart] = useTransition();
+  return {
+    enCours,
+    depart,
+    reconnecter(channelId: string) {
+      depart(async () => {
+        const r = await reconnecterUneBoiteAction(channelId, activityId);
+        if (r.ok) {
+          window.location.href = r.data.url;
+          return;
+        }
+        toast.error(r.message);
+      });
+    },
+    retirer(channelId: string, fait: string, apres: () => void) {
+      depart(async () => {
+        const r = await deleteChannelAction(channelId);
+        apres();
+        if (r.ok) toast.success(fait);
+        else toast.error(r.message);
+      });
+    },
+  };
+}
 
 /** Le point d'une activité, à sa couleur. */
 export function PointDActivite({
@@ -155,7 +188,8 @@ export function FeuilleDeBoite({
   const [vue, setVue] = useState<"etat" | "changer">("etat");
   const [allumees, setAllumees] = useState<ReadonlySet<string>>(new Set());
   const [retrait, setRetrait] = useState(false);
-  const [enCours, depart] = useTransition();
+  const { enCours, depart, reconnecter, retirer } =
+    useGestesDeBoite(activityId);
   if (!boite) return null;
   const actuelles = boite.activites.map((a) => a.id);
   const mots = retraitDeLaBoite(boite.courte);
@@ -184,26 +218,6 @@ export function FeuilleDeBoite({
     });
   }
 
-  function reconnecter(b: BoiteMontree) {
-    depart(async () => {
-      const r = await reconnecterUneBoiteAction(b.id, activityId);
-      if (r.ok) {
-        window.location.href = r.data.url;
-        return;
-      }
-      toast.error(r.message);
-    });
-  }
-
-  function retirer(b: BoiteMontree) {
-    depart(async () => {
-      const r = await deleteChannelAction(b.id);
-      setRetrait(false);
-      if (r.ok) toast.success(mots.fait);
-      else toast.error(r.message);
-    });
-  }
-
   return (
     <>
       <Sheet
@@ -222,7 +236,10 @@ export function FeuilleDeBoite({
               <TeteDeFeuille titre={boite.courte} />
               <CarteDEtat etat={etat} />
               {etat.ton === "alerte" ? (
-                <Button disabled={enCours} onClick={() => reconnecter(boite)}>
+                <Button
+                  disabled={enCours}
+                  onClick={() => reconnecter(boite.id)}
+                >
                   <EnvelopeTrait className="size-5" />
                   {enCours ? "Ouverture…" : motDeLaReconnexion(boite)}
                 </Button>
@@ -307,7 +324,9 @@ export function FeuilleDeBoite({
         garder={mots.garder}
         ton="efface"
         enCours={enCours}
-        onConfirmer={() => retirer(boite)}
+        onConfirmer={() =>
+          retirer(boite.id, mots.fait, () => setRetrait(false))
+        }
       />
     </>
   );

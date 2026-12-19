@@ -1157,3 +1157,15 @@ la fiche de l'activité (`reconnectChannelAction` prend la page de retour, véri
 que l'agrégateur lit encore dit « Reconnecter », sans nommer Google : sa migration reste la
 question de M45.10. Vérifié en local sur une boîte d'essai mise en panne par le domaine : la
 ligne, la feuille, le départ vers Google sur la bonne adresse.
+
+### 2026-12-19 — M45.6 : WhatsApp
+
+La ligne de WhatsApp, sur la fiche d'une activité, porte l'interrupteur de cette activité ;
+le reste de la ligne ouvre sa feuille — « Connecté », son numéro et son dernier message, « Il
+sert à » et un interrupteur par activité, « Retirer WhatsApp ». Un interrupteur agit tout de
+suite (`serveActivity`, déjà journalisé) et bouge sans attendre le serveur ; la ligne et la
+feuille partagent le même état. Reconnecter et retirer sont les gestes d'une boîte, écrits une
+fois (`useGestesDeBoite`). Sans WhatsApp relié — aucune planche ne le montre —, une ligne
+« Relier WhatsApp » ouvre l'écran du code de l'agrégateur, et WhatsApp sert l'activité d'où
+l'on part. Vérifié en local : branché puis débranché d'une activité, depuis la ligne et depuis
+la feuille ; l'onglet recompte.

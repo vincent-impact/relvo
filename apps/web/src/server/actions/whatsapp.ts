@@ -8,6 +8,7 @@ import {
   ok,
   prepareChannelConnection,
   sendWhatsAppReply,
+  setChannelActivities,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { revalidateTenantData } from "@/server/cached";
@@ -17,6 +18,11 @@ import {
   createWhatsAppHostedAuthLink,
   unipileWhatsAppSender,
 } from "@/server/unipile";
+import {
+  type RetourConnexion,
+  activiteDuRetour,
+  estUnRetour,
+} from "@/server/courrier/retour";
 import { urlsDeConnexion } from "@/server/unipile/retour";
 
 // Server Actions M6 — connexion d'un compte WhatsApp (hosted auth QR Unipile) et
@@ -28,20 +34,36 @@ import { urlsDeConnexion } from "@/server/unipile/retour";
  * compte (PITFALLS #70) —, puis génère un lien de hosted auth Unipile (écran
  * QR code). Le client redirige vers l'URL renvoyée ; le webhook `notify`
  * finalisera la connexion (externalAccountId + statut connected), comme pour
- * l'email.
+ * l'email. `retour` : la page où l'on revient — depuis la fiche d'une ACTIVITÉ
+ * (M45.6), WhatsApp la sert : le lien se pose avec le canal préparé, comme
+ * pour une boîte e-mail.
  */
-export async function connectWhatsAppChannelAction(): Promise<
-  ActionResult<{ url: string }>
-> {
-  const created = await domainAction((db) =>
-    prepareChannelConnection(db, { type: "whatsapp", name: "WhatsApp" }),
-  );
+export async function connectWhatsAppChannelAction(
+  retour: RetourConnexion = "canaux",
+): Promise<ActionResult<{ url: string }>> {
+  if (!estUnRetour(retour)) {
+    return err("VALIDATION", "Page de retour inconnue.");
+  }
+  const activite = activiteDuRetour(retour);
+  const created = await domainAction(async (db) => {
+    const prepare = await prepareChannelConnection(db, {
+      type: "whatsapp",
+      name: "WhatsApp",
+    });
+    if (activite) {
+      await setChannelActivities(db, {
+        channelId: prepare.channel.id,
+        activityIds: [activite],
+      });
+    }
+    return prepare;
+  });
   if (!created.ok) return created;
 
   try {
     const url = await createWhatsAppHostedAuthLink({
       channelId: created.data.channel.id,
-      ...urlsDeConnexion("canaux"),
+      ...urlsDeConnexion(retour),
     });
     if (!url) {
       return err(
@@ -50,6 +72,7 @@ export async function connectWhatsAppChannelAction(): Promise<
       );
     }
     revalidatePath("/canaux");
+    revalidatePath("/activites", "layout");
     revalidateTenantData();
     return ok({ url });
   } catch (error) {

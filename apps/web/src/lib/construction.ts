@@ -284,6 +284,7 @@ export function direDeWhatsApp(
   now: Date,
 ): DireDUneBoite & { sert: boolean } {
   const sert = boite.activites.some((a) => a.id === activityId);
+  if (aReconnecter(boite)) return { sert, ...direDeLaPanne(boite, now) };
   const autres = lesAutres(boite, activityId);
   if (!sert) {
     return autres.length > 0
@@ -420,3 +421,64 @@ export function retraitDeLaBoite(courte: string) {
     fait: `${courte} est retirée.`,
   } as const;
 }
+
+// ── WhatsApp, sa feuille (M45.6, planche `A-WhatsApp`) ───────────────────────
+
+/** Les mots de la feuille de WhatsApp. */
+export const FEUILLE_DE_WHATSAPP = {
+  titre: "WhatsApp",
+  sertA: "Il sert à",
+  /** Ce qu'un interrupteur fait, dit par Relvo sous la liste. */
+  regle:
+    "Un seul WhatsApp par compte. Débranché d’une activité, il n’y range plus rien.",
+  retirer: "Retirer WhatsApp",
+  reconnecter: "Reconnecter WhatsApp",
+  /** Sans WhatsApp relié : la ligne qui le relie, depuis la fiche d'une activité. */
+  relier: "Relier WhatsApp",
+} as const;
+
+/** Ce que fait l'interrupteur de la ligne, dit à un lecteur d'écran. */
+export const motDeLInterrupteur = (activite: string) =>
+  `WhatsApp sert ${aLActivite(activite)}`;
+
+/**
+ * L'état de WhatsApp, en tête de sa feuille : « Connecté », son numéro et
+ * quand il a reçu son dernier message ; à reconnecter, depuis quand il se tait.
+ */
+export function etatDeWhatsApp(
+  boite: Pick<BoiteDeFiche, "dernierMessage" | "statut"> & {
+    numero: string | null;
+  },
+  now: Date,
+): EtatDeBoite {
+  if (aReconnecter(boite)) {
+    const depuis = depuisLeDernierMessage(boite.dernierMessage, now);
+    const cause = "Je ne peux plus lire vos messages WhatsApp.";
+    return {
+      ton: "alerte",
+      titre: MOT_A_RECONNECTER,
+      phrase: depuis ? `${cause} Je n’ai rien reçu depuis ${depuis}.` : cause,
+    };
+  }
+  const quand = quandLeDernierMessage(boite.dernierMessage, now);
+  const morceaux = [boite.numero, quand ? `dernier message ${quand}` : null]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    ton: "ok",
+    titre: "Connecté",
+    phrase: morceaux
+      ? morceaux.charAt(0).toUpperCase() + morceaux.slice(1)
+      : null,
+  };
+}
+
+/** Retirer WhatsApp : ce que la confirmation dit. */
+export const RETRAIT_DE_WHATSAPP = {
+  question: "Retirer WhatsApp ?",
+  phrase:
+    "Les messages et les pièces reçus par WhatsApp seront effacés de Relvo, et il sera déconnecté. Cela ne se défait pas.",
+  confirmer: "Retirer WhatsApp",
+  garder: "Annuler",
+  fait: "WhatsApp est retiré.",
+} as const;

@@ -198,6 +198,13 @@ Dans sa feuille, le point de l'état passe à l'ambre, Relvo dit qui ne le laiss
 depuis quand il n'a rien reçu, et **un bouton plein** rouvre la boîte chez son fournisseur —
 « Reconnecter avec Google » pour une boîte du relais. Le retour ramène à la fiche.
 
+**WhatsApp porte un interrupteur par activité.** Sur sa ligne, celui de l'activité qu'on
+regarde ; le reste de la ligne ouvre sa feuille — son état (« Connecté », son numéro, son
+dernier message), « Il sert à » et **tous** ses interrupteurs, la règle dans la voix de Relvo,
+« Retirer WhatsApp » en pied. Un interrupteur **agit tout de suite** : il n'y a pas de bouton
+pour enregistrer, et il bouge sous le doigt sans attendre. Tant que WhatsApp n'est pas relié,
+« Relier WhatsApp » tient sa place en pointillé, sous l'ajout d'une boîte.
+
 **Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
 « À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —
 « Aucune messagerie », ce que cela empêche dans la voix de Relvo, et le geste qui y remédie en

@@ -190,6 +190,9 @@ describe("la fiche d'une activité (M45.3)", () => {
     ]);
     // WhatsApp est unique : la fiche le montre même s'il ne la sert pas.
     expect(fiche.whatsapp?.id).toBe(whatsapp.id);
+    // Son numéro se dit lisible ; une boîte e-mail n'en a pas.
+    expect(fiche.whatsapp?.numero).toBe("+33 6 00 00 00 00");
+    expect(fiche.boites.every((b) => b.numero === null)).toBe(true);
     expect(sertLActivite(fiche.whatsapp!, comptoir.id)).toBe(false);
     expect(sertLActivite(fiche.whatsapp!, coaching.id)).toBe(true);
     expect(fiche.dossiers).toEqual([

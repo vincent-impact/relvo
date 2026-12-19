@@ -18,14 +18,18 @@ import {
   direDeWhatsApp,
   estDepliee,
   etatDeLaBoite,
+  etatDeWhatsApp,
   FEUILLE_DE_BOITE,
+  FEUILLE_DE_WHATSAPP,
   ficheDeLActivite,
   MOT_A_RELIER,
   motDeLaReconnexion,
+  motDeLInterrupteur,
   motDuPli,
   nomsDesActivites,
   ongletDemande,
   ongletsDeLActivite,
+  RETRAIT_DE_WHATSAPP,
   retraitDeLaBoite,
   SANS_MESSAGERIE,
   sansMessagerie,
@@ -439,7 +443,7 @@ describe("la feuille d'une boîte (M45.4)", () => {
     expect(feuille).toMatch(/<FeuilleDeConfirmation/);
     expect(feuille).toMatch(/ton="efface"/);
     // Le retrait est celui de toujours : la ligne part, la file efface les fichiers.
-    expect(feuille).toMatch(/deleteChannelAction\(b\.id\)/);
+    expect(feuille).toMatch(/deleteChannelAction\(channelId\)/);
   });
 });
 
@@ -504,5 +508,112 @@ describe("une boîte à reconnecter (M45.5)", () => {
     // Ce qui arrive du navigateur se vérifie.
     expect(action).toMatch(/estUnRetour\(depuis\) \? depuis : "canaux"/);
     expect(action).toMatch(/urlsDeConnexion\(retour\)/);
+  });
+});
+
+// WhatsApp (M45.6, planche `A-WhatsApp`) : un interrupteur par activité.
+describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
+  const now = new Date("2026-12-19T10:00:00+01:00");
+
+  it("sa ligne porte l'interrupteur de l'activité qu'on regarde, et ouvre sa feuille", () => {
+    expect(motDeLInterrupteur("Le Comptoir des Arènes")).toBe(
+      "WhatsApp sert au Comptoir des Arènes",
+    );
+    const liste = lire("src/components/activites/messageries.tsx");
+    expect(liste).toMatch(/<Switch[^>]*\s+aria-label=\{motDeLInterrupteur/);
+    expect(liste).toMatch(/checked=\{dW\.sert\}/);
+    expect(liste).toMatch(/<FeuilleWhatsApp/);
+  });
+
+  it("un interrupteur agit tout de suite : branché il y range, débranché il n'y range plus rien", () => {
+    expect(FEUILLE_DE_WHATSAPP.sertA).toBe("Il sert à");
+    expect(FEUILLE_DE_WHATSAPP.regle).toBe(
+      "Un seul WhatsApp par compte. Débranché d’une activité, il n’y range plus rien.",
+    );
+    const feuille = lire("src/components/activites/feuille-whatsapp.tsx");
+    // Les interrupteurs sont ceux d'une boîte, écrits une fois ; aucun « Enregistrer ».
+    expect(feuille).toMatch(/<InterrupteursDActivites/);
+    expect(feuille).not.toMatch(/FEUILLE_DE_BOITE\.enregistrer/);
+    expect(feuille).toMatch(/useOptimistic/);
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /serveActivity\(db, \{ channelId, activityId, sert \}\)/,
+    );
+  });
+
+  it("sa feuille dit son état : connecté, son numéro, son dernier message", () => {
+    expect(
+      etatDeWhatsApp(
+        {
+          statut: "connected",
+          numero: "+33 6 12 34 56 78",
+          dernierMessage: new Date("2026-12-19T09:12:00+01:00"),
+        },
+        now,
+      ),
+    ).toEqual({
+      ton: "ok",
+      titre: "Connecté",
+      phrase: "+33 6 12 34 56 78 · dernier message à 9 h 12",
+    });
+    expect(
+      etatDeWhatsApp(
+        { statut: "connected", numero: null, dernierMessage: null },
+        now,
+      ).phrase,
+    ).toBeNull();
+    // À reconnecter, il le dit comme une boîte — dans sa ligne aussi.
+    expect(
+      etatDeWhatsApp(
+        {
+          statut: "error",
+          numero: null,
+          dernierMessage: new Date("2026-12-18T18:00:00+01:00"),
+        },
+        now,
+      ),
+    ).toEqual({
+      ton: "alerte",
+      titre: "À reconnecter",
+      phrase:
+        "Je ne peux plus lire vos messages WhatsApp. Je n’ai rien reçu depuis hier.",
+    });
+    expect(
+      direDeWhatsApp(
+        {
+          courte: "WhatsApp",
+          activites: [{ id: "c", name: "Le Comptoir" }],
+          dernierMessage: new Date("2026-12-18T18:00:00+01:00"),
+          enLecture: false,
+          statut: "error",
+          provider: "unipile",
+        },
+        "c",
+        now,
+      ),
+    ).toEqual({
+      sert: true,
+      dire: "plus rien depuis hier",
+      alerte: false,
+      aReconnecter: true,
+    });
+  });
+
+  it("se retire comme une boîte, confirmé en rouge ; et se relie depuis une fiche, qu'il sert alors", () => {
+    expect(RETRAIT_DE_WHATSAPP).toMatchObject({
+      question: "Retirer WhatsApp ?",
+      confirmer: "Retirer WhatsApp",
+      garder: "Annuler",
+    });
+    expect(RETRAIT_DE_WHATSAPP.phrase).toContain("Cela ne se défait pas.");
+    const feuille = lire("src/components/activites/feuille-whatsapp.tsx");
+    expect(feuille).toMatch(/ton="efface"/);
+    // Reconnecter et retirer : les gestes d'une boîte, écrits une fois.
+    expect(feuille).toMatch(/useGestesDeBoite\(activityId\)/);
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /connectWhatsAppChannelAction\(retourVersLActivite\(activityId\)\)/,
+    );
+    expect(lire("src/server/actions/whatsapp.ts")).toMatch(
+      /setChannelActivities\(db, \{\s+channelId: prepare\.channel\.id,\s+activityIds: \[activite\],/,
+    );
   });
 });

@@ -1,10 +1,15 @@
 "use server";
 
-import { type ActionResult, setChannelActivities } from "@relvo/db";
+import {
+  type ActionResult,
+  serveActivity,
+  setChannelActivities,
+} from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { reconnectChannelAction } from "@/server/actions/channels";
 import { connectEmailChannelAction } from "@/server/actions/email";
+import { connectWhatsAppChannelAction } from "@/server/actions/whatsapp";
 import { retourVersLActivite } from "@/server/courrier/retour";
 
 // Server Actions de l'ESPACE DE CONSTRUCTION (M45) — ce qu'on fait depuis la
@@ -53,4 +58,32 @@ export async function reconnecterUneBoiteAction(
   activityId: string,
 ): Promise<ActionResult<{ url: string }>> {
   return reconnectChannelAction(channelId, retourVersLActivite(activityId));
+}
+
+/**
+ * L'INTERRUPTEUR D'UNE ACTIVITÉ SUR WHATSAPP (M45.6) — sur sa ligne, dans la
+ * fiche d'une activité, et dans sa feuille : branché, il y range ; débranché,
+ * il n'y range plus rien, et ce qui y est reste (`serveActivity`, journalisé).
+ */
+export async function brancherWhatsAppAction(
+  channelId: string,
+  activityId: string,
+  sert: boolean,
+): Promise<ActionResult<{ id: string; name: string }[]>> {
+  const r = await domainAction((db) =>
+    serveActivity(db, { channelId, activityId, sert }),
+  );
+  if (r.ok) relireLesActivites();
+  return r;
+}
+
+/**
+ * RELIE WHATSAPP depuis la fiche d'une activité (M45.6) : l'écran du code à
+ * scanner s'ouvre chez l'agrégateur, WhatsApp sert cette activité, et le
+ * retour ramène à la fiche.
+ */
+export async function relierWhatsAppAction(
+  activityId: string,
+): Promise<ActionResult<{ url: string }>> {
+  return connectWhatsAppChannelAction(retourVersLActivite(activityId));
 }
