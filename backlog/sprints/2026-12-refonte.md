@@ -89,8 +89,6 @@ Dans l'ordre où cela bloque :
 | Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
 | La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
 | « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
-| La durée de conservation de l'historique des échanges | M43.3 | — |
-| La fiche d'un contact | M44.7 | — |
 | La migration d'une boîte vers le relais Google, à dessiner | M45.10 | — |
 | Les captures : le lien masqué chez Google, l'adresse floutée, WhatsApp | M46.12 | M46.5, M46.7 |
 | Les définitions du Bilan ; le Bilan d'un compte neuf | M47.1, M47.9 | tout M47, M38.10 |

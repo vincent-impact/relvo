@@ -3107,6 +3107,18 @@ montrait et que le nettoyage a effacé depuis s'y lit comme « effacé », sans 
 l'appareil, comme sur la planche `R-Historique`. Écarté : une conservation d'un an ou de trente
 jours ; l'effacement d'un échange à la fois ou de tout l'historique. Épique : M43 (M43.3).
 
+### La fiche d'un contact mène à sa conversation et à ses sujets en cours
+
+**`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M44 (la cinquième des sept
+décisions que l'étude attendait). La fiche d'un contact était « purement informative » — ses
+coordonnées et le mot de Relvo, ni conversation ni sujet (la règle est écrite en tête de
+`contacts/[id]/page.tsx`). **Elle suit la planche `M-Contact`** : une ligne ouvre sa
+conversation, et ses sujets en cours s'y listent, chacun ouvrant sa fiche. Elle ne montre
+aucun message et l'on n'y répond pas : l'écran de conversation reste la seule surface
+d'affichage et de réponse (invariant n° 11), et l'actualité reste sur la conversation, jamais
+sur la fiche. Écarté : la conversation sans les sujets ; rien de plus qu'aujourd'hui.
+Épique : M44 (M44.7).
+
 ### L'échange avec Relvo : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M43 (« Tes choix me
@@ -3358,7 +3370,9 @@ construit autour. Rien ne se devine.
    d'activité est **tranchée le 2026-12-17** : celle de la planche `B-Activite-2`.
 4. **Les définitions du Bilan** (M47.1) : ce que compte chaque mesure, l'étoile, les seuils des
    quatre verdicts.
-5. **La fiche d'un contact** (M44.7) : ce qu'elle montre de sa conversation et de ses sujets.
+5. **La fiche d'un contact** (M44.7) : ce qu'elle montre de sa conversation et de ses sujets —
+   **tranché le 2026-12-19** : comme la planche, une ligne vers sa conversation et ses sujets
+   en cours.
 6. **Ce que recouvrent « recherche améliorée » et « messages mieux compris »** (M49.4, M49.5),
    annoncés par le parcours de mise à jour.
 7. **Les captures** (M46.12) : le lien que Google masque peut-être, l'adresse floutée, les trois
@@ -3402,8 +3416,9 @@ l'épique qu'il touche, sous « Écarts relevés à l'enregistrement ».
   (M49.1) ne l'est pas** — la lecture recopie toujours le résumé dans « où on en est ».
   **Tranché par le dirigeant le 2026-12-17** : il ne se corrige pas à part, la refonte simplifie
   le résumé (M40.2).
-- **La règle « purement informative »** d'une fiche contact, que l'étude cite dans le code, ne
-  s'y trouve pas (M44.7).
+- **La règle « purement informative »** d'une fiche contact, que l'étude cite dans le code
+  (M44.7) : relevée absente à l'enregistrement, **elle s'y trouve** — en capitales, en tête de
+  `contacts/[id]/page.tsx` (relu le 2026-12-19).
 - **Le vocabulaire** vit dans `01` §13, que l'étude ne cite pas : il interdit aujourd'hui
   « Corbeille » et « Supprimer » (M35.7). L'invariant n° 7 se contredit déjà avec `04` §11.
 - **Des invariants bougent sans être cités** : le n° 18 (les connaissances), le n° 24 (les

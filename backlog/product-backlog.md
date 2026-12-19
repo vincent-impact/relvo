@@ -55,7 +55,7 @@ travail a eu lieu — M16 en est l'exemple.
 | **[M41 — Conversations](epics/M41-conversations.md)**                     | ⬜ enregistrée le 2026-12-17 — ajuste M32.1 et M32.2 ; **construite sur la branche**, choix validés le 2026-12-18 | M42                             |
 | **[M42 — La page d'une conversation, redessinée](epics/M42-page-d-une-conversation.md)** | ⬜ enregistrée le 2026-12-17 — ajuste M32 ; **construite sur la branche**, choix validés le 2026-12-18 | —                               |
 | **[M43 — L'échange avec Relvo : le portail et l'historique](epics/M43-echange-le-portail.md)** | ⬜ enregistrée le 2026-12-17 — étend M10 ; **construite sur la branche**, choix validés le 2026-12-19 | M46                             |
-| **[M44 — Paramètres, Assistant, Contacts](epics/M44-parametres-assistant-contacts.md)** | ⬜ enregistrée le 2026-12-17 — M44.7 à trancher         | M45                             |
+| **[M44 — Paramètres, Assistant, Contacts](epics/M44-parametres-assistant-contacts.md)** | ⬜ enregistrée le 2026-12-17 — M44.7 tranché le 2026-12-19 ; en cours sur la branche | M45                             |
 | **[M45 — Activités, l'espace de construction](epics/M45-activites-espace-de-construction.md)** | ⬜ enregistrée le 2026-12-17 — M45.10 à dessiner | M46                             |
 | **[M46 — Les parcours](epics/M46-parcours.md)**                           | ⬜ enregistrée le 2026-12-17 — reprend M13.2, M13.6 et M19.9 ; M46.12 à trancher | la mise en service              |
 | **[M47 — Le Bilan](epics/M47-bilan.md)**                                  | ⬜ enregistrée le 2026-12-17 — reprend M26 ; **M47.1 à trancher avant tout chiffre** | —                               |
@@ -146,7 +146,7 @@ M35 ─→ M48
 
 **M36 est le verrou** : toute page montre la couleur d'une activité. Ce qui reste à trancher
 bloque un item, jamais la refonte (`ecarts`, « La refonte : ce qui reste à trancher avant de
-construire ») — dans l'ordre où cela bloque : M36.12, M47.1, M44.7, M49.4 et M49.5, M46.12. L'étude est dans [`etudes/refonte/`](etudes/refonte/README.md). M12.13, M8.7,
+construire ») — dans l'ordre où cela bloque : M36.12, M47.1, M49.4 et M49.5, M46.12. L'étude est dans [`etudes/refonte/`](etudes/refonte/README.md). M12.13, M8.7,
 M14, M17 et M20 gardent leur place : ils ne dépendent pas de la refonte.
 
 **La quatrième vague de la recette passe en premier** (décision du 2026-11-11, `ecarts`, « Un
