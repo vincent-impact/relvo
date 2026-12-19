@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LigneDeDossier } from "@/components/activites/arbre";
+import { DossiersDeFiche } from "@/components/activites/dossiers-de-fiche";
 import type { BoiteMontree } from "@/components/activites/feuille-de-boite";
 import { Messageries } from "@/components/activites/messageries";
 import { RetourDeFiche } from "@/components/subject/fiche-entete";
@@ -11,11 +11,9 @@ import { couleurActivite } from "@/lib/activites";
 import {
   ACTIVITES,
   ficheDeLActivite,
-  MOT_DES_DOSSIERS,
   MOT_DES_INSTRUCTIONS,
   type OngletDActivite,
   ongletsDeLActivite,
-  sujetsDuDossier,
 } from "@/lib/construction";
 import type { InstructionData } from "@/lib/instructions";
 
@@ -58,6 +56,7 @@ export function FicheDActivite({
     name: string;
     icon: string | null;
     enCours: number;
+    sujets: number;
   }[];
   instructions: InstructionData[];
   peutRelierUneBoite: boolean;
@@ -134,23 +133,12 @@ export function FicheDActivite({
             maintenant={maintenant}
           />
         ) : onglet === "dossiers" ? (
-          <>
-            <p className="px-1 pb-1.5 text-[13px] leading-[19px] text-secondaire">
-              {MOT_DES_DOSSIERS}
-            </p>
-            <div className="flex flex-col gap-1.5">
-              {dossiers.map((d) => (
-                <LigneDeDossier
-                  key={d.id}
-                  href={sujetsDuDossier(activite.id, d.id)}
-                  nom={d.name}
-                  icone={d.icon}
-                  couleur={couleur}
-                  enCours={d.enCours}
-                />
-              ))}
-            </div>
-          </>
+          <DossiersDeFiche
+            activityId={activite.id}
+            couleur={couleur}
+            dossiers={dossiers}
+            activites={activites}
+          />
         ) : (
           <Instructions
             ajoutEnFin

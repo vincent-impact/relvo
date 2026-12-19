@@ -93,6 +93,8 @@ export const Buildings = plein(P.Buildings, "Buildings");
 export const LinkSimple = plein(P.LinkSimple, "LinkSimple");
 export const ArrowsMerge = plein(P.ArrowsMerge, "ArrowsMerge");
 export const DotsThree = plein(P.DotsThreeOutline, "DotsThree");
+/** La poignée d'une ligne qui se déplace : six points. */
+export const DotsSixVertical = plein(P.DotsSixVertical, "DotsSixVertical");
 export const MinusCircle = plein(P.MinusCircle, "MinusCircle");
 
 // La fiche, les tâches, les marqueurs

@@ -128,6 +128,8 @@ export const MOT_DES_MESSAGERIES =
   "Ce qui arrive ici est rangé dans cette activité.";
 export const MOT_DES_DOSSIERS =
   "Des dossiers pour ranger les sujets de cette activité.";
+/** Avec plusieurs activités, un dossier peut passer de l'une à l'autre. */
+export const MOT_DU_DEPLACEMENT = "Maintenez une ligne pour la déplacer.";
 export const MOT_DES_INSTRUCTIONS =
   "Ce que Relvo doit savoir ou faire pour cette activité. Les instructions qui valent partout sont chez Relvo.";
 
@@ -482,3 +484,67 @@ export const RETRAIT_DE_WHATSAPP = {
   garder: "Annuler",
   fait: "WhatsApp est retiré.",
 } as const;
+
+// ── Les dossiers : en créer, les changer d'activité (M45.7, planches `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser`) ──
+
+/** Les mots de la feuille « Nouveau dossier ». */
+export const NOUVEAU_DOSSIER = {
+  geste: "Ajouter un dossier",
+  titre: "Nouveau dossier",
+  nom: "Nom du dossier",
+  activite: "Activité",
+  icone: "Icône",
+  bouton: "Créer le dossier",
+  fait: "Dossier créé",
+} as const;
+
+/** Un nom de dossier tient en une ligne. */
+export const NOM_DE_DOSSIER_MAX = 80;
+
+/**
+ * Ce qui part à la création, ou rien tant qu'il manque un nom ou une
+ * activité. La couleur n'est pas un choix : c'est celle de l'activité.
+ */
+export function nouveauDossier(saisie: {
+  nom: string;
+  activityId: string | null;
+  icone: string | null;
+}): { activityId: string; name: string; icon: string | null } | null {
+  const name = saisie.nom.trim();
+  if (!name || name.length > NOM_DE_DOSSIER_MAX || !saisie.activityId) {
+    return null;
+  }
+  return { activityId: saisie.activityId, name, icon: saisie.icone };
+}
+
+/** Les mots de la feuille « Changer d'activité ». */
+export const CHANGER_D_ACTIVITE = {
+  titre: "Changer d’activité",
+  bouton: "Déplacer le dossier",
+} as const;
+
+/**
+ * Ce que le déplacement emporte, dit après le nom du dossier : « prend la
+ * couleur de sa nouvelle activité. Ses 3 sujets le suivent. »
+ */
+export function suiteDuDeplacement(sujets: number): string {
+  const couleur = "prend la couleur de sa nouvelle activité.";
+  if (sujets <= 0) return couleur;
+  return sujets === 1
+    ? `${couleur} Son sujet le suit.`
+    : `${couleur} Ses ${sujets} sujets le suivent.`;
+}
+
+/** La poignée d'un dossier, dite à un lecteur d'écran. */
+export const motDeLaPoignee = (nom: string) => `Changer ${nom} d’activité`;
+
+/** La consigne, pendant qu'on tient un dossier (planche `A-Glisser`). */
+export function consigneDuDossier(activite: string | null): string {
+  return activite
+    ? `Relâchez pour passer dans ${activite}`
+    : "Glissez-le sur une autre activité";
+}
+
+/** Le bandeau, une fois le dossier passé : il annule. */
+export const bandeauDuDeplacement = (activite: string) =>
+  `Passé dans ${activite}`;

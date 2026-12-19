@@ -55,19 +55,19 @@ const COLOR_BY_KEY: Record<string, string> = Object.fromEntries(
 );
 
 // ── Jeu d'icônes curé (12) — clés stockées en base ───────────────────────────
-export const FOLDER_ICONS: { key: string; icon: Picto }[] = [
-  { key: "boxes", icon: Package },
-  { key: "users", icon: Users },
-  { key: "scale", icon: Scales },
-  { key: "gavel", icon: Gavel },
-  { key: "snowflake", icon: Snowflake },
-  { key: "building", icon: Buildings },
-  { key: "megaphone", icon: Megaphone },
-  { key: "truck", icon: Truck },
-  { key: "utensils", icon: ForkKnife },
-  { key: "banknote", icon: Money },
-  { key: "wrench", icon: Wrench },
-  { key: "calendar", icon: CalendarDots },
+export const FOLDER_ICONS: { key: string; icon: Picto; nom: string }[] = [
+  { key: "boxes", icon: Package, nom: "Colis" },
+  { key: "users", icon: Users, nom: "Personnes" },
+  { key: "scale", icon: Scales, nom: "Balance" },
+  { key: "gavel", icon: Gavel, nom: "Marteau" },
+  { key: "snowflake", icon: Snowflake, nom: "Flocon" },
+  { key: "building", icon: Buildings, nom: "Immeubles" },
+  { key: "megaphone", icon: Megaphone, nom: "Mégaphone" },
+  { key: "truck", icon: Truck, nom: "Camion" },
+  { key: "utensils", icon: ForkKnife, nom: "Couverts" },
+  { key: "banknote", icon: Money, nom: "Billet" },
+  { key: "wrench", icon: Wrench, nom: "Clé" },
+  { key: "calendar", icon: CalendarDots, nom: "Calendrier" },
 ];
 const ICON_BY_KEY: Record<string, Picto> = Object.fromEntries(
   FOLDER_ICONS.map((i) => [i.key, i.icon]),

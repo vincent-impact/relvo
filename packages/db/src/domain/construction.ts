@@ -21,6 +21,28 @@ import { listActivityInstructions } from "./knowledge";
 // Une boîte JAMAIS CONNECTÉE n'en est pas une (`isNeverConnected`) : elle ne
 // compte ni ici ni sur la page Paramètres.
 
+/** Un dossier, tel que l'espace de construction le montre. */
+export type DossierAConstruire = {
+  id: string;
+  name: string;
+  icon: string | null;
+  /** Ses sujets en cours : ce que sa ligne compte. */
+  enCours: number;
+  /** TOUS ses sujets, terminés compris : ce qui le suit quand il change d'activité. */
+  sujets: number;
+};
+
+/** Tous les sujets de chaque dossier, quel que soit leur état. */
+async function sujetsParDossier(db: TenantDb | Tx) {
+  const groupes = await db.subject.groupBy({
+    by: ["folderId"],
+    where: { folderId: { not: null } },
+    _count: { _all: true },
+  });
+  return (folderId: string) =>
+    groupes.find((g) => g.folderId === folderId)?._count._all ?? 0;
+}
+
 export type ActiviteAConstruire = {
   id: string;
   name: string;
@@ -31,20 +53,16 @@ export type ActiviteAConstruire = {
   /** WhatsApp la sert. */
   whatsapp: boolean;
   /** Ses dossiers, par nom, avec leurs sujets en cours. */
-  dossiers: {
-    id: string;
-    name: string;
-    icon: string | null;
-    enCours: number;
-  }[];
+  dossiers: DossierAConstruire[];
 };
 
 /** Les activités du compte, dans leur ordre, avec leurs messageries et leurs dossiers. */
 export async function arbreDesActivites(
   db: TenantDb | Tx,
 ): Promise<ActiviteAConstruire[]> {
-  const [arbre, canaux] = await Promise.all([
+  const [arbre, sujets, canaux] = await Promise.all([
     listActivityTree(db),
+    sujetsParDossier(db),
     db.channel.findMany({
       orderBy: { createdAt: "asc" },
       select: {
@@ -75,6 +93,7 @@ export async function arbreDesActivites(
         name: d.name,
         icon: d.icon,
         enCours: d.enCours,
+        sujets: sujets(d.id),
       })),
     };
   });
@@ -120,12 +139,7 @@ export type ActiviteOuverte = {
   boites: BoiteAConstruire[];
   /** Le WhatsApp du compte, qu'il serve cette activité ou non ; `null` s'il n'est pas relié. */
   whatsapp: BoiteAConstruire | null;
-  dossiers: {
-    id: string;
-    name: string;
-    icon: string | null;
-    enCours: number;
-  }[];
+  dossiers: DossierAConstruire[];
   instructions: Awaited<ReturnType<typeof listActivityInstructions>>;
   /** Toutes les activités du compte, dans leur ordre — celle-ci comprise. */
   activites: ActiviteCourte[];
@@ -152,33 +166,35 @@ export async function ouvrirLActivite(
   if (!z.uuid().safeParse(id).success) return null;
   const activite = await db.activity.findFirst({ where: { id } });
   if (!activite) return null;
-  const [activites, arbre, canaux, derniers, instructions] = await Promise.all([
-    listActivities(db),
-    listActivityTree(db),
-    db.channel.findMany({
-      orderBy: { createdAt: "asc" },
-      select: {
-        id: true,
-        type: true,
-        identifier: true,
-        config: {
-          select: { provider: true, status: true, externalAccountId: true },
+  const [activites, arbre, sujets, canaux, derniers, instructions] =
+    await Promise.all([
+      listActivities(db),
+      listActivityTree(db),
+      sujetsParDossier(db),
+      db.channel.findMany({
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          type: true,
+          identifier: true,
+          config: {
+            select: { provider: true, status: true, externalAccountId: true },
+          },
+          activities: { select: { activityId: true } },
+          catchups: {
+            orderBy: { requestedAt: "desc" },
+            take: 1,
+            select: { status: true },
+          },
         },
-        activities: { select: { activityId: true } },
-        catchups: {
-          orderBy: { requestedAt: "desc" },
-          take: 1,
-          select: { status: true },
-        },
-      },
-    }),
-    db.message.groupBy({
-      by: ["channelId"],
-      where: { direction: MessageDirection.incoming },
-      _max: { receivedAt: true },
-    }),
-    listActivityInstructions(db, id),
-  ]);
+      }),
+      db.message.groupBy({
+        by: ["channelId"],
+        where: { direction: MessageDirection.incoming },
+        _max: { receivedAt: true },
+      }),
+      listActivityInstructions(db, id),
+    ]);
   const courtes: ActiviteCourte[] = activites.map((a) => ({
     id: a.id,
     name: a.name,
@@ -225,6 +241,7 @@ export async function ouvrirLActivite(
       name: d.name,
       icon: d.icon,
       enCours: d.enCours,
+      sujets: sujets(d.id),
     })),
     instructions,
     activites: courtes,

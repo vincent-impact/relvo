@@ -3,10 +3,13 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { LigneDeDossier } from "@/components/activites/arbre";
+import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
   ACTIVITES,
+  bandeauDuDeplacement,
+  CHANGER_D_ACTIVITE,
+  consigneDuDossier,
   aChangeDActivites,
   aLActivite,
   aReconnecter,
@@ -23,19 +26,25 @@ import {
   FEUILLE_DE_WHATSAPP,
   ficheDeLActivite,
   MOT_A_RELIER,
+  MOT_DU_DEPLACEMENT,
+  motDeLaPoignee,
   motDeLaReconnexion,
   motDeLInterrupteur,
   motDuPli,
   nomsDesActivites,
+  NOUVEAU_DOSSIER,
+  nouveauDossier,
   ongletDemande,
   ongletsDeLActivite,
   RETRAIT_DE_WHATSAPP,
   retraitDeLaBoite,
   SANS_MESSAGERIE,
   sansMessagerie,
+  suiteDuDeplacement,
   sujetsDuDossier,
   titreDuSertA,
 } from "@/lib/construction";
+import { FOLDER_ICONS } from "@/lib/folders";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) : ce que la page Activités
 // dit et où elle mène.
@@ -614,6 +623,137 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
     );
     expect(lire("src/server/actions/whatsapp.ts")).toMatch(
       /setChannelActivities\(db, \{\s+channelId: prepare\.channel\.id,\s+activityIds: \[activite\],/,
+    );
+  });
+});
+
+// Créer un dossier, le changer d'activité (M45.7, planches `A-Creer-Dossier`,
+// `A-Deplacer`, `A-Glisser`, `A-Fiche-Dossiers`).
+describe("les dossiers se construisent ici (M45.7)", () => {
+  it("un nouveau dossier a un nom, une activité, une icône — pas de couleur", () => {
+    expect(NOUVEAU_DOSSIER).toMatchObject({
+      geste: "Ajouter un dossier",
+      titre: "Nouveau dossier",
+      bouton: "Créer le dossier",
+    });
+    expect(
+      nouveauDossier({ nom: "  Livraisons ", activityId: "c", icone: "truck" }),
+    ).toEqual({ activityId: "c", name: "Livraisons", icon: "truck" });
+    // Une icône n'est pas obligée ; un nom et une activité, si.
+    expect(
+      nouveauDossier({ nom: "Livraisons", activityId: "c", icone: null }),
+    ).toEqual({ activityId: "c", name: "Livraisons", icon: null });
+    expect(
+      nouveauDossier({ nom: "  ", activityId: "c", icone: null }),
+    ).toBeNull();
+    expect(
+      nouveauDossier({ nom: "Livraisons", activityId: null, icone: null }),
+    ).toBeNull();
+    expect(
+      nouveauDossier({ nom: "x".repeat(81), activityId: "c", icone: null }),
+    ).toBeNull();
+    // Douze icônes, chacune avec le nom qu'un lecteur d'écran en dit.
+    expect(FOLDER_ICONS).toHaveLength(12);
+    expect(FOLDER_ICONS.every((i) => i.nom.length > 0)).toBe(true);
+    const feuille = lire("src/components/activites/dossiers.tsx");
+    expect(feuille).toMatch(/aria-label=\{i\.nom\}/);
+    // L'activité se choisit par la ligne de choix commune, jamais un rond de plus.
+    expect(feuille).toMatch(/<LigneDeChoix/);
+    expect(feuille).not.toMatch(/autoFocus/);
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /createFolderInActivity\(db, input\)/,
+    );
+  });
+
+  it("« Ajouter un dossier » suit les dossiers, dans l'arbre et sur la fiche", () => {
+    expect(lire("src/components/activites/arbre.tsx")).toMatch(
+      /\{NOUVEAU_DOSSIER\.geste\}/,
+    );
+    expect(lire("src/components/activites/dossiers-de-fiche.tsx")).toMatch(
+      /<LigneAjouter[\s\S]{0,80}\{NOUVEAU_DOSSIER\.geste\}/,
+    );
+  });
+
+  it("changer d'activité dit ce que cela emporte", () => {
+    expect(CHANGER_D_ACTIVITE).toEqual({
+      titre: "Changer d’activité",
+      bouton: "Déplacer le dossier",
+    });
+    expect(suiteDuDeplacement(3)).toBe(
+      "prend la couleur de sa nouvelle activité. Ses 3 sujets le suivent.",
+    );
+    expect(suiteDuDeplacement(1)).toBe(
+      "prend la couleur de sa nouvelle activité. Son sujet le suit.",
+    );
+    expect(suiteDuDeplacement(0)).toBe(
+      "prend la couleur de sa nouvelle activité.",
+    );
+    expect(bandeauDuDeplacement("VM Coaching")).toBe("Passé dans VM Coaching");
+    const feuilles = lire("src/components/activites/dossiers.tsx");
+    // Le même geste depuis la feuille et depuis le glisser, et il s'annule.
+    expect(feuilles).toMatch(/export function useDeplacement/);
+    expect(feuilles).toMatch(
+      /changerDActiviteAction\(dossier\.id, dossier\.activityId\)/,
+    );
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /moveFolderToActivity\(db, folderId, activityId\)/,
+    );
+  });
+
+  it("un dossier porte une poignée dès qu'il a où aller, et se glisse dans l'arbre", () => {
+    expect(motDeLaPoignee("Fournisseurs")).toBe(
+      "Changer Fournisseurs d’activité",
+    );
+    expect(MOT_DU_DEPLACEMENT).toBe("Maintenez une ligne pour la déplacer.");
+    const avec = renderToStaticMarkup(
+      createElement(LigneDeDossier, {
+        href: "/fil?activite=c&dossier=d",
+        nom: "Fournisseurs",
+        icone: "boxes",
+        couleur: "#0f9f8f",
+        enCours: 3,
+        poignee: { mot: motDeLaPoignee("Fournisseurs"), onToucher: () => {} },
+      }),
+    );
+    expect(avec).toContain('aria-label="Changer Fournisseurs d’activité"');
+    // La poignée est à côté du lien, jamais dedans.
+    expect(avec).toMatch(/<\/a><button/);
+    const sans = renderToStaticMarkup(
+      createElement(LigneDeDossier, {
+        href: "/fil",
+        nom: "Clients",
+        icone: null,
+        couleur: "#0f9f8f",
+        enCours: 0,
+      }),
+    );
+    expect(sans).not.toContain("<button");
+    const arbre = lire("src/components/activites/arbre.tsx");
+    // Avec une seule activité, rien ne se déplace : ni poignée, ni glisser.
+    expect(arbre).toMatch(/const plusieurs = activites\.length > 1/);
+    expect(arbre).toMatch(/plusieurs \? \(\s+<DossierGlissable/);
+    // Une activité ne reçoit que le dossier d'une AUTRE.
+    expect(arbre).toMatch(
+      /recoit=\{pris != null && pris\.activityId !== a\.id\}/,
+    );
+    // Les capteurs sont ceux du glisser de l'accueil, écrits une fois.
+    expect(arbre).toMatch(/useGlisser\(/);
+  });
+
+  it("la consigne dit où ira le dossier qu'on tient", () => {
+    expect(consigneDuDossier("VM Coaching")).toBe(
+      "Relâchez pour passer dans VM Coaching",
+    );
+    expect(consigneDuDossier(null)).toBe("Glissez-le sur une autre activité");
+  });
+
+  it("sur la fiche, la ligne maintenue ouvre « Changer d'activité » — rien ne s'y glisse", () => {
+    const onglet = lire("src/components/activites/dossiers-de-fiche.tsx");
+    expect(onglet).toMatch(/useAppuiLong\(/);
+    expect(onglet).not.toMatch(/dnd-kit/);
+    // La souris n'y passe pas : un clic un peu lent n'est pas un maintien.
+    expect(lire("src/hooks/use-appui-long.ts")).toMatch(
+      /if \(e\.pointerType === "mouse"\) return;/,
     );
   });
 });

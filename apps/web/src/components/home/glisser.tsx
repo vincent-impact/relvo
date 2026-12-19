@@ -14,7 +14,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { CalendarBlank } from "@/components/shared/picto";
+import { type Picto, CalendarBlank } from "@/components/shared/picto";
 import { TaskItem } from "@/components/subject/task-item";
 import {
   type GesteDuGlisser,
@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 // défilement ne prend jamais une tâche.
 
 /** Ce qui se prend : rien ne se sélectionne, aucun menu du téléphone ne s'ouvre. */
-const PRENABLE = "select-none [-webkit-touch-callout:none]";
+export const PRENABLE = "select-none [-webkit-touch-callout:none]";
 
 /** Le geste, d'un bout à l'autre : ce qui est pris, le jour survolé, le dépôt. */
 export function useGlisser(auDepot: (id: string, vers: string) => void) {
@@ -150,14 +150,31 @@ export const sousLeDoigt: Modifier = ({
   };
 };
 
-/** La miniature qui suit le doigt : la case et l'intitulé, soulevés, un peu penchés. */
-export function Miniature({ titre }: { titre: string }) {
+/**
+ * La miniature qui suit le doigt : la case et l'intitulé, soulevés, un peu
+ * penchés. `nue` : sans case — ce qu'on tient n'est pas une tâche (un dossier,
+ * planche `A-Glisser`).
+ */
+export function Miniature({
+  titre,
+  nue = false,
+}: {
+  titre: string;
+  nue?: boolean;
+}) {
   return (
-    <div className="flex h-[46px] w-max max-w-[280px] -rotate-2 items-center gap-2.5 rounded-full bg-white pr-[18px] pl-3 shadow-souleve">
-      <span
-        aria-hidden
-        className="size-[22px] flex-none rounded-[6px] border-2 border-contour"
-      />
+    <div
+      className={cn(
+        "flex h-[46px] w-max max-w-[280px] -rotate-2 items-center gap-2.5 rounded-full bg-white pr-[18px] shadow-souleve",
+        nue ? "pl-[18px]" : "pl-3",
+      )}
+    >
+      {nue ? null : (
+        <span
+          aria-hidden
+          className="size-[22px] flex-none rounded-[6px] border-2 border-contour"
+        />
+      )}
       <span className="min-w-0 truncate text-[15px] leading-5 font-bold text-encre-feuille">
         {titre}
       </span>
@@ -202,6 +219,33 @@ export function TacheGlissable({
   );
 }
 
+/**
+ * La consigne d'un glisser : un pictogramme, et où ira ce qu'on tient si on
+ * le lâche. Écrite une fois, pour une tâche et pour un dossier.
+ */
+export function ConsigneDeGlisser({
+  picto: Icone,
+  className,
+  children,
+}: {
+  picto: Picto;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex h-11 items-center gap-2 text-[15px] font-extrabold text-relvo-texte",
+        className,
+      )}
+    >
+      <Icone aria-hidden className="size-5 flex-none" />
+      <span className="min-w-0 truncate">{children}</span>
+    </div>
+  );
+}
+
 /** La consigne : où ira la tâche si on la lâche. */
 export function Consigne({
   geste,
@@ -213,16 +257,9 @@ export function Consigne({
   className?: string;
 }) {
   return (
-    <div
-      role="status"
-      className={cn(
-        "flex h-11 items-center gap-2 text-[15px] font-extrabold text-relvo-texte",
-        className,
-      )}
-    >
-      <CalendarBlank aria-hidden className="size-5 flex-none" />
-      <span className="min-w-0 truncate">{consigneDuGlisser(geste, vers)}</span>
-    </div>
+    <ConsigneDeGlisser picto={CalendarBlank} className={className}>
+      {consigneDuGlisser(geste, vers)}
+    </ConsigneDeGlisser>
   );
 }
 

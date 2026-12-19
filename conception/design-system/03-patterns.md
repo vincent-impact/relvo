@@ -205,6 +205,22 @@ dernier message), « Il sert à » et **tous** ses interrupteurs, la règle dans
 pour enregistrer, et il bouge sous le doigt sans attendre. Tant que WhatsApp n'est pas relié,
 « Relier WhatsApp » tient sa place en pointillé, sous l'ajout d'une boîte.
 
+**Un dossier se crée et se déplace d'ici.** « Ajouter un dossier » suit les dossiers : un
+lien violet sous ceux d'une activité dépliée, la ligne en pointillé à la fin de l'onglet
+Dossiers. Il ouvre la feuille **« Nouveau dossier »** : le nom derrière la tuile de son icône,
+à la couleur de l'activité choisie ; l'activité en lignes de choix, celle d'où l'on vient déjà
+prise ; l'icône dans une grille, celle qui est prise à la couleur de l'activité. Un dossier
+n'a pas de couleur à lui.
+
+**Dès qu'il y a une autre activité, un dossier peut y passer**, et sa ligne porte une
+**poignée** — six points, à côté du lien. Dans l'arborescence, la ligne **maintenue se
+soulève** : sa place reste en pointillé, une miniature à son nom suit le doigt, une consigne
+dit où elle ira (« Relâchez pour passer dans… »), la bande survolée se cerne de violet ; lâchée
+sur une autre activité, elle y passe, et **le bandeau annule**. La poignée ouvre la même chose
+en feuille, **« Changer d'activité »** : ce que le déplacement emporte — la couleur change, ses
+sujets le suivent, comptés —, les activités en lignes de choix, « Déplacer le dossier ». Sur
+la fiche d'une activité, où il n'y a qu'elle à l'écran, la ligne maintenue ouvre cette feuille.
+
 **Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
 « À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —
 « Aucune messagerie », ce que cela empêche dans la voix de Relvo, et le geste qui y remédie en

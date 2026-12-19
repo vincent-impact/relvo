@@ -13,6 +13,7 @@ import {
   setChannelConfigStatus,
   setChannelActivities,
   tenantDb,
+  updateSubjectStatus,
   upsertChannelConfig,
 } from "../src/index";
 
@@ -87,6 +88,12 @@ describe("l'arbre des activités", () => {
       title: "Sans dossier",
       activityId: comptoir.id,
     });
+    // Un sujet terminé ne compte plus sur la ligne, mais il suit son dossier.
+    const termine = await createSubject(db, {
+      title: "Contrat signé",
+      folderId: fournisseurs.id,
+    });
+    await updateSubjectStatus(db, termine.id, "closed");
 
     const arbre = await arbreDesActivites(db);
     expect(arbre.map((a) => a.name)).toEqual([
@@ -103,8 +110,8 @@ describe("l'arbre des activités", () => {
       whatsapp: false,
       // Par nom ; un sujet sans dossier ne compte dans aucun.
       dossiers: [
-        { name: "Clients", icon: "users", enCours: 0 },
-        { name: "Fournisseurs", icon: "boxes", enCours: 1 },
+        { name: "Clients", icon: "users", enCours: 0, sujets: 0 },
+        { name: "Fournisseurs", icon: "boxes", enCours: 1, sujets: 2 },
       ],
     });
     expect(arbre[1]).toMatchObject({

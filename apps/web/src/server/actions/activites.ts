@@ -2,6 +2,8 @@
 
 import {
   type ActionResult,
+  createFolderInActivity,
+  moveFolderToActivity,
   serveActivity,
   setChannelActivities,
 } from "@relvo/db";
@@ -31,6 +33,12 @@ export async function relierUneBoiteAction(
 function relireLesActivites() {
   revalidatePath("/activites", "layout");
   revalidatePath("/parametres");
+}
+
+/** Un dossier a changé : la page Sujets le montre aussi. */
+function relireLesDossiers() {
+  relireLesActivites();
+  revalidatePath("/fil");
 }
 
 /**
@@ -86,4 +94,38 @@ export async function relierWhatsAppAction(
   activityId: string,
 ): Promise<ActionResult<{ url: string }>> {
   return connectWhatsAppChannelAction(retourVersLActivite(activityId));
+}
+
+/**
+ * CRÉE UN DOSSIER dans une activité (M45.7) : son nom, son icône. Il n'a pas
+ * de couleur — c'est celle de son activité. Un nom par activité.
+ */
+export async function creerUnDossierAction(input: {
+  activityId: string;
+  name: string;
+  icon: string | null;
+}): Promise<ActionResult<{ id: string; name: string }>> {
+  const r = await domainAction(async (db) => {
+    const d = await createFolderInActivity(db, input);
+    return { id: d.id, name: d.name };
+  });
+  if (r.ok) relireLesDossiers();
+  return r;
+}
+
+/**
+ * CHANGE UN DOSSIER D'ACTIVITÉ (M45.7) — par la feuille ou en le glissant : il
+ * prend la couleur de sa nouvelle activité et ses sujets le suivent
+ * (`moveFolderToActivity`, journalisé). Le même geste le ramène.
+ */
+export async function changerDActiviteAction(
+  folderId: string,
+  activityId: string,
+): Promise<ActionResult<{ id: string; name: string }>> {
+  const r = await domainAction(async (db) => {
+    const d = await moveFolderToActivity(db, folderId, activityId);
+    return { id: d.id, name: d.name };
+  });
+  if (r.ok) relireLesDossiers();
+  return r;
 }

@@ -1169,3 +1169,17 @@ fois (`useGestesDeBoite`). Sans WhatsApp relié — aucune planche ne le montre 
 « Relier WhatsApp » ouvre l'écran du code de l'agrégateur, et WhatsApp sert l'activité d'où
 l'on part. Vérifié en local : branché puis débranché d'une activité, depuis la ligne et depuis
 la feuille ; l'onglet recompte.
+
+### 2026-12-19 — M45.7 : créer un dossier, le changer d'activité
+
+« Ajouter un dossier » suit les dossiers, dans l'arbre et dans l'onglet Dossiers ; la feuille
+« Nouveau dossier » prend un nom, une activité — celle d'où l'on vient déjà prise — et une
+icône parmi douze, qui ont maintenant un nom pour un lecteur d'écran. Dès qu'il y a plusieurs
+activités, une ligne de dossier porte une poignée et se glisse d'une activité à l'autre dans
+l'arbre : les capteurs, la miniature et la consigne sont ceux du glisser de l'accueil,
+généralisés d'un cran (`ConsigneDeGlisser`, `Miniature nue`). La poignée ouvre « Changer
+d'activité », qui dit ce que le dossier emporte — le domaine compte maintenant tous les sujets
+d'un dossier, pas seulement ceux en cours. Le même geste des deux côtés (`useDeplacement`), et
+le bandeau annule. Sur la fiche, où rien ne se glisse, la ligne maintenue ouvre la feuille
+(`use-appui-long`). Vérifié en local : un dossier créé, déplacé par la feuille, ramené en le
+glissant. Renommer et supprimer un dossier n'ont pas de planche : noté dans l'épique.
