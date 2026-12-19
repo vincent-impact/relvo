@@ -1025,3 +1025,13 @@ mènent, et « Usage » quitte Paramètres. L'en-tête des écrans poussés, éc
 passe dans `layout/` : les pages de Paramètres le partagent. Le lien vers le parcours
 « Installer Relvo » attend M46. Vérifié en local : la page, à côté de la planche.
 
+### 2026-12-19 — M44.4 : le Profil
+
+Le Profil prend le rendu de `M-Profil` : un formulaire nu sur le fond — prénom et nom côte à
+côte, l'e-mail, « Enregistrer » —, puis la ligne « Mot de passe », qui pousse l'écran de
+`E-Changer` : l'actuel avec « Oublié ? », le nouveau, « 8 caractères au moins ». Cet écran est
+aussi M48.4 : il est fait ici, la ligne ne pouvait pas ouvrir le vide. Deux pièces communes en
+sortent : **le champ nommé** (`shared/champ`), que reprendront le formulaire d'un contact et
+les écrans d'entrée, et **la ligne de réglages** (`parametres/ligne`). Vérifié en local : les
+deux écrans, à côté de leurs planches.
+

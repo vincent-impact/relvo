@@ -18,7 +18,7 @@ vivent dans `(shell)/(auth)`, jamais ailleurs.
 | M48.1 | **Connexion** et son erreur ; Google d'abord, bouton à la forme officielle | `E-Connexion`, `E-Connexion-Erreur` | ⬜ |
 | M48.2 | **Inscription**, adresse déjà prise, demande notée, connexion avant l'ouverture de l'accès | `E-Inscription`, `E-Inscription-Existe`, `E-Attente`, `E-Connexion-Attente` | ⬜ |
 | M48.3 | **Mot de passe oublié** : e-mail, lien parti, nouveau mot de passe, changé, lien expiré | `E-Oublie`, `E-Envoye`, `E-Nouveau`, `E-Change`, `E-Invalide` | ⬜ |
-| M48.4 | **Changer son mot de passe** depuis le Profil | `E-Changer` | ⬜ |
+| M48.4 | **Changer son mot de passe** depuis le Profil | `E-Changer` | 🟡 sur la branche — construit avec le Profil (M44.4) : `/profil/mot-de-passe` |
 | M48.5 | **« E-mail vérifié »** : à dessiner dans le même rendu | — | ⬜ **[ouvert]** — non dessiné |
 
 **Écart relevé à l'enregistrement** (2026-12-17) : les libellés des planches reprennent ceux du

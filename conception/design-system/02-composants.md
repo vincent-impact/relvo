@@ -30,7 +30,7 @@ que le registre fournit est une **erreur de process**, pas un choix esthétique.
 
 ## Les pièces communes
 
-Dix pièces reviennent sur tous les écrans. **Chacune existe une fois** ; un écran la pose, il ne
+Quelques pièces reviennent sur tous les écrans. **Chacune existe une fois** ; un écran la pose, il ne
 la redessine pas — un test (`apps/web/test/composants-communs.test.ts`) tient leur matière, ce
 qu'un lecteur d'écran en reçoit, leur zone de toucher, et compte ce qui se dessine encore à la
 main à côté.
@@ -90,6 +90,13 @@ Conversations) ; **ce qu'on y choisit devient un filtre posé**, et le champ se 
 filtres, **un choix est une puce** : grise au repos, violette pâle cerclée de violet quand
 elle est prise ; chaque choix se pose aussitôt, la liste suit derrière la feuille, et le
 bouton principal dit ce qu'il reste à voir.
+
+**Un champ nommé** (`shared/champ`). Dans un formulaire qui tient une page — le profil, un mot
+de passe, un contact —, chaque champ porte **son nom au-dessus**, en petit et en gras ; le
+champ est blanc, haut de 52 px, cerné d'un filet qui passe au violet quand on y tape et au
+rouge quand il est refusé. À droite du nom, un lien quand le champ en appelle un
+(« Oublié ? ») ; dessous, ce qu'il attend, ou pourquoi il est refusé — jamais les deux. Ce
+qu'on y écrit est à 16 px : en dessous, le téléphone zoome sur le champ.
 
 **Une zone de toucher fait 44 px**, même quand ce qu'elle porte est plus petit : la case, un
 petit bouton, la croix d'une pastille débordent de leur dessin.

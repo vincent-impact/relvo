@@ -24,6 +24,15 @@ export type EntreeParametres = {
 
 export const PARAMETRES = "/parametres";
 export const PROFIL = "/profil";
+/** Changer son mot de passe : un écran poussé depuis le Profil. */
+export const MOT_DE_PASSE = "/profil/mot-de-passe";
+/** Le tunnel « mot de passe oublié », ouvert avec ou sans session. */
+export const MOT_DE_PASSE_OUBLIE = "/mot-de-passe-oublie";
+
+/** La ligne « Mot de passe » du Profil : un compte entré par Google n'en a pas encore. */
+export function ligneDuMotDePasse(aUnMotDePasse: boolean): string {
+  return aUnMotDePasse ? "Le changer" : "En définir un";
+}
 
 export const ENTREES_PARAMETRES: EntreeParametres[] = [
   {

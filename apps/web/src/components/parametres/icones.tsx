@@ -77,6 +77,15 @@ export function Chevron() {
   );
 }
 
+/** La clé de la ligne « Mot de passe » du Profil (planche `M-Profil`). */
+export function IconeCle() {
+  return (
+    <Trait taille={22} epaisseur={1.8}>
+      <path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17v3h3l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2-2z" />
+    </Trait>
+  );
+}
+
 export function IconeDeconnexion() {
   return (
     <Trait taille={18} epaisseur={2}>

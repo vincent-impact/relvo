@@ -23,7 +23,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — la page existe (M35.5) : le compte, une ligne par page, « Se déconnecter ». Restent les cinq entrées de la planche (Activités, Bilan et Parcours arrivent avec M37, M47, M46), les chiffres et l'alerte |
 | M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ✅ sur la branche (M35.5) — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu ; montrée seulement si le rôle est en base et dans le jeton |
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Le lien vers le parcours « Installer Relvo » attend M46 |
-| M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | ⬜ |
+| M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
 | M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | ⬜ |
 | M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | ⬜ |
 | M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | ⬜ — tranché le 2026-12-19 : comme la planche (`ecarts`) |
@@ -68,4 +68,13 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   le sien — il annonce la notification de bienvenue.
 - **« Sur ce téléphone »** remplace « sur cet appareil » (M44.3), dans la carte et dans la
   notification de bienvenue, comme sur la planche.
+- **L'écran « Mot de passe » est construit avec le Profil** (M44.4) : sa ligne ne pouvait pas
+  ouvrir un écran qui n'existe pas. C'est `E-Changer`, que M48.4 nomme aussi : M48.4 est
+  fait ici.
+- **« Oublié ? » mène au tunnel du mot de passe oublié**, qui s'ouvre avec une session
+  (M44.4) ; ses écrans gardent leur rendu jusqu'à M48.3.
+- **Un compte entré par Google n'a pas de champ « actuel »** (M44.4), comme aujourd'hui : la
+  ligne du Profil dit « En définir un ». La planche ne dessine pas ce cas.
+- **Le champ nommé est une pièce commune** (M44.4, `shared/champ`) : le formulaire d'un contact
+  (M44.8) et les écrans d'entrée (M48) le reprennent.
 

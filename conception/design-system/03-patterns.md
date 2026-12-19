@@ -95,6 +95,13 @@ l'interrupteur reste, éteint — on voit ce qu'on n'a pas. Un changement se lit
 ne demande pas un message de plus. L'espace se montre par un pourcentage et une jauge, rouges
 quand il est plein. Règles dans `lib/assistant.ts`.
 
+**Le Profil est un formulaire nu, posé sur le fond** : prénom et nom côte à côte, l'e-mail, le
+bouton principal — pas de carte autour, les champs sont leur propre matière. Dessous, une
+ligne de réglages (`parametres/ligne`, la ligne de Paramètres) pousse l'écran du mot de passe :
+l'actuel, avec « Oublié ? » à droite de son nom, le nouveau et ce qu'il attend ; enregistré,
+on revient au Profil. Un compte entré par Google n'a pas de mot de passe actuel : le champ
+n'y est pas, et la ligne dit « En définir un ».
+
 ## La liste
 
 **Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes
