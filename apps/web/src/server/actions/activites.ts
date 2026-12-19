@@ -13,7 +13,6 @@ import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 import { reconnectChannelAction } from "@/server/actions/channels";
-import { connectWhatsAppChannelAction } from "@/server/actions/whatsapp";
 import { retourVersLActivite } from "@/server/courrier/retour";
 
 // Server Actions de l'ESPACE DE CONSTRUCTION (M45) — ce qu'on fait depuis la
@@ -78,17 +77,6 @@ export async function brancherWhatsAppAction(
   );
   if (r.ok) relireLesActivites();
   return r;
-}
-
-/**
- * RELIE WHATSAPP depuis la fiche d'une activité (M45.6) : l'écran du code à
- * scanner s'ouvre chez l'agrégateur, WhatsApp sert cette activité, et le
- * retour ramène à la fiche.
- */
-export async function relierWhatsAppAction(
-  activityId: string,
-): Promise<ActionResult<{ url: string }>> {
-  return connectWhatsAppChannelAction(retourVersLActivite(activityId));
 }
 
 /**

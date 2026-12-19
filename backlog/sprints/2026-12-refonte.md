@@ -1303,3 +1303,18 @@ local, sur le compte de démonstration : les deux écrans contre leurs planches,
 portail, le badge qui s'éteint à l'ouverture ; les lectures d'essai sont retirées. ⚠️ « Lire
 deux semaines de plus » n'a pas été touché en local — il lancerait une vraie lecture chez le
 fournisseur ; le domaine le tient par ses tests. Les choix de construction sont dans l'épique.
+
+### 2026-12-19 — M46.7 : « Relier WhatsApp »
+
+La documentation de l'agrégateur lue d'abord : sa page de connexion accepte `disabled_options`,
+et retirer `qrcode_auth` laisse le code seul — c'est ce que la décision du dirigeant demandait.
+Trois écrans : ce qui va se passer et ce qu'il faut savoir, où le code se saisit dans WhatsApp,
+« WhatsApp est relié ». Le départ garde sur le compte l'activité et la page de retour ;
+l'agrégateur ramène au parcours. WhatsApp sert l'activité d'où on le relie, sinon toutes.
+Relier WhatsApp tient en une fonction (`relierWhatsApp`), et la fiche d'une activité lance le
+parcours ; relié, il sort de la chaîne, et « Pendant que je lis : Relier WhatsApp » s'affiche
+à la fin de « Relier une boîte e-mail ». Un test a attrapé une garde trop large sur les pages
+de retour (`in` sur un objet acceptait `toString`) : corrigée. Vérifié en local, sur le compte
+de démonstration : les trois écrans. ⚠️ Le départ chez l'agrégateur, la page au code seul et
+le retour ne se vérifient pas en local — il faut un vrai numéro : à faire sur un téléphone
+avant la mise en production. Les choix de construction sont dans l'épique.

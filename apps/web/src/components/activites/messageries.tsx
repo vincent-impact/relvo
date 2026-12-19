@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -16,7 +15,6 @@ import {
 import { Chevron } from "@/components/parametres/icones";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
-  LigneAjouter,
   LigneAjouterContenu,
   ligneAjouterClasses,
 } from "@/components/shared/ligne-ajouter";
@@ -36,10 +34,10 @@ import {
   PLUS_DE_PLACE,
   RELIER_UNE_BOITE,
   relierUneBoiteDepuis,
+  relierWhatsAppDepuis,
   SANS_MESSAGERIE,
 } from "@/lib/construction";
 import { cn } from "@/lib/utils";
-import { relierWhatsAppAction } from "@/server/actions/activites";
 
 // LES MESSAGERIES D'UNE ACTIVITÉ (M45.3, planche `A-Fiche-Messageries`) — ce
 // qui relie une activité : une ligne de verre par boîte
@@ -253,24 +251,17 @@ export function Messageries({
 }
 
 /**
- * Sans WhatsApp relié, la ligne qui le relie : l'écran du code à scanner
- * s'ouvre, et WhatsApp sert l'activité d'où l'on part.
+ * Sans WhatsApp relié, la ligne qui le relie : elle lance son parcours (M46.7),
+ * qui sait de quelle activité on part — WhatsApp la servira — et y ramène.
  */
 function RelierWhatsApp({ activityId }: { activityId: string }) {
-  const [enCours, depart] = useTransition();
   return (
-    <LigneAjouter
-      className="mt-2"
-      disabled={enCours}
-      onClick={() =>
-        depart(async () => {
-          const r = await relierWhatsAppAction(activityId);
-          if (r.ok) window.location.href = r.data.url;
-          else toast.error(r.message);
-        })
-      }
+    <Link
+      href={relierWhatsAppDepuis(activityId)}
+      prefetch={false}
+      className={cn(ligneAjouterClasses, "mt-2")}
     >
-      {FEUILLE_DE_WHATSAPP.relier}
-    </LigneAjouter>
+      <LigneAjouterContenu>{FEUILLE_DE_WHATSAPP.relier}</LigneAjouterContenu>
+    </Link>
   );
 }

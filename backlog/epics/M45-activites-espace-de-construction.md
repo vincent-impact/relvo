@@ -54,6 +54,8 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   Paramètres : les spécifications ne le retirent que d'une conversation et des parcours (§3).
 - **« Relier une boîte e-mail »** lance le parcours du même nom depuis M46.5 : la feuille
   posée par M45.3 est retirée.
+- **« Relier WhatsApp »** lance son parcours depuis M46.7 : l'action de M45.6 qui partait
+  directement chez l'agrégateur est retirée.
 - **Renommer un dossier, changer son icône, le supprimer** n'ont pas de planche (M45.7) : le
   domaine sait le faire (`updateFolderInActivity`, `deleteFolderInActivity`) et l'échange avec
   Relvo aussi, mais aucun écran de l'espace de construction ne le propose. À trancher avec le

@@ -9,7 +9,18 @@ import {
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
-import { ACTIVITE, BOITE, parcoursDe, retourSur } from "@/lib/parcours";
+import {
+  ACTIVITE,
+  BOITE,
+  WHATSAPP,
+  parcoursDe,
+  retourSur,
+} from "@/lib/parcours";
+import {
+  type BrouillonDeWhatsApp,
+  rangDeLEcranWhatsApp,
+} from "@/lib/parcours-whatsapp";
+import { relierWhatsApp } from "@/server/unipile/relier";
 import {
   type ActiviteACreer,
   BROUILLON_VIDE,
@@ -126,6 +137,34 @@ export async function partirChezGoogleAction(input: {
     await avancerLeParcours(db, {
       cle: BOITE.cle,
       etape: rangDeLEcranDeBoite("cases"),
+      brouillon,
+    });
+    return null;
+  });
+  if (!garde.ok) return garde;
+  return { ok: true, data: { url: r.data.url } };
+}
+
+/**
+ * LE PARCOURS « RELIER WHATSAPP » PART CHEZ L'AGRÉGATEUR (M46.7) : le canal se
+ * prépare, et le compte garde — AVANT de partir — l'activité d'où on l'a lancé
+ * et la page où ramène sa croix. Rend l'adresse de la page où le numéro se
+ * donne et le code se reçoit ; c'est l'écran qui y va.
+ */
+export async function partirPourWhatsAppAction(input: {
+  activite: string | null;
+  retour: string | null;
+}): Promise<ActionResult<{ url: string }>> {
+  const r = await relierWhatsApp("parcours-whatsapp", input.activite);
+  if (!r.ok) return r;
+  const brouillon: BrouillonDeWhatsApp = {
+    activite: input.activite,
+    retour: input.retour ? retourSur(input.retour) : null,
+  };
+  const garde = await domainAction(async (db) => {
+    await avancerLeParcours(db, {
+      cle: WHATSAPP.cle,
+      etape: rangDeLEcranWhatsApp("code"),
       brouillon,
     });
     return null;

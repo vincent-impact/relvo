@@ -73,8 +73,25 @@ export const BOITE: Parcours = {
   taille: "6 étapes",
 };
 
+/**
+ * « Relier WhatsApp » (M46.7) : trois écrans, deux étapes — le dernier dit
+ * que c'est relié. Un seul WhatsApp par compte : relié, il sort de la chaîne.
+ */
+export const WHATSAPP: Parcours = {
+  cle: "whatsapp",
+  nom: "Relier WhatsApp",
+  icone: "whatsapp",
+  ecrans: 3,
+  taille: "2 étapes",
+};
+
 /** Tous les parcours, dans l'ordre où la page Parcours les liste. */
-export const PARCOURS: readonly Parcours[] = [DECOUVRIR, ACTIVITE, BOITE];
+export const PARCOURS: readonly Parcours[] = [
+  DECOUVRIR,
+  ACTIVITE,
+  BOITE,
+  WHATSAPP,
+];
 
 /** La page Paramètres › Parcours. */
 export const LES_PARCOURS = "/parcours";

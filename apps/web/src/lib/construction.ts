@@ -1,6 +1,6 @@
 import { ACTIVITES } from "@/lib/activites";
 import { quandLeDernierMessage } from "@/lib/contacts";
-import { ACTIVITE, BOITE, adresseDuParcours } from "@/lib/parcours";
+import { ACTIVITE, BOITE, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
@@ -341,6 +341,11 @@ export function relierUneBoiteDepuis(activityId: string): string {
     adresseDuParcours(BOITE.cle, ficheDeLActivite(activityId)),
     { activite: activityId },
   );
+}
+
+/** « Relier WhatsApp », sur la fiche d'une activité : son parcours (M46.7), qui y ramène. */
+export function relierWhatsAppDepuis(activityId: string): string {
+  return `${adresseDuParcours(WHATSAPP.cle, ficheDeLActivite(activityId))}&activite=${encodeURIComponent(activityId)}`;
 }
 
 /** Dix boîtes sont reliées : il n'y a plus de place. */

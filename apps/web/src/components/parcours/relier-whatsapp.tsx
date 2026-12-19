@@ -1,0 +1,180 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { CarteDEchec } from "@/components/parcours/boite-ecrans";
+import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
+import {
+  AvantDeRelier,
+  CeQueRelvoFaitDeWhatsApp,
+  GestesDansWhatsApp,
+} from "@/components/parcours/whatsapp-ecrans";
+import { PollRefresh } from "@/components/shared/poll-refresh";
+import { useParcours } from "@/hooks/use-parcours";
+import { adresseDuParcours, type Parcours } from "@/lib/parcours";
+import {
+  type BrouillonDeWhatsApp,
+  ECRANS_DE_WHATSAPP,
+  MOTS_DE_WHATSAPP as MOTS,
+  rangDeLEcranWhatsApp,
+} from "@/lib/parcours-whatsapp";
+import { partirPourWhatsAppAction } from "@/server/actions/parcours";
+
+// « RELIER WHATSAPP » (M46.7, planches `B-WhatsApp-*`) — par un code à saisir,
+// pas par un QR code. Le parcours dit ce qui va se passer, puis où le code se
+// saisit dans WhatsApp ; le second écran part sur la page de l'agrégateur, où
+// le numéro se donne et le code se reçoit. On en revient sur « WhatsApp est
+// relié ».
+
+export function RelierWhatsApp({
+  parcours,
+  depart,
+  brouillon,
+  retour,
+  activite,
+  echec: echecAuRetour,
+  relie,
+  suivant,
+}: {
+  parcours: Parcours;
+  depart: number;
+  brouillon: BrouillonDeWhatsApp;
+  retour: string;
+  /** L'activité d'où le parcours est lancé : WhatsApp la servira. */
+  activite: string | null;
+  /** On revient de l'agrégateur sans que ce soit fait. */
+  echec: boolean;
+  /** WhatsApp est relié, vu du serveur. */
+  relie: boolean;
+  suivant: Parcours | null;
+}) {
+  const p = useParcours<BrouillonDeWhatsApp>({
+    parcours,
+    depart,
+    brouillon,
+    retour,
+  });
+  const [echec, setEchec] = useState(echecAuRetour);
+  const [enRoute, partir] = useTransition();
+
+  const ecran = ECRANS_DE_WHATSAPP[p.ecran] ?? "presentation";
+  const commun = {
+    parcours,
+    courant: p.ecran,
+    onRetour: p.precedent,
+    onQuitter: p.quitter,
+  };
+
+  /** Chez l'agrégateur. La page s'en va : le bouton attend jusque-là. */
+  function recevoirLeCode() {
+    partir(async () => {
+      const r = await partirPourWhatsAppAction({ activite, retour });
+      if (!r.ok) {
+        toast.error(r.message);
+        return;
+      }
+      window.location.assign(r.data.url);
+    });
+  }
+
+  if (echec) {
+    return (
+      <EcranDeParcours
+        {...commun}
+        courant={rangDeLEcranWhatsApp("code")}
+        onRetour={() => {
+          setEchec(false);
+          p.aller(rangDeLEcranWhatsApp("code"));
+        }}
+        titre={MOTS.echec.titre}
+        action={{
+          mot: MOTS.echec.reessayer,
+          enCours: enRoute,
+          onClick: recevoirLeCode,
+        }}
+      >
+        <CarteDEchec
+          cadre={MOTS.echec.cadre}
+          echec={{ message: MOTS.echec.message }}
+        />
+      </EcranDeParcours>
+    );
+  }
+
+  switch (ecran) {
+    case "presentation":
+      return (
+        <EcranDeParcours
+          {...commun}
+          titre={MOTS.presentation.titre}
+          texte={MOTS.presentation.texte}
+          action={{
+            mot: MOTS.presentation.action,
+            onClick: () => p.suivant(),
+          }}
+        >
+          <AvantDeRelier />
+        </EcranDeParcours>
+      );
+
+    case "code":
+      return (
+        <EcranDeParcours
+          {...commun}
+          titre={MOTS.code.titre}
+          texte={MOTS.code.texte}
+          action={
+            // Déjà relié : le parcours se relit, il ne repart pas.
+            relie
+              ? { mot: MOTS.code.dejaRelie, onClick: () => p.suivant() }
+              : {
+                  mot: MOTS.code.partir,
+                  enCours: enRoute,
+                  onClick: recevoirLeCode,
+                }
+          }
+        >
+          <GestesDansWhatsApp />
+        </EcranDeParcours>
+      );
+
+    default:
+      return (
+        <EcranDeParcours
+          {...commun}
+          // Relié : on ne retourne pas chez l'agrégateur, la croix termine.
+          onRetour={undefined}
+          onQuitter={() => p.terminer()}
+          titre={MOTS.relie.titre}
+          suite={suivant ? <ParcoursSuivant parcours={suivant} /> : undefined}
+          action={
+            suivant
+              ? {
+                  mot: "Continuer",
+                  enCours: p.enCours,
+                  onClick: () =>
+                    p.terminer(adresseDuParcours(suivant.cle, retour)),
+                }
+              : {
+                  mot: MOTS.relie.accueil,
+                  enCours: p.enCours,
+                  onClick: () => p.terminer("/"),
+                }
+          }
+          second={
+            suivant
+              ? {
+                  mot: MOTS.relie.plusTard,
+                  enCours: p.enCours,
+                  onClick: () => p.terminer(),
+                }
+              : undefined
+          }
+        >
+          <CeQueRelvoFaitDeWhatsApp />
+          {/* La confirmation de l'agrégateur arrive après la page : on l'attend. */}
+          {relie ? null : <PollRefresh intervalMs={5_000} />}
+        </EcranDeParcours>
+      );
+  }
+}

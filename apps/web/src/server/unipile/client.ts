@@ -211,16 +211,28 @@ export async function getEmail(
 }
 
 /**
- * Lien de « hosted auth » WhatsApp (M6.3) : Unipile héberge l'écran QR code, le
- * dirigeant scanne avec son téléphone, et `notify_url` nous renvoie l'account_id
- * — même finalisation que l'email (`handleHostedAuthNotify`). Pas de `sync_limit`
- * (option mail uniquement).
+ * Lien de « hosted auth » WhatsApp (M6.3, M46.7) : Unipile héberge la page où
+ * le dirigeant donne son numéro et reçoit un CODE à saisir dans WhatsApp, et
+ * `notify_url` nous renvoie l'account_id — même finalisation que l'email
+ * (`handleHostedAuthNotify`). Pas de `sync_limit` (option mail uniquement).
+ *
+ * LE CODE SEUL, jamais le QR code : Relvo s'ouvre sur le téléphone qui porte
+ * WhatsApp, et on ne scanne pas son propre écran. `disabled_options` retire
+ * une méthode de la page hébergée ; `qrcode_auth` et `pairing_code_auth` n'y
+ * valent que pour WhatsApp (référence de `POST /api/v1/hosted/accounts/link`).
  */
 export async function createWhatsAppHostedAuthLink(
   input: HostedAuthCommon,
 ): Promise<string | null> {
-  return createHostedAuthLink({ ...input, providers: ["WHATSAPP"] });
+  return createHostedAuthLink({
+    ...input,
+    providers: ["WHATSAPP"],
+    extra: { disabled_options: [...METHODES_WHATSAPP_RETIREES] },
+  });
 }
+
+/** Les méthodes que la page de l'agrégateur ne propose pas pour WhatsApp. */
+export const METHODES_WHATSAPP_RETIREES = ["qrcode_auth"] as const;
 
 /**
  * Lien de « hosted auth » en mode RECONNEXION (M6quater) : ré-authentifie le

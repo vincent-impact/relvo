@@ -29,6 +29,7 @@ import {
   gestesDeLActivite,
   ficheDeLActivite,
   relierUneBoiteDepuis,
+  relierWhatsAppDepuis,
   MOT_A_RELIER,
   MOT_DU_DEPLACEMENT,
   motDeLaPoignee,
@@ -645,11 +646,16 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
     expect(feuille).toMatch(/ton="efface"/);
     // Reconnecter et retirer : les gestes d'une boîte, écrits une fois.
     expect(feuille).toMatch(/useGestesDeBoite\(activityId\)/);
-    expect(lire("src/server/actions/activites.ts")).toMatch(
-      /connectWhatsAppChannelAction\(retourVersLActivite\(activityId\)\)/,
+    // « Relier WhatsApp » lance son parcours (M46.7), qui sait de quelle
+    // activité on part et y ramène.
+    expect(relierWhatsAppDepuis("75714856-b7a5-4543-b482-202aa0407daf")).toBe(
+      "/parcours/whatsapp?retour=%2Factivites%2F75714856-b7a5-4543-b482-202aa0407daf&activite=75714856-b7a5-4543-b482-202aa0407daf",
     );
-    expect(lire("src/server/actions/whatsapp.ts")).toMatch(
-      /setChannelActivities\(db, \{\s+channelId: prepare\.channel\.id,\s+activityIds: \[activite\],/,
+    expect(lire("src/components/activites/messageries.tsx")).toMatch(
+      /href=\{relierWhatsAppDepuis\(activityId\)\}/,
+    );
+    expect(lire("src/server/actions/activites.ts")).not.toMatch(
+      /relierWhatsAppAction/,
     );
   });
 });

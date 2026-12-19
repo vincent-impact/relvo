@@ -7,6 +7,7 @@ import {
   ShieldCheckTrait,
   WarningCircleTrait,
 } from "@/components/shared/picto";
+import { PointsDeParcours } from "@/components/parcours/points";
 import { Checkbox } from "@/components/ui/checkbox";
 import { couleurActivite } from "@/lib/activites";
 import {
@@ -25,19 +26,12 @@ const POINTS = [EnvelopeTrait, ClockTrait, ShieldCheckTrait] as const;
 /** Ce que Relvo fera : trois phrases, un pictogramme chacune. */
 export function CeQueRelvoFera() {
   return (
-    <ul className="flex flex-col gap-3.5 px-1 pt-1">
-      {MOTS.presentation.points.map((phrase, i) => {
-        const Picto = POINTS[i]!;
-        return (
-          <li key={phrase} className="flex items-start gap-3">
-            <Picto className="mt-0.5 size-5 flex-none text-relvo" />
-            <span className="text-[15px] leading-[21px] font-bold">
-              {phrase}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+    <PointsDeParcours
+      points={MOTS.presentation.points.map((phrase, i) => ({
+        Picto: POINTS[i]!,
+        phrase,
+      }))}
+    />
   );
 }
 
@@ -64,8 +58,17 @@ export function CaptureDeGoogle({
   );
 }
 
-/** Le retour de Google en échec : ce qui manque, et rien d'autre n'a changé. */
-export function CarteDEchec({ echec }: { echec: EchecDeLaBoite }) {
+/**
+ * Le retour d'un fournisseur en échec : ce qui manque, et rien d'autre n'a
+ * changé. `cadre` dit ce qui n'est pas relié — une boîte, sauf mention.
+ */
+export function CarteDEchec({
+  echec,
+  cadre = MOTS.echec.cadre,
+}: {
+  echec: Pick<EchecDeLaBoite, "message">;
+  cadre?: string;
+}) {
   return (
     <div
       role="alert"
@@ -73,9 +76,7 @@ export function CarteDEchec({ echec }: { echec: EchecDeLaBoite }) {
     >
       <WarningCircleTrait className="mt-0.5 size-5 flex-none text-urgent" />
       <div className="min-w-0">
-        <p className="text-[15px] leading-[21px] font-extrabold">
-          {MOTS.echec.cadre}
-        </p>
+        <p className="text-[15px] leading-[21px] font-extrabold">{cadre}</p>
         <p className="mt-0.5 text-[13.5px] leading-[19px]">{echec.message}</p>
       </div>
     </div>

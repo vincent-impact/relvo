@@ -37,7 +37,7 @@ jamais dans le stockage du navigateur.
 | M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | 🟡 sur la branche — six écrans (`parcours/creer-une-activite.tsx`, `parcours/activite-ecrans.tsx`, règles dans `lib/parcours-activite.ts`) ; l'activité se crée d'un geste, en entier (`fonderLActivite`, `domain/activity-creation.ts`) ; les douze métiers et leurs dossiers types (`domain/metiers.ts`) ; la messagerie notée (`NotedInbox`, `domain/messageries-notees.ts`), honorée au retour de Google et de l'agrégateur ; le script de prise en main ne demande plus que la boîte, qui passe à M46.5. Voir « Écarts de construction » |
 | M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | 🟡 sur la branche — sept écrans (`parcours/relier-une-boite.tsx`, `parcours/boite-ecrans.tsx`, `parcours/boite-lecture.tsx`, règles dans `lib/parcours-boite.ts`) ; le départ chez Google garde sa trace sur le compte (`partirChezGoogleAction`) et le relais ramène au parcours ; l'écran d'échec ; les activités servies ; la lecture et les premières tâches (`server/parcours-boite.ts`) ; il se lance depuis la fin de « Créer une activité » et depuis la fiche d'une activité ; le script de prise en main est retiré. Voir « Écarts de construction » |
 | M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | 🟡 sur la branche — **tranché le 2026-12-19** : l'annonce remplace la question de fin de lecture, et une lecture sans rien à faire ne notifie pas (`ecarts`, « La fin d'une lecture s'annonce ») ; l'écran `relvo-chat/fin-de-lecture.tsx`, règles dans `lib/fin-de-lecture.ts`, bilan dans `domain/lecture-finie.ts` (`bilanDeLecture`, `tachesRelevees`, `lireDeuxSemainesDePlus`) ; l'annonce (`poserFinDeLecture`, `voirLAnnonceDeLecture`). Voir « Écarts de construction » |
-| M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | ⬜ — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
+| M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | 🟡 sur la branche — trois écrans (`parcours/relier-whatsapp.tsx`, `parcours/whatsapp-ecrans.tsx`, règles dans `lib/parcours-whatsapp.ts`) ; le départ garde sa trace (`partirPourWhatsAppAction`) et l'agrégateur ramène au parcours ; la page de l'agrégateur n'offre que le code (`disabled_options: ["qrcode_auth"]`, lu dans sa documentation) ; la fiche d'une activité lance le parcours. Voir « Écarts de construction » — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
 | M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` | ⬜ |
 | M46.9  | **« Ce qui change »**, huit étapes, à la première connexion d'un compte migré ; ses activités et ses boîtes partagées viennent de M37 | `B-Change-*` ; s'ouvre une seule fois, se rejoue depuis Paramètres | ⬜ — après M37 ; son dernier écran est tranché (M49.4, M49.5, 2026-12-19) |
 | M46.10 | **Toute mise à jour est un parcours** : de quoi en écrire un nouveau sans toucher au moteur, et le proposer une fois à chaque compte | Un parcours de mise à jour factice passe le test | ⬜ |
@@ -60,10 +60,12 @@ jamais dans le stockage du navigateur.
 - **L'avertissement « Google n'a pas validé cette appli »** disparaîtra avec la vérification
   (M24.7) : le parcours se raccourcit alors d'un écran, et le moteur doit le permettre sans
   refonte (M46.10 en donne le moyen).
-- **Le code d'association WhatsApp n'est pas dans le code.** Le dépôt relie WhatsApp par un QR
-  code ; les paramètres que l'étude nomme chez l'agrégateur (`pairing_phone_number`,
-  `allow_methods`) n'y figurent nulle part. À vérifier dans la documentation de l'agrégateur
-  avant de construire M46.7 — jamais de mémoire.
+- **Le code d'association WhatsApp, chez l'agrégateur.** Vérifié dans sa documentation avant
+  de construire M46.7 : la connexion hébergée (`POST /api/v1/hosted/accounts/link`) accepte
+  `disabled_options`, dont `qrcode_auth` et `pairing_code_auth`, « supported for WhatsApp
+  only » — retirer le premier laisse le code seul. `allow_methods`, que l'étude nommait,
+  n'existe pas ; `pairing_phone_number` est le champ de la connexion directe, que la décision
+  du dirigeant écarte (le champ de la réponse qui porte le code n'est pas documenté).
 - **La première connexion d'un compte neuf** ouvre aujourd'hui `/bienvenue` puis le script ;
   avec M46.3 et M46.4, `welcome_seen_at` cède la place à l'état des parcours : migration et
   `02` dans le même commit.
@@ -135,8 +137,30 @@ jamais dans le stockage du navigateur.
 - **Les captures de Google sont servies telles qu'au dépôt** (M46.5), depuis `public/parcours/` :
   l'adresse du développeur se lit sur deux d'entre elles, l'ancien logo sur une, et un fichier
   de `public/` se lit sans session. Les refaire est M46.12, ouvert.
-- **« Pendant que je lis : Relier WhatsApp »** apparaîtra quand ce parcours existera (M46.7,
-  M46.11) ; d'ici là le dernier écran dit « Aller à l'accueil ».
+- **« Pendant que je lis : Relier WhatsApp »** s'affiche depuis M46.7, tant que WhatsApp n'est
+  pas relié ; sinon le dernier écran propose le parcours suivant, ou « Aller à l'accueil ».
+- **Le parcours WhatsApp a trois écrans, pas ceux des planches** (M46.7) : la décision du
+  dirigeant retire de Relvo la saisie du numéro et l'affichage du code (`B-WhatsApp-1`,
+  `B-WhatsApp-2`). Restent : ce qui va se passer, avec l'avertissement de `B-WhatsApp-1` ; où
+  le code se saisit, les trois gestes de `B-WhatsApp-2` en lignes numérotées, sans capture ;
+  « WhatsApp est relié », comme `B-WhatsApp-3`. Sa taille reste « 2 étapes ».
+- **WhatsApp relié sans venir d'une activité sert toutes les activités** (M46.7) : aucune
+  planche ne demande lesquelles, `B-WhatsApp-3` dit « Je range chacune dans la bonne
+  activité », et chaque fiche a son interrupteur. Depuis la fiche d'une activité, il ne sert
+  qu'elle, comme avant ; celles qui l'avaient noté s'y ajoutent au retour.
+- **Le retour connecté affiche « WhatsApp est relié » sans attendre la confirmation de
+  l'agrégateur** (M46.7), qui arrive par un autre chemin quelques secondes après : l'écran se
+  rafraîchit jusque-là. L'agrégateur ne ramène « connecté » qu'après un code accepté.
+- **Un retour en échec dit une phrase à lui** (M46.7) — le code n'a pas été saisi à temps, ou
+  la page a été fermée — et le bouton redonne un code ; la phrase des autres pages parle
+  d'une boîte.
+- **Rejoué alors que WhatsApp est relié, le parcours se relit sans repartir chez
+  l'agrégateur** (M46.7) : le second écran dit « Continuer ».
+- **Reconnecter WhatsApp garde la page de l'agrégateur telle qu'elle était** (M46.7), QR code
+  compris : la documentation ne dit pas que `disabled_options` vaut pour une reconnexion, et
+  un refus casserait le geste. À vérifier sur un vrai numéro.
+- **« Relier WhatsApp », sur la fiche d'une activité, lance le parcours** (M46.7) : l'action
+  qui partait directement chez l'agrégateur est retirée.
 - **« Ce qu'il y a à faire » se compte en tâches** (M46.6) : celles que Relvo a relevées dans
   cette boîte depuis que la lecture a été demandée, et qui restent ouvertes. Une lecture qui a
   ouvert des sujets sans laisser de tâche est donc « sans rien à faire » — avant, c'est un

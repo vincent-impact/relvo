@@ -10,6 +10,7 @@ import {
 import { CreerUneActivite } from "@/components/parcours/creer-une-activite";
 import { Decouvrir } from "@/components/parcours/decouvrir";
 import { RelierUneBoite } from "@/components/parcours/relier-une-boite";
+import { RelierWhatsApp } from "@/components/parcours/relier-whatsapp";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
 import {
@@ -18,6 +19,7 @@ import {
   type Parcours,
   parcoursSuivant,
   retourSur,
+  WHATSAPP,
 } from "@/lib/parcours";
 import {
   couleurProposee,
@@ -30,6 +32,10 @@ import {
   repriseDeLaBoite,
 } from "@/lib/parcours-boite";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
+import {
+  lireLeBrouillonDeWhatsApp,
+  repriseDeWhatsApp,
+} from "@/lib/parcours-whatsapp";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { boiteDuParcours } from "@/server/parcours-boite";
 
@@ -74,14 +80,28 @@ const decouvrir: EcransDeParcours = async ({
       depart={depart}
       retour={retour}
       // Un compte qui a déjà une activité n'a pas à en créer une pour
-      // commencer ; ni à relier une boîte, s'il en a une.
+      // commencer ; ni à relier ce qui l'est déjà.
       suivant={parcoursSuivant(parcours.cle, etats, undefined, [
         ...(activites.length > 0 ? [ACTIVITE.cle] : []),
-        ...(relie.boites.length > 0 ? [BOITE.cle] : []),
+        ...dejaRelies(relie),
       ])}
     />
   );
 };
+
+/**
+ * Ce qui est déjà relié ne se propose pas dans la chaîne : une boîte e-mail
+ * suffit pour commencer, et WhatsApp est unique.
+ */
+function dejaRelies(relie: {
+  boites: readonly unknown[];
+  whatsapp: unknown | null;
+}): string[] {
+  return [
+    ...(relie.boites.length > 0 ? [BOITE.cle] : []),
+    ...(relie.whatsapp ? [WHATSAPP.cle] : []),
+  ];
+}
 
 /** Ce que l'aperçu de la couleur montre : un sujet d'exemple, ouvert depuis peu. */
 const APERCU = {
@@ -138,7 +158,7 @@ const activite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        relie.boites.length > 0 ? [BOITE.cle] : [],
+        dejaRelies(relie),
       )}
     />
   );
@@ -161,9 +181,10 @@ const boite: EcransDeParcours = async ({
   retour,
   query,
 }) => {
-  const [etats, activites] = await Promise.all([
+  const [etats, activites, relie] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
+    messageriesReliees(db),
   ]);
   const garde = lireLeBrouillonDeBoite(brouillon);
   const reliee = await boiteDuParcours(db, {
@@ -212,6 +233,53 @@ const boite: EcransDeParcours = async ({
         name: a.name,
         color: a.color,
       }))}
+      // WhatsApp déjà relié ne se propose pas « pendant que je lis ».
+      suivant={parcoursSuivant(
+        parcours.cle,
+        etats,
+        undefined,
+        relie.whatsapp ? [WHATSAPP.cle] : [],
+      )}
+    />
+  );
+};
+
+/**
+ * « Relier WhatsApp » (M46.7). L'adresse dit d'où l'on vient — de
+ * l'agrégateur (`?connected=1`, `?erreur=<motif>`), de la fiche d'une activité
+ * (`?activite=`) — ; le compte garde l'activité et la page où ramène la croix.
+ */
+const whatsapp: EcransDeParcours = async ({
+  parcours,
+  db,
+  depart,
+  brouillon,
+  retour,
+  query,
+}) => {
+  const [etats, activites, relie] = await Promise.all([
+    etatsDesParcours(db),
+    listActivities(db),
+    messageriesReliees(db),
+  ]);
+  const garde = lireLeBrouillonDeWhatsApp(brouillon);
+  const voulue = dit(query.activite);
+  const connecte = dit(query.connected) != null;
+  const estRelie = relie.whatsapp != null;
+  return (
+    <RelierWhatsApp
+      // Un autre retour de l'agrégateur : l'écran repart de ce qu'il en dit.
+      key={`${connecte}:${dit(query.erreur) ?? ""}`}
+      parcours={parcours}
+      depart={repriseDeWhatsApp({ etape: depart, relie: estRelie, connecte })}
+      brouillon={garde}
+      // L'adresse du retour de l'agrégateur ne dit plus d'où l'on était parti.
+      retour={dit(query.retour) ? retour : retourSur(garde.retour)}
+      activite={
+        activites.some((a) => a.id === voulue) ? voulue : garde.activite
+      }
+      echec={dit(query.erreur) != null && !connecte && !estRelie}
+      relie={estRelie}
       suivant={parcoursSuivant(parcours.cle, etats)}
     />
   );
@@ -221,4 +289,5 @@ export const ECRANS_DES_PARCOURS: Record<string, EcransDeParcours> = {
   decouvrir,
   activite,
   boite,
+  whatsapp,
 };
