@@ -23,8 +23,8 @@
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
 > calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
 > d'une tâche (M38.9), le brief du matin et l'échange (M38.12), la première ouverture (M38.11,
-> avec M46.11). Reste M38.10, qui attend le Bilan (M47) ; ses choix sont validés par le
-> dirigeant. **M39, Sujets, l'espace de travail, est construite** : une seule vue (M39.1), les
+> avec M46.11), la progression de la semaine (M38.10, avec M47.8) ; ses choix sont validés par
+> le dirigeant. **M39, Sujets, l'espace de travail, est construite** : une seule vue (M39.1), les
 > pastilles d'activité (M39.2), les trois cases (M39.3), la ligne d'un sujet (M39.4), la
 > recherche et les filtres (M39.5), les gestes sur « En cours » (M39.6), les terminés (M39.7),
 > la corbeille à trente jours (M39.8), « Nouveau sujet » (M39.9), les états vides (M39.10) ;
@@ -41,7 +41,7 @@
 > (M44.1), la page Assistant (M44.3), le Profil et son mot de passe (M44.4), l'annuaire (M44.5)
 > et ses groupes (M44.6), la fiche d'un contact (M44.7), sa modification et sa création
 > (M44.8), le retrait de Rechercher puis de Canaux (M44.9). La ligne Parcours est venue avec
-> M46.2 ; reste la ligne Bilan de Paramètres, qui attend sa page (M47).
+> M46.2, la ligne Bilan avec M47.8.
 > Ses choix sont validés par le dirigeant (`ecarts`). **M45, Activités, l'espace de
 > construction, est construite** : l'arborescence (M45.1), « À relier » (M45.2), la fiche d'une
 > activité et ses trois onglets (M45.3), la feuille d'une boîte (M45.4), la boîte à reconnecter
@@ -57,9 +57,13 @@
 > WhatsApp » par un code (M46.7), « Installer Relvo » et les notifications (M46.8), « Ce qui
 > change », qui s'ouvre au passage du compte (M46.9), la mise à jour factice (M46.10), la
 > chaîne et l'accueil sans messagerie (M46.11). Reste M46.12, **[ouvert]** : les captures à
-> refaire. Ses choix sont validés par le dirigeant (`ecarts`). **M47, le Bilan, est en
-> cours** : ses définitions sont tranchées (M47.1, M47.9 — `04` §15). Le journal ci-dessous dit
-> chaque item ; l'épique dit ses écarts.
+> refaire. Ses choix sont validés par le dirigeant (`ecarts`). **M47, le Bilan, est
+> construite** (M47.1 à M47.9) : ses définitions tranchées (`04` §15), le relevé quotidien que
+> le nettoyage n'efface pas, les cinq mesures testées sur un journal construit, l'écran, ses
+> deux accès — Paramètres › Bilan et « Cette semaine » sur l'accueil —, le compte neuf. **Ses
+> choix de construction attendent la validation du dirigeant** (l'épique dit ses écarts). Sa
+> migration (`daily_tallies` et deux triggers) reprend l'existant à la livraison. **Suite** :
+> M48. Le journal ci-dessous dit chaque item.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),

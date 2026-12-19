@@ -58,7 +58,7 @@ travail a eu lieu — M16 en est l'exemple.
 | **[M44 — Paramètres, Assistant, Contacts](epics/M44-parametres-assistant-contacts.md)** | ⬜ enregistrée le 2026-12-17 — M44.7 tranché le 2026-12-19 ; **construite sur la branche**, choix validés le 2026-12-19 ; Canaux est partie avec M45 ; la ligne Parcours est venue avec M46.2, la ligne Bilan avec M47.8 | M45                             |
 | **[M45 — Activités, l'espace de construction](epics/M45-activites-espace-de-construction.md)** | ⬜ enregistrée le 2026-12-17 — **construite sur la branche**, choix validés le 2026-12-19 ; M45.9 construit avec M46.4, M45.10 à dessiner | M46                             |
 | **[M46 — Les parcours](epics/M46-parcours.md)**                           | ⬜ enregistrée le 2026-12-17 — reprend M13.2, M13.6 et M19.9 ; M46.7 tranché le 2026-12-19 ; **construite sur la branche**, choix validés le 2026-12-19 ; M46.12 à trancher | la mise en service              |
-| **[M47 — Le Bilan](epics/M47-bilan.md)**                                  | ⬜ enregistrée le 2026-12-17 — reprend M26 ; **M47.1 à trancher avant tout chiffre** | —                               |
+| **[M47 — Le Bilan](epics/M47-bilan.md)**                                  | ⬜ enregistrée le 2026-12-17 — reprend M26 ; M47.1 et M47.9 tranchés le 2026-12-19 ; **construite sur la branche**, choix à valider | —                               |
 | **[M48 — Entrer dans Relvo](epics/M48-entrer-dans-relvo.md)**             | ⬜ enregistrée le 2026-12-17                     | —                               |
 | **[M26 — Des chiffres vrais](epics/M26-chiffres-vrais.md)**                | ⏩ **reprise par M47** (2026-12-17) — le Bilan change de mesures ; l'Usage (M26.3) n'est pas repris | —                               |
 | [M11 — Connaissances](epics/M11-connaissances.md)                          | ⬜ — **hors de la refonte** : les connaissances rejoignent l'activité, sans écran (M36.13, tranché le 2026-12-17) | M7, M10                         |
@@ -146,7 +146,7 @@ M35 ─→ M48
 
 **M36 est le verrou** : toute page montre la couleur d'une activité. Ce qui reste à trancher
 bloque un item, jamais la refonte (`ecarts`, « La refonte : ce qui reste à trancher avant de
-construire ») — dans l'ordre où cela bloque : M47.1, M46.12 (M36.12, M49.4 et M49.5 sont tranchés). L'étude est dans [`etudes/refonte/`](etudes/refonte/README.md). M12.13, M8.7,
+construire ») — dans l'ordre où cela bloque : M46.12 (M36.12, M47.1, M49.4 et M49.5 sont tranchés). L'étude est dans [`etudes/refonte/`](etudes/refonte/README.md). M12.13, M8.7,
 M14, M17 et M20 gardent leur place : ils ne dépendent pas de la refonte.
 
 **La quatrième vague de la recette passe en premier** (décision du 2026-11-11, `ecarts`, « Un
