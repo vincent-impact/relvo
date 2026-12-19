@@ -1,3 +1,4 @@
+import { TRACE_DU_CHEMIN } from "@/components/parcours/icones";
 import type { IconeParametres } from "@/lib/parametres";
 
 // Les icônes de la page Paramètres, au trait (planche `M-Menu`) : 24 px, trait
@@ -11,6 +12,7 @@ const TRACES: Record<IconeParametres, React.ReactNode> = {
       <path d="M3 19a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 13.6A6 6 0 0 1 21 19" />
     </>
   ),
+  parcours: TRACE_DU_CHEMIN,
   assistant: (
     <>
       <path d="M5 7h9M18 7h1M5 17h1M10 17h9" />

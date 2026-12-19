@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
 import {
   EcranDeLaCouleur,
   EcranDeLaFin,
@@ -101,7 +102,11 @@ describe("le parcours et sa place", () => {
       parcoursSuivant(DECOUVRIR.cle, [], PARCOURS, [ACTIVITE.cle])?.cle,
     ).not.toBe("activite");
     const ecrans = lire("src/app/(shell)/parcours/[cle]/ecrans.tsx");
-    expect(ecrans).toContain("activites.length > 0 ? [ACTIVITE.cle] : []");
+    // Ce que le compte a déjà vaut un parcours joué : une seule règle le dit.
+    expect(ecrans).toContain("dejaFaitsDuCompte(faitsDe(activites, relie))");
+    expect(
+      dejaFaitsDuCompte({ activites: 1, boites: [], whatsapp: false }),
+    ).toEqual([ACTIVITE.cle]);
     expect(ecrans).toMatch(/^\s+activite,$/m);
   });
 

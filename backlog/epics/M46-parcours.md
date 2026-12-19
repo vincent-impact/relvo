@@ -32,7 +32,7 @@ jamais dans le stockage du navigateur.
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
 | M46.1  | **Le moteur d'un parcours** : plein écran, sans dock, une idée par écran, une action en bas, la barre d'avancement, quitter et reprendre ; le dernier écran propose le suivant. État par compte : à faire, fait. `05` §11.11 réécrit | Un parcours quitté reprend où il en était | 🟡 sur la branche — l'état par compte (`AccountParcours`, `domain/parcours.ts`), les règles (`lib/parcours.ts`), le cadre d'un écran (`parcours/ecran.tsx`), l'état à l'écran (`hooks/use-parcours.ts`), la route `/parcours/<clé>` hors dock ; `welcome_seen_at` est reprise, sa colonne part avec M49.8 |
-| M46.2  | **Où les retrouver** : Paramètres › Parcours (faits, à faire, « Rejouer ») ; chez Relvo, une ligne pour le prochain ; dans un échange, Relvo propose le parcours | `B-Retrouver-Plus`, `B-Retrouver-Relvo`, `B-Retrouver-Echange` | ⬜ [proposé] |
+| M46.2  | **Où les retrouver** : Paramètres › Parcours (faits, à faire, « Rejouer ») ; chez Relvo, une ligne pour le prochain ; dans un échange, Relvo propose le parcours | `B-Retrouver-Plus`, `B-Retrouver-Relvo`, `B-Retrouver-Echange` | 🟡 sur la branche [proposé, construit tel quel] — la page `/parcours` (`parcours/liste.tsx`, règles dans `lib/parcours-liste.ts`), la ligne de Paramètres et sa pastille, la ligne du prochain parcours chez Relvo, l'outil `propose_parcours` et sa carte dans le fil. Voir « Écarts de construction » |
 | M46.3  | **Découvrir Relvo**, six écrans, illustrations à main levée (SVG repris des planches). Remplace les six diapositives de `/bienvenue` | `B-Decouvrir-1` à `-6` | 🟡 sur la branche — six écrans (`parcours/decouvrir.tsx`, mots dans `lib/parcours-decouvrir.ts`), les dessins repris des planches (`parcours/dessins/`), la garde de première connexion (`parcoursAOuvrir`) ; `/bienvenue`, ses diapositives et `markWelcomeSeen` sont retirés, l'adresse mène au parcours. Voir « Écarts de construction » |
 | M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | 🟡 sur la branche — six écrans (`parcours/creer-une-activite.tsx`, `parcours/activite-ecrans.tsx`, règles dans `lib/parcours-activite.ts`) ; l'activité se crée d'un geste, en entier (`fonderLActivite`, `domain/activity-creation.ts`) ; les douze métiers et leurs dossiers types (`domain/metiers.ts`) ; la messagerie notée (`NotedInbox`, `domain/messageries-notees.ts`), honorée au retour de Google et de l'agrégateur ; le script de prise en main ne demande plus que la boîte, qui passe à M46.5. Voir « Écarts de construction » |
 | M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | 🟡 sur la branche — sept écrans (`parcours/relier-une-boite.tsx`, `parcours/boite-ecrans.tsx`, `parcours/boite-lecture.tsx`, règles dans `lib/parcours-boite.ts`) ; le départ chez Google garde sa trace sur le compte (`partirChezGoogleAction`) et le relais ramène au parcours ; l'écran d'échec ; les activités servies ; la lecture et les premières tâches (`server/parcours-boite.ts`) ; il se lance depuis la fin de « Créer une activité » et depuis la fiche d'une activité ; le script de prise en main est retiré. Voir « Écarts de construction » |
@@ -183,6 +183,22 @@ jamais dans le stockage du navigateur.
   la barre de Safari avec Partager au centre, ce que les versions récentes d'iOS rangent
   parfois derrière un menu —, un autre navigateur que Safari sur iPhone, l'offre d'installer
   d'Android, la reprise dans l'application. À essayer avant la mise en production.
+- **Un parcours est « fait » aussi quand le compte a déjà ce qu'il sert à faire** (M46.2) —
+  une activité, une boîte reliée, WhatsApp : la planche le suggère (« Fait · 3 activités »,
+  « Fait · contact@ »), et un compte d'avant les parcours n'a rien à rejouer. Avec plusieurs
+  boîtes, la ligne dit « Fait · 4 boîtes ». « Installer Relvo » ne se sait fait que joué.
+- **« Rejouer » une boîte, c'est en relier une de plus** (M46.2) ; « Rejouer » WhatsApp déjà
+  relié relit le parcours sans repartir chez l'agrégateur.
+- **Un parcours commencé puis quitté reste « À faire »** (M46.2) : la planche n'a pas d'état
+  intermédiaire. Il reprend où il en était.
+- **La ligne du prochain parcours, chez Relvo, ne se replie pas avec les demandes** (M46.2) :
+  elle ne se montre que dans l'échange vide ; dès qu'on parle à Relvo, elle disparaît.
+- **Dans un échange, la carte porte « Commencer », ou le mot de la page quand c'est déjà
+  fait** (M46.2) — « Rejouer », « Une autre » —, et Relvo le dit. Il la propose par un outil
+  (`propose_parcours`) dont la description suffit : rien n'a été ajouté à la consigne commune
+  de l'échange, que tous les comptes paient. Deux cas au banc d'essai (E31, E32), rejoués.
+- **Paramètres compte les parcours à faire en pastille violette** (M46.2), comme la planche
+  `M-Menu` ; ce n'est pas une alerte, la phrase reste grise.
 - **« Ce qu'il y a à faire » se compte en tâches** (M46.6) : celles que Relvo a relevées dans
   cette boîte depuis que la lecture a été demandée, et qui restent ouvertes. Une lecture qui a
   ouvert des sujets sans laisser de tâche est donc « sans rien à faire » — avant, c'est un

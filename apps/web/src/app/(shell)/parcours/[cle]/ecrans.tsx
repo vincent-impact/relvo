@@ -16,13 +16,10 @@ import { RelierWhatsApp } from "@/components/parcours/relier-whatsapp";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
 import {
-  ACTIVITE,
-  BOITE,
   chaineJouee,
   type Parcours,
   parcoursSuivant,
   retourSur,
-  WHATSAPP,
 } from "@/lib/parcours";
 import {
   couleurProposee,
@@ -36,11 +33,13 @@ import {
 } from "@/lib/parcours-boite";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 import { plateformeDe } from "@/lib/parcours-installer";
+import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
 import {
   lireLeBrouillonDeWhatsApp,
   repriseDeWhatsApp,
 } from "@/lib/parcours-whatsapp";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
+import { faitsDe } from "@/server/parcours";
 import { boiteDuParcours } from "@/server/parcours-boite";
 import { clePubliquePush } from "@/server/push/envoyer";
 
@@ -86,27 +85,15 @@ const decouvrir: EcransDeParcours = async ({
       retour={retour}
       // Un compte qui a déjà une activité n'a pas à en créer une pour
       // commencer ; ni à relier ce qui l'est déjà.
-      suivant={parcoursSuivant(parcours.cle, etats, undefined, [
-        ...(activites.length > 0 ? [ACTIVITE.cle] : []),
-        ...dejaRelies(relie),
-      ])}
+      suivant={parcoursSuivant(
+        parcours.cle,
+        etats,
+        undefined,
+        dejaFaitsDuCompte(faitsDe(activites, relie)),
+      )}
     />
   );
 };
-
-/**
- * Ce qui est déjà relié ne se propose pas dans la chaîne : une boîte e-mail
- * suffit pour commencer, et WhatsApp est unique.
- */
-function dejaRelies(relie: {
-  boites: readonly unknown[];
-  whatsapp: unknown | null;
-}): string[] {
-  return [
-    ...(relie.boites.length > 0 ? [BOITE.cle] : []),
-    ...(relie.whatsapp ? [WHATSAPP.cle] : []),
-  ];
-}
 
 /** Ce que l'aperçu de la couleur montre : un sujet d'exemple, ouvert depuis peu. */
 const APERCU = {
@@ -163,7 +150,7 @@ const activite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        dejaRelies(relie),
+        dejaFaitsDuCompte(faitsDe(activites, relie)),
       )}
     />
   );
@@ -243,7 +230,7 @@ const boite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        relie.whatsapp ? [WHATSAPP.cle] : [],
+        dejaFaitsDuCompte(faitsDe(activites, relie)),
       )}
     />
   );
@@ -316,7 +303,7 @@ const installer: EcransDeParcours = async ({
       clePublique={clePubliquePush()}
       chaineJouee={chaineJouee(
         etats,
-        [...(activites.length > 0 ? [ACTIVITE.cle] : []), ...dejaRelies(relie)],
+        dejaFaitsDuCompte(faitsDe(activites, relie)),
         parcours.cle,
       )}
     />

@@ -1,5 +1,6 @@
 import { jourDecale, jourParis } from "@relvo/db/temps";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
+import type { IconeDeParcours } from "@/lib/parcours";
 
 // LE PORTAIL DE RELVO (M43.1, planches `R-Nouveau`, `R-Calme`, `R-Fil`) — ses
 // règles pures, tenues par `test/relvo-portail.test.ts`. Un seul écran pour
@@ -21,6 +22,19 @@ export type LigneDeDemande = {
   part: number | null;
   /** Elle attend une réponse : elle compte dans la pastille. */
   attend: boolean;
+};
+
+/**
+ * Le prochain parcours à faire, sous ce que Relvo demande (M46.2, planche
+ * `B-Retrouver-Relvo`) : une ligne, une seule, qui ne compte pas dans la
+ * pastille rouge — un parcours se propose, il n'attend pas de réponse.
+ */
+export type LigneDeParcoursAFaire = {
+  href: string;
+  nom: string;
+  icone: IconeDeParcours;
+  /** « Parcours · 2 étapes · il vous en reste 2 » */
+  dire: string;
 };
 
 /** Ce qu'une lecture qui tourne dit sur sa ligne, et la part faite quand elle se connaît. */

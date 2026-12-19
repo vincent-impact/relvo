@@ -70,6 +70,9 @@ import {
   ACTIONS_DE_TACHE,
 } from "@relvo/db";
 import { motDeLaCase } from "@/lib/accueil";
+import { type IconeDeParcours, tailleDuParcours } from "@/lib/parcours";
+import { COMMENCER } from "@/lib/parcours-liste";
+import { parcoursDuCompte } from "@/server/parcours";
 import {
   type SubjectRowData,
   toSubjectRowData,
@@ -89,6 +92,21 @@ import {
   TYPES_TACHE,
   versCreateTaskInput,
 } from "./conversions";
+
+/**
+ * Les parcours que Relvo propose dans l'échange (M46.2) : ceux de la chaîne.
+ * Un test tient qu'ils sont tous au registre (`parcours-liste.test.ts`).
+ */
+export const PARCOURS_A_PROPOSER = [
+  "decouvrir",
+  "activite",
+  "boite",
+  "whatsapp",
+  "installer",
+] as const;
+
+/** D'un parcours ouvert depuis l'échange, la croix ramène chez Relvo. */
+const RETOUR_DE_L_ECHANGE = "/relvo";
 
 // Les OUTILS de Relvo dans l'échange (M10.8, `05 §11.6`) — la palette entière :
 // la lecture, et chaque geste d'écriture de l'interface. Chaque outil
@@ -276,6 +294,23 @@ export type SortieOutil =
       geste: "créée" | "déplacée";
       nom: string;
       annulation: Annulation;
+    }
+  /**
+   * Un PARCOURS que Relvo propose quand on lui demande comment faire (M46.2) :
+   * une carte qui le nomme et l'ouvre. Il ne fait rien de lui-même.
+   */
+  | {
+      type: "parcours-propose";
+      cle: string;
+      nom: string;
+      icone: IconeDeParcours;
+      /** « Parcours · 2 étapes » */
+      dire: string;
+      href: string;
+      /** « Commencer », ou ce que dit le bouton d'un parcours déjà fait. */
+      geste: string;
+      /** Le compte a déjà ce que ce parcours fait : Relvo le dit. */
+      dejaFait: boolean;
     }
   /**
    * Ce qu'un échange RELU montrait et que le nettoyage a effacé depuis (04 §11) :
@@ -1383,6 +1418,38 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             );
           }
           return { type: "lecture", lectures };
+        } catch (e) {
+          return erreur(e);
+        }
+      },
+    }),
+
+    propose_parcours: tool({
+      description:
+        "PROPOSE au dirigeant le PARCOURS qui fait ce qu'il demande, quand il demande COMMENT faire une de ces choses — une carte s'affiche, avec un bouton qui l'ouvre. `parcours` : `boite` (relier une boîte e-mail, en ajouter une), `whatsapp` (relier WhatsApp), `activite` (créer une activité, avec ses dossiers), `installer` (installer Relvo sur son téléphone, recevoir ou activer les notifications), `decouvrir` (ce que Relvo fait, revoir la présentation). Tu ne relies ni n'installes rien toi-même, et tu ne décris pas les étapes : le parcours les montre, et c'est le dirigeant qui l'ouvre — dis en une phrase ce qui l'attend, pas que tu l'ouvres. Si `dejaFait` revient vrai, c'est déjà fait sur son compte : dis-le, le parcours se rejoue s'il le veut. Seulement pour ces demandes-là.",
+      inputSchema: z.object({
+        parcours: z.enum(PARCOURS_A_PROPOSER),
+      }),
+      execute: async ({ parcours }): Promise<SortieOutil> => {
+        try {
+          // La chaîne seule : une mise à jour ne se propose pas, elle s'annonce.
+          const lignes = await parcoursDuCompte(
+            db,
+            { createdAt: ctx.now },
+            RETOUR_DE_L_ECHANGE,
+          );
+          const ligne = lignes.find((l) => l.parcours.cle === parcours);
+          if (!ligne) return introuvable("Ce parcours n'existe pas.");
+          return {
+            type: "parcours-propose",
+            cle: ligne.parcours.cle,
+            nom: ligne.parcours.nom,
+            icone: ligne.parcours.icone,
+            dire: tailleDuParcours(ligne.parcours),
+            href: ligne.href,
+            geste: ligne.geste ?? COMMENCER,
+            dejaFait: ligne.fait,
+          };
         } catch (e) {
           return erreur(e);
         }

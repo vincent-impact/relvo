@@ -15,7 +15,11 @@ import {
   RelvoVousDemande,
 } from "@/components/relvo-chat/relvo-demande";
 import { SaisieRelvo } from "@/components/relvo-chat/saisie-relvo";
-import type { EchangeDeLHistorique, LigneDeDemande } from "@/lib/relvo-portail";
+import type {
+  EchangeDeLHistorique,
+  LigneDeDemande,
+  LigneDeParcoursAFaire,
+} from "@/lib/relvo-portail";
 import type { RelvoUIMessage } from "@/server/ia/echange/outils";
 import type { EchangePourLEcran } from "@/server/echanges";
 
@@ -73,6 +77,7 @@ function RelvoSession({
   initialText = "",
   dicte = null,
   demandes = [],
+  parcours = null,
   relu = null,
 }: {
   initial: EchangePourLEcran;
@@ -91,6 +96,8 @@ function RelvoSession({
   dicte?: string | null;
   /** Ce que Relvo demande et ce qu'il fait : une ligne par échange de Relvo. */
   demandes?: LigneDeDemande[];
+  /** Le prochain parcours à faire : une ligne sous les demandes, hors pastille. */
+  parcours?: LigneDeParcoursAFaire | null;
   /** L'échange est RELU : où revenir, et où il en est (« Hier · 2 sujets modifiés »). */
   relu?: { retour: string; etat: string } | null;
 }) {
@@ -182,7 +189,11 @@ function RelvoSession({
 
         {vide ? (
           <>
-            <RelvoVousDemande lignes={demandes} className="mb-6" />
+            <RelvoVousDemande
+              lignes={demandes}
+              parcours={parcours}
+              className="mb-6"
+            />
             <PortailAccueil
               suggestions={suggestions}
               derniers={derniers}

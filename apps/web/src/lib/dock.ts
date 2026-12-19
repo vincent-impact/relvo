@@ -42,6 +42,8 @@ export const DOCK_DROITE: PlaceDuDock[] = [
       "/assistant",
       "/activites",
       "/contacts",
+      // La page des parcours ; un parcours, lui, n'a pas de dock.
+      "/parcours",
     ),
   },
 ];

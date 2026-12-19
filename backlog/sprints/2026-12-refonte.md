@@ -1334,3 +1334,16 @@ lit aussi ; les petits nombres en lettres écrits une fois (`lib/nombres.ts`). V
 local, iPhone et Android émulés : les écrans contre les planches, la reprise depuis l'accueil
 (une fois, pas deux), la carte d'Assistant. ⚠️ Rien de cela n'a tourné sur un vrai téléphone :
 à essayer avant la mise en production. Les choix de construction sont dans l'épique.
+
+### 2026-12-19 — M46.2 : où retrouver les parcours
+
+Une liste, lue en trois endroits : la page Parcours derrière Paramètres (faits, à faire,
+« Rejouer »), la ligne de Paramètres et sa pastille, la ligne du prochain parcours chez Relvo.
+Un parcours est fait quand il a été joué ou quand le compte a déjà ce qu'il sert à faire —
+une seule règle le dit, que la chaîne lit aussi (elle l'écrivait à part, trois fois). Dans un
+échange, Relvo propose le parcours par un outil et le fil en fait une carte ; essayé au banc
+(`eval:echange`, quatre cas dont les deux nouveaux, tous réussis) : la description de l'outil
+suffit, la consigne commune n'a pas bougé et son budget non plus. Vérifié en local : la page
+contre `B-Retrouver-Plus`, Paramètres contre `M-Menu`, le portail contre `B-Retrouver-Relvo`,
+et la question « Comment je relie WhatsApp ? » posée à l'écran. Les choix de construction
+sont dans l'épique.

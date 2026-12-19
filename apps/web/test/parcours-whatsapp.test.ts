@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
 import { CarteDEchec } from "@/components/parcours/boite-ecrans";
 import { ParcoursSuivant } from "@/components/parcours/ecran";
 import {
@@ -54,11 +55,12 @@ describe("le parcours et sa place", () => {
     expect(ecrans).toMatch(/^\s+whatsapp,$/m);
     // Déjà relié, il ne se propose ni après la découverte, ni après une
     // activité, ni pendant la lecture d'une boîte.
-    expect(ecrans).toMatch(
-      /\.\.\.\(relie\.whatsapp \? \[WHATSAPP\.cle\] : \[\]\)/,
-    );
-    expect(ecrans.split("dejaRelies(relie)")).toHaveLength(4);
-    expect(ecrans).toMatch(/relie\.whatsapp \? \[WHATSAPP\.cle\] : \[\],/);
+    expect(
+      ecrans.split("dejaFaitsDuCompte(faitsDe(activites, relie))"),
+    ).toHaveLength(5);
+    expect(
+      dejaFaitsDuCompte({ activites: 0, boites: [], whatsapp: true }),
+    ).toEqual([WHATSAPP.cle]);
     // « Pendant que je lis : Relier WhatsApp · 2 étapes » (planche `B-Email-7`).
     const html = renderToStaticMarkup(
       createElement(ParcoursSuivant, {

@@ -16,6 +16,7 @@ import type { ConnaissanceTrouvee } from "@relvo/db";
 import { LigneDeConversation } from "@/components/conversations/ligne-de-conversation";
 import { LectureVivante } from "@/components/relvo-chat/lecture-vivante";
 import { MessagesRetrouves } from "@/components/relvo-chat/message-retrouve";
+import { ParcoursPropose } from "@/components/relvo-chat/parcours-propose";
 import {
   BlocDAction,
   BulleDuDirigeant,
@@ -520,6 +521,8 @@ function Sortie({ sortie }: { sortie: SortieOutil }) {
       return <Memoire connaissances={sortie.connaissances} />;
     case "dossiers":
       return <Dossiers dossiers={sortie.dossiers} />;
+    case "parcours-propose":
+      return <ParcoursPropose parcours={sortie} />;
     case "efface":
       return <Discret>{motDeLEfface(sortie.quoi, sortie.nombre)}</Discret>;
     default:

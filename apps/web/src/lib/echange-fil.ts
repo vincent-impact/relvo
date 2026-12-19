@@ -35,6 +35,7 @@ export const EN_COURS: Record<keyof OutilsRelvoUI, string> = {
   list_conversations: "Je regarde vos conversations",
   search_knowledge: "Je cherche dans vos dossiers",
   get_mail_reading: "Je regarde où j’en suis",
+  propose_parcours: "Je cherche le bon parcours",
   create_task: "Je crée la tâche",
   update_task: "Je modifie la tâche",
   mark_task_done: "Je coche la tâche",

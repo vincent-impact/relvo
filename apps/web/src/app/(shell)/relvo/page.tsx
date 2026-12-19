@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { RelvoChatShell } from "@/components/relvo-chat/relvo-chat-shell";
 import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
-import { getTenantDb, requireAccountId } from "@/server/auth-context";
+import { getTenantDb, requireAccount } from "@/server/auth-context";
+import { parcoursDuCompte } from "@/server/parcours";
 import { listerEchanges } from "@relvo/db";
 import {
   demandesDuPortail,
@@ -14,6 +15,7 @@ import {
 import { echangeAOuvrir } from "@/server/echanges";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
 import { etatDuRelu } from "@/lib/echange-relvo";
+import { prochainParcours } from "@/lib/parcours-liste";
 import {
   historiqueFondu,
   mesureDuPortail,
@@ -64,7 +66,7 @@ export default async function ConversationPage({
   const { from, q, dicte, nouveau, reprendre, retour, connected, erreur } =
     await searchParams;
   const backHref = from && from !== "/relvo" ? from : "/";
-  await requireAccountId();
+  const account = await requireAccount();
   const db = await getTenantDb();
 
   // Relvo parle en premier (invariant 36, 05 §11.12) : les dossiers que le
@@ -111,7 +113,12 @@ export default async function ConversationPage({
   // L'échange vide : ce que Relvo demande passe devant, puis des phrases qu'on
   // lui dirait et les derniers échanges — moins des deux quand il demande.
   const demandes = demandesDuPortail(tout);
-  const mesure = mesureDuPortail(demandes.length);
+  // Le prochain parcours à faire s'y propose aussi, en une ligne (M46.2).
+  const prochain =
+    echange.messages.length > 0
+      ? null
+      : prochainParcours(await parcoursDuCompte(db, account), "/relvo");
+  const mesure = mesureDuPortail(demandes.length + (prochain ? 1 : 0));
   const maintenant = new Date();
   const [enCours, aSoi, deRelvo] =
     echange.messages.length > 0
@@ -166,6 +173,16 @@ export default async function ConversationPage({
         initialText={texte}
         dicte={dictee}
         demandes={demandes}
+        parcours={
+          prochain
+            ? {
+                href: prochain.href,
+                nom: prochain.parcours.nom,
+                icone: prochain.parcours.icone,
+                dire: prochain.dire,
+              }
+            : null
+        }
       />
       <Suspense fallback={null}>
         <ErreurDeConnexion

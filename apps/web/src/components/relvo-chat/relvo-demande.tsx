@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { IconeDeParcours } from "@/components/parcours/icones";
 import {
   BarreDAvancement,
   PointsVivants as Points,
@@ -10,6 +11,7 @@ import {
 import {
   resumeDesDemandes,
   type LigneDeDemande,
+  type LigneDeParcoursAFaire,
   motDeLAttente,
 } from "@/lib/relvo-portail";
 import { cn } from "@/lib/utils";
@@ -60,17 +62,52 @@ function Ligne({ ligne }: { ligne: LigneDeDemande }) {
   );
 }
 
+/**
+ * Le prochain parcours à faire (M46.2, planche `B-Retrouver-Relvo`) : la même
+ * ligne violette, son icône dans un carré blanc. Elle se propose — elle ne
+ * compte pas dans la pastille, et ne se replie pas avec les demandes.
+ */
+function LigneDeParcours({ parcours }: { parcours: LigneDeParcoursAFaire }) {
+  return (
+    <Link
+      href={parcours.href}
+      prefetch={false}
+      className="flex min-h-[58px] items-center gap-2.5 rounded-(--rayon-ligne) border-[1.5px] border-relvo-filet bg-relvo-voile py-2 pr-2.5 pl-2.5 transition-transform duration-(--dur-presse) active:translate-y-px"
+    >
+      <span className="grid size-10 flex-none place-items-center rounded-(--rayon-champ) bg-white text-relvo">
+        <IconeDeParcours icone={parcours.icone} taille={22} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] leading-5 font-bold text-encre">
+          {parcours.nom}
+        </span>
+        <span className="block truncate text-[12px] leading-4 font-bold text-relvo-texte">
+          {parcours.dire}
+        </span>
+      </span>
+      <ChevronRight
+        className="size-5 flex-none text-relvo-texte"
+        strokeWidth={2.4}
+        aria-hidden
+      />
+    </Link>
+  );
+}
+
 const TITRE = "text-[13px] leading-[18px] font-extrabold text-secondaire";
 
 /** En tête de l'échange vide : toutes les lignes, sous leur titre. */
 export function RelvoVousDemande({
   lignes,
+  parcours = null,
   className,
 }: {
   lignes: LigneDeDemande[];
+  /** Le prochain parcours à faire, en dernière ligne. */
+  parcours?: LigneDeParcoursAFaire | null;
   className?: string;
 }) {
-  if (lignes.length === 0) return null;
+  if (lignes.length === 0 && !parcours) return null;
   return (
     <section aria-labelledby="relvo-vous-demande" className={className}>
       <h2 id="relvo-vous-demande" className={cn(TITRE, "px-1")}>
@@ -80,6 +117,7 @@ export function RelvoVousDemande({
         {lignes.map((l) => (
           <Ligne key={l.cle} ligne={l} />
         ))}
+        {parcours ? <LigneDeParcours parcours={parcours} /> : null}
       </div>
     </section>
   );

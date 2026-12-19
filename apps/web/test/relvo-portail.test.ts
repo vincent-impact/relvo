@@ -259,7 +259,7 @@ describe("le portail — dès qu'on lui parle, une seule ligne", () => {
     expect(ecran.indexOf("<DemandesRepliees")).toBeLessThan(
       ecran.indexOf("<main"),
     );
-    expect(ecran).toContain("<RelvoVousDemande lignes={demandes}");
+    expect(ecran).toMatch(/<RelvoVousDemande\s+lignes=\{demandes\}/);
     // le fil ne connaît pas ce que Relvo demande
     const fil = lire("src/components/relvo-chat/relvo-fil.tsx");
     expect(fil).not.toContain("relvo-demande");

@@ -13,8 +13,10 @@ import {
   LigneDeReglages,
 } from "@/components/parametres/ligne";
 import { initiales, lignesDeParametres, PROFIL } from "@/lib/parametres";
+import { bilanDesParcours } from "@/lib/parcours-liste";
 import { logoutAction } from "@/server/actions/auth";
 import { getSession, getTenantDb, requireAccount } from "@/server/auth-context";
+import { parcoursDuCompte } from "@/server/parcours";
 
 export const metadata: Metadata = { title: "Paramètres" };
 
@@ -29,7 +31,10 @@ export const metadata: Metadata = { title: "Paramètres" };
 
 export default async function ParametresPage() {
   const [account, db] = await Promise.all([requireAccount(), getTenantDb()]);
-  const chiffres = await chiffresDeParametres(db);
+  const [chiffres, parcours] = await Promise.all([
+    chiffresDeParametres(db),
+    parcoursDuCompte(db, account),
+  ]);
 
   // « Backoffice » ne se montre que si le toucher marchera : le proxy lit le
   // rôle dans le JETON, qui ne le reçoit qu'à la connexion suivant la
@@ -76,16 +81,28 @@ export default async function ParametresPage() {
         </Link>
 
         <nav aria-label="Paramètres" className="flex flex-col gap-1.5">
-          {lignesDeParametres(admin, chiffres).map((ligne) => (
-            <LigneDeReglages
-              key={ligne.href}
-              href={ligne.href}
-              icone={<IconeDeParametres icone={ligne.icone} />}
-              label={ligne.label}
-              dire={ligne.dire}
-              alerte={ligne.alerte}
-            />
-          ))}
+          {lignesDeParametres(admin, chiffres, bilanDesParcours(parcours)).map(
+            (ligne) => (
+              <LigneDeReglages
+                key={ligne.href}
+                href={ligne.href}
+                icone={<IconeDeParametres icone={ligne.icone} />}
+                label={ligne.label}
+                dire={ligne.dire}
+                alerte={ligne.alerte}
+                fin={
+                  ligne.reste != null ? (
+                    <span
+                      aria-hidden
+                      className="chiffre grid h-6 min-w-6 flex-none place-items-center rounded-full bg-relvo px-[7px] text-[12.5px] leading-none font-extrabold text-white tabular-nums"
+                    >
+                      {ligne.reste}
+                    </span>
+                  ) : null
+                }
+              />
+            ),
+          )}
         </nav>
 
         <form action={logoutAction} className="mt-0.5 self-center">

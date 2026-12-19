@@ -7,10 +7,12 @@
 
 import { ASSISTANT } from "@/lib/assistant";
 import { ACTIVITES } from "@/lib/construction";
+import { LES_PARCOURS } from "@/lib/parcours";
 
 export type IconeParametres =
   | "activites"
   | "contacts"
+  | "parcours"
   | "assistant"
   | "backoffice";
 
@@ -46,6 +48,12 @@ export const ENTREES_PARAMETRES: EntreeParametres[] = [
     label: "Contacts",
     dire: "Votre annuaire et vos groupes",
     icone: "contacts",
+  },
+  {
+    href: LES_PARCOURS,
+    label: "Parcours",
+    dire: "Ce que Relvo explique, pas à pas",
+    icone: "parcours",
   },
   {
     href: ASSISTANT,
@@ -121,28 +129,40 @@ export function direDesContacts(
 export type LigneDeParametres = EntreeParametres & {
   /** La ligne demande l'attention : sa phrase le dit, en ambre. */
   alerte: boolean;
+  /** Ce qui reste à y faire, en pastille — ou rien. */
+  reste: number | null;
 };
+
+/** Où le compte en est de ses parcours (`bilanDesParcours`). */
+export type ParcoursDeParametres = { aFaire: number; direReste: string };
 
 /**
  * Les lignes de la page, avec ce qu'elles COMPTENT : sous Activités, combien
  * le compte en a et ses messageries — ou, d'abord, la boîte qui est à
  * reconnecter (planche `M-Menu-Alerte`) : c'est dans une activité qu'elle se
- * reconnecte ; sous Contacts, l'annuaire. Une ligne qui n'a rien à compter
- * garde sa phrase.
+ * reconnecte ; sous Contacts, l'annuaire ; sous Parcours, combien restent à
+ * faire, en pastille (planche `M-Menu`) — « Tous faits » sinon. Une ligne qui
+ * n'a rien à compter garde sa phrase.
  */
 export function lignesDeParametres(
   admin: boolean,
   chiffres: ChiffresDeParametres,
+  parcours: ParcoursDeParametres | null = null,
 ): LigneDeParametres[] {
   const alerte = alerteDesMessageries(chiffres.boitesAReconnecter);
   const comptes: Record<string, string | null> = {
     [ACTIVITES]: alerte ?? direDesActivites(chiffres),
     "/contacts": direDesContacts(chiffres),
+    [LES_PARCOURS]: parcours?.direReste ?? null,
   };
   return entreesParametres(admin).map((entree) => ({
     ...entree,
     dire: comptes[entree.href] ?? entree.dire,
     alerte: entree.href === ACTIVITES && alerte !== null,
+    reste:
+      entree.href === LES_PARCOURS && parcours && parcours.aFaire > 0
+        ? parcours.aFaire
+        : null,
   }));
 }
 

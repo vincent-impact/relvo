@@ -38,6 +38,7 @@ describe("Paramètres — ce que la page ouvre", () => {
     expect(ENTREES_PARAMETRES.map((e) => [e.label, e.href])).toEqual([
       ["Activités", "/activites"],
       ["Contacts", "/contacts"],
+      ["Parcours", "/parcours"],
       ["Assistant", "/assistant"],
     ]);
     expect(PROFIL).toBe("/profil");
@@ -67,7 +68,8 @@ describe("Paramètres — ce que la page ouvre", () => {
     expect(page).toMatch(
       /account\.role === "admin" && session\?\.user\?\.role === "admin"/,
     );
-    expect(page).toContain("lignesDeParametres(admin, chiffres)");
+    expect(page).toContain("lignesDeParametres(");
+    expect(page).toMatch(/lignesDeParametres\(\s*admin,\s*chiffres,/);
   });
 
   it("dit ce que chaque page tient, sans chiffre", () => {
@@ -305,6 +307,6 @@ describe("Paramètres — ce que la page compte", () => {
     expect(ligne).toContain("<WarningCircleTrait");
     const page = lire("src/app/(shell)/(app)/parametres/page.tsx");
     expect(page).toContain("alerte={ligne.alerte}");
-    expect(page).toContain("await chiffresDeParametres(db)");
+    expect(page).toContain("chiffresDeParametres(db),");
   });
 });
