@@ -20,7 +20,6 @@ import {
   quandLEchange,
   suggestionsGenerales,
 } from "@/lib/relvo-portail";
-import { clePubliquePush } from "@/server/push/envoyer";
 
 // Le portail de Relvo, plein écran (M43.1). Conscient de la page : `from`
 // porte la page d'origine pour la croix, la puce de contexte et les
@@ -167,7 +166,6 @@ export default async function ConversationPage({
         initialText={texte}
         dicte={dictee}
         demandes={demandes}
-        clePublique={clePubliquePush()}
       />
       <Suspense fallback={null}>
         <ErreurDeConnexion

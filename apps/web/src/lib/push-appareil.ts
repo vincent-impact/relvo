@@ -6,9 +6,9 @@ import {
 import { abonnerPushAction, desabonnerPushAction } from "@/server/actions/push";
 
 // L'ABONNEMENT DE CET APPAREIL (M12.7, M12.9) — côté navigateur, partagé par
-// la ligne des Préférences et par l'invitation de la prise en main : où en est
-// l'appareil, s'abonner sur un geste (jamais au chargement), se désabonner. La
-// règle « quand reproposer » est pure et vit dans `push-client.ts`.
+// la carte de l'Assistant et par la fin du parcours « Installer Relvo »
+// (M46.8), où les notifications se demandent : où en est l'appareil, s'abonner
+// sur un geste (jamais au chargement), se désabonner.
 
 export type EtatPush =
   | {
@@ -93,22 +93,4 @@ export async function couperPushAppareil(): Promise<void> {
   await sub.unsubscribe();
   const result = await desabonnerPushAction(endpoint);
   if (!result.ok) throw new Error(result.message);
-}
-
-export const PLUS_TARD_CLE = "relvo.notifications.plus-tard";
-
-/** « Plus tard » se retient sur l'appareil ; lit/écrit en tolérant un stockage absent. */
-export function lirePlusTard(): string | null {
-  try {
-    return window.localStorage.getItem(PLUS_TARD_CLE);
-  } catch {
-    return null;
-  }
-}
-export function poserPlusTard(now: Date = new Date()): void {
-  try {
-    window.localStorage.setItem(PLUS_TARD_CLE, now.toISOString());
-  } catch {
-    // Sans stockage, l'invitation reviendra : mieux que jamais.
-  }
 }

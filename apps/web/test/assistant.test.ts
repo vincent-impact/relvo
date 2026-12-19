@@ -37,6 +37,7 @@ describe("Assistant — les notifications de ce téléphone", () => {
       reglable: true,
       actif: true,
       mot: "Le brief du matin et mes questions. Pas d’alerte à chaque message.",
+      aInstaller: false,
     });
     expect(carteDesNotifications({ kind: "pret", actif: false })).toMatchObject(
       { reglable: true, actif: false },
@@ -50,7 +51,7 @@ describe("Assistant — les notifications de ce téléphone", () => {
     });
   });
 
-  it("sur iPhone sans l'application, disent d'installer Relvo et comment", () => {
+  it("sur iPhone sans l'application, disent d'installer Relvo et mènent au parcours", () => {
     const carte = carteDesNotifications({
       kind: "impossible",
       raison: "ios-non-installe",
@@ -60,7 +61,13 @@ describe("Assistant — les notifications de ce téléphone", () => {
     expect(carte.mot).toMatch(
       /^Sur iPhone, les notifications demandent que Relvo soit installé sur l’écran d’accueil/,
     );
-    expect(carte.mot).toContain("Partager");
+    // Les gestes, c'est le parcours qui les montre (M46.8).
+    expect(carte.mot).not.toContain("Partager");
+    expect(carte.aInstaller).toBe(true);
+    expect(carteDesNotifications({ kind: "refuse" }).aInstaller).toBe(false);
+    expect(
+      carteDesNotifications({ kind: "pret", actif: false }).aInstaller,
+    ).toBe(false);
   });
 
   it("bloquées, envoient aux réglages du téléphone ; ailleurs, disent pourquoi", () => {

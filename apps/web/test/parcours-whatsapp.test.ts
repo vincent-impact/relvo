@@ -57,7 +57,7 @@ describe("le parcours et sa place", () => {
     expect(ecrans).toMatch(
       /\.\.\.\(relie\.whatsapp \? \[WHATSAPP\.cle\] : \[\]\)/,
     );
-    expect(ecrans.split("dejaRelies(relie)")).toHaveLength(3);
+    expect(ecrans.split("dejaRelies(relie)")).toHaveLength(4);
     expect(ecrans).toMatch(/relie\.whatsapp \? \[WHATSAPP\.cle\] : \[\],/);
     // « Pendant que je lis : Relier WhatsApp · 2 étapes » (planche `B-Email-7`).
     const html = renderToStaticMarkup(

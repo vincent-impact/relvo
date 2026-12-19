@@ -7,7 +7,9 @@ import {
   etatsDesParcours,
   tenantDb,
 } from "@relvo/db";
-import { adresseDuParcours, parcoursAOuvrir } from "@/lib/parcours";
+import { RepriseInstallee } from "@/components/parcours/reprise-installee";
+import { adresseDuParcours, INSTALLER, parcoursAOuvrir } from "@/lib/parcours";
+import { aFinirDansLApplication } from "@/lib/parcours-installer";
 import { requireAccount } from "@/server/auth-context";
 
 // Chrome mobile-first commun aux vues structurées : colonne unique pleine
@@ -38,11 +40,14 @@ export default async function AppLayout({
   // première connexion, puis chaque mise à jour, une fois. Tant que ce parcours
   // n'a pas été ouvert, le chrome de l'application ne se montre pas. La trace
   // est sur le compte, jamais dans le navigateur.
-  const aOuvrir = parcoursAOuvrir(
-    { creeLe: account.createdAt },
-    await etatsDesParcours(db),
-  );
+  const etats = await etatsDesParcours(db);
+  const aOuvrir = parcoursAOuvrir({ creeLe: account.createdAt }, etats);
   if (aOuvrir) redirect(adresseDuParcours(aOuvrir.cle));
+  // « Installer Relvo » commencé dans le navigateur se finit dans
+  // l'application : c'est elle qui constate qu'elle est installée (M46.8).
+  const installationAFinir = aFinirDansLApplication(
+    etats.find((e) => e.cle === INSTALLER.cle) ?? null,
+  );
   // Relvo lit le courrier : le disque du dock RESPIRE, d'où qu'on soit — le
   // travail se voit sans ouvrir la fiche d'une activité. Un décompte indexé aussi.
   const [pendingQuestions, lecturesActives] = await Promise.all([
@@ -54,6 +59,7 @@ export default async function AppLayout({
   // chevauche. Le hero violet de la page scrolle sous la tab bar givrée.
   return (
     <MobileFrame>
+      {installationAFinir ? <RepriseInstallee /> : null}
       {children}
       <AppDock
         pendingQuestions={pendingQuestions}

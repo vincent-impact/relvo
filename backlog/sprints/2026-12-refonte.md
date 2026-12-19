@@ -1318,3 +1318,19 @@ de retour (`in` sur un objet acceptait `toString`) : corrigée. Vérifié en loc
 de démonstration : les trois écrans. ⚠️ Le départ chez l'agrégateur, la page au code seul et
 le retour ne se vérifient pas en local — il faut un vrai numéro : à faire sur un téléphone
 avant la mise en production. Les choix de construction sont dans l'épique.
+
+### 2026-12-19 — M46.8 : « Installer Relvo »
+
+Quatre écrans sur iPhone — l'icône sur l'écran d'accueil, Partager dans la barre de Safari,
+« Sur l'écran d'accueil » dans la feuille de partage, puis « Me voilà sur votre écran
+d'accueil. » et « Je vous préviens ? » ; deux ailleurs, où le téléphone installe d'un geste.
+Ce qui n'était pas dessiné et qu'il a fallu construire : sur iPhone le parcours commence dans
+Safari et ne peut finir que dans l'application installée, qui ne partage rien avec lui —
+c'est le compte qui garde où l'on en est, et l'application rouvre le parcours une fois. Les
+notifications se demandent là et plus dans l'échange : l'invitation et sa règle « reproposer »
+sont retirées. La carte d'Assistant mène au parcours quand l'iPhone n'a pas l'application
+(reliquat de M44.3). Une seule détection de « Relvo est installé », que la hauteur du cadre
+lit aussi ; les petits nombres en lettres écrits une fois (`lib/nombres.ts`). Vérifié en
+local, iPhone et Android émulés : les écrans contre les planches, la reprise depuis l'accueil
+(une fois, pas deux), la carte d'Assistant. ⚠️ Rien de cela n'a tourné sur un vrai téléphone :
+à essayer avant la mise en production. Les choix de construction sont dans l'épique.

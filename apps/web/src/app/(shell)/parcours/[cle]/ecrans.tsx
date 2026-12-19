@@ -7,8 +7,10 @@ import {
   METIERS,
   type TenantDb,
 } from "@relvo/db";
+import { headers } from "next/headers";
 import { CreerUneActivite } from "@/components/parcours/creer-une-activite";
 import { Decouvrir } from "@/components/parcours/decouvrir";
+import { InstallerRelvo } from "@/components/parcours/installer-relvo";
 import { RelierUneBoite } from "@/components/parcours/relier-une-boite";
 import { RelierWhatsApp } from "@/components/parcours/relier-whatsapp";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
@@ -16,6 +18,7 @@ import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
 import {
   ACTIVITE,
   BOITE,
+  chaineJouee,
   type Parcours,
   parcoursSuivant,
   retourSur,
@@ -32,12 +35,14 @@ import {
   repriseDeLaBoite,
 } from "@/lib/parcours-boite";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
+import { plateformeDe } from "@/lib/parcours-installer";
 import {
   lireLeBrouillonDeWhatsApp,
   repriseDeWhatsApp,
 } from "@/lib/parcours-whatsapp";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { boiteDuParcours } from "@/server/parcours-boite";
+import { clePubliquePush } from "@/server/push/envoyer";
 
 // LES ÉCRANS DE CHAQUE PARCOURS, par clé (M46.10) : un composant serveur qui
 // lit ce dont le parcours a besoin et rend ses écrans. Écrire un nouveau
@@ -285,9 +290,43 @@ const whatsapp: EcransDeParcours = async ({
   );
 };
 
+/**
+ * « Installer Relvo » (M46.8). Ce que le navigateur dit de lui choisit les
+ * écrans — trois gestes sur iPhone, un ailleurs ; qu'on soit dans
+ * l'application installée, seul l'écran le sait.
+ */
+const installer: EcransDeParcours = async ({
+  parcours,
+  db,
+  depart,
+  retour,
+}) => {
+  const [etats, activites, relie, entetes] = await Promise.all([
+    etatsDesParcours(db),
+    listActivities(db),
+    messageriesReliees(db),
+    headers(),
+  ]);
+  return (
+    <InstallerRelvo
+      parcours={parcours}
+      depart={depart}
+      retour={retour}
+      plateforme={plateformeDe(entetes.get("user-agent"))}
+      clePublique={clePubliquePush()}
+      chaineJouee={chaineJouee(
+        etats,
+        [...(activites.length > 0 ? [ACTIVITE.cle] : []), ...dejaRelies(relie)],
+        parcours.cle,
+      )}
+    />
+  );
+};
+
 export const ECRANS_DES_PARCOURS: Record<string, EcransDeParcours> = {
   decouvrir,
   activite,
   boite,
   whatsapp,
+  installer,
 };

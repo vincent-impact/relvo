@@ -6,7 +6,6 @@ import { DefaultChatTransport } from "ai";
 import { X } from "lucide-react";
 import { MobileFrame } from "@/components/layout/mobile-frame";
 import { RelvoFil } from "@/components/relvo-chat/relvo-fil";
-import { InvitationNotifications } from "@/components/relvo-chat/invitation-notifications";
 import { CeQuiEnEstSorti } from "@/components/relvo-chat/ce-qui-en-est-sorti";
 import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { PortailAccueil } from "@/components/relvo-chat/portail-accueil";
@@ -74,7 +73,6 @@ function RelvoSession({
   initialText = "",
   dicte = null,
   demandes = [],
-  clePublique = null,
   relu = null,
 }: {
   initial: EchangePourLEcran;
@@ -93,8 +91,6 @@ function RelvoSession({
   dicte?: string | null;
   /** Ce que Relvo demande et ce qu'il fait : une ligne par échange de Relvo. */
   demandes?: LigneDeDemande[];
-  /** La clé publique VAPID : l'invitation à activer les notifications, quand rien n'attend de réponse. */
-  clePublique?: string | null;
   /** L'échange est RELU : où revenir, et où il en est (« Hier · 2 sujets modifiés »). */
   relu?: { retour: string; etat: string } | null;
 }) {
@@ -149,7 +145,6 @@ function RelvoSession({
   }, [messages, status]);
 
   const vide = messages.length === 0;
-  const attendent = demandes.some((d) => d.attend);
 
   return (
     <MobileFrame>
@@ -188,11 +183,6 @@ function RelvoSession({
         {vide ? (
           <>
             <RelvoVousDemande lignes={demandes} className="mb-6" />
-            {/* La dernière étape de la prise en main : les notifications de
-                CET appareil, une fois que rien n'attend de réponse. */}
-            {!attendent ? (
-              <InvitationNotifications clePublique={clePublique} />
-            ) : null}
             <PortailAccueil
               suggestions={suggestions}
               derniers={derniers}

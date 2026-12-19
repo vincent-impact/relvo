@@ -38,7 +38,7 @@ jamais dans le stockage du navigateur.
 | M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | 🟡 sur la branche — sept écrans (`parcours/relier-une-boite.tsx`, `parcours/boite-ecrans.tsx`, `parcours/boite-lecture.tsx`, règles dans `lib/parcours-boite.ts`) ; le départ chez Google garde sa trace sur le compte (`partirChezGoogleAction`) et le relais ramène au parcours ; l'écran d'échec ; les activités servies ; la lecture et les premières tâches (`server/parcours-boite.ts`) ; il se lance depuis la fin de « Créer une activité » et depuis la fiche d'une activité ; le script de prise en main est retiré. Voir « Écarts de construction » |
 | M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | 🟡 sur la branche — **tranché le 2026-12-19** : l'annonce remplace la question de fin de lecture, et une lecture sans rien à faire ne notifie pas (`ecarts`, « La fin d'une lecture s'annonce ») ; l'écran `relvo-chat/fin-de-lecture.tsx`, règles dans `lib/fin-de-lecture.ts`, bilan dans `domain/lecture-finie.ts` (`bilanDeLecture`, `tachesRelevees`, `lireDeuxSemainesDePlus`) ; l'annonce (`poserFinDeLecture`, `voirLAnnonceDeLecture`). Voir « Écarts de construction » |
 | M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | 🟡 sur la branche — trois écrans (`parcours/relier-whatsapp.tsx`, `parcours/whatsapp-ecrans.tsx`, règles dans `lib/parcours-whatsapp.ts`) ; le départ garde sa trace (`partirPourWhatsAppAction`) et l'agrégateur ramène au parcours ; la page de l'agrégateur n'offre que le code (`disabled_options: ["qrcode_auth"]`, lu dans sa documentation) ; la fiche d'une activité lance le parcours. Voir « Écarts de construction » — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
-| M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` | ⬜ |
+| M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` || 🟡 sur la branche — `parcours/installer-relvo.tsx`, dessins dans `parcours/installer-ecrans.tsx`, règles dans `lib/parcours-installer.ts` ; l'application installée rouvre le parcours pour le finir (`parcours/reprise-installee.tsx`) ; la carte des notifications d'Assistant y mène (M44.3). Voir « Écarts de construction » |
 | M46.9  | **« Ce qui change »**, huit étapes, à la première connexion d'un compte migré ; ses activités et ses boîtes partagées viennent de M37 | `B-Change-*` ; s'ouvre une seule fois, se rejoue depuis Paramètres | ⬜ — après M37 ; son dernier écran est tranché (M49.4, M49.5, 2026-12-19) |
 | M46.10 | **Toute mise à jour est un parcours** : de quoi en écrire un nouveau sans toucher au moteur, et le proposer une fois à chaque compte | Un parcours de mise à jour factice passe le test | ⬜ |
 | M46.11 | **Les parcours restent proposés** tant qu'ils ne sont pas tous joués ; la chaîne Découvrir › Créer une activité › Relier › Installer | `B-Plus-Tard`, `B-Accueil-Lecture` | ⬜ [proposé] |
@@ -161,6 +161,28 @@ jamais dans le stockage du navigateur.
   un refus casserait le geste. À vérifier sur un vrai numéro.
 - **« Relier WhatsApp », sur la fiche d'une activité, lance le parcours** (M46.7) : l'action
   qui partait directement chez l'agrégateur est retirée.
+- **Sur iPhone, « Installer Relvo » se finit dans l'application installée** (M46.8) — les
+  planches enchaînent `B-Installer-3` et `B-Installer-4` comme si l'écran restait le même ;
+  or l'application installée ne partage rien avec Safari, et Safari ne peut pas demander les
+  notifications. Deux choses qui ne sont pas dessinées : dans Safari, après le troisième
+  geste, le dernier écran dit « Ouvrez-moi depuis ma nouvelle icône. » et ne termine rien ;
+  ouverte, l'application rouvre le parcours d'elle-même, une fois, sur `B-Installer-4` — dès
+  que le parcours a été commencé, même sans « C'est fait ».
+- **L'invitation aux notifications de l'échange est retirée** (M46.8) : la spécification les
+  fait demander à la fin de ce parcours. Elles ne se redemandent nulle part ; « Non merci »
+  renvoie au réglage d'Assistant. La règle « reproposer après quelques jours » part avec elle.
+- **Hors iPhone, deux écrans** (M46.8) : la présentation de `B-Installer-Android`, dont le
+  bouton « Installer » déclenche l'offre du navigateur, puis `B-Installer-4`. La barre compte
+  les écrans de l'appareil. Quand le navigateur n'offre pas d'installer d'un geste, la
+  présentation dit où c'est dans son menu et le bouton devient « C'est fait ». L'ordinateur
+  suit la même voie.
+- **« Les cinq parcours sont faits. Vous les retrouvez dans Paramètres. »** (M46.8) ne
+  s'affiche que si toute la chaîne est jouée, ce que les faits du compte disent compris ; le
+  nombre sort du registre. La phrase devient vraie avec M46.2.
+- **Non vérifié sur un vrai téléphone** (M46.8) : les trois gestes — les planches dessinent
+  la barre de Safari avec Partager au centre, ce que les versions récentes d'iOS rangent
+  parfois derrière un menu —, un autre navigateur que Safari sur iPhone, l'offre d'installer
+  d'Android, la reprise dans l'application. À essayer avant la mise en production.
 - **« Ce qu'il y a à faire » se compte en tâches** (M46.6) : celles que Relvo a relevées dans
   cette boîte depuis que la lecture a été demandée, et qui restent ouvertes. Une lecture qui a
   ouvert des sujets sans laisser de tâche est donc « sans rien à faire » — avant, c'est un

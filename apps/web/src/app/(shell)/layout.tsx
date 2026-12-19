@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { EcouteInstallation } from "@/components/layout/ecoute-installation";
 import { LandscapeGuard } from "@/components/layout/landscape-guard";
 import { NavVisibilityProvider } from "@/components/layout/nav-visibility";
 import { OverscrollGuard } from "@/components/layout/overscroll-guard";
@@ -87,6 +88,7 @@ export default function ShellLayout({
         <ViewportHeight />
         <OverscrollGuard />
         <LandscapeGuard />
+        <EcouteInstallation />
         <Providers>
           <NavVisibilityProvider>
             <FeuilleDeTacheHote>{children}</FeuilleDeTacheHote>

@@ -67,6 +67,7 @@ export const PhoneTrait = auTrait(P.Phone, "Phone");
 /** Ce qui demande l'attention (M44.1) : au trait sur la planche `M-Menu-Alerte`. */
 export const WarningCircleTrait = auTrait(P.WarningCircle, "WarningCircle");
 export const InfoTrait = auTrait(P.Info, "Info");
+export const BellTrait = auTrait(P.Bell, "Bell");
 export const ClockTrait = auTrait(P.Clock, "Clock");
 export const ShieldCheckTrait = auTrait(P.ShieldCheck, "ShieldCheck");
 

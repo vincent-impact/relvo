@@ -3,6 +3,7 @@
 import {
   type ActionResult,
   avancerLeParcours,
+  etatDuParcours,
   type FonderLActiviteInput,
   fonderLActivite,
   terminerLeParcours,
@@ -12,6 +13,7 @@ import { domainAction } from "@/lib/action-result";
 import {
   ACTIVITE,
   BOITE,
+  INSTALLER,
   WHATSAPP,
   parcoursDe,
   retourSur,
@@ -20,6 +22,10 @@ import {
   type BrouillonDeWhatsApp,
   rangDeLEcranWhatsApp,
 } from "@/lib/parcours-whatsapp";
+import {
+  aFinirDansLApplication,
+  type BrouillonDInstaller,
+} from "@/lib/parcours-installer";
 import { relierWhatsApp } from "@/server/unipile/relier";
 import {
   type ActiviteACreer,
@@ -171,4 +177,24 @@ export async function partirPourWhatsAppAction(input: {
   });
   if (!garde.ok) return garde;
   return { ok: true, data: { url: r.data.url } };
+}
+
+/**
+ * L'APPLICATION INSTALLÉE DEMANDE SI ELLE ROUVRE « INSTALLER RELVO » (M46.8) :
+ * oui si le parcours est commencé et pas fini, et une seule fois — la trace se
+ * pose ici, sur le compte.
+ */
+export async function rouvrirLInstallationAction(): Promise<
+  ActionResult<{ rouvrir: boolean }>
+> {
+  return domainAction(async (db) => {
+    const etat = await etatDuParcours(db, INSTALLER.cle);
+    if (!etat || !aFinirDansLApplication(etat)) return { rouvrir: false };
+    await avancerLeParcours(db, {
+      cle: INSTALLER.cle,
+      etape: etat.etape,
+      brouillon: { rouvert: true } satisfies BrouillonDInstaller,
+    });
+    return { rouvrir: true };
+  });
 }

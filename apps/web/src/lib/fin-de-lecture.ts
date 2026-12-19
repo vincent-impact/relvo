@@ -1,3 +1,4 @@
+import { enLettres } from "@/lib/nombres";
 import { adresseDuParcours, BOITE } from "@/lib/parcours";
 import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 
@@ -26,17 +27,10 @@ export const MOTS_DE_LA_FIN = {
 /** L'accueil est la page des tâches : c'est là que « Voir mes tâches » mène. */
 export const ACCUEIL = "/";
 
-const EN_LETTRES: Record<number, string> = {
-  2: "deux",
-  3: "trois",
-  4: "quatre",
-  6: "six",
-};
-
 /** Ce que la lecture a couvert : « les deux dernières semaines ». */
 export function periodeLue(semaines: number): string {
   if (semaines <= 1) return "la dernière semaine";
-  return `les ${EN_LETTRES[semaines] ?? semaines} dernières semaines`;
+  return `les ${enLettres(semaines)} dernières semaines`;
 }
 
 export type FinDeLecture = {

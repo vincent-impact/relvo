@@ -3,11 +3,14 @@
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CarteDeReglage } from "@/components/parametres/carte";
+import { LienDeParcours } from "@/components/parcours/lien-de-parcours";
 import { Switch } from "@/components/ui/switch";
 import {
   carteDesNotifications,
   type EtatDesNotifications,
 } from "@/lib/assistant";
+import { INSTALLER } from "@/lib/parcours";
+import { installerDepuis } from "@/lib/parcours-installer";
 import {
   activerPushAppareil,
   couperPushAppareil,
@@ -20,11 +23,15 @@ import {
 // ce geste — jamais au chargement —, s'abonne et confie l'abonnement au
 // serveur, qui répond par une notification de bienvenue. Couper désabonne
 // l'appareil. Quand le push n'est pas possible ici, l'interrupteur reste,
-// éteint, et la phrase dit pourquoi et quoi faire (`carteDesNotifications`).
-// La mécanique vit dans `lib/push-appareil.ts`, partagée avec l'invitation de
-// l'échange.
+// éteint, et la phrase dit pourquoi et quoi faire (`carteDesNotifications`) —
+// sur un iPhone où Relvo n'est pas installé, la carte mène au parcours
+// « Installer Relvo » (M46.8), qui ramène ici.
+// La mécanique vit dans `lib/push-appareil.ts`, partagée avec la fin du
+// parcours « Installer Relvo », où les notifications se demandent.
 
 const TITRE = "Notifications sur ce téléphone";
+/** Où ramène la croix du parcours ouvert d'ici. */
+const ICI = "/assistant";
 
 export function CarteNotifications({
   clePublique,
@@ -82,6 +89,11 @@ export function CarteNotifications({
     <CarteDeReglage
       titre={TITRE}
       mot={carte.mot}
+      suite={
+        carte.aInstaller ? (
+          <LienDeParcours parcours={INSTALLER} href={installerDepuis(ICI)} />
+        ) : null
+      }
       reglage={
         <Switch
           checked={carte.actif}

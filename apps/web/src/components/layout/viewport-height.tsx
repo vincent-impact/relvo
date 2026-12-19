@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { estInstallee } from "@/lib/installation";
 
 // Hauteur de cadre FIABLE en PWA standalone iOS — corrige le bug récurrent où le
 // cadre se réduit de quelques pixels au lancement (footer surélevé, bande blanche
@@ -35,10 +36,7 @@ export function ViewportHeight() {
     // cadre, passe sous la barre d'outils de Safari (PITFALLS #74). On ne pose
     // donc rien hors standalone, et on efface ce qu'un passage précédent aurait
     // laissé.
-    const standalone =
-      window.matchMedia?.("(display-mode: standalone)").matches === true ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (!standalone) {
+    if (!estInstallee()) {
       root.style.removeProperty("--app-height");
       return;
     }

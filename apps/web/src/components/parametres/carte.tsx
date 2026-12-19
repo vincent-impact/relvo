@@ -9,6 +9,7 @@ export function CarteDeReglage({
   reglage,
   mot,
   children,
+  suite,
   className,
 }: {
   titre: string;
@@ -17,6 +18,8 @@ export function CarteDeReglage({
   /** La phrase de Relvo, sous le nom. */
   mot?: string;
   children?: React.ReactNode;
+  /** Sous la phrase : le geste qu'elle appelle. */
+  suite?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -38,6 +41,7 @@ export function CarteDeReglage({
           {mot}
         </p>
       ) : null}
+      {suite ? <div className="mt-3">{suite}</div> : null}
     </section>
   );
 }

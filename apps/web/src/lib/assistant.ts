@@ -22,6 +22,8 @@ export type CarteDesNotifications = {
   reglable: boolean;
   actif: boolean;
   mot: string;
+  /** Ce téléphone s'abonnera une fois Relvo installé : la carte y mène. */
+  aInstaller: boolean;
 };
 
 /**
@@ -38,20 +40,23 @@ export function carteDesNotifications(
         reglable: true,
         actif: etat.actif,
         mot: "Le brief du matin et mes questions. Pas d’alerte à chaque message.",
+        aInstaller: false,
       };
     case "refuse":
       return {
         reglable: false,
         actif: false,
+        aInstaller: false,
         mot: "Les notifications sont bloquées pour Relvo dans les réglages du téléphone. Autorisez-les là, puis revenez ici.",
       };
     case "impossible":
       return {
         reglable: false,
         actif: false,
+        aInstaller: etat.raison === "ios-non-installe",
         mot:
           etat.raison === "ios-non-installe"
-            ? "Sur iPhone, les notifications demandent que Relvo soit installé sur l’écran d’accueil : dans Safari, Partager, puis « Sur l’écran d’accueil »."
+            ? "Sur iPhone, les notifications demandent que Relvo soit installé sur l’écran d’accueil."
             : etat.raison === "sans-cle"
               ? "Les notifications ne sont pas disponibles pour le moment."
               : "Ce navigateur ne reçoit pas de notifications.",
@@ -60,6 +65,7 @@ export function carteDesNotifications(
       return {
         reglable: false,
         actif: false,
+        aInstaller: false,
         mot: "Le brief du matin et mes questions. Pas d’alerte à chaque message.",
       };
   }

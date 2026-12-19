@@ -76,7 +76,7 @@ describe("ce que l'annonce dit", () => {
     expect(periodeLue(2)).toBe("les deux dernières semaines");
     expect(periodeLue(4)).toBe("les quatre dernières semaines");
     expect(periodeLue(1)).toBe("la dernière semaine");
-    expect(periodeLue(5)).toBe("les 5 dernières semaines");
+    expect(periodeLue(12)).toBe("les 12 dernières semaines");
     expect(finDeLaLecture({ ...LUE, semaines: 4 }).texte).toBe(
       "212 messages sur contact@, les quatre dernières semaines.",
     );

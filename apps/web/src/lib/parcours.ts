@@ -85,12 +85,27 @@ export const WHATSAPP: Parcours = {
   taille: "2 étapes",
 };
 
+/**
+ * « Installer Relvo » (M46.8) : sur iPhone, quatre écrans et trois étapes — le
+ * dernier dit que c'est fait et demande les notifications. Ailleurs, le
+ * téléphone installe d'un geste : ses écrans se comptent dans
+ * `lib/parcours-installer.ts`.
+ */
+export const INSTALLER: Parcours = {
+  cle: "installer",
+  nom: "Installer Relvo",
+  icone: "installer",
+  ecrans: 4,
+  taille: "3 étapes",
+};
+
 /** Tous les parcours, dans l'ordre où la page Parcours les liste. */
 export const PARCOURS: readonly Parcours[] = [
   DECOUVRIR,
   ACTIVITE,
   BOITE,
   WHATSAPP,
+  INSTALLER,
 ];
 
 /** La page Paramètres › Parcours. */
@@ -153,6 +168,11 @@ export function enTeteDuParcours(parcours: Pick<Parcours, "nom">): string {
   return `Parcours · ${parcours.nom}`;
 }
 
+/** Ce qu'une ligne dit d'un parcours sous son nom : « Parcours · 3 étapes ». */
+export function tailleDuParcours(parcours: Pick<Parcours, "taille">): string {
+  return `Parcours · ${parcours.taille}`;
+}
+
 const faits = (etats: readonly EtatDeParcours[]) =>
   new Set(etats.filter((e) => e.faitLe).map((e) => e.cle));
 
@@ -208,4 +228,22 @@ export function parcoursSuivant(
     (ici === -1 ? chaine.find((p) => !joues.has(p.cle)) : undefined) ??
     null
   );
+}
+
+/**
+ * LA CHAÎNE EST JOUÉE — combien de parcours elle compte, ou null tant qu'il en
+ * reste un. `sauf` est celui qu'on termine à l'instant ; `dejaFaits`, ce que
+ * les faits du compte disent.
+ */
+export function chaineJouee(
+  etats: readonly EtatDeParcours[],
+  dejaFaits: readonly string[] = [],
+  sauf?: string,
+  registre: readonly Parcours[] = PARCOURS,
+): number | null {
+  const joues = faits(etats);
+  for (const c of dejaFaits) joues.add(c);
+  if (sauf) joues.add(sauf);
+  const chaine = registre.filter((p) => !p.depuis);
+  return chaine.every((p) => joues.has(p.cle)) ? chaine.length : null;
 }
