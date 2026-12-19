@@ -17,13 +17,13 @@
 > passage (M37.5), le relevé de ce qui reste à passer (M37.6), et le dossier d'analyse d'où se
 > propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
 > passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
-> le dirigeant. Restent M37.7 (après M46.9) et M37.8
+> le dirigeant. M37.7 est construit avec M46.9 ; reste M37.8
 > (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
 > construite** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
 > calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
-> d'une tâche (M38.9), le brief du matin et l'échange (M38.12). Restent M38.10, qui attend le
-> Bilan (M47), et M38.11, qui attend les parcours (M46) ; ses choix sont validés par le
+> d'une tâche (M38.9), le brief du matin et l'échange (M38.12), la première ouverture (M38.11,
+> avec M46.11). Reste M38.10, qui attend le Bilan (M47) ; ses choix sont validés par le
 > dirigeant. **M39, Sujets, l'espace de travail, est construite** : une seule vue (M39.1), les
 > pastilles d'activité (M39.2), les trois cases (M39.3), la ligne d'un sujet (M39.4), la
 > recherche et les filtres (M39.5), les gestes sur « En cours » (M39.6), les terminés (M39.7),
@@ -40,20 +40,27 @@
 > Assistant et Contacts, est construite** : la page Paramètres, ses comptes et son alerte
 > (M44.1), la page Assistant (M44.3), le Profil et son mot de passe (M44.4), l'annuaire (M44.5)
 > et ses groupes (M44.6), la fiche d'un contact (M44.7), sa modification et sa création
-> (M44.8), le retrait de Rechercher puis de Canaux (M44.9). Restent, parce qu'ils attendent
-> leurs pages : les lignes Bilan et Parcours de Paramètres (M47, M46).
+> (M44.8), le retrait de Rechercher puis de Canaux (M44.9). La ligne Parcours est venue avec
+> M46.2 ; reste la ligne Bilan de Paramètres, qui attend sa page (M47).
 > Ses choix sont validés par le dirigeant (`ecarts`). **M45, Activités, l'espace de
 > construction, est construite** : l'arborescence (M45.1), « À relier » (M45.2), la fiche d'une
 > activité et ses trois onglets (M45.3), la feuille d'une boîte (M45.4), la boîte à reconnecter
 > (M45.5), WhatsApp et son interrupteur par activité (M45.6), créer un dossier et le changer
 > d'activité (M45.7), le menu d'une activité et sa suppression qui n'efface rien (M45.8) ; la
-> page Canaux est retirée, Paramètres porte la ligne Activités. Restent M45.9, qui attend le
-> parcours de création (M46.4), et M45.10, **[ouvert]**, à dessiner. Ses choix sont validés par
+> page Canaux est retirée, Paramètres porte la ligne Activités ; « Ajouter une activité » lance
+> son parcours (M45.9, M46.4). Reste M45.10, **[ouvert]**, à dessiner. Ses choix sont validés par
 > le dirigeant (`ecarts`) ; trois gestes que les planches ne dessinent pas restent sans
 > réponse (changer la couleur ou le métier d'une activité ; renommer, changer l'icône ou
-> supprimer un dossier ; la migration d'une boîte). **M46, les parcours, est en cours** :
-> l'épique dit, item par item, ce qui est construit. Le journal ci-dessous dit chaque item ;
-> l'épique dit ses écarts.
+> supprimer un dossier ; la migration d'une boîte). **M46, les parcours, est construite** : le
+> moteur (M46.1), où les retrouver (M46.2), « Découvrir Relvo » (M46.3), « Créer une activité »
+> (M46.4), « Relier une boîte e-mail » (M46.5), la fin d'une lecture (M46.6), « Relier
+> WhatsApp » par un code (M46.7), « Installer Relvo » et les notifications (M46.8), « Ce qui
+> change », qui s'ouvre au passage du compte (M46.9), la mise à jour factice (M46.10), la
+> chaîne et l'accueil sans messagerie (M46.11). Reste M46.12, **[ouvert]** : les captures à
+> refaire. **Ses choix attendent la validation du dirigeant**, avec une phrase à trancher
+> (« Rien n'a été perdu. », premier écran de « Ce qui change »). **Suite : M47, le Bilan** —
+> M47.1 et M47.9 sont **[ouverts]**, à trancher avant de construire. Le journal ci-dessous dit
+> chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
