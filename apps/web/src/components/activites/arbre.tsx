@@ -12,7 +12,9 @@ import {
   direDeLActivite,
   estDepliee,
   ficheDeLActivite,
+  MOT_A_RELIER,
   motDuPli,
+  sansMessagerie,
   sujetsDuDossier,
 } from "@/lib/construction";
 import { folderVisual } from "@/lib/folders";
@@ -23,7 +25,8 @@ import { compteDeSujets } from "@/lib/sujets";
 // teintée à sa couleur, puis ses dossiers en lignes de verre, le long d'un
 // filet de la même couleur. La bande ouvre la fiche de l'activité, son chevron
 // replie ses dossiers ; toucher un dossier ouvre la page Sujets filtrée sur
-// lui. Tout peut se replier, et l'appareil le retient.
+// lui. Tout peut se replier, et l'appareil le retient. Une activité que rien
+// ne relie porte « À relier » (M45.2, `A-Arbre-Relier`).
 //
 // La couleur est à l'activité, l'icône au dossier (`A-Couleur`) : la tranche
 // d'un dossier porte la couleur de son activité et son icône à lui.
@@ -108,6 +111,12 @@ export function ArbreDesActivites({
                   })}
                 </span>
               </Link>
+              {/* Sans boîte ni WhatsApp : elle le dit, sans rien bloquer (M45.2). */}
+              {sansMessagerie(a) ? (
+                <span className="flex h-6 flex-none items-center rounded-full bg-attente-fond px-[9px] text-[11.5px] font-extrabold text-attente-texte">
+                  {MOT_A_RELIER}
+                </span>
+              ) : null}
               <button
                 type="button"
                 aria-label={motDuPli(a.name, depliee)}

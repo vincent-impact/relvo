@@ -15,6 +15,7 @@ import {
   MOT_DES_MESSAGERIES,
   PLUS_DE_PLACE,
   RELIER_UNE_BOITE,
+  SANS_MESSAGERIE,
 } from "@/lib/construction";
 import { relierUneBoiteAction } from "@/server/actions/activites";
 
@@ -23,6 +24,10 @@ import { relierUneBoiteAction } from "@/server/actions/activites";
 // e-mail qui la sert, puis WhatsApp — unique, donc montré sur chaque fiche —,
 // et « Relier une boîte e-mail » à la suite. Ce qui arrive par une boîte d'ici
 // est rangé dans cette activité ; une boîte partagée le dit (« sert aussi à… »).
+//
+// SANS MESSAGERIE (M45.2, planche `A-Fiche-Relier`) : ni boîte ni WhatsApp ne
+// sert l'activité. Une carte ambre le dit à la place de la phrase, dans la voix
+// de Relvo, avec le geste qui y remédie en bouton plein. Rien n'est bloqué.
 
 /** Une boîte de la fiche : ce qu'il faut pour la nommer et la décrire. */
 export type BoiteMontree = BoiteDeFiche & { id: string };
@@ -46,11 +51,38 @@ export function Messageries({
 }) {
   const [feuille, setFeuille] = useState(false);
   const dW = whatsapp ? direDeWhatsApp(whatsapp, activityId, maintenant) : null;
+  // Rien ne la relie : aucune de ces boîtes ne la sert, WhatsApp non plus.
+  const aRelier =
+    !dW?.sert &&
+    !boites.some((b) => b.activites.some((a) => a.id === activityId));
   return (
     <>
-      <p className="px-1 pb-1.5 text-[13px] leading-[19px] text-secondaire">
-        {MOT_DES_MESSAGERIES}
-      </p>
+      {aRelier ? (
+        <div className="mb-3 flex flex-col gap-3 rounded-(--rayon-ligne) border-[1.5px] border-attente/40 bg-attente-fond/50 p-4">
+          <div>
+            <p className="text-[15px] leading-[21px] font-extrabold text-encre">
+              {SANS_MESSAGERIE.titre}
+            </p>
+            <p className="mt-1 text-[13.5px] leading-[19px] text-encre">
+              {SANS_MESSAGERIE.phrase}
+            </p>
+          </div>
+          {peutRelierUneBoite ? (
+            <Button onClick={() => setFeuille(true)}>
+              <EnvelopeTrait className="size-5" />
+              {RELIER_UNE_BOITE.geste}
+            </Button>
+          ) : (
+            <p className="text-[13px] leading-[19px] text-encre">
+              {PLUS_DE_PLACE}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="px-1 pb-1.5 text-[13px] leading-[19px] text-secondaire">
+          {MOT_DES_MESSAGERIES}
+        </p>
+      )}
       <ul className="flex flex-col gap-1.5">
         {boites.map((b) => {
           const d = direDeLaBoite(b, activityId, maintenant);
@@ -78,7 +110,8 @@ export function Messageries({
           </li>
         ) : null}
       </ul>
-      {peutRelierUneBoite ? (
+      {/* Sans messagerie, le geste est déjà dans la carte. */}
+      {aRelier ? null : peutRelierUneBoite ? (
         <LigneAjouter className="mt-3" onClick={() => setFeuille(true)}>
           {RELIER_UNE_BOITE.geste}
         </LigneAjouter>

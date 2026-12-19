@@ -1126,3 +1126,11 @@ qu'elle existe. Les instructions sont celles de M43.7, l'ajout après la liste. 
 local : les trois onglets sur trois activités, une boîte partagée, le départ vers Google et
 la boîte préparée liée à son activité. Les feuilles d'une boîte et de WhatsApp sont M45.4 à
 M45.6 ; le menu de la fiche vient avec M45.8.
+
+### 2026-12-19 — M45.2 : une activité sans messagerie
+
+Proposé par l'étude, construit tel quel. Une activité que ni boîte ni WhatsApp ne sert porte
+« À relier » sur sa bande, dans l'arbre ; sa fiche ouvre l'onglet Messageries sur une carte
+ambre — « Aucune messagerie », « Sans boîte ni WhatsApp, je ne peux rien ranger dans cette
+activité. », et « Relier une boîte e-mail » en bouton plein. Rien n'est bloqué : ses dossiers
+et ses instructions restent ouverts. Vérifié en local sur une activité sans messagerie.

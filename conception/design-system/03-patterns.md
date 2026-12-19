@@ -182,6 +182,11 @@ sur chaque fiche, sa phrase en ambre. « Relier une boîte e-mail » ouvre une f
 que Relvo lira et ce que Google demandera, puis part chez Google ; le retour ramène à la
 fiche, et une connexion revenue en échec le dit une fois.
 
+**Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
+« À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —
+« Aucune messagerie », ce que cela empêche dans la voix de Relvo, et le geste qui y remédie en
+bouton plein. Ses dossiers et ses instructions se construisent quand même.
+
 ## La liste
 
 **Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes

@@ -15,9 +15,12 @@ import {
   direDeWhatsApp,
   estDepliee,
   ficheDeLActivite,
+  MOT_A_RELIER,
   motDuPli,
   ongletDemande,
   ongletsDeLActivite,
+  SANS_MESSAGERIE,
+  sansMessagerie,
   sujetsDuDossier,
 } from "@/lib/construction";
 
@@ -285,5 +288,41 @@ describe("la fiche d'une activité (M45.3)", () => {
     const fiche = lire("src/components/activites/fiche.tsx");
     expect(fiche).toMatch(/domicile=\{\{ activityId: activite\.id \}\}/);
     expect(fiche).toMatch(/ajoutEnFin/);
+  });
+});
+
+// Une activité sans messagerie (M45.2, planches `A-Arbre-Relier`,
+// `A-Fiche-Relier`) : « À relier », sans blocage.
+describe("une activité sans messagerie (M45.2)", () => {
+  it("porte « À relier » quand ni boîte ni WhatsApp ne la sert", () => {
+    expect(sansMessagerie({ boites: [], whatsapp: false })).toBe(true);
+    expect(sansMessagerie({ boites: [], whatsapp: true })).toBe(false);
+    expect(
+      sansMessagerie({ boites: [{ courte: "perso@" }], whatsapp: false }),
+    ).toBe(false);
+    expect(MOT_A_RELIER).toBe("À relier");
+    const arbre = lire("src/components/activites/arbre.tsx");
+    expect(arbre).toMatch(/sansMessagerie\(a\) \? \(/);
+    expect(arbre).toMatch(/bg-attente-fond[^"]*text-attente-texte/);
+  });
+
+  it("sa fiche le dit dans la voix de Relvo, avec le geste qui y remédie — rien n'est bloqué", () => {
+    expect(SANS_MESSAGERIE).toEqual({
+      titre: "Aucune messagerie",
+      phrase:
+        "Sans boîte ni WhatsApp, je ne peux rien ranger dans cette activité.",
+    });
+    const messageries = lire("src/components/activites/messageries.tsx");
+    // La carte remplace la phrase de l'onglet, et porte le bouton.
+    expect(messageries).toMatch(
+      /aRelier \? \(\s+<div className="[^"]*bg-attente-fond/,
+    );
+    expect(messageries).toMatch(
+      /<Button onClick=\{\(\) => setFeuille\(true\)\}>/,
+    );
+    // Les deux autres onglets restent ouverts : la fiche ne dépend pas d'elle.
+    expect(lire("src/components/activites/fiche.tsx")).not.toMatch(
+      /sansMessagerie|aRelier/,
+    );
   });
 });

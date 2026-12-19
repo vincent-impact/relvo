@@ -65,6 +65,24 @@ export function direDeLActivite(
   ].join(" · ");
 }
 
+/**
+ * Une activité SANS MESSAGERIE (M45.2) : ni boîte ni WhatsApp ne la sert. Elle
+ * n'est pas bloquée — on y range à la main, Relvo y range ce qu'on lui dit —,
+ * mais rien n'y arrive seul : elle porte « À relier ».
+ */
+export function sansMessagerie(a: MessageriesDActivite): boolean {
+  return a.boites.length === 0 && !a.whatsapp;
+}
+
+/** L'étiquette de la bande, dans l'arborescence. */
+export const MOT_A_RELIER = "À relier";
+
+/** Ce que sa fiche en dit, à la place de la phrase de l'onglet. */
+export const SANS_MESSAGERIE = {
+  titre: "Aucune messagerie",
+  phrase: "Sans boîte ni WhatsApp, je ne peux rien ranger dans cette activité.",
+} as const;
+
 /** Toucher un dossier ouvre la page Sujets, filtrée sur lui. */
 export function sujetsDuDossier(activityId: string, dossierId: string): string {
   return adresseDesSujets({
