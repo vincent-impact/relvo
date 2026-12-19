@@ -1085,3 +1085,13 @@ L'adresse redirige vers la page Sujets, qui cherchait déjà la même chose. Usa
 étaient parties avec M44.3. **Canaux reste** : ce qui la remplace est M45 (les messageries dans
 chaque activité) ; l'item se ferme avec elle.
 
+### 2026-12-19 — M44.1 : Paramètres compte, et alerte
+
+La page prend la ligne de réglages commune (`parametres/ligne`) et dit, sous chaque nom, ce
+que la page tient : « 3 boîtes e-mail · WhatsApp », « 20 contacts · 2 groupes ». Une boîte à
+reconnecter passe devant, en ambre, derrière son pictogramme. Les chiffres sortent d'une
+lecture du domaine (`chiffresDeParametres`), les phrases de `lib/parametres.ts`. Activités,
+Bilan et Parcours prendront leur ligne avec leurs pages. Vérifié à l'écran : la page, ses
+comptes ; l'alerte l'est par un test de rendu — le jeu de démonstration n'a pas de boîte en
+erreur.
+

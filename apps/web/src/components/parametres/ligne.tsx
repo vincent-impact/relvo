@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { Chevron } from "@/components/parametres/icones";
+import { WarningCircleTrait } from "@/components/shared/picto";
 import { cn } from "@/lib/utils";
 
 // UNE LIGNE DE RÉGLAGES (planches `M-Menu`, `M-Profil`) — en verre : une icône
 // au trait dans un carré violet pâle, le nom de ce qu'elle ouvre, ce que cela
 // tient en une ligne, un chevron. Elle POUSSE un écran : sa flèche y ramène.
+// Quand elle DEMANDE L'ATTENTION (`M-Menu-Alerte`), sa phrase passe à l'ambre,
+// en gras, derrière un point d'exclamation cerclé : c'est la phrase qui
+// alerte, jamais une pastille de plus.
 
 export const LIGNE_DE_REGLAGES =
   "verre pressable flex w-full items-center gap-3 rounded-(--rayon-ligne) text-left";
@@ -43,14 +47,16 @@ export function LigneDeReglages({
         <span className="block text-[16px] leading-[22px] font-extrabold text-encre">
           {label}
         </span>
-        <span
-          className={cn(
-            "block truncate text-[12.5px] leading-[17px]",
-            alerte ? "font-extrabold text-attente-texte" : "text-secondaire",
-          )}
-        >
-          {dire}
-        </span>
+        {alerte ? (
+          <span className="flex items-center gap-1.5 text-[12.5px] leading-[17px] font-extrabold text-attente-texte">
+            <WarningCircleTrait aria-hidden className="size-[15px] flex-none" />
+            <span className="truncate">{dire}</span>
+          </span>
+        ) : (
+          <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
+            {dire}
+          </span>
+        )}
       </span>
       {fin}
       <Chevron />

@@ -20,7 +20,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — la page existe (M35.5) : le compte, une ligne par page, « Se déconnecter ». Restent les cinq entrées de la planche (Activités, Bilan et Parcours arrivent avec M37, M47, M46), les chiffres et l'alerte |
+| M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — le compte, une ligne par page, les comptes sous chaque ligne et l'alerte d'une boîte à reconnecter. Les entrées Activités, Bilan et Parcours arrivent avec leurs pages (M45, M47, M46) ; Messageries tient la place d'Activités jusque-là |
 | M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ✅ sur la branche (M35.5) — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu ; montrée seulement si le rôle est en base et dans le jeton |
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Le lien vers le parcours « Installer Relvo » attend M46 |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
@@ -128,4 +128,19 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   endroit où relier une boîte. Sa ligne quitte Paramètres et son adresse redirige avec M45.
 - **`/recherche` mène à la page Sujets** (M44.9), qui cherche « Contact, sujet ou dossier » :
   c'est ce que la page cherchait. Ce qu'on avait tapé suit (`?q=`).
+- **Les entrées suivent les pages qui existent** (M44.1). La planche en montre cinq —
+  Activités, Contacts, Bilan, Parcours, Assistant. Activités, Bilan et Parcours n'ont pas
+  encore de page : leurs lignes arrivent avec M45, M47 et M46, comptes compris (« 3 activités »,
+  « Cette semaine : 9 tâches faites », « 2 à faire » et sa pastille). D'ici là, **Messageries
+  tient la place d'Activités** et porte son compte de boîtes et son alerte.
+- **« À reconnecter » se lit de l'état enregistré** (M44.1) : une boîte reliée un jour, dont le
+  fournisseur a dit que l'accès ne tient plus. La page Paramètres n'interroge pas le
+  fournisseur à chaque ouverture, ce que fait la page des messageries ; l'alerte suit donc ce
+  que le dernier envoi, le dernier webhook ou la dernière ouverture des messageries ont noté.
+  Ni une boîte en cours de connexion, ni une boîte désactivée ne la déclenchent.
+- **Une ligne qui n'a rien à compter garde sa phrase** (M44.1) : sans boîte, « Vos boîtes
+  e-mail et WhatsApp » ; sans contact, « Votre annuaire et vos groupes ». La planche ne montre
+  pas ce cas.
+- **L'alerte n'a pas été vue à l'écran avec une vraie boîte en erreur** (M44.1) : le jeu de
+  démonstration n'en a pas. Son rendu est tenu par un test ; à regarder à la recette.
 

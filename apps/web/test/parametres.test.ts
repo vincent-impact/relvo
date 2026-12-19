@@ -1,12 +1,20 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { LigneDeReglages } from "@/components/parametres/ligne";
 import { DOCK_DROITE } from "@/lib/dock";
 import {
+  alerteDesMessageries,
+  type ChiffresDeParametres,
+  direDesContacts,
+  direDesMessageries,
   ENTREE_BACKOFFICE,
   ENTREES_PARAMETRES,
   entreesParametres,
   initiales,
+  lignesDeParametres,
   PROFIL,
 } from "@/lib/parametres";
 
@@ -59,7 +67,7 @@ describe("Paramètres — ce que la page ouvre", () => {
     expect(page).toMatch(
       /account\.role === "admin" && session\?\.user\?\.role === "admin"/,
     );
-    expect(page).toContain("entreesParametres(admin)");
+    expect(page).toContain("lignesDeParametres(admin, chiffres)");
   });
 
   it("dit ce que chaque page tient, sans chiffre", () => {
@@ -99,14 +107,22 @@ describe("Paramètres — la page", () => {
   });
 
   it("pose ses lignes en verre, à 44 px de toucher au moins", () => {
-    expect(page).toMatch(/const LIGNE =\s*"verre /);
-    expect(page).toContain("min-h-16");
+    // La ligne de réglages est une pièce : la page ne la redessine pas.
+    const ligne = lire("src/components/parametres/ligne.tsx");
+    expect(ligne).toMatch(/LIGNE_DE_REGLAGES =\s*"verre /);
+    expect(ligne).toContain("min-h-16");
+    expect(page).toContain("<LigneDeReglages");
+    expect(page).not.toMatch(/const LIGNE\b/);
     expect(page).toContain("min-h-[76px]");
     expect(page).toMatch(/type="submit"[\s\S]*?h-11/);
   });
 
   it("pousse chaque page, dont la flèche ramène à Paramètres", () => {
-    expect(page.match(/transitionTypes=\{\[ECRAN_POUSSE\]\}/g)).toHaveLength(2);
+    // Le compte pousse le Profil ; chaque ligne pousse sa page.
+    expect(page.match(/transitionTypes=\{\[ECRAN_POUSSE\]\}/g)).toHaveLength(1);
+    expect(lire("src/components/parametres/ligne.tsx")).toContain(
+      "transitionTypes={[ECRAN_POUSSE]}",
+    );
     // La page pas encore reconstruite garde son ciel : les messageries
     // passent dans chaque activité avec M45.
     for (const fichier of ["canaux"]) {
@@ -162,5 +178,110 @@ describe("Paramètres — le menu latéral ne revient pas", () => {
     expect(lire("src/components/home/accueil-taches.tsx")).toContain(
       "<CalendrierDuJour",
     );
+  });
+});
+
+// Ce que la page COMPTE (M44.1, planches `M-Menu`, `M-Menu-Alerte`) : sous le
+// nom d'une page, ce qu'elle tient ; et une entrée dit quand elle demande
+// l'attention. Aucun chiffre ne s'affiche qui ne sorte du domaine
+// (`chiffresDeParametres`, tenu par son test d'intégration).
+describe("Paramètres — ce que la page compte", () => {
+  const chiffres = (c: Partial<ChiffresDeParametres> = {}) => ({
+    boitesEmail: 6,
+    whatsapp: true,
+    boitesAReconnecter: 0,
+    contacts: 128,
+    groupes: 6,
+    ...c,
+  });
+  const dire = (c: ChiffresDeParametres, href: string) =>
+    lignesDeParametres(false, c).find((l) => l.href === href)!;
+
+  it("dit les boîtes reliées, le mot accordé", () => {
+    expect(direDesMessageries(chiffres())).toBe("6 boîtes e-mail · WhatsApp");
+    expect(
+      direDesMessageries(chiffres({ boitesEmail: 1, whatsapp: false })),
+    ).toBe("1 boîte e-mail");
+    expect(direDesMessageries(chiffres({ boitesEmail: 0 }))).toBe("WhatsApp");
+    expect(
+      direDesMessageries(chiffres({ boitesEmail: 0, whatsapp: false })),
+    ).toBeNull();
+  });
+
+  it("dit l'annuaire, le mot accordé", () => {
+    expect(direDesContacts(chiffres())).toBe("128 contacts · 6 groupes");
+    expect(direDesContacts(chiffres({ contacts: 1, groupes: 1 }))).toBe(
+      "1 contact · 1 groupe",
+    );
+    expect(direDesContacts(chiffres({ groupes: 0 }))).toBe("128 contacts");
+    expect(direDesContacts(chiffres({ contacts: 0, groupes: 0 }))).toBeNull();
+  });
+
+  it("pose les comptes sous leur ligne, et laisse sa phrase à qui n'a rien à compter", () => {
+    const c = chiffres();
+    expect(dire(c, "/canaux")).toMatchObject({
+      dire: "6 boîtes e-mail · WhatsApp",
+      alerte: false,
+    });
+    expect(dire(c, "/contacts")).toMatchObject({
+      dire: "128 contacts · 6 groupes",
+      alerte: false,
+    });
+    expect(dire(c, "/assistant").dire).toBe(
+      "Sa lecture, les notifications, l’espace",
+    );
+    const neuf = chiffres({
+      boitesEmail: 0,
+      whatsapp: false,
+      contacts: 0,
+      groupes: 0,
+    });
+    expect(dire(neuf, "/canaux").dire).toBe("Vos boîtes e-mail et WhatsApp");
+    expect(dire(neuf, "/contacts").dire).toBe("Votre annuaire et vos groupes");
+  });
+
+  it("une boîte à reconnecter passe devant : la ligne des messageries le dit, elle seule", () => {
+    expect(alerteDesMessageries(0)).toBeNull();
+    expect(alerteDesMessageries(1)).toBe("1 boîte à reconnecter");
+    expect(alerteDesMessageries(2)).toBe("2 boîtes à reconnecter");
+    const lignes = lignesDeParametres(
+      true,
+      chiffres({ boitesAReconnecter: 1 }),
+    );
+    expect(lignes.filter((l) => l.alerte).map((l) => [l.href, l.dire])).toEqual(
+      [["/canaux", "1 boîte à reconnecter"]],
+    );
+    // Le Backoffice reste en dernier, et ne compte rien.
+    expect(lignes.at(-1)).toMatchObject({ href: "/admin", alerte: false });
+  });
+
+  it("rend la ligne qui alerte : sa phrase en ambre, son pictogramme, et le lien vers sa page", () => {
+    const rendre = (alerte: boolean) =>
+      renderToStaticMarkup(
+        createElement(LigneDeReglages, {
+          href: "/canaux",
+          icone: null,
+          label: "Messageries",
+          dire: "1 boîte à reconnecter",
+          alerte,
+        }),
+      );
+    const html = rendre(true);
+    expect(html).toContain('href="/canaux"');
+    expect(html).toContain("1 boîte à reconnecter");
+    expect(html).toContain("text-attente-texte");
+    expect(html.match(/<svg/g)).toHaveLength(2); // l'alerte, puis le chevron
+    const calme = rendre(false);
+    expect(calme).not.toContain("text-attente-texte");
+    expect(calme.match(/<svg/g)).toHaveLength(1);
+  });
+
+  it("l'alerte est la phrase, en ambre et en gras, derrière son pictogramme — jamais la couleur seule", () => {
+    const ligne = lire("src/components/parametres/ligne.tsx");
+    expect(ligne).toContain("font-extrabold text-attente-texte");
+    expect(ligne).toContain("<WarningCircleTrait");
+    const page = lire("src/app/(shell)/(app)/parametres/page.tsx");
+    expect(page).toContain("alerte={ligne.alerte}");
+    expect(page).toContain("await chiffresDeParametres(db)");
   });
 });

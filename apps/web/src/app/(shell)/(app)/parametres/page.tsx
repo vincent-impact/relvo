@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { chiffresDeParametres } from "@relvo/db";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { Screen } from "@/components/layout/screen";
 import {
@@ -7,9 +8,13 @@ import {
   IconeDeconnexion,
   IconeDeParametres,
 } from "@/components/parametres/icones";
-import { entreesParametres, initiales, PROFIL } from "@/lib/parametres";
+import {
+  LIGNE_DE_REGLAGES,
+  LigneDeReglages,
+} from "@/components/parametres/ligne";
+import { initiales, lignesDeParametres, PROFIL } from "@/lib/parametres";
 import { logoutAction } from "@/server/actions/auth";
-import { getSession, requireAccount } from "@/server/auth-context";
+import { getSession, getTenantDb, requireAccount } from "@/server/auth-context";
 
 export const metadata: Metadata = { title: "Paramètres" };
 
@@ -17,12 +22,14 @@ export const metadata: Metadata = { title: "Paramètres" };
 // le compte en tête, qui ouvre le Profil ; ce qu'on règle moins d'une fois par
 // jour, une ligne par page ; « Se déconnecter » en pied. Elle remplace le menu
 // latéral : chaque page qu'elle ouvre est un écran poussé, sa flèche y ramène.
-
-const LIGNE =
-  "verre pressable flex w-full items-center gap-3 rounded-(--rayon-ligne) text-left";
+// Sous le nom d'une page, ce qu'elle COMPTE (M44.1) — les boîtes reliées,
+// l'annuaire — et, d'abord, ce qui demande l'attention : une boîte à
+// reconnecter (`M-Menu-Alerte`). Les chiffres sortent d'une lecture du domaine
+// (`chiffresDeParametres`), les phrases de `lib/parametres.ts`.
 
 export default async function ParametresPage() {
-  const account = await requireAccount();
+  const [account, db] = await Promise.all([requireAccount(), getTenantDb()]);
+  const chiffres = await chiffresDeParametres(db);
 
   // « Backoffice » ne se montre que si le toucher marchera : le proxy lit le
   // rôle dans le JETON, qui ne le reçoit qu'à la connexion suivant la
@@ -49,7 +56,7 @@ export default async function ParametresPage() {
           href={PROFIL}
           aria-label={`Votre profil : ${nom}`}
           transitionTypes={[ECRAN_POUSSE]}
-          className={`${LIGNE} mb-1.5 min-h-[76px] p-3`}
+          className={`${LIGNE_DE_REGLAGES} mb-1.5 min-h-[76px] p-3`}
         >
           <span
             aria-hidden="true"
@@ -69,26 +76,15 @@ export default async function ParametresPage() {
         </Link>
 
         <nav aria-label="Paramètres" className="flex flex-col gap-1.5">
-          {entreesParametres(admin).map((entree) => (
-            <Link
-              key={entree.href}
-              href={entree.href}
-              transitionTypes={[ECRAN_POUSSE]}
-              className={`${LIGNE} min-h-16 px-3 py-2.5`}
-            >
-              <span className="grid size-11 flex-none place-items-center rounded-(--rayon-champ) bg-relvo-voile text-relvo">
-                <IconeDeParametres icone={entree.icone} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] leading-[22px] font-extrabold text-encre">
-                  {entree.label}
-                </span>
-                <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
-                  {entree.dire}
-                </span>
-              </span>
-              <Chevron />
-            </Link>
+          {lignesDeParametres(admin, chiffres).map((ligne) => (
+            <LigneDeReglages
+              key={ligne.href}
+              href={ligne.href}
+              icone={<IconeDeParametres icone={ligne.icone} />}
+              label={ligne.label}
+              dire={ligne.dire}
+              alerte={ligne.alerte}
+            />
           ))}
         </nav>
 

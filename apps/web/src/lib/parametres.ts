@@ -68,6 +68,75 @@ export function entreesParametres(admin: boolean): EntreeParametres[] {
     : ENTREES_PARAMETRES;
 }
 
+/** Ce que la page compte (`chiffresDeParametres`, dans le domaine). */
+export type ChiffresDeParametres = {
+  boitesEmail: number;
+  whatsapp: boolean;
+  boitesAReconnecter: number;
+  contacts: number;
+  groupes: number;
+};
+
+const compte = (n: number, un: string, plusieurs: string) =>
+  `${n} ${n > 1 ? plusieurs : un}`;
+
+/** « 6 boîtes e-mail · WhatsApp » — ou rien tant qu'aucune boîte n'est reliée. */
+export function direDesMessageries(
+  c: Pick<ChiffresDeParametres, "boitesEmail" | "whatsapp">,
+): string | null {
+  const mots = [
+    c.boitesEmail > 0
+      ? compte(c.boitesEmail, "boîte e-mail", "boîtes e-mail")
+      : null,
+    c.whatsapp ? "WhatsApp" : null,
+  ].filter(Boolean);
+  return mots.length > 0 ? mots.join(" · ") : null;
+}
+
+/** « 1 boîte à reconnecter » — ce qui demande l'attention, ou rien. */
+export function alerteDesMessageries(aReconnecter: number): string | null {
+  return aReconnecter > 0
+    ? `${compte(aReconnecter, "boîte", "boîtes")} à reconnecter`
+    : null;
+}
+
+/** « 128 contacts · 6 groupes » — ou rien tant que l'annuaire est vide. */
+export function direDesContacts(
+  c: Pick<ChiffresDeParametres, "contacts" | "groupes">,
+): string | null {
+  const mots = [
+    c.contacts > 0 ? compte(c.contacts, "contact", "contacts") : null,
+    c.groupes > 0 ? compte(c.groupes, "groupe", "groupes") : null,
+  ].filter(Boolean);
+  return mots.length > 0 ? mots.join(" · ") : null;
+}
+
+export type LigneDeParametres = EntreeParametres & {
+  /** La ligne demande l'attention : sa phrase le dit, en ambre. */
+  alerte: boolean;
+};
+
+/**
+ * Les lignes de la page, avec ce qu'elles COMPTENT : sous Messageries, les
+ * boîtes reliées — ou, d'abord, celle qui est à reconnecter ; sous Contacts,
+ * l'annuaire. Une ligne qui n'a rien à compter garde sa phrase.
+ */
+export function lignesDeParametres(
+  admin: boolean,
+  chiffres: ChiffresDeParametres,
+): LigneDeParametres[] {
+  const alerte = alerteDesMessageries(chiffres.boitesAReconnecter);
+  const comptes: Record<string, string | null> = {
+    "/canaux": alerte ?? direDesMessageries(chiffres),
+    "/contacts": direDesContacts(chiffres),
+  };
+  return entreesParametres(admin).map((entree) => ({
+    ...entree,
+    dire: comptes[entree.href] ?? entree.dire,
+    alerte: entree.href === "/canaux" && alerte !== null,
+  }));
+}
+
 /** Les initiales du compte, pour son disque. */
 export function initiales(prenom: string, nom: string): string {
   return `${prenom.trim().charAt(0)}${nom.trim().charAt(0)}`.toUpperCase();

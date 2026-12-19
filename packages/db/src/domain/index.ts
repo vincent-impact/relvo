@@ -45,6 +45,7 @@ export * from "./messages";
 export * from "./reception";
 export * from "./annuaire";
 export * from "./fiche-contact";
+export * from "./parametres";
 export * from "./annuaire-messagerie";
 export * from "./lecture-groupes";
 export * from "./deduplication";
