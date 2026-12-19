@@ -8,6 +8,7 @@ import {
   PastillesDeTaches,
 } from "@/components/home/cases-de-taches";
 import { ListeAFaire, ListeEnRetard } from "@/components/home/listes-de-taches";
+import { PremiereBoite } from "@/components/home/premiere-boite";
 import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
 import { type CaseDeTaches, compteursDesCases } from "@/lib/accueil";
 import type { TaskItemData } from "@/lib/task-item-data";
@@ -23,7 +24,8 @@ import type { TaskItemData } from "@/lib/task-item-data";
 //                  plus ancienne.
 // Chaque case compte ce que sa liste montre (`compteursDesCases`). « Ajouter
 // une tâche » est la première ligne des deux listes où l'on pose une tâche
-// (`CalendrierDuJour`, `ListeAFaire`).
+// (`CalendrierDuJour`, `ListeAFaire`). À la première ouverture — rien de relié,
+// rien à faire —, une carte tient la place des listes (`PremiereBoite`).
 
 export function AccueilTaches({
   tasksByDay,
@@ -34,6 +36,7 @@ export function AccueilTaches({
   todayKey,
   overdue,
   aFaire,
+  premiere = false,
 }: {
   /** Les tâches datées de ce que le serveur a chargé : un mois et ses abords. */
   tasksByDay: Record<string, TaskItemData[]>;
@@ -45,6 +48,11 @@ export function AccueilTaches({
   todayKey: string;
   overdue: TaskItemData[];
   aFaire: TaskItemData[];
+  /**
+   * La première ouverture (`premiereOuverture`) : rien n'est relié, rien n'est
+   * à faire — les cases restent, à zéro, et une carte tient la place des listes.
+   */
+  premiere?: boolean;
 }) {
   const [ouverte, setOuverte] = useState<CaseDeTaches>("aujourdhui");
 
@@ -105,7 +113,8 @@ export function AccueilTaches({
       {/* `overflow-anchor` : le mois qui se replie raccourcit la page ; le
           navigateur ne doit pas rattraper ce saut de lui-même. */}
       <div className="flex flex-col px-4 pt-2.5 [overflow-anchor:none]">
-        {ouverte === "aujourdhui" ? (
+        {premiere ? <PremiereBoite /> : null}
+        {!premiere && ouverte === "aujourdhui" ? (
           <CalendrierDuJour
             initialTasksByDay={tasksByDay}
             mois={mois}
@@ -116,14 +125,16 @@ export function AccueilTaches({
           />
         ) : null}
 
-        {ouverte === "afaire" ? (
+        {!premiere && ouverte === "afaire" ? (
           <ListeAFaire
             taches={aFaire}
             todayKey={todayKey}
             parJour={tasksByDay}
           />
         ) : null}
-        {ouverte === "retard" ? <ListeEnRetard taches={overdue} /> : null}
+        {!premiere && ouverte === "retard" ? (
+          <ListeEnRetard taches={overdue} />
+        ) : null}
       </div>
     </>
   );

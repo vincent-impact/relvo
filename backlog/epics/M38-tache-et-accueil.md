@@ -39,7 +39,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | 🟡 |
 | M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | 🟡 |
 | M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
-| M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | ⬜ — les parcours sont M46 |
+| M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | 🟡 sur la branche — construite avec M46.11 : `home/premiere-boite.tsx`, règle `premiereOuverture` (rien de relié ET rien à faire) |
 | M38.12 | **Le brief du matin et l'échange connaissent la nouvelle tâche** (activité, action unique, tâche sans sujet) | La notification et les outils de l'échange disent la même chose que l'écran | 🟡 sur la branche — un seul compte des tâches (`compterLesTaches`) pour la notification et l'échange, testé contre les listes de l'accueil ; `list_tasks` cherche par action et par activité ; la consigne de l'échange dit la tâche avec les mots de l'écran ; voir « Écarts » |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :

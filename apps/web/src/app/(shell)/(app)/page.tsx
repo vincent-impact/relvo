@@ -6,17 +6,20 @@ import {
   fenetreDuMois,
   jourPlus,
   moisDemande,
+  premiereOuverture,
   salutation,
 } from "@/lib/accueil";
 import { cachedAgendaTasks, cachedTaskFeed } from "@/server/cached";
-import { requireAccount } from "@/server/auth-context";
+import { getTenantDb, requireAccount } from "@/server/auth-context";
+import { messageriesReliees } from "@relvo/db";
 import { FUSEAU, calendrierParis, jourParis } from "@relvo/db/temps";
 
 // ACCUEIL — CE QU'IL Y A À FAIRE (M38.5, invariant n° 43, planches `V-*`). La
 // date, « Bonjour Prénom », puis trois cases chiffrées qui ouvrent chacune sa
 // liste, une seule à la fois : Aujourd'hui · À faire · En retard. L'accueil
 // est la page des tâches ; rien d'autre ne s'y montre — ce que Relvo a à dire
-// passe par son bouton, dans le dock. Le calendrier n'existe que sous
+// passe par son bouton, dans le dock (une lecture qui tourne n'y montre rien :
+// c'est le disque du dock qui respire — planche `B-Accueil-Lecture`). Le calendrier n'existe que sous
 // « Aujourd'hui » (M38.6, invariant n° 44) : l'adresse porte le mois regardé
 // (`?m=AAAA-MM`) quand ce n'est pas celui d'aujourd'hui.
 //
@@ -58,10 +61,25 @@ async function Taches({
     cachedTaskFeed(accountId, todayKey),
   ]);
 
+  // Rien à faire : est-ce parce que rien n'est relié ? On ne le demande que là.
+  const duJour = (aujourdhui ?? tasksByDay)[todayKey] ?? [];
+  const taches =
+    Object.values(tasksByDay).reduce((n, l) => n + l.length, 0) +
+    duJour.length +
+    feed.overdue.length +
+    feed.aFaire.length;
+  const relie =
+    taches > 0 ? null : await messageriesReliees(await getTenantDb());
+  const premiere = premiereOuverture({
+    relie: relie == null || relie.boites.length > 0 || relie.whatsapp != null,
+    taches,
+  });
+
   return (
     <AccueilTaches
+      premiere={premiere}
       tasksByDay={tasksByDay}
-      duJour={(aujourdhui ?? tasksByDay)[todayKey] ?? []}
+      duJour={duJour}
       mois={mois}
       du={du}
       au={au}

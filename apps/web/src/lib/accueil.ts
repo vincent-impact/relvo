@@ -34,6 +34,40 @@ export function compteursDesCases(listes: {
   };
 }
 
+/**
+ * LA PREMIÈRE OUVERTURE (M38.11, M46.11 ; planches `V-Premiere`,
+ * `B-Plus-Tard`) : aucune messagerie n'est reliée et rien n'est à faire — les
+ * cases sont à zéro, et à la place des listes une carte dit par où commencer.
+ * Dès qu'une tâche existe, ou qu'une boîte ou WhatsApp est relié, l'accueil
+ * est la page des tâches, telle quelle.
+ */
+export function premiereOuverture(e: {
+  /** Une boîte e-mail ou WhatsApp est relié. */
+  relie: boolean;
+  /** Les tâches que l'accueil a chargées, toutes listes confondues. */
+  taches: number;
+}): boolean {
+  return !e.relie && e.taches === 0;
+}
+
+export const MOTS_DE_LA_PREMIERE_BOITE = {
+  titre: "Reliez votre première boîte",
+  texte: "Relvo lit vos messages et vous dit ce que vous avez à faire.",
+  boite: "Relier une boîte e-mail",
+  whatsapp: "Relier WhatsApp",
+  /** Ce que le dessin montre : deux messages, et les tâches que Relvo en tire. */
+  dessin: {
+    messages: [
+      { de: "Atelier Lumen", quoi: "Le devis de l’enseigne", par: "boite" },
+      { de: "Chloé Martin", quoi: "Je commence lundi ?", par: "whatsapp" },
+    ],
+    taches: [
+      { quoi: "Valider le devis de l’enseigne", quand: "ven." },
+      { quoi: "Répondre à Chloé", quand: "auj." },
+    ],
+  },
+} as const;
+
 /** Ce qu'il reste à faire d'une liste : ses tâches pas encore cochées. */
 export const restantesDe = (taches: { status: string }[]) =>
   taches.filter((t) => t.status !== "done").length;

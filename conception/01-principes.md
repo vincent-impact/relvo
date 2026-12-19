@@ -208,7 +208,10 @@ tâches du jour choisi ; « À faire », les tâches sans date ; « En retard »
 est passée. Chaque case compte ce que sa liste montre, et une tâche s'y lit comme partout.
 « Ajouter une tâche » est la première ligne des listes où l'on en pose une. **L'accueil est la
 page des tâches** : rien d'autre ne s'y montre, et ce que Relvo a à dire passe par son bouton,
-au centre du dock. Le jour est aussi **poussé** : une notification à l'heure d'ouverture, avec
+au centre du dock — une lecture du courrier qui tourne n'y montre rien, c'est le bouton qui
+respire. **Vide, elle dit par où commencer** : tant qu'aucune messagerie n'est reliée et que
+rien n'est à faire, les cases restent, à zéro, et une carte tient la place des listes — ce que
+Relvo fait d'un message, et les deux gestes qui relient une boîte e-mail ou WhatsApp. Le jour est aussi **poussé** : une notification à l'heure d'ouverture, avec
 les compteurs du jour — « deux réponses attendues, une urgence ». Elle ouvre l'accueil et dit
 ce qu'il montre : ses chiffres sont ceux des cases, et de ce que leurs lignes proposent. Un
 calcul, aucune génération.

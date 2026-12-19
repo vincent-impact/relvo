@@ -41,7 +41,7 @@ jamais dans le stockage du navigateur.
 | M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` || 🟡 sur la branche — `parcours/installer-relvo.tsx`, dessins dans `parcours/installer-ecrans.tsx`, règles dans `lib/parcours-installer.ts` ; l'application installée rouvre le parcours pour le finir (`parcours/reprise-installee.tsx`) ; la carte des notifications d'Assistant y mène (M44.3). Voir « Écarts de construction » |
 | M46.9  | **« Ce qui change »**, huit étapes, à la première connexion d'un compte migré ; ses activités et ses boîtes partagées viennent de M37 | `B-Change-*` ; s'ouvre une seule fois, se rejoue depuis Paramètres | ⬜ — après M37 ; son dernier écran est tranché (M49.4, M49.5, 2026-12-19) |
 | M46.10 | **Toute mise à jour est un parcours** : de quoi en écrire un nouveau sans toucher au moteur, et le proposer une fois à chaque compte | Un parcours de mise à jour factice passe le test | ⬜ |
-| M46.11 | **Les parcours restent proposés** tant qu'ils ne sont pas tous joués ; la chaîne Découvrir › Créer une activité › Relier › Installer | `B-Plus-Tard`, `B-Accueil-Lecture` | ⬜ [proposé] |
+| M46.11 | **Les parcours restent proposés** tant qu'ils ne sont pas tous joués ; la chaîne Découvrir › Créer une activité › Relier › Installer | `B-Plus-Tard`, `B-Accueil-Lecture` | 🟡 sur la branche [proposé, construit tel quel] — la chaîne se lit du registre, chaque dernier écran propose le suivant, ce qui reste se retrouve chez Relvo et dans Paramètres (M46.2), et l'accueil sans messagerie porte la carte « Reliez votre première boîte » (`home/premiere-boite.tsx`, M38.11) ; tenu par `parcours-chaine.test.ts`. Voir « Écarts de construction » |
 | M46.12 | **Les captures à refaire ou à vérifier** : si Google masque le lien derrière « Paramètres avancés » ; l'adresse floutée ; les captures WhatsApp | Chaque capture montre l'écran réel du jour | ⬜ **[ouvert]** |
 
 **À trancher avant de construire.**
@@ -199,6 +199,15 @@ jamais dans le stockage du navigateur.
   de l'échange, que tous les comptes paient. Deux cas au banc d'essai (E31, E32), rejoués.
 - **Paramètres compte les parcours à faire en pastille violette** (M46.2), comme la planche
   `M-Menu` ; ce n'est pas une alerte, la phrase reste grise.
+- **La carte « Reliez votre première boîte » ne se montre que si rien n'est à faire** (M46.11,
+  M38.11) : aucune messagerie reliée ET aucune tâche. Un compte sans boîte qui a posé une
+  tâche à la main garde ses listes ; ce qui reste à relier se propose chez Relvo et dans
+  Paramètres. WhatsApp relié suffit à la retirer : des messages arrivent.
+- **« Relier les messageries notées » tient en deux parcours** (M46.11) : la boîte e-mail puis
+  WhatsApp, chacun proposé à la fin du précédent ; une adresse notée par une activité nomme
+  la suite (« Relier contact@… », M46.4).
+- **Rien ne rouvre un parcours remis à plus tard** (M46.11), sauf « Installer Relvo » dans
+  l'application installée (M46.8) : il reste proposé, jamais imposé.
 - **« Ce qu'il y a à faire » se compte en tâches** (M46.6) : celles que Relvo a relevées dans
   cette boîte depuis que la lecture a été demandée, et qui restent ouvertes. Une lecture qui a
   ouvert des sujets sans laisser de tâche est donc « sans rien à faire » — avant, c'est un

@@ -1347,3 +1347,14 @@ suffit, la consigne commune n'a pas bougé et son budget non plus. Vérifié en 
 contre `B-Retrouver-Plus`, Paramètres contre `M-Menu`, le portail contre `B-Retrouver-Relvo`,
 et la question « Comment je relie WhatsApp ? » posée à l'écran. Les choix de construction
 sont dans l'épique.
+
+### 2026-12-19 — M46.11 (et M38.11) : la chaîne, et l'accueil tant que rien n'est relié
+
+La chaîne existait déjà pièce par pièce — chaque dernier écran propose le suivant, la ligne
+chez Relvo et le compte de Paramètres gardent ce qui reste ; un test la tient maintenant d'un
+bout à l'autre. Restait l'accueil d'un compte qui n'a rien relié : les cases à zéro et la
+carte « Reliez votre première boîte », qui lance les deux parcours (planche `B-Plus-Tard`,
+c'est aussi M38.11). Elle ne se montre que si rien n'est à faire : la page ne demande ce qui
+est relié que dans ce cas. `B-Accueil-Lecture` ne demandait rien de neuf — l'accueil ne montre
+pas la lecture, le disque du dock respire —, un test le tient. Vérifié en local sur un compte
+vide, contre la planche.
