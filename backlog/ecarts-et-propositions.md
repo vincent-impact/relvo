@@ -3107,6 +3107,28 @@ montrait et que le nettoyage a effacé depuis s'y lit comme « effacé », sans 
 l'appareil, comme sur la planche `R-Historique`. Écarté : une conservation d'un an ou de trente
 jours ; l'effacement d'un échange à la fois ou de tout l'historique. Épique : M43 (M43.3).
 
+### L'échange avec Relvo : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M43 (« Tes choix me
+vont »). Les écarts de construction de M43 valent décision, dont ceux qui changent un
+comportement :
+
+- **L'intitulé d'un échange, ce sont les premiers mots du dirigeant** : le titre demandé au
+  modèle est retiré.
+- **Ce qu'un appareil gardait de ses anciens échanges est effacé** à sa première ouverture :
+  l'historique repart du serveur.
+- **« Annuler » disparaît** quand sa fenêtre est passée, au lieu de se griser.
+- **Une instruction est une phrase** : la feuille n'a qu'un champ, son nom est fait de ses
+  premiers mots ; on la désactive et on la supprime dans la feuille, pas sur la ligne.
+- **Une instruction neuve s'écrit toujours hors de tout dossier**, même sur un compte qui a
+  encore « Général ».
+- **Une réponse libre à une question de Relvo** devient une instruction de l'activité du
+  sujet, sinon une instruction qui vaut partout.
+- **Relvo écrit une instruction « partout » quand le dirigeant le dit** ; sinon, à plusieurs
+  activités, il demande laquelle.
+- **L'écran d'écoute** ne montre la durée que dans les dix dernières secondes, et reste le
+  temps de la transcription.
+
 ### La page d'une conversation : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-18, au compte rendu de l'épique M42 (« Tes choix me

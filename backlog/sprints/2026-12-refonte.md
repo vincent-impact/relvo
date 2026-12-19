@@ -36,8 +36,9 @@
 > d'une conversation, est construite** (M42.1 à M42.9), ses choix validés par le dirigeant (`ecarts`). **M43, l'échange avec
 > Relvo, est construite** (M43.1 à M43.8) : le portail, les échanges de Relvo, l'historique tenu
 > côté serveur, ce que Relvo fait et retrouve, la pastille du dock, les instructions qui valent
-> partout, la dictée ; **ses choix attendent la validation du dirigeant**. Le journal ci-dessous
-> dit chaque item ; l'épique dit ses écarts.
+> partout, la dictée ; ses choix sont validés par le dirigeant (`ecarts`). **M44, Paramètres,
+> Assistant et Contacts, est en cours** : l'épique dit, item par item, ce qui est construit. Le
+> journal ci-dessous dit chaque item ; l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
