@@ -38,7 +38,7 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 | M38.7  | **« À faire » et « En retard »** : tâches sans date, les plus récentes d'abord ; date dépassée en rouge | Une tâche sans date est visible quelque part | 🟡 |
 | M38.8  | **Le défilement** : le bonjour sort, les cases se réduisent en pastilles collées, le dock reste | `V-Jour-Charge-Defile`, `V-AFaire-Beaucoup` | 🟡 |
 | M38.9  | **Glisser une tâche** sur un jour ; depuis « À faire », la semaine apparaît le temps du geste ; bandeau « Annuler » | `V-Glisser*` | 🟡 |
-| M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | ⬜ — attend M47 |
+| M38.10 | **La progression de la semaine** sous les cases ; elle ouvre le Bilan (M47). Masquée sans boîte reliée | Le chiffre est celui du Bilan | 🟡 sur la branche — construite avec M47.8 : `home/progression-de-la-semaine.tsx`, `cachedSemaine` (le chiffre du Bilan, `efficaciteDeLaSemaine`) ; absente tant qu'aucune messagerie n'est reliée — boîte e-mail ou WhatsApp |
 | M38.11 | **La première ouverture** : cases à zéro, une carte « Reliez votre première boîte » qui lance les parcours | `V-Premiere`, `B-Plus-Tard` | 🟡 sur la branche — construite avec M46.11 : `home/premiere-boite.tsx`, règle `premiereOuverture` (rien de relié ET rien à faire) |
 | M38.12 | **Le brief du matin et l'échange connaissent la nouvelle tâche** (activité, action unique, tâche sans sujet) | La notification et les outils de l'échange disent la même chose que l'écran | 🟡 sur la branche — un seul compte des tâches (`compterLesTaches`) pour la notification et l'échange, testé contre les listes de l'accueil ; `list_tasks` cherche par action et par activité ; la consigne de l'échange dit la tâche avec les mots de l'écran ; voir « Écarts » |
 
@@ -125,8 +125,12 @@ M18.5 (invariants n° 14 et 15) : la page Calendrier disparaît.
 - **« À faire » et « En retard » gardent leurs listes d'avant** (M38.5) : trente tâches puis
   « N autres tâches… », cinquante retards au plus — la case « En retard » compte donc ces
   cinquante-là, ce que sa liste montre. Les sous-titres, l'ordre et le plafond sont M38.7.
-- **La progression de la semaine et la carte « Reliez votre première boîte »** ne sont pas sur
-  l'accueil (M38.5) : elles attendent M47 et M46 (M38.10, M38.11).
+- **La progression de la semaine et la carte « Reliez votre première boîte »** n'étaient pas
+  sur l'accueil à M38.5 : elles sont venues avec M47.8 (M38.10) et M46.11 (M38.11).
+- **M38.10 — « Sans boîte reliée » se lit « sans messagerie reliée »** : WhatsApp seul suffit à
+  montrer la progression, comme il suffit à quitter la première ouverture (`premiereOuverture`).
+  Sans rien à faire, la ligne montre des zéros et une barre vide. L'invariant n° 43 est
+  complété : il nomme la progression, que l'étude avait décidée (spéc. §4.2).
 - **L'invariant n° 14 n'est pas récrit** (M38.6) : l'item le cite avec le n° 15, mais il parle
   des quatre champs de date d'une tâche, que le schéma porte toujours et que le calendrier de
   l'accueil ne change pas. Le n° 15 est périmé, le **n° 44** le remplace.

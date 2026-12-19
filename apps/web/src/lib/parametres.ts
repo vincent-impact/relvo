@@ -6,12 +6,14 @@
 // l'autre n'est une entrée.
 
 import { ASSISTANT } from "@/lib/assistant";
+import { BILAN } from "@/lib/bilan";
 import { ACTIVITES } from "@/lib/construction";
 import { LES_PARCOURS } from "@/lib/parcours";
 
 export type IconeParametres =
   | "activites"
   | "contacts"
+  | "bilan"
   | "parcours"
   | "assistant"
   | "backoffice";
@@ -48,6 +50,12 @@ export const ENTREES_PARAMETRES: EntreeParametres[] = [
     label: "Contacts",
     dire: "Votre annuaire et vos groupes",
     icone: "contacts",
+  },
+  {
+    href: BILAN,
+    label: "Bilan",
+    dire: "Où vous en êtes, et ce que Relvo a fait",
+    icone: "bilan",
   },
   {
     href: LES_PARCOURS,
@@ -140,19 +148,22 @@ export type ParcoursDeParametres = { aFaire: number; direReste: string };
  * Les lignes de la page, avec ce qu'elles COMPTENT : sous Activités, combien
  * le compte en a et ses messageries — ou, d'abord, la boîte qui est à
  * reconnecter (planche `M-Menu-Alerte`) : c'est dans une activité qu'elle se
- * reconnecte ; sous Contacts, l'annuaire ; sous Parcours, combien restent à
- * faire, en pastille (planche `M-Menu`) — « Tous faits » sinon. Une ligne qui
- * n'a rien à compter garde sa phrase.
+ * reconnecte ; sous Contacts, l'annuaire ; sous Bilan, la semaine en cours
+ * (« Cette semaine : 9 tâches faites », `direDeLaSemaine`) ; sous Parcours,
+ * combien restent à faire, en pastille (planche `M-Menu`) — « Tous faits »
+ * sinon. Une ligne qui n'a rien à compter garde sa phrase.
  */
 export function lignesDeParametres(
   admin: boolean,
   chiffres: ChiffresDeParametres,
   parcours: ParcoursDeParametres | null = null,
+  semaine: string | null = null,
 ): LigneDeParametres[] {
   const alerte = alerteDesMessageries(chiffres.boitesAReconnecter);
   const comptes: Record<string, string | null> = {
     [ACTIVITES]: alerte ?? direDesActivites(chiffres),
     "/contacts": direDesContacts(chiffres),
+    [BILAN]: semaine,
     [LES_PARCOURS]: parcours?.direReste ?? null,
   };
   return entreesParametres(admin).map((entree) => ({

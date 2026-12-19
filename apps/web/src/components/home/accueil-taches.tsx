@@ -9,8 +9,10 @@ import {
 } from "@/components/home/cases-de-taches";
 import { ListeAFaire, ListeEnRetard } from "@/components/home/listes-de-taches";
 import { PremiereBoite } from "@/components/home/premiere-boite";
+import { ProgressionDeLaSemaine } from "@/components/home/progression-de-la-semaine";
 import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
 import { type CaseDeTaches, compteursDesCases } from "@/lib/accueil";
+import type { SemaineDeLAccueil } from "@/lib/bilan";
 import type { TaskItemData } from "@/lib/task-item-data";
 
 // L'ACCUEIL, CE QU'IL Y A À FAIRE (M38.5, invariant n° 43) — trois cases
@@ -25,7 +27,9 @@ import type { TaskItemData } from "@/lib/task-item-data";
 // Chaque case compte ce que sa liste montre (`compteursDesCases`). « Ajouter
 // une tâche » est la première ligne des deux listes où l'on pose une tâche
 // (`CalendrierDuJour`, `ListeAFaire`). À la première ouverture — rien de relié,
-// rien à faire —, une carte tient la place des listes (`PremiereBoite`).
+// rien à faire —, une carte tient la place des listes (`PremiereBoite`). Sous
+// les cases, la progression de la semaine ouvre le Bilan (M38.10) — absente
+// tant qu'aucune messagerie n'est reliée.
 
 export function AccueilTaches({
   tasksByDay,
@@ -37,6 +41,7 @@ export function AccueilTaches({
   overdue,
   aFaire,
   premiere = false,
+  semaine = null,
 }: {
   /** Les tâches datées de ce que le serveur a chargé : un mois et ses abords. */
   tasksByDay: Record<string, TaskItemData[]>;
@@ -53,6 +58,8 @@ export function AccueilTaches({
    * à faire — les cases restent, à zéro, et une carte tient la place des listes.
    */
   premiere?: boolean;
+  /** La semaine en cours, comptée par le Bilan — rien sans messagerie reliée. */
+  semaine?: SemaineDeLAccueil | null;
 }) {
   const [ouverte, setOuverte] = useState<CaseDeTaches>("aujourdhui");
 
@@ -94,20 +101,23 @@ export function AccueilTaches({
         ) : null}
       </div>
 
-      <div className="relative px-5 pt-4" inert={reduit}>
-        <CasesDeTaches
-          ouverte={ouverte}
-          onOuvrir={ouvrir}
-          compteurs={compteurs}
-        />
-        {/* Le repère : il sort par le haut quand le bas des cases arrive
-            sous la bande des pastilles. */}
-        <div
-          ref={repere}
-          aria-hidden
-          className="absolute inset-x-0"
-          style={{ bottom: HAUT_DES_PASTILLES }}
-        />
+      <div className="px-5 pt-4" inert={reduit}>
+        <div className="relative">
+          <CasesDeTaches
+            ouverte={ouverte}
+            onOuvrir={ouvrir}
+            compteurs={compteurs}
+          />
+          {/* Le repère : il sort par le haut quand le bas des cases arrive
+              sous la bande des pastilles. */}
+          <div
+            ref={repere}
+            aria-hidden
+            className="absolute inset-x-0"
+            style={{ bottom: HAUT_DES_PASTILLES }}
+          />
+        </div>
+        {semaine ? <ProgressionDeLaSemaine semaine={semaine} /> : null}
       </div>
 
       {/* `overflow-anchor` : le mois qui se replie raccourcit la page ; le

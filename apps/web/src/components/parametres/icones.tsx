@@ -12,6 +12,7 @@ const TRACES: Record<IconeParametres, React.ReactNode> = {
       <path d="M3 19a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 13.6A6 6 0 0 1 21 19" />
     </>
   ),
+  bilan: <path d="M5 20V11M12 20V4M19 20v-6" />,
   parcours: TRACE_DU_CHEMIN,
   assistant: (
     <>

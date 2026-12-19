@@ -2,6 +2,7 @@ import "server-only";
 import { revalidateTag, unstable_cache, updateTag } from "next/cache";
 import {
   countUnsortedConversations,
+  efficaciteDeLaSemaine,
   enrichSubjects,
   enrichTasks,
   listActivityTree,
@@ -11,11 +12,13 @@ import {
   tenantDb,
   getDefaultFolder,
   listFolderOptions,
+  messageriesReliees,
 } from "@relvo/db";
 import {
   type SubjectRowData,
   toSubjectRowData,
 } from "@/components/shared/subject-row";
+import type { SemaineDeLAccueil } from "@/lib/bilan";
 import type { ActiviteDeSujets } from "@/lib/sujets";
 import { type TaskItemData, toTaskItemData } from "@/lib/task-item-data";
 
@@ -62,8 +65,9 @@ export const TENANT_DATA_TAG = "tenant-data";
 // v22 = TaskItemData (+ rangement, boite : la feuille d'une tâche, M38.3) ;
 // v24 = « En retard » sans coupe à cinquante (M38.7) ; v25 = le fil des sujets
 // porte les activités, et chaque ligne la sienne (M39.2) ; v27 = chaque activité
-// porte ses dossiers, chaque ligne ses contacts (M39.5).
-const CACHE_V = "v27";
+// porte ses dossiers, chaque ligne ses contacts (M39.5) ; v28 = la semaine de
+// l'accueil (M38.10).
+const CACHE_V = "v28";
 
 const CACHE = { tags: [TENANT_DATA_TAG], revalidate: 120 };
 
@@ -155,6 +159,29 @@ export const cachedTaskFeed = unstable_cache(
     };
   },
   ["task-feed", CACHE_V],
+  CACHE,
+);
+
+// ── La semaine (Accueil, M38.10) ─────────────────────────────────────────────
+// « Cette semaine · 9 tâches faites … 5 restantes » : le chiffre est celui du
+// Bilan (`efficaciteDeLaSemaine`), servi du même cache que les trois listes —
+// il bouge avec elles. Rien tant qu'aucune messagerie n'est reliée : la
+// progression ne se montre pas.
+export const cachedSemaine = unstable_cache(
+  async (
+    accountId: string,
+    dayISO: string,
+  ): Promise<SemaineDeLAccueil | null> => {
+    const db = tenantDb(accountId);
+    const [relie, semaine] = await Promise.all([
+      messageriesReliees(db),
+      // Le jour de Paris, comme les listes : minuit UTC y tombe le même jour.
+      efficaciteDeLaSemaine(db, new Date(dayISO)),
+    ]);
+    if (relie.boites.length === 0 && relie.whatsapp == null) return null;
+    return { faites: semaine.faites, total: semaine.total, part: semaine.part };
+  },
+  ["semaine", CACHE_V],
   CACHE,
 );
 

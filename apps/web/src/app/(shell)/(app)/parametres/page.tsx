@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { chiffresDeParametres } from "@relvo/db";
+import { chiffresDeParametres, efficaciteDeLaSemaine } from "@relvo/db";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { Screen } from "@/components/layout/screen";
 import {
@@ -12,6 +12,7 @@ import {
   LIGNE_DE_REGLAGES,
   LigneDeReglages,
 } from "@/components/parametres/ligne";
+import { direDeLaSemaine } from "@/lib/bilan";
 import { initiales, lignesDeParametres, PROFIL } from "@/lib/parametres";
 import { bilanDesParcours } from "@/lib/parcours-liste";
 import { logoutAction } from "@/server/actions/auth";
@@ -27,13 +28,15 @@ export const metadata: Metadata = { title: "Paramètres" };
 // Sous le nom d'une page, ce qu'elle COMPTE (M44.1) — les boîtes reliées,
 // l'annuaire — et, d'abord, ce qui demande l'attention : une boîte à
 // reconnecter (`M-Menu-Alerte`). Les chiffres sortent d'une lecture du domaine
-// (`chiffresDeParametres`), les phrases de `lib/parametres.ts`.
+// (`chiffresDeParametres`), les phrases de `lib/parametres.ts` ; sous Bilan,
+// la semaine en cours — le chiffre du Bilan lui-même (`efficaciteDeLaSemaine`).
 
 export default async function ParametresPage() {
   const [account, db] = await Promise.all([requireAccount(), getTenantDb()]);
-  const [chiffres, parcours] = await Promise.all([
+  const [chiffres, parcours, semaine] = await Promise.all([
     chiffresDeParametres(db),
     parcoursDuCompte(db, account),
+    efficaciteDeLaSemaine(db),
   ]);
 
   // « Backoffice » ne se montre que si le toucher marchera : le proxy lit le
@@ -81,28 +84,31 @@ export default async function ParametresPage() {
         </Link>
 
         <nav aria-label="Paramètres" className="flex flex-col gap-1.5">
-          {lignesDeParametres(admin, chiffres, bilanDesParcours(parcours)).map(
-            (ligne) => (
-              <LigneDeReglages
-                key={ligne.href}
-                href={ligne.href}
-                icone={<IconeDeParametres icone={ligne.icone} />}
-                label={ligne.label}
-                dire={ligne.dire}
-                alerte={ligne.alerte}
-                fin={
-                  ligne.reste != null ? (
-                    <span
-                      aria-hidden
-                      className="chiffre grid h-6 min-w-6 flex-none place-items-center rounded-full bg-relvo px-[7px] text-[12.5px] leading-none font-extrabold text-white tabular-nums"
-                    >
-                      {ligne.reste}
-                    </span>
-                  ) : null
-                }
-              />
-            ),
-          )}
+          {lignesDeParametres(
+            admin,
+            chiffres,
+            bilanDesParcours(parcours),
+            direDeLaSemaine(semaine),
+          ).map((ligne) => (
+            <LigneDeReglages
+              key={ligne.href}
+              href={ligne.href}
+              icone={<IconeDeParametres icone={ligne.icone} />}
+              label={ligne.label}
+              dire={ligne.dire}
+              alerte={ligne.alerte}
+              fin={
+                ligne.reste != null ? (
+                  <span
+                    aria-hidden
+                    className="chiffre grid h-6 min-w-6 flex-none place-items-center rounded-full bg-relvo px-[7px] text-[12.5px] leading-none font-extrabold text-white tabular-nums"
+                  >
+                    {ligne.reste}
+                  </span>
+                ) : null
+              }
+            />
+          ))}
         </nav>
 
         <form action={logoutAction} className="mt-0.5 self-center">

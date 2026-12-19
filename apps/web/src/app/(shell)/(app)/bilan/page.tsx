@@ -16,7 +16,9 @@ import {
   MOTS_DU_BILAN,
   SOUS_PRESSION,
   matiereDuBilan,
+  vientDeLAccueil,
 } from "@/lib/bilan";
+import { ACCUEIL } from "@/lib/fin-de-lecture";
 import { PARAMETRES } from "@/lib/parametres";
 import { BOITE, adresseDuParcours } from "@/lib/parcours";
 import { getTenantDb } from "@/server/auth-context";
@@ -24,11 +26,12 @@ import { getTenantDb } from "@/server/auth-context";
 export const metadata: Metadata = { title: "Bilan — Relvo" };
 
 // LE BILAN (M47.7, 04 §15, planches `M-Bilan*`, `V-Bilan`) — un écran poussé
-// depuis Paramètres, avec le dock. Deux familles de chiffres, jamais mêlées
-// (invariant n° 37) : où en est le dirigeant — l'efficacité, la performance,
-// l'élan, puis la pression et sa réponse, tâches et sujets à faire glisser — ;
-// et, à part, ce que Relvo a fait pour lui. Aucune liste de sujets, aucun
-// temps gagné.
+// depuis Paramètres ou depuis « Cette semaine », sur l'accueil (M47.8) : le
+// même écran, et sa flèche ramène d'où l'on vient (`?de=`). Avec le dock.
+// Deux familles de chiffres, jamais mêlées (invariant n° 37) : où en est le
+// dirigeant — l'efficacité, la performance, l'élan, puis la pression et sa
+// réponse, tâches et sujets à faire glisser — ; et, à part, ce que Relvo a
+// fait pour lui. Aucune liste de sujets, aucun temps gagné.
 //
 // Tout se lit d'UNE lecture du domaine (`lireLeBilan`) : la page ne compte
 // rien. Sans matière, une carte dit ce qui lui manque et ne montre aucun
@@ -36,8 +39,12 @@ export const metadata: Metadata = { title: "Bilan — Relvo" };
 
 const PANNEAU = "w-[calc(100%-32px)] flex-none snap-center";
 
-export default async function BilanPage() {
-  const db = await getTenantDb();
+export default async function BilanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ de?: string }>;
+}) {
+  const [db, { de }] = await Promise.all([getTenantDb(), searchParams]);
   const [bilan, relie] = await Promise.all([
     lireLeBilan(db),
     messageriesReliees(db),
@@ -49,7 +56,11 @@ export default async function BilanPage() {
   const m = MOTS_DU_BILAN;
   return (
     <Screen>
-      <EnteteDEcran retour={PARAMETRES} titre={m.titre} grand />
+      <EnteteDEcran
+        retour={vientDeLAccueil(de) ? ACCUEIL : PARAMETRES}
+        titre={m.titre}
+        grand
+      />
       <div className="flex flex-col px-4 pb-4">
         <div className="grid grid-cols-2 gap-2">
           <CarteEfficacite efficacite={bilan.efficacite} />

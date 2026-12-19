@@ -32,7 +32,7 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 | M47.5 | **La pression et la réponse**, tâches puis sujets, par jour sur quatorze jours ; le solde ; le verdict | Les quatre verdicts sont atteints par quatre jeux de test | 🟡 sur la branche — `pressionEtReponse`, `verdictDeLaPression`, `pressionDuCompte` : quatorze jours du relevé, un point par jour, le solde, le verdict par les seuils de `SEUILS_DE_PRESSION` ; les quatre verdicts atteints pour les tâches et pour les sujets, par les chiffres des planches |
 | M47.6 | **Ce que Relvo a fait** : messages lus, ceux qui ne demandaient rien, réponses préparées ; ce mois, ou tout | Chiffres lus du relevé quotidien, testés | 🟡 sur la branche — `ceQueRelvoAFait` : les messages reçus qu'il a lus, ceux dont sa lecture n'a tiré aucune tâche, les réponses qu'il a préparées — depuis le premier du mois, et depuis toujours ; lus du relevé, que le nettoyage n'efface pas ; testé |
 | M47.7 | **L'écran** : deux indicateurs, l'élan, le panneau Tâches / Sujets à faire glisser, la zone de Relvo | Les sept planches ; états courant, à jour, dépassé | 🟡 sur la branche — `/bilan`, `lireLeBilan`, `lib/bilan.ts`, `components/bilan/` ; les états courant, à jour, dépassé et compte neuf rendus contre leurs planches ; l'accès depuis Paramètres et l'accueil est M47.8 |
-| M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | ⬜ — le parcours « Ce qui change » l'annonce déjà (M46.9, écran 6 : « Dans Paramètres › Bilan ») et dessine le Bilan en miniature : lever le rappel de `parcours-change.test.ts`, et accorder la miniature à l'écran construit |
+| M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | 🟡 sur la branche — la ligne « Bilan » de Paramètres (la semaine en cours), la progression de la semaine sur l'accueil (M38.10), la flèche qui ramène d'où l'on vient ; le rappel de `parcours-change.test.ts` levé, les miniatures du parcours accordées |
 | M47.9 | **Le compte neuf** : que montre le Bilan sans historique ? | Un état vide existe | ⬜ — **tranché le 2026-12-19** : l'écran s'ouvre toujours, une carte sans matière dit ce qui lui manque, sans chiffre |
 
 **À trancher avant de construire.**
@@ -87,3 +87,11 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
   achevé. », « Après deux semaines de tâches, vous verrez ici votre rythme face à votre
   moyenne. », « Après deux semaines, vos semaines s'aligneront ici, avec leur moyenne. »,
   « Reliez une messagerie : vous verrez ici ce qui arrive, et ce que vous résolvez. » — à relire.
+- **M47.8 — La flèche du Bilan ramène d'où l'on vient** : à Paramètres, ou à l'accueil quand on
+  l'a ouvert par « Cette semaine » (`?de=accueil`, planche `V-Bilan`). Dans les deux cas le
+  dock allume Paramètres, comme sur les planches.
+- **M47.8 — Sous « Bilan », dans Paramètres, une semaine sans rien de fait se dit « Cette
+  semaine : rien de fait encore »** — la planche ne montre que la phrase avec un chiffre.
+- **M47.8 — Les miniatures du parcours « Ce qui change » ne sont plus des dessins à part** :
+  elles rendent les cartes du Bilan et la ligne de l'accueil elles-mêmes, sur des chiffres
+  d'exemple — ce que le parcours annonce est ce que l'écran montre.

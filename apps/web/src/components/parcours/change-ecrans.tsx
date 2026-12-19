@@ -1,19 +1,26 @@
 import { Check, ChevronLeft } from "lucide-react";
 import {
+  CarteEfficacite,
+  CarteElan,
+  CartePerformance,
+} from "@/components/bilan/indicateurs";
+import { CorpsDeLaProgression } from "@/components/home/progression-de-la-semaine";
+import {
   ligneAjouterClasses,
   LigneAjouterContenu,
 } from "@/components/shared/ligne-ajouter";
 import { EnvelopeTrait } from "@/components/shared/picto";
 import { couleurActivite } from "@/lib/activites";
+import { MOTS_DU_BILAN } from "@/lib/bilan";
 import {
   type ActiviteReprise,
   type BoitePartagee,
   direDeLaPartagee,
+  elanDeLaMiniature,
   MINIATURE_DE_L_ACCUEIL as ACCUEIL,
   MINIATURE_DU_BILAN as BILAN,
   MOTS_DE_CE_QUI_CHANGE as MOTS,
   semaineDeLaMiniature,
-  semainesDeLElan,
 } from "@/lib/parcours-change";
 import { cn } from "@/lib/utils";
 
@@ -143,21 +150,7 @@ export function MiniatureDeLAccueil({
           ))}
         </div>
         <div className="-mt-1 flex flex-col gap-[7px] px-1">
-          <span className="flex items-baseline justify-between text-[13px] leading-[18px] text-secondaire">
-            <span>
-              Cette semaine ·{" "}
-              <span className="font-extrabold text-encre">
-                {ACCUEIL.semaine.faites}
-              </span>
-            </span>
-            <span>{ACCUEIL.semaine.restantes}</span>
-          </span>
-          <span className="block h-1.5 rounded-full bg-relvo/20">
-            <span
-              className="block h-1.5 rounded-full bg-relvo"
-              style={{ width: `${ACCUEIL.semaine.part}%` }}
-            />
-          </span>
+          <CorpsDeLaProgression semaine={ACCUEIL.semaine} />
         </div>
       </div>
       <div className="flex flex-col px-4 pt-2.5">
@@ -251,53 +244,11 @@ export function MiniatureDeLAccueil({
   );
 }
 
-const ETOILE =
-  "M12 2.6l2.7 6.28 6.81.63-5.14 4.51 1.51 6.67L12 17.2l-5.88 3.49 1.51-6.67L2.49 9.51l6.81-.63z";
-
-function Etoile({ taille }: { taille: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width={taille}
-      height={taille}
-      viewBox="0 0 24 24"
-      className="flex-none"
-      fill="var(--bilan-etoile)"
-      stroke="var(--bilan-etoile)"
-      strokeWidth={1.8}
-      strokeLinejoin="round"
-    >
-      <path d={ETOILE} />
-    </svg>
-  );
-}
-
-/** La moyenne : un trait en tirets — tracé, pas un bord (le pointillé est la ligne « Ajouter »). */
-function Tirets({ className }: { className: string }) {
-  return (
-    <svg aria-hidden="true" height="2" className={className}>
-      <line
-        x1="0"
-        y1="1"
-        x2="100%"
-        y2="1"
-        className="stroke-encre/40"
-        strokeWidth="1.5"
-        strokeDasharray="5 4"
-      />
-    </svg>
-  );
-}
-
-const CARTE_DU_BILAN =
-  "flex flex-col items-center rounded-(--rayon-ligne) border border-verre-lisere bg-verre px-2.5 py-3 text-center";
-
-/** Le Bilan, en petit : efficacité, performance, élan (planche `B-Change-6`). */
+/**
+ * Le Bilan, en petit : efficacité, performance, élan (planche `B-Change-6`).
+ * Ce sont les cartes de l'écran lui-même, sur des chiffres d'exemple.
+ */
 export function MiniatureDuBilan({ aujourdhui }: { aujourdhui: string }) {
-  const e = BILAN.efficacite;
-  const p = BILAN.performance;
-  // Le tour d'un cercle de rayon 40, et la part qui en est faite.
-  const tour = 2 * Math.PI * 40;
   return (
     <Miniature dire="Le Bilan : votre efficacité, votre performance, votre élan">
       <div className="flex items-center gap-3 px-5 pt-[22px] pb-2.5">
@@ -310,132 +261,16 @@ export function MiniatureDuBilan({ aujourdhui }: { aujourdhui: string }) {
       </div>
       <div className="flex flex-col px-4">
         <div className="grid grid-cols-2 gap-2">
-          <div className={CARTE_DU_BILAN}>
-            <p className="text-[15px] leading-5 font-extrabold">{e.nom}</p>
-            <p className="text-xs leading-[17px] text-secondaire">{e.sous}</p>
-            <span className="relative mt-2 block size-[104px]">
-              <svg width="104" height="104" viewBox="0 0 104 104">
-                <circle
-                  cx="52"
-                  cy="52"
-                  r="40"
-                  fill="none"
-                  className="stroke-relvo/15"
-                  strokeWidth="11"
-                />
-                <circle
-                  cx="52"
-                  cy="52"
-                  r="40"
-                  fill="none"
-                  className="stroke-relvo"
-                  strokeWidth="11"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(tour * e.part) / 100} ${tour}`}
-                  transform="rotate(-90 52 52)"
-                />
-              </svg>
-              <span className="absolute inset-0 grid place-items-center text-[25px] font-extrabold tracking-[-0.02em] tabular-nums">
-                <span>
-                  {e.part}
-                  <span className="ml-0.5 text-sm">%</span>
-                </span>
-              </span>
-            </span>
-            <p className="mt-2 text-[13px] leading-[18px] font-bold">
-              {e.dire}
-            </p>
-            <p className="text-xs leading-[17px] text-secondaire">{e.note}</p>
-          </div>
-          <div className={CARTE_DU_BILAN}>
-            <p className="text-[15px] leading-5 font-extrabold">{p.nom}</p>
-            <p className="text-xs leading-[17px] text-secondaire">{p.sous}</p>
-            <span className="relative mt-2 block h-[104px] w-[124px]">
-              <svg width="124" height="104" viewBox="0 0 124 104">
-                <path
-                  d="M10 68A52 52 0 0 1 114 68"
-                  fill="none"
-                  className="stroke-relvo/15"
-                  strokeWidth="11"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M62 16A52 52 0 0 1 91.3 25.1"
-                  fill="none"
-                  className="stroke-relvo"
-                  strokeWidth="11"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M62 7V25"
-                  className="stroke-encre"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx="91.3"
-                  cy="25.1"
-                  r="7.5"
-                  className="fill-white stroke-relvo"
-                  strokeWidth="3.4"
-                />
-              </svg>
-              <span className="absolute inset-x-0 top-[52px] text-center text-[25px] leading-[30px] font-extrabold tracking-[-0.02em] tabular-nums">
-                {p.ecart}
-                <span className="ml-0.5 text-sm">%</span>
-              </span>
-            </span>
-            <p className="mt-2 text-[13px] leading-[18px] font-bold">
-              {p.dire}
-            </p>
-            <p className="text-xs leading-[17px] text-secondaire">{p.note}</p>
-          </div>
+          <CarteEfficacite efficacite={BILAN.efficacite} />
+          <CartePerformance performance={BILAN.performance} />
         </div>
-        <div className="mt-2 rounded-(--rayon-ligne) border border-verre-lisere bg-verre px-3.5 py-3">
-          <p className="flex items-baseline justify-between">
-            <span className="text-[15px] leading-5 font-extrabold">
-              {BILAN.elan.nom}
-            </span>
-            <span className="text-[12.5px] text-secondaire">
-              {BILAN.elan.sous}
-            </span>
-          </p>
-          <div className="relative mt-0.5 grid grid-cols-6">
-            <Tirets className="absolute inset-x-0 bottom-14 w-full" />
-            {semainesDeLElan(aujourdhui).map((s) => (
-              <span
-                key={s.dire}
-                className="flex h-[108px] flex-col items-center justify-end gap-[3px]"
-              >
-                <span className="flex h-4">
-                  {s.etoile ? <Etoile taille={14} /> : null}
-                </span>
-                <span className="text-xs font-bold tabular-nums">{s.n}</span>
-                <span
-                  className={cn(
-                    "w-[26px] rounded-(--rayon-case)",
-                    s.courante ? "bg-relvo" : "bg-relvo/40",
-                  )}
-                  style={{ height: Math.round(s.n * 3.1) }}
-                />
-                <span
-                  className={cn(
-                    "text-[10.5px] leading-[14px] whitespace-nowrap",
-                    s.courante ? "font-extrabold" : "text-secondaire",
-                  )}
-                >
-                  {s.dire}
-                </span>
-              </span>
-            ))}
-          </div>
-          <p className="mt-2 flex items-center gap-1.5 text-xs leading-[18px] text-secondaire">
-            <Etoile taille={13} />
-            <span>{BILAN.elan.legende.etoile}</span>
-            <Tirets className="ml-auto w-[18px] flex-none" />
-            <span>{BILAN.elan.legende.moyenne}</span>
-          </p>
+        <div className="mt-2">
+          <CarteElan elan={elanDeLaMiniature(aujourdhui)} />
         </div>
+        {/* La suite de l'écran, qui s'estompe au bas du dessin. */}
+        <p className="flex min-h-[38px] items-end px-1 pt-3 text-[13px] leading-[18px] font-extrabold text-secondaire">
+          {MOTS_DU_BILAN.pression.titre}
+        </p>
       </div>
     </Miniature>
   );

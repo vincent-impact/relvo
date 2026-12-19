@@ -20,7 +20,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — le compte, une ligne par page, les comptes sous chaque ligne et l'alerte d'une boîte à reconnecter. La ligne **Activités** est là, avec son compte (« 3 activités · 6 boîtes e-mail · WhatsApp ») et l'alerte ; Messageries est partie avec la page Canaux. Les entrées Bilan et Parcours arrivent avec leurs pages (M47, M46) |
+| M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — le compte, une ligne par page, les comptes sous chaque ligne et l'alerte d'une boîte à reconnecter. La ligne **Activités** est là, avec son compte (« 3 activités · 6 boîtes e-mail · WhatsApp ») et l'alerte ; Messageries est partie avec la page Canaux. Les entrées Parcours et Bilan sont arrivées avec leurs pages (M46.2, M47.8) |
 | M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ✅ sur la branche (M35.5) — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu ; montrée seulement si le rôle est en base et dans le jeton |
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Sur un iPhone sans l'application, la carte des notifications mène au parcours « Installer Relvo » (M46.8) |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
@@ -136,7 +136,8 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   Activités, Contacts, Bilan, Parcours, Assistant. Activités, Bilan et Parcours n'ont pas
   encore de page : leurs lignes arrivent avec M45, M47 et M46, comptes compris (« 3 activités »,
   « Cette semaine : 9 tâches faites », « 2 à faire » et sa pastille). **Activités est arrivée avec
-  M45** et porte le compte des boîtes et l'alerte que Messageries tenait à sa place.
+  M45** et porte le compte des boîtes et l'alerte que Messageries tenait à sa place ;
+  **Parcours avec M46.2, Bilan avec M47.8** : les cinq entrées de la planche sont là.
 - **« À reconnecter » se lit de l'état enregistré** (M44.1) : une boîte reliée un jour, dont le
   fournisseur a dit que l'accès ne tient plus. La page Paramètres n'interroge pas le
   fournisseur à chaque ouverture, ce que fait la fiche d'une activité ; l'alerte suit donc ce

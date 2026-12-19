@@ -185,6 +185,7 @@ describe("Paramètres y mène", () => {
     expect(ENTREES_PARAMETRES.map((e) => e.label)).toEqual([
       "Activités",
       "Contacts",
+      "Bilan",
       "Parcours",
       "Assistant",
     ]);

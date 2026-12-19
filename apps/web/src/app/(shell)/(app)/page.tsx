@@ -9,7 +9,11 @@ import {
   premiereOuverture,
   salutation,
 } from "@/lib/accueil";
-import { cachedAgendaTasks, cachedTaskFeed } from "@/server/cached";
+import {
+  cachedAgendaTasks,
+  cachedSemaine,
+  cachedTaskFeed,
+} from "@/server/cached";
 import { getTenantDb, requireAccount } from "@/server/auth-context";
 import { messageriesReliees } from "@relvo/db";
 import { FUSEAU, calendrierParis, jourParis } from "@relvo/db/temps";
@@ -24,7 +28,8 @@ import { FUSEAU, calendrierParis, jourParis } from "@relvo/db/temps";
 // (`?m=AAAA-MM`) quand ce n'est pas celui d'aujourd'hui.
 //
 // ⚠️ Rien n'est généré ici : les trois listes se lisent des tâches, et chaque
-// case compte ce que sa liste montre (`lib/accueil.ts`).
+// case compte ce que sa liste montre (`lib/accueil.ts`). Sous les cases, la
+// progression de la semaine est le chiffre du Bilan, qu'elle ouvre (M38.10).
 //
 // PERF : le salut s'affiche aussitôt ; les tâches arrivent dans un <Suspense>,
 // servies depuis le cache serveur en formes plates.
@@ -47,7 +52,7 @@ async function Taches({
   const jour = (cle: string) => `${cle}T00:00:00.000Z`;
   const dansLaFenetre = todayKey >= du && todayKey <= au;
 
-  const [tasksByDay, aujourdhui, feed] = await Promise.all([
+  const [tasksByDay, aujourdhui, feed, semaine] = await Promise.all([
     cachedAgendaTasks(accountId, jour(du), jour(jourPlus(au, 1)), todayKey),
     // « Aujourd'hui » compte aujourd'hui, même quand on regarde un autre mois.
     dansLaFenetre
@@ -59,6 +64,9 @@ async function Taches({
           todayKey,
         ),
     cachedTaskFeed(accountId, todayKey),
+    // La progression de la semaine (M38.10) : le chiffre du Bilan, ou rien
+    // tant qu'aucune messagerie n'est reliée.
+    cachedSemaine(accountId, todayKey),
   ]);
 
   // Rien à faire : est-ce parce que rien n'est relié ? On ne le demande que là.
@@ -78,6 +86,7 @@ async function Taches({
   return (
     <AccueilTaches
       premiere={premiere}
+      semaine={semaine}
       tasksByDay={tasksByDay}
       duJour={duJour}
       mois={mois}

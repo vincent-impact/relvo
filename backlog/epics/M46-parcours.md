@@ -214,8 +214,9 @@ jamais dans le stockage du navigateur.
   par le dirigeant le 2026-12-19** : la phrase reste.
 - **Deux écrans dessinent ce qui n'est pas encore construit** (M46.9) : la miniature de
   l'accueil porte la progression de la semaine (M38.10), et l'écran 6 annonce le Bilan
-  « dans Paramètres › Bilan » (M47). Les deux se livrent avant la mise en production ;
-  `parcours-change.test.ts` garde un rappel (`it.todo`) pour la ligne de Paramètres.
+  « dans Paramètres › Bilan » (M47). **Les deux sont construits (M47.8)** : le rappel de
+  `parcours-change.test.ts` est levé, et les deux miniatures rendent ce que l'application
+  montre — la ligne de l'accueil, les cartes du Bilan — sur des chiffres d'exemple.
 - **Les miniatures sont des dessins** (M46.9) : l'accueil porte le prénom du compte et la
   semaine du jour, le Bilan ses six dernières semaines ; leurs chiffres sont d'exemple.
 - **Les lignes des activités ne se touchent pas** (M46.9, écran 5) : la planche en fait des

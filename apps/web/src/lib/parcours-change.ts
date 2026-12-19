@@ -1,4 +1,6 @@
+import type { Efficacite, Elan, Performance } from "@relvo/db";
 import { jourPlus, semaineDe } from "@/lib/accueil";
+import type { SemaineDeLAccueil } from "@/lib/bilan";
 import { enLettres } from "@/lib/nombres";
 
 // « CE QUI CHANGE » (M46.9, planches `B-Change-1` à `-8`) — le parcours de la
@@ -256,7 +258,7 @@ export const MINIATURE_DE_L_ACCUEIL = {
     { mot: "À faire", n: 12 },
     { mot: "En retard", n: 1 },
   ],
-  semaine: { faites: "9 tâches faites", restantes: "5 restantes", part: 64 },
+  semaine: { faites: 9, total: 14, part: 64 } satisfies SemaineDeLAccueil,
   taches: [
     {
       quoi: "Rendez-vous fournisseur",
@@ -307,55 +309,42 @@ export function semaineDeLaMiniature(aujourdhui: string) {
 }
 
 // ── La miniature du Bilan (écran 6) ──────────────────────────────────────────
+// Des chiffres d'exemple, dans les formes du domaine : la miniature rend les
+// cartes du Bilan lui-même (`components/bilan/indicateurs.tsx`), pas un dessin
+// à part — ce que le parcours annonce est ce que l'écran montre.
 
 export const MINIATURE_DU_BILAN = {
   efficacite: {
-    nom: "Efficacité",
-    sous: "Le travail achevé",
+    faites: 9,
+    total: 14,
     part: 64,
-    dire: "9 faites sur 14",
-    note: "3 prévues plus tard ne comptent pas",
-  },
-  performance: {
-    nom: "Performance",
-    sous: "Face à votre moyenne",
-    ecart: "+22",
-    dire: "4,4 tâches par jour",
-    note: "d’habitude 3,6",
-  },
+    plusTard: 3,
+    plusTardDemain: false,
+  } satisfies Efficacite,
+  performance: { rythme: 4.4, habitude: 3.6, ecart: 22 } satisfies Performance,
   elan: {
-    nom: "Votre élan",
-    sous: "tâches résolues, par semaine",
+    moyenne: 12.6,
     semaines: [
-      { n: 11, etoile: false },
-      { n: 16, etoile: true },
-      { n: 9, etoile: false },
-      { n: 13, etoile: true },
-      { n: 14, etoile: true },
-      { n: 9, etoile: false },
+      { faites: 11, etoile: false },
+      { faites: 16, etoile: true },
+      { faites: 9, etoile: false },
+      { faites: 13, etoile: true },
+      { faites: 14, etoile: true },
+      { faites: 9, etoile: false },
     ],
-    legende: { etoile: "semaine finie sans retard", moyenne: "votre moyenne" },
   },
 } as const;
 
-/** Les six semaines de l'élan : les cinq d'avant, par leur lundi, et celle-ci. */
-export function semainesDeLElan(aujourdhui: string) {
+/** L'élan de la miniature : six semaines qui finissent sur celle d'aujourd'hui. */
+export function elanDeLaMiniature(aujourdhui: string): Elan {
   const lundi = semaineDe(aujourdhui)[0] ?? aujourdhui;
-  const semaines = MINIATURE_DU_BILAN.elan.semaines;
-  return semaines.map((s, i) => {
-    const courante = i === semaines.length - 1;
-    return {
+  const { moyenne, semaines } = MINIATURE_DU_BILAN.elan;
+  return {
+    moyenne,
+    semaines: semaines.map((s, i) => ({
       ...s,
-      courante,
-      dire: courante
-        ? "cette sem."
-        : new Date(
-            `${jourPlus(lundi, -7 * (semaines.length - 1 - i))}T00:00:00.000Z`,
-          ).toLocaleDateString("fr-FR", {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-          }),
-    };
-  });
+      lundi: jourPlus(lundi, -7 * (semaines.length - 1 - i)),
+      enCours: i === semaines.length - 1,
+    })),
+  };
 }

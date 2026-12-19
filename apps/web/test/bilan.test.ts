@@ -12,8 +12,11 @@ import {
 import { PanneauxAGlisser } from "@/components/bilan/panneaux";
 import { CarteDePression } from "@/components/bilan/pression";
 import { CeQueRelvoAFaitPourVous } from "@/components/bilan/relvo-a-fait";
+import { ProgressionDeLaSemaine } from "@/components/home/progression-de-la-semaine";
+import { IconeDeParametres } from "@/components/parametres/icones";
 import {
   BILAN,
+  BILAN_DE_L_ACCUEIL,
   COURBES,
   MOTS_DU_BILAN,
   SOUS_PRESSION,
@@ -25,6 +28,7 @@ import {
   direDeLElan,
   direDeLHabitude,
   direDeLaPression,
+  direDeLaSemaine,
   direDePlusTard,
   direDesFaites,
   direDuRythme,
@@ -34,10 +38,13 @@ import {
   jourEnCourt,
   matiereDuBilan,
   motDuCompte,
+  progressionDeLaSemaine,
   tourDeLAnneau,
   tracerLaPression,
+  vientDeLAccueil,
 } from "@/lib/bilan";
 import { DOCK_DROITE, DOCK_GAUCHE } from "@/lib/dock";
+import { ENTREES_PARAMETRES, lignesDeParametres } from "@/lib/parametres";
 
 // LE BILAN (M47.7, M47.9) — ses mots, sa géométrie, ses cartes. Les chiffres
 // sont tenus par les tests du domaine (`packages/db/test/bilan.test.ts`) ; ici,
@@ -348,11 +355,15 @@ describe("la pression, et la réponse", () => {
 
   it("les panneaux se font glisser, et disent lequel on regarde", () => {
     const html = rendre(
-      createElement(PanneauxAGlisser, {
-        libelle: MOTS_DU_BILAN.pression.glisser,
-        noms: [SOUS_PRESSION.taches.nom, SOUS_PRESSION.sujets.nom],
-        children: createElement("span", null, "panneau"),
-      }),
+      createElement(
+        PanneauxAGlisser,
+        // Les enfants se passent en argument, pas en prop.
+        {
+          libelle: MOTS_DU_BILAN.pression.glisser,
+          noms: [SOUS_PRESSION.taches.nom, SOUS_PRESSION.sujets.nom],
+        } as React.ComponentProps<typeof PanneauxAGlisser>,
+        createElement("span", null, "panneau"),
+      ),
     );
     expect(html).toContain('aria-label="Tâches et Sujets : faites glisser"');
     expect(html).toContain('aria-label="Tâches, 1 sur 2"');
@@ -493,5 +504,111 @@ describe("l'écran", () => {
         .map((p) => p.label),
     ).toEqual(["Paramètres"]);
     expect(lire("next.config.ts")).not.toContain('source: "/bilan"');
+  });
+});
+
+describe("les accès — deux portes, un seul écran (M47.8, M38.10)", () => {
+  const CHIFFRES = {
+    activites: 3,
+    boitesEmail: 6,
+    whatsapp: true,
+    boitesAReconnecter: 0,
+    contacts: 128,
+    groupes: 6,
+  };
+
+  it("Paramètres › Bilan, entre Contacts et Parcours, avec ses barres", () => {
+    const labels = ENTREES_PARAMETRES.map((e) => e.label);
+    expect(labels.indexOf("Bilan")).toBe(labels.indexOf("Contacts") + 1);
+    expect(labels.indexOf("Parcours")).toBe(labels.indexOf("Bilan") + 1);
+    expect(
+      rendre(createElement(IconeDeParametres, { icone: "bilan" })),
+    ).toContain("M5 20V11M12 20V4M19 20v-6");
+  });
+
+  it("sa ligne dit la semaine en cours — le chiffre du Bilan, lu du domaine", () => {
+    expect(direDeLaSemaine({ faites: 9 })).toBe(
+      "Cette semaine : 9 tâches faites",
+    );
+    expect(direDeLaSemaine({ faites: 1 })).toBe(
+      "Cette semaine : 1 tâche faite",
+    );
+    expect(direDeLaSemaine({ faites: 0 })).toBe(
+      "Cette semaine : rien de fait encore",
+    );
+    const ligne = lignesDeParametres(
+      false,
+      CHIFFRES,
+      null,
+      direDeLaSemaine({ faites: 9 }),
+    ).find((l) => l.href === BILAN)!;
+    expect(ligne.dire).toBe("Cette semaine : 9 tâches faites");
+    expect(ligne.alerte).toBe(false);
+    expect(ligne.reste).toBeNull();
+    const page = lire("src/app/(shell)/(app)/parametres/page.tsx");
+    expect(page).toContain("efficaciteDeLaSemaine(db)");
+    expect(page).toContain("direDeLaSemaine(semaine)");
+  });
+
+  it("sur l'accueil, la progression de la semaine : ce qui est fait, ce qui reste, la barre", () => {
+    expect(progressionDeLaSemaine({ faites: 9, total: 14, part: 64 })).toEqual({
+      faites: "9 tâches faites",
+      restantes: "5 restantes",
+      part: 64,
+      dire: "Cette semaine : 9 tâches faites, 5 restantes. Ouvrir le bilan",
+    });
+    expect(
+      progressionDeLaSemaine({ faites: 1, total: 2, part: 50 }),
+    ).toMatchObject({ faites: "1 tâche faite", restantes: "1 restante" });
+    // Rien à faire : des zéros, et une barre vide.
+    expect(
+      progressionDeLaSemaine({ faites: 0, total: 0, part: null }),
+    ).toMatchObject({
+      faites: "0 tâche faite",
+      restantes: "0 restante",
+      part: 0,
+    });
+  });
+
+  it("elle ouvre le Bilan, dont la flèche ramène à l'accueil", () => {
+    const html = rendre(
+      createElement(ProgressionDeLaSemaine, {
+        semaine: { faites: 9, total: 14, part: 64 },
+      }),
+    );
+    expect(BILAN_DE_L_ACCUEIL).toBe("/bilan?de=accueil");
+    expect(html).toContain('href="/bilan?de=accueil"');
+    expect(html).toContain(
+      'aria-label="Cette semaine : 9 tâches faites, 5 restantes. Ouvrir le bilan"',
+    );
+    expect(html).toContain("9 tâches faites");
+    expect(html).toContain("5 restantes");
+    expect(html).toContain("width:64%");
+
+    expect(vientDeLAccueil("accueil")).toBe(true);
+    expect(vientDeLAccueil(undefined)).toBe(false);
+    expect(vientDeLAccueil("ailleurs")).toBe(false);
+    const page = lire("src/app/(shell)/(app)/bilan/page.tsx");
+    expect(page).toContain("vientDeLAccueil(de) ? ACCUEIL : PARAMETRES");
+  });
+
+  it("le chiffre de l'accueil est celui du Bilan, et il ne se montre pas sans messagerie reliée", () => {
+    const cache = lire("src/server/cached.ts");
+    const semaine = cache.slice(
+      cache.indexOf("export const cachedSemaine"),
+      cache.indexOf('["semaine", CACHE_V]'),
+    );
+    expect(semaine).toContain("efficaciteDeLaSemaine(db");
+    expect(semaine).toContain("messageriesReliees(db)");
+    expect(semaine).toMatch(
+      /relie\.boites\.length === 0 && relie\.whatsapp == null\) return null/,
+    );
+    // L'accueil ne compte rien lui-même : il passe ce que le cache lui sert.
+    const accueil = lire("src/app/(shell)/(app)/page.tsx");
+    expect(accueil).toContain("cachedSemaine(accountId, todayKey)");
+    expect(accueil).toContain("semaine={semaine}");
+    expect(lire("src/components/home/accueil-taches.tsx")).toContain(
+      "{semaine ? <ProgressionDeLaSemaine semaine={semaine} /> : null}",
+    );
   });
 });

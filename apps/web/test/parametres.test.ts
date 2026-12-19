@@ -38,6 +38,7 @@ describe("Paramètres — ce que la page ouvre", () => {
     expect(ENTREES_PARAMETRES.map((e) => [e.label, e.href])).toEqual([
       ["Activités", "/activites"],
       ["Contacts", "/contacts"],
+      ["Bilan", "/bilan"],
       ["Parcours", "/parcours"],
       ["Assistant", "/assistant"],
     ]);

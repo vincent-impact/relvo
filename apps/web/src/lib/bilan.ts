@@ -386,6 +386,18 @@ export function matiereDuBilan(
 }
 
 // ── Les accès (M47.8) ────────────────────────────────────────────────────────
+// Deux portes, un seul écran : la ligne « Bilan » de Paramètres, et « Cette
+// semaine » sur l'accueil (M38.10). La flèche ramène à la page d'où l'on vient.
+
+const DE_L_ACCUEIL = "accueil";
+
+/** L'adresse du Bilan ouvert depuis l'accueil : sa flèche y ramène. */
+export const BILAN_DE_L_ACCUEIL = `${BILAN}?de=${DE_L_ACCUEIL}`;
+
+/** Le Bilan a-t-il été ouvert depuis l'accueil (`?de=`) ? */
+export function vientDeLAccueil(de: string | undefined): boolean {
+  return de === DE_L_ACCUEIL;
+}
 
 /** « Cette semaine : 9 tâches faites » — la ligne Bilan de Paramètres. */
 export function direDeLaSemaine(e: Pick<Efficacite, "faites">): string {
@@ -394,10 +406,27 @@ export function direDeLaSemaine(e: Pick<Efficacite, "faites">): string {
     : "Cette semaine : rien de fait encore";
 }
 
-/** « 9 tâches faites · 5 restantes » — la progression de la semaine, sur l'accueil. */
-export function progressionDeLaSemaine(
-  e: Pick<Efficacite, "faites" | "total">,
-): string {
-  const restantes = e.total - e.faites;
-  return `${e.faites} ${pluriel(e.faites, "tâche faite", "tâches faites")} · ${restantes} ${pluriel(restantes, "restante", "restantes")}`;
+/** Ce que l'accueil montre de la semaine — des nombres, rien d'autre. */
+export type SemaineDeLAccueil = Pick<Efficacite, "faites" | "total" | "part">;
+
+/**
+ * « Cette semaine · 9 tâches faites … 5 restantes » (planche `V-Jour`) : la
+ * progression de la semaine, sur l'accueil. Les deux nombres et la barre sont
+ * ceux de l'efficacité du Bilan — la barre est vide tant que rien n'est à faire.
+ */
+export function progressionDeLaSemaine(e: SemaineDeLAccueil): {
+  faites: string;
+  restantes: string;
+  part: number;
+  dire: string;
+} {
+  const reste = e.total - e.faites;
+  const faites = `${e.faites} ${pluriel(e.faites, "tâche faite", "tâches faites")}`;
+  const restantes = `${reste} ${pluriel(reste, "restante", "restantes")}`;
+  return {
+    faites,
+    restantes,
+    part: e.part ?? 0,
+    dire: `Cette semaine : ${faites}, ${restantes}. Ouvrir le bilan`,
+  };
 }

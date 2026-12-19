@@ -11,6 +11,7 @@ import {
   MiniatureDuBilan,
   ReperesQuiOntBouge,
 } from "@/components/parcours/change-ecrans";
+import { barresDeLElan, BILAN } from "@/lib/bilan";
 import { ENTREES_PARAMETRES } from "@/lib/parametres";
 import {
   AU_PASSAGE,
@@ -30,12 +31,12 @@ import {
   direDeLaBoiteAVerifier,
   direDeLaPartagee,
   ECRANS_DE_CE_QUI_CHANGE,
+  elanDeLaMiniature,
   lireLeBrouillonDeChange,
   MOTS_DE_CE_QUI_CHANGE as MOTS,
   motDeLaVerification,
   rangDeLEcranDeChange,
   semaineDeLaMiniature,
-  semainesDeLElan,
 } from "@/lib/parcours-change";
 import { lignesDesParcours, parcoursDuCompte } from "@/lib/parcours-liste";
 
@@ -333,7 +334,8 @@ describe("ce que ses écrans disent", () => {
   });
 
   it("la miniature du Bilan montre ses trois lectures, les semaines comptées d'aujourd'hui", () => {
-    expect(semainesDeLElan("2026-12-15").map((s) => s.dire)).toEqual([
+    const elan = elanDeLaMiniature("2026-12-15");
+    expect(barresDeLElan(elan).barres.map((b) => b.dire)).toEqual([
       "9 nov.",
       "16 nov.",
       "23 nov.",
@@ -344,10 +346,28 @@ describe("ce que ses écrans disent", () => {
     const html = rendre(
       createElement(MiniatureDuBilan, { aujourdhui: "2026-12-15" }),
     );
-    for (const mot of ["Bilan", "Efficacité", "Performance", "Votre élan"]) {
+    for (const mot of [
+      "Bilan",
+      "Efficacité",
+      "Performance",
+      "Votre élan",
+      // Les cartes de l'écran lui-même, sur des chiffres d'exemple.
+      "9 faites sur 14",
+      "4,4 tâches par jour",
+      "semaine finie sans retard",
+    ]) {
       expect(html).toContain(mot);
     }
     expect(html).toContain("var(--bilan-etoile)");
+    // Un seul dessin de ces cartes dans l'application : celui du Bilan.
+    const source = readFileSync(
+      join(__dirname, "../src/components/parcours/change-ecrans.tsx"),
+      "utf8",
+    );
+    expect(source).toContain("@/components/bilan/indicateurs");
+    expect(source).not.toMatch(
+      /strokeDasharray|function Etoile|function Tirets/,
+    );
     expect(html).not.toMatch(/<(button|a) /);
   });
 
@@ -382,10 +402,13 @@ describe("ce que ses écrans disent", () => {
     );
   });
 
-  // Le Bilan est M47 : la phrase de l'écran 6 dit « Dans Paramètres › Bilan ».
-  it.todo(
-    "« Dans Paramètres › Bilan » : la ligne existe dans Paramètres (M47)",
-  );
+  it("« Dans Paramètres › Bilan » : la ligne existe dans Paramètres (M47.8)", () => {
+    expect(JSON.stringify(MOTS)).toContain("Paramètres › Bilan");
+    expect(ENTREES_PARAMETRES.map((e) => e.label)).toContain("Bilan");
+    expect(ENTREES_PARAMETRES.find((e) => e.label === "Bilan")?.href).toBe(
+      BILAN,
+    );
+  });
 
   it("les corrections annoncées sont celles qui sont livrées", () => {
     expect(MOTS.corrections.lignes).toEqual([

@@ -432,8 +432,10 @@ mot dit ce que le geste fait vraiment.
     documentaire**, **non supprimable**, et ne contient **jamais** de sujet —, et ce sont les
     instructions de la chaîne des dossiers d'un sujet qui tiennent le rôle de l'activité.
 43. L'**accueil est la page des tâches** : trois cases chiffrées — Aujourd'hui, À faire, En
-    retard —, **une seule liste à la fois**. Chaque case compte ce que sa liste montre. Il ne
-    porte rien d'autre : ce que Relvo a à dire passe par son bouton.
+    retard —, **une seule liste à la fois**. Chaque case compte ce que sa liste montre. Sous
+    les cases, la progression de la semaine — ce qui est fait, ce qui reste — ouvre le Bilan ;
+    son chiffre est celui du Bilan. L'accueil ne porte rien d'autre : ce que Relvo a à dire
+    passe par son bouton.
 44. **Le calendrier n'existe que sur l'accueil, sous « Aujourd'hui »** : une semaine à faire
     glisser, ou un mois, et dessous les tâches du jour choisi. Il n'a pas de page à lui. Une
     tâche s'y replanifie par glissement.
