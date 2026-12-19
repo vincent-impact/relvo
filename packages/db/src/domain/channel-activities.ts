@@ -113,57 +113,68 @@ export async function setChannelActivities(
   origine?: Origine,
 ) {
   const data = setChannelActivitiesSchema.parse(input);
-  const voulues = [...new Set(data.activityIds)];
-  return db.$transaction(async (tx) => {
-    const boite = assertFound(
-      await tx.channel.findFirst({
-        where: { id: data.channelId },
-        select: { id: true, name: true },
-      }),
-      "Boîte",
-    );
-    const connues = await tx.activity.findMany({
-      where: { id: { in: voulues } },
-      select: { id: true },
-    });
-    if (connues.length !== voulues.length) {
-      throw new DomainError("NOT_FOUND", "Activité introuvable.");
-    }
-    const avant = await activitesDeLaBoite(tx as Tx, boite.id);
-    const avantIds = avant.map((a) => a.id);
-    const retirees = avantIds.filter((id) => !voulues.includes(id));
-    const ajoutees = voulues.filter((id) => !avantIds.includes(id));
-    if (retirees.length === 0 && ajoutees.length === 0) return avant;
+  return db.$transaction((tx) => servirDans(tx as Tx, data, origine));
+}
 
-    if (retirees.length) {
-      await tx.channelActivity.deleteMany({
-        where: { channelId: boite.id, activityId: { in: retirees } },
-      });
-    }
-    if (ajoutees.length) {
-      await tx.channelActivity.createMany({
-        data: ajoutees.map((activityId) => ({
-          channelId: boite.id,
-          activityId,
-        })) as never,
-      });
-    }
-    const apres = await activitesDeLaBoite(tx as Tx, boite.id);
-    await logEvent(tx as Tx, {
-      entityType: "system",
-      entityId: boite.id,
-      eventType: EVENT_TYPES.channelActivitiesChanged,
-      title: apres.length
-        ? `${boite.name} sert à ${apres.map((a) => a.name).join(", ")}`
-        : `${boite.name} ne sert plus aucune activité`,
-      actor: "user",
-      metadata: avecOrigine(
-        { from: avantIds, to: apres.map((a) => a.id) },
-        origine,
-      ),
-    });
-    return apres;
+/**
+ * Le même geste, DANS une transaction qu'un autre tient déjà — la création
+ * d'une activité qui reconnaît une boîte reliée, une messagerie notée qu'on
+ * relie (`activity-creation.ts`, `messageries-notees.ts`).
+ */
+export async function servirDans(
+  tx: Tx,
+  data: z.output<typeof setChannelActivitiesSchema>,
+  origine?: Origine,
+) {
+  const voulues = [...new Set(data.activityIds)];
+  const boite = assertFound(
+    await tx.channel.findFirst({
+      where: { id: data.channelId },
+      select: { id: true, name: true },
+    }),
+    "Boîte",
+  );
+  const connues = await tx.activity.findMany({
+    where: { id: { in: voulues } },
+    select: { id: true },
   });
+  if (connues.length !== voulues.length) {
+    throw new DomainError("NOT_FOUND", "Activité introuvable.");
+  }
+  const avant = await activitesDeLaBoite(tx, boite.id);
+  const avantIds = avant.map((a) => a.id);
+  const retirees = avantIds.filter((id) => !voulues.includes(id));
+  const ajoutees = voulues.filter((id) => !avantIds.includes(id));
+  if (retirees.length === 0 && ajoutees.length === 0) return avant;
+
+  if (retirees.length) {
+    await tx.channelActivity.deleteMany({
+      where: { channelId: boite.id, activityId: { in: retirees } },
+    });
+  }
+  if (ajoutees.length) {
+    await tx.channelActivity.createMany({
+      data: ajoutees.map((activityId) => ({
+        channelId: boite.id,
+        activityId,
+      })) as never,
+    });
+  }
+  const apres = await activitesDeLaBoite(tx, boite.id);
+  await logEvent(tx, {
+    entityType: "system",
+    entityId: boite.id,
+    eventType: EVENT_TYPES.channelActivitiesChanged,
+    title: apres.length
+      ? `${boite.name} sert à ${apres.map((a) => a.name).join(", ")}`
+      : `${boite.name} ne sert plus aucune activité`,
+    actor: "user",
+    metadata: avecOrigine(
+      { from: avantIds, to: apres.map((a) => a.id) },
+      origine,
+    ),
+  });
+  return apres;
 }
 
 export const serveActivitySchema = z.object({

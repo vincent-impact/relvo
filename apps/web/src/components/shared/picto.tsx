@@ -66,6 +66,7 @@ export const EnvelopeTrait = auTrait(P.EnvelopeSimple, "EnvelopeSimple");
 export const PhoneTrait = auTrait(P.Phone, "Phone");
 /** Ce qui demande l'attention (M44.1) : au trait sur la planche `M-Menu-Alerte`. */
 export const WarningCircleTrait = auTrait(P.WarningCircle, "WarningCircle");
+export const InfoTrait = auTrait(P.Info, "Info");
 
 // Le chrome et le menu
 export const Brain = plein(P.Brain, "Brain");

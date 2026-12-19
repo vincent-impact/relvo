@@ -34,7 +34,7 @@ jamais dans le stockage du navigateur.
 | M46.1  | **Le moteur d'un parcours** : plein écran, sans dock, une idée par écran, une action en bas, la barre d'avancement, quitter et reprendre ; le dernier écran propose le suivant. État par compte : à faire, fait. `05` §11.11 réécrit | Un parcours quitté reprend où il en était | 🟡 sur la branche — l'état par compte (`AccountParcours`, `domain/parcours.ts`), les règles (`lib/parcours.ts`), le cadre d'un écran (`parcours/ecran.tsx`), l'état à l'écran (`hooks/use-parcours.ts`), la route `/parcours/<clé>` hors dock ; `welcome_seen_at` est reprise, sa colonne part avec M49.8 |
 | M46.2  | **Où les retrouver** : Paramètres › Parcours (faits, à faire, « Rejouer ») ; chez Relvo, une ligne pour le prochain ; dans un échange, Relvo propose le parcours | `B-Retrouver-Plus`, `B-Retrouver-Relvo`, `B-Retrouver-Echange` | ⬜ [proposé] |
 | M46.3  | **Découvrir Relvo**, six écrans, illustrations à main levée (SVG repris des planches). Remplace les six diapositives de `/bienvenue` | `B-Decouvrir-1` à `-6` | 🟡 sur la branche — six écrans (`parcours/decouvrir.tsx`, mots dans `lib/parcours-decouvrir.ts`), les dessins repris des planches (`parcours/dessins/`), la garde de première connexion (`parcoursAOuvrir`) ; `/bienvenue`, ses diapositives et `markWelcomeSeen` sont retirés, l'adresse mène au parcours. Voir « Écarts de construction » |
-| M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | ⬜ — les métiers et leurs dossiers types sont tranchés (M36.12, 2026-12-19) |
+| M46.4  | **Créer une activité** : nom, couleur avec aperçu, métier, messagerie notée sans la relier, dossiers modifiables (ajouter, retirer, changer l'icône), fin à deux choix ; se rejoue pour chaque activité. Remplace le script de prise en main | `B-Activite-*` (dix planches) | 🟡 sur la branche — six écrans (`parcours/creer-une-activite.tsx`, `parcours/activite-ecrans.tsx`, règles dans `lib/parcours-activite.ts`) ; l'activité se crée d'un geste, en entier (`fonderLActivite`, `domain/activity-creation.ts`) ; les douze métiers et leurs dossiers types (`domain/metiers.ts`) ; la messagerie notée (`NotedInbox`, `domain/messageries-notees.ts`), honorée au retour de Google et de l'agrégateur ; le script de prise en main ne demande plus que la boîte, qui passe à M46.5. Voir « Écarts de construction » |
 | M46.5  | **Relier une boîte e-mail** : ce que Relvo fera ; les quatre captures de Google avec le geste désigné ; l'écran « Il manque une case » ; les activités servies ; la lecture, qui continue Relvo fermé | `B-Email-*` ; au retour de Google sans les deux autorisations, l'écran d'échec s'affiche | ⬜ |
 | M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | ⬜ |
 | M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | ⬜ — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
@@ -80,3 +80,34 @@ jamais dans le stockage du navigateur.
   livraison casserait l'application d'avant pendant le déploiement. L'épique demandait
   « migration et `02` dans le même commit » : la migration reprend la trace, `02` ne décrit
   plus la colonne, et sa suppression est notée dans M49.8.
+- **La messagerie notée est une table** (M46.4, `noted_inboxes`), pas un champ du brouillon : la
+  note doit survivre au parcours pour servir l'activité le jour où la boîte est reliée. Reliée,
+  la boîte sert l'activité et la note s'efface. WhatsApp, unique sur un compte, honore toute
+  note de numéro, quel que soit le numéro écrit.
+- **L'activité se crée en entrant sur le dernier écran** (M46.4), pas avant : rien n'existe tant
+  que le parcours n'est pas allé au bout. Créée, cet écran n'a plus de flèche de retour et sa
+  croix termine — on ne revient pas modifier un brouillon déjà devenu une activité.
+- **Les icônes des dossiers types sont choisies à la construction** (M46.4) : la décision du
+  2026-12-19 porte sur les noms. Elles viennent du jeu d'icônes des dossiers, tenu par un test.
+- **Les secteurs du compte se lisent du métier des activités** (M46.4, `secteursDuCompte`) :
+  Restauration charge le socle de la restauration, Bâtiment le sien. La question du métier
+  ayant quitté le script, un compte neuf n'aurait sinon plus aucun socle. `Account.sectors`
+  reste lue pour les comptes d'avant ; plus rien ne l'écrit, `setSectors` est retirée.
+- **La question « une première règle » disparaît sans équivalent dans le parcours** (M46.4) :
+  les planches `B-Activite-*` ne la portent pas. Une instruction s'écrit dans la fiche de
+  l'activité, ou chez Relvo.
+- **Les questions du script encore ouvertes** — métier, dossiers, première règle — sont
+  écartées par la migration (M46.4) : elles n'auraient plus de réponse possible à l'écran.
+- **Les cases à cocher d'une question de Relvo n'ont plus d'emploi** (M46.4) : `QuestionACocher`
+  et `motDeCreation` servaient la question des dossiers types. Ils restent au dépôt — la planche
+  `R-Echange` les montre, validée en M43 — **en attendant la décision du dirigeant** : les
+  retirer, ou les rebrancher sur les dossiers que le courrier propose.
+- **Une adresse notée se reprend en la touchant** (M46.4) : elle revient dans le champ. Pas de
+  croix sur la ligne, pour garder le rendu de `B-Activite-4`. WhatsApp déjà relié se retire de
+  l'activité d'un toucher sur sa ligne.
+- **L'ordre des dossiers proposés ne survit pas à la création** (M46.4) : les dossiers d'une
+  activité se listent par nom, partout, depuis M45.
+- **Le numéro WhatsApp déjà relié s'affiche tel que la base le tient** (M46.4, « +33600000000 ») :
+  l'application n'a aucune mise en forme de numéro.
+- **L'écran de fin dit « Terminer »** tant que « Relier une boîte e-mail » n'existe pas (M46.4) :
+  « La suite : relier <adresse> » arrive avec M46.5.

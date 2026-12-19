@@ -1,5 +1,6 @@
 import { ACTIVITES } from "@/lib/activites";
 import { quandLeDernierMessage } from "@/lib/contacts";
+import { ACTIVITE, adresseDuParcours } from "@/lib/parcours";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) — ses règles, pures : où
@@ -126,12 +127,21 @@ export function motDuPli(nom: string, depliee: boolean): string {
   return `${depliee ? "Replier" : "Déplier"} ${nom}`;
 }
 
+/**
+ * « Ajouter une activité » (M45.9) : il n'y a pas de feuille pour cela — la
+ * ligne lance le parcours « Créer une activité », qui ramène ici.
+ */
+export const AJOUTER_UNE_ACTIVITE = {
+  mot: "Ajouter une activité",
+  href: adresseDuParcours(ACTIVITE.cle, ACTIVITES),
+} as const;
+
 /** Un compte sans activité : la page le dit, et dit comment en avoir une. */
 export const AUCUNE_ACTIVITE = {
   titre: "Aucune activité",
   detail:
     "Une activité, c’est une entreprise, une association, ou « Personnel » : elle range vos sujets et porte ses messageries.",
-  lien: { href: "/relvo", mot: "Demander à Relvo d’en créer une" },
+  lien: { href: AJOUTER_UNE_ACTIVITE.href, mot: "Créer ma première activité" },
 } as const;
 
 // ── La fiche d'une activité (M45.3, planches `A-Fiche-*`) ────────────────────

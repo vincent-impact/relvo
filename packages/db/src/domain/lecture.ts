@@ -19,6 +19,7 @@ import { assertFound } from "./errors";
 import { EVENT_TYPES } from "./events";
 import { arbreOrdonne } from "./folders";
 import { fournisseurDonneLeFil, genreDeLaCle } from "./identite-email";
+import { secteursDuCompte } from "./metiers";
 
 // LA LECTURE EN CINQ QUESTIONS (M31) — ce que le domaine en donne à lire.
 //
@@ -134,7 +135,7 @@ export async function getLectureAccount(
     dirigeant: `${compte.firstName} ${compte.lastName}`.trim(),
     entreprise: null,
     messageries: channels.map((c) => c.identifier),
-    secteurs: compte.sectors,
+    secteurs: await secteursDuCompte(db, compte.sectors),
     domaines: arbre.map((f) => ({
       nom: f.path,
       description: description.get(f.id) ?? null,

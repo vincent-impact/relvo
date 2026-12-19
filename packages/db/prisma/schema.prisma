@@ -379,6 +379,7 @@ model Account {
   organisationSnapshots OrganisationSnapshot[]
   relvoExchanges        RelvoExchange[]
   parcours              AccountParcours[]
+  notedInboxes          NotedInbox[]
   contactActivities     ContactActivity[]
   folders               Folder[]
   relvoQuestions        RelvoQuestion[]
@@ -431,6 +432,7 @@ model Activity {
   channels     ChannelActivity[]
   instructions KnowledgeDocument[]
   contacts     ContactActivity[]
+  notedInboxes NotedInbox[]
 
   @@unique([accountId, slug])
   @@index([accountId, position])
@@ -606,6 +608,31 @@ model ChannelActivity {
   @@index([accountId])
   @@index([activityId])
   @@map("channel_activities")
+}
+
+/// MESSAGERIE NOTÉE (M46.4, `domain/messageries-notees.ts`). En créant une
+/// activité, le dirigeant dit où elle reçoit ses messages — une adresse
+/// e-mail, un numéro WhatsApp — SANS la relier. La ligne garde ce qu'il a
+/// noté jusqu'au jour où la messagerie est reliée : elle sert alors
+/// l'activité, et la note s'efface. Ce n'est pas une boîte : rien ne s'y lit,
+/// rien n'y arrive. Elle part avec l'activité.
+model NotedInbox {
+  id         String      @id @default(uuid()) @db.Uuid
+  accountId  String      @map("account_id") @db.Uuid
+  activityId String      @map("activity_id") @db.Uuid
+  type       ChannelType
+  /// L'adresse en minuscules, ou le numéro au format international.
+  value      String
+  /// Son rang parmi ce que l'activité a noté : l'ordre où on l'a écrit.
+  position   Int         @default(0)
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  account  Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, type, value])
+  @@index([accountId])
+  @@map("noted_inboxes")
 }
 
 /// L'INSTANTANÉ de l'organisation d'un compte (M37.1), pris AVANT son passage

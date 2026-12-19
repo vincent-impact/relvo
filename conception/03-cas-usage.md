@@ -324,10 +324,10 @@ et revient dans l'application.
 
 **Ce que voit l'utilisateur.** Relvo lui parle, dans l'échange : « Je lis votre courrier des
 dernières semaines. » Une carte s'y met à jour — messages trouvés, messages lus, sujets
-ouvertes. Pendant ce temps, Relvo lui demande ses secteurs, puis lui explique en deux phrases ce
+ouvertes. Pendant ce temps, Relvo lui explique en deux phrases ce
 qu'il appelle un sujet. Les premiers sujets apparaissent sous la carte, comme partout ailleurs.
 Quand plusieurs sujets se ressemblent, Relvo propose des dossiers à cocher, tirés de son
-courrier, et lui demande s'il a une consigne pour l'un d'eux. Il répond, ou il passe. À la fin,
+courrier. Il répond, ou il passe. À la fin,
 Relvo dit ce qu'il a lu, ouvert et mis en sourdine, et lui propose d'entrer.
 
 **Ce qui pourrait le surprendre.** Relvo n'a pas fini quand lui a fini : une ligne discrète le

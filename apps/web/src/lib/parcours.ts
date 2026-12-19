@@ -52,8 +52,17 @@ export const DECOUVRIR: Parcours = {
   taille: "6 écrans",
 };
 
+/** « Créer une activité » (M46.4) : il se rejoue pour chaque activité. */
+export const ACTIVITE: Parcours = {
+  cle: "activite",
+  nom: "Créer une activité",
+  icone: "activite",
+  ecrans: 6,
+  taille: "6 étapes",
+};
+
 /** Tous les parcours, dans l'ordre où la page Parcours les liste. */
-export const PARCOURS: readonly Parcours[] = [DECOUVRIR];
+export const PARCOURS: readonly Parcours[] = [DECOUVRIR, ACTIVITE];
 
 /** La page Paramètres › Parcours. */
 export const LES_PARCOURS = "/parcours";

@@ -1251,3 +1251,20 @@ l'ancien rendu descend de 45 à 43. Le dernier écran proposera « Créer une ac
 ce parcours existera (M46.4). Vérifié en local : les six écrans contre leurs planches, la
 reprise à l'écran atteint, la garde sur un compte qui ne l'a jamais ouvert, « Plus tard » qui
 ramène à l'accueil sans y revenir.
+
+### 2026-12-19 — M46.4 : « Créer une activité »
+
+Six écrans : le nom, la couleur — montrée sur une tâche et un sujet —, le métier, la
+messagerie, les dossiers, la fin. Les douze métiers et leurs dossiers types (M36.12) vivent
+dans le domaine. La messagerie se note sans se relier : une table nouvelle,
+`noted_inboxes`, et la boîte reliée plus tard sert les activités qui l'avaient notée — au
+retour de Google comme à celui de l'agrégateur. L'activité se crée d'un geste, en entier, en
+entrant sur le dernier écran (`fonderLActivite`) : elle, ses dossiers, ce qui est déjà relié,
+ce qui est noté. Le script de prise en main perd ses trois premières questions — métier,
+dossiers, première règle — et ne demande plus que la boîte ; les secteurs du compte se lisent
+désormais du métier de ses activités. « Ajouter une activité », sur la page Activités, lance
+le parcours (M45.9). Le champ et la grille d'icônes d'un dossier sont extraits de la feuille
+« Nouveau dossier » et servent les deux. Vérifié en local, sur le compte de démonstration :
+les six écrans contre leurs planches, la reprise, un nom déjà pris, une adresse mal écrite,
+« Créer une autre activité », le retour sur la page Activités ; l'activité d'essai est retirée
+par le domaine. Les choix de construction sont dans l'épique.

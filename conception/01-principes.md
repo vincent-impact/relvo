@@ -232,10 +232,10 @@ a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 
 Personne n'apprend Relvo par des infobulles. La première connexion s'ouvre sur le parcours
 **« Découvrir Relvo »** — six écrans dessinés à main levée, une idée par écran, qui disent ce
-que Relvo fait : du contexte, pas un mode d'emploi. La configuration se fait ensuite dans
-**l'échange avec Relvo**. Relvo **prend la
-parole** : il demande le métier, propose les dossiers, retient une première règle — sous la
-forme des formulaires du produit — et demande **en dernier** la boîte où arrive le courrier. À
+que Relvo fait : du contexte, pas un mode d'emploi. Ce qui se construit ensuite passe par un
+second parcours, **« Créer une activité »** : son nom, sa couleur, son métier, où elle reçoit
+ses messages, ses dossiers. Puis, dans **l'échange avec Relvo**, Relvo **prend la parole** : il
+demande — sous la forme des formulaires du produit — la boîte où arrive le courrier. À
 la connexion de ce premier canal, il dit qu'il lit le courrier récent, montre ce qu'il trouve à
 mesure et explique en deux phrases ce qu'il faut savoir. Le temps de la lecture est le temps de
 la prise en main, et rien n'est bloqué pendant qu'il travaille ; la lecture **se voit d'où qu'on

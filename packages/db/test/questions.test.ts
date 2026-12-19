@@ -4,7 +4,6 @@ import {
   askQuestion,
   createActivity,
   countOpenQuestions,
-  createNote,
   createSubject,
   listerInstructionsPartout,
   dismissQuestion,
@@ -23,8 +22,8 @@ import {
 
 // Les QUESTIONS DE RELVO (M18.9, 05 §11.12) : une cible par portée — tenue par
 // la base —, les réponses proposées, la réponse qui applique sa destination par
-// le domaine (secteurs du compte, instruction), l'écart qui ne repose jamais,
-// et le script de la prise en main, idempotent et jamais bloquant.
+// le domaine (une instruction), l'écart qui ne repose jamais, et ce qui reste
+// du script de la prise en main — la boîte —, idempotent et jamais bloquant.
 
 async function makeAccount(
   email: string,
@@ -99,92 +98,39 @@ describe("poser une question", () => {
 });
 
 describe("répondre, écarter", () => {
-  it("la réponse de l'étape « secteurs » pose les secteurs du compte, par le domaine, avec sa provenance", async () => {
-    const { account, db } = await makeAccount("q-secteurs@test.fr");
+  it("une réponse proposée ferme la question, avec sa provenance, et ne se donne pas deux fois", async () => {
+    const { db } = await makeAccount("q-fermee@test.fr");
     const q = await askQuestion(db, {
       scope: "account",
-      text: "Votre métier ?",
-      originStep: ETAPES.secteurs,
+      text: "Je garde ce réglage ?",
+      proposedAnswers: [
+        { key: "oui", label: "Oui" },
+        { key: "non", label: "Non" },
+      ],
     });
     const { outcome } = await answerQuestion(
       db,
       q.id,
-      { key: "food+construction", answer: "Les deux" },
+      { key: "oui", answer: "Oui" },
       { source: "chat" },
     );
-    expect(outcome).toEqual({
-      kind: "sectors",
-      sectors: ["food", "construction"],
-    });
-    const maj = await prisma.account.findUniqueOrThrow({
-      where: { id: account.id },
-    });
-    expect(maj.sectors).toEqual(["food", "construction"]);
+    // Une réponse fermée hors script : notée, rien de plus.
+    expect(outcome).toEqual({ kind: "noted" });
     const rep = await prisma.relvoQuestion.findUniqueOrThrow({
       where: { id: q.id },
     });
     expect(rep.status).toBe("answered");
-    expect(rep.answer).toBe("Les deux");
+    expect(rep.answer).toBe("Oui");
     const events = await db.eventLog.findMany({
       select: { eventType: true, metadata: true },
     });
-    const types = events.map((e) => e.eventType);
-    expect(types).toContain(EVENT_TYPES.sectorsUpdated);
-    expect(types).toContain(EVENT_TYPES.questionAnswered);
     expect(
       events.find((e) => e.eventType === EVENT_TYPES.questionAnswered)
         ?.metadata,
-    ).toMatchObject({ source: "chat", outcome: "sectors" });
-    // Une question fermée ne se répond pas deux fois.
+    ).toMatchObject({ source: "chat", outcome: "noted" });
     await expect(
       answerQuestion(db, q.id, { answer: "Encore" }),
     ).rejects.toThrow();
-  });
-
-  it("« un autre métier » s'écrit : les secteurs passent à `other` et le métier dit devient une instruction de Général", async () => {
-    const { account, general, db } = await makeAccount(
-      "q-autre-metier@test.fr",
-    );
-    const q = await askQuestion(db, {
-      scope: "account",
-      text: "Votre métier ?",
-      originStep: ETAPES.secteurs,
-    });
-    const { outcome } = await answerQuestion(db, q.id, {
-      key: "other",
-      answer: "Paysagiste, entretien de jardins pour des copropriétés",
-    });
-    expect(outcome).toEqual({
-      kind: "sectors",
-      sectors: ["other"],
-      metier: "Paysagiste, entretien de jardins pour des copropriétés",
-    });
-    const maj = await prisma.account.findUniqueOrThrow({
-      where: { id: account.id },
-    });
-    expect(maj.sectors).toEqual(["other"]);
-    const notes = await db.knowledgeDocument.findMany({
-      where: { folderId: general.id, kind: "note" },
-    });
-    expect(notes).toHaveLength(1);
-    expect(notes[0]!.name).toBe("Mon métier");
-    expect(notes[0]!.content).toContain("Paysagiste");
-    // Le métier connu — même « autre » —, les domaines de tout métier se
-    // proposent, avec un texte qui ne dit pas « votre métier ».
-    await ensureOnboardingQuestions(db, account.id);
-    const domaines = (await listOpenQuestions(db)).find(
-      (o) => o.originStep === ETAPES.domainesTypiques,
-    );
-    expect(domaines).toBeDefined();
-    expect(domaines!.text).not.toContain("votre métier");
-    expect(domaines!.proposedAnswers.map((p) => p.key)).toEqual([
-      "clients",
-      "fournisseurs",
-      "devis",
-      "equipe",
-      "administratif",
-      "aucun",
-    ]);
   });
 
   it("une réponse libre devient une instruction du domaine de la portée, sinon de « Général »", async () => {
@@ -291,43 +237,23 @@ describe("répondre, écarter", () => {
 });
 
 describe("le script de la prise en main", () => {
-  it("pose les étapes qui ont quelque chose à apprendre, une fois, jamais après une réponse ou un écart", async () => {
+  it("ne demande plus le métier, les dossiers ni la première règle : le parcours « Créer une activité » les porte (M46.4)", async () => {
     const { account, db } = await makeAccount("q-script@test.fr");
-    // Sans métier connu, les domaines typiques ne se proposent pas encore, et
-    // « une autre boîte ? » attend la première : trois étapes sur les cinq du
-    // script, la boîte en dernier.
-    expect(SCRIPT_PRISE_EN_MAIN).toHaveLength(5);
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(3);
+    // Il ne reste que la boîte : la première, puis « une autre ? ».
+    expect(SCRIPT_PRISE_EN_MAIN.map((e) => e.step)).toEqual([
+      ETAPES.premiereBoite,
+      ETAPES.autreBoite,
+    ]);
+    expect(await ensureOnboardingQuestions(db, account.id)).toBe(1);
     expect(await ensureOnboardingQuestions(db, account.id)).toBe(0);
     const ouvertes = await listOpenQuestions(db);
-    expect(ouvertes.map((o) => o.originStep)).toEqual([
-      ETAPES.secteurs,
-      ETAPES.premiereInstruction,
-      ETAPES.premiereBoite,
-    ]);
-    expect(ouvertes[0]!.proposedAnswers.map((p) => p.key)).toContain(
-      "food+construction",
-    );
-    expect(
-      ouvertes[0]!.proposedAnswers.find((p) => p.key === "other")?.libre,
-    ).toBe(true);
-    expect(ouvertes[2]!.connecteBoite).toBe(true);
+    expect(ouvertes.map((o) => o.originStep)).toEqual([ETAPES.premiereBoite]);
+    expect(ouvertes[0]!.connecteBoite).toBe(true);
     // Une seule boîte proposée, Gmail (M24) — et proposée vivante : la liste
     // du domaine, pas celle enregistrée avec la question.
-    expect(ouvertes[2]!.proposedAnswers.map((p) => p.key)).toEqual(["gmail"]);
-
-    await answerQuestion(db, ouvertes[0]!.id, {
-      key: "food",
-      answer: "La restauration",
-    });
-    await dismissQuestion(db, ouvertes[1]!.id);
-    // Le métier connu, les domaines typiques se proposent — une fois —, et
-    // AVANT la boîte : l'ordre du script, pas celui de la naissance.
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(1);
-    expect((await listOpenQuestions(db)).map((o) => o.originStep)).toEqual([
-      ETAPES.domainesTypiques,
-      ETAPES.premiereBoite,
-    ]);
+    expect(ouvertes[0]!.proposedAnswers.map((p) => p.key)).toEqual(["gmail"]);
+    // Écartée, elle ne se repose pas.
+    await dismissQuestion(db, ouvertes[0]!.id);
     expect(await ensureOnboardingQuestions(db, account.id)).toBe(0);
   });
 
@@ -393,19 +319,8 @@ describe("le script de la prise en main", () => {
     ).not.toContain(ETAPES.premiereBoite);
   });
 
-  it("un compte qui a déjà ses secteurs, un domaine et une instruction n'a rien à répondre", async () => {
-    const { account, general, db } = await makeAccount(
-      "q-script-rien@test.fr",
-      ["food"],
-    );
-    await createNote(db, { folderId: general.id, name: "Règle", content: "x" });
-    await db.folder.create({
-      data: {
-        name: "Fournisseurs",
-        slug: "fournisseurs",
-        parentId: general.id,
-      },
-    });
+  it("une boîte en cours de connexion ne compte pas ; reliée, « une autre boîte ? » se pose une fois", async () => {
+    const { account, db } = await makeAccount("q-script-rien@test.fr");
     // Une boîte pré-créée mais jamais connectée ne compte pas : l'étape se pose.
     const boite = await prisma.channel.create({
       data: {

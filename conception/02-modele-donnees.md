@@ -80,10 +80,11 @@ Journalisée.
 **Un compte = un humain en V1.** Le partage d'un compte entre plusieurs personnes est reporté et
 impliquera une entité `User` distincte.
 
-Il porte aussi ses **secteurs** d'activité — food, bâtiment, autre — en **tableau** : un même
-dirigeant peut être dans la restauration et dans le bâtiment, et le produit ne le force pas à
-choisir. Ils sélectionnent les socles métier chargés dans la couche Produit du contexte (cf.
-`05 §10`). Il porte enfin les **préférences
+Il porte aussi des **secteurs** d'activité — food, bâtiment, autre — en **tableau**. Personne
+ne les déclare : les socles métier chargés dans la couche Produit du contexte (cf. `05 §10`)
+se choisissent d'après **le métier des activités** du compte (`secteursDuCompte`), et ce que le
+compte porte ici s'y ajoute — c'est ce qui garde son socle à un compte qui n'a pas d'activité.
+Il porte enfin les **préférences
 observées** : un texte court, régénéré par agrégation du journal, qui dit ce que l'utilisateur
 garde et ce qu'il écarte. Ce texte n'est jamais saisi ni édité par personne — il est
 **recalculé**. C'est le seul endroit où l'apprentissage se matérialise sur le compte.
@@ -116,7 +117,13 @@ couleur d'un dossier ne sert plus qu'à ce qui n'a pas d'activité. Une seule pr
 porte (`presentationDe`), et les listes la lisent toutes.
 
 **Le métier** est un texte court. Nul, il dit que l'activité n'est pas un métier — une
-association, la vie personnelle —, pas qu'on ne le connaît pas.
+association, la vie personnelle —, pas qu'on ne le connaît pas. Le domaine tient la liste des
+métiers que Relvo **connaît** (`domain/metiers.ts`) : chacun propose ses **dossiers types** à la
+création de l'activité, et ceux qui relèvent d'un secteur en chargent le socle. Un métier écrit
+par le dirigeant vaut autant qu'un autre : il ne propose rien, et Relvo le lit tel quel.
+
+**Une activité se crée d'un geste, en entier** (`fonderLActivite`) : elle, ses dossiers, les
+boîtes déjà reliées qui la servent, et les messageries qu'elle note. Tout, ou rien.
 
 **Le rang** est l'ordre que l'utilisateur donne à ses activités : de zéro en montant, sans
 trou. Une activité créée se pose à la fin ; un nouvel ordre se donne en entier.
@@ -241,6 +248,15 @@ qu'elle reçoit se range parmi toutes les activités du compte, sur preuve
 (`04-design-domaine.md` §6). Une activité sans boîte n'est pas bloquée. Le lien n'est que le
 lien : **changer les activités d'une boîte ne déplace rien de ce qui est déjà rangé**. Il part
 avec la boîte, et avec l'activité.
+
+**Une messagerie se note avant de se relier** (`NotedInbox`). En créant une activité, le
+dirigeant dit où elle reçoit ses messages — des adresses e-mail, un numéro WhatsApp — sans rien
+relier : ce qui l'est déjà la sert aussitôt, le reste est **noté** sur elle. Une note porte son
+activité, son type, sa valeur — l'adresse en minuscules, le numéro mis en forme — et son rang.
+**Elle n'est pas un canal** : elle ne reçoit rien, ne se lit pas, ne compte dans aucune liste de
+boîtes. Le jour où la boîte de cette adresse est reliée, elle sert les activités qui l'avaient
+notée et leurs notes s'effacent ; WhatsApp, unique sur un compte, honore toute note de numéro,
+quel que soit celui qui est écrit. Une note part avec son activité.
 
 **`ChannelConfig`** porte la configuration technique — le **fournisseur** derrière le canal,
 données de connexion opaques, statut de connexion, date de dernière synchronisation, et

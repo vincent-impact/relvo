@@ -672,9 +672,9 @@ entrer. Les questions de Relvo sur ce dossier tombent avec lui.
 **Un dossier n'est jamais créé par Relvo.** Quand aucun dossier ne convient, Relvo pose sur
 le sujet un **dossier proposé** ; quand il range, il parle en **chemins** (« Clients › Franchises »),
 le plus précis qui convient. Dès que plusieurs sujets portent la même proposition, l'interface
-suggère de créer le dossier et d'y ranger ces sujets — un geste, réversible. Les socles des
-secteurs du compte proposent par ailleurs des dossiers typiques à la prise en main, de premier
-niveau. Les dossiers **émergent du courrier** ; ils ne s'inventent pas devant un formulaire vide.
+suggère de créer le dossier et d'y ranger ces sujets — un geste, réversible. Une activité se
+crée par ailleurs avec les dossiers types de son métier, que le dirigeant retouche avant de la
+créer. Les dossiers **émergent du courrier** ; ils ne s'inventent pas devant un formulaire vide.
 Dans l'échange, Relvo liste, crée, déplace un dossier et range un sujet **à la demande du
 dirigeant**, par les fonctions de l'interface.
 

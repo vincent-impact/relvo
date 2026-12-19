@@ -27,6 +27,19 @@ export const COULEURS_ACTIVITE_CSS = {
 
 export type CleCouleurActivite = keyof typeof COULEURS_ACTIVITE_CSS;
 
+/** Le nom de chaque couleur — pour qui ne la voit pas, là où on la choisit. */
+export const NOMS_DES_COULEURS_D_ACTIVITE: Record<CleCouleurActivite, string> =
+  {
+    teal: "Vert d’eau",
+    blue: "Bleu",
+    ochre: "Ocre",
+    pink: "Rose",
+    slate: "Ardoise",
+    brown: "Brun",
+    cyan: "Cyan",
+    olive: "Olive",
+  };
+
 /**
  * Ce qui marque, dans ce que le domaine projette, la clé de couleur d'une
  * ACTIVITÉ (`PREFIXE_COULEUR_ACTIVITE`, `@relvo/db`). Les deux palettes ont des

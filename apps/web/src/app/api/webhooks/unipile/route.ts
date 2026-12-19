@@ -1,5 +1,6 @@
 import {
   ensureOnboardingQuestions,
+  honorerLesNotes,
   recevoirWhatsAppEntrant,
   recevoirWhatsAppSortant,
   requestChannelCatchup,
@@ -148,6 +149,15 @@ async function handleHostedAuthNotify(notify: UnipileHostedAuthNotify) {
       where: { id: channelId },
       data: { identifier, name: identifier },
     });
+  }
+
+  // Une activité avait noté cette messagerie en se créant (M46.4) — un numéro
+  // WhatsApp, une adresse : reliée, elle la sert. Un échec ne défait pas la
+  // connexion, qui se règle depuis la fiche de l'activité.
+  try {
+    await honorerLesNotes(tenantDb(channel.accountId), channelId);
+  } catch (err) {
+    console.error("[unipile] notes non honorées", { channelId }, err);
   }
 
   // Le rattrapage du courrier récent (M7.19) : demandé à la connexion d'un

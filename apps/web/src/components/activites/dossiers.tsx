@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { PointDActivite } from "@/components/activites/feuille-de-boite";
 import { CARTE_DE_CHOIX, LigneDeChoix } from "@/components/shared/choix";
+import {
+  ChampDeDossier,
+  GrilleDIcones,
+} from "@/components/activites/saisie-de-dossier";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
-import { Folder } from "@/components/shared/picto";
 import { couleurActivite } from "@/lib/activites";
 import {
   bandeauDuDeplacement,
@@ -18,8 +21,6 @@ import {
   nouveauDossier,
   suiteDuDeplacement,
 } from "@/lib/construction";
-import { FOLDER_ICONS, folderVisual } from "@/lib/folders";
-import { cn } from "@/lib/utils";
 import {
   changerDActiviteAction,
   creerUnDossierAction,
@@ -102,7 +103,6 @@ export function NouveauDossier({
   const couleur =
     couleurActivite(activites.find((a) => a.id === prise)?.color) ??
     "var(--contour)";
-  const Icone = icone ? folderVisual({ icon: icone }).icon : Folder;
   const pret = nouveauDossier({ nom, activityId: prise, icone });
 
   function creer(e: React.FormEvent) {
@@ -141,25 +141,14 @@ export function NouveauDossier({
         </SheetDescription>
         <form onSubmit={creer} className="flex flex-col gap-3.5">
           <TeteDeFeuille titre={NOUVEAU_DOSSIER.titre} />
-          {/* Pas de mise au point d'office : le clavier recouvrirait la feuille. */}
-          <label className="flex h-14 items-center overflow-hidden rounded-(--rayon-bloc) border-2 border-relvo bg-white">
-            <span
-              aria-hidden
-              className="grid w-[52px] flex-none place-items-center self-stretch text-white"
-              style={{ background: couleur }}
-            >
-              <Icone className="size-5" />
-            </span>
-            <input
-              value={nom}
-              onChange={(e) => setNom(e.target.value)}
-              placeholder={NOUVEAU_DOSSIER.nom}
-              aria-label={NOUVEAU_DOSSIER.nom}
-              maxLength={NOM_DE_DOSSIER_MAX}
-              enterKeyHint="done"
-              className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[18px] font-bold text-encre-feuille outline-none placeholder:font-semibold placeholder:text-contour"
-            />
-          </label>
+          <ChampDeDossier
+            nom={nom}
+            onNom={setNom}
+            icone={icone}
+            couleur={couleur}
+            libelle={NOUVEAU_DOSSIER.nom}
+            max={NOM_DE_DOSSIER_MAX}
+          />
 
           {activites.length > 1 ? (
             <div className="flex flex-col gap-2">
@@ -175,29 +164,11 @@ export function NouveauDossier({
 
           <div className="flex flex-col gap-2">
             <p className={SOUS_TITRE}>{NOUVEAU_DOSSIER.icone}</p>
-            <div className="grid grid-cols-6 gap-2">
-              {FOLDER_ICONS.map((i) => {
-                const Glyphe = i.icon;
-                const prise = i.key === icone;
-                return (
-                  <button
-                    key={i.key}
-                    type="button"
-                    aria-label={i.nom}
-                    aria-pressed={prise}
-                    // Retoucher l'icône prise la retire : un dossier peut ne pas en avoir.
-                    onClick={() => setIcone(prise ? null : i.key)}
-                    className={cn(
-                      "grid h-[46px] place-items-center rounded-(--rayon-champ)",
-                      prise ? "text-white" : "bg-fond-puce text-encre-feuille",
-                    )}
-                    style={prise ? { background: couleur } : undefined}
-                  >
-                    <Glyphe aria-hidden className="size-[22px]" />
-                  </button>
-                );
-              })}
-            </div>
+            <GrilleDIcones
+              prise={icone}
+              couleur={couleur}
+              onChoisir={setIcone}
+            />
           </div>
 
           <Button type="submit" disabled={enCours || !pret}>

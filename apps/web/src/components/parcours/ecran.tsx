@@ -180,7 +180,10 @@ export function EcranDeParcours({
             disabled={second.eteint || second.enCours}
             className={cn(
               "font-extrabold",
-              cerne ? "text-relvo-texte" : "text-[15px]",
+              // Un vrai choix : cerné de violet, comme sur les planches.
+              cerne
+                ? "bg-white/40 text-relvo-texte shadow-[inset_0_0_0_1.5px_var(--relvo)]"
+                : "text-[15px]",
             )}
           >
             {second.icone}

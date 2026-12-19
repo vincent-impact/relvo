@@ -38,6 +38,8 @@ export const EVENT_TYPES = {
   channelDeleted: "channel_deleted",
   channelConfigUpdated: "channel_config_updated",
   channelActivitiesChanged: "channel_activities_changed",
+  /** Une activité a noté sa messagerie sans la relier (M46.4) — les adresses et le numéro en métadonnée. */
+  messagerieNotee: "inbox_noted",
   // Subjects
   subjectCreated: "subject_created",
   subjectUpdated: "subject_updated",
@@ -147,7 +149,9 @@ export const EVENT_TYPES = {
   questionAsked: "question_asked",
   questionAnswered: "question_answered",
   questionDismissed: "question_dismissed",
-  // Les secteurs du compte, posés par une réponse de la prise en main.
+  // Les secteurs du compte, posés par une réponse de la prise en main. NE
+  // S'ÉMET PLUS (M46.4) : le métier se dit sur l'activité. Le journal des
+  // comptes d'avant en garde des lignes.
   sectorsUpdated: "sectors_updated",
   // Le push (M12.7, M12.9) — un appareil abonné ou retiré, une notification
   // envoyée (sa nature en métadonnée : bienvenue, brief, question).

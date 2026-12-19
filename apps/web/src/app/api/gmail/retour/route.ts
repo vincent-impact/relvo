@@ -1,6 +1,7 @@
 import {
   completeChannelConnection,
   ensureOnboardingQuestions,
+  honorerLesNotes,
   isDomainError,
   migrateChannelToGmail,
   requestChannelCatchup,
@@ -113,6 +114,13 @@ export async function GET(req: Request) {
       // La boîte confiée ferme l'étape « première boîte » : c'est la
       // connexion qui vaut réponse, jamais le clic.
       await resolveMailboxStep(db, adresse);
+    }
+    // Une activité l'avait notée en se créant (M46.4) : la boîte la sert. Sans
+    // cela la connexion tient quand même — elle se règle depuis sa fiche.
+    try {
+      await honorerLesNotes(db, etat.channelId);
+    } catch (err) {
+      console.error("[gmail] notes non honorées", { adresse }, err);
     }
     // Les étapes qui restent se posent.
     await ensureOnboardingQuestions(db, accountId);

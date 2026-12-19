@@ -18,6 +18,7 @@ import { avecLaCitation, mentionsLisibles } from "./annuaire-messagerie";
 import { assertFound } from "./errors";
 import { arbreOrdonne, chaineDe } from "./folders";
 import { EVENT_TYPES, logEvent } from "./events";
+import { secteursDuCompte } from "./metiers";
 import { readTaskDecisions } from "./tasks";
 import { getSenderProfile } from "./triage";
 
@@ -401,7 +402,7 @@ export async function loadAccountProjection(
       dirigeant: `${account.firstName} ${account.lastName}`.trim(),
       entreprise: null,
       messageries: mailboxes.map((c) => c.identifier),
-      secteurs: account.sectors,
+      secteurs: await secteursDuCompte(db, account.sectors),
       // Les dossiers du compte par leur CHEMIN, en ordre d'arbre (M23.5) —
       // « Activité › Dossier » dès que le compte a des activités.
       domaines: activites.length

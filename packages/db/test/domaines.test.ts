@@ -5,11 +5,8 @@ import {
   createSubject,
   deleteFolder,
   dismissQuestion,
-  domainesTypiquesDe,
   ensureFolderProposalQuestions,
-  ensureOnboardingQuestions,
   ETAPE_DOMAINE_PROPOSE,
-  ETAPES,
   listFolderProposals,
   listOpenQuestions,
   nomProposeDe,
@@ -17,11 +14,11 @@ import {
   tenantDb,
 } from "../src/index";
 
-// LES DOMAINES (M17.10, 05 §9.6, 04 §10) : les domaines typiques des secteurs
-// se proposent à la prise en main, à plusieurs, et se créent par la fonction
-// de la Mémoire ; les domaines proposés par le courrier se groupent par nom
-// dès deux sujets, se tranchent une fois, se créent d'un geste avec leurs
-// sujets rangés, et réapparaissent si le domaine est supprimé.
+// LES DOMAINES (M17.10, 05 §9.6, 04 §10) : les domaines proposés par le
+// courrier se groupent par nom dès deux sujets, se tranchent une fois, se
+// créent d'un geste avec leurs sujets rangés, et réapparaissent si le domaine
+// est supprimé. Les dossiers types d'un métier, eux, se proposent dans le
+// parcours « Créer une activité » (`activity-creation.test.ts`).
 
 async function makeAccount(
   email: string,
@@ -40,97 +37,6 @@ async function makeAccount(
   });
   return { account, general, db: tenantDb(account.id) };
 }
-
-describe("les domaines typiques", () => {
-  it("sont ceux des secteurs, sans doublon, et ne se proposent qu'avec un métier connu et aucun domaine", async () => {
-    expect(domainesTypiquesDe([]).length).toBe(0);
-    // « Un autre métier » a les domaines de tout métier ; un métier connu
-    // les éclipse.
-    expect(domainesTypiquesDe(["other"]).map((d) => d.key)).toEqual([
-      "clients",
-      "fournisseurs",
-      "devis",
-      "equipe",
-      "administratif",
-    ]);
-    expect(domainesTypiquesDe(["food", "other"]).map((d) => d.key)).toEqual(
-      domainesTypiquesDe(["food"]).map((d) => d.key),
-    );
-    const les2 = domainesTypiquesDe(["food", "construction"]);
-    expect(les2.map((d) => d.key)).toEqual([
-      "fournisseurs",
-      "equipe",
-      "materiel",
-      "clients",
-      "administratif",
-      "chantiers",
-      "devis",
-    ]);
-    // Sans métier : le métier d'abord, pas les domaines.
-    const sans = await makeAccount("dom-sans@test.fr");
-    await ensureOnboardingQuestions(sans.db, sans.account.id);
-    expect((await listOpenQuestions(sans.db)).map((q) => q.originStep)).toEqual(
-      [ETAPES.secteurs, ETAPES.premiereInstruction, ETAPES.premiereBoite],
-    );
-    // Métier connu, aucun domaine : la question, avec les domaines du secteur.
-    const { account, db } = await makeAccount("dom-typiques@test.fr", ["food"]);
-    await ensureOnboardingQuestions(db, account.id);
-    const q = (await listOpenQuestions(db)).find(
-      (x) => x.originStep === ETAPES.domainesTypiques,
-    )!;
-    expect(q.proposedAnswers.map((p) => p.key)).toEqual([
-      "fournisseurs",
-      "equipe",
-      "materiel",
-      "clients",
-      "administratif",
-      "aucun",
-    ]);
-    // Deux cochés : deux domaines créés, avec leur logo, par la Mémoire.
-    const { outcome } = await answerQuestion(db, q.id, {
-      key: "fournisseurs",
-      keys: ["fournisseurs", "equipe"],
-      answer: "Fournisseurs, Équipe",
-    });
-    expect(outcome).toEqual({
-      kind: "folders",
-      names: ["Fournisseurs", "Équipe"],
-    });
-    const folders = await db.folder.findMany({
-      where: { isDefault: false },
-      orderBy: { slug: "asc" },
-    });
-    expect(folders.map((f) => [f.slug, f.color, f.icon])).toEqual([
-      ["equipe", "green", "users"],
-      ["fournisseurs", "amber", "boxes"],
-    ]);
-    // Le script ne repose pas l'étape, et un compte qui a des domaines ne la voit pas.
-    expect(await ensureOnboardingQuestions(db, account.id)).toBe(0);
-    const avec = await makeAccount("dom-avec@test.fr", ["construction"]);
-    await avec.db.folder.create({
-      data: { name: "Chantiers", slug: "chantiers", parentId: avec.general.id },
-    });
-    await ensureOnboardingQuestions(avec.db, avec.account.id);
-    expect(
-      (await listOpenQuestions(avec.db)).map((q) => q.originStep),
-    ).not.toContain(ETAPES.domainesTypiques);
-  });
-
-  it("« Aucun pour l'instant » ne crée rien", async () => {
-    const { account, db } = await makeAccount("dom-aucun@test.fr", ["food"]);
-    await ensureOnboardingQuestions(db, account.id);
-    const q = (await listOpenQuestions(db)).find(
-      (x) => x.originStep === ETAPES.domainesTypiques,
-    )!;
-    const { outcome } = await answerQuestion(db, q.id, {
-      key: "aucun",
-      keys: ["aucun"],
-      answer: "Aucun pour l'instant",
-    });
-    expect(outcome).toEqual({ kind: "noted" });
-    expect(await db.folder.count({ where: { isDefault: false } })).toBe(0);
-  });
-});
 
 describe("les domaines proposés par le courrier", () => {
   async function sujet(

@@ -4,12 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { OpenQuestion, QuestionOutcome } from "@relvo/db";
-import {
-  QuestionAChoix,
-  QuestionACocher,
-} from "@/components/relvo-chat/question-de-relvo";
+import { QuestionAChoix } from "@/components/relvo-chat/question-de-relvo";
 import { BlocDAction, Phrase, TourDeRelvo } from "@/components/relvo-chat/tour";
-import { motDeCreation } from "@/lib/echange-relvo";
 import {
   connecterBoiteDepuisEchangeAction,
   ecarterQuestionAction,
@@ -39,10 +35,6 @@ const ECARTER = "__ecarter";
 
 function phraseOutcome(o: QuestionOutcome): string {
   switch (o.kind) {
-    case "sectors":
-      return o.metier
-        ? `C’est noté : ${o.metier}. Je lirai votre courrier avec les mots de votre métier.`
-        : "C’est noté : je lirai votre courrier avec les mots de votre métier.";
     case "instruction":
       // Là où elle vaut : partout, pour une activité, ou dans un dossier (M43.7).
       return o.portee === "partout"
@@ -50,10 +42,6 @@ function phraseOutcome(o: QuestionOutcome): string {
         : o.portee === "activite"
           ? `C’est noté pour ${o.folderName} : je l’appliquerai.`
           : `C’est noté dans le dossier ${o.folderName} : je l’appliquerai.`;
-    case "folders":
-      return o.names.length === 1
-        ? `C’est fait : le dossier ${o.names[0]} est créé. J’y rangerai les sujets qui s’y rapportent.`
-        : `C’est fait : les dossiers ${o.names.join(", ")} sont créés. J’y rangerai les sujets qui s’y rapportent.`;
     case "folder-created":
       return `C’est fait : le dossier « ${o.name} » existe, ${o.reclassees} sujet${o.reclassees > 1 ? "s y sont rangées" : " y est rangée"}.`;
     case "lecture-etendue":
@@ -69,7 +57,6 @@ function phraseOutcome(o: QuestionOutcome): string {
 function estUnGeste(o: QuestionOutcome): boolean {
   return (
     o.kind === "instruction" ||
-    o.kind === "folders" ||
     o.kind === "folder-created" ||
     o.kind === "lecture-etendue"
   );
@@ -111,16 +98,12 @@ export function useQuestionsRelvo(
     setTraitees((t) => new Set([...t, id]));
   }
 
-  function repondre(key: string | null, answer: string, keys?: string[]) {
+  function repondre(key: string | null, answer: string) {
     if (!question) return;
     setBusyKey(key ?? CLE_AUTRE);
     setError(null);
     start(async () => {
-      const res = await repondreQuestionAction(question.id, {
-        key,
-        keys,
-        answer,
-      });
+      const res = await repondreQuestionAction(question.id, { key, answer });
       setBusyKey(null);
       if (!res.ok) {
         setError(res.message);
@@ -211,12 +194,9 @@ export function useQuestionsRelvo(
     return true;
   }
 
-  /** La question en cours accepte une réponse écrite — pas une boîte, pas des cases à cocher. */
+  /** La question en cours accepte une réponse écrite — pas une boîte. */
   const accepteTexteLibre =
-    question != null &&
-    !question.connecteBoite &&
-    !question.migreBoite &&
-    !question.multiple;
+    question != null && !question.connecteBoite && !question.migreBoite;
 
   return {
     question,
@@ -259,69 +239,40 @@ export function QuestionsRelvoVue({
         )
       ) : null}
       {question ? (
-        question.multiple ? (
-          // Les dossiers typiques se GARDENT à plusieurs (05 §9.6) : des
-          // cases, et un bouton qui dit combien il en crée.
-          <QuestionACocher
-            question={question.text}
-            about={question.about?.label}
-            options={[
-              ...question.proposedAnswers
-                .filter((p) => p.key !== "aucun")
-                .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
-              ...question.proposedAnswers
-                .filter((p) => p.key === "aucun")
-                .map((p) => ({ key: p.key, label: p.label, secondary: true })),
-              { key: PLUS_TARD, label: "Plus tard", secondary: true },
-            ]}
-            onChoose={(keys) => {
-              if (keys.includes(PLUS_TARD)) return q.choisir(PLUS_TARD);
-              const labels = question.proposedAnswers
-                .filter((p) => keys.includes(p.key))
-                .map((p) => p.label);
-              q.repondre(keys[0] ?? null, labels.join(", "), keys);
-            }}
-            confirmer={motDeCreation}
-            busy={busyKey !== null}
-            error={error}
-          />
-        ) : (
-          <QuestionAChoix
-            question={question.text}
-            about={question.about?.label}
-            options={[
-              ...question.proposedAnswers
-                .filter((p) => p.key !== CLE_AUTRE)
-                .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
-              // Une boîte ne s'écrit pas : pas de réponse libre à cette étape.
-              // Et quand une réponse proposée s'écrit déjà (« Un autre
-              // métier », « Il en manque »), le lien ferait doublon.
-              ...(question.connecteBoite ||
-              question.migreBoite ||
-              question.proposedAnswers.some((p) => p.libre)
-                ? []
-                : [
-                    {
-                      key: CLE_AUTRE,
-                      label:
-                        question.proposedAnswers.find(
-                          (p) => p.key === CLE_AUTRE,
-                        )?.label ?? "Je vous l’écris",
-                      secondary: true,
-                    },
-                  ]),
-              { key: PLUS_TARD, label: "Plus tard", secondary: true },
-              {
-                key: ECARTER,
-                label: "Ne plus me le demander",
-                secondary: true,
-              },
-            ]}
-            onChoose={q.choisir}
-            busyKey={busyKey}
-            error={error}
-          />
-        )
+        <QuestionAChoix
+          question={question.text}
+          about={question.about?.label}
+          options={[
+            ...question.proposedAnswers
+              .filter((p) => p.key !== CLE_AUTRE)
+              .map((p) => ({ key: p.key, label: p.label, hint: p.hint })),
+            // Une boîte ne s'écrit pas : pas de réponse libre à cette étape.
+            // Et quand une réponse proposée s'écrit déjà (« Un autre
+            // métier », « Il en manque »), le lien ferait doublon.
+            ...(question.connecteBoite ||
+            question.migreBoite ||
+            question.proposedAnswers.some((p) => p.libre)
+              ? []
+              : [
+                  {
+                    key: CLE_AUTRE,
+                    label:
+                      question.proposedAnswers.find((p) => p.key === CLE_AUTRE)
+                        ?.label ?? "Je vous l’écris",
+                    secondary: true,
+                  },
+                ]),
+            { key: PLUS_TARD, label: "Plus tard", secondary: true },
+            {
+              key: ECARTER,
+              label: "Ne plus me le demander",
+              secondary: true,
+            },
+          ]}
+          onChoose={q.choisir}
+          busyKey={busyKey}
+          error={error}
+        />
       ) : null}
       {question && libre ? (
         <Phrase className="text-secondaire">

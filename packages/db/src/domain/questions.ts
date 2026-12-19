@@ -4,22 +4,18 @@ import {
   Actor,
   QuestionScope,
   QuestionStatus,
-  type Sector,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
-import { setSectors } from "./accounts";
 import { assertFound, DomainError } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import {
-  createFolder,
   createFolderFromProposal,
   ETAPE_DOMAINE_PROPOSE,
   getDefaultFolder,
   listFolderProposals,
 } from "./folders";
-import { createNote, INSTRUCTIONS_PARTOUT } from "./knowledge";
+import { createNote } from "./knowledge";
 import { MAX_EMAIL_CHANNELS } from "./channels";
-import { domainesTypiquesDe } from "./prise-en-main";
 
 // Domaine QUESTIONS DE RELVO (M18.9, livré par M10 — 02 RelvoQuestion, 05
 // §11.12) : l'objet par lequel Relvo parle en premier. Une question porte une
@@ -119,8 +115,6 @@ export async function askQuestion(db: TenantDb, input: AskQuestionInput) {
 export const answerQuestionSchema = z.object({
   /** La clé d'une réponse proposée, ou null pour une réponse libre. */
   key: z.string().trim().max(40).optional().nullable(),
-  /** Les clés cochées d'une réponse à choix multiples (les domaines typiques). */
-  keys: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
   /** La réponse en clair — le libellé de la clé, ou le texte libre. */
   answer: z.string().trim().min(1).max(2_000),
 });
@@ -128,8 +122,6 @@ export type AnswerQuestionInput = z.input<typeof answerQuestionSchema>;
 
 /** Ce que la réponse a fait sur le compte, en langage client. */
 export type QuestionOutcome =
-  /** `metier` : « un autre métier », dit en clair, retenu en instruction du compte. */
-  | { kind: "sectors"; sectors: Sector[]; metier?: string }
   /**
    * Une instruction, et où elle vaut : `folderName` nomme son dossier ou son activité ;
    * `portee` dit lequel — « partout » quand elle n'a ni l'un ni l'autre (M43.7).
@@ -142,8 +134,6 @@ export type QuestionOutcome =
     }
   /** « Lisez deux semaines de plus » : l'application ouvre la lecture suivante sur ce canal. */
   | { kind: "lecture-etendue"; channelId: string; since: Date }
-  /** Des domaines typiques cochés et créés. */
-  | { kind: "folders"; names: string[] }
   /** Un domaine proposé par le courrier, créé, et ses sujets rangés. */
   | { kind: "folder-created"; name: string; reclassees: number }
   /** Le relevé de ce que Relvo a ignoré : l'application mène à la liste. */
@@ -218,29 +208,6 @@ async function appliquerDestination(
   data: z.infer<typeof answerQuestionSchema>,
   origine?: Origine,
 ): Promise<QuestionOutcome> {
-  // Les étapes de script qui modifient un objet du compte.
-  if (q.originStep === ETAPES.secteurs) {
-    const sectors = SECTEURS_PAR_CLE[data.key ?? ""];
-    if (sectors) {
-      await setSectors(db, q.accountId, sectors, origine);
-      // « Un autre métier » s'écrit : le métier dit devient une instruction
-      // du compte — c'est ainsi que Relvo lit le courrier avec ses mots —,
-      // et les domaines proposés ensuite sont ceux de tout métier.
-      if (data.key === CLE_AUTRE_METIER && estUnMetierDit(data.answer)) {
-        await instruireDepuisReponse(
-          db,
-          { folderId: null, subjectId: null },
-          "Mon métier",
-          `Mon métier : ${data.answer}`,
-          origine,
-        );
-        return { kind: "sectors", sectors: [...sectors], metier: data.answer };
-      }
-      return { kind: "sectors", sectors: [...sectors] };
-    }
-    // Une réponse libre sur les secteurs : on la note, rien de plus.
-    return { kind: "noted" };
-  }
   if (estUneEtapeBoite(q.originStep)) {
     // La boîte se connecte par la page du fournisseur, et c'est la connexion
     // qui ferme l'étape (`resolveMailboxStep`) ; une réponse directe — « non,
@@ -261,9 +228,6 @@ async function appliquerDestination(
   }
   if (q.originStep?.startsWith(`${ETAPES.finDeLecture}/`)) {
     return appliquerFinDeLecture(db, q, data, origine);
-  }
-  if (q.originStep === ETAPES.domainesTypiques) {
-    return appliquerDomainesTypiques(db, q.accountId, data);
   }
   if (q.originStep?.startsWith(`${ETAPE_DOMAINE_PROPOSE}/`)) {
     if (data.key !== "oui") return { kind: "noted" };
@@ -400,43 +364,6 @@ async function appliquerFinDeLecture(
 /** La lecture suivante remonte d'autant que la première : deux semaines de plus. */
 const FENETRE_SUIVANTE_MS = 14 * 86_400_000;
 
-/**
- * Les DOMAINES TYPIQUES cochés (05 §9.6) : chaque clé crée son domaine par la
- * fonction de la Mémoire, avec son logo curé ; un domaine qui existe déjà est
- * laissé tel quel. « Aucun pour l'instant » ne crée rien.
- */
-async function appliquerDomainesTypiques(
-  db: TenantDb,
-  accountId: string,
-  data: z.infer<typeof answerQuestionSchema>,
-): Promise<QuestionOutcome> {
-  const cles = new Set(data.keys ?? (data.key ? [data.key] : []));
-  if (cles.size === 0 || cles.has("aucun")) return { kind: "noted" };
-  const account = await db.account.findUnique({
-    where: { id: accountId },
-    select: { sectors: true },
-  });
-  const typiques = domainesTypiquesDe(account?.sectors ?? []);
-  const names: string[] = [];
-  for (const d of typiques) {
-    if (!cles.has(d.key)) continue;
-    const existe = await db.folder.findFirst({ where: { slug: d.key } });
-    if (existe) {
-      names.push(existe.name);
-      continue;
-    }
-    const f = await createFolder(db, {
-      name: d.name,
-      slug: d.key,
-      description: d.description,
-      color: d.color,
-      icon: d.icon,
-    });
-    names.push(f.name);
-  }
-  return names.length ? { kind: "folders", names } : { kind: "noted" };
-}
-
 /** Le nom proposé, tel que la question le cite entre guillemets. */
 export function nomProposeDe(question: string): string {
   const m = question.match(/«\s*([^»]+?)\s*»/);
@@ -487,8 +414,6 @@ export type OpenQuestion = {
   text: string;
   proposedAnswers: ProposedAnswer[];
   originStep: string | null;
-  /** Plusieurs réponses se gardent (les domaines typiques) : le formulaire se coche. */
-  multiple: boolean;
   /** La boîte à lire : chaque réponse ouvre la page de connexion du fournisseur. */
   connecteBoite: boolean;
   /** La boîte à passer au relais Gmail (M24.9) : la réponse rouvre le consentement sur ce canal. */
@@ -546,7 +471,6 @@ export async function listOpenQuestions(
         ? propositionsDeLEtape(r.originStep, r.proposedAnswers)
         : readProposedAnswers(r.proposedAnswers),
     originStep: r.originStep,
-    multiple: r.originStep === ETAPES.domainesTypiques,
     connecteBoite: estUneEtapeBoite(r.originStep),
     migreBoite: canalDeLEtapeDeMigration(r.originStep),
     about: r.subject
@@ -595,8 +519,6 @@ export function countOpenQuestions(db: TenantDb): Promise<number> {
 // ─────────────────────────────────────────────────────────────
 
 export const CLE_AUTRE = "autre";
-/** « Un autre métier » : la réponse s'écrit, et le métier dit se retient. */
-export const CLE_AUTRE_METIER = "other";
 /**
  * La boîte que la dernière étape propose : UNE, Gmail — l'e-mail entre dans
  * Relvo par le relais Gmail, et par lui seul (M24, `ecarts`, « L'e-mail, c'est
@@ -662,11 +584,15 @@ export const ETAPE_RELEVE_IGNOREES = "releve-ignorees";
 export const CLE_VOIR_IGNOREES = "voir";
 
 export const ETAPES = {
+  /**
+   * Ces trois-là NE SE POSENT PLUS (M46.4) : le parcours « Créer une activité »
+   * demande le métier et propose les dossiers. Elles nomment ce que des
+   * comptes ont répondu avant lui, et que leur historique montre encore.
+   */
   secteurs: "prise-en-main/secteurs",
-  /** À choix multiples (`keys`) : l'échange le sait par l'étape. */
   domainesTypiques: "prise-en-main/domaines-typiques",
   premiereInstruction: "prise-en-main/premiere-instruction",
-  /** La boîte à lire, en dernier : se ferme à la connexion, pas par une réponse. */
+  /** La boîte à lire : se ferme à la connexion, pas par une réponse. */
   premiereBoite: "prise-en-main/premiere-boite",
   /** « Une autre boîte ? », après la première (M24.8) ; « non » répond, la connexion ferme. */
   autreBoite: "prise-en-main/autre-boite",
@@ -674,24 +600,7 @@ export const ETAPES = {
   finDeLecture: "prise-en-main/fin-de-lecture",
 } as const;
 
-const SECTEURS_PAR_CLE: Record<string, readonly Sector[]> = {
-  food: ["food"],
-  construction: ["construction"],
-  "food+construction": ["food", "construction"],
-  [CLE_AUTRE_METIER]: ["other"],
-};
-
-/** Une réponse libre qui dit un métier — pas le libellé de l'option recliqué. */
-function estUnMetierDit(answer: string): boolean {
-  const a = answer.trim();
-  return a.length > 0 && a.toLowerCase() !== "un autre métier";
-}
-
 export type CompteScript = {
-  sectors: Sector[];
-  instructionsGenerales: number;
-  /** Les domaines du compte hors Général. */
-  domaines: number;
   /** Les boîtes e-mail connectées au moins une fois chez le fournisseur. */
   boitesEmail: number;
 };
@@ -715,51 +624,7 @@ export type EtapeScript = {
  */
 export const SCRIPT_PRISE_EN_MAIN: readonly EtapeScript[] = [
   {
-    step: ETAPES.secteurs,
-    text: "Pour mieux lire votre courrier : dans quel métier êtes-vous ?",
-    proposedAnswers: [
-      { key: "food", label: "La restauration, l'alimentaire" },
-      { key: "construction", label: "Le bâtiment, les travaux" },
-      { key: "food+construction", label: "Les deux" },
-      {
-        key: CLE_AUTRE_METIER,
-        label: "Un autre métier",
-        hint: "Dites-le-moi en quelques mots",
-        libre: true,
-      },
-    ],
-    applicable: (c) => c.sectors.length === 0,
-  },
-  {
-    step: ETAPES.domainesTypiques,
-    text: (c) =>
-      c.sectors.some((s) => s !== "other")
-        ? "Je range vos sujets dans des dossiers, et vous pourrez y faire des dossiers. Dans votre métier, on trouve souvent ceux-ci. Lesquels gardez-vous ?"
-        : "Je range vos sujets dans des dossiers, et vous pourrez y faire des dossiers. Voici ceux qu'on retrouve dans la plupart des entreprises. Lesquels gardez-vous ?",
-    proposedAnswers: (c) => [
-      ...domainesTypiquesDe(c.sectors).map((d) => ({
-        key: d.key,
-        label: d.name,
-        hint: d.description,
-      })),
-      {
-        key: "aucun",
-        label: "Aucun pour l'instant, on verra avec le courrier",
-      },
-    ],
-    // Après le métier (il faut connaître les secteurs), et seulement tant que
-    // le compte n'a que Général : les domaines émergent du courrier ensuite.
-    applicable: (c) =>
-      c.domaines === 0 && domainesTypiquesDe(c.sectors).length > 0,
-  },
-  {
-    step: ETAPES.premiereInstruction,
-    text: "Y a-t-il une règle que je dois toujours suivre ? Par exemple « Crée automatiquement un sujet urgent quand un client demande la réalisation d'un devis ».",
-    proposedAnswers: [{ key: CLE_AUTRE, label: "Je vous l'écris…" }],
-    applicable: (c) => c.instructionsGenerales === 0,
-  },
-  {
-    // En dernier : Relvo se configure d'abord, la boîte se confie ensuite. La
+    // Relvo se configure par ses parcours ; la boîte se confie ici. La
     // réponse ouvre la page de connexion du fournisseur ; l'étape se ferme à
     // la connexion (`resolveMailboxStep`), pas au clic — revenir en arrière la
     // laisse ouverte, et elle se repose.
@@ -787,16 +652,12 @@ export async function ensureOnboardingQuestions(
   db: TenantDb,
   accountId: string,
 ): Promise<number> {
-  const [account, deja, domaines, boitesEmail] = await Promise.all([
-    db.account.findUnique({
-      where: { id: accountId },
-      select: { sectors: true },
-    }),
+  const [account, deja, boitesEmail] = await Promise.all([
+    db.account.findUnique({ where: { id: accountId }, select: { id: true } }),
     db.relvoQuestion.findMany({
       where: { originStep: { not: null } },
       select: { originStep: true },
     }),
-    db.folder.count({ where: { isDefault: false } }),
     // Les boîtes e-mail qui comptent : connectées chez le fournisseur, ou sans
     // configuration (le jeu de démonstration) — jamais un orphelin de la page
     // de connexion (`isNeverConnected`).
@@ -811,15 +672,7 @@ export async function ensureOnboardingQuestions(
     }),
   ]);
   if (!account) return 0;
-  const instructionsGenerales = await db.knowledgeDocument.count({
-    where: INSTRUCTIONS_PARTOUT,
-  });
-  const compte: CompteScript = {
-    sectors: account.sectors,
-    instructionsGenerales,
-    domaines,
-    boitesEmail,
-  };
+  const compte: CompteScript = { boitesEmail };
   const posees = new Set(deja.map((d) => d.originStep));
   let n = 0;
   for (const etape of SCRIPT_PRISE_EN_MAIN) {

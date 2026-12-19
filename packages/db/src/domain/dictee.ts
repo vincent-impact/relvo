@@ -1,5 +1,6 @@
 import { ContactStatus, SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
+import { secteursDuCompte } from "./metiers";
 
 // LE VOCABULAIRE D'UNE DICTÉE (M22.4) — ce qu'un modèle de transcription a
 // besoin de connaître du compte pour écrire JUSTE les noms propres : les
@@ -53,7 +54,7 @@ export async function getDictationVocabulary(
   ]);
   return {
     dirigeant: account ? `${account.firstName} ${account.lastName}`.trim() : "",
-    secteurs: account?.sectors ?? [],
+    secteurs: await secteursDuCompte(db, account?.sectors ?? []),
     // `status: desc` met « complete » avant « auto » (ordre de l'énuméré) ;
     // on le revérifie ici plutôt que de dépendre de l'ordre déclaré.
     contacts: [...contacts]

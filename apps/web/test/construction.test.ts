@@ -676,7 +676,12 @@ describe("les dossiers se construisent ici (M45.7)", () => {
     expect(FOLDER_ICONS).toHaveLength(12);
     expect(FOLDER_ICONS.every((i) => i.nom.length > 0)).toBe(true);
     const feuille = lire("src/components/activites/dossiers.tsx");
-    expect(feuille).toMatch(/aria-label=\{i\.nom\}/);
+    // Le champ et la grille sont ceux du parcours « Créer une activité » (M46.4).
+    const saisie = lire("src/components/activites/saisie-de-dossier.tsx");
+    expect(saisie).toMatch(/aria-label=\{i\.nom\}/);
+    expect(saisie).not.toMatch(/autoFocus/);
+    expect(feuille).toMatch(/<ChampDeDossier/);
+    expect(feuille).toMatch(/<GrilleDIcones/);
     // L'activité se choisit par la ligne de choix commune, jamais un rond de plus.
     expect(feuille).toMatch(/<LigneDeChoix/);
     expect(feuille).not.toMatch(/autoFocus/);

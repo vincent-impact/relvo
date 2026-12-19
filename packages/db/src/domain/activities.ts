@@ -97,33 +97,42 @@ async function assertNomLibre(tx: Tx, slug: string, saufId?: string) {
   }
 }
 
+/**
+ * La création, DANS une transaction qu'un autre geste tient déjà — le parcours
+ * « Créer une activité » la pose avec ses dossiers et sa messagerie
+ * (`activity-creation.ts`). Mêmes refus, même ligne au journal.
+ */
+export async function creerLActiviteDans(
+  tx: Tx,
+  data: z.output<typeof createActivitySchema>,
+) {
+  const slug = slugDe(data.name);
+  await assertNomLibre(tx, slug);
+  const position = await tx.activity.count();
+  const activity = await tx.activity.create({
+    data: {
+      name: data.name,
+      slug,
+      color: data.color,
+      metier: data.metier ?? null,
+      position,
+    } as Prisma.ActivityUncheckedCreateInput,
+  });
+  await logEvent(tx, {
+    entityType: "system",
+    entityId: activity.id,
+    eventType: EVENT_TYPES.activityCreated,
+    title: `Activité « ${activity.name} » créée`,
+    actor: "user",
+    metadata: { color: activity.color, metier: activity.metier },
+  });
+  return activity;
+}
+
 /** Une activité créée se pose à la fin. */
 export async function createActivity(db: TenantDb, input: CreateActivityInput) {
   const data = createActivitySchema.parse(input);
-  const slug = slugDe(data.name);
-
-  return db.$transaction(async (tx) => {
-    await assertNomLibre(tx as Tx, slug);
-    const position = await tx.activity.count();
-    const activity = await tx.activity.create({
-      data: {
-        name: data.name,
-        slug,
-        color: data.color,
-        metier: data.metier ?? null,
-        position,
-      } as Prisma.ActivityUncheckedCreateInput,
-    });
-    await logEvent(tx as Tx, {
-      entityType: "system",
-      entityId: activity.id,
-      eventType: EVENT_TYPES.activityCreated,
-      title: `Activité « ${activity.name} » créée`,
-      actor: "user",
-      metadata: { color: activity.color, metier: activity.metier },
-    });
-    return activity;
-  });
+  return db.$transaction((tx) => creerLActiviteDans(tx as Tx, data));
 }
 
 /** Renommer, recolorer, dire ou retirer le métier — ce qui est donné, seulement. */

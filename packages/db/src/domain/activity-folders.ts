@@ -125,41 +125,50 @@ export async function listActivityTree(db: TenantDb | Tx) {
   }));
 }
 
+/**
+ * La création, DANS une transaction qu'un autre geste tient déjà
+ * (`activity-creation.ts`). Mêmes refus, même ligne au journal.
+ */
+export async function creerLeDossierDans(
+  tx: Tx,
+  data: z.output<typeof createFolderInActivitySchema>,
+  origine?: Origine,
+) {
+  const slug = slugDe(data.name);
+  const activite = assertFound(
+    await tx.activity.findFirst({ where: { id: data.activityId } }),
+    "Activité",
+  );
+  await assertNomLibre(tx, activite.id, slug);
+  const dossier = await tx.folder.create({
+    data: {
+      name: data.name,
+      slug,
+      icon: data.icon ?? null,
+      activityId: activite.id,
+    } as Prisma.FolderUncheckedCreateInput,
+  });
+  await logEvent(tx, {
+    entityType: "system",
+    entityId: dossier.id,
+    eventType: EVENT_TYPES.folderCreated,
+    title: `Dossier « ${dossier.name} » créé dans ${activite.name}`,
+    actor: "user",
+    metadata: avecOrigine(
+      { activityId: activite.id, activite: activite.name },
+      origine,
+    ),
+  });
+  return dossier;
+}
+
 export async function createFolderInActivity(
   db: TenantDb,
   input: CreateFolderInActivityInput,
   origine?: Origine,
 ) {
   const data = createFolderInActivitySchema.parse(input);
-  const slug = slugDe(data.name);
-
-  return db.$transaction(async (tx) => {
-    const activite = assertFound(
-      await tx.activity.findFirst({ where: { id: data.activityId } }),
-      "Activité",
-    );
-    await assertNomLibre(tx as Tx, activite.id, slug);
-    const dossier = await tx.folder.create({
-      data: {
-        name: data.name,
-        slug,
-        icon: data.icon ?? null,
-        activityId: activite.id,
-      } as Prisma.FolderUncheckedCreateInput,
-    });
-    await logEvent(tx as Tx, {
-      entityType: "system",
-      entityId: dossier.id,
-      eventType: EVENT_TYPES.folderCreated,
-      title: `Dossier « ${dossier.name} » créé dans ${activite.name}`,
-      actor: "user",
-      metadata: avecOrigine(
-        { activityId: activite.id, activite: activite.name },
-        origine,
-      ),
-    });
-    return dossier;
-  });
+  return db.$transaction((tx) => creerLeDossierDans(tx as Tx, data, origine));
 }
 
 /** Renommer, changer d'icône — ce qui est donné, seulement. Un dossier n'a pas de couleur. */
