@@ -387,3 +387,54 @@ export async function pressionDuCompte(
     sujets: pressionEtReponse(releve, aujourdhui, "sujets"),
   };
 }
+
+// ─────────────────────────────────────────────────────────────
+// Ce que Relvo a fait — ce mois-ci, ou depuis toujours (M47.6)
+// ─────────────────────────────────────────────────────────────
+
+export type FaitParRelvo = {
+  /** Les messages reçus qu'il a lus à la place du dirigeant. */
+  lus: number;
+  /** Parmi eux, ceux qui ne demandaient rien : sa lecture n'en a tiré aucune tâche. */
+  sansTache: number;
+  /** Les réponses qu'il a préparées, envoyées ou non. */
+  preparees: number;
+};
+
+export type CeQueRelvoAFait = {
+  /** Depuis le premier du mois, à Paris. */
+  mois: FaitParRelvo;
+  /** Depuis que le compte existe : le relevé ne s'efface pas. */
+  tout: FaitParRelvo;
+};
+
+/** Le premier jour du mois d'un jour. */
+export const premierDuMois = (jour: string) => `${jour.slice(0, 8)}01`;
+
+/**
+ * Ce que Relvo a fait pour un compte. C'est la seconde famille de chiffres du
+ * Bilan : elle ne se mêle jamais à la première, et ne dit aucun temps gagné
+ * (invariant n° 37).
+ */
+export async function ceQueRelvoAFait(
+  db: TenantDb | Tx,
+  now: Date = new Date(),
+): Promise<CeQueRelvoAFait> {
+  const aujourdhui = jourParis(now);
+  const [mois, { total }] = await Promise.all([
+    lireLeReleve(db, premierDuMois(aujourdhui), aujourdhui),
+    totalDuReleve(db),
+  ]);
+  return {
+    mois: {
+      lus: mois.reduce((n, j) => n + j.messagesLus, 0),
+      sansTache: mois.reduce((n, j) => n + j.messagesSansTache, 0),
+      preparees: mois.reduce((n, j) => n + j.reponsesPreparees, 0),
+    },
+    tout: {
+      lus: total.messagesLus,
+      sansTache: total.messagesSansTache,
+      preparees: total.reponsesPreparees,
+    },
+  };
+}

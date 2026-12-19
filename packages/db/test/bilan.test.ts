@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  ceQueRelvoAFait,
   closeSubject,
   completeTask,
   createActivity,
+  createDraftReply,
   createSubject,
   createTask,
   dateNue,
@@ -16,7 +18,10 @@ import {
   jourVide,
   jugerLesSemaines,
   lundiDe,
+  nettoyerLeCompte,
+  noterAuReleve,
   performanceDuCompte,
+  premierDuMois,
   pressionDuCompte,
   pressionEtReponse,
   prisma,
@@ -548,5 +553,61 @@ describe("la pression, et la réponse — quatorze jours (M47.5)", () => {
     const p = await pressionDuCompte(c.db);
     expect(p.taches).toMatchObject({ arrivees: 0, solde: 0, verdict: "suit" });
     expect(p.taches.jours).toHaveLength(14);
+  });
+});
+
+describe("ce que Relvo a fait — ce mois-ci, ou depuis toujours (M47.6)", () => {
+  it("le mois commence le premier, à Paris", () => {
+    expect(premierDuMois("2026-12-19")).toBe("2026-12-01");
+    expect(premierDuMois("2027-01-01")).toBe("2027-01-01");
+  });
+
+  it("ce mois, et tout : ce qui a été lu avant le premier ne compte que dans « tout »", async () => {
+    const c = await decor("bilan-f1@relvo.test");
+    const j = aujourdhui();
+    const leMoisDernier = midi(jourPlus(premierDuMois(j), -3));
+    await noterAuReleve(
+      c.db,
+      { messagesLus: 40, messagesSansTache: 31, reponsesPreparees: 2 },
+      leMoisDernier,
+    );
+    await noterAuReleve(
+      c.db,
+      { messagesLus: 12, messagesSansTache: 9 },
+      midi(premierDuMois(j)),
+    );
+    await noterAuReleve(c.db, { messagesLus: 3, messagesSansTache: 1 });
+    // Une réponse préparée aujourd'hui, par le geste de Relvo.
+    await createDraftReply(c.db, {
+      to: "laurent@froid.fr",
+      channel: "email",
+      content: "Bonjour Laurent, le créneau me convient.",
+    });
+
+    expect(await ceQueRelvoAFait(c.db)).toEqual({
+      mois: { lus: 15, sansTache: 10, preparees: 1 },
+      tout: { lus: 55, sansTache: 41, preparees: 3 },
+    });
+  });
+
+  it("le nettoyage n'y touche pas", async () => {
+    const c = await decor("bilan-f2@relvo.test");
+    await noterAuReleve(
+      c.db,
+      { messagesLus: 8, messagesSansTache: 6, reponsesPreparees: 1 },
+      midi(jourPlus(aujourdhui(), -90)),
+    );
+    await nettoyerLeCompte(c.db, c.account.id);
+    expect((await ceQueRelvoAFait(c.db)).tout).toEqual({
+      lus: 8,
+      sansTache: 6,
+      preparees: 1,
+    });
+  });
+
+  it("un compte où Relvo n'a rien lu compte zéro", async () => {
+    const c = await decor("bilan-f3@relvo.test");
+    const zero = { lus: 0, sansTache: 0, preparees: 0 };
+    expect(await ceQueRelvoAFait(c.db)).toEqual({ mois: zero, tout: zero });
   });
 });

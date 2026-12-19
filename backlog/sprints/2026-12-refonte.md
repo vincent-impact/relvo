@@ -1428,3 +1428,11 @@ arrive, ce qui est résolu, le solde. Le verdict se lit du solde rapporté à ce
 par deux seuils — dix et quarante pour cent pour les tâches, trente et soixante-dix pour les
 sujets, qui se terminent plus lentement. Les quatre verdicts sont atteints par les chiffres des
 planches, dans les deux familles ; les bornes ont leur test. Six tests.
+
+### 2026-12-19 — M47.6 : ce que Relvo a fait
+
+La seconde famille de chiffres : les messages reçus que Relvo a lus, ceux qui ne demandaient
+rien — sa lecture n'en a tiré aucune tâche —, les réponses qu'il a préparées. Depuis le premier
+du mois, ou depuis toujours. Ils se lisent du relevé, pas du journal comme l'épique le
+prévoyait : le journal part avec ce que le nettoyage efface, le relevé reste. Quatre tests, dont
+un passage du nettoyage qui ne change rien.
