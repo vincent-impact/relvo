@@ -9,6 +9,7 @@ import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import {
   adresseDuParcours,
   barreDAvancement,
+  chaineJouee,
   DECOUVRIR,
   ecranDeDepart,
   enTeteDuParcours,
@@ -21,6 +22,11 @@ import {
   retourSur,
 } from "@/lib/parcours";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
+import {
+  bilanDesParcours,
+  lignesDesParcours,
+  prochainParcours,
+} from "@/lib/parcours-liste";
 
 // LES PARCOURS (M46) : le moteur — où l'on reprend, ce que dit la barre, ce
 // que Relvo ouvre de lui-même, ce qui suit — tenu sur un registre d'essai,
@@ -333,6 +339,127 @@ describe("« Découvrir Relvo » (M46.3)", () => {
     expect(lire("next.config.ts")).toMatch(
       /source: "\/bienvenue",\s+destination: "\/parcours\/decouvrir"/,
     );
+  });
+});
+
+// TOUTE MISE À JOUR EST UN PARCOURS (M46.10) — la preuve par une mise à jour
+// FACTICE : une entrée de plus au registre réel, et rien d'autre. Le moteur la
+// propose une fois à chaque compte qui existait, la liste, la reprend, la
+// rejoue — sans qu'une ligne de lui la connaisse.
+describe("une mise à jour factice, de bout en bout (M46.10)", () => {
+  const FACTICE: Parcours = {
+    cle: "nouveaute-factice",
+    nom: "Ce qui change au printemps",
+    icone: "nouveaute",
+    ecrans: 3,
+    taille: "3 écrans",
+    depuis: "2027-04-01",
+  };
+  const REGISTRE = [...PARCOURS, FACTICE];
+  const ancien = { creeLe: jour("2026-11-01") };
+  const nouveau = { creeLe: jour("2027-04-02") };
+  const RIEN = { activites: 0, boites: [], whatsapp: false };
+  const connu = [etat("decouvrir", { proposeLe: jour("2026-11-01") })];
+  const laLigne = (etats: EtatDeParcours[]) =>
+    lignesDesParcours(ancien, etats, RIEN, REGISTRE).find(
+      (l) => l.parcours === FACTICE,
+    );
+
+  it("Relvo l'ouvre une fois à chaque compte qui existait le jour où elle s'annonce", () => {
+    expect(parcoursAOuvrir(ancien, connu, REGISTRE)).toBe(FACTICE);
+    // Ouverte — la page le note —, elle ne s'impose plus : ni quittée, ni finie.
+    const ouverte = [
+      ...connu,
+      etat(FACTICE.cle, { proposeLe: jour("2027-04-03"), etape: 1 }),
+    ];
+    expect(parcoursAOuvrir(ancien, ouverte, REGISTRE)).toBeNull();
+    // Un compte né après elle n'a rien à en apprendre.
+    expect(
+      parcoursAOuvrir(
+        nouveau,
+        [etat("decouvrir", { proposeLe: jour("2027-04-02") })],
+        REGISTRE,
+      ),
+    ).toBeNull();
+    expect(
+      lignesDesParcours(nouveau, [], RIEN, REGISTRE).map((l) => l.parcours),
+    ).not.toContain(FACTICE);
+  });
+
+  it("quittée, elle reprend où on en était et reste proposée : dans la liste, dans le compte de Paramètres, chez Relvo", () => {
+    const quittee = etat(FACTICE.cle, {
+      proposeLe: jour("2027-04-03"),
+      etape: 2,
+    });
+    expect(ecranDeDepart(FACTICE, quittee)).toBe(2);
+    expect(barreDAvancement(FACTICE.ecrans, 2).dire).toBe("Étape 3 sur 3");
+    expect(laLigne([quittee])).toMatchObject({
+      fait: false,
+      dire: "À faire · 3 écrans",
+      href: "/parcours/nouveaute-factice?retour=%2Fparcours",
+    });
+    // Tout le reste joué, c'est elle que Relvo propose.
+    const chaine = PARCOURS.filter((p) => !p.depuis).map((p) =>
+      etat(p.cle, { faitLe: jour("2026-11-02") }),
+    );
+    const lignes = lignesDesParcours(
+      ancien,
+      [...chaine, quittee],
+      RIEN,
+      REGISTRE,
+    );
+    expect(bilanDesParcours(lignes).direReste).toBe("1 à faire");
+    expect(prochainParcours(lignes, "/relvo")).toMatchObject({
+      parcours: FACTICE,
+      href: "/parcours/nouveaute-factice?retour=%2Frelvo",
+      dire: "Parcours · 3 écrans",
+    });
+  });
+
+  it("faite, elle le dit et se rejoue ; elle n'entre pas dans la chaîne", () => {
+    const faite = etat(FACTICE.cle, { faitLe: jour("2027-04-04") });
+    expect(laLigne([faite])).toMatchObject({
+      fait: true,
+      dire: "Fait",
+      geste: "Rejouer",
+    });
+    // La chaîne se compte sans elle, et reprend après elle où le compte en est.
+    const chaine = PARCOURS.filter((p) => !p.depuis);
+    expect(
+      chaineJouee(
+        chaine.map((p) => etat(p.cle, { faitLe: jour("2026-11-02") })),
+        [],
+        undefined,
+        REGISTRE,
+      ),
+    ).toBe(chaine.length);
+    expect(parcoursSuivant(FACTICE.cle, connu, REGISTRE)).toBe(chaine[0]);
+    expect(parcoursSuivant(DECOUVRIR.cle, [], REGISTRE)).toBe(chaine[1]);
+  });
+
+  it("le moteur ne connaît aucun parcours : ni ses écrans, ni sa clé", () => {
+    const moteur = [
+      "src/hooks/use-parcours.ts",
+      "src/components/parcours/ecran.tsx",
+      "src/app/(shell)/parcours/[cle]/page.tsx",
+      "../../packages/db/src/domain/parcours.ts",
+    ];
+    for (const fichier of moteur) {
+      const source = lire(fichier);
+      // Aucun import d'un parcours précis…
+      expect(source, fichier).not.toMatch(/from "@\/lib\/parcours-[a-z]+"/);
+      // … et aucune de leurs clés écrite en dur.
+      for (const p of PARCOURS) {
+        expect(source, `${fichier} · ${p.cle}`).not.toMatch(
+          new RegExp(`["'\`]${p.cle}["'\`]`),
+        );
+      }
+    }
+    // Sa clé n'a qu'une forme à tenir : le domaine n'en tient pas la liste.
+    expect(lire("../../packages/db/src/domain/parcours.ts")).toContain(
+      "/^[a-z][a-z0-9-]{1,39}$/",
+    );
+    expect(FACTICE.cle).toMatch(/^[a-z][a-z0-9-]{1,39}$/);
   });
 });
 

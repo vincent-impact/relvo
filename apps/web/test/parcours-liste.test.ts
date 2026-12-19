@@ -120,8 +120,8 @@ describe("ce qui est fait, ce qui reste", () => {
 
   it("une mise à jour ne se liste que pour un compte qui existait quand elle est annoncée", () => {
     const maj: Parcours = {
-      cle: "ce-qui-change",
-      nom: "Ce qui change",
+      cle: "nouveaute-de-decembre",
+      nom: "Ce qui change en décembre",
       icone: "nouveaute",
       ecrans: 3,
       taille: "3 écrans",

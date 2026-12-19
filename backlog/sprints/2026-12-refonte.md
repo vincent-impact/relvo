@@ -1372,3 +1372,12 @@ les mots d'avant : le test du vocabulaire les admet là seulement. Essayé en lo
 de démonstration, qui est passé : ouverture une fois, « Plus tard », la vérification d'une
 boîte partagée sans rien changer, la fin, et « Rejouer » depuis la page Parcours. À trancher :
 « Rien n'a été perdu. », alors que le passage relève ce qui ne passe pas.
+
+### 2026-12-19 — M46.10 : toute mise à jour est un parcours
+
+Rien à construire de plus que ce que M46.1 et M46.9 avaient posé : il restait à le prouver. Un
+test ajoute au registre réel une mise à jour factice, datée, et la fait passer de bout en
+bout — ouverte une fois aux comptes qui existaient, jamais aux autres, reprise où on l'a
+quittée, listée, comptée dans Paramètres, proposée chez Relvo, rejouée, hors de la chaîne. Il
+tient aussi que le moteur — le hook, le cadre d'un écran, la page, l'état du domaine — ne nomme
+aucun parcours.
