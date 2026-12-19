@@ -4,8 +4,10 @@ import {
   etatsDesParcours,
   listActivities,
   messageriesReliees,
+  passageDuCompte,
   type TenantDb,
 } from "@relvo/db";
+import type { CompteAuxParcours } from "@/lib/parcours";
 import {
   type FaitsDuCompte,
   type LigneDeParcours,
@@ -33,6 +35,14 @@ export function faitsDe(
   };
 }
 
+/** Ce que les parcours ont à savoir du compte : depuis quand il existe, et s'il est passé aux activités. */
+export async function compteAuxParcours(
+  db: TenantDb,
+  account: Pick<Account, "createdAt">,
+): Promise<CompteAuxParcours> {
+  return { creeLe: account.createdAt, passeLe: await passageDuCompte(db) };
+}
+
 /** Les lignes des parcours du compte : faits, à faire, et où chacun s'ouvre. */
 export async function parcoursDuCompte(
   db: TenantDb,
@@ -40,13 +50,14 @@ export async function parcoursDuCompte(
   /** Où ramène la croix d'un parcours ouvert d'ici ; par défaut, la page des parcours. */
   retour?: string,
 ): Promise<LigneDeParcours[]> {
-  const [etats, activites, relie] = await Promise.all([
+  const [qui, etats, activites, relie] = await Promise.all([
+    compteAuxParcours(db, account),
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
   ]);
   return lignesDesParcours(
-    { creeLe: account.createdAt },
+    qui,
     etats,
     faitsDe(activites, relie),
     undefined,

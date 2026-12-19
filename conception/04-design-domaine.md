@@ -773,6 +773,11 @@ activités et encore son arbre est refusé : ce mélange ne se range pas par rè
 **Ce qui reste à passer se relève.** Un compte est à passer tant qu'il a un dossier de l'arbre ;
 le cron du matin compte ces comptes, une commande les liste. Ni l'un ni l'autre ne migre.
 
+**Un compte passé le sait, et Relvo le lui dit.** L'instantané appliqué date le passage
+(`passageDuCompte`) : c'est ce qui ouvre, à la première connexion qui suit, le parcours « Ce
+qui change » (`05-ia.md` §11.11) — une fois. Il montre les activités du compte telles qu'elles
+sont, pas le plan : ce que le dirigeant a corrigé depuis s'y lit.
+
 ### RelvoQuestion
 
 Une question naît **ouverte** à l'ouverture d'un sujet par la lecture, ou à une étape de la prise en

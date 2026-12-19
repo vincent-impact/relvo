@@ -324,6 +324,20 @@ export async function migrerLeCompte(
   );
 }
 
+/**
+ * QUAND LE COMPTE EST PASSÉ AUX ACTIVITÉS, ou null : il est né avec elles, ou
+ * il attend encore son passage. C'est ce qui ouvre le parcours « Ce qui
+ * change » (M37.7, M46.9) — une fois, à la première connexion qui suit.
+ */
+export async function passageDuCompte(db: TenantDb | Tx): Promise<Date | null> {
+  const ligne = await db.organisationSnapshot.findFirst({
+    where: { appliedAt: { not: null } },
+    orderBy: { appliedAt: "desc" },
+    select: { appliedAt: true },
+  });
+  return ligne?.appliedAt ?? null;
+}
+
 // ─────────────────────────────────────────────────────────────
 // Le relevé de ce qui reste à passer (M37.6)
 // ─────────────────────────────────────────────────────────────

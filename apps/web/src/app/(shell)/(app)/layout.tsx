@@ -11,6 +11,7 @@ import { RepriseInstallee } from "@/components/parcours/reprise-installee";
 import { adresseDuParcours, INSTALLER, parcoursAOuvrir } from "@/lib/parcours";
 import { aFinirDansLApplication } from "@/lib/parcours-installer";
 import { requireAccount } from "@/server/auth-context";
+import { compteAuxParcours } from "@/server/parcours";
 
 // Chrome mobile-first commun aux vues structurées : colonne unique pleine
 // hauteur — en-tête + corps scrollable (fournis par chaque page) — puis la
@@ -40,8 +41,11 @@ export default async function AppLayout({
   // première connexion, puis chaque mise à jour, une fois. Tant que ce parcours
   // n'a pas été ouvert, le chrome de l'application ne se montre pas. La trace
   // est sur le compte, jamais dans le navigateur.
-  const etats = await etatsDesParcours(db);
-  const aOuvrir = parcoursAOuvrir({ creeLe: account.createdAt }, etats);
+  const [etats, qui] = await Promise.all([
+    etatsDesParcours(db),
+    compteAuxParcours(db, account),
+  ]);
+  const aOuvrir = parcoursAOuvrir(qui, etats);
   if (aOuvrir) redirect(adresseDuParcours(aOuvrir.cle));
   // « Installer Relvo » commencé dans le navigateur se finit dans
   // l'application : c'est elle qui constate qu'elle est installée (M46.8).

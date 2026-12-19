@@ -32,7 +32,7 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 | M47.5 | **La pression et la réponse**, tâches puis sujets, par jour sur quatorze jours ; le solde ; le verdict | Les quatre verdicts sont atteints par quatre jeux de test | ⬜ — attend M47.1 |
 | M47.6 | **Ce que Relvo a fait** : messages lus, ceux qui ne demandaient rien, réponses préparées ; ce mois, ou tout | Chiffres lus du journal, testés | ⬜ — attend M47.1 |
 | M47.7 | **L'écran** : deux indicateurs, l'élan, le panneau Tâches / Sujets à faire glisser, la zone de Relvo | Les sept planches ; états courant, à jour, dépassé | ⬜ |
-| M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | ⬜ |
+| M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | ⬜ — le parcours « Ce qui change » l'annonce déjà (M46.9, écran 6 : « Dans Paramètres › Bilan ») et dessine le Bilan en miniature : lever le rappel de `parcours-change.test.ts`, et accorder la miniature à l'écran construit |
 | M47.9 | **Le compte neuf** : que montre le Bilan sans historique ? | Un état vide existe | ⬜ **[ouvert]** — non dessiné |
 
 **À trancher avant de construire.**

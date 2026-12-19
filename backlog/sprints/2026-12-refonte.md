@@ -1358,3 +1358,17 @@ c'est aussi M38.11). Elle ne se montre que si rien n'est à faire : la page ne d
 est relié que dans ce cas. `B-Accueil-Lecture` ne demandait rien de neuf — l'accueil ne montre
 pas la lecture, le disque du dock respire —, un test le tient. Vérifié en local sur un compte
 vide, contre la planche.
+
+### 2026-12-19 — M46.9 (et M37.7) : « Ce qui change »
+
+Le parcours de la mise à jour, huit écrans, contre les planches `B-Change-*`. Il ne s'ouvre pas
+à une date : le domaine dit quand un compte est passé aux activités (`passageDuCompte`,
+l'instantané appliqué), et le moteur l'ouvre une fois à la connexion qui suit — avant tout autre
+parcours ; un compte né avec les activités ne le voit pas, ni dans sa liste. L'écran 5 lit les
+activités du compte telles qu'elles sont ; une boîte qui en sert plusieurs s'y vérifie, par le
+geste de sa feuille. Deux dessins sont repris de « Découvrir Relvo », deux miniatures —
+l'accueil, le Bilan — sont dessinées, avec des chiffres d'exemple. L'écran des repères nomme
+les mots d'avant : le test du vocabulaire les admet là seulement. Essayé en local sur le compte
+de démonstration, qui est passé : ouverture une fois, « Plus tard », la vérification d'une
+boîte partagée sans rien changer, la fin, et « Rejouer » depuis la page Parcours. À trancher :
+« Rien n'a été perdu. », alors que le passage relève ce qui ne passe pas.

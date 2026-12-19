@@ -90,10 +90,13 @@ export function ActivitesServies({
   activites,
   cochees,
   onBascule,
+  note = MOTS.activites.note,
 }: {
   activites: readonly ActiviteAServir[];
   cochees: ReadonlySet<string>;
   onBascule: (id: string, sert: boolean) => void;
+  /** Ce que la liste précise dessous ; par défaut, ce qu'une boîte neuve en dit. */
+  note?: string;
 }) {
   return (
     <>
@@ -120,7 +123,7 @@ export function ActivitesServies({
         ))}
       </ul>
       <p className="px-1.5 text-[13px] leading-[19px] text-secondaire">
-        {MOTS.activites.note}
+        {note}
       </p>
     </>
   );

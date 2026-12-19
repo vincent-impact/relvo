@@ -1,5 +1,6 @@
 import {
   type Account,
+  arbreDesActivites,
   COULEURS_ACTIVITE,
   etatsDesParcours,
   listActivities,
@@ -7,7 +8,9 @@ import {
   METIERS,
   type TenantDb,
 } from "@relvo/db";
+import { jourParis } from "@relvo/db/temps";
 import { headers } from "next/headers";
+import { CeQuiChange } from "@/components/parcours/ce-qui-change";
 import { CreerUneActivite } from "@/components/parcours/creer-une-activite";
 import { Decouvrir } from "@/components/parcours/decouvrir";
 import { InstallerRelvo } from "@/components/parcours/installer-relvo";
@@ -31,6 +34,7 @@ import {
   lireLeBrouillonDeBoite,
   repriseDeLaBoite,
 } from "@/lib/parcours-boite";
+import { lireLeBrouillonDeChange } from "@/lib/parcours-change";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 import { plateformeDe } from "@/lib/parcours-installer";
 import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
@@ -310,10 +314,49 @@ const installer: EcransDeParcours = async ({
   );
 };
 
+/**
+ * « Ce qui change » (M46.9), après le passage du compte aux activités : ses
+ * activités telles qu'elles sont, avec leurs boîtes — celles que deux
+ * activités partagent s'y vérifient —, et deux dessins de « Découvrir Relvo ».
+ */
+const ceQuiChange: EcransDeParcours = async ({
+  parcours,
+  account,
+  db,
+  depart,
+  brouillon,
+  retour,
+}) => {
+  const activites = await arbreDesActivites(db);
+  return (
+    <CeQuiChange
+      parcours={parcours}
+      depart={depart}
+      brouillon={lireLeBrouillonDeChange(brouillon)}
+      retour={retour}
+      prenom={account.firstName}
+      aujourdhui={jourParis(new Date())}
+      dessins={{
+        principe: <DessinALaMain dessin={DESSINS_DE_DECOUVRIR.DECOUVRIR_2} />,
+        connectee: <DessinALaMain dessin={DESSINS_DE_DECOUVRIR.DECOUVRIR_4} />,
+      }}
+      activites={activites.map((a) => ({
+        id: a.id,
+        name: a.name,
+        color: a.color,
+        boites: a.boites,
+        whatsapp: a.whatsapp,
+        dossiers: a.dossiers.length,
+      }))}
+    />
+  );
+};
+
 export const ECRANS_DES_PARCOURS: Record<string, EcransDeParcours> = {
   decouvrir,
   activite,
   boite,
   whatsapp,
   installer,
+  "ce-qui-change": ceQuiChange,
 };

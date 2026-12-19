@@ -9,6 +9,11 @@
 // (`app/(shell)/parcours/[cle]`). Le moteur — l'état par compte, la reprise,
 // le cadre d'un écran — ne se touche pas. Une mise à jour porte `depuis` :
 // Relvo l'ouvre une fois aux comptes qui existaient ce jour-là.
+//
+// La première mise à jour, « Ce qui change » (M46.9), s'annonce à chaque
+// compte LE JOUR OÙ IL PASSE AUX ACTIVITÉS, pas à une date du calendrier
+// (`AU_PASSAGE`) : les comptes passent un par un, et elle montre ce que le
+// passage a fait.
 
 export type IconeDeParcours =
   | "decouvrir"
@@ -31,9 +36,34 @@ export type Parcours = {
    * Une MISE À JOUR : le jour où elle est annoncée (AAAA-MM-JJ). Relvo l'ouvre
    * une fois aux comptes créés avant ; un compte né après n'a rien à apprendre
    * d'elle. Absent : un parcours de la chaîne, qu'on ouvre soi-même.
+   * `AU_PASSAGE` : elle s'annonce au compte quand il passe aux activités.
    */
   depuis?: string;
 };
+
+/** Une mise à jour qui s'annonce au compte le jour où il passe aux activités (M37). */
+export const AU_PASSAGE = "passage";
+
+/** Ce qu'on sait du compte pour décider de ses parcours. */
+export type CompteAuxParcours = {
+  creeLe: Date;
+  /** Quand il est passé aux activités (`passageDuCompte`) ; rien s'il est né avec elles. */
+  passeLe?: Date | null;
+};
+
+/**
+ * Ce parcours CONCERNE-T-IL ce compte ? La chaîne, toujours. Une mise à jour,
+ * seulement s'il existait quand elle s'annonce : avant son jour, ou — pour
+ * celle du passage — s'il est passé.
+ */
+export function concerne(
+  parcours: Pick<Parcours, "depuis">,
+  compte: CompteAuxParcours,
+): boolean {
+  if (parcours.depuis === undefined) return true;
+  if (parcours.depuis === AU_PASSAGE) return compte.passeLe != null;
+  return compte.creeLe.getTime() < Date.parse(`${parcours.depuis}T00:00:00Z`);
+}
 
 /** Ce que le compte a gardé d'un parcours (`EtatDeParcours` du domaine). */
 export type EtatDeParcours = {
@@ -99,6 +129,19 @@ export const INSTALLER: Parcours = {
   taille: "3 étapes",
 };
 
+/**
+ * « Ce qui change » (M46.9) : la mise à jour qui suit le passage d'un compte
+ * aux activités. Huit écrans ; un compte né avec les activités ne le voit pas.
+ */
+export const CE_QUI_CHANGE: Parcours = {
+  cle: "ce-qui-change",
+  nom: "Ce qui change",
+  icone: "nouveaute",
+  ecrans: 8,
+  taille: "8 étapes",
+  depuis: AU_PASSAGE,
+};
+
 /** Tous les parcours, dans l'ordre où la page Parcours les liste. */
 export const PARCOURS: readonly Parcours[] = [
   DECOUVRIR,
@@ -106,6 +149,7 @@ export const PARCOURS: readonly Parcours[] = [
   BOITE,
   WHATSAPP,
   INSTALLER,
+  CE_QUI_CHANGE,
 ];
 
 /** La page Paramètres › Parcours. */
@@ -180,6 +224,9 @@ const faits = (etats: readonly EtatDeParcours[]) =>
  * LE PARCOURS QUE RELVO OUVRE DE LUI-MÊME, ou null. Un seul à la fois, et
  * chacun une seule fois par compte (`proposeLe`) :
  *
+ * • pour un compte qui vient de passer aux activités, ce que le passage a
+ *   changé — avant tout le reste : il connaît Relvo, c'est sa nouvelle forme
+ *   qu'il découvre ;
  * • le premier de la chaîne, à la première connexion ;
  * • puis chaque mise à jour, dans l'ordre, pour un compte qui existait le jour
  *   où elle est annoncée.
@@ -187,23 +234,19 @@ const faits = (etats: readonly EtatDeParcours[]) =>
  * Un compte qui arrive ne voit pas les mises à jour d'avant lui.
  */
 export function parcoursAOuvrir(
-  compte: { creeLe: Date },
+  compte: CompteAuxParcours,
   etats: readonly EtatDeParcours[],
   registre: readonly Parcours[] = PARCOURS,
 ): Parcours | null {
   const vus = new Set(
     etats.filter((e) => e.proposeLe || e.faitLe).map((e) => e.cle),
   );
+  const aOuvrir = (p: Parcours) => !vus.has(p.cle) && concerne(p, compte);
+  const duPassage = registre.find((p) => p.depuis === AU_PASSAGE && aOuvrir(p));
+  if (duPassage) return duPassage;
   const premier = registre.find((p) => !p.depuis);
   if (premier && !vus.has(premier.cle)) return premier;
-  return (
-    registre.find(
-      (p) =>
-        p.depuis !== undefined &&
-        !vus.has(p.cle) &&
-        compte.creeLe.getTime() < Date.parse(`${p.depuis}T00:00:00Z`),
-    ) ?? null
-  );
+  return registre.find((p) => p.depuis !== undefined && aOuvrir(p)) ?? null;
 }
 
 /**

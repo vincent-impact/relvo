@@ -13,6 +13,7 @@ import {
   lireTitresDesSujets,
   listerInstructionsPartout,
   migrerLeCompte,
+  passageDuCompte,
   prisma,
   simulerLeRangement,
   tenantDb,
@@ -302,6 +303,29 @@ describe("migrerLeCompte", () => {
       rattrapes: { sujets: 0, taches: 0 },
     });
     expect(await etat(c.account.id)).toEqual(apres);
+  });
+
+  it("le compte sait quand il est passé — et un compte qui attend, ou né avec les activités, ne le dit pas", async () => {
+    const c = await decor("passage-b9@relvo.test");
+    // Il attend : son instantané peut avoir été pris, rien n'est appliqué.
+    expect(await passageDuCompte(c.db)).toBeNull();
+
+    const avant = Date.now();
+    await migrerLeCompte(c.db);
+    const passe = await passageDuCompte(c.db);
+    expect(passe).toBeInstanceOf(Date);
+    expect(passe!.getTime()).toBeGreaterThanOrEqual(avant - 1000);
+
+    // Né avec les activités : aucun instantané, aucun passage.
+    const neuf = await prisma.account.create({
+      data: {
+        email: "passage-b9-neuf@relvo.test",
+        firstName: "Lina",
+        lastName: "Morel",
+        passwordHash: "x",
+      },
+    });
+    expect(await passageDuCompte(tenantDb(neuf.id))).toBeNull();
   });
 
   it("un ajustement refusé n'écrit rien", async () => {

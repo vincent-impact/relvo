@@ -39,7 +39,7 @@ jamais dans le stockage du navigateur.
 | M46.6  | **La fin d'une lecture** s'annonce comme un échange : ce qu'il y a à faire, ou rien | `B-Email-Fin`, `B-Email-Vide` | 🟡 sur la branche — **tranché le 2026-12-19** : l'annonce remplace la question de fin de lecture, et une lecture sans rien à faire ne notifie pas (`ecarts`, « La fin d'une lecture s'annonce ») ; l'écran `relvo-chat/fin-de-lecture.tsx`, règles dans `lib/fin-de-lecture.ts`, bilan dans `domain/lecture-finie.ts` (`bilanDeLecture`, `tachesRelevees`, `lireDeuxSemainesDePlus`) ; l'annonce (`poserFinDeLecture`, `voirLAnnonceDeLecture`). Voir « Écarts de construction » |
 | M46.7  | **Relier WhatsApp par un code à saisir** (code d'association par numéro chez l'agrégateur) ; trois captures de WhatsApp à faire | `B-WhatsApp-*` | 🟡 sur la branche — trois écrans (`parcours/relier-whatsapp.tsx`, `parcours/whatsapp-ecrans.tsx`, règles dans `lib/parcours-whatsapp.ts`) ; le départ garde sa trace (`partirPourWhatsAppAction`) et l'agrégateur ramène au parcours ; la page de l'agrégateur n'offre que le code (`disabled_options: ["qrcode_auth"]`, lu dans sa documentation) ; la fiche d'une activité lance le parcours. Voir « Écarts de construction » — **tranché le 2026-12-19** : la page de l'agrégateur, réglée sur le code seul (`ecarts`, « WhatsApp se relie par un code, sur la page de l'agrégateur ») ; le numéro et le code ne s'affichent pas dans Relvo, les trois captures ne sont plus à faire |
 | M46.8  | **Installer Relvo** : iPhone, trois gestes dans Safari ; Android, un écran ; les notifications se demandent à la fin | `B-Installer-*` || 🟡 sur la branche — `parcours/installer-relvo.tsx`, dessins dans `parcours/installer-ecrans.tsx`, règles dans `lib/parcours-installer.ts` ; l'application installée rouvre le parcours pour le finir (`parcours/reprise-installee.tsx`) ; la carte des notifications d'Assistant y mène (M44.3). Voir « Écarts de construction » |
-| M46.9  | **« Ce qui change »**, huit étapes, à la première connexion d'un compte migré ; ses activités et ses boîtes partagées viennent de M37 | `B-Change-*` ; s'ouvre une seule fois, se rejoue depuis Paramètres | ⬜ — après M37 ; son dernier écran est tranché (M49.4, M49.5, 2026-12-19) |
+| M46.9  | **« Ce qui change »**, huit étapes, à la première connexion d'un compte migré ; ses activités et ses boîtes partagées viennent de M37 | `B-Change-*` ; s'ouvre une seule fois, se rejoue depuis Paramètres | 🟡 sur la branche — `parcours/ce-qui-change.tsx`, écrans dans `parcours/change-ecrans.tsx`, règles dans `lib/parcours-change.ts` ; il s'ouvre au passage du compte (`AU_PASSAGE`, `passageDuCompte`) et lit ses vraies activités (M37.7) ; tenu par `parcours-change.test.ts`. Voir « Écarts de construction » |
 | M46.10 | **Toute mise à jour est un parcours** : de quoi en écrire un nouveau sans toucher au moteur, et le proposer une fois à chaque compte | Un parcours de mise à jour factice passe le test | ⬜ |
 | M46.11 | **Les parcours restent proposés** tant qu'ils ne sont pas tous joués ; la chaîne Découvrir › Créer une activité › Relier › Installer | `B-Plus-Tard`, `B-Accueil-Lecture` | 🟡 sur la branche [proposé, construit tel quel] — la chaîne se lit du registre, chaque dernier écran propose le suivant, ce qui reste se retrouve chez Relvo et dans Paramètres (M46.2), et l'accueil sans messagerie porte la carte « Reliez votre première boîte » (`home/premiere-boite.tsx`, M38.11) ; tenu par `parcours-chaine.test.ts`. Voir « Écarts de construction » |
 | M46.12 | **Les captures à refaire ou à vérifier** : si Google masque le lien derrière « Paramètres avancés » ; l'adresse floutée ; les captures WhatsApp | Chaque capture montre l'écran réel du jour | ⬜ **[ouvert]** |
@@ -199,6 +199,32 @@ jamais dans le stockage du navigateur.
   de l'échange, que tous les comptes paient. Deux cas au banc d'essai (E31, E32), rejoués.
 - **Paramètres compte les parcours à faire en pastille violette** (M46.2), comme la planche
   `M-Menu` ; ce n'est pas une alerte, la phrase reste grise.
+- **« Ce qui change » s'ouvre au passage du compte, pas à une date** (M46.9) : les comptes
+  passent un par un, et le parcours montre ce que le passage a fait. Il passe **avant**
+  « Découvrir Relvo » pour un compte qui n'aurait vu ni l'un ni l'autre. Un compte resté dans
+  l'arbre ne le voit pas tant qu'il n'est pas passé.
+- **« Rien n'a été perdu. »** (M46.9, écran 1) est la phrase de la planche, gardée telle
+  quelle ; le passage, lui, relève ce qui ne passe pas (`04`, « Ce qui ne passe pas » : ce
+  qu'on avait déposé dans « Général », la description d'un dossier qui disparaît). **À
+  trancher par le dirigeant** : garder la phrase, ou la nuancer.
+- **Deux écrans dessinent ce qui n'est pas encore construit** (M46.9) : la miniature de
+  l'accueil porte la progression de la semaine (M38.10), et l'écran 6 annonce le Bilan
+  « dans Paramètres › Bilan » (M47). Les deux se livrent avant la mise en production ;
+  `parcours-change.test.ts` garde un rappel (`it.todo`) pour la ligne de Paramètres.
+- **Les miniatures sont des dessins** (M46.9) : l'accueil porte le prénom du compte et la
+  semaine du jour, le Bilan ses six dernières semaines ; leurs chiffres sont d'exemple.
+- **Les lignes des activités ne se touchent pas** (M46.9, écran 5) : la planche en fait des
+  boutons sans dire ce qu'ils ouvrent ; « Corriger dans Activités » y mène, et le parcours
+  reprend où on l'a laissé.
+- **Une boîte partagée a sa ligne, et ne se répète pas sous ses activités** (M46.9), comme la
+  planche ; WhatsApp se dit sur la ligne de chaque activité qu'il sert. Plusieurs boîtes
+  partagées se vérifient l'une après l'autre, sans revenir à la liste ; l'écran d'une boîte
+  dit ce que ses cases valent (« sert deux activités », « sert une activité »), et ne
+  s'enregistre que si quelque chose a changé.
+- **« Voir mes tâches » mène à l'accueil**, d'où qu'on ait ouvert le parcours (M46.9) ;
+  « Revoir la présentation » ouvre « Découvrir Relvo ».
+- **L'écran des repères nomme les mots d'avant** (M46.9) — « Canaux », « Préférences »,
+  « Valider, fermer un sujet » : `vocabulaire.test.ts` les admet là, et là seulement.
 - **La carte « Reliez votre première boîte » ne se montre que si rien n'est à faire** (M46.11,
   M38.11) : aucune messagerie reliée ET aucune tâche. Un compte sans boîte qui a posé une
   tâche à la main garde ses listes ; ce qui reste à relier se propose chez Relvo et dans

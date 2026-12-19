@@ -64,7 +64,7 @@ describe("le parcours et sa place", () => {
       nom: "Installer Relvo",
       taille: "3 étapes",
     });
-    expect(PARCOURS.at(-1)).toBe(INSTALLER);
+    expect(PARCOURS.filter((p) => !p.depuis).at(-1)).toBe(INSTALLER);
     expect(parcoursSuivant(WHATSAPP.cle, [])).toBe(INSTALLER);
     expect(parcoursSuivant(INSTALLER.cle, [])).toBeNull();
     expect(
@@ -75,14 +75,16 @@ describe("le parcours et sa place", () => {
   });
 
   it("la chaîne est jouée quand tout l'est — ce parcours compris, qu'on termine à l'instant", () => {
-    const tous = PARCOURS.filter((p) => p.cle !== INSTALLER.cle);
+    // La chaîne : les mises à jour n'en sont pas.
+    const chaine = PARCOURS.filter((p) => !p.depuis);
+    const tous = chaine.filter((p) => p.cle !== INSTALLER.cle);
     const etats = tous.map((p) => etat({ cle: p.cle, faitLe: FAIT }));
     expect(chaineJouee(etats)).toBeNull();
-    expect(chaineJouee(etats, [], INSTALLER.cle)).toBe(PARCOURS.length);
+    expect(chaineJouee(etats, [], INSTALLER.cle)).toBe(chaine.length);
     // Ce que les faits du compte disent vaut un parcours joué.
     expect(
       chaineJouee(etats.slice(0, 2), ["boite", "whatsapp"], INSTALLER.cle),
-    ).toBe(PARCOURS.length);
+    ).toBe(chaine.length);
     expect(chaineJouee(etats.slice(0, 2), ["boite"], INSTALLER.cle)).toBeNull();
     expect(tousLesParcours(5)).toBe(
       "Les cinq parcours sont faits. Vous les retrouvez dans Paramètres.",

@@ -2,6 +2,8 @@ import {
   ACTIVITE,
   adresseDuParcours,
   BOITE,
+  type CompteAuxParcours,
+  concerne,
   type EtatDeParcours,
   LES_PARCOURS,
   PARCOURS,
@@ -38,17 +40,13 @@ export function dejaFaitsDuCompte(f: FaitsDuCompte): string[] {
 
 /**
  * Les parcours de CE compte : la chaîne, et les mises à jour annoncées depuis
- * qu'il existe — celles d'avant lui ne le concernent pas.
+ * qu'il existe — celles d'avant lui ne le concernent pas (`concerne`).
  */
 export function parcoursDuCompte(
-  compte: { creeLe: Date },
+  compte: CompteAuxParcours,
   registre: readonly Parcours[] = PARCOURS,
 ): Parcours[] {
-  return registre.filter(
-    (p) =>
-      p.depuis === undefined ||
-      compte.creeLe.getTime() < Date.parse(`${p.depuis}T00:00:00Z`),
-  );
+  return registre.filter((p) => concerne(p, compte));
 }
 
 export type LigneDeParcours = {
@@ -83,7 +81,7 @@ export const COMMENCER = "Commencer";
 
 /** Les lignes de la page Parcours, dans l'ordre du registre. */
 export function lignesDesParcours(
-  qui: { creeLe: Date },
+  qui: CompteAuxParcours,
   etats: readonly EtatDeParcours[],
   faits: FaitsDuCompte,
   registre: readonly Parcours[] = PARCOURS,

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { MOTS_DE_CE_QUI_CHANGE } from "@/lib/parcours-change";
 
 // Le vocabulaire (M35.7, `01-principes.md` §13) : les mots d'avant ne reviennent
 // pas dans ce que l'utilisateur lit. On ne cherche pas dans le code — `open`,
@@ -39,6 +40,13 @@ const INTERDITS: { mot: RegExp; dire: string }[] = [
   // (« brouillon », seul et en minuscules, est une clé du code : on la laisse)
   { mot: /^(?!brouillon$).*[Bb]rouillon/, dire: "réponse préparée" },
 ];
+
+// LA SEULE EXCEPTION : le parcours « Ce qui change » (M46.9) nomme les mots
+// d'avant pour dire où ils sont passés — « Canaux », « Préférences »,
+// « Valider, fermer un sujet ». Ces phrases-là, et elles seules.
+const NOMMES_EXPRES: ReadonlySet<string> = new Set(
+  MOTS_DE_CE_QUI_CHANGE.reperes.lignes.map((l) => l.avant),
+);
 
 function fichiers(dossier: string): string[] {
   return readdirSync(dossier).flatMap((nom) => {
@@ -94,11 +102,22 @@ describe("le vocabulaire — les mots d'avant ne reviennent pas", () => {
   for (const { mot, dire } of INTERDITS) {
     it(`ne trouve plus ${mot} — on dit : ${dire}`, () => {
       const restes = tous
-        .filter((t) => mot.test(t.texte))
+        .filter((t) => mot.test(t.texte) && !NOMMES_EXPRES.has(t.texte))
         .map((t) => `${t.fichier}:${t.ligne} — ${t.texte.slice(0, 80)}`);
       expect(restes).toEqual([]);
     });
   }
+
+  it("les mots d'avant ne se nomment qu'à un endroit : là où Relvo dit où ils sont passés", () => {
+    const nommes = tous.filter((t) => NOMMES_EXPRES.has(t.texte));
+    expect(new Set(nommes.map((t) => t.fichier))).toEqual(
+      new Set(["src/lib/parcours-change.ts"]),
+    );
+    // Et chacun y est suivi de son nom d'aujourd'hui.
+    for (const l of MOTS_DE_CE_QUI_CHANGE.reperes.lignes) {
+      expect(INTERDITS.some(({ mot }) => mot.test(l.maintenant))).toBe(false);
+    }
+  });
 
   it("donne à Relvo les mots du dirigeant pour l'état d'un sujet", () => {
     const socle = readFileSync(

@@ -67,12 +67,14 @@ describe("la chaîne", () => {
   });
 
   it("ce qui reste se propose jusqu'au dernier : chez Relvo et dans Paramètres", () => {
+    // Un compte né avec les activités : la chaîne, sans la mise à jour du passage.
+    const chaine = PARCOURS.filter((p) => !p.depuis);
     let joues: EtatDeParcours[] = [];
-    for (const p of PARCOURS) {
+    for (const p of chaine) {
       const lignes = lignesDesParcours({ creeLe: NE }, joues, RIEN);
       expect(prochainParcours(lignes, "/relvo")?.parcours.cle).toBe(p.cle);
       expect(bilanDesParcours(lignes).aFaire).toBe(
-        PARCOURS.length - joues.length,
+        chaine.length - joues.length,
       );
       joues = [...joues, fait(p.cle)];
     }
