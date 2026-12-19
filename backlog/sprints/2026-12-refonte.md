@@ -42,8 +42,9 @@
 > et ses groupes (M44.6), la fiche d'un contact (M44.7), sa modification et sa création
 > (M44.8), le retrait de Rechercher (M44.9). Restent, parce qu'ils attendent leurs pages : les
 > lignes Activités, Bilan et Parcours de Paramètres, et le retrait de Canaux (M45, M47, M46).
-> **Ses choix de construction attendent la validation du dirigeant** (l'épique, « Écarts de
-> construction »). Le journal ci-dessous dit chaque item ; l'épique dit ses écarts.
+> Ses choix sont validés par le dirigeant (`ecarts`). **M45, Activités, est en cours** :
+> l'épique dit, item par item, ce qui est construit. Le journal ci-dessous dit chaque item ;
+> l'épique dit ses écarts.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),

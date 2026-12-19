@@ -3107,6 +3107,34 @@ montrait et que le nettoyage a effacé depuis s'y lit comme « effacé », sans 
 l'appareil, comme sur la planche `R-Historique`. Écarté : une conservation d'un an ou de trente
 jours ; l'effacement d'un échange à la fois ou de tout l'historique. Épique : M43 (M43.3).
 
+### Paramètres, Assistant, Contacts : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M44 (« Tes choix me
+vont »). Les écarts de construction de M44 valent décision, dont ceux qui changent un
+comportement :
+
+- **« À compléter » reste affiché**, sur la ligne de l'annuaire et sur la fiche, tant qu'une
+  fiche créée par Relvo n'est pas vérifiée — les planches ne le montrent pas, l'invariant
+  n° 12 le demande.
+- **Un nouveau contact prend d'office la première activité du compte** ; on la change d'un
+  toucher. Ce choix est alors celui du dirigeant, Relvo n'y revient plus.
+- **Depuis une conversation, « Nouveau contact » ne propose pas d'activité** : Relvo pose
+  celle de la boîte où le contact écrit.
+- **Un contact peut servir plusieurs activités**, bien que les planches écrivent « Activité »
+  au singulier.
+- **Lâcher le rôle posé l'enregistre « autre »**, que Relvo ne récrit pas.
+- **L'alerte de Paramètres se lit de l'état enregistré** de la boîte, sans interroger le
+  fournisseur à chaque ouverture.
+- **Sur la fiche, une adresse écrit et un numéro appelle**, et il y a une ligne par
+  conversation quand le contact en a plusieurs.
+- **L'activité d'un groupe est celle des sujets qu'il nourrit.**
+- **L'adresse de l'Assistant est `/assistant`** ; l'écran du mot de passe est construit avec
+  le Profil ; `/recherche` mène à la page Sujets.
+
+Restent ouverts dans l'épique, parce qu'ils attendent leurs pages : le retrait de Canaux (M45)
+et les lignes Activités, Bilan, Parcours de Paramètres (M45, M47, M46).
+Épique : M44.
+
 ### La fiche d'un contact mène à sa conversation et à ses sujets en cours
 
 **`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M44 (la cinquième des sept
