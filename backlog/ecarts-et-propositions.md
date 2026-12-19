@@ -3107,6 +3107,36 @@ montrait et que le nettoyage a effacé depuis s'y lit comme « effacé », sans 
 l'appareil, comme sur la planche `R-Historique`. Écarté : une conservation d'un an ou de trente
 jours ; l'effacement d'un échange à la fois ou de tout l'historique. Épique : M43 (M43.3).
 
+### Activités, l'espace de construction : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M45 (« Tes choix me
+vont »). Les écarts de construction de M45 valent décision, dont ceux qui changent un
+comportement :
+
+- **Une boîte dit « dernier message … »**, pas « lue ce matin » : le dépôt ne garde pas la date
+  de lecture d'une boîte.
+- **Une boîte qui ne sert aucune activité se montre sur chaque fiche**, en ambre ; elle peut
+  être enregistrée ainsi.
+- **Une boîte ou WhatsApp reliés depuis une fiche servent cette activité** ; l'interrupteur de
+  WhatsApp agit tout de suite, sans « Enregistrer ».
+- **Une boîte de l'agrégateur dit « Reconnecter »**, sans nommer Google.
+- **Sans WhatsApp relié, une ligne « Relier WhatsApp »** tient sa place sur la fiche.
+- **Le dock reste** sous la fiche d'une activité, qui n'a pas de bande collée au défilement.
+- **Les icônes de dossier restent pleines.**
+- **Sur la fiche, une ligne de dossier maintenue ouvre « Changer d'activité »** ; la poignée et
+  le glisser n'apparaissent qu'avec plusieurs activités ; « Ses N sujets le suivent » compte
+  tous les sujets du dossier.
+- **Le menu d'une activité propose « Renommer » et « Supprimer l'activité »** ; la dernière
+  activité d'un compte ne se supprime pas, et la suppression ne s'annule pas.
+- **La bande d'une activité porte « À reconnecter »** dans l'arborescence.
+- **Les listes vides « Relier une boîte »** mènent à la page Activités.
+- **« Voir », dans l'échange**, ouvre les instructions de l'activité.
+
+Restent ouverts, sans réponse à ce jour : la migration d'une boîte vers le relais Google
+(M45.10 — il ne reste que la question que Relvo pose dans l'échange) ; changer la couleur ou le
+métier d'une activité ; renommer un dossier, changer son icône, le supprimer (à trancher avant
+M37.8). M45.9 attend M46.4. Épique : M45.
+
 ### Paramètres, Assistant, Contacts : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M44 (« Tes choix me
