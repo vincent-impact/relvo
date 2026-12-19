@@ -111,6 +111,13 @@ const nextConfig: NextConfig = {
         destination: "/assistant",
         permanent: true,
       },
+      // Un contact s'ajoute dans une feuille de l'annuaire (M44.8) : la page
+      // de création n'existe plus.
+      {
+        source: "/contacts/nouveau",
+        destination: "/contacts",
+        permanent: true,
+      },
       // Les Réglages à onglets ont éclaté en pages (M18) ; les liens profonds
       // `?tab=` retombent sur la bonne. `/parametres` seul est la page du dock.
       ...(

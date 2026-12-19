@@ -245,7 +245,7 @@ describe("l'annuaire — la page", () => {
     const ordre = [
       "<BarreRecherche",
       "<SegTabs",
-      "<LigneAjouterContenu>Ajouter un contact",
+      '<LigneAjouter className="mb-1.5" onClick={() => setNouveau(true)}>',
       "sections.map",
     ].map((m) => annuaire.indexOf(m));
     expect(ordre.every((i) => i > 0)).toBe(true);

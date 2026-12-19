@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  completeContact,
+  completeContactByRelvo,
   createActivity,
   createChannel,
   createContact,
@@ -8,6 +10,7 @@ import {
   prisma,
   setContactActivities,
   tenantDb,
+  updateContact,
 } from "../src/index";
 
 // LA FICHE D'UN CONTACT (M44.7) : elle mène à ses conversations — celles où il
@@ -227,5 +230,65 @@ describe("la fiche d'un contact", () => {
     const a = await decor("fiche-contact-5@relvo.test");
     const b = await decor("fiche-contact-6@relvo.test");
     expect(await ficheDuContact(b.db, a.hugo.id)).toBeNull();
+  });
+});
+
+// LE RÔLE, CORRIGÉ PAR LE DIRIGEANT (M44.8) : sa correction l'emporte sur ce
+// que Relvo écrirait ensuite.
+describe("le dirigeant corrige le rôle d'un contact", () => {
+  const lu = {
+    firstName: "Hugo",
+    lastName: "Baron",
+    company: "Atelier Lumen",
+    role: "customer" as const,
+  };
+  const role = async (db: ReturnType<typeof tenantDb>, id: string) =>
+    (await db.contact.findFirst({ where: { id }, select: { role: true } }))!
+      .role;
+
+  it("un contact créé à la main naît sans rôle, ou avec celui qu'on lui donne", async () => {
+    const { db } = await decor("fiche-contact-7@relvo.test");
+    const sans = await createContact(db, { lastName: "Sans" });
+    const avec = await createContact(db, {
+      lastName: "Avec",
+      role: "partner",
+    });
+    expect(sans.role).toBeNull();
+    expect(avec.role).toBe("partner");
+  });
+
+  it("le rôle qu'il pose tient : Relvo ne le récrit pas", async () => {
+    const { db, hugo } = await decor("fiche-contact-8@relvo.test");
+    await updateContact(db, hugo.id, { role: "supplier" });
+    await completeContactByRelvo(db, hugo.id, lu);
+    expect(await role(db, hugo.id)).toBe("supplier");
+  });
+
+  it("« aucun de ceux-là » tient aussi — c'est `other`, pas l'absence de rôle", async () => {
+    const { db, hugo } = await decor("fiche-contact-9@relvo.test");
+    await updateContact(db, hugo.id, { role: "other" });
+    await completeContactByRelvo(db, hugo.id, lu);
+    expect(await role(db, hugo.id)).toBe("other");
+  });
+
+  it("ne rien dire du rôle n'y touche pas", async () => {
+    const { db, hugo } = await decor("fiche-contact-10@relvo.test");
+    await updateContact(db, hugo.id, { role: "supplier" });
+    await updateContact(db, hugo.id, { company: "Lumen" });
+    expect(await role(db, hugo.id)).toBe("supplier");
+  });
+
+  it("compléter une fiche créée par Relvo la vérifie, avec le rôle corrigé", async () => {
+    const { db } = await decor("fiche-contact-11@relvo.test");
+    const auto = await createContact(db, {
+      lastName: "PackPlus",
+      sourceActor: "ai",
+    });
+    await completeContactByRelvo(db, auto.id, { ...lu, lastName: "PackPlus" });
+    expect(await role(db, auto.id)).toBe("customer");
+    const verifiee = await completeContact(db, auto.id, { role: "supplier" });
+    expect(verifiee).toMatchObject({ status: "complete", role: "supplier" });
+    await completeContactByRelvo(db, auto.id, { ...lu, lastName: "PackPlus" });
+    expect(await role(db, auto.id)).toBe("supplier");
   });
 });

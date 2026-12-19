@@ -1067,3 +1067,14 @@ message, ses sujets en cours. Aucun message ne s'y lit. Le crayon ouvre
 Vérifié en local : deux fiches, la note écrite puis retirée, la conversation et un sujet
 ouverts depuis la fiche et leur retour, le crayon.
 
+### 2026-12-19 — M44.8 : modifier, créer, supprimer un contact
+
+L'écran « Modifier le contact » et la feuille « Nouveau contact » prennent le rendu de leurs
+planches, sur les mêmes champs (`contacts/contact-champs.tsx`, `lib/contact-saisie.ts`). Le
+domaine accepte le rôle corrigé par le dirigeant (`updateContact`, `completeContact`,
+`createContact`) ; les activités passent par `setContactActivities`, seulement s'il y a
+touché. La feuille remplace aussi le dialogue qui enregistrait un inconnu depuis une
+conversation. Partis : la page `/contacts/nouveau` (redirigée), l'ancienne fiche à ciel, ses
+champs multiples, le dialogue de création. Vérifié en local : un rôle corrigé, une adresse
+incomplète refusée, un contact ajouté avec son activité, puis supprimé après confirmation.
+

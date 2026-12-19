@@ -124,6 +124,20 @@ dirigeant**, « Ajouter une note » en pointillé tant qu'il n'y en a pas, une c
 « Votre note » ensuite. Aucun message ne s'y lit et l'on n'y répond pas : de la conversation
 comme d'un sujet, la flèche ramène à la fiche. Règles dans `lib/contact-fiche.ts`.
 
+**Un contact se modifie sur un écran poussé, et se crée dans une feuille — les mêmes champs.**
+Prénom et nom côte à côte, l'entreprise, puis des puces : **le rôle**, une seule se prend,
+violette pleine, et se lâche d'un second toucher ; **l'activité**, chacune avec son point de
+couleur, cernée et teintée à sa couleur quand elle est prise — plusieurs se prennent. Puis les
+adresses et les numéros, la principale d'abord ; « Ajouter un e-mail », « Ajouter un
+téléphone » en ajoutent, une croix retire celles qui suivent. Un refus se dit sous son champ et
+s'efface dès qu'on reprend la saisie. **Modifier** : « Enregistrer » ramène à la fiche, et
+dessous, à l'écart et en rouge, « Supprimer le contact » — le seul endroit où il se supprime ;
+une feuille le confirme toujours, en nommant le contact et en disant ce qui reste.
+**Créer** : la feuille « Nouveau contact » ne demande ni rôle ni seconde coordonnée, la première
+activité du compte y est prise d'office, et son bouton dit ce qu'il fait : « Ajouter le
+contact ». Elle sert aussi à enregistrer, depuis une conversation, quelqu'un qu'on ne connaît
+pas encore : ce qu'on sait de lui y est déjà écrit. Règles dans `lib/contact-saisie.ts`.
+
 **Le Profil est un formulaire nu, posé sur le fond** : prénom et nom côte à côte, l'e-mail, le
 bouton principal — pas de carte autour, les champs sont leur propre matière. Dessous, une
 ligne de réglages (`parametres/ligne`, la ligne de Paramètres) pousse l'écran du mot de passe :

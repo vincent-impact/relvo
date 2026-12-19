@@ -45,10 +45,8 @@ import { sendEmailReplyAction } from "@/server/actions/email";
 import { sendWhatsAppReplyAction } from "@/server/actions/whatsapp";
 import { attacherMessagesAction } from "@/server/actions/subject-conversations";
 import { designer, type RepondreA } from "@/lib/repondre-a";
-import {
-  ContactCreateDialog,
-  type ContactPrefill,
-} from "@/components/contacts/contact-create-dialog";
+import { NouveauContact } from "@/components/contacts/nouveau-contact";
+import type { ContactConnu } from "@/lib/contact-saisie";
 import {
   type IgnoreData,
   type NatureCle,
@@ -182,7 +180,7 @@ export function ConversationDetail({
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [onglet, setOnglet] = useState<Onglet>(ongletInitial);
-  const [contactPrefill, setContactPrefill] = useState<ContactPrefill | null>(
+  const [contactPrefill, setContactPrefill] = useState<ContactConnu | null>(
     null,
   );
 
@@ -939,13 +937,16 @@ export function ConversationDetail({
         />
       ) : null}
 
-      <ContactCreateDialog
-        open={contactPrefill != null}
-        onOpenChange={(o) => {
-          if (!o) setContactPrefill(null);
-        }}
-        prefill={contactPrefill ?? {}}
-      />
+      {/* Enregistrer quelqu'un qu'on ne connaît pas : ce qu'on sait de lui
+          est déjà écrit ; Relvo posera son activité d'après sa boîte. */}
+      {contactPrefill ? (
+        <NouveauContact
+          connu={contactPrefill}
+          onOpenChange={(o) => {
+            if (!o) setContactPrefill(null);
+          }}
+        />
+      ) : null}
     </>
   );
 }

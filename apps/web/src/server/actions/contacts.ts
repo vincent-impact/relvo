@@ -7,6 +7,7 @@ import {
   contactDisplayName,
   createContact,
   deleteContact,
+  setContactActivities,
   updateContact,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
@@ -40,8 +41,51 @@ function revalidateContacts() {
   revalidateTenantData();
 }
 
-export async function createContactAction(input: CreateContactInput) {
-  const result = await domainAction((db) => createContact(db, input));
+/**
+ * AJOUTER un contact à la main (M44.8, la feuille « Nouveau contact ») : la
+ * fiche, puis les activités que le dirigeant lui a choisies. Sans activité
+ * choisie, rien n'est posé : Relvo la posera d'après la boîte où il écrira.
+ */
+export async function ajouterContactAction(
+  fiche: CreateContactInput,
+  activityIds: string[] = [],
+) {
+  const result = await domainAction(async (db) => {
+    const contact = await createContact(db, { ...fiche, sourceActor: "user" });
+    if (activityIds.length > 0) {
+      await setContactActivities(db, { contactId: contact.id, activityIds });
+    }
+    return { id: contact.id };
+  });
+  if (result.ok) revalidateContacts();
+  return result;
+}
+
+/**
+ * ENREGISTRER la fiche d'un contact (M44.8, l'écran « Modifier le contact »).
+ * Une fiche que Relvo a créée devient vérifiée : l'enregistrer, c'est la
+ * compléter (invariant n° 12). Les activités ne partent que si le dirigeant y
+ * a touché — `null` : il n'a rien corrigé, Relvo garde la main.
+ */
+export async function enregistrerContactAction(
+  id: string,
+  fiche: UpdateContactInput,
+  activityIds: string[] | null,
+) {
+  const result = await domainAction(async (db) => {
+    const avant = await db.contact.findFirst({
+      where: { id },
+      select: { status: true },
+    });
+    const contact =
+      avant?.status === "auto"
+        ? await completeContact(db, id, fiche)
+        : await updateContact(db, id, fiche);
+    if (activityIds) {
+      await setContactActivities(db, { contactId: id, activityIds });
+    }
+    return { id: contact.id };
+  });
   if (result.ok) revalidateContacts();
   return result;
 }
@@ -51,15 +95,6 @@ export async function updateContactAction(
   input: UpdateContactInput,
 ) {
   const result = await domainAction((db) => updateContact(db, id, input));
-  if (result.ok) revalidateContacts();
-  return result;
-}
-
-export async function completeContactAction(
-  id: string,
-  input?: UpdateContactInput,
-) {
-  const result = await domainAction((db) => completeContact(db, id, input));
   if (result.ok) revalidateContacts();
   return result;
 }

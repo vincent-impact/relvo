@@ -2,9 +2,10 @@ import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
 import {
   Actor,
-  type ChannelType,
+  ContactRole,
   ContactStatus,
   MessageDirection,
+  type ChannelType,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import { assertFound } from "./errors";
@@ -146,6 +147,7 @@ export const createContactSchema = z.object({
   jobTitle: z.string().trim().max(120).optional().nullable(),
   defaultFolderId: z.uuid().optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
+  role: z.enum(ContactRole).optional().nullable(),
   /** `ai` = auto-créé par Relvo, `user` = créé manuellement. */
   sourceActor: actorEnum.default(Actor.user),
   status: z.enum(ContactStatus).optional(),
@@ -162,6 +164,13 @@ export const updateContactSchema = z.object({
   jobTitle: z.string().trim().max(120).optional().nullable(),
   defaultFolderId: z.uuid().optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
+  /**
+   * Le rôle, CORRIGÉ par le dirigeant. Sa correction l'emporte : Relvo ne récrit
+   * un rôle que sur une fiche qu'il a créée et que personne n'a vérifiée, ou là
+   * où il n'y en a pas (`completeContactByRelvo`). « Aucun de ceux-là » se dit
+   * `other`, pas `null` — `null`, c'est « personne ne l'a dit ».
+   */
+  role: z.enum(ContactRole).optional().nullable(),
 });
 
 export type CreateContactInput = z.input<typeof createContactSchema>;
@@ -189,6 +198,7 @@ export async function createContact(db: TenantDb, input: CreateContactInput) {
         jobTitle: data.jobTitle ?? null,
         defaultFolderId: data.defaultFolderId ?? null,
         notes: data.notes ?? null,
+        role: data.role ?? null,
         sourceActor: data.sourceActor,
         status,
       } as Prisma.ContactUncheckedCreateInput,
@@ -231,6 +241,7 @@ export async function updateContact(
           ? { defaultFolderId: data.defaultFolderId }
           : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
+        ...(data.role !== undefined ? { role: data.role } : {}),
       },
     });
     ensureAffected(count, "Contact");
@@ -281,6 +292,7 @@ export async function completeContact(
           ? { defaultFolderId: data.defaultFolderId }
           : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
+        ...(data.role !== undefined ? { role: data.role } : {}),
       },
     });
     ensureAffected(count, "Contact");

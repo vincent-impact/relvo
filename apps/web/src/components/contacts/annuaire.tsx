@@ -10,15 +10,14 @@ import {
   PointsDActivite,
 } from "@/components/contacts/annuaire-ligne";
 import { ContactsGroups } from "@/components/contacts/contacts-groups";
+import { NouveauContact } from "@/components/contacts/nouveau-contact";
 import { ListeVide } from "@/components/shared/liste-vide";
-import {
-  LigneAjouterContenu,
-  ligneAjouterClasses,
-} from "@/components/shared/ligne-ajouter";
+import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { UsersTrait } from "@/components/shared/picto";
 import { BarreRecherche } from "@/components/shared/recherche";
 import { SegTabs } from "@/components/shared/seg-tabs";
 import {
+  type ActiviteDeContact,
   annuaireParLettre,
   annuaireVide,
   compteDeContacts,
@@ -101,10 +100,13 @@ function Carte({ children }: { children: React.ReactNode }) {
 export function Annuaire({
   contacts,
   groupes,
+  activites,
   aUneBoite,
   ongletInitial = "contacts",
 }: {
   contacts: ContactDAnnuaire[];
+  /** Les activités du compte : celles qu'un nouveau contact peut servir. */
+  activites: ActiviteDeContact[];
   /** Les groupes de la messagerie, leur ligne déjà dite par le serveur (l'heure dépend du jour). */
   groupes: LigneDeGroupe[];
   /** Sans boîte reliée, l'annuaire vide mène à en relier une. */
@@ -114,6 +116,7 @@ export function Annuaire({
 }) {
   const [onglet, setOnglet] = useState<Onglet>(ongletInitial);
   const [recherche, setRecherche] = useState("");
+  const [nouveau, setNouveau] = useState(false);
   const cherche = sansAccent(recherche) !== "";
 
   const sections = useMemo(() => annuaireParLettre(contacts), [contacts]);
@@ -173,13 +176,9 @@ export function Annuaire({
         </div>
       ) : (
         <div className="flex flex-col gap-2.5 pt-0.5">
-          <Link
-            href="/contacts/nouveau"
-            transitionTypes={[ECRAN_POUSSE]}
-            className={`${ligneAjouterClasses} mb-1.5`}
-          >
-            <LigneAjouterContenu>Ajouter un contact</LigneAjouterContenu>
-          </Link>
+          <LigneAjouter className="mb-1.5" onClick={() => setNouveau(true)}>
+            Ajouter un contact
+          </LigneAjouter>
           {contacts.length === 0 ? (
             <ListeVide
               picto={UsersTrait}
@@ -214,6 +213,10 @@ export function Annuaire({
           )}
         </div>
       )}
+
+      {nouveau ? (
+        <NouveauContact activites={activites} onOpenChange={setNouveau} />
+      ) : null}
     </div>
   );
 }

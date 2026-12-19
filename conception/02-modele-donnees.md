@@ -210,7 +210,8 @@ aucun appelant ne compare deux adresses à la main.
 **Ce que Relvo écrit sur la fiche.** Un **rôle** — fournisseur, client, salarié, administration,
 partenaire, autre — et une **note de Relvo** d'une ligne : le ton employé, les habitudes de
 l'interlocuteur. Les deux sont rédigés par Relvo et corrigeables par l'utilisateur ; la
-correction l'emporte toujours. **La note du dirigeant** est un autre champ : il l'écrit sur la
+correction l'emporte toujours : un rôle qu'il a posé, Relvo ne le récrit plus, et lâcher le
+rôle posé, c'est dire « aucun de ceux-là » — autre —, pas rendre la main. **La note du dirigeant** est un autre champ : il l'écrit sur la
 fiche, à côté de celle de Relvo, jamais à sa place. Le délai de réponse constaté et les antécédents de tri d'un
 expéditeur ne sont **pas stockés** : ils se dérivent des messages et des conversations.
 
