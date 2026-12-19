@@ -8,7 +8,7 @@ import { MobileFrame } from "@/components/layout/mobile-frame";
 import { RelvoFil } from "@/components/relvo-chat/relvo-fil";
 import { InvitationNotifications } from "@/components/relvo-chat/invitation-notifications";
 import { CeQuiEnEstSorti } from "@/components/relvo-chat/ce-qui-en-est-sorti";
-import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { PortailAccueil } from "@/components/relvo-chat/portail-accueil";
 import { PortailEntete } from "@/components/relvo-chat/portail-entete";
 import {
@@ -154,7 +154,7 @@ function RelvoSession({
   return (
     <MobileFrame>
       {relu ? (
-        <EchangeEntete
+        <EnteteDEcran
           retour={relu.retour}
           titre={initial.titre ?? "Relvo"}
           etat={relu.etat}

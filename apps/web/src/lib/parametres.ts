@@ -5,11 +5,12 @@
 // Le compte ouvre le Profil et « Se déconnecter » ferme la page : ni l'un ni
 // l'autre n'est une entrée.
 
+import { ASSISTANT } from "@/lib/assistant";
+
 export type IconeParametres =
   | "messageries"
   | "contacts"
   | "assistant"
-  | "usage"
   | "rechercher"
   | "backoffice";
 
@@ -21,6 +22,7 @@ export type EntreeParametres = {
   icone: IconeParametres;
 };
 
+export const PARAMETRES = "/parametres";
 export const PROFIL = "/profil";
 
 export const ENTREES_PARAMETRES: EntreeParametres[] = [
@@ -37,16 +39,10 @@ export const ENTREES_PARAMETRES: EntreeParametres[] = [
     icone: "contacts",
   },
   {
-    href: "/preferences",
+    href: ASSISTANT,
     label: "Assistant",
-    dire: "Sa lecture, les notifications",
+    dire: "Sa lecture, les notifications, l’espace",
     icone: "assistant",
-  },
-  {
-    href: "/usage",
-    label: "Usage",
-    dire: "Ce que Relvo consomme, votre espace",
-    icone: "usage",
   },
   {
     href: "/recherche",

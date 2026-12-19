@@ -39,9 +39,8 @@ export const DOCK_DROITE: PlaceDuDock[] = [
     ouvre: commencePar(
       "/parametres",
       "/profil",
-      "/preferences",
+      "/assistant",
       "/canaux",
-      "/usage",
       "/contacts",
       "/recherche",
     ),

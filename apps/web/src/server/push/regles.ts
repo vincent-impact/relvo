@@ -50,6 +50,6 @@ export const BIENVENUE: NotificationRelvo = {
   kind: "bienvenue",
   titre: "Relvo",
   corps:
-    "Les notifications sont activées sur cet appareil. Vous aurez le brief du matin, et mes questions quand j'en ai.",
-  url: "/preferences",
+    "Les notifications sont activées sur ce téléphone. Vous aurez le brief du matin, et mes questions quand j'en ai.",
+  url: "/assistant",
 };

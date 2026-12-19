@@ -111,7 +111,7 @@ describe("la page des instructions (`/relvo/instructions`)", () => {
   });
 
   it("est un écran poussé depuis le portail, sans ciel", () => {
-    expect(page).toContain('<EchangeEntete retour="/relvo"');
+    expect(page).toContain('<EnteteDEcran retour="/relvo"');
     expect(page).not.toContain("Sky");
   });
 });

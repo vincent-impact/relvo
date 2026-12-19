@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { listerInstructionsPartout } from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
-import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Instructions } from "@/components/shared/instructions";
 import { introDesInstructions } from "@/lib/instructions";
 import { getTenantDb, requireAccount } from "@/server/auth-context";
@@ -27,7 +27,7 @@ export default async function RelvoInstructionsPage() {
 
   return (
     <MobileFrame>
-      <EchangeEntete retour="/relvo" titre="Vos instructions" />
+      <EnteteDEcran retour="/relvo" titre="Vos instructions" />
       <main className="entre-ecran min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8">
         <Instructions
           domicile="partout"

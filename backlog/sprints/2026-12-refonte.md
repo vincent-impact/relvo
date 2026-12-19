@@ -1009,3 +1009,19 @@ composant servira tel quel à l'onglet Instructions d'une activité (M45.3). Rel
 instruction « partout » quand on le lui dit, et la retrouve dans sa Mémoire. Invariant n° 42
 récrit. ⚠️ Une migration de plus sur la branche (`…_m43_instructions_partout`), additive.
 **M43 est construite** : reste la validation du dirigeant.
+
+### 2026-12-19 — M44.3 : la page Assistant
+
+M43 est validée (« Tes choix me vont »). À l'ouverture de M44, le dirigeant a tranché la fiche
+d'un contact : **comme la planche** — une ligne vers sa conversation, ses sujets en cours
+(`ecarts`). La règle « purement informative », crue absente à l'enregistrement, est bien dans le
+code : l'épique est corrigée.
+
+Assistant prend le rendu de `M-Assistant` à une adresse à elle, `/assistant` : trois cartes en
+verre, un réglage chacune — l'assistant, les notifications de ce téléphone, l'espace en
+pourcentage —, et sous chaque nom la phrase de Relvo, qui suit l'état (coupé, iPhone sans
+l'application, espace plein). Préférences et Usage ne sont plus des pages : leurs adresses y
+mènent, et « Usage » quitte Paramètres. L'en-tête des écrans poussés, écrit pour l'échange,
+passe dans `layout/` : les pages de Paramètres le partagent. Le lien vers le parcours
+« Installer Relvo » attend M46. Vérifié en local : la page, à côté de la planche.
+

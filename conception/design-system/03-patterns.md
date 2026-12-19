@@ -87,6 +87,14 @@ administrateur, la dernière ligne est le Backoffice. Une ligne n'affiche pas un
 n'est pas compté. Chaque page ouverte de là est un écran poussé : sa flèche ramène à
 Paramètres, et l'onglet reste allumé.
 
+**Une page de réglages est une pile de cartes en verre, un réglage par carte** : son nom en
+gras, ce qui se règle à droite — un interrupteur, un chiffre —, et dessous **la phrase de
+Relvo**, à la première personne, qui dit ce que cela change. La phrase suit l'état : coupé,
+elle dit ce qui continue ; impossible sur ce téléphone, elle dit pourquoi et quoi faire, et
+l'interrupteur reste, éteint — on voit ce qu'on n'a pas. Un changement se lit sur la carte : il
+ne demande pas un message de plus. L'espace se montre par un pourcentage et une jauge, rouges
+quand il est plein. Règles dans `lib/assistant.ts`.
+
 ## La liste
 
 **Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes

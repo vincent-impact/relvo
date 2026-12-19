@@ -1,11 +1,12 @@
 import { RetourDeFiche } from "@/components/subject/fiche-entete";
 
-// L'EN-TÊTE D'UN ÉCRAN POUSSÉ DEPUIS RELVO (M43.2, planche `R-Echange`) — un
-// échange de Relvo, un échange relu, l'historique, les instructions : la
-// flèche, qui fait repartir l'écran vers la droite, puis le NOM de ce qu'on
-// regarde et, dessous, où on en est. Sans ciel, posé sur le fond de la page.
+// L'EN-TÊTE D'UN ÉCRAN POUSSÉ (M43.2, planches `R-Echange`, `M-Assistant`) —
+// un échange de Relvo, l'historique, les instructions, et chaque page ouverte
+// depuis Paramètres : la flèche, qui fait repartir l'écran vers la droite, puis
+// le NOM de ce qu'on regarde et, dessous, où on en est. Sans ciel, posé sur le
+// fond de la page.
 
-export function EchangeEntete({
+export function EnteteDEcran({
   retour,
   titre,
   etat,

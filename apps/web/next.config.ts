@@ -104,12 +104,25 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/dossiers/:id", destination: "/memoire/:id", permanent: true },
+      // Assistant (M44.3) porte l'assistant, les notifications et l'espace :
+      // Préférences et Usage ne sont plus des pages.
+      {
+        source: "/:page(preferences|usage)",
+        destination: "/assistant",
+        permanent: true,
+      },
       // Les Réglages à onglets ont éclaté en pages (M18) ; les liens profonds
       // `?tab=` retombent sur la bonne. `/parametres` seul est la page du dock.
-      ...(["canaux", "preferences", "usage"] as const).map((tab) => ({
+      ...(
+        [
+          ["canaux", "/canaux"],
+          ["preferences", "/assistant"],
+          ["usage", "/assistant"],
+        ] as const
+      ).map(([tab, destination]) => ({
         source: "/parametres",
         has: [{ type: "query" as const, key: "tab", value: tab }],
-        destination: `/${tab}`,
+        destination,
         permanent: true,
       })),
     ];

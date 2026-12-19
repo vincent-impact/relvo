@@ -46,7 +46,7 @@ describe("les règles du push", async () => {
     expect(JSON.parse(chargeUtile(BIENVENUE))).toEqual({
       titre: "Relvo",
       corps: BIENVENUE.corps,
-      url: "/preferences",
+      url: "/assistant",
     });
     expect(
       JSON.parse(

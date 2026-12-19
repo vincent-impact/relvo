@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listerEchanges } from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
-import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { ListeDEchanges } from "@/components/relvo-chat/ligne-d-echange";
 import {
   LigneAjouterContenu,
@@ -41,7 +41,7 @@ export default async function RelvoHistoryPage() {
 
   return (
     <MobileFrame>
-      <EchangeEntete retour="/relvo" titre="Historique" />
+      <EnteteDEcran retour="/relvo" titre="Historique" />
       <main className="entre-ecran min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-8">
         <Link href="/relvo?nouveau=1" className={ligneAjouterClasses}>
           <LigneAjouterContenu>Nouvel échange</LigneAjouterContenu>

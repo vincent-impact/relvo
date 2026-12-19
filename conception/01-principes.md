@@ -223,7 +223,7 @@ contexte de la page d'origine. Quand Relvo attend une réponse, le bouton porte 
 
 Tout ce qu'on ouvre moins d'une fois par jour vit derrière la dernière place, **Paramètres** :
 une page, pas un volet. Le compte en tête, qui ouvre le Profil ; puis une ligne par page — les
-Messageries, les Contacts, l'Assistant, l'Usage, la Recherche ; « Se déconnecter » en pied. Un
+Messageries, les Contacts, l'Assistant, la Recherche ; « Se déconnecter » en pied. Un
 écran de configuration n'a pas sa place dans une barre qu'on regarde trente fois par jour : il
 a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 
@@ -285,7 +285,7 @@ mot dit ce que le geste fait vraiment.
 | **En cours** / **Terminé** / **Corbeille** | Ouvert / Validé / Fermé | Trois états, trois mots de tous les jours. Dans `02` et `04`, ils gardent leur nom de modèle — `ouvert`, `validé`, `fermé` |
 | **mettre à la corbeille** / **remettre en cours** | fermer / supprimer / restaurer / rouvrir | Ce qu'on écarte s'efface au bout de trente jours : « corbeille » le dit, et dit aussi qu'on peut encore l'en sortir |
 | **Messagerie** | Canal | Une boîte e-mail, WhatsApp : ce par quoi les messages arrivent, avec le mot que tout le monde emploie |
-| **Assistant** | Préférences | La page règle ce que fait Relvo, pas l'application |
+| **Assistant** | Préférences / Usage | La page règle ce que fait Relvo, pas l'application : son travail, ses notifications, l'espace qu'il occupe |
 | **réponse préparée** | brouillon | Relvo prépare, le dirigeant envoie : le mot dit ce qui est prêt, pas ce qui est inachevé. Dans `02` à `05` et dans le code, l'objet garde son nom — `brouillon` |
 | conversation **ignorée** | en sourdine | Elle ne reçoit plus rien : « sourdine » laissait croire qu'elle continuait |
 | **attacher** / **délier** des messages | rattacher un fil | Un sujet prend des messages, jamais une conversation entière |

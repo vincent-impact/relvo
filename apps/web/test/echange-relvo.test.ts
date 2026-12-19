@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import {
   introDeLecture,
   LectureDeRelvo,
@@ -91,7 +91,7 @@ describe("un échange de Relvo — où il en est, sous son nom", () => {
 
   it("son en-tête : la flèche, son nom, où on en est", () => {
     const html = renderToStaticMarkup(
-      createElement(EchangeEntete, {
+      createElement(EnteteDEcran, {
         retour: "/relvo",
         titre: "Lecture de rh@",
         etat: "Question 2 sur 2",

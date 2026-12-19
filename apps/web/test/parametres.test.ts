@@ -30,8 +30,7 @@ describe("Paramètres — ce que la page ouvre", () => {
     expect(ENTREES_PARAMETRES.map((e) => [e.label, e.href])).toEqual([
       ["Messageries", "/canaux"],
       ["Contacts", "/contacts"],
-      ["Assistant", "/preferences"],
-      ["Usage", "/usage"],
+      ["Assistant", "/assistant"],
       ["Rechercher", "/recherche"],
     ]);
     expect(PROFIL).toBe("/profil");
@@ -99,18 +98,19 @@ describe("Paramètres — la page", () => {
 
   it("pousse chaque page, dont la flèche ramène à Paramètres", () => {
     expect(page.match(/transitionTypes=\{\[ECRAN_POUSSE\]\}/g)).toHaveLength(2);
-    for (const fichier of [
-      "canaux",
-      "contacts",
-      "preferences",
-      "usage",
-      "recherche",
-      "profil",
-    ]) {
+    // Les pages pas encore reconstruites gardent leur ciel.
+    for (const fichier of ["canaux", "contacts", "recherche", "profil"]) {
       expect(
         lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
         fichier,
       ).toMatch(/<RelvoHeader\s+back="\/parametres"/);
+    }
+    // Les pages reconstruites : l'en-tête d'un écran poussé, sans ciel.
+    for (const fichier of ["assistant"]) {
+      expect(
+        lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
+        fichier,
+      ).toContain("<EnteteDEcran retour={PARAMETRES}");
     }
   });
 

@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { EchangeRelvo as EchangeRelvoData, OpenQuestion } from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
 import { CeQuiEnEstSorti } from "@/components/relvo-chat/ce-qui-en-est-sorti";
-import { EchangeEntete } from "@/components/relvo-chat/echange-entete";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { LectureDeRelvo } from "@/components/relvo-chat/lecture-vivante";
 import {
   QuestionsRelvoVue,
@@ -113,7 +113,7 @@ export function EchangeRelvo({
 
   return (
     <MobileFrame>
-      <EchangeEntete retour={backHref} titre={titre} etat={etat} />
+      <EnteteDEcran retour={backHref} titre={titre} etat={etat} />
       <main className="entre-ecran min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-6">
         <div className="flex flex-col gap-4">
           {relu ? <CeQuiEnEstSorti resultats={relu.resultats} /> : null}

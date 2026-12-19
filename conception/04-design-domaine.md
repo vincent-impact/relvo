@@ -826,8 +826,8 @@ d'après les empreintes, sans geste de personne. Jamais d'un compte à l'autre :
 **Chaque compte a un quota**, lu d'une configuration, large comme un filet : il borne le pire
 cas, il ne rationne personne. Au quota, Relvo continue de tout recevoir ; il cesse seulement de
 stocker **de lui-même** — les pièces de messagerie entrent en référence, sujet ou pas. Ce que
-le dirigeant ouvre se stocke encore, et l'e-mail garde ses pièces. La part consommée se lit dans
-l'Usage, en pourcentage — jamais en octets ni en euros —, et au backoffice sur chaque compte.
+le dirigeant ouvre se stocke encore, et l'e-mail garde ses pièces. La part consommée se lit sur
+la page Assistant, en pourcentage — jamais en octets ni en euros —, et au backoffice sur chaque compte.
 
 **L'e-mail garde ses pièces** : une pièce d'e-mail est un document, elle se stocke à la
 réception. Seules ses images **incorporées** au corps et légères — un logo de signature, un

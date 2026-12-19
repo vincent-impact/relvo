@@ -20,7 +20,6 @@ const TRACES: Record<IconeParametres, React.ReactNode> = {
       <circle cx="8" cy="17" r="2" />
     </>
   ),
-  usage: <path d="M4.5 17.5a8.5 8.5 0 1 1 15 0M12 14l4-5" />,
   rechercher: (
     <>
       <circle cx="11" cy="11" r="6.5" />

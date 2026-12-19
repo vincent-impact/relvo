@@ -22,7 +22,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | ----- | ---- | ---------- | ---- |
 | M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — la page existe (M35.5) : le compte, une ligne par page, « Se déconnecter ». Restent les cinq entrées de la planche (Activités, Bilan et Parcours arrivent avec M37, M47, M46), les chiffres et l'alerte |
 | M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ✅ sur la branche (M35.5) — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu ; montrée seulement si le rôle est en base et dans le jeton |
-| M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | ⬜ |
+| M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Le lien vers le parcours « Installer Relvo » attend M46 |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | ⬜ |
 | M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | ⬜ |
 | M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | ⬜ |
@@ -50,3 +50,22 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 - **M12.13** (prévenir quand la connexion WhatsApp est rompue) rejoint « une entrée dit quand
   elle demande l'attention » : l'alerte de M44.1 et la boîte à reconnecter de M45.5 en sont la
   face à l'écran, la notification push reste M12.13.
+
+**Écarts de construction** :
+
+- **La page a une adresse à elle, `/assistant`** (M44.3) : `/preferences` et `/usage` y
+  redirigent, la notification de bienvenue aussi. L'entrée « Usage » quitte Paramètres du même
+  geste.
+- **« Installer Relvo — Parcours · 3 étapes » n'est pas posé** (M44.3) : le parcours est M46.
+  D'ici là, sur iPhone sans l'application, la carte dit la phrase de la planche et comment
+  faire — « dans Safari, Partager, puis « Sur l'écran d'accueil » ». Le lien se pose avec
+  M46.
+- **Deux cas que la planche ne dessine pas gardent leur phrase** (M44.3) : les notifications
+  bloquées dans les réglages du téléphone, et un navigateur qui n'en reçoit pas.
+  L'interrupteur reste, éteint.
+- **Couper l'assistant ou les notifications ne confirme plus par un bandeau** (M44.3) : la
+  phrase de la carte change, comme sur `M-Assistant-Limites`. Activer les notifications garde
+  le sien — il annonce la notification de bienvenue.
+- **« Sur ce téléphone »** remplace « sur cet appareil » (M44.3), dans la carte et dans la
+  notification de bienvenue, comme sur la planche.
+

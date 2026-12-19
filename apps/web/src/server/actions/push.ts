@@ -43,7 +43,7 @@ export async function abonnerPushAction(input: PushSubscriptionInput) {
     } catch (err) {
       console.error("[push] bienvenue en échec", { accountId, err });
     }
-    revalidatePath("/preferences");
+    revalidatePath("/assistant");
   }
   return result;
 }
@@ -55,6 +55,6 @@ export async function desabonnerPushAction(endpoint: string) {
     removePushSubscription(db, accountId, String(endpoint), "utilisateur"),
   );
   console.info("[push] désabonnement", { accountId, ok: result.ok });
-  if (result.ok) revalidatePath("/preferences");
+  if (result.ok) revalidatePath("/assistant");
   return result;
 }
