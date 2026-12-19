@@ -1101,3 +1101,13 @@ Bilan et Parcours prendront leur ligne avec leurs pages. Vérifié à l'écran :
 comptes ; l'alerte l'est par un test de rendu — le jeu de démonstration n'a pas de boîte en
 erreur.
 
+### 2026-12-19 — M45.1 : l'arborescence activités › dossiers
+
+La page `/activites` s'ouvre depuis Paramètres, qui prend sa ligne « Activités » et compte les
+activités du compte. Une bande par activité, à sa couleur, dit ses messageries et ses dossiers
+et ouvre sa fiche (M45.3) ; son chevron replie ses dossiers, l'appareil le retient ; un dossier
+ouvre la page Sujets filtrée sur lui. La lecture est dans le domaine (`arbreDesActivites` :
+les activités, leurs boîtes reliées, WhatsApp, leurs dossiers et leurs sujets en cours), les
+phrases dans `lib/construction.ts`. La ligne Messageries reste dans Paramètres jusqu'à ce que
+l'onglet Messageries d'une activité remplace la page Canaux. Vérifié en local, sur trois
+activités d'essai : l'arbre, le pli retenu, un dossier ouvert dans Sujets.

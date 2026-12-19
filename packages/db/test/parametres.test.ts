@@ -53,6 +53,7 @@ describe("les chiffres de la page Paramètres", () => {
   it("un compte neuf ne compte rien", async () => {
     const { db } = await decor("parametres-1@relvo.test");
     expect(await chiffresDeParametres(db)).toEqual({
+      activites: 0,
       boitesEmail: 0,
       whatsapp: false,
       boitesAReconnecter: 0,
@@ -124,6 +125,7 @@ describe("les chiffres de la page Paramètres", () => {
     await a.boite("email", "error");
     await createContact(a.db, { lastName: "Baron" });
     expect(await chiffresDeParametres(b.db)).toEqual({
+      activites: 0,
       boitesEmail: 0,
       whatsapp: false,
       boitesAReconnecter: 0,

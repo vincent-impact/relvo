@@ -150,6 +150,21 @@ l'actuel, avec « Oublié ? » à droite de son nom, le nouveau et ce qu'il atte
 on revient au Profil. Un compte entré par Google n'a pas de mot de passe actuel : le champ
 n'y est pas, et la ligne dit « En définir un ».
 
+### Activités, l'espace de construction
+
+Sujets est l'endroit où l'on travaille ; **Activités est celui où l'on construit et où l'on
+relie** — une page ouverte depuis Paramètres, sans cases chiffrées ni recherche. Elle montre
+**l'arborescence, sur deux niveaux et pas un de plus** : une **bande par activité**, teintée à
+sa couleur — son point, son nom, et ce qui la relie et la range en une ligne (« 4 boîtes ·
+WhatsApp · 3 dossiers » ; une seule boîte se nomme, « coach@ » ; sans boîte ni WhatsApp, elle
+dit « Aucune messagerie ») —, puis **ses dossiers en lignes de verre**, le long d'un filet de
+la même couleur : la tranche à la couleur de l'activité avec l'icône du dossier, son nom, ses
+sujets en cours. **La couleur dit l'activité, l'icône dit le dossier.** La bande ouvre la fiche
+de l'activité ; son chevron replie ses dossiers — la première activité s'ouvre dépliée, tout
+peut se replier, et l'appareil le retient ; **toucher un dossier ouvre la page Sujets, filtrée
+sur lui**. La lecture vient du domaine (`arbreDesActivites`), les phrases de
+`lib/construction.ts`, le rendu de `components/activites/`.
+
 ## La liste
 
 **Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes

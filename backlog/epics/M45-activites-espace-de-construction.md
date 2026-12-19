@@ -19,7 +19,7 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M45.1  | **L'arborescence activités › dossiers**, sans cases ; toucher un dossier ouvre Sujets filtré ; tout replier | `A-Arbre`, `A-Arbre-Plie` | ⬜ |
+| M45.1  | **L'arborescence activités › dossiers**, sans cases ; toucher un dossier ouvre Sujets filtré ; tout replier | `A-Arbre`, `A-Arbre-Plie` | 🟡 sur la branche — la page `/activites`, sa lecture (`arbreDesActivites`), ses règles (`lib/construction.ts`) ; la ligne Activités dans Paramètres. La poignée d'un dossier et « Ajouter un dossier » viennent avec M45.7, « Ajouter une activité » avec M45.9 |
 | M45.2  | **Une activité sans messagerie** : « À relier », sans blocage | `A-Arbre-Relier`, `A-Fiche-Relier` | ⬜ [proposé] |
 | M45.3  | **La fiche d'une activité**, trois onglets : Messageries · Dossiers · Instructions | `A-Fiche-Messageries`, `A-Fiche-Dossiers`, `A-Fiche-Instructions` | ⬜ |
 | M45.4  | **Une boîte** : son état, « Elle sert à » et ses interrupteurs par activité, « Retirer cette boîte » (efface ses messages, ne se défait pas). Une boîte partagée le dit dans la liste | `A-Boite`, `A-Boite-Changer`, `A-Boite-Retirer` | ⬜ |

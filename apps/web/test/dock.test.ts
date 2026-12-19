@@ -56,7 +56,14 @@ describe("le dock — ses cinq places", () => {
     expect(ouvert("/fil")).toEqual(["Sujets"]);
     expect(ouvert("/sujets/abc")).toEqual(["Sujets"]);
     expect(ouvert("/conversations/abc")).toEqual(["Conversations"]);
-    for (const c of ["/parametres", "/profil", "/canaux", "/contacts/abc"]) {
+    for (const c of [
+      "/parametres",
+      "/profil",
+      "/canaux",
+      "/activites",
+      "/activites/abc",
+      "/contacts/abc",
+    ]) {
       expect(ouvert(c), c).toEqual(["Paramètres"]);
     }
     // un préfixe n'est pas une sous-page ; une page hors du dock n'ouvre rien

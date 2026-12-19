@@ -8,6 +8,7 @@ import { DOCK_DROITE } from "@/lib/dock";
 import {
   alerteDesMessageries,
   type ChiffresDeParametres,
+  direDesActivites,
   direDesContacts,
   direDesMessageries,
   ENTREE_BACKOFFICE,
@@ -36,6 +37,7 @@ function fichiers(dossier: string): string[] {
 describe("Paramètres — ce que la page ouvre", () => {
   it("porte tout ce que portait le menu, une ligne par page", () => {
     expect(ENTREES_PARAMETRES.map((e) => [e.label, e.href])).toEqual([
+      ["Activités", "/activites"],
       ["Messageries", "/canaux"],
       ["Contacts", "/contacts"],
       ["Assistant", "/assistant"],
@@ -187,6 +189,7 @@ describe("Paramètres — le menu latéral ne revient pas", () => {
 // (`chiffresDeParametres`, tenu par son test d'intégration).
 describe("Paramètres — ce que la page compte", () => {
   const chiffres = (c: Partial<ChiffresDeParametres> = {}) => ({
+    activites: 3,
     boitesEmail: 6,
     whatsapp: true,
     boitesAReconnecter: 0,
@@ -196,6 +199,16 @@ describe("Paramètres — ce que la page compte", () => {
   });
   const dire = (c: ChiffresDeParametres, href: string) =>
     lignesDeParametres(false, c).find((l) => l.href === href)!;
+
+  it("dit les activités, le mot accordé (M45.1)", () => {
+    expect(direDesActivites(chiffres())).toBe("3 activités");
+    expect(direDesActivites(chiffres({ activites: 1 }))).toBe("1 activité");
+    expect(direDesActivites(chiffres({ activites: 0 }))).toBeNull();
+    expect(dire(chiffres(), "/activites").dire).toBe("3 activités");
+    expect(dire(chiffres({ activites: 0 }), "/activites").dire).toBe(
+      "Vos activités, leurs dossiers, leurs messageries",
+    );
+  });
 
   it("dit les boîtes reliées, le mot accordé", () => {
     expect(direDesMessageries(chiffres())).toBe("6 boîtes e-mail · WhatsApp");

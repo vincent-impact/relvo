@@ -6,8 +6,10 @@
 // l'autre n'est une entrée.
 
 import { ASSISTANT } from "@/lib/assistant";
+import { ACTIVITES } from "@/lib/construction";
 
 export type IconeParametres =
+  | "activites"
   | "messageries"
   | "contacts"
   | "assistant"
@@ -34,6 +36,12 @@ export function ligneDuMotDePasse(aUnMotDePasse: boolean): string {
 }
 
 export const ENTREES_PARAMETRES: EntreeParametres[] = [
+  {
+    href: ACTIVITES,
+    label: "Activités",
+    dire: "Vos activités, leurs dossiers, leurs messageries",
+    icone: "activites",
+  },
   {
     href: "/canaux",
     label: "Messageries",
@@ -70,6 +78,7 @@ export function entreesParametres(admin: boolean): EntreeParametres[] {
 
 /** Ce que la page compte (`chiffresDeParametres`, dans le domaine). */
 export type ChiffresDeParametres = {
+  activites: number;
   boitesEmail: number;
   whatsapp: boolean;
   boitesAReconnecter: number;
@@ -79,6 +88,13 @@ export type ChiffresDeParametres = {
 
 const compte = (n: number, un: string, plusieurs: string) =>
   `${n} ${n > 1 ? plusieurs : un}`;
+
+/** « 3 activités » — ou rien tant que le compte n'en a pas. */
+export function direDesActivites(
+  c: Pick<ChiffresDeParametres, "activites">,
+): string | null {
+  return c.activites > 0 ? compte(c.activites, "activité", "activités") : null;
+}
 
 /** « 6 boîtes e-mail · WhatsApp » — ou rien tant qu'aucune boîte n'est reliée. */
 export function direDesMessageries(
@@ -117,7 +133,8 @@ export type LigneDeParametres = EntreeParametres & {
 };
 
 /**
- * Les lignes de la page, avec ce qu'elles COMPTENT : sous Messageries, les
+ * Les lignes de la page, avec ce qu'elles COMPTENT : sous Activités, combien
+ * le compte en a ; sous Messageries, les
  * boîtes reliées — ou, d'abord, celle qui est à reconnecter ; sous Contacts,
  * l'annuaire. Une ligne qui n'a rien à compter garde sa phrase.
  */
@@ -127,6 +144,7 @@ export function lignesDeParametres(
 ): LigneDeParametres[] {
   const alerte = alerteDesMessageries(chiffres.boitesAReconnecter);
   const comptes: Record<string, string | null> = {
+    [ACTIVITES]: direDesActivites(chiffres),
     "/canaux": alerte ?? direDesMessageries(chiffres),
     "/contacts": direDesContacts(chiffres),
   };
