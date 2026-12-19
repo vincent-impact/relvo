@@ -1436,3 +1436,7 @@ rien — sa lecture n'en a tiré aucune tâche —, les réponses qu'il a prépa
 du mois, ou depuis toujours. Ils se lisent du relevé, pas du journal comme l'épique le
 prévoyait : le journal part avec ce que le nettoyage efface, le relevé reste. Quatre tests, dont
 un passage du nettoyage qui ne change rien.
+
+### 2026-12-19 — M47.7 : l'écran du Bilan
+
+L'écran existe à `/bilan`, poussé, avec le dock (Paramètres allumé) ; la redirection vers l'accueil est retirée. Il lit tout d'une lecture du domaine (`lireLeBilan`) et ne compte rien : deux indicateurs (l'anneau de l'efficacité, la jauge de la performance), l'élan en six barres avec sa moyenne et ses étoiles, les deux panneaux à faire glisser (tâches, sujets — deux courbes, le solde, le verdict), puis la zone de Relvo et son segment « Ce mois / Tout ». Mots et géométrie purs dans `lib/bilan.ts`, tenus par `apps/web/test/bilan.test.ts` (26 tests : l'aiguille et l'anneau aux points des planches, les hauteurs des barres, le tracé des courbes, les tons des verdicts, les cartes sans matière). Rendu en local dans quatre états — compte neuf, courant, à jour, dépassé — contre `M-Bilan`, `M-Bilan-AJour`, `M-Bilan-Largue`, `M-Bilan-Suite`. Suite web : 87 fichiers, 1277 tests verts ; types et eslint propres. Écarts consignés dans l'épique (titre plus grand, pression montrée dès qu'elle a de la matière, jauge bornée, phrases des cartes sans matière).

@@ -17,6 +17,7 @@ import {
   jourPlus,
   jourVide,
   jugerLesSemaines,
+  lireLeBilan,
   lundiDe,
   nettoyerLeCompte,
   noterAuReleve,
@@ -609,5 +610,53 @@ describe("ce que Relvo a fait — ce mois-ci, ou depuis toujours (M47.6)", () =>
     const c = await decor("bilan-f3@relvo.test");
     const zero = { lus: 0, sansTache: 0, preparees: 0 };
     expect(await ceQueRelvoAFait(c.db)).toEqual({ mois: zero, tout: zero });
+  });
+});
+
+describe("le Bilan, d'une lecture (M47.7)", () => {
+  it("rend ce que chaque mesure rend seule, sur un journal construit", async () => {
+    const c = await decor("bilan-b1@relvo.test");
+    const j = aujourdhui();
+    for (let ilYA = 3; ilYA <= 30; ilYA += 3) {
+      await tache(c, {
+        neeLe: jourPlus(j, -ilYA),
+        faiteLe: jourPlus(j, -ilYA + 1),
+      });
+    }
+    await tache(c, { pourLe: jourPlus(j, -1) });
+    await tache(c, { pourLe: jourPlus(j, 1) });
+    const sujet = await createSubject(c.db, {
+      title: "Mariage Lefèvre",
+      activityId: c.activite.id,
+    });
+    await validateSubject(c.db, sujet.id);
+    await noterAuReleve(c.db, { messagesLus: 9, messagesSansTache: 7 });
+    await createDraftReply(c.db, {
+      to: "laurent@froid.fr",
+      channel: "email",
+      content: "Bonjour Laurent, le créneau me convient.",
+    });
+
+    const b = await lireLeBilan(c.db);
+    expect(b.aujourdhui).toBe(j);
+    expect(b.efficacite).toEqual(await efficaciteDeLaSemaine(c.db));
+    expect(b.performance).toEqual(await performanceDuCompte(c.db));
+    expect(b.performance).not.toBeNull();
+    expect(b.elan).toEqual(await elanDuCompte(c.db));
+    expect(b.elan).not.toBeNull();
+    expect(b.pression).toEqual(await pressionDuCompte(c.db));
+    expect(b.relvo).toEqual(await ceQueRelvoAFait(c.db));
+    expect(b.relvo.tout).toEqual({ lus: 9, sansTache: 7, preparees: 1 });
+    expect(b.efficacite.plusTard).toBe(1);
+  });
+
+  it("un compte neuf : aucun chiffre qui ne tienne à rien", async () => {
+    const c = await decor("bilan-b2@relvo.test");
+    const b = await lireLeBilan(c.db);
+    expect(b.efficacite.part).toBeNull();
+    expect(b.performance).toBeNull();
+    expect(b.elan).toBeNull();
+    expect(b.pression.taches).toMatchObject({ arrivees: 0, resolues: 0 });
+    expect(b.relvo.tout).toEqual({ lus: 0, sansTache: 0, preparees: 0 });
   });
 });

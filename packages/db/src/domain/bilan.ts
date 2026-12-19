@@ -67,6 +67,32 @@ export function efficacite(matiere: {
   };
 }
 
+/** Ce qui est encore ouvert, compté comme les trois listes de l'accueil. */
+async function resteAFaire(db: TenantDb | Tx, now: Date) {
+  const jour = debutDuJourParis(now);
+  const [restantes, plusTard, demain] = await Promise.all([
+    db.task.count({
+      where: {
+        status: TaskStatus.open,
+        OR: [{ startDate: null }, { startDate: { lte: jour } }],
+      },
+    }),
+    db.task.count({
+      where: { status: TaskStatus.open, startDate: { gt: jour } },
+    }),
+    db.task.count({
+      where: { status: TaskStatus.open, startDate: jourDecale(now, 1) },
+    }),
+  ]);
+  return { restantes, plusTard, demain };
+}
+
+/** Les tâches faites depuis lundi, d'un relevé qui couvre la semaine. */
+const faitesDepuisLundi = (releve: JourDeReleve[], aujourdhui: string) =>
+  releve
+    .filter((j) => j.jour >= lundiDe(aujourdhui) && j.jour <= aujourdhui)
+    .reduce((n, j) => n + j.tachesFaites, 0);
+
 /**
  * L'efficacité de la semaine en cours. C'est le chiffre de « Cette semaine »
  * sur l'accueil : ce qui reste se compte comme ses trois listes — En retard,
@@ -77,26 +103,13 @@ export async function efficaciteDeLaSemaine(
   now: Date = new Date(),
 ): Promise<Efficacite> {
   const aujourdhui = jourParis(now);
-  const jour = debutDuJourParis(now);
-  const demain = jourDecale(now, 1);
-  const [semaine, restantes, plusTard, pourDemain] = await Promise.all([
+  const [semaine, reste] = await Promise.all([
     lireLeReleve(db, lundiDe(aujourdhui), aujourdhui),
-    db.task.count({
-      where: {
-        status: TaskStatus.open,
-        OR: [{ startDate: null }, { startDate: { lte: jour } }],
-      },
-    }),
-    db.task.count({
-      where: { status: TaskStatus.open, startDate: { gt: jour } },
-    }),
-    db.task.count({ where: { status: TaskStatus.open, startDate: demain } }),
+    resteAFaire(db, now),
   ]);
   return efficacite({
-    faites: semaine.reduce((n, j) => n + j.tachesFaites, 0),
-    restantes,
-    plusTard,
-    demain: pourDemain,
+    faites: faitesDepuisLundi(semaine, aujourdhui),
+    ...reste,
   });
 }
 
@@ -435,6 +448,72 @@ export async function ceQueRelvoAFait(
       lus: total.messagesLus,
       sansTache: total.messagesSansTache,
       preparees: total.reponsesPreparees,
+    },
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Le Bilan, d'une lecture (M47.7)
+// ─────────────────────────────────────────────────────────────
+
+export type Bilan = {
+  /** Le jour de Paris où il est lu. */
+  aujourdhui: string;
+  efficacite: Efficacite;
+  /** Nulle tant que le relevé n'a pas deux semaines, ou sans habitude. */
+  performance: Performance | null;
+  /** Nul tant que le relevé n'a pas deux semaines. */
+  elan: Elan | null;
+  pression: Record<SousPression, Pression>;
+  relvo: CeQueRelvoAFait;
+};
+
+/**
+ * Tout le Bilan d'un compte : une lecture du relevé, ce qui est encore ouvert,
+ * et les règles ci-dessus — celles que chaque mesure applique seule. L'écran
+ * du Bilan ne lit que ceci.
+ */
+export async function lireLeBilan(
+  db: TenantDb | Tx,
+  now: Date = new Date(),
+): Promise<Bilan> {
+  const aujourdhui = jourParis(now);
+  const [releve, { depuis, total }, reste] = await Promise.all([
+    lireLeReleve(db, debutDuBilan(aujourdhui), aujourdhui),
+    totalDuReleve(db),
+    resteAFaire(db, now),
+  ]);
+  const mois = releve.filter((j) => j.jour >= premierDuMois(aujourdhui));
+  return {
+    aujourdhui,
+    efficacite: efficacite({
+      faites: faitesDepuisLundi(releve, aujourdhui),
+      ...reste,
+    }),
+    performance: rythmeFaceALHabitude(releve, aujourdhui, depuis),
+    elan: assezDeReleve(depuis, aujourdhui)
+      ? elanDesSemaines(
+          releve,
+          aujourdhui,
+          depuis,
+          await retardPasEncoreJuge(db, releve, aujourdhui),
+        )
+      : null,
+    pression: {
+      taches: pressionEtReponse(releve, aujourdhui, "taches"),
+      sujets: pressionEtReponse(releve, aujourdhui, "sujets"),
+    },
+    relvo: {
+      mois: {
+        lus: mois.reduce((n, j) => n + j.messagesLus, 0),
+        sansTache: mois.reduce((n, j) => n + j.messagesSansTache, 0),
+        preparees: mois.reduce((n, j) => n + j.reponsesPreparees, 0),
+      },
+      tout: {
+        lus: total.messagesLus,
+        sansTache: total.messagesSansTache,
+        preparees: total.reponsesPreparees,
+      },
     },
   };
 }

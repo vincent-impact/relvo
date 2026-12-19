@@ -31,7 +31,7 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 | M47.4 | **L'élan** : tâches résolues par semaine sur six semaines, la moyenne, l'étoile | Idem | 🟡 sur la branche — `elanDesSemaines`, `elanDuCompte` : six semaines du lundi au dimanche, la moyenne des semaines finies que le compte a vécues, l'étoile lue du jugement gardé — la dernière semaine finie se lit à l'instant tant que le cron ne l'a pas jugée ; testé, étoiles comprises |
 | M47.5 | **La pression et la réponse**, tâches puis sujets, par jour sur quatorze jours ; le solde ; le verdict | Les quatre verdicts sont atteints par quatre jeux de test | 🟡 sur la branche — `pressionEtReponse`, `verdictDeLaPression`, `pressionDuCompte` : quatorze jours du relevé, un point par jour, le solde, le verdict par les seuils de `SEUILS_DE_PRESSION` ; les quatre verdicts atteints pour les tâches et pour les sujets, par les chiffres des planches |
 | M47.6 | **Ce que Relvo a fait** : messages lus, ceux qui ne demandaient rien, réponses préparées ; ce mois, ou tout | Chiffres lus du relevé quotidien, testés | 🟡 sur la branche — `ceQueRelvoAFait` : les messages reçus qu'il a lus, ceux dont sa lecture n'a tiré aucune tâche, les réponses qu'il a préparées — depuis le premier du mois, et depuis toujours ; lus du relevé, que le nettoyage n'efface pas ; testé |
-| M47.7 | **L'écran** : deux indicateurs, l'élan, le panneau Tâches / Sujets à faire glisser, la zone de Relvo | Les sept planches ; états courant, à jour, dépassé | ⬜ |
+| M47.7 | **L'écran** : deux indicateurs, l'élan, le panneau Tâches / Sujets à faire glisser, la zone de Relvo | Les sept planches ; états courant, à jour, dépassé | 🟡 sur la branche — `/bilan`, `lireLeBilan`, `lib/bilan.ts`, `components/bilan/` ; les états courant, à jour, dépassé et compte neuf rendus contre leurs planches ; l'accès depuis Paramètres et l'accueil est M47.8 |
 | M47.8 | **Les accès** : Paramètres › Bilan, et la progression de la semaine sur l'accueil | Les deux ouvrent le même écran | ⬜ — le parcours « Ce qui change » l'annonce déjà (M46.9, écran 6 : « Dans Paramètres › Bilan ») et dessine le Bilan en miniature : lever le rappel de `parcours-change.test.ts`, et accorder la miniature à l'écran construit |
 | M47.9 | **Le compte neuf** : que montre le Bilan sans historique ? | Un état vide existe | ⬜ — **tranché le 2026-12-19** : l'écran s'ouvre toujours, une carte sans matière dit ce qui lui manque, sans chiffre |
 
@@ -75,3 +75,15 @@ le chiffre. **Un écran n'affiche pas un chiffre qui n'est pas testé.**
 - **M47.4 — L'étoile se juge au cron du matin, avant le nettoyage**, pour les semaines finies
   depuis moins de quatre semaines : un passage manqué se rattrape, et un compte existant a ses
   étoiles récentes dès la livraison. Une semaine où rien n'a été fait ne se juge pas.
+- **M47.7 — Le titre de l'écran est plus grand que celui des autres pages poussées**, comme sur
+  ses planches : `EnteteDEcran` prend pour cela `grand`, et lui seul s'en sert.
+- **M47.7 — La pression se montre dès qu'elle a de la matière**, même sans messagerie reliée :
+  des tâches posées à la main arrivent et se résolvent aussi. Sans messagerie et sans rien
+  d'arrivé, la carte dit de relier une boîte et mène au parcours.
+- **M47.7 — La jauge de la performance s'arrête à ±55 %** : au-delà, l'aiguille reste en bout
+  de course et le chiffre, lui, dit l'écart entier.
+- **M47.7 — Les phrases d'une carte sans matière sont de la construction** (M47.9 tranchait le
+  principe, pas les mots) : « Dès qu'une tâche sera à faire, vous verrez ici ce qui est
+  achevé. », « Après deux semaines de tâches, vous verrez ici votre rythme face à votre
+  moyenne. », « Après deux semaines, vos semaines s'aligneront ici, avec leur moyenne. »,
+  « Reliez une messagerie : vous verrez ici ce qui arrive, et ce que vous résolvez. » — à relire.
