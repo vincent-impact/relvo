@@ -20,7 +20,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — le compte, une ligne par page, les comptes sous chaque ligne et l'alerte d'une boîte à reconnecter. Les entrées Activités, Bilan et Parcours arrivent avec leurs pages (M45, M47, M46) ; Messageries tient la place d'Activités jusque-là |
+| M44.1 | **Paramètres, une page du dock** : la carte du compte, cinq entrées (Activités, Contacts, Bilan, Parcours, Assistant), « Se déconnecter ». Une entrée dit quand elle demande l'attention | `M-Menu`, `M-Menu-Alerte` | 🟡 sur la branche — le compte, une ligne par page, les comptes sous chaque ligne et l'alerte d'une boîte à reconnecter. La ligne **Activités** est là, avec son compte (« 3 activités · 6 boîtes e-mail · WhatsApp ») et l'alerte ; Messageries est partie avec la page Canaux. Les entrées Bilan et Parcours arrivent avec leurs pages (M47, M46) |
 | M44.2 | **L'entrée du Backoffice** pour les administrateurs | Un administrateur atteint `/admin` depuis Paramètres | ✅ sur la branche (M35.5) — tranché le 2026-12-17 : dans Paramètres, à la fin, comme dans le menu ; montrée seulement si le rôle est en base et dans le jeton |
 | M44.3 | **Assistant** : l'assistant, les notifications de ce téléphone, l'espace en pourcentage ; cas limites (coupé, iPhone sans l'application, espace plein) | `M-Assistant`, `M-Assistant-Limites` | 🟡 sur la branche — `/assistant` : trois cartes en verre ; Préférences et Usage y redirigent. Le lien vers le parcours « Installer Relvo » attend M46 |
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
@@ -28,7 +28,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | 🟡 sur la branche |
 | M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | 🟡 sur la branche |
 | M44.8 | **Modifier, créer, supprimer un contact** ; ses activités | `M-Contact-Modifier`, `M-Contact-Nouveau` | 🟡 sur la branche |
-| M44.9 | **Le retrait** de Canaux, Usage, Rechercher, Préférences comme pages ; le plafond mensuel de l'Usage n'est pas repris | Leurs adresses redirigent (M35.5) | 🟡 sur la branche — Usage et Préférences (M44.3), puis Rechercher, sont parties ; **Canaux part avec M45**, qui porte les messageries dans chaque activité |
+| M44.9 | **Le retrait** de Canaux, Usage, Rechercher, Préférences comme pages ; le plafond mensuel de l'Usage n'est pas repris | Leurs adresses redirigent (M35.5) | 🟡 sur la branche — Usage et Préférences (M44.3), puis Rechercher, puis **Canaux** (avec M45, qui porte les messageries dans chaque activité) sont parties ; leurs adresses redirigent |
 
 **Tranché avant de construire.**
 
@@ -123,19 +123,23 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   genre.
 - **`/contacts/nouveau` redirige vers l'annuaire** (M44.8) : la création est une feuille.
 - **La fonction (`jobTitle`) n'est plus saisie nulle part** ; le champ reste au modèle.
-- **Canaux reste jusqu'à M45** (M44.9). L'item la retire, mais ce qui la remplace — les
-  messageries dans chaque activité — est M45 : la retirer avant laisserait un compte sans
-  endroit où relier une boîte. Sa ligne quitte Paramètres et son adresse redirige avec M45.
+- **Canaux est partie avec M45** (M44.9) : ce qui la remplace — les messageries dans chaque
+  activité — devait exister d'abord. Sa ligne a quitté Paramètres, son adresse mène à
+  Activités, et ce qu'elle faisait en passant (reprendre une lecture en panne, se rafraîchir au
+  retour du fournisseur) est dans la fiche d'une activité. **Ce qui n'a pas d'autre écran** :
+  le bouton qui proposait, sur la ligne d'une boîte de l'agrégateur, de la passer au relais
+  Google — il reste la question que Relvo pose dans l'échange, tant que M45.10 n'est pas
+  dessiné.
 - **`/recherche` mène à la page Sujets** (M44.9), qui cherche « Contact, sujet ou dossier » :
   c'est ce que la page cherchait. Ce qu'on avait tapé suit (`?q=`).
 - **Les entrées suivent les pages qui existent** (M44.1). La planche en montre cinq —
   Activités, Contacts, Bilan, Parcours, Assistant. Activités, Bilan et Parcours n'ont pas
   encore de page : leurs lignes arrivent avec M45, M47 et M46, comptes compris (« 3 activités »,
-  « Cette semaine : 9 tâches faites », « 2 à faire » et sa pastille). D'ici là, **Messageries
-  tient la place d'Activités** et porte son compte de boîtes et son alerte.
+  « Cette semaine : 9 tâches faites », « 2 à faire » et sa pastille). **Activités est arrivée avec
+  M45** et porte le compte des boîtes et l'alerte que Messageries tenait à sa place.
 - **« À reconnecter » se lit de l'état enregistré** (M44.1) : une boîte reliée un jour, dont le
   fournisseur a dit que l'accès ne tient plus. La page Paramètres n'interroge pas le
-  fournisseur à chaque ouverture, ce que fait la page des messageries ; l'alerte suit donc ce
+  fournisseur à chaque ouverture, ce que fait la fiche d'une activité ; l'alerte suit donc ce
   que le dernier envoi, le dernier webhook ou la dernière ouverture des messageries ont noté.
   Ni une boîte en cours de connexion, ni une boîte désactivée ne la déclenchent.
 - **Une ligne qui n'a rien à compter garde sa phrase** (M44.1) : sans boîte, « Vos boîtes

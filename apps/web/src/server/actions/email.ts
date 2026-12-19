@@ -35,14 +35,14 @@ import { gmailConfigure } from "@/server/gmail/oauth";
  * celui qu'un retour en arrière a laissé sans compte (PITFALLS #70), jamais un
  * second —, pose l'état du consentement et rend l'URL de Google. Le client y
  * redirige ; `/api/gmail/retour` finalise (adresse, jetons chiffrés, statut
- * connecté). `retour` : la page où l'utilisateur revient — Canaux, l'échange
- * quand c'est la prise en main qui demande la boîte (05 §11.11), ou la fiche
+ * connecté). `retour` : la page où l'utilisateur revient — l'échange quand
+ * c'est la prise en main qui demande la boîte (05 §11.11), ou la fiche
  * d'une ACTIVITÉ (M45.3) : la boîte qu'on relie de là la sert, elle et elle
  * seule — le lien se pose avec le canal préparé, une boîte jamais connectée
  * ne comptant nulle part.
  */
 export async function connectEmailChannelAction(
-  retour: RetourConnexion = "canaux",
+  retour: RetourConnexion = "activites",
 ): Promise<ActionResult<{ url: string }>> {
   if (!gmailConfigure()) {
     return err(
@@ -75,7 +75,6 @@ export async function connectEmailChannelAction(
       channelId: created.data.channel.id,
       retour,
     });
-    revalidatePath("/canaux");
     revalidatePath("/activites", "layout");
     // Les états vides lisent le nombre de boîtes depuis le cache tenant
     // (M19.9) : une boîte reliée doit cesser d'être demandée tout de suite.

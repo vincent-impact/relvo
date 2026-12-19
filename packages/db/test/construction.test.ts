@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   arbreDesActivites,
+  chiffresDeParametres,
   completeChannelConnection,
   createActivity,
   createChannel,
@@ -141,6 +142,39 @@ describe("l'arbre des activités", () => {
     });
     expect((await arbreDesActivites(db))[0]!.boites).toEqual([
       { id: rh.id, courte: "rh@" },
+    ]);
+  });
+
+  it("dit l'activité dont une messagerie est à reconnecter — la règle de la page Paramètres", async () => {
+    const { db, comptoir, boite } = await decor("construction-7@relvo.test");
+    const rh = await boite("rh@comptoir.test");
+    await setChannelActivities(db, {
+      channelId: rh.id,
+      activityIds: [comptoir.id],
+    });
+    await upsertChannelConfig(db, rh.id, {
+      provider: "gmail",
+      status: "pending",
+      connectionData: null,
+    });
+    await completeChannelConnection(db, rh.id, {
+      externalAccountId: "compte-rh",
+      identifier: rh.identifier,
+    });
+    const avant = await arbreDesActivites(db);
+    expect(avant.map((a) => a.aReconnecter)).toEqual([false, false]);
+
+    await setChannelConfigStatus(db, rh.id, "error");
+    const apres = await arbreDesActivites(db);
+    expect(apres.map((a) => a.aReconnecter)).toEqual([true, false]);
+    expect((await chiffresDeParametres(db)).boitesAReconnecter).toBe(1);
+
+    // Une boîte qui ne sert plus aucune activité se montre sur chaque fiche :
+    // elle alerte sur chacune.
+    await setChannelActivities(db, { channelId: rh.id, activityIds: [] });
+    expect((await arbreDesActivites(db)).map((a) => a.aReconnecter)).toEqual([
+      true,
+      true,
     ]);
   });
 });

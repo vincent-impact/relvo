@@ -1,4 +1,4 @@
-import { couleurActivite } from "@/lib/activites";
+import { ACTIVITES, couleurActivite } from "@/lib/activites";
 import { contactFullName, initialsFor } from "@/lib/display";
 
 // L'ANNUAIRE (M44.5, planches `M-Contacts`, `M-Contacts-Recherche`,
@@ -303,6 +303,6 @@ export function annuaireVide(aUneBoite: boolean): {
       : "Chaque personne qui vous écrit devient un contact, avec son entreprise et son rôle. Reliez d’abord une messagerie.",
     lien: aUneBoite
       ? null
-      : { href: "/canaux", mot: "Relier une boîte e-mail" },
+      : { href: ACTIVITES, mot: "Relier une boîte e-mail" },
   };
 }

@@ -378,7 +378,7 @@ describe("ce qu'une liste vide dit", () => {
   it("rien en cours et aucune boîte : on mène à la relier", () => {
     const vide = listeVide("encours", { boiteReliee: false });
     expect(vide.titre).toBe("Aucun sujet en cours.");
-    expect(vide.lien).toEqual({ href: "/canaux", mot: "Relier une boîte" });
+    expect(vide.lien).toEqual({ href: "/activites", mot: "Relier une boîte" });
   });
 
   it("les terminés et la corbeille apprennent le geste qui les remplit", () => {

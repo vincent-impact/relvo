@@ -283,8 +283,8 @@ des passes d'import vides, le total des candidats quand l'import se ferme (l'ava
 fraction), le niveau de service du tri — standard en direct, en lot au passage quotidien — et le
 nombre de ces reprises. Une ligne par rattrapage demandé ; la demande naît à la connexion d'un canal,
 l'exécution commence aussitôt, par tranches, et reprend tant que la ligne n'est pas close. C'est
-ce que le premier échange avec Relvo raconte pendant qu'il lit, et ce que l'écran des canaux
-montre ensuite.
+ce que le premier échange avec Relvo raconte pendant qu'il lit, et ce que la fiche d'une
+activité dit ensuite de la boîte.
 
 ## Conversation
 

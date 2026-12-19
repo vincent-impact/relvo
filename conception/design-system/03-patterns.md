@@ -78,11 +78,13 @@ ciel ; le **compte** en tête — son disque, son nom, son adresse —, qui ouvr
 **une ligne en verre par page**, chacune avec son icône au trait dans un carré violet pâle, son
 nom, ce qu'elle tient en une ligne, et un chevron ; « Se déconnecter » en pied, en gris. Pour un
 administrateur, la dernière ligne est le Backoffice. **Sous son nom, une ligne compte ce que
-sa page tient** — les boîtes reliées, les contacts et les groupes de l'annuaire —, le mot
-accordé ; une ligne qui n'a rien à compter garde sa phrase, et aucun chiffre ne s'affiche qui
+sa page tient** — sous Activités, les activités et les messageries qui les relient ; sous
+Contacts, les contacts et les groupes de l'annuaire —, le mot accordé ; une ligne qui n'a rien à compter garde sa phrase, et aucun chiffre ne s'affiche qui
 ne soit compté. **Une ligne dit quand elle demande l'attention** : une boîte à reconnecter
-passe devant le compte, en ambre et en gras, derrière un point d'exclamation cerclé — c'est la
-phrase qui alerte, jamais une pastille de plus ni la couleur seule. Chaque page ouverte de là
+passe devant le compte de la ligne Activités, en ambre et en gras, derrière un point
+d'exclamation cerclé — c'est la phrase qui alerte, jamais une pastille de plus ni la couleur
+seule. **L'alerte se suit jusqu'au geste** : dans l'arborescence, la bande de l'activité
+concernée porte « À reconnecter », et sa fiche le dit sur la ligne de la boîte. Chaque page ouverte de là
 est un écran poussé : sa flèche ramène à Paramètres, et l'onglet reste allumé. La ligne est
 une pièce (`parametres/ligne`), les phrases vivent dans `lib/parametres.ts`.
 

@@ -1,10 +1,6 @@
-import {
-  ChannelConfigStatus,
-  ChannelType,
-  ConversationType,
-} from "../generated/prisma/enums";
+import { ChannelType, ConversationType } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
-import { isNeverConnected } from "./channels";
+import { isNeverConnected, messagerieAReconnecter } from "./channels";
 
 // CE QUE LA PAGE PARAMÈTRES COMPTE (M44.1) — sous le nom de chaque page, ce
 // qu'elle tient : les activités (M45.1), les boîtes reliées, les contacts et
@@ -18,11 +14,7 @@ export type ChiffresDeParametres = {
   boitesEmail: number;
   /** La messagerie est reliée. */
   whatsapp: boolean;
-  /**
-   * Les boîtes À RECONNECTER : reliées un jour, et dont le fournisseur a dit
-   * que l'accès ne tient plus (`error`). Ni une boîte en cours de connexion,
-   * ni une boîte désactivée exprès.
-   */
+  /** Les boîtes À RECONNECTER (`messagerieAReconnecter`, `domain/channels.ts`). */
   boitesAReconnecter: number;
   contacts: number;
   /** Les groupes de la messagerie, ignorés compris : ceux que l'annuaire liste. */
@@ -48,11 +40,7 @@ export async function chiffresDeParametres(
     activites,
     boitesEmail: reliees.filter((c) => c.type === ChannelType.email).length,
     whatsapp: reliees.some((c) => c.type === ChannelType.whatsapp),
-    boitesAReconnecter: reliees.filter(
-      (c) =>
-        c.config?.externalAccountId &&
-        c.config.status === ChannelConfigStatus.error,
-    ).length,
+    boitesAReconnecter: reliees.filter(messagerieAReconnecter).length,
     contacts,
     groupes,
   };

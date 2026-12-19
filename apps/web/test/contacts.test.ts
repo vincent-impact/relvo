@@ -223,7 +223,7 @@ describe("l'annuaire — vide", () => {
     const sansBoite = annuaireVide(false);
     expect(sansBoite.detail).toMatch(/Reliez d’abord une messagerie\.$/);
     expect(sansBoite.lien).toEqual({
-      href: "/canaux",
+      href: "/activites",
       mot: "Relier une boîte e-mail",
     });
   });

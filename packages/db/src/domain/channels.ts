@@ -99,6 +99,21 @@ export function isNeverConnected(ch: {
   return ch.config != null && !ch.config.externalAccountId;
 }
 
+/**
+ * Une messagerie À RECONNECTER : reliée un jour, et dont le fournisseur a dit
+ * que l'accès ne tient plus (`error`). Ni une boîte en cours de connexion, ni
+ * une boîte désactivée exprès. La règle de la page Paramètres et de l'arbre
+ * des activités : une seule, pour que les deux écrans disent la même chose.
+ */
+export function messagerieAReconnecter(ch: {
+  config: { externalAccountId: string | null; status: string } | null;
+}): boolean {
+  return (
+    !!ch.config?.externalAccountId &&
+    ch.config.status === ChannelConfigStatus.error
+  );
+}
+
 export const prepareChannelConnectionSchema = z.object({
   type: z.enum(ChannelType),
   name: z.string().trim().min(1).max(120),

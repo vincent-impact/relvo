@@ -269,9 +269,9 @@ pas. Rien ne le corrigeait : ni les messages qui arrivaient, ni l'affichage.
 erreur » à « connecté » (`confirmChannelConnected`, testé dans
 `packages/db/test/channel-status.test.ts`) ; un canal désactivé ne se rallume pas. (2) **Seul
 le fournisseur dit l'état d'un compte** : l'action Reconnecter ne touche plus au statut, c'est
-le `notify`, le webhook d'état ou la page qui l'écrivent. (3) La page Canaux **réconcilie** le
-badge avec l'état des sources du compte, à chaque affichage, best-effort et bornée dans le
-temps. (4) Une **seule table** traduit le vocabulaire du fournisseur
+le `notify`, le webhook d'état ou la page qui l'écrivent. (3) L'écran qui montre une boîte — la
+fiche d'une activité — **réconcilie** son état avec celui des sources du compte, à chaque
+affichage, best-effort et borné dans le temps (`server/boites.ts`). (4) Une **seule table** traduit le vocabulaire du fournisseur
 (`server/unipile/status.ts`, testée) — et un libellé inconnu **ne change rien** : un statut
 deviné est pire qu'un statut inchangé. (5) Le bouton Reconnecter **n'apparaît que sur un canal
 qui n'est pas connecté** : sur un canal qui marche, il n'a pas de sens et il invite au faux pas.
@@ -610,13 +610,12 @@ va pas au bout, rien ne revient, et le canal est un orphelin : ni connecté, ni 
 il occupe la place unique de son type.
 
 **Règle** : un canal **jamais connecté** (`isNeverConnected` : pas de compte externe) n'est pas
-une boîte, c'est un geste à reprendre. La ligne porte « Connecter » (`reprendreConnexionAction`),
-qui rouvre la page du fournisseur sur le **même** canal et le fournisseur de messagerie choisi
-la première fois (`connectionData.mailProvider`) ; et toute nouvelle connexion du même type
-**reprend** l'orphelin au lieu d'en créer un second ou de refuser (`prepareChannelConnection`).
-Juste au retour du fournisseur (`?connected=1`, deux minutes), la ligne dit « Connexion… » le
-temps que son webhook passe — jamais « Connecter » sous les yeux de quelqu'un qui vient de le
-faire. Même famille que #53 : l'état stocké n'est jamais la vérité, et un état sans issue est un
+une boîte, c'est un geste à reprendre. Il ne se montre nulle part et ne compte nulle part ; le
+geste qui relie — « Relier une boîte e-mail », « Relier WhatsApp », dans la fiche d'une
+activité — **reprend** l'orphelin au lieu d'en créer un second ou de refuser
+(`prepareChannelConnection`). Juste au retour du fournisseur (`?connected=1`, deux minutes),
+la fiche se rafraîchit le temps que son webhook passe (`messagerieEnRoute`, `server/boites.ts`)
+— jamais « Relier » sous les yeux de quelqu'un qui vient de le faire. Même famille que #53 : l'état stocké n'est jamais la vérité, et un état sans issue est un
 bug de parcours, pas un état.
 
 ### #71 — Effacer tout un tenant par la cascade d'une transaction interactive Prisma échoue en silence sur un compte réel

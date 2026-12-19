@@ -5,9 +5,6 @@ import type { IconeParametres } from "@/lib/parametres";
 
 const TRACES: Record<IconeParametres, React.ReactNode> = {
   activites: <path d="M5 21V4M5 5h12l-2.5 3.5L17 12H5" />,
-  messageries: (
-    <path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7.5l8.5 6 8.5-6" />
-  ),
   contacts: (
     <>
       <circle cx="9" cy="8" r="3.2" />

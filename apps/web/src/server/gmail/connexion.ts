@@ -3,7 +3,7 @@ import { urlDeConsentement } from "./oauth";
 import type { RetourConnexion } from "@/server/courrier/retour";
 
 // Le DÉPART vers le consentement Google (M24.2) : depuis une Server Action —
-// la page des canaux, l'échange de la prise en main, « Reconnecter » — on pose
+// la fiche d'une activité, l'échange de la prise en main, « Reconnecter » — on pose
 // l'état dans le cookie et on rend l'URL de Google ; le navigateur y va, et
 // revient par `/api/gmail/retour`. Le canal est déjà préparé ou existant :
 // c'est le retour qui le finalise (`completeChannelConnection`).

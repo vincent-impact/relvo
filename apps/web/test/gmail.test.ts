@@ -154,14 +154,14 @@ describe("le consentement", () => {
   });
 
   it("la page de retour dit le résultat, d'où qu'on soit parti", () => {
-    expect(pageDeRetour("canaux", { connected: true })).toBe(
-      "/canaux?connected=1",
+    expect(pageDeRetour("activites", { connected: true })).toBe(
+      "/activites?connected=1",
     );
     expect(pageDeRetour("relvo", { connected: true })).toBe(
       "/relvo?from=%2F&connected=1",
     );
-    expect(pageDeRetour("canaux", { erreur: "perimetres" })).toBe(
-      "/canaux?erreur=perimetres",
+    expect(pageDeRetour("activites", { erreur: "perimetres" })).toBe(
+      "/activites?erreur=perimetres",
     );
   });
 
@@ -169,7 +169,7 @@ describe("le consentement", () => {
     const id = "8303cca8-4eea-40ba-b8ac-db9def1efed5";
     const retour = retourVersLActivite(id);
     expect(activiteDuRetour(retour)).toBe(id);
-    expect(activiteDuRetour("canaux")).toBeNull();
+    expect(activiteDuRetour("activites")).toBeNull();
     expect(pageDeRetour(retour, { connected: true })).toBe(
       `/activites/${id}?connected=1`,
     );

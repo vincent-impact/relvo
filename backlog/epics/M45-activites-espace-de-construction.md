@@ -23,7 +23,7 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.2  | **Une activité sans messagerie** : « À relier », sans blocage | `A-Arbre-Relier`, `A-Fiche-Relier` | 🟡 sur la branche [proposé, construit tel quel] — l'étiquette ambre « À relier » sur la bande de l'arbre, la carte « Aucune messagerie » et son bouton en tête de l'onglet Messageries ; les deux autres onglets restent ouverts (`sansMessagerie`) |
 | M45.3  | **La fiche d'une activité**, trois onglets : Messageries · Dossiers · Instructions | `A-Fiche-Messageries`, `A-Fiche-Dossiers`, `A-Fiche-Instructions` | 🟡 sur la branche — la fiche `/activites/[id]`, sa lecture (`ouvrirLActivite`), ses trois onglets ; « Relier une boîte e-mail » part chez Google et la boîte sert l'activité. Voir « Écarts de construction » |
 | M45.4  | **Une boîte** : son état, « Elle sert à » et ses interrupteurs par activité, « Retirer cette boîte » (efface ses messages, ne se défait pas). Une boîte partagée le dit dans la liste | `A-Boite`, `A-Boite-Changer`, `A-Boite-Retirer` | 🟡 sur la branche — la feuille d'une boîte (`activites/feuille-de-boite.tsx`) : état, « Elle sert à · Modifier », un interrupteur par activité (`servirLesActivitesAction`), le retrait confirmé. La règle « ne déplace pas ce qui est déjà rangé » est posée dans `04` |
-| M45.5  | **Une boîte à reconnecter** : le dit dans la liste et dans Paramètres ; « Reconnecter avec Google » | `A-Boite-Alerte`, `A-Boite-Reconnecter` | 🟡 sur la branche — la ligne « À reconnecter · plus rien depuis … », la feuille et son bouton (`reconnecterUneBoiteAction`, retour à la fiche) ; Paramètres le dit déjà (M44.1), sur la ligne Messageries tant que la page Canaux existe. Une boîte de l'agrégateur dit « Reconnecter », sans nommer Google |
+| M45.5  | **Une boîte à reconnecter** : le dit dans la liste et dans Paramètres ; « Reconnecter avec Google » | `A-Boite-Alerte`, `A-Boite-Reconnecter` | 🟡 sur la branche — la ligne « À reconnecter · plus rien depuis … », la feuille et son bouton (`reconnecterUneBoiteAction`, retour à la fiche) ; Paramètres le dit sur la ligne Activités (M44.1), et la bande de l'activité porte « À reconnecter » dans l'arborescence. Une boîte de l'agrégateur dit « Reconnecter », sans nommer Google |
 | M45.6  | **WhatsApp** : un interrupteur par activité | `A-WhatsApp` | 🟡 sur la branche — l'interrupteur sur sa ligne, sa feuille (`activites/feuille-whatsapp.tsx`) : état, un interrupteur par activité qui agit tout de suite (`brancherWhatsAppAction`), « Retirer WhatsApp ». Sans WhatsApp relié, « Relier WhatsApp » garde le geste d'aujourd'hui, depuis la fiche (M46.7 le reprendra) |
 | M45.7  | **Créer un dossier** (son activité, son icône), **le changer d'activité** par une feuille ou en le glissant | `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser` | 🟡 sur la branche — « Ajouter un dossier » et la feuille « Nouveau dossier », la poignée et la feuille « Changer d'activité », le glisser dans l'arbre (`activites/dossiers.tsx`, `arbre.tsx`) ; le bandeau annule. Sur la fiche, la ligne maintenue ouvre la feuille |
 | M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | 🟡 sur la branche — le menu de la fiche (`activites/menu-d-activite.tsx`) : Renommer, Supprimer l'activité ; la feuille dit ce qu'elle porte, demande où cela va, et l'on revient à l'arborescence. Changer la couleur ou le métier d'une activité n'a pas de planche : voir « Écarts de construction » |
@@ -63,3 +63,14 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   les fiches — et **Supprimer l'activité**. **Changer sa couleur ou son métier** n'a pas de
   planche et n'est pas construit : le domaine sait le faire (`updateActivity`), l'échange avec
   Relvo aussi. À trancher avec le dirigeant.
+- **La page Canaux est partie** (M44.9) : `/canaux` mène à Activités, la ligne Messageries a
+  quitté Paramètres, et la ligne Activités porte le compte de la planche `M-Menu` et l'alerte
+  de `M-Menu-Alerte`. Trois choses que les planches ne dessinent pas :
+  - **la bande d'une activité porte « À reconnecter »** quand une de ses messageries ne se lit
+    plus — sans elle, l'alerte de Paramètres mène à une arborescence qui ne dit pas où aller ;
+  - **le bouton de migration d'une boîte de l'agrégateur** n'a plus d'écran : il reste la
+    question que Relvo pose dans l'échange (M45.10 [ouvert]) ;
+  - **les listes vides qui disaient « Relier une boîte »** (Sujets, Conversations, Contacts)
+    mènent à la page Activités, où l'activité à relier le dit.
+  Un canal resté sans compte (`PITFALLS.md` #70) ne se montre plus : le geste qui relie le
+  reprend.

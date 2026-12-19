@@ -6,28 +6,23 @@ import {
   deleteChannel,
   err,
   isDomainError,
-  isNeverConnected,
   ok,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { revalidateTenantData } from "@/server/cached";
 import { domainAction } from "@/lib/action-result";
-import { connectEmailChannelAction } from "@/server/actions/email";
 import { fournisseurDe } from "@/server/courrier";
 import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
 import { gmailConfigure } from "@/server/gmail/oauth";
-import {
-  createReconnectHostedAuthLink,
-  createWhatsAppHostedAuthLink,
-} from "@/server/unipile";
+import { createReconnectHostedAuthLink } from "@/server/unipile";
 import { urlsDeConnexion } from "@/server/unipile/retour";
 import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
 
-// Server Actions Channels (M3.6) — onglet Paramètres → Canaux (M5/M6).
+// Server Actions Channels (M3.6) — les messageries d'un compte, depuis la fiche
+// d'une activité (M45) et depuis l'échange avec Relvo.
 
 function revalidateChannels() {
-  revalidatePath("/canaux");
   revalidatePath("/activites", "layout");
   // Les états vides lisent le nombre de boîtes depuis le cache tenant (M19.9).
   revalidateTenantData();
@@ -71,9 +66,9 @@ export async function deleteChannelAction(id: string) {
 export async function reconnectChannelAction(
   channelId: string,
   /** D'où l'on part, et où le fournisseur ramène : la fiche d'une activité (M45.5). */
-  depuis: RetourConnexion = "canaux",
+  depuis: RetourConnexion = "activites",
 ): Promise<ActionResult<{ url: string }>> {
-  const retour: RetourConnexion = estUnRetour(depuis) ? depuis : "canaux";
+  const retour: RetourConnexion = estUnRetour(depuis) ? depuis : "activites";
   const found = await domainAction(async (db) => {
     const channel = await db.channel.findFirst({
       where: { id: channelId },
@@ -123,66 +118,16 @@ export async function reconnectChannelAction(
 }
 
 /**
- * REPREND la connexion d'un canal JAMAIS CONNECTÉ (PITFALLS #70) : l'utilisateur
- * est revenu en arrière de la page du fournisseur, le canal est resté « en
- * attente » sans compte externe. On rouvre la page du fournisseur sur le MÊME
- * canal : WhatsApp chez l'agrégateur, une boîte e-mail par le consentement
- * Google — l'e-mail, c'est Gmail (M24), même pour un canal préparé avant ;
- * `prepareChannelConnection` reprend l'orphelin sous ce fournisseur. Rien
- * n'est supprimé, rien n'est créé ; le retour finalise comme pour une première
- * connexion.
- */
-export async function reprendreConnexionAction(
-  channelId: string,
-): Promise<ActionResult<{ url: string }>> {
-  const found = await domainAction(async (db) => {
-    const channel = await db.channel.findFirst({
-      where: { id: channelId },
-      include: { config: true },
-    });
-    if (!channel) throw new DomainError("NOT_FOUND", "Messagerie introuvable.");
-    if (!isNeverConnected(channel)) {
-      throw new DomainError(
-        "INVALID_STATE",
-        "Cette messagerie est déjà reliée — utilisez « Reconnecter ».",
-      );
-    }
-    return { type: channel.type };
-  });
-  if (!found.ok) return found;
-  if (found.data.type === "email") return connectEmailChannelAction("canaux");
-
-  try {
-    const url = await createWhatsAppHostedAuthLink({
-      channelId,
-      ...urlsDeConnexion("canaux"),
-    });
-    if (!url) {
-      return err(
-        "INVALID_STATE",
-        "Intégration non configurée (UNIPILE_DSN / UNIPILE_API_KEY).",
-      );
-    }
-    revalidateChannels();
-    return ok({ url });
-  } catch (error) {
-    if (isDomainError(error)) return err(error.code, error.message);
-    return err("INVALID_STATE", "La messagerie n'a pas pu être reliée.");
-  }
-}
-
-/**
  * DÉMARRE LA MIGRATION d'une boîte de l'agrégateur vers le relais Gmail
  * (M24.9) : le consentement Google rouvert sur l'adresse de ce canal — le
  * retour exige cette adresse et, voyant un canal de l'agrégateur, le bascule
  * (`migrateChannelToGmail`) au lieu d'en finaliser un nouveau. Rien ne change
  * tant que le dirigeant n'est pas revenu de Google : sa boîte continue par
- * l'agrégateur. Depuis la page des canaux ou depuis la question de Relvo dans
- * l'échange.
+ * l'agrégateur. Depuis la question de Relvo dans l'échange.
  */
 export async function migrerBoiteAction(
   channelId: string,
-  retour: RetourConnexion = "canaux",
+  retour: RetourConnexion = "activites",
 ): Promise<ActionResult<{ url: string }>> {
   if (!gmailConfigure()) {
     return err(

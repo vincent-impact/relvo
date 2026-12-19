@@ -10,7 +10,6 @@ import {
   type ChiffresDeParametres,
   direDesActivites,
   direDesContacts,
-  direDesMessageries,
   ENTREE_BACKOFFICE,
   ENTREES_PARAMETRES,
   entreesParametres,
@@ -38,7 +37,6 @@ describe("Paramètres — ce que la page ouvre", () => {
   it("porte tout ce que portait le menu, une ligne par page", () => {
     expect(ENTREES_PARAMETRES.map((e) => [e.label, e.href])).toEqual([
       ["Activités", "/activites"],
-      ["Messageries", "/canaux"],
       ["Contacts", "/contacts"],
       ["Assistant", "/assistant"],
     ]);
@@ -125,14 +123,6 @@ describe("Paramètres — la page", () => {
     expect(lire("src/components/parametres/ligne.tsx")).toContain(
       "transitionTypes={[ECRAN_POUSSE]}",
     );
-    // La page pas encore reconstruite garde son ciel : les messageries
-    // passent dans chaque activité avec M45.
-    for (const fichier of ["canaux"]) {
-      expect(
-        lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
-        fichier,
-      ).toMatch(/<RelvoHeader\s+back="\/parametres"/);
-    }
     // Les pages reconstruites : l'en-tête d'un écran poussé, sans ciel.
     for (const fichier of ["assistant", "profil", "contacts"]) {
       expect(
@@ -200,25 +190,46 @@ describe("Paramètres — ce que la page compte", () => {
   const dire = (c: ChiffresDeParametres, href: string) =>
     lignesDeParametres(false, c).find((l) => l.href === href)!;
 
-  it("dit les activités, le mot accordé (M45.1)", () => {
-    expect(direDesActivites(chiffres())).toBe("3 activités");
-    expect(direDesActivites(chiffres({ activites: 1 }))).toBe("1 activité");
-    expect(direDesActivites(chiffres({ activites: 0 }))).toBeNull();
-    expect(dire(chiffres(), "/activites").dire).toBe("3 activités");
-    expect(dire(chiffres({ activites: 0 }), "/activites").dire).toBe(
+  it("dit les activités et leurs messageries, le mot accordé (planche `M-Menu`)", () => {
+    expect(direDesActivites(chiffres())).toBe(
+      "3 activités · 6 boîtes e-mail · WhatsApp",
+    );
+    expect(
+      direDesActivites(
+        chiffres({ activites: 1, boitesEmail: 1, whatsapp: false }),
+      ),
+    ).toBe("1 activité · 1 boîte e-mail");
+    expect(direDesActivites(chiffres({ boitesEmail: 0 }))).toBe(
+      "3 activités · WhatsApp",
+    );
+    expect(
+      direDesActivites(chiffres({ boitesEmail: 0, whatsapp: false })),
+    ).toBe("3 activités");
+    const neuf = chiffres({ activites: 0, boitesEmail: 0, whatsapp: false });
+    expect(direDesActivites(neuf)).toBeNull();
+    expect(dire(chiffres(), "/activites").dire).toBe(
+      "3 activités · 6 boîtes e-mail · WhatsApp",
+    );
+    expect(dire(neuf, "/activites").dire).toBe(
       "Vos activités, leurs dossiers, leurs messageries",
     );
   });
 
-  it("dit les boîtes reliées, le mot accordé", () => {
-    expect(direDesMessageries(chiffres())).toBe("6 boîtes e-mail · WhatsApp");
-    expect(
-      direDesMessageries(chiffres({ boitesEmail: 1, whatsapp: false })),
-    ).toBe("1 boîte e-mail");
-    expect(direDesMessageries(chiffres({ boitesEmail: 0 }))).toBe("WhatsApp");
-    expect(
-      direDesMessageries(chiffres({ boitesEmail: 0, whatsapp: false })),
-    ).toBeNull();
+  it("n'a plus de ligne Messageries : elles vivent dans chaque activité, et l'adresse y mène (M44.9, M45)", () => {
+    expect(ENTREES_PARAMETRES.map((e) => e.label)).not.toContain("Messageries");
+    expect(existsSync(join(ROOT, "src/app/(shell)/(app)/canaux"))).toBe(false);
+    expect(existsSync(join(ROOT, "src/components/settings"))).toBe(false);
+    const config = lire("next.config.ts");
+    expect(config).toMatch(
+      /source: "\/canaux", destination: "\/activites", permanent: true/,
+    );
+    expect(config).toContain('["canaux", "/activites"]');
+    // Plus rien dans l'application ne mène à l'ancienne adresse.
+    for (const fichier of fichiers(join(ROOT, "src"))) {
+      expect(readFileSync(fichier, "utf8"), fichier).not.toMatch(
+        /["`]\/canaux/,
+      );
+    }
   });
 
   it("dit l'annuaire, le mot accordé", () => {
@@ -232,8 +243,8 @@ describe("Paramètres — ce que la page compte", () => {
 
   it("pose les comptes sous leur ligne, et laisse sa phrase à qui n'a rien à compter", () => {
     const c = chiffres();
-    expect(dire(c, "/canaux")).toMatchObject({
-      dire: "6 boîtes e-mail · WhatsApp",
+    expect(dire(c, "/activites")).toMatchObject({
+      dire: "3 activités · 6 boîtes e-mail · WhatsApp",
       alerte: false,
     });
     expect(dire(c, "/contacts")).toMatchObject({
@@ -249,11 +260,10 @@ describe("Paramètres — ce que la page compte", () => {
       contacts: 0,
       groupes: 0,
     });
-    expect(dire(neuf, "/canaux").dire).toBe("Vos boîtes e-mail et WhatsApp");
     expect(dire(neuf, "/contacts").dire).toBe("Votre annuaire et vos groupes");
   });
 
-  it("une boîte à reconnecter passe devant : la ligne des messageries le dit, elle seule", () => {
+  it("une boîte à reconnecter passe devant : la ligne des activités le dit, elle seule (planche `M-Menu-Alerte`)", () => {
     expect(alerteDesMessageries(0)).toBeNull();
     expect(alerteDesMessageries(1)).toBe("1 boîte à reconnecter");
     expect(alerteDesMessageries(2)).toBe("2 boîtes à reconnecter");
@@ -262,7 +272,7 @@ describe("Paramètres — ce que la page compte", () => {
       chiffres({ boitesAReconnecter: 1 }),
     );
     expect(lignes.filter((l) => l.alerte).map((l) => [l.href, l.dire])).toEqual(
-      [["/canaux", "1 boîte à reconnecter"]],
+      [["/activites", "1 boîte à reconnecter"]],
     );
     // Le Backoffice reste en dernier, et ne compte rien.
     expect(lignes.at(-1)).toMatchObject({ href: "/admin", alerte: false });
@@ -272,15 +282,15 @@ describe("Paramètres — ce que la page compte", () => {
     const rendre = (alerte: boolean) =>
       renderToStaticMarkup(
         createElement(LigneDeReglages, {
-          href: "/canaux",
+          href: "/activites",
           icone: null,
-          label: "Messageries",
+          label: "Activités",
           dire: "1 boîte à reconnecter",
           alerte,
         }),
       );
     const html = rendre(true);
-    expect(html).toContain('href="/canaux"');
+    expect(html).toContain('href="/activites"');
     expect(html).toContain("1 boîte à reconnecter");
     expect(html).toContain("text-attente-texte");
     expect(html.match(/<svg/g)).toHaveLength(2); // l'alerte, puis le chevron

@@ -199,7 +199,7 @@ async function handleAccountStatus(evt: UnipileAccountStatusWebhook) {
 
   // Unipile ne type pas fortement ce payload : le libellé d'état peut arriver
   // sous `status` ou `message`. La traduction est la table partagée avec la
-  // page Canaux (`statutDepuisUnipile`) ; un libellé inconnu ne change RIEN —
+  // fiche d'une activité (`statutDepuisUnipile`) ; un libellé inconnu ne change RIEN —
   // un statut deviné est pire qu'un statut inchangé (PITFALLS #53).
   const status = statutDepuisUnipile(evt.status ?? evt.message);
   if (!status) {

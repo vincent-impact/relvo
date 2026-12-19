@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { arbreDesActivites } from "@relvo/db";
 import { ArbreDesActivites } from "@/components/activites/arbre";
 import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Screen } from "@/components/layout/screen";
+import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { AUCUNE_ACTIVITE } from "@/lib/construction";
 import { PARAMETRES } from "@/lib/parametres";
 import { getTenantDb } from "@/server/auth-context";
+import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 
 export const metadata: Metadata = { title: "Activités" };
 
@@ -15,8 +18,15 @@ export const metadata: Metadata = { title: "Activités" };
 // depuis Paramètres : l'arborescence activités › dossiers. Sujets est l'endroit
 // où l'on travaille ; ici on construit et on relie. La lecture vient du
 // domaine (`arbreDesActivites`), les phrases de `lib/construction.ts`.
+// `?erreur=` : une connexion de boîte revenue en échec sans qu'on sache de
+// quelle fiche elle était partie — le motif se dit ici, une fois.
 
-export default async function ActivitesPage() {
+export default async function ActivitesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ erreur?: string }>;
+}) {
+  const { erreur } = await searchParams;
   const db = await getTenantDb();
   const activites = await arbreDesActivites(db);
   return (
@@ -39,6 +49,11 @@ export default async function ActivitesPage() {
           <ArbreDesActivites activites={activites} />
         )}
       </div>
+      <Suspense fallback={null}>
+        <ErreurDeConnexion
+          message={estUnMotifDeRetour(erreur) ? MOTIFS_DE_RETOUR[erreur] : null}
+        />
+      </Suspense>
     </Screen>
   );
 }

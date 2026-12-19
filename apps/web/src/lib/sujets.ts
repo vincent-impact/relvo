@@ -3,6 +3,7 @@
 // cours · Terminés · Corbeille. Chaque case compte CE QUE SA LISTE MONTRE —
 // des totaux, qui suivent ce qui restreint la liste.
 
+import { ACTIVITES } from "@/lib/activites";
 import type { EtatDeSujet } from "@/lib/sujet-ligne";
 
 export type CaseDeSujets = "encours" | "termines" | "corbeille";
@@ -378,7 +379,7 @@ export function listeVide(
       titre: "Aucun sujet en cours.",
       detail:
         "Relvo en ouvre un dès qu'un message le demande : reliez une boîte.",
-      lien: { href: "/canaux", mot: "Relier une boîte" },
+      lien: { href: ACTIVITES, mot: "Relier une boîte" },
     };
   }
   return {

@@ -41,7 +41,6 @@ export const DOCK_DROITE: PlaceDuDock[] = [
       "/profil",
       "/assistant",
       "/activites",
-      "/canaux",
       "/contacts",
     ),
   },

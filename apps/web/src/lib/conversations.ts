@@ -4,6 +4,7 @@ import type {
   PresenceDeSujet,
   TriageNature,
 } from "@relvo/db";
+import { ACTIVITES } from "@/lib/activites";
 import { NATURE_LABELS, SUJETS_NOMMES } from "@/lib/conversation-row";
 
 // CE QU'ON REGARDE SUR LA PAGE CONVERSATIONS — l'adresse le porte (`?filtre=`,
@@ -337,7 +338,7 @@ export function listeVide(
       genre: "tout",
       titre: "Aucune conversation.",
       detail: "Elles arrivent avec votre courrier : reliez une boîte.",
-      lien: { href: "/canaux", mot: "Relier une boîte" },
+      lien: { href: ACTIVITES, mot: "Relier une boîte" },
     };
   }
   return {

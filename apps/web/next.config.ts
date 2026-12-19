@@ -121,11 +121,14 @@ const nextConfig: NextConfig = {
         destination: "/contacts",
         permanent: true,
       },
+      // Les messageries vivent dans chaque activité (M45) : la page Canaux
+      // n'existe plus, son adresse mène à l'espace de construction.
+      { source: "/canaux", destination: "/activites", permanent: true },
       // Les Réglages à onglets ont éclaté en pages (M18) ; les liens profonds
       // `?tab=` retombent sur la bonne. `/parametres` seul est la page du dock.
       ...(
         [
-          ["canaux", "/canaux"],
+          ["canaux", "/activites"],
           ["preferences", "/assistant"],
           ["usage", "/assistant"],
         ] as const

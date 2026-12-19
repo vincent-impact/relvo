@@ -70,7 +70,7 @@ async function appel<T>(
         ? "Google refuse l'accès à cette boîte : reconnectez-la depuis la page Messageries."
         : "Google n'a pas répondu. Réessayez dans un instant.",
       // `channelUnhealthy` : le domaine bascule le canal « en erreur » et la
-      // page Canaux montre « Reconnecter » (comme chez l'agrégateur).
+      // fiche d'une activité montre « Reconnecter » (comme chez l'agrégateur).
       {
         details: {
           google: res.status,

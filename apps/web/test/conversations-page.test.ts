@@ -331,7 +331,7 @@ describe("ce qu'une liste vide dit (M41.7)", () => {
       genre: "tout",
       titre: "Aucune conversation.",
       detail: "Elles arrivent avec votre courrier : reliez une boîte.",
-      lien: { href: "/canaux", mot: "Relier une boîte" },
+      lien: { href: "/activites", mot: "Relier une boîte" },
     });
   });
 });

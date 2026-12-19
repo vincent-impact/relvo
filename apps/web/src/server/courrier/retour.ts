@@ -1,9 +1,11 @@
+import { ACTIVITES } from "@/lib/activites";
 import { ficheDeLActivite } from "@/lib/construction";
 
 // La PAGE DE RETOUR d'une connexion de boîte (M5, M13.2, M24.2) : d'où
-// l'utilisateur est parti vers le fournisseur — la page des canaux, la fiche
-// d'une activité (M45.3 : la boîte qu'on y relie la sert), ou l'échange avec
-// Relvo quand c'est la prise en main qui demande la boîte (05 §11.11) — et ce
+// l'utilisateur est parti vers le fournisseur — la fiche d'une activité
+// (M45.3 : la boîte qu'on y relie la sert), ou l'échange avec Relvo quand
+// c'est la prise en main qui demande la boîte (05 §11.11) ; la page Activités
+// quand on ne sait plus d'où il venait — et ce
 // qu'on lui dit en revenant : `connected=1` (la page se
 // rafraîchit jusqu'à voir la lecture), ou `erreur=<motif>` (la page le dit).
 // Le même vocabulaire pour l'agrégateur et pour le relais Gmail.
@@ -11,12 +13,12 @@ import { ficheDeLActivite } from "@/lib/construction";
 const DEPUIS_UNE_ACTIVITE = "activite:";
 
 export type RetourConnexion =
-  | "canaux"
+  | "activites"
   | "relvo"
   | `${typeof DEPUIS_UNE_ACTIVITE}${string}`;
 
 const RETOURS = {
-  canaux: "/canaux",
+  activites: ACTIVITES,
   relvo: "/relvo?from=%2F",
 } as const;
 
@@ -36,7 +38,7 @@ export function activiteDuRetour(retour: RetourConnexion): string | null {
 
 /** Une page de retour que l'on connaît — ce qui arrive du navigateur se vérifie. */
 export function estUnRetour(v: unknown): v is RetourConnexion {
-  if (v === "canaux" || v === "relvo") return true;
+  if (v === "activites" || v === "relvo") return true;
   return (
     typeof v === "string" &&
     v.startsWith(DEPUIS_UNE_ACTIVITE) &&

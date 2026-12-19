@@ -59,7 +59,6 @@ describe("le dock — ses cinq places", () => {
     for (const c of [
       "/parametres",
       "/profil",
-      "/canaux",
       "/activites",
       "/activites/abc",
       "/contacts/abc",

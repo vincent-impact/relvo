@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { ouvrirLActivite } from "@relvo/db";
 import { FicheDActivite } from "@/components/activites/fiche";
 import { Screen } from "@/components/layout/screen";
-import { ErreurDeConnexion } from "@/components/settings/erreur-de-connexion";
+import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
+import { PollRefresh } from "@/components/shared/poll-refresh";
 import { ongletDemande } from "@/lib/construction";
 import { getTenantDb } from "@/server/auth-context";
-import { avecLeurEtat } from "@/server/boites";
+import {
+  avecLeurEtat,
+  messagerieEnRoute,
+  veillerSurLesLectures,
+} from "@/server/boites";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 
 export const metadata: Metadata = { title: "Activité" };
@@ -17,15 +23,22 @@ export const metadata: Metadata = { title: "Activité" };
 // ses dossiers, ses instructions. L'état d'une boîte est celui que son
 // fournisseur dit, pas le souvenir qu'on en a (`avecLeurEtat`, PITFALLS #53).
 // `?erreur=` : le motif d'une connexion revenue en échec, dit une fois.
+// `?connected=1` : le retour de la page du fournisseur — la fiche se
+// rafraîchit tant que ce qu'on vient de relier se met en route, puis tant
+// que Relvo lit le courrier d'une de ses boîtes.
 
 export default async function ActivitePage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ onglet?: string; erreur?: string }>;
+  searchParams: Promise<{
+    onglet?: string;
+    erreur?: string;
+    connected?: string;
+  }>;
 }) {
-  const [{ id }, { onglet, erreur }] = await Promise.all([
+  const [{ id }, { onglet, erreur, connected }] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -39,6 +52,13 @@ export default async function ActivitePage({
       ? avecLeurEtat(db, [fiche.whatsapp]).then((b) => b[0]!)
       : null,
   ]);
+
+  // Ce que la page des messageries faisait en passant : reprendre une lecture
+  // en panne, demander celle qui manque — après la réponse.
+  after(() => veillerSurLesLectures(db));
+  const seMetEnRoute =
+    boites.some((b) => b.enLecture) ||
+    (connected === "1" && (await messagerieEnRoute(db)));
 
   return (
     <Screen>
@@ -59,6 +79,7 @@ export default async function ActivitePage({
         maintenant={new Date()}
         contenu={fiche.contenu}
       />
+      {seMetEnRoute ? <PollRefresh /> : null}
       <Suspense fallback={null}>
         <ErreurDeConnexion
           message={estUnMotifDeRetour(erreur) ? MOTIFS_DE_RETOUR[erreur] : null}

@@ -39,7 +39,7 @@ import { urlsDeConnexion } from "@/server/unipile/retour";
  * pour une boîte e-mail.
  */
 export async function connectWhatsAppChannelAction(
-  retour: RetourConnexion = "canaux",
+  retour: RetourConnexion = "activites",
 ): Promise<ActionResult<{ url: string }>> {
   if (!estUnRetour(retour)) {
     return err("VALIDATION", "Page de retour inconnue.");
@@ -71,7 +71,6 @@ export async function connectWhatsAppChannelAction(
         "Intégration WhatsApp non configurée (UNIPILE_DSN / UNIPILE_API_KEY).",
       );
     }
-    revalidatePath("/canaux");
     revalidatePath("/activites", "layout");
     revalidateTenantData();
     return ok({ url });

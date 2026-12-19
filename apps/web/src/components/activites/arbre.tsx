@@ -33,12 +33,11 @@ import {
   consigneDuDossier,
   direDeLActivite,
   estDepliee,
+  etiquetteDeLActivite,
   ficheDeLActivite,
-  MOT_A_RELIER,
   motDeLaPoignee,
   motDuPli,
   NOUVEAU_DOSSIER,
-  sansMessagerie,
   sujetsDuDossier,
 } from "@/lib/construction";
 import { cn } from "@/lib/utils";
@@ -105,6 +104,7 @@ function BandeDActivite({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: a.id, disabled: !recoit });
   const Pli = depliee ? ChevronDown : ChevronRight;
+  const etiquette = etiquetteDeLActivite(a);
   return (
     <div
       ref={setNodeRef}
@@ -138,10 +138,11 @@ function BandeDActivite({
           })}
         </span>
       </Link>
-      {/* Sans boîte ni WhatsApp : elle le dit, sans rien bloquer (M45.2). */}
-      {sansMessagerie(a) ? (
+      {/* Sans boîte ni WhatsApp, ou une boîte à reconnecter : elle le dit,
+          sans rien bloquer (M45.2, M45.5). */}
+      {etiquette ? (
         <span className="flex h-6 flex-none items-center rounded-full bg-attente-fond px-[9px] text-[11.5px] font-extrabold text-attente-texte">
-          {MOT_A_RELIER}
+          {etiquette}
         </span>
       ) : null}
       <button

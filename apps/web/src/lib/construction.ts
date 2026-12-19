@@ -1,3 +1,4 @@
+import { ACTIVITES } from "@/lib/activites";
 import { quandLeDernierMessage } from "@/lib/contacts";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
@@ -8,7 +9,7 @@ import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 // (`components/activites/`) ne font que rendre.
 
 /** L'arborescence : une page ouverte depuis Paramètres. */
-export const ACTIVITES = "/activites";
+export { ACTIVITES };
 
 /** Les trois onglets de la fiche d'une activité, dans l'ordre. */
 export const ONGLETS_D_ACTIVITE = [
@@ -76,6 +77,18 @@ export function sansMessagerie(a: MessageriesDActivite): boolean {
 
 /** L'étiquette de la bande, dans l'arborescence. */
 export const MOT_A_RELIER = "À relier";
+
+/**
+ * L'étiquette ambre de la bande d'une activité, ou rien : une messagerie à
+ * reconnecter passe devant — c'est elle que la page Paramètres annonce, et
+ * la bande mène à la fiche où elle se reconnecte.
+ */
+export function etiquetteDeLActivite(
+  a: MessageriesDActivite & { aReconnecter: boolean },
+): string | null {
+  if (a.aReconnecter) return MOT_A_RECONNECTER;
+  return sansMessagerie(a) ? MOT_A_RELIER : null;
+}
 
 /** Ce que sa fiche en dit, à la place de la phrase de l'onglet. */
 export const SANS_MESSAGERIE = {

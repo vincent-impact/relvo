@@ -43,7 +43,7 @@ export async function GET(req: Request) {
   const etat = await reprendreEtat(url.searchParams.get("state"));
   const accountId = await getCurrentAccountId();
   if (!accountId) return redirigerVers("/connexion");
-  if (!etat) return retour("canaux", "perdu");
+  if (!etat) return retour("activites", "perdu");
 
   if (url.searchParams.get("error")) {
     // `access_denied` : l'utilisateur a refusé — ou fermé. Rien n'est écrit,
@@ -162,7 +162,6 @@ export async function GET(req: Request) {
     );
     return retour(etat.retour, "google");
   }
-  revalidatePath("/canaux");
   revalidatePath("/activites", "layout");
   revalidatePath("/relvo");
   expireTenantData();

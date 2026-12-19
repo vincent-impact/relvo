@@ -107,7 +107,7 @@ export const fournisseurGmail: FournisseurCourrier = {
   /**
    * L'état d'une boîte du relais, c'est son ABONNEMENT aux changements : s'il
    * tient, la boîte est connectée ; s'il manque ou expire, on le repose ici
-   * même — la page Canaux devient le second filet après le cron du matin — et
+   * même — la fiche d'une activité devient le second filet après le cron du matin — et
    * Google dit alors si l'accès vaut encore. Sans sujet Pub/Sub configuré, le
    * relais ne sait rien de plus que la base. Aucun appel à Google tant que
    * l'abonnement tient.

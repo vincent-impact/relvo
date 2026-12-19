@@ -1,9 +1,15 @@
 import {
   type ChannelConfigStatus,
   type TenantDb,
+  isNeverConnected,
   setChannelConfigStatus,
 } from "@relvo/db";
 import { fournisseurDe } from "@/server/courrier";
+import {
+  demanderLecturesManquantes,
+  relancerLignesEnPanne,
+} from "@/server/ia/pipeline/rattrapage";
+import { boiteEnMiseEnRoute } from "@/server/lecture-en-cours";
 
 // L'ÉTAT D'UNE BOÎTE, TEL QUE SON FOURNISSEUR LE DIT (M5.8, `PITFALLS.md` #53).
 // Le statut stocké n'est qu'un souvenir : une reconnexion abandonnée ou un
@@ -90,4 +96,51 @@ function avecDelai<T>(promise: Promise<T>): Promise<T | null> {
   return Promise.race([promise.catch(() => null), delai]).finally(() =>
     clearTimeout(timer),
   );
+}
+
+/** Après le retour du fournisseur, un canal encore sans compte est « en connexion » ce temps-là, pas « à relier ». */
+const RETOUR_FOURNISSEUR_MS = 2 * 60 * 1000;
+
+/**
+ * Une messagerie SE MET EN ROUTE : on revient de la page du fournisseur, et
+ * ce qu'on vient de relier n'est pas encore à l'écran — le webhook de
+ * connexion de l'agrégateur est en chemin (WhatsApp), ou la boîte attend sa
+ * première lecture. La fiche se rafraîchit jusqu'à la voir. Borné dans le
+ * temps : une connexion abandonnée ne fait pas tourner la page pour toujours.
+ */
+export async function messagerieEnRoute(
+  db: TenantDb,
+  maintenant: number = Date.now(),
+): Promise<boolean> {
+  const canaux = await db.channel.findMany({
+    select: {
+      type: true,
+      config: {
+        select: {
+          externalAccountId: true,
+          updatedAt: true,
+          connectionData: true,
+        },
+      },
+      catchups: { take: 1, select: { id: true } },
+    },
+  });
+  return canaux.some(
+    (c) =>
+      boiteEnMiseEnRoute(c, maintenant) ||
+      (isNeverConnected(c) &&
+        maintenant - c.config!.updatedAt.getTime() < RETOUR_FOURNISSEUR_MS),
+  );
+}
+
+/**
+ * LA VEILLE SUR LES LECTURES, depuis la fiche d'une activité — après la
+ * réponse (`after()`), jamais dans le rendu : une lecture du courrier dont
+ * plus aucune tranche ne s'occupe est relancée (M7.19), et une boîte du relais
+ * qui n'a jamais eu la sienne la demande (M24.4). Les deux gestes choisissent
+ * eux-mêmes ce qui en a besoin : sans rien à reprendre, ce sont deux lectures.
+ */
+export async function veillerSurLesLectures(db: TenantDb): Promise<void> {
+  await relancerLignesEnPanne(db);
+  await demanderLecturesManquantes(db);
 }

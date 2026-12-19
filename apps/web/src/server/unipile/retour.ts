@@ -8,7 +8,7 @@ import { type RetourConnexion, pageDeRetour } from "@/server/courrier/retour";
 
 export type { RetourConnexion };
 
-export function urlsDeConnexion(retour: RetourConnexion = "canaux") {
+export function urlsDeConnexion(retour: RetourConnexion = "activites") {
   const base = appBaseUrl();
   // Le callback notify_url ne porte pas le header custom d'Unipile → on le
   // sécurise par un token en query-string (même secret que les webhooks managés).

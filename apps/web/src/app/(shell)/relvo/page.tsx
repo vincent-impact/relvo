@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { ensureOnboardingQuestions } from "@relvo/db";
 import { Suspense } from "react";
 import { RelvoChatShell } from "@/components/relvo-chat/relvo-chat-shell";
-import { ErreurDeConnexion } from "@/components/settings/erreur-de-connexion";
+import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { getTenantDb, requireAccountId } from "@/server/auth-context";
 import { listerEchanges } from "@relvo/db";

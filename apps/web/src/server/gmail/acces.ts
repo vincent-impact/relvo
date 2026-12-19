@@ -9,7 +9,7 @@ import { rafraichirLAcces } from "./oauth";
 // LE JETON D'ACCÈS d'une boîte, valide (M24.3) : relu de ses données, rafraîchi
 // s'il expire dans la minute, le nouveau réécrit chiffré. Quand Google ne
 // reconnaît plus l'accès (`invalid_grant` : révoqué, mot de passe changé), le
-// canal passe « en erreur » par le domaine — la page Canaux montrera
+// canal passe « en erreur » par le domaine — la fiche d'une activité montrera
 // « Reconnecter » — et l'erreur remonte.
 
 const MARGE_MS = 60 * 1000;

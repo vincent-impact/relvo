@@ -10,7 +10,6 @@ import { ACTIVITES } from "@/lib/construction";
 
 export type IconeParametres =
   | "activites"
-  | "messageries"
   | "contacts"
   | "assistant"
   | "backoffice";
@@ -41,12 +40,6 @@ export const ENTREES_PARAMETRES: EntreeParametres[] = [
     label: "Activités",
     dire: "Vos activités, leurs dossiers, leurs messageries",
     icone: "activites",
-  },
-  {
-    href: "/canaux",
-    label: "Messageries",
-    dire: "Vos boîtes e-mail et WhatsApp",
-    icone: "messageries",
   },
   {
     href: "/contacts",
@@ -89,18 +82,16 @@ export type ChiffresDeParametres = {
 const compte = (n: number, un: string, plusieurs: string) =>
   `${n} ${n > 1 ? plusieurs : un}`;
 
-/** « 3 activités » — ou rien tant que le compte n'en a pas. */
+/**
+ * « 3 activités · 6 boîtes e-mail · WhatsApp » (planche `M-Menu`) : ce que la
+ * page Activités tient — les activités, et les messageries qui les relient.
+ * Rien tant que le compte n'a ni activité ni messagerie.
+ */
 export function direDesActivites(
-  c: Pick<ChiffresDeParametres, "activites">,
-): string | null {
-  return c.activites > 0 ? compte(c.activites, "activité", "activités") : null;
-}
-
-/** « 6 boîtes e-mail · WhatsApp » — ou rien tant qu'aucune boîte n'est reliée. */
-export function direDesMessageries(
-  c: Pick<ChiffresDeParametres, "boitesEmail" | "whatsapp">,
+  c: Pick<ChiffresDeParametres, "activites" | "boitesEmail" | "whatsapp">,
 ): string | null {
   const mots = [
+    c.activites > 0 ? compte(c.activites, "activité", "activités") : null,
     c.boitesEmail > 0
       ? compte(c.boitesEmail, "boîte e-mail", "boîtes e-mail")
       : null,
@@ -134,9 +125,10 @@ export type LigneDeParametres = EntreeParametres & {
 
 /**
  * Les lignes de la page, avec ce qu'elles COMPTENT : sous Activités, combien
- * le compte en a ; sous Messageries, les
- * boîtes reliées — ou, d'abord, celle qui est à reconnecter ; sous Contacts,
- * l'annuaire. Une ligne qui n'a rien à compter garde sa phrase.
+ * le compte en a et ses messageries — ou, d'abord, la boîte qui est à
+ * reconnecter (planche `M-Menu-Alerte`) : c'est dans une activité qu'elle se
+ * reconnecte ; sous Contacts, l'annuaire. Une ligne qui n'a rien à compter
+ * garde sa phrase.
  */
 export function lignesDeParametres(
   admin: boolean,
@@ -144,14 +136,13 @@ export function lignesDeParametres(
 ): LigneDeParametres[] {
   const alerte = alerteDesMessageries(chiffres.boitesAReconnecter);
   const comptes: Record<string, string | null> = {
-    [ACTIVITES]: direDesActivites(chiffres),
-    "/canaux": alerte ?? direDesMessageries(chiffres),
+    [ACTIVITES]: alerte ?? direDesActivites(chiffres),
     "/contacts": direDesContacts(chiffres),
   };
   return entreesParametres(admin).map((entree) => ({
     ...entree,
     dire: comptes[entree.href] ?? entree.dire,
-    alerte: entree.href === "/canaux" && alerte !== null,
+    alerte: entree.href === ACTIVITES && alerte !== null,
   }));
 }
 

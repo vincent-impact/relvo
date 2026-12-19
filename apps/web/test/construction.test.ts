@@ -21,6 +21,7 @@ import {
   direDeLaBoite,
   direDeWhatsApp,
   estDepliee,
+  etiquetteDeLActivite,
   etatDeLaBoite,
   etatDeWhatsApp,
   FEUILLE_DE_BOITE,
@@ -331,9 +332,25 @@ describe("une activité sans messagerie (M45.2)", () => {
       sansMessagerie({ boites: [{ courte: "perso@" }], whatsapp: false }),
     ).toBe(false);
     expect(MOT_A_RELIER).toBe("À relier");
+    const sans = { boites: [], whatsapp: false, aReconnecter: false };
+    expect(etiquetteDeLActivite(sans)).toBe("À relier");
+    expect(etiquetteDeLActivite({ ...sans, whatsapp: true })).toBeNull();
     const arbre = lire("src/components/activites/arbre.tsx");
-    expect(arbre).toMatch(/sansMessagerie\(a\) \? \(/);
+    expect(arbre).toMatch(/etiquetteDeLActivite\(a\)/);
     expect(arbre).toMatch(/bg-attente-fond[^"]*text-attente-texte/);
+  });
+
+  it("une messagerie à reconnecter passe devant : la bande mène de Paramètres à la fiche où elle se reconnecte", () => {
+    expect(
+      etiquetteDeLActivite({
+        boites: [{ courte: "perso@" }],
+        whatsapp: false,
+        aReconnecter: true,
+      }),
+    ).toBe("À reconnecter");
+    expect(
+      etiquetteDeLActivite({ boites: [], whatsapp: false, aReconnecter: true }),
+    ).toBe("À reconnecter");
   });
 
   it("sa fiche le dit dans la voix de Relvo, avec le geste qui y remédie — rien n'est bloqué", () => {
@@ -518,7 +535,7 @@ describe("une boîte à reconnecter (M45.5)", () => {
     );
     const action = lire("src/server/actions/channels.ts");
     // Ce qui arrive du navigateur se vérifie.
-    expect(action).toMatch(/estUnRetour\(depuis\) \? depuis : "canaux"/);
+    expect(action).toMatch(/estUnRetour\(depuis\) \? depuis : "activites"/);
     expect(action).toMatch(/urlsDeConnexion\(retour\)/);
   });
 });
@@ -825,6 +842,48 @@ describe("le menu d'une activité, sa suppression (M45.8)", () => {
     });
     expect(lire("src/server/actions/activites.ts")).toMatch(
       /deleteActivity\(db, \{ id, versActivityId \}\)/,
+    );
+  });
+});
+
+// La page Canaux est partie (M44.9) : ce qu'elle faisait en passant, la fiche
+// d'une activité le fait.
+describe("ce que la page des messageries faisait en passant", () => {
+  const page = lire("src/app/(shell)/(app)/activites/[id]/page.tsx");
+  const boites = lire("src/server/boites.ts");
+
+  it("reprend une lecture en panne et demande celle qui manque, après la réponse", () => {
+    expect(page).toMatch(/after\(\(\) => veillerSurLesLectures\(db\)\)/);
+    expect(boites).toMatch(/await relancerLignesEnPanne\(db\)/);
+    expect(boites).toMatch(/await demanderLecturesManquantes\(db\)/);
+  });
+
+  it("se rafraîchit au retour du fournisseur, et tant que Relvo lit une de ses boîtes", () => {
+    expect(page).toMatch(/boites\.some\(\(b\) => b\.enLecture\)/);
+    expect(page).toMatch(
+      /connected === "1" && \(await messagerieEnRoute\(db\)\)/,
+    );
+    expect(page).toMatch(/seMetEnRoute \? <PollRefresh \/> : null/);
+    // Borné : une connexion abandonnée ne fait pas tourner la page pour toujours.
+    expect(boites).toMatch(/RETOUR_FOURNISSEUR_MS = 2 \* 60 \* 1000/);
+    expect(boites).toMatch(/boiteEnMiseEnRoute\(c, maintenant\)/);
+  });
+
+  it("un retour dont on a perdu l'origine dit son motif sur la page Activités", () => {
+    expect(lire("src/app/api/gmail/retour/route.ts")).toMatch(
+      /if \(!etat\) return retour\("activites", "perdu"\)/,
+    );
+    expect(lire("src/app/(shell)/(app)/activites/page.tsx")).toMatch(
+      /<ErreurDeConnexion/,
+    );
+  });
+
+  it("un canal resté sans compte se reprend du geste qui relie : plus de bouton à part (PITFALLS #70)", () => {
+    expect(lire("src/server/actions/channels.ts")).not.toMatch(
+      /reprendreConnexionAction/,
+    );
+    expect(lire("src/server/actions/email.ts")).toMatch(
+      /prepareChannelConnection\(db, \{/,
     );
   });
 });

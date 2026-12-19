@@ -41,7 +41,7 @@ import {
 } from "@/server/actions/activites";
 
 // LES MESSAGERIES D'UNE ACTIVITÉ (M45.3, planche `A-Fiche-Messageries`) — ce
-// que faisait la page Canaux, depuis l'activité : une ligne de verre par boîte
+// qui relie une activité : une ligne de verre par boîte
 // e-mail qui la sert, puis WhatsApp — unique, donc montré sur chaque fiche —,
 // et « Relier une boîte e-mail » à la suite. Ce qui arrive par une boîte d'ici
 // est rangé dans cette activité ; une boîte partagée le dit (« sert aussi à… »).

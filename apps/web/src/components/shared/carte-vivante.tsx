@@ -10,8 +10,8 @@ import { RelvoBlock, RelvoSentence } from "@/components/shared/relvo-block";
 //
 // M19.9 lui donne son rendu et son mouvement — un chiffre qui change SE POSE
 // (`.arrive`, la durée d'accompagnement : c'est le seul mouvement qu'on a le
-// droit de voir), Relvo qui travaille RESPIRE (`.respire`). Deux consommateurs,
-// la page des canaux et l'échange ; sa logique (le rattrapage,
+// droit de voir), Relvo qui travaille RESPIRE (`.respire`). Elle vit dans
+// l'échange avec Relvo ; sa logique (le rattrapage,
 // `channel_catchups`) ne vit pas ici.
 
 export type CarteVivanteData = {

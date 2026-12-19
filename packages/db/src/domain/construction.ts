@@ -9,7 +9,12 @@ import type { TenantDb, Tx } from "../tenant";
 import { listActivities } from "./activities";
 import { listActivityTree } from "./activity-folders";
 import { contenuDeLActivite } from "./activity-suppression";
-import { boiteCourte, isNeverConnected, MAX_EMAIL_CHANNELS } from "./channels";
+import {
+  boiteCourte,
+  isNeverConnected,
+  MAX_EMAIL_CHANNELS,
+  messagerieAReconnecter,
+} from "./channels";
 import { numeroLisible } from "./conversation-fiche";
 import { listActivityInstructions } from "./knowledge";
 
@@ -53,6 +58,13 @@ export type ActiviteAConstruire = {
   boites: { id: string; courte: string }[];
   /** WhatsApp la sert. */
   whatsapp: boolean;
+  /**
+   * Une de ses messageries ne se lit plus — la règle de la page Paramètres
+   * (`messagerieAReconnecter`, `domain/channels.ts`) : les deux écrans disent la même
+   * chose. Une boîte qui ne sert aucune activité se montre sur chaque fiche :
+   * elle compte pour chacune.
+   */
+  aReconnecter: boolean;
   /** Ses dossiers, par nom, avec leurs sujets en cours. */
   dossiers: DossierAConstruire[];
 };
@@ -70,12 +82,13 @@ export async function arbreDesActivites(
         id: true,
         type: true,
         identifier: true,
-        config: { select: { externalAccountId: true } },
+        config: { select: { externalAccountId: true, status: true } },
         activities: { select: { activityId: true } },
       },
     }),
   ]);
   const reliees = canaux.filter((c) => !isNeverConnected(c));
+  const enPanne = reliees.filter(messagerieAReconnecter);
   return arbre.map((a) => {
     const siennes = reliees.filter((c) =>
       c.activities.some((l) => l.activityId === a.id),
@@ -89,6 +102,11 @@ export async function arbreDesActivites(
         .filter((c) => c.type === ChannelType.email)
         .map((c) => ({ id: c.id, courte: boiteCourte(c) })),
       whatsapp: siennes.some((c) => c.type === ChannelType.whatsapp),
+      aReconnecter: enPanne.some(
+        (c) =>
+          c.activities.length === 0 ||
+          c.activities.some((l) => l.activityId === a.id),
+      ),
       dossiers: a.dossiers.map((d) => ({
         id: d.id,
         name: d.name,

@@ -11,6 +11,9 @@
 // ⚠️ Une couleur d'activité est un aplat, un liseré, un point, une icône —
 // JAMAIS un texte : aucune ne tient 4,5:1 sur le fond (`01-tokens.md`).
 
+/** La page Activités — l'espace de construction (M45), ouvert depuis Paramètres. */
+export const ACTIVITES = "/activites";
+
 export const COULEURS_ACTIVITE_CSS = {
   teal: "var(--activite-sarcelle)",
   blue: "var(--activite-bleu)",

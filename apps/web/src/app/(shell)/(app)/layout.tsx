@@ -37,7 +37,7 @@ export default async function AppLayout({
   // le rattrapage), et un badge en retard est un badge faux.
   const db = tenantDb(account.id);
   // Relvo lit le courrier : le disque du dock RESPIRE, d'où qu'on soit — le
-  // travail se voit sans ouvrir la page des canaux. Un décompte indexé aussi.
+  // travail se voit sans ouvrir la fiche d'une activité. Un décompte indexé aussi.
   const [pendingQuestions, lecturesActives] = await Promise.all([
     countEchangesEnAttente(db),
     countActiveCatchups(db),

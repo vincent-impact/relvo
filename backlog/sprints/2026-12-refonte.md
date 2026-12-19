@@ -1195,3 +1195,17 @@ gestes de dossier et d'activité font maintenant relire tout le compte : chaque 
 porte son dossier et la couleur de son activité. Vérifié en local : une activité renommée, une
 activité d'essai supprimée — ses dossiers et sa boîte ont rejoint l'autre. Changer la couleur
 ou le métier n'a pas de planche : noté dans l'épique.
+
+### 2026-12-19 — M44.9 : la page Canaux se retire
+
+Les messageries vivent dans la fiche de chaque activité : la page Canaux et ses cinq boutons
+sont supprimés, `/canaux` et `/parametres?tab=canaux` mènent à Activités, la ligne Messageries
+quitte Paramètres. La ligne Activités dit « 3 activités · 6 boîtes e-mail · WhatsApp », et
+porte l'alerte d'une boîte à reconnecter ; la bande de l'activité concernée dit « À
+reconnecter » dans l'arborescence — la règle est écrite une fois dans le domaine
+(`messagerieAReconnecter`). Ce que la page faisait en passant est dans la fiche d'une
+activité : reprendre une lecture en panne, demander celle qui manque, se rafraîchir au retour
+du fournisseur et pendant la lecture (`server/boites.ts`). Un retour de connexion dont on a
+perdu l'origine dit son motif sur la page Activités. Le cliquet de l'ancien rendu descend de
+49 à 45. M35.5 et M44.9 n'attendent plus rien. Vérifié en local : Paramètres en alerte, la
+bande, les redirections, le motif d'un retour perdu.

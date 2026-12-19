@@ -451,7 +451,7 @@ export function trouverLigne(catchupId: string): Promise<Ligne | null> {
 /**
  * Les LECTURES MANQUANTES : une boîte du relais Gmail reliée avant que le
  * relais sache lire (M24.4) n'a jamais eu sa lecture — elle se demande ici,
- * une fois, depuis la page des canaux, après la réponse. Une boîte de
+ * une fois, depuis la fiche d'une activité, après la réponse. Une boîte de
  * l'agrégateur a toujours la sienne, demandée par son webhook de connexion.
  * ⚠️ Une boîte PASSÉE au relais depuis l'agrégateur (M24.9) n'en manque pas :
  * elle a déjà ses messages, et les identifiants du relais ne sont pas ceux de
