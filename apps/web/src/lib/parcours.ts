@@ -1,0 +1,165 @@
+// LES PARCOURS (M46, 05 §11.11) — ce par quoi Relvo explique, demande et
+// annonce : une suite d'écrans plein écran, sans dock, une idée par écran, une
+// seule action en bas. Ici, ce qui se décide sans écran : la liste des
+// parcours, où l'on y reprend, ce que dit sa barre, lequel Relvo ouvre de
+// lui-même, lequel suit. Pur — un test le tient (`parcours.test.ts`).
+//
+// ÉCRIRE UN NOUVEAU PARCOURS (M46.10) : une entrée dans `PARCOURS`, ses écrans
+// dans `components/parcours/`, et son nom dans la table de la route
+// (`app/(shell)/parcours/[cle]`). Le moteur — l'état par compte, la reprise,
+// le cadre d'un écran — ne se touche pas. Une mise à jour porte `depuis` :
+// Relvo l'ouvre une fois aux comptes qui existaient ce jour-là.
+
+export type IconeDeParcours =
+  | "decouvrir"
+  | "activite"
+  | "boite"
+  | "whatsapp"
+  | "installer"
+  | "nouveaute";
+
+export type Parcours = {
+  /** Son nom dans l'adresse et dans l'état du compte. Ne change jamais. */
+  cle: string;
+  nom: string;
+  icone: IconeDeParcours;
+  /** Ses écrans, ceux que compte la barre d'avancement. */
+  ecrans: number;
+  /** Ce que sa ligne en dit : « 6 écrans », « 5 étapes ». */
+  taille: string;
+  /**
+   * Une MISE À JOUR : le jour où elle est annoncée (AAAA-MM-JJ). Relvo l'ouvre
+   * une fois aux comptes créés avant ; un compte né après n'a rien à apprendre
+   * d'elle. Absent : un parcours de la chaîne, qu'on ouvre soi-même.
+   */
+  depuis?: string;
+};
+
+/** Ce que le compte a gardé d'un parcours (`EtatDeParcours` du domaine). */
+export type EtatDeParcours = {
+  cle: string;
+  etape: number;
+  brouillon?: unknown;
+  proposeLe: Date | null;
+  faitLe: Date | null;
+};
+
+/** Tous les parcours, dans l'ordre où la page Parcours les liste. */
+export const PARCOURS: readonly Parcours[] = [];
+
+/** La page Paramètres › Parcours. */
+export const LES_PARCOURS = "/parcours";
+
+/** Un parcours par sa clé, ou null. */
+export function parcoursDe(
+  cle: string,
+  registre: readonly Parcours[] = PARCOURS,
+): Parcours | null {
+  return registre.find((p) => p.cle === cle) ?? null;
+}
+
+/**
+ * L'adresse d'un parcours. `retour` dit où ramène la croix — la page d'où on
+ * l'a ouvert ; sans lui, l'accueil.
+ */
+export function adresseDuParcours(cle: string, retour?: string): string {
+  const base = `${LES_PARCOURS}/${cle}`;
+  return retour ? `${base}?retour=${encodeURIComponent(retour)}` : base;
+}
+
+/**
+ * Où ramène un parcours qu'on quitte : un chemin de l'application, jamais une
+ * adresse venue d'ailleurs — et jamais un parcours, qui bouclerait.
+ */
+export function retourSur(retour: string | null | undefined): string {
+  if (!retour || !retour.startsWith("/") || retour.startsWith("//")) return "/";
+  if (retour.includes("\\")) return "/";
+  if (retour === LES_PARCOURS) return retour;
+  return retour.startsWith(`${LES_PARCOURS}/`) ? "/" : retour;
+}
+
+/**
+ * L'écran où le parcours s'ouvre : là où on l'a quitté. Un écran qui n'existe
+ * plus — le parcours a raccourci depuis — ramène au premier.
+ */
+export function ecranDeDepart(
+  parcours: Pick<Parcours, "ecrans">,
+  etat: Pick<EtatDeParcours, "etape"> | null,
+): number {
+  const e = etat?.etape ?? 0;
+  return Number.isInteger(e) && e > 0 && e < parcours.ecrans ? e : 0;
+}
+
+/** La barre d'avancement : un trait par écran, pleins jusqu'à celui qu'on regarde. */
+export function barreDAvancement(
+  ecrans: number,
+  courant: number,
+): { pleins: boolean[]; dire: string } {
+  const ici = Math.min(Math.max(courant, 0), Math.max(ecrans - 1, 0));
+  return {
+    pleins: Array.from({ length: ecrans }, (_, i) => i <= ici),
+    dire: `Étape ${ici + 1} sur ${ecrans}`,
+  };
+}
+
+/** Le nom d'un parcours en tête de ses écrans : « Parcours · Découvrir Relvo ». */
+export function enTeteDuParcours(parcours: Pick<Parcours, "nom">): string {
+  return `Parcours · ${parcours.nom}`;
+}
+
+const faits = (etats: readonly EtatDeParcours[]) =>
+  new Set(etats.filter((e) => e.faitLe).map((e) => e.cle));
+
+/**
+ * LE PARCOURS QUE RELVO OUVRE DE LUI-MÊME, ou null. Un seul à la fois, et
+ * chacun une seule fois par compte (`proposeLe`) :
+ *
+ * • le premier de la chaîne, à la première connexion ;
+ * • puis chaque mise à jour, dans l'ordre, pour un compte qui existait le jour
+ *   où elle est annoncée.
+ *
+ * Un compte qui arrive ne voit pas les mises à jour d'avant lui.
+ */
+export function parcoursAOuvrir(
+  compte: { creeLe: Date },
+  etats: readonly EtatDeParcours[],
+  registre: readonly Parcours[] = PARCOURS,
+): Parcours | null {
+  const vus = new Set(
+    etats.filter((e) => e.proposeLe || e.faitLe).map((e) => e.cle),
+  );
+  const premier = registre.find((p) => !p.depuis);
+  if (premier && !vus.has(premier.cle)) return premier;
+  return (
+    registre.find(
+      (p) =>
+        p.depuis !== undefined &&
+        !vus.has(p.cle) &&
+        compte.creeLe.getTime() < Date.parse(`${p.depuis}T00:00:00Z`),
+    ) ?? null
+  );
+}
+
+/**
+ * LE PARCOURS SUIVANT (M46.11) : dans la chaîne, le premier après celui-ci qui
+ * n'est pas fait ; null quand tout est joué. `dejaFaits` ajoute ce que les
+ * faits du compte disent — une boîte reliée sans passer par son parcours.
+ */
+export function parcoursSuivant(
+  cle: string,
+  etats: readonly EtatDeParcours[],
+  registre: readonly Parcours[] = PARCOURS,
+  dejaFaits: readonly string[] = [],
+): Parcours | null {
+  const joues = faits(etats);
+  for (const c of dejaFaits) joues.add(c);
+  const chaine = registre.filter((p) => !p.depuis);
+  const ici = chaine.findIndex((p) => p.cle === cle);
+  return (
+    chaine.slice(ici + 1).find((p) => !joues.has(p.cle)) ??
+    // Une mise à jour ne fait pas partie de la chaîne : après elle, on reprend
+    // la chaîne où le compte en est.
+    (ici === -1 ? chaine.find((p) => !joues.has(p.cle)) : undefined) ??
+    null
+  );
+}

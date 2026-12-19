@@ -1224,3 +1224,17 @@ bande, les redirections, le motif d'un retour perdu.
 Dans l'échange, une instruction posée pour une activité n'avait rien à ouvrir. Sa sortie garde
 maintenant l'activité (`activityId`, optionnel : les échanges d'avant se relisent tels quels),
 et « Voir » ouvre la fiche de l'activité à l'onglet Instructions.
+
+### 2026-12-19 — M46.1 : le moteur d'un parcours
+
+L'état d'un parcours vit sur le compte (`AccountParcours`, `domain/parcours.ts`) : proposé,
+l'écran où l'on s'est arrêté avec ce qui a été saisi en route, fait. La trace des diapositives
+(`welcome_seen_at`) y est reprise par la migration ; la colonne reste jusqu'à M49.8, parce que
+l'application d'avant la lit pendant le déploiement. Côté écran : les règles pures
+(`lib/parcours.ts` — où l'on reprend, la barre, ce que Relvo ouvre de lui-même, ce qui suit),
+le cadre de tous les écrans (`parcours/ecran.tsx` : la croix ou la flèche, la barre, le nom,
+un dessin ou une question, une action et au plus un second geste), l'état à l'écran
+(`hooks/use-parcours.ts`) et la route `/parcours/<clé>`, hors du groupe (app), donc sans dock.
+Sortir d'un parcours est une navigation complète (`PITFALLS.md` #60). Le registre est vide :
+chaque parcours y entre avec son item. `05` §11.11 dit ce qu'est un parcours ; `02` dit son
+état. Tenu par `parcours.test.ts` des deux côtés, sur un registre d'essai.

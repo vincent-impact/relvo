@@ -829,6 +829,22 @@ tâche comme une autre, et l'échange n'en garde que la trace. Il part avec le c
 Les **échanges de Relvo** — une question, une lecture de boîte — n'ont pas de ligne ici : leur
 état est la `RelvoQuestion` et le rattrapage du canal.
 
+## Parcours (`AccountParcours`)
+
+**L'état d'un parcours pour un compte** (`05 §11.11`). Un parcours est une suite d'écrans par
+laquelle Relvo explique, demande ou annonce ; ses écrans vivent dans l'application, et la base
+n'en garde que ce qui doit survivre à l'écran qu'on ferme et au téléphone qu'on change.
+
+Une ligne par compte et par parcours, nommée par la **clé** du parcours. Elle porte **l'écran
+où l'on s'est arrêté** — on y reprend —, **ce qui a été saisi en route**, que le parcours seul
+sait lire, la date où **Relvo l'a ouvert de lui-même** — il ne s'impose qu'une fois — et la
+date où il a été **joué jusqu'au bout**. Sans ligne, le parcours n'a jamais été ouvert.
+
+Un parcours fait le reste : le rejouer ne l'efface pas. La base ne connaît pas la liste des
+parcours — en écrire un nouveau ne la touche pas. Rien n'est journalisé : une vue n'est pas une
+décision, et ce qu'un parcours fait — une activité créée, une boîte reliée — l'est par les
+fonctions qu'il appelle. La ligne part avec le compte.
+
 ## PushSubscription
 
 Un **abonnement push** : un appareil qui a accepté de recevoir les notifications de Relvo — le
@@ -925,6 +941,7 @@ que le test lit.
 | `tasks_activite_du_sujet` | `tasks` | trigger : la tâche d'un sujet a l'activité de ce sujet — la base la pose, quoi qu'on écrive |
 | `tasks_activite_requise` | `tasks` | trigger de contrainte, vérifié à la fin de la transaction : une tâche a une activité dès que son compte en a une |
 | `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |
+| `account_parcours_step_positif` | `account_parcours` | vérification : l'écran où l'on s'est arrêté dans un parcours ne se compte pas en négatif |
 
 ### Comment cette liste reste vraie
 

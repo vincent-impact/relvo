@@ -358,11 +358,10 @@ model Account {
   /// dernières nouvelles (05 §11.12). Avance quand l'accueil est vu ; une visite
   /// n'est pas une décision, elle n'est pas journalisée.
   homeSeenAt            DateTime?   @map("home_seen_at")
-  /// Les diapositives de première connexion ont été vues (01 §11, M19.9) :
-  /// elles ne se montrent qu'une fois, et la trace vit ICI, jamais dans le
-  /// stockage du navigateur qui se vide. Null = jamais vues. Posée quand
-  /// l'utilisateur les termine ou les passe ; une vue n'est pas une décision,
-  /// elle n'est pas journalisée.
+  /// ⚠️ PLUS LUE (M46.3) : la trace des diapositives de première connexion.
+  /// L'état des parcours l'a reprise (`AccountParcours`, « decouvrir »). La
+  /// colonne part dans une migration à part, après la mise en production de
+  /// la refonte (M49.8) : l'application d'avant la lit pendant le déploiement.
   welcomeSeenAt         DateTime?   @map("welcome_seen_at")
   /// L'accès a été ouvert par un administrateur (M21.6). Null = compte créé par
   /// l'inscription, en attente de validation : il ne se connecte pas, il voit
@@ -379,6 +378,7 @@ model Account {
   channelActivities     ChannelActivity[]
   organisationSnapshots OrganisationSnapshot[]
   relvoExchanges        RelvoExchange[]
+  parcours              AccountParcours[]
   contactActivities     ContactActivity[]
   folders               Folder[]
   relvoQuestions        RelvoQuestion[]
@@ -1447,6 +1447,32 @@ model RelvoExchange {
 
   @@index([accountId, lastTurnAt])
   @@map("relvo_exchanges")
+}
+
+/// L'ÉTAT D'UN PARCOURS pour un compte (M46.1, `domain/parcours.ts`) : proposé,
+/// où l'on s'y est arrêté, fait. Un parcours est une suite d'écrans par
+/// laquelle Relvo explique, demande ou annonce ; ses écrans vivent dans
+/// l'application, le domaine n'en garde que la trace — jamais le navigateur,
+/// qui se vide. Sans ligne, le parcours n'a jamais été ouvert.
+model AccountParcours {
+  accountId  String    @map("account_id") @db.Uuid
+  /// Le parcours : « decouvrir », « activite », « ce-qui-change »…
+  key        String
+  /// L'écran où l'on s'est arrêté, compté de zéro : on y reprend.
+  step       Int       @default(0)
+  /// Ce qui a été saisi en route ; le parcours seul sait le lire.
+  draft      Json?
+  /// Relvo l'a ouvert de lui-même, une fois : il ne s'impose pas deux fois.
+  proposedAt DateTime? @map("proposed_at")
+  /// Joué jusqu'au bout. Un parcours fait se rejoue, et le reste.
+  doneAt     DateTime? @map("done_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, key])
+  @@map("account_parcours")
 }
 
 /// Outbox de suppression de fichiers (M4.6).
