@@ -3107,6 +3107,52 @@ montrait et que le nettoyage a effacé depuis s'y lit comme « effacé », sans 
 l'appareil, comme sur la planche `R-Historique`. Écarté : une conservation d'un an ou de trente
 jours ; l'effacement d'un échange à la fois ou de tout l'historique. Épique : M43 (M43.3).
 
+### Les dossiers types par métier
+
+**`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M46. Le parcours « Créer une
+activité » propose, pour les douze métiers de `B-Activite-3`, quatre dossiers chacun,
+« Administratif » partout :
+
+| Métier | Dossiers proposés |
+|---|---|
+| Restauration | Clients · Fournisseurs · Équipe · Administratif |
+| Bâtiment | Chantiers · Fournisseurs · Équipe · Administratif |
+| Commerce | Clients · Fournisseurs · Équipe · Administratif |
+| Coaching | Clients · Séances · Prospects · Administratif |
+| Sport | Adhérents · Cours · Événements · Administratif |
+| Bien-être | Clients · Rendez-vous · Fournisseurs · Administratif |
+| Développement web | Clients · Projets · Prospects · Administratif |
+| Conseil | Clients · Missions · Prospects · Administratif |
+| Développement commercial | Prospects · Clients · Partenaires · Administratif |
+| Immobilier | Biens · Acquéreurs · Vendeurs · Administratif |
+| Artisanat | Clients · Commandes · Fournisseurs · Administratif |
+| Événementiel | Événements · Clients · Prestataires · Administratif |
+
+« Un autre métier » et « Ce n'est pas un métier » n'en proposent aucun. Tout se retire,
+s'ajoute et change d'icône dans le parcours. Écarté : les quatre mêmes dossiers pour tous les
+métiers. Épiques : M36 (M36.12), M46 (M46.4).
+
+### WhatsApp se relie par un code, sur la page de l'agrégateur
+
+**`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M46. La documentation de
+l'agrégateur confirme le code d'association par numéro, mais pas le champ qui le porte dans sa
+réponse, et rien ne s'essaie sans un vrai numéro. Le parcours « Relier WhatsApp » explique,
+puis ouvre **la page hébergée par l'agrégateur, réglée sur le code seul** — le chemin déjà en
+production, sans le QR code ; au retour, « WhatsApp est relié ». Le numéro et le code ne
+s'affichent donc pas dans Relvo, et les trois captures de WhatsApp ne sont plus à faire.
+Écarté : le numéro et le code dans Relvo, comme sur `B-WhatsApp-1` et `B-WhatsApp-2`, tant
+qu'un essai réel n'est pas possible ; garder le QR code. Épique : M46 (M46.7, M46.12).
+
+### « Ce qui change » annonce ce qui est livré
+
+**`tranché`** par le dirigeant · Le 2026-12-19, à l'ouverture de M46. Les deux phrases du
+dernier écran du parcours restent, rattachées à ce qui est livré et testé : « Je comprends
+mieux vos messages. » dit la lecture en cinq questions et celle des groupes (M31, M34) ; « Je
+cherche mieux : un message, un contact, un sujet. » dit la recherche de chaque liste — Sujets,
+Conversations, Contacts (M39.5, M41.3, M44.5) — et les messages que Relvo retrouve dans
+l'échange (M43.5). Rien de plus n'est à construire pour elles. Épiques : M49 (M49.4, M49.5),
+M46 (M46.9).
+
 ### Activités, l'espace de construction : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-19, au compte rendu de l'épique M45 (« Tes choix me

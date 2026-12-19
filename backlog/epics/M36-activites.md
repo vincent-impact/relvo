@@ -35,12 +35,13 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 | M36.9  | **Supprimer une activité n'efface rien** : ses dossiers et ses sujets en rejoignent une autre, au choix | Après suppression, aucun sujet orphelin | 🟡 sur la branche [proposé] — le domaine et ses tests ; la feuille `A-Supprimer` est M45.8, voir « Écarts » |
 | M36.10 | **Relvo parle et agit en « Activité › Dossier »** : les outils de l'échange listent, créent, déplacent une activité ou un dossier, rangent un sujet | Chaque opération de l'interface a son outil (invariant n° 25) | 🟡 sur la branche — la palette de l'échange dans les deux mondes, deux outils neufs (`create_activity`, `move_activity`), le contexte qui décrit le compte par ses activités, chaque geste qui se défait ; essayé contre le modèle sur le jeu de démonstration passé aux activités ; les écrans de l'activité viennent après (M45), voir « Écarts » |
 | M36.11 | **Les couleurs suivent l'activité** partout : point d'une tâche, tranche d'un sujet, puce sur une conversation | Aucune couleur de dossier ne subsiste | 🟡 sur la branche — la projection commune, les listes qui la lisent, la palette du rendu ; la couleur des dossiers de l'ancien arbre part avec lui (M37.8), voir « Écarts » |
-| M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | 🟡 — **la palette est tranchée** (2026-12-17 : les huit couleurs de `B-Activite-2`, construites en M36.1 et M36.11) ; restent **[ouvert]** la liste des métiers et leurs dossiers types, pour M46.4 |
+| M36.12 | **Les dossiers types par métier** : une liste large de métiers (restauration, bâtiment, coach, sport, développeur, business developer…), chacun avec ses dossiers proposés | Choisir un métier propose ses dossiers ; « autre » n'en propose pas | 🟡 — **la palette est tranchée** (2026-12-17 : les huit couleurs de `B-Activite-2`, construites en M36.1 et M36.11) ; **les douze métiers et leurs dossiers types sont tranchés** (2026-12-19, `ecarts`, « Les dossiers types par métier ») ; ils se construisent avec M46.4 |
 | M36.13 | **Les connaissances et les instructions de sous-dossier.** Trancher leur domicile avant M37 | La décision est écrite dans `ecarts` | ✅ 2026-12-17 — elles rejoignent l'activité ; seules les instructions comptent dans cette mise à jour |
 
 **À trancher avant de construire.**
 
-- **M36.12** : la liste des métiers avec leurs dossiers types (la palette est tranchée).
+- Rien : M36.12 est tranché (la palette le 2026-12-17, les métiers et leurs dossiers types le
+  2026-12-19).
 
 **Écarts relevés à la construction** :
 
