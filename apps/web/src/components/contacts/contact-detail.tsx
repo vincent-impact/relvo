@@ -91,7 +91,10 @@ export function ContactDetail({
   contact,
   backHref = "/contacts",
   joint = null,
+  enEdition = false,
 }: {
+  /** Ouvert pour modifier (le crayon de la fiche) : on en sort par où l'on est venu. */
+  enEdition?: boolean;
   contact: Contact;
   /** Le canal par lequel il nous joint — la boîte ou WhatsApp —, déduit du dernier message reçu (M24.8). */
   joint?: { type: string; identifier: string } | null;
@@ -100,7 +103,7 @@ export function ContactDetail({
   backHref?: string;
 }) {
   const router = useRouter();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(enEdition);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
   const [form, setForm] = useState<EditState>(() => initForm(contact));
@@ -134,6 +137,7 @@ export function ContactDetail({
         : await updateContactAction(contact.id, input);
       if (res.ok) {
         toast.success(auto ? "Fiche complétée" : "Fiche mise à jour");
+        if (enEdition) return router.push(backHref);
         setEditing(false);
         router.refresh();
       } else {
@@ -250,7 +254,9 @@ export function ContactDetail({
           <button
             type="button"
             disabled={pending}
-            onClick={() => setEditing(false)}
+            onClick={() =>
+              enEdition ? router.push(backHref) : setEditing(false)
+            }
             className={barGhost}
           >
             <X className="size-[16px]" strokeWidth={2.2} />

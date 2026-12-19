@@ -60,6 +60,10 @@ export const MicrophoneTrait = auTrait(P.Microphone, "Microphone");
 export const PencilSimpleTrait = auTrait(P.PencilSimple, "PencilSimple");
 /** Les personnes de l'annuaire (M44.5) : au trait sur les planches `M-Contacts*`. */
 export const UsersTrait = auTrait(P.Users, "Users");
+/** La fiche d'un contact (M44.7) : au trait sur la planche `M-Contact`. */
+export const ChatTrait = auTrait(P.Chat, "Chat");
+export const EnvelopeTrait = auTrait(P.EnvelopeSimple, "EnvelopeSimple");
+export const PhoneTrait = auTrait(P.Phone, "Phone");
 
 // Le chrome et le menu
 export const Brain = plein(P.Brain, "Brain");

@@ -1,14 +1,31 @@
 import { notFound } from "next/navigation";
-import { canalPrioritaireDuContact } from "@relvo/db";
-import { ContactDetail } from "@/components/contacts/contact-detail";
+import { enrichSubjects, ficheDuContact as lireLaFiche } from "@relvo/db";
+import {
+  ConversationsDuContact,
+  CoordonneesDuContact,
+  EnteteDeFicheContact,
+  MotDeRelvo,
+  SujetsDuContact,
+} from "@/components/contacts/fiche-contact";
+import { FicheNote } from "@/components/contacts/fiche-note";
+import { Screen } from "@/components/layout/screen";
+import { toSubjectRowData } from "@/components/shared/subject-row";
+import {
+  conversationsDeFiche,
+  coordonneesDuContact,
+  enteteDeContact,
+  ficheDuContact,
+  retourDeLaFiche,
+} from "@/lib/contact-fiche";
 import { getTenantDb } from "@/server/auth-context";
 
-// Fiche Contact — la carte de visite dans le ciel (portrait, nom, rôle), la
-// note de Relvo sur l'interlocuteur, puis TOUS les champs (Prénom · Nom ·
-// Entreprise · Téléphone(s) · Email(s)) ; édition en place par le crayon du
-// ciel (le corps est rendu par le client `ContactDetail`, qui possède son
-// propre <Screen>). Page PUREMENT INFORMATIVE (pas de fil des échanges : la
-// conversation vit dans la fiche Sujet, invariant n°11).
+// La fiche d'un contact (M44.7, planche `M-Contact`) — un écran poussé, sans
+// ciel : qui c'est, ce que Relvo en sait, puis ce qu'on vient y chercher — sa
+// conversation, ses coordonnées, ses sujets en cours — et la note du dirigeant.
+// Elle MÈNE à la conversation et aux sujets, elle n'en montre rien : aucun
+// message ne se lit ici, et l'on n'y répond pas (invariant n° 11). Une seule
+// lecture, dans le domaine (`ficheDuContact`) ; les mots dans
+// `lib/contact-fiche.ts`.
 
 export default async function ContactPage({
   params,
@@ -17,34 +34,42 @@ export default async function ContactPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ from?: string }>;
 }) {
-  const { id } = await params;
-  const { from } = await searchParams;
-  // Retour → l'origine (conversation, liste) si fournie ; sinon l'annuaire.
-  // Sanitisé : chemin interne uniquement.
-  const backHref =
-    from && from.startsWith("/") && !from.startsWith("//") ? from : "/contacts";
-  const db = await getTenantDb();
+  const [{ id }, { from }, db] = await Promise.all([
+    params,
+    searchParams,
+    getTenantDb(),
+  ]);
+  const fiche = await lireLaFiche(db, id);
+  if (!fiche) notFound();
+  const maintenant = new Date();
+  const sujets = (await enrichSubjects(db, fiche.sujets, maintenant)).map(
+    toSubjectRowData,
+  );
 
-  const contact = await db.contact.findFirst({
-    where: { id },
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      company: true,
-      email: true,
-      phone: true,
-      additionalEmails: true,
-      additionalPhones: true,
-      status: true,
-      jobTitle: true,
-      role: true,
-      relvoNote: true,
-    },
-  });
-  if (!contact) notFound();
-  // Le canal par lequel il nous joint (M24.8) : déduit du dernier message reçu.
-  const joint = await canalPrioritaireDuContact(db, contact.id);
-
-  return <ContactDetail contact={contact} backHref={backHref} joint={joint} />;
+  return (
+    <Screen entree>
+      <EnteteDeFicheContact
+        retour={retourDeLaFiche(from)}
+        modifier={`${ficheDuContact(id)}/modifier`}
+        entete={enteteDeContact(fiche.contact, fiche.activites)}
+      />
+      <div className="flex flex-col gap-2.5 px-4">
+        {fiche.contact.relvoNote ? (
+          <MotDeRelvo mot={fiche.contact.relvoNote} />
+        ) : null}
+        <ConversationsDuContact
+          conversations={conversationsDeFiche(
+            fiche.conversations,
+            id,
+            maintenant,
+          )}
+        />
+        <CoordonneesDuContact
+          coordonnees={coordonneesDuContact(fiche.contact, fiche.ecritDe)}
+        />
+        <SujetsDuContact contactId={id} sujets={sujets} />
+        <FicheNote contactId={id} note={fiche.contact.notes} />
+      </div>
+    </Screen>
+  );
 }

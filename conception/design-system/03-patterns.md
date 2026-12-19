@@ -48,12 +48,6 @@ ciel** : c'est elle qui lie les deux zones, et le ciel réserve la place par son
 par une bordure. Quand le ciel est fixe, sa queue est en tête de ce qui défile. Le portail de
 Relvo n'a pas de ciel (plus bas, « Le portail de Relvo »).
 
-**La fiche d'un contact est une carte de visite dans le ciel** : le portrait au centre — les
-initiales, ou la silhouette d'un visage en attendant une photo —, le nom dessous, puis ce que
-l'on sait de la personne en une ligne (rôle, entreprise). Sous le ciel, ce que Relvo a retenu de
-l'interlocuteur dans son bloc, puis la fiche entière, chaque champ nommé, « Non renseigné »
-quand il manque : une fiche qui ne montrait que le numéro semblait vide.
-
 ### Le dock
 
 Le **dock** est une pilule **en verre** décollée du bas et des bords, **fixe** : il ne se
@@ -115,6 +109,20 @@ hier » — l'heure le jour même, le jour dans la semaine, la date au-delà —
 à la couleur de chaque activité dont il nourrit un sujet. **Un groupe ignoré le dit** :
 « Ignoré », dans une étiquette grise, à la place des points. De sa conversation, la flèche
 ramène à l'onglet.
+
+**La fiche d'un contact mène à ce qu'on a échangé avec lui, elle ne le montre pas.** Un écran
+poussé, sans ciel : la flèche et le crayon, puis **qui c'est** — ses initiales dans un disque
+blanc, son nom, son entreprise, et en puces son rôle, chacune de ses activités avec son point de
+couleur, et « À compléter » tant que la fiche créée par Relvo n'est pas vérifiée. Dessous, dans
+l'ordre : **ce que Relvo en sait**, dans sa carte signée — absente quand il n'a rien à dire ;
+**sa conversation**, une ligne qui l'ouvre et dit quand il a écrit pour la dernière fois et par
+quelle boîte — une ligne par conversation quand il en a plusieurs ; **ses coordonnées**, dans
+une seule carte, les adresses puis les numéros, chacune nommée, et celle d'où est parti son
+dernier message le dit en violet : « il vous écrit d'ici » — une adresse écrit, un numéro
+appelle ; **ses sujets en cours**, comptés, la ligne de toutes les pages ; puis **la note du
+dirigeant**, « Ajouter une note » en pointillé tant qu'il n'y en a pas, une carte signée
+« Votre note » ensuite. Aucun message ne s'y lit et l'on n'y répond pas : de la conversation
+comme d'un sujet, la flèche ramène à la fiche. Règles dans `lib/contact-fiche.ts`.
 
 **Le Profil est un formulaire nu, posé sur le fond** : prénom et nom côte à côte, l'e-mail, le
 bouton principal — pas de carte autour, les champs sont leur propre matière. Dessous, une

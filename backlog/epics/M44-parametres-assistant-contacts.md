@@ -26,7 +26,7 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
 | M44.4 | **Profil** : prénom, nom, e-mail, mot de passe | `M-Profil`, `E-Changer` | 🟡 sur la branche — `/profil` et `/profil/mot-de-passe` ; l'écran `E-Changer` est construit ici (M48.4) |
 | M44.5 | **L'annuaire** : recherche « Nom ou entreprise », onglets Contacts · Groupes, « Ajouter un contact », par lettre, points d'activité | `M-Contacts`, `M-Contacts-Recherche`, `M-Contacts-Vide` | 🟡 sur la branche — « Ajouter un contact » ouvre encore la page de création, jusqu'à M44.8 |
 | M44.6 | **Les groupes WhatsApp** : un groupe s'ouvre sur sa conversation ; un groupe ignoré le dit | `M-Contacts-Groupes` | 🟡 sur la branche |
-| M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | ⬜ — tranché le 2026-12-19 : comme la planche (`ecarts`) |
+| M44.7 | **La fiche d'un contact** : nom, entreprise, rôle, puce d'activité, mot de Relvo, sa conversation, ses coordonnées, ses sujets en cours, une note | `M-Contact` | 🟡 sur la branche — le crayon ouvre encore le formulaire d'avant, jusqu'à M44.8 |
 | M44.8 | **Modifier, créer, supprimer un contact** ; ses activités | `M-Contact-Modifier`, `M-Contact-Nouveau` | ⬜ |
 | M44.9 | **Le retrait** de Canaux, Usage, Rechercher, Préférences comme pages ; le plafond mensuel de l'Usage n'est pas repris | Leurs adresses redirigent (M35.5) | ⬜ |
 
@@ -93,4 +93,17 @@ Préférences, Usage), la recherche transverse `/recherche`, et la carte « Espa
   il n'a pas de point. Un groupe ignoré n'en porte pas.
 - **Un groupe qui n'a encore rien dit va en dernier** (M44.6), sans date ; l'ancienne liste le
   posait en tête.
+- **La fiche garde « À compléter »** (M44.7), en puce à côté du rôle et de l'activité : la
+  planche ne le montre pas, l'invariant n° 12 le demande — le même choix que sur la ligne de
+  l'annuaire, à confirmer avec lui.
+- **Une ligne par conversation** (M44.7) : la planche en montre une. Un contact qui écrit par
+  e-mail et par WhatsApp en a deux, chacune dit sa boîte. Seules comptent celles où il est seul
+  en face du dirigeant : ni un fil à plusieurs, ni un groupe.
+- **« il vous écrit d'ici » désigne une coordonnée de la fiche**, celle d'où est parti son
+  dernier message ; rien n'est désigné s'il a écrit d'une adresse que la fiche ne porte pas.
+- **Une adresse écrit, un numéro appelle** (M44.7) : les lignes de coordonnées gardent le geste
+  de la fiche d'avant, que la planche, immobile, ne dit pas.
+- **La note** (M44.7) s'écrit dans une feuille du bas et se signe « Votre note » ; la planche
+  ne montre que « Ajouter une note ». C'est `Contact.notes`, jamais la note de Relvo.
+- **Ce que Relvo en sait ne se montre que s'il y a quelque chose** (M44.7) : pas de carte vide.
 

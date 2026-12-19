@@ -182,8 +182,9 @@ lien dit qui l'a posé. Le lien part avec le contact ; deux fiches fondues garde
 des deux.
 
 **Le canal par lequel il nous joint** n'est pas un champ : c'est celui du **dernier message
-reçu** de lui — déduit, jamais saisi, donc jamais faux. La fiche le dit, et c'est la boîte qui
-lui écrit la première quand le compte en a plusieurs ; une autre se choisit à ce moment-là.
+reçu** de lui — déduit, jamais saisi, donc jamais faux. La fiche le dit sur la coordonnée
+d'où ce message est parti — « il vous écrit d'ici » —, et c'est la boîte qui lui écrit la
+première quand le compte en a plusieurs ; une autre se choisit à ce moment-là.
 
 **Coordonnées primaires et secondaires.** L'adresse et le téléphone **primaires** sont des
 champs simples ; les **secondaires** sont des tableaux. L'auto-rattachement des messages entrants
@@ -209,7 +210,8 @@ aucun appelant ne compare deux adresses à la main.
 **Ce que Relvo écrit sur la fiche.** Un **rôle** — fournisseur, client, salarié, administration,
 partenaire, autre — et une **note de Relvo** d'une ligne : le ton employé, les habitudes de
 l'interlocuteur. Les deux sont rédigés par Relvo et corrigeables par l'utilisateur ; la
-correction l'emporte toujours. Le délai de réponse constaté et les antécédents de tri d'un
+correction l'emporte toujours. **La note du dirigeant** est un autre champ : il l'écrit sur la
+fiche, à côté de celle de Relvo, jamais à sa place. Le délai de réponse constaté et les antécédents de tri d'un
 expéditeur ne sont **pas stockés** : ils se dérivent des messages et des conversations.
 
 **Le nom d'une fiche n'est jamais remplacé par Relvo.** Sur une fiche automatique, il pose un nom

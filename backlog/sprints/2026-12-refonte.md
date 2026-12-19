@@ -1056,3 +1056,14 @@ point au bout de la ligne est l'activité des sujets que le groupe nourrit : le 
 pas d'activité à un groupe (`listerGroupes`, dans le domaine). Vérifié en local : la liste, un
 groupe ignoré ouvert et le retour.
 
+### 2026-12-19 — M44.7 : la fiche d'un contact
+
+La fiche prend le rendu de `M-Contact`, comme le dirigeant l'a tranché : sans ciel, qui c'est,
+ce que Relvo en sait, puis sa conversation, ses coordonnées, ses sujets en cours et la note du
+dirigeant. Une seule lecture dans le domaine (`ficheDuContact`) : la fiche, ses activités, les
+conversations où il est seul en face du dirigeant, la coordonnée d'où est parti son dernier
+message, ses sujets en cours. Aucun message ne s'y lit. Le crayon ouvre
+`/contacts/[id]/modifier`, qui porte encore le formulaire d'avant : M44.8 le redessine.
+Vérifié en local : deux fiches, la note écrite puis retirée, la conversation et un sujet
+ouverts depuis la fiche et leur retour, le crayon.
+
