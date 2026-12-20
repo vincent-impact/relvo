@@ -320,4 +320,23 @@ describe("où vit le tunnel", () => {
     );
     expect(ailleurs).toEqual([]);
   });
+
+  it("n'a plus sa carte sous un ciel violet", () => {
+    expect(existsSync(join(ROOT, "src/components/auth/auth-card.tsx"))).toBe(
+      false,
+    );
+    const sources = fichiers(join(ROOT, "src")).filter((f) =>
+      /\.tsx?$/.test(f),
+    );
+    for (const f of sources) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/auth-card|AuthCard/);
+    }
+    expect(lire(`${AUTH}/layout.tsx`)).not.toMatch(/<Sky|className="[^"]*ciel/);
+  });
+
+  it("« E-mail vérifié » (M48.5) : la nouvelle, puis « Continuer »", () => {
+    const page = lire(`${AUTH}/verifier-email/page.tsx`);
+    expect(page).toMatch(/MOTS\.verifie\.titre/);
+    expect(page).toMatch(/LienPerime refaire=\{false\}/);
+  });
 });

@@ -450,7 +450,7 @@ sans être une faute est en ambre** : un accès pas encore ouvert n'a rien de fa
 retire, il n'y changerait rien.
 
 **Une nouvelle a son écran** — la demande est notée, le lien est parti, le mot de passe est
-changé, le lien ne marche plus : rien à remplir, donc tout se centre.
+changé, l'e-mail est vérifié, le lien ne marche plus : rien à remplir, donc tout se centre.
 Une icône dans un carré au violet léger, un titre qui finit par un point, une phrase, et en bas
 la seule suite possible : un bouton plein quand il y a quelque chose à faire, un lien quand il
 n'y a qu'à repartir.

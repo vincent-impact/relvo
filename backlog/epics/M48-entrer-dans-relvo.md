@@ -21,7 +21,7 @@ la première personne.
 | M48.2 | **Inscription**, adresse déjà prise, demande notée, connexion avant l'ouverture de l'accès | `E-Inscription`, `E-Inscription-Existe`, `E-Attente`, `E-Connexion-Attente` | 🟡 sur la branche — `auth/signup-form.tsx` ; « Votre demande est notée. » sur l'écran d'une nouvelle (`EcranDeNouvelle`, `auth/ecran-d-entree.tsx`) ; l'adresse de la demande suit dans un témoin (`TEMOIN_DE_DEMANDE`), `direDeLAttente` |
 | M48.3 | **Mot de passe oublié** : e-mail, lien parti, nouveau mot de passe, changé, lien expiré | `E-Oublie`, `E-Envoye`, `E-Nouveau`, `E-Change`, `E-Invalide` | 🟡 sur la branche — `auth/forgot-password-form.tsx`, `auth/reset-password-form.tsx`, « Ce lien ne marche plus. » écrit une fois (`auth/lien-perime.tsx`) ; `direDeLEnvoi` |
 | M48.4 | **Changer son mot de passe** depuis le Profil | `E-Changer` | 🟡 sur la branche — construit avec le Profil (M44.4) : `/profil/mot-de-passe` |
-| M48.5 | **« E-mail vérifié »** : sur le modèle de « C'est changé. » — une icône, « Votre e-mail est vérifié. », « Continuer » ; un lien qui ne vaut plus montre « Ce lien ne marche plus. » | l'écran rendu ; `E-Change` et `E-Invalide` pour le modèle | ⬜ tranché le 2026-12-20 |
+| M48.5 | **« E-mail vérifié »** : sur le modèle de « C'est changé. » — une icône, « Votre e-mail est vérifié. », « Continuer » ; un lien qui ne vaut plus montre « Ce lien ne marche plus. » | l'écran rendu ; `E-Change` et `E-Invalide` pour le modèle | 🟡 sur la branche — tranché le 2026-12-20 ; `(auth)/verifier-email/page.tsx`, sur `EcranDeNouvelle` et `auth/lien-perime.tsx` |
 
 **Écart relevé à l'enregistrement** (2026-12-17) : les libellés des planches reprennent ceux du
 code relevés au commit `b7fa86b` ; si un libellé du code et celui d'une planche diffèrent au
@@ -57,3 +57,9 @@ ton impersonnel) ; les mots des planches l'emportent.
 - **M48.3 — Les e-mails eux-mêmes ne sont pas redessinés** (le lien de réinitialisation,
   l'adresse à vérifier, l'accès ouvert) : l'épique porte sur les écrans. Leur gabarit et leurs
   mots sont ceux d'avant — « email » compris.
+- **M48.5 — Un lien de vérification qui ne vaut plus ne propose rien à refaire** : « Ce lien ne
+  marche plus. » y dit seulement « Il est incomplet ou il a expiré. » et ramène à la connexion.
+  Il n'existe pas de geste pour redemander ce lien ; en créer un n'est pas dans l'épique.
+- **M48.5 — « Continuer » mène à l'application** : connecté, on y entre ; sinon elle renvoie à
+  la connexion, ou à l'attente tant que l'accès n'est pas ouvert.
+- **L'ancienne carte du tunnel est retirée** (`auth/auth-card.tsx`) avec son dernier écran.

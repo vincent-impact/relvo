@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/db";
-import { consumeVerificationToken } from "@/lib/tokens";
-import { AuthCard, AuthLink } from "@/components/auth/auth-card";
 import { VerificationTokenType } from "@relvo/db";
+import { EcranDeNouvelle } from "@/components/auth/ecran-d-entree";
+import { LienPerime } from "@/components/auth/lien-perime";
+import { prisma } from "@/lib/db";
+import { MOTS_D_ENTREE as MOTS } from "@/lib/entree";
+import { consumeVerificationToken } from "@/lib/tokens";
 
-export const metadata: Metadata = { title: "Vérification de l'email — Relvo" };
+export const metadata: Metadata = { title: "E-mail vérifié — Relvo" };
+
+// « VOTRE E-MAIL EST VÉRIFIÉ. » (M48.5) — le lien reçu à l'inscription, ou
+// après un changement d'adresse. L'écran est celui de « C'est changé. »
+// (`E-Change`) ; un lien incomplet, déjà utilisé ou expiré mène à « Ce lien ne
+// marche plus. » (`E-Invalide`), sans rien à redemander ici. « Continuer »
+// ouvre Relvo — ou la connexion, tant qu'on n'y est pas.
 
 export default async function VerifierEmailPage({
   searchParams,
@@ -29,16 +37,14 @@ export default async function VerifierEmailPage({
     }
   }
 
+  if (!verified) return <LienPerime refaire={false} />;
   return (
-    <AuthCard
-      title={verified ? "Email vérifié" : "Lien invalide ou expiré"}
-      description={
-        verified
-          ? "Votre adresse email a bien été confirmée."
-          : "Ce lien de vérification est invalide ou a expiré."
-      }
+    <EcranDeNouvelle
+      icone="coche"
+      titre={MOTS.verifie.titre}
+      suite={{ mot: MOTS.verifie.suite, href: "/" }}
     >
-      <AuthLink href="/">Accéder à Relvo</AuthLink>
-    </AuthCard>
+      {MOTS.verifie.texte}
+    </EcranDeNouvelle>
   );
 }

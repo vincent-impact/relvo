@@ -3581,7 +3581,8 @@ construit autour. Rien ne se devine.
 **Ce que l'étude laisse non dessiné** : l'emplacement de l'entrée du backoffice (M44.2 —
 **tranché le 2026-12-17** : dans Paramètres, à la fin), la
 migration d'une boîte vers le relais Google (M45.10), le Bilan d'un compte neuf (M47.9),
-l'écran « E-mail vérifié » (M48.5).
+l'écran « E-mail vérifié » (M48.5 — **tranché le 2026-12-20** : sur le modèle de « C'est
+changé. »).
 
 **Ce que la lecture du dépôt ajoute** — l'étude n'en dit rien, et chacun demande une réponse :
 
