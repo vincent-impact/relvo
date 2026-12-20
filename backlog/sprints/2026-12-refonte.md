@@ -60,10 +60,10 @@
 > refaire. Ses choix sont validés par le dirigeant (`ecarts`). **M47, le Bilan, est
 > construite** (M47.1 à M47.9) : ses définitions tranchées (`04` §15), le relevé quotidien que
 > le nettoyage n'efface pas, les cinq mesures testées sur un journal construit, l'écran, ses
-> deux accès — Paramètres › Bilan et « Cette semaine » sur l'accueil —, le compte neuf. **Ses
-> choix de construction attendent la validation du dirigeant** (l'épique dit ses écarts). Sa
-> migration (`daily_tallies` et deux triggers) reprend l'existant à la livraison. **Suite** :
-> M48. Le journal ci-dessous dit chaque item.
+> deux accès — Paramètres › Bilan et « Cette semaine » sur l'accueil —, le compte neuf. Ses
+> choix sont validés par le dirigeant (`ecarts`). Sa
+> migration (`daily_tallies` et deux triggers) reprend l'existant à la livraison. **M48, entrer dans Relvo, est
+> en cours.** Le journal ci-dessous dit chaque item.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),

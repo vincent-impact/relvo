@@ -3070,6 +3070,27 @@ concepteur n'étaient pas validées ; sept réponses les fixent.
 
 Les définitions sont dans `04-design-domaine.md` §15. Épique : M47 (M47.1, M47.9).
 
+### Le Bilan : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-20, au compte rendu de l'épique M47 (« Tes choix me
+vont »). Les écarts de construction de M47 valent décision, dont ceux qui changent un
+comportement :
+
+- **La pression se montre dès qu'elle a de la matière**, même sans messagerie reliée : des
+  tâches posées à la main arrivent et se résolvent aussi.
+- **« Sans boîte reliée » se lit « sans messagerie reliée »** pour la progression de la semaine
+  sur l'accueil : WhatsApp seul suffit à la montrer.
+- **La zone de Relvo dit aussi ce qui lui manque** tant qu'il n'a rien lu, sans segment ni zéro.
+- **Les phrases d'une carte sans matière**, et « Cette semaine : rien de fait encore » dans
+  Paramètres, restent telles qu'écrites.
+- **L'invariant n° 43 nomme la progression de la semaine** : l'accueil la porte sous ses cases.
+- **Le relevé quotidien est tenu par la base** pour les tâches et les sujets ; la reprise de
+  l'existant est une estimation pour ce que Relvo a lu avant la livraison.
+- **La jauge de la performance s'arrête à ±55 %** ; le chiffre dit l'écart entier.
+- **La flèche du Bilan ramène d'où l'on vient**, Paramètres ou l'accueil.
+
+Épique : M47.
+
 ### Entrer dans Relvo, dans le nouveau rendu
 
 **`tranché`** · Le 2026-12-16, proposé par le concepteur et validé en bloc par le dirigeant.
