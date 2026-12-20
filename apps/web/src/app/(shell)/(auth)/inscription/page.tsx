@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentAccount } from "@/server/auth-context";
-import { AuthCard, AuthLink } from "@/components/auth/auth-card";
-import { GoogleButton } from "@/components/auth/google-button";
 import { SignupForm } from "@/components/auth/signup-form";
+import { getCurrentAccount } from "@/server/auth-context";
 
 export const metadata: Metadata = { title: "Créer un compte — Relvo" };
 
@@ -16,24 +14,5 @@ export default async function InscriptionPage() {
   // boucle de redirection si le JWT pointe vers un compte supprimé.
   if (await getCurrentAccount()) redirect("/");
 
-  return (
-    <AuthCard title="Créer un compte">
-      <div className="space-y-4">
-        {googleEnabled && (
-          <>
-            <GoogleButton label="S'inscrire avec Google" />
-            <div className="flex items-center gap-3 text-[12px] font-normal text-gris">
-              <span className="h-px flex-1 bg-(--filet)" />
-              ou
-              <span className="h-px flex-1 bg-(--filet)" />
-            </div>
-          </>
-        )}
-        <SignupForm />
-        <AuthLink href="/connexion" prefix="Déjà inscrit ?">
-          Se connecter
-        </AuthLink>
-      </div>
-    </AuthCard>
-  );
+  return <SignupForm google={googleEnabled} />;
 }

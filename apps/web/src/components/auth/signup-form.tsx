@@ -1,71 +1,88 @@
 "use client";
 
 import { useActionState } from "react";
-import {
-  FieldError,
-  FormBanner,
-  SubmitButton,
-} from "@/components/auth/form-bits";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { initialFormState } from "@/lib/form";
+import { EcranDEntree, Ou } from "@/components/auth/ecran-d-entree";
+import { FormBanner, SubmitButton } from "@/components/auth/form-bits";
+import { GoogleButton } from "@/components/auth/google-button";
+import { Champ } from "@/components/shared/champ";
+import { CONNEXION, MOTS_D_ENTREE as MOTS, REFUS } from "@/lib/entree";
+import { cleDesValeurs, initialFormState } from "@/lib/form";
 import { signupAction } from "@/server/actions/auth";
 
-export function SignupForm() {
+// CRÉER UN COMPTE (M48.2, planches `E-Inscription`, `E-Inscription-Existe`) —
+// Google d'abord, puis le prénom, le nom, l'e-mail et un mot de passe. Refusé,
+// l'écran garde ce qui était écrit, sauf le mot de passe, qui ne revient jamais
+// du serveur ; une adresse déjà prise se dit en tête et cerne son champ.
+// Accepté, la demande est notée : l'accès s'ouvre quand un administrateur la
+// valide (M21.6).
+
+export function SignupForm({ google }: { google: boolean }) {
   const [state, formAction] = useActionState(signupAction, initialFormState);
-
+  const v = state.valeurs;
   return (
-    <form action={formAction} className="space-y-4">
-      <FormBanner status={state.status} message={state.message} />
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="firstName">Prénom</Label>
-          <Input
-            id="firstName"
-            name="firstName"
-            autoComplete="given-name"
+    <EcranDEntree
+      titre={MOTS.inscription.titre}
+      sous={MOTS.inscription.sous}
+      pied={{ ...MOTS.inscription.pied, href: CONNEXION }}
+    >
+      <div className="flex flex-col gap-3.5">
+        {google && state.status !== "error" ? (
+          <>
+            <GoogleButton label={MOTS.google.inscription} />
+            <Ou />
+          </>
+        ) : null}
+        <form
+          // Ce que le serveur rend au formulaire refusé y revient par un
+          // formulaire neuf : la valeur de départ d'un champ ne se change pas.
+          key={cleDesValeurs(state.valeurs)}
+          action={formAction}
+          className="flex flex-col gap-3.5"
+        >
+          <FormBanner status={state.status} message={state.message} />
+          <div className="flex gap-3">
+            <Champ
+              label={MOTS.champs.prenom}
+              name="firstName"
+              autoComplete="given-name"
+              defaultValue={v?.firstName}
+              erreur={state.fieldErrors?.firstName?.[0]}
+              required
+            />
+            <Champ
+              label={MOTS.champs.nom}
+              name="lastName"
+              autoComplete="family-name"
+              defaultValue={v?.lastName}
+              erreur={state.fieldErrors?.lastName?.[0]}
+              required
+            />
+          </div>
+          <Champ
+            label={MOTS.champs.email}
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            defaultValue={v?.email}
+            erreur={state.fieldErrors?.email?.[0]}
+            refuse={state.code === REFUS.existe}
             required
           />
-          <FieldError messages={state.fieldErrors?.firstName} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="lastName">Nom</Label>
-          <Input
-            id="lastName"
-            name="lastName"
-            autoComplete="family-name"
+          <Champ
+            label={MOTS.champs.motDePasse}
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            aide={MOTS.champs.aide}
+            erreur={state.fieldErrors?.password?.[0]}
             required
           />
-          <FieldError messages={state.fieldErrors?.lastName} />
-        </div>
+          <SubmitButton className="w-full">
+            {MOTS.inscription.envoyer}
+          </SubmitButton>
+        </form>
       </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="email">E-mail</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-        />
-        <FieldError messages={state.fieldErrors?.email} />
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="password">Mot de passe</Label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-        />
-        <FieldError messages={state.fieldErrors?.password} />
-      </div>
-
-      <SubmitButton className="w-full">Créer mon compte</SubmitButton>
-    </form>
+    </EcranDEntree>
   );
 }

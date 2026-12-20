@@ -444,7 +444,14 @@ et à la hauteur des autres boutons ; « ou » le sépare du formulaire.
 
 **Un refus se dit dans un bandeau, au-dessus des champs** : un signe, une phrase, en rouge. Ce
 qui était écrit reste écrit, sauf le mot de passe : son champ se cerne de rouge et reprend la
-main, et Google passe sous le formulaire — on vient de choisir l'autre chemin.
+main, et Google passe sous le formulaire — on vient de choisir l'autre chemin. **Ce qui attend
+sans être une faute est en ambre** : un accès pas encore ouvert n'a rien de faux, et Google se
+retire, il n'y changerait rien.
+
+**Une nouvelle a son écran** — la demande est notée : rien à remplir, donc tout se centre.
+Une icône dans un carré au violet léger, un titre qui finit par un point, une phrase, et en bas
+la seule suite possible : un bouton plein quand il y a quelque chose à faire, un lien quand il
+n'y a qu'à repartir.
 
 ## Cibles tactiles et zones sûres
 

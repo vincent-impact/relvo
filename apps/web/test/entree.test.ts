@@ -10,11 +10,14 @@ import {
 import { FormBanner } from "@/components/auth/form-bits";
 import {
   CONNEXION,
+  DEMANDE_NOTEE,
+  direDeLAttente,
   INSCRIPTION,
   MOTS_D_ENTREE as MOTS,
   placeDeGoogle,
   REFUS,
   REINITIALISER,
+  TEMOIN_DE_DEMANDE,
 } from "@/lib/entree";
 
 // Entrer dans Relvo (M48, planches `E-*`) : la première chose que l'on voit.
@@ -77,6 +80,35 @@ describe("les mots du tunnel", () => {
 
   it("n'emploie que l'apostrophe typographique", () => {
     for (const mot of mots(MOTS)) expect(mot, mot).not.toContain("'");
+  });
+});
+
+describe("la demande notée", () => {
+  it("nomme l'adresse où l'e-mail arrivera", () => {
+    const dire = direDeLAttente("vincent@comptoir-arenes.fr");
+    expect(`${dire.avant}${dire.adresse}${dire.apres}`).toBe(
+      "Relvo ouvre petit à petit. Vous recevrez un e-mail à vincent@comptoir-arenes.fr dès que votre accès sera prêt. D’ici là, rien à faire.",
+    );
+  });
+
+  it("tient sans adresse, pour une demande venue par Google", () => {
+    const dire = direDeLAttente(null);
+    expect(dire.adresse).toBeNull();
+    expect(`${dire.avant}${dire.apres}`).toBe(
+      "Relvo ouvre petit à petit. Vous recevrez un e-mail dès que votre accès sera prêt. D’ici là, rien à faire.",
+    );
+  });
+
+  it("porte l'adresse dans un témoin, jamais dans l'adresse de la page", () => {
+    expect(ACTIONS).toMatch(/TEMOIN_DE_DEMANDE/);
+    expect(ACTIONS).toMatch(/httpOnly: true/);
+    expect(ACTIONS).toMatch(/redirect\(DEMANDE_NOTEE\)/);
+    expect(ACTIONS).not.toMatch(/attente\?/);
+    const page = lire(`${AUTH}/inscription/attente/page.tsx`);
+    expect(page).toMatch(/TEMOIN_DE_DEMANDE/);
+    expect(page).not.toMatch(/searchParams/);
+    expect(TEMOIN_DE_DEMANDE).toBe("relvo-demande");
+    expect(DEMANDE_NOTEE).toBe("/inscription/attente");
   });
 });
 
