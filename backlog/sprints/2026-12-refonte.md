@@ -63,7 +63,11 @@
 > deux accès — Paramètres › Bilan et « Cette semaine » sur l'accueil —, le compte neuf. Ses
 > choix sont validés par le dirigeant (`ecarts`). Sa
 > migration (`daily_tallies` et deux triggers) reprend l'existant à la livraison. **M48, entrer dans Relvo, est
-> en cours.** Le journal ci-dessous dit chaque item.
+> construite** (M48.1 à M48.5) : le tunnel au rendu de l'application, sans ciel ni carte — la
+> connexion, l'inscription et la demande notée, le mot de passe oublié, « E-mail vérifié » ; ses
+> mots sont ceux des planches, ses règles n'ont pas bougé. **Ses choix attendent la validation
+> du dirigeant**, dont un à confirmer hors du dépôt : la police du bouton Google, à la
+> vérification de l'application par Google. Le journal ci-dessous dit chaque item.
 >
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),

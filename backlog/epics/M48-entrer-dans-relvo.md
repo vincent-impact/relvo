@@ -61,5 +61,5 @@ ton impersonnel) ; les mots des planches l'emportent.
   marche plus. » y dit seulement « Il est incomplet ou il a expiré. » et ramène à la connexion.
   Il n'existe pas de geste pour redemander ce lien ; en créer un n'est pas dans l'épique.
 - **M48.5 — « Continuer » mène à l'application** : connecté, on y entre ; sinon elle renvoie à
-  la connexion, ou à l'attente tant que l'accès n'est pas ouvert.
+  la connexion.
 - **L'ancienne carte du tunnel est retirée** (`auth/auth-card.tsx`) avec son dernier écran.
