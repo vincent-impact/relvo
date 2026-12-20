@@ -117,7 +117,6 @@ Dans l'ordre où cela bloque :
 | La migration d'une boîte vers le relais Google, à dessiner | M45.10 | — |
 | Les captures : le lien masqué chez Google, l'adresse floutée, WhatsApp | M46.12 | M46.5, M46.7 |
 | Les définitions du Bilan ; le Bilan d'un compte neuf | M47.1, M47.9 | tout M47, M38.10 |
-| L'écran « E-mail vérifié », à dessiner | M48.5 | — |
 
 ## Ce que l'enregistrement a trouvé
 

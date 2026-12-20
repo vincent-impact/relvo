@@ -9,9 +9,11 @@ dans le nouveau rendu » — proposé par le concepteur, validé en bloc. Étude
 Planches : `E-*`.
 
 **Ce qui ne change pas.** L'inscription est libre, l'accès s'ouvre quand un administrateur
-valide la demande (M21.6) ; les libellés et les messages d'erreur du code ; le message d'un mot
-de passe oublié ne dit jamais si l'adresse a un compte ; huit caractères au minimum. Les pages
-vivent dans `(shell)/(auth)`, jamais ailleurs.
+valide la demande (M21.6) ; le message d'un mot de passe oublié ne dit jamais si l'adresse a un
+compte ; huit caractères au minimum. Les pages vivent dans `(shell)/(auth)`, jamais ailleurs.
+**Les mots sont ceux des planches** (tranché le 2026-12-20, `ecarts`, « Entrer dans Relvo : les
+mots des planches, et « E-mail vérifié » ») : « e-mail » partout, des phrases courtes, Relvo à
+la première personne.
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
@@ -19,8 +21,10 @@ vivent dans `(shell)/(auth)`, jamais ailleurs.
 | M48.2 | **Inscription**, adresse déjà prise, demande notée, connexion avant l'ouverture de l'accès | `E-Inscription`, `E-Inscription-Existe`, `E-Attente`, `E-Connexion-Attente` | ⬜ |
 | M48.3 | **Mot de passe oublié** : e-mail, lien parti, nouveau mot de passe, changé, lien expiré | `E-Oublie`, `E-Envoye`, `E-Nouveau`, `E-Change`, `E-Invalide` | ⬜ |
 | M48.4 | **Changer son mot de passe** depuis le Profil | `E-Changer` | 🟡 sur la branche — construit avec le Profil (M44.4) : `/profil/mot-de-passe` |
-| M48.5 | **« E-mail vérifié »** : à dessiner dans le même rendu | — | ⬜ **[ouvert]** — non dessiné |
+| M48.5 | **« E-mail vérifié »** : sur le modèle de « C'est changé. » — une icône, « Votre e-mail est vérifié. », « Continuer » ; un lien qui ne vaut plus montre « Ce lien ne marche plus. » | l'écran rendu ; `E-Change` et `E-Invalide` pour le modèle | ⬜ tranché le 2026-12-20 |
 
 **Écart relevé à l'enregistrement** (2026-12-17) : les libellés des planches reprennent ceux du
 code relevés au commit `b7fa86b` ; si un libellé du code et celui d'une planche diffèrent au
-moment de construire, c'est un désaccord à signaler, pas à trancher seul.
+moment de construire, c'est un désaccord à signaler, pas à trancher seul. **Signalé et tranché
+le 2026-12-20** : ils différaient (« email » contre « e-mail », des phrases plus longues, un
+ton impersonnel) ; les mots des planches l'emportent.

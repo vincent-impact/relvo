@@ -3070,6 +3070,24 @@ concepteur n'étaient pas validées ; sept réponses les fixent.
 
 Les définitions sont dans `04-design-domaine.md` §15. Épique : M47 (M47.1, M47.9).
 
+### Entrer dans Relvo : les mots des planches, et « E-mail vérifié »
+
+**`tranché`** par le dirigeant · Le 2026-12-20, à l'ouverture de l'épique M48. L'épique disait
+« les libellés et les messages d'erreur du code ne changent pas » ; les planches `E-*` en
+portent d'autres, relevés un à un avant de construire. Deux réponses :
+
+- **Les mots sont ceux des planches.** « E-mail » partout, des phrases courtes, et Relvo y
+  parle à la première personne (« Je lis vos messages et je vous dis ce que vous avez à
+  faire. »). **Les règles ne changent pas** : huit caractères au moins, l'accès s'ouvre quand un
+  administrateur valide la demande, et le message d'un mot de passe oublié ne dit jamais si
+  l'adresse a un compte.
+- **« E-mail vérifié » se dessine sur le modèle de « C'est changé. »** (`E-Change`) : un écran
+  centré, une icône, « Votre e-mail est vérifié. », « Votre adresse est confirmée. », le bouton
+  « Continuer ». Un lien expiré ou déjà utilisé montre « Ce lien ne marche plus. »
+  (`E-Invalide`), avec « Retour à la connexion ».
+
+Épique : M48.
+
 ### Le Bilan : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-20, au compte rendu de l'épique M47 (« Tes choix me
