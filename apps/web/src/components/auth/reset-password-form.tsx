@@ -1,16 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import {
-  FieldError,
-  FormBanner,
-  SubmitButton,
-} from "@/components/auth/form-bits";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+  EcranDEntree,
+  EcranDeNouvelle,
+} from "@/components/auth/ecran-d-entree";
+import { LienPerime } from "@/components/auth/lien-perime";
+import { SubmitButton } from "@/components/auth/form-bits";
+import { Champ } from "@/components/shared/champ";
+import { CONNEXION, MOTS_D_ENTREE as MOTS, REFUS } from "@/lib/entree";
 import { initialFormState } from "@/lib/form";
 import { resetPasswordAction } from "@/server/actions/auth";
+
+// NOUVEAU MOT DE PASSE (M48.3, planches `E-Nouveau`, `E-Change`,
+// `E-Invalide`) — on arrive par le lien reçu. Enregistré : « C'est changé. »,
+// et l'on se connecte. Si le lien a servi ou a expiré entre-temps, l'écran
+// devient « Ce lien ne marche plus. »
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, formAction] = useActionState(
@@ -20,36 +25,32 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   if (state.status === "success") {
     return (
-      <div className="space-y-4">
-        <FormBanner status={state.status} message={state.message} />
-        <Link
-          href="/connexion"
-          className="text-[13.5px] font-semibold text-relvo hover:underline"
-        >
-          Aller à la connexion
-        </Link>
-      </div>
+      <EcranDeNouvelle
+        icone="bouclier"
+        titre={MOTS.change.titre}
+        suite={{ mot: MOTS.change.suite, href: CONNEXION }}
+      >
+        {MOTS.change.texte}
+      </EcranDeNouvelle>
     );
   }
+  if (state.code === REFUS.perime) return <LienPerime />;
 
   return (
-    <form action={formAction} className="space-y-4">
-      <FormBanner status={state.status} message={state.message} />
-      <input type="hidden" name="token" value={token} />
-
-      <div className="space-y-1.5">
-        <Label htmlFor="password">Nouveau mot de passe</Label>
-        <Input
-          id="password"
+    <EcranDEntree titre={MOTS.nouveau.titre}>
+      <form action={formAction} className="flex flex-col gap-3.5">
+        <input type="hidden" name="token" value={token} />
+        <Champ
+          label={MOTS.champs.nouveau}
           name="password"
           type="password"
           autoComplete="new-password"
+          aide={MOTS.champs.aide}
+          erreur={state.fieldErrors?.password?.[0]}
           required
         />
-        <FieldError messages={state.fieldErrors?.password} />
-      </div>
-
-      <SubmitButton className="w-full">Réinitialiser</SubmitButton>
-    </form>
+        <SubmitButton className="w-full">{MOTS.nouveau.envoyer}</SubmitButton>
+      </form>
+    </EcranDEntree>
   );
 }

@@ -437,7 +437,8 @@ tard », sur le premier, ramène à l'accueil : le parcours reste à faire, et n
 Se connecter, c'est déjà être dans l'application : son fond à halos, sans ciel ni carte, et
 aucun dock. **Un écran de formulaire** se lit de haut en bas, calé à gauche : le logo dans son
 disque violet, le titre, une phrase au besoin, puis les champs nommés et **un** bouton plein ;
-en pied, la porte d'à côté (« Pas encore de compte ? Créer un compte »).
+en pied, la porte d'à côté (« Pas encore de compte ? Créer un compte »). Un écran où l'on
+arrive d'un autre porte la flèche de retour, au-dessus du logo.
 
 **Google passe devant**, à la forme que Google impose — blanc, un filet, son « G » en couleurs —
 et à la hauteur des autres boutons ; « ou » le sépare du formulaire.
@@ -448,7 +449,8 @@ main, et Google passe sous le formulaire — on vient de choisir l'autre chemin.
 sans être une faute est en ambre** : un accès pas encore ouvert n'a rien de faux, et Google se
 retire, il n'y changerait rien.
 
-**Une nouvelle a son écran** — la demande est notée : rien à remplir, donc tout se centre.
+**Une nouvelle a son écran** — la demande est notée, le lien est parti, le mot de passe est
+changé, le lien ne marche plus : rien à remplir, donc tout se centre.
 Une icône dans un carré au violet léger, un titre qui finit par un point, une phrase, et en bas
 la seule suite possible : un bouton plein quand il y a quelque chose à faire, un lien quand il
 n'y a qu'à repartir.

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { LienPerime } from "@/components/auth/lien-perime";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
-import { AuthCard, AuthLink } from "@/components/auth/auth-card";
 
 export const metadata: Metadata = {
-  title: "Réinitialiser le mot de passe — Relvo",
+  title: "Nouveau mot de passe — Relvo",
 };
+
+// Le lien reçu par e-mail (M48.3). Sans jeton, il est incomplet : « Ce lien ne
+// marche plus. » ; un jeton expiré ou déjà utilisé se découvre à
+// l'enregistrement, et mène au même écran.
 
 export default async function ReinitialiserMotDePassePage({
   searchParams,
@@ -12,24 +16,5 @@ export default async function ReinitialiserMotDePassePage({
   searchParams: Promise<{ token?: string }>;
 }) {
   const { token } = await searchParams;
-
-  if (!token) {
-    return (
-      <AuthCard
-        title="Lien invalide"
-        description="Ce lien de réinitialisation est incomplet ou a expiré."
-      >
-        <AuthLink href="/mot-de-passe-oublie">Refaire une demande</AuthLink>
-      </AuthCard>
-    );
-  }
-
-  return (
-    <AuthCard
-      title="Nouveau mot de passe"
-      description="Choisissez un nouveau mot de passe."
-    >
-      <ResetPasswordForm token={token} />
-    </AuthCard>
-  );
+  return token ? <ResetPasswordForm token={token} /> : <LienPerime />;
 }

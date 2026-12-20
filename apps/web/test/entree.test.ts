@@ -8,10 +8,12 @@ import {
   EcranDeNouvelle,
 } from "@/components/auth/ecran-d-entree";
 import { FormBanner } from "@/components/auth/form-bits";
+import { LienPerime } from "@/components/auth/lien-perime";
 import {
   CONNEXION,
   DEMANDE_NOTEE,
   direDeLAttente,
+  direDeLEnvoi,
   INSCRIPTION,
   MOTS_D_ENTREE as MOTS,
   placeDeGoogle,
@@ -19,6 +21,8 @@ import {
   REINITIALISER,
   TEMOIN_DE_DEMANDE,
 } from "@/lib/entree";
+import { cleDesValeurs } from "@/lib/form";
+import { MOT_DE_PASSE_OUBLIE } from "@/lib/parametres";
 
 // Entrer dans Relvo (M48, planches `E-*`) : la première chose que l'on voit.
 // Ce test tient les mots du tunnel, ce que chaque refus montre, ce qui ne se
@@ -112,6 +116,41 @@ describe("la demande notée", () => {
   });
 });
 
+describe("le mot de passe oublié", () => {
+  it("dit la même phrase que l'adresse ait un compte ou non", () => {
+    const dire = direDeLEnvoi("vincent@comptoir-arenes.fr");
+    expect(`${dire.avant}${dire.adresse}${dire.apres}`).toBe(
+      "Si un compte existe pour vincent@comptoir-arenes.fr, un lien vient de partir.",
+    );
+  });
+
+  it("répond d'une seule façon, que le compte existe ou non", () => {
+    const debut = ACTIONS.indexOf(
+      "export async function requestPasswordResetAction",
+    );
+    const fin = ACTIONS.indexOf("export async function", debut + 1);
+    const action = ACTIONS.slice(debut, fin);
+    // Un seul succès, hors de la branche qui envoie le lien — et aucun refus
+    // une fois l'adresse lue.
+    expect(action.match(/status: "success"/g)).toHaveLength(1);
+    expect(action.match(/status: "error"/g)).toHaveLength(1);
+    expect(action.indexOf('status: "success"')).toBeGreaterThan(
+      action.indexOf("sendPasswordResetEmail"),
+    );
+    expect(action).not.toMatch(/REFUS\./);
+  });
+
+  it("un lien qui ne vaut plus change d'écran, il ne se dit pas en bandeau", () => {
+    expect(ACTIONS).toMatch(/code: REFUS\.perime/);
+    expect(lire("src/components/auth/reset-password-form.tsx")).toMatch(
+      /REFUS\.perime[\s\S]*LienPerime/,
+    );
+    expect(lire(`${AUTH}/reinitialiser-mot-de-passe/page.tsx`)).toMatch(
+      /LienPerime/,
+    );
+  });
+});
+
 describe("la place de Google sur la connexion", () => {
   it("passe devant tant que rien n'est refusé", () => {
     expect(placeDeGoogle(undefined)).toBe("devant");
@@ -136,6 +175,22 @@ describe("ce qu'un formulaire refusé garde", () => {
     ]) {
       const source = lire(`src/components/auth/${fichier}`);
       expect(source, fichier).not.toMatch(/valeurs\?\.password/);
+    }
+  });
+
+  it("repart de ce que le serveur lui rend", () => {
+    expect(cleDesValeurs(undefined)).toBe("");
+    expect(cleDesValeurs({ email: "a@b.fr" })).not.toBe(
+      cleDesValeurs({ email: "c@d.fr" }),
+    );
+    for (const fichier of [
+      "login-form.tsx",
+      "signup-form.tsx",
+      "forgot-password-form.tsx",
+    ]) {
+      expect(lire(`src/components/auth/${fichier}`), fichier).toMatch(
+        /key=\{cleDesValeurs\(state\.valeurs\)\}/,
+      );
     }
   });
 });
@@ -202,6 +257,23 @@ describe("les deux écrans du tunnel", () => {
     expect(html).toContain("<svg");
     expect(texte(html)).toContain("Votre adresse est confirmée.");
     expect(texte(html)).toContain("Continuer");
+  });
+
+  it("« Ce lien ne marche plus. » : on en redemande un, ou on retourne", () => {
+    const motDePasse = renderToStaticMarkup(createElement(LienPerime));
+    expect(texte(motDePasse)).toContain(
+      "Il est incomplet ou il a expiré. Demandez-en un nouveau.",
+    );
+    expect(motDePasse).toContain(`href="${MOT_DE_PASSE_OUBLIE}"`);
+    expect(motDePasse).toContain(`href="${CONNEXION}"`);
+
+    // Une adresse à vérifier (M48.5) : rien à refaire d'ici.
+    const adresse = renderToStaticMarkup(
+      createElement(LienPerime, { refaire: false }),
+    );
+    expect(texte(adresse)).not.toContain("Demandez-en un nouveau.");
+    expect(adresse).not.toContain(`href="${MOT_DE_PASSE_OUBLIE}"`);
+    expect(adresse).toContain(`href="${CONNEXION}"`);
   });
 });
 

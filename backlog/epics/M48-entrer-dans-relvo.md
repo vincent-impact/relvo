@@ -19,7 +19,7 @@ la première personne.
 | ----- | ---- | ---------- | ---- |
 | M48.1 | **Connexion** et son erreur ; Google d'abord, bouton à la forme officielle | `E-Connexion`, `E-Connexion-Erreur` | 🟡 sur la branche — `auth/login-form.tsx`, sur l'écran commun `auth/ecran-d-entree.tsx` ; mots, adresses et refus dans `lib/entree.ts` ; le bandeau dans `auth/form-bits.tsx` ; `auth/google-button.tsx` à la forme officielle |
 | M48.2 | **Inscription**, adresse déjà prise, demande notée, connexion avant l'ouverture de l'accès | `E-Inscription`, `E-Inscription-Existe`, `E-Attente`, `E-Connexion-Attente` | 🟡 sur la branche — `auth/signup-form.tsx` ; « Votre demande est notée. » sur l'écran d'une nouvelle (`EcranDeNouvelle`, `auth/ecran-d-entree.tsx`) ; l'adresse de la demande suit dans un témoin (`TEMOIN_DE_DEMANDE`), `direDeLAttente` |
-| M48.3 | **Mot de passe oublié** : e-mail, lien parti, nouveau mot de passe, changé, lien expiré | `E-Oublie`, `E-Envoye`, `E-Nouveau`, `E-Change`, `E-Invalide` | ⬜ |
+| M48.3 | **Mot de passe oublié** : e-mail, lien parti, nouveau mot de passe, changé, lien expiré | `E-Oublie`, `E-Envoye`, `E-Nouveau`, `E-Change`, `E-Invalide` | 🟡 sur la branche — `auth/forgot-password-form.tsx`, `auth/reset-password-form.tsx`, « Ce lien ne marche plus. » écrit une fois (`auth/lien-perime.tsx`) ; `direDeLEnvoi` |
 | M48.4 | **Changer son mot de passe** depuis le Profil | `E-Changer` | 🟡 sur la branche — construit avec le Profil (M44.4) : `/profil/mot-de-passe` |
 | M48.5 | **« E-mail vérifié »** : sur le modèle de « C'est changé. » — une icône, « Votre e-mail est vérifié. », « Continuer » ; un lien qui ne vaut plus montre « Ce lien ne marche plus. » | l'écran rendu ; `E-Change` et `E-Invalide` pour le modèle | ⬜ tranché le 2026-12-20 |
 
@@ -51,3 +51,9 @@ ton impersonnel) ; les mots des planches l'emportent.
   le dessine pas), ni sur la connexion quand l'accès attend (`E-Connexion-Attente`).
 - **M48.2 — Le mot de passe se retape après « Un compte existe déjà »**, pour la raison de
   M48.1 ; le prénom, le nom et l'adresse restent, l'adresse cernée de rouge.
+- **M48.3 — Un lien qui ne vaut plus change d'écran.** Sans jeton dans l'adresse, la page montre
+  aussitôt « Ce lien ne marche plus. » ; avec un jeton expiré ou déjà utilisé, on ne le sait
+  qu'en enregistrant : le formulaire laisse alors la place au même écran, sans bandeau.
+- **M48.3 — Les e-mails eux-mêmes ne sont pas redessinés** (le lien de réinitialisation,
+  l'adresse à vérifier, l'accès ouvert) : l'épique porte sur les écrans. Leur gabarit et leurs
+  mots sont ceux d'avant — « email » compris.
