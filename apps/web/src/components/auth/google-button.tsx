@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/auth/form-bits";
 // Logo Google officiel (4 couleurs).
 function GoogleIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"
@@ -27,10 +27,19 @@ function GoogleIcon() {
   );
 }
 
+// LE BOUTON GOOGLE, À SA FORME OFFICIELLE (M48.1 ; règles de marque de
+// Google, « Sign in with Google », thème clair) : fond blanc, filet d'un pixel
+// à l'intérieur, le « G » en couleurs sur ce blanc, le texte sombre — « Continuer
+// avec Google », « S'inscrire avec Google ». En pilule, à la hauteur des autres
+// boutons de l'écran : il pèse autant qu'eux. Ses couleurs sont celles de
+// Google, pas des tokens. La police reste celle de l'application.
 export function GoogleButton({ label }: { label: string }) {
   return (
     <form action={googleLoginAction}>
-      <SubmitButton variant="outline" className="w-full">
+      <SubmitButton
+        variant="outline"
+        className="w-full gap-2.5 bg-white px-3 text-[16px] font-semibold text-[#1f1f1f] shadow-[inset_0_0_0_1px_#747775]"
+      >
         <GoogleIcon />
         {label}
       </SubmitButton>

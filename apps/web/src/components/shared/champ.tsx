@@ -21,6 +21,7 @@ export function Champ({
   lien,
   aide,
   erreur,
+  refuse = false,
   className,
   id,
   ...props
@@ -32,6 +33,8 @@ export function Champ({
   aide?: string;
   /** Sous le champ, à la place de l'aide : pourquoi il est refusé. */
   erreur?: string | null;
+  /** Refusé sans phrase à lui : un bandeau l'a déjà dit (planche `E-Connexion-Erreur`). */
+  refuse?: boolean;
 }) {
   const auto = useId();
   const champ = id ?? auto;
@@ -44,7 +47,7 @@ export function Champ({
       </div>
       <Input
         id={champ}
-        aria-invalid={erreur ? true : undefined}
+        aria-invalid={erreur || refuse ? true : undefined}
         aria-describedby={erreur || aide ? dessous : undefined}
         className={CHAMP}
         {...props}

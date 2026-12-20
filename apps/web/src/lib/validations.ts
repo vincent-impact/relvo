@@ -6,7 +6,7 @@ export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email("Adresse email invalide"));
+  .pipe(z.email("Adresse e-mail invalide"));
 
 const passwordSchema = z
   .string()

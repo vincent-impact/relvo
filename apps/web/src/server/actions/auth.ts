@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn, signOut } from "@/auth";
@@ -9,6 +10,12 @@ import {
 } from "@/lib/auth-errors";
 import { prisma } from "@/lib/db";
 import { sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
+import {
+  DEMANDE_NOTEE,
+  MOTS_D_ENTREE,
+  REFUS,
+  TEMOIN_DE_DEMANDE,
+} from "@/lib/entree";
 import { type FormState } from "@/lib/form";
 import { hashPassword } from "@/lib/password";
 import {
@@ -24,6 +31,12 @@ import {
 import { createAccount } from "@/server/account";
 import { VerificationTokenType } from "@relvo/db";
 
+/** Ce qui a été écrit dans un champ, pour le rendre au formulaire refusé. */
+const ecrit = (formData: FormData, champ: string): string => {
+  const valeur = formData.get(champ);
+  return typeof valeur === "string" ? valeur.slice(0, 254) : "";
+};
+
 // ── Connexion (Credentials) ──────────────────────────────────────────────────
 export async function loginAction(
   _prev: FormState,
@@ -37,6 +50,7 @@ export async function loginAction(
     return {
       status: "error",
       fieldErrors: parsed.error.flatten().fieldErrors,
+      valeurs: { email: ecrit(formData, "email") },
     };
   }
 
@@ -53,10 +67,20 @@ export async function loginAction(
       error instanceof CredentialsSignin &&
       error.code === CODE_ACCES_EN_ATTENTE
     ) {
-      return { status: "error", message: MESSAGE_ACCES_EN_ATTENTE };
+      return {
+        status: "error",
+        message: MESSAGE_ACCES_EN_ATTENTE,
+        code: REFUS.attente,
+        valeurs: { email: parsed.data.email },
+      };
     }
     if (error instanceof AuthError) {
-      return { status: "error", message: "Email ou mot de passe incorrect." };
+      return {
+        status: "error",
+        message: MOTS_D_ENTREE.connexion.refus,
+        code: REFUS.identifiants,
+        valeurs: { email: parsed.data.email },
+      };
     }
     throw error; // laisse passer NEXT_REDIRECT et autres
   }
@@ -85,10 +109,17 @@ export async function signupAction(
     email: formData.get("email"),
     password: formData.get("password"),
   });
+  // Ce que le formulaire garde écrit après un refus : tout, sauf le mot de passe.
+  const valeurs = {
+    firstName: ecrit(formData, "firstName"),
+    lastName: ecrit(formData, "lastName"),
+    email: ecrit(formData, "email"),
+  };
   if (!parsed.success) {
     return {
       status: "error",
       fieldErrors: parsed.error.flatten().fieldErrors,
+      valeurs,
     };
   }
 
@@ -98,7 +129,9 @@ export async function signupAction(
   if (existing) {
     return {
       status: "error",
-      message: "Un compte existe déjà avec cette adresse email.",
+      message: MOTS_D_ENTREE.inscription.existe,
+      code: REFUS.existe,
+      valeurs,
     };
   }
 
@@ -120,7 +153,17 @@ export async function signupAction(
   );
   await sendVerificationEmail(email, token);
 
-  redirect("/inscription/attente");
+  // L'écran « Votre demande est notée. » dit à quelle adresse l'e-mail
+  // arrivera : elle l'y suit dans un témoin court, jamais dans l'adresse de la
+  // page.
+  (await cookies()).set(TEMOIN_DE_DEMANDE, email, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: DEMANDE_NOTEE,
+    maxAge: 15 * 60,
+  });
+  redirect(DEMANDE_NOTEE);
 }
 
 // ── Mot de passe oublié ──────────────────────────────────────────────────────
@@ -132,7 +175,11 @@ export async function requestPasswordResetAction(
     email: formData.get("email"),
   });
   if (!parsed.success) {
-    return { status: "error", fieldErrors: parsed.error.flatten().fieldErrors };
+    return {
+      status: "error",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+      valeurs: { email: ecrit(formData, "email") },
+    };
   }
 
   const { email } = parsed.data;
@@ -148,11 +195,9 @@ export async function requestPasswordResetAction(
     await sendPasswordResetEmail(email, token);
   }
 
-  return {
-    status: "success",
-    message:
-      "Si un compte est associé à cette adresse, un email de réinitialisation vient d'être envoyé.",
-  };
+  // L'écran dit « Si un compte existe pour <adresse>… » : la même réponse,
+  // que le compte existe ou non.
+  return { status: "success", valeurs: { email } };
 }
 
 // ── Réinitialisation du mot de passe ─────────────────────────────────────────
@@ -173,9 +218,11 @@ export async function resetPasswordAction(
     VerificationTokenType.password_reset,
   );
   if (!email) {
+    // Le lien a servi ou a expiré : l'écran devient « Ce lien ne marche plus. »
     return {
       status: "error",
-      message: "Ce lien est invalide ou a expiré. Refaites une demande.",
+      message: MOTS_D_ENTREE.invalide.titre,
+      code: REFUS.perime,
     };
   }
 
@@ -186,8 +233,5 @@ export async function resetPasswordAction(
     data: { passwordHash, emailVerified: new Date() },
   });
 
-  return {
-    status: "success",
-    message: "Mot de passe mis à jour. Vous pouvez vous connecter.",
-  };
+  return { status: "success", message: MOTS_D_ENTREE.change.titre };
 }

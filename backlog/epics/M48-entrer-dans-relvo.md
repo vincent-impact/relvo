@@ -17,7 +17,7 @@ la première personne.
 
 | #     | Item | Fait quand | État |
 | ----- | ---- | ---------- | ---- |
-| M48.1 | **Connexion** et son erreur ; Google d'abord, bouton à la forme officielle | `E-Connexion`, `E-Connexion-Erreur` | ⬜ |
+| M48.1 | **Connexion** et son erreur ; Google d'abord, bouton à la forme officielle | `E-Connexion`, `E-Connexion-Erreur` | 🟡 sur la branche — `auth/login-form.tsx`, sur l'écran commun `auth/ecran-d-entree.tsx` ; mots, adresses et refus dans `lib/entree.ts` ; le bandeau dans `auth/form-bits.tsx` ; `auth/google-button.tsx` à la forme officielle |
 | M48.2 | **Inscription**, adresse déjà prise, demande notée, connexion avant l'ouverture de l'accès | `E-Inscription`, `E-Inscription-Existe`, `E-Attente`, `E-Connexion-Attente` | ⬜ |
 | M48.3 | **Mot de passe oublié** : e-mail, lien parti, nouveau mot de passe, changé, lien expiré | `E-Oublie`, `E-Envoye`, `E-Nouveau`, `E-Change`, `E-Invalide` | ⬜ |
 | M48.4 | **Changer son mot de passe** depuis le Profil | `E-Changer` | 🟡 sur la branche — construit avec le Profil (M44.4) : `/profil/mot-de-passe` |
@@ -28,3 +28,18 @@ code relevés au commit `b7fa86b` ; si un libellé du code et celui d'une planch
 moment de construire, c'est un désaccord à signaler, pas à trancher seul. **Signalé et tranché
 le 2026-12-20** : ils différaient (« email » contre « e-mail », des phrases plus longues, un
 ton impersonnel) ; les mots des planches l'emportent.
+
+**Écarts de construction** (2026-12-20) :
+
+- **M48.1 — Le bouton Google suit les règles de marque de Google, pas la planche** : la planche
+  l'écrit en gras et sans logo ; la règle demande le « G » en couleurs sur fond blanc, le filet,
+  le texte sombre. Il garde la pilule et la hauteur des autres boutons, ce que la règle permet.
+  **Sa police reste celle de l'application**, et non celle de Google : à confirmer lors de la
+  vérification de l'application par Google.
+- **M48.1 — Le mot de passe ne revient jamais après un refus.** La planche `E-Connexion-Erreur`
+  le montre encore écrit ; un mot de passe ne repasse pas par le serveur pour être réaffiché.
+  L'adresse reste, le champ du mot de passe est vide, cerné de rouge, et reprend la main.
+- **M48.1 — Google passe sous le formulaire après un refus**, comme la planche ; quand l'accès
+  n'est pas encore ouvert (M48.2), il se retire : y passer ne changerait rien.
+- **M48.1 — « Adresse e-mail invalide »** : le message de validation, qu'aucune planche ne
+  montre, suit la décision sur les mots.

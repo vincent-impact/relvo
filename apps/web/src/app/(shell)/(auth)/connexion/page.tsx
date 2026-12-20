@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentAccount } from "@/server/auth-context";
-import { AuthCard, AuthLink } from "@/components/auth/auth-card";
-import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login-form";
+import { getCurrentAccount } from "@/server/auth-context";
 
 export const metadata: Metadata = { title: "Connexion — Relvo" };
 
@@ -17,24 +15,5 @@ export default async function ConnexionPage() {
   // redirection si le JWT pointe vers un compte supprimé.
   if (await getCurrentAccount()) redirect("/");
 
-  return (
-    <AuthCard title="Connexion">
-      <div className="space-y-4">
-        {googleEnabled && (
-          <>
-            <GoogleButton label="Continuer avec Google" />
-            <div className="flex items-center gap-3 text-[12px] font-normal text-gris">
-              <span className="h-px flex-1 bg-(--filet)" />
-              ou
-              <span className="h-px flex-1 bg-(--filet)" />
-            </div>
-          </>
-        )}
-        <LoginForm />
-        <AuthLink href="/inscription" prefix="Pas encore de compte ?">
-          Créer un compte
-        </AuthLink>
-      </div>
-    </AuthCard>
-  );
+  return <LoginForm google={googleEnabled} />;
 }

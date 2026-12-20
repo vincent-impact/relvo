@@ -39,14 +39,14 @@ rangée respire sous la barre d'état du téléphone : collée à l'heure et à 
 étouffe.
 
 Le ciel est court sur une page de liste, un peu plus haut sur une fiche dont
-il porte la bande du dossier et les onglets, et prend près de la moitié de l'écran sur la
-connexion. **Il ne s'arrête jamais net** : il finit sur le violet clair, et c'est **sous** ce
+il porte la bande du dossier et les onglets. **Il ne s'arrête jamais net** : il finit sur le violet clair, et c'est **sous** ce
 qui suit — la première carte, un en-tête de zone, le bloc de Relvo — que le violet s'éteint
 dans le fond, sur la hauteur d'une carte et demie, sans prendre de place : un fondu qui
 finissait au bord de l'en-tête était brutal. **La première carte chevauche toujours le bas du
 ciel** : c'est elle qui lie les deux zones, et le ciel réserve la place par son dégradé, jamais
 par une bordure. Quand le ciel est fixe, sa queue est en tête de ce qui défile. Le portail de
-Relvo n'a pas de ciel (plus bas, « Le portail de Relvo »).
+Relvo n'a pas de ciel (plus bas, « Le portail de Relvo »), les écrans par où l'on entre non
+plus (« Entrer dans Relvo »).
 
 ### Le dock
 
@@ -431,6 +431,20 @@ avance par l'action, on recule par la flèche.
 voit pas le cadre de l'application — on ne montre pas une barre d'onglets avant d'avoir dit à
 quoi elle sert. Six écrans dessinés disent ce que Relvo fait, pas comment on s'en sert. « Plus
 tard », sur le premier, ramène à l'accueil : le parcours reste à faire, et ne s'impose plus.
+
+## Entrer dans Relvo
+
+Se connecter, c'est déjà être dans l'application : son fond à halos, sans ciel ni carte, et
+aucun dock. **Un écran de formulaire** se lit de haut en bas, calé à gauche : le logo dans son
+disque violet, le titre, une phrase au besoin, puis les champs nommés et **un** bouton plein ;
+en pied, la porte d'à côté (« Pas encore de compte ? Créer un compte »).
+
+**Google passe devant**, à la forme que Google impose — blanc, un filet, son « G » en couleurs —
+et à la hauteur des autres boutons ; « ou » le sépare du formulaire.
+
+**Un refus se dit dans un bandeau, au-dessus des champs** : un signe, une phrase, en rouge. Ce
+qui était écrit reste écrit, sauf le mot de passe : son champ se cerne de rouge et reprend la
+main, et Google passe sous le formulaire — on vient de choisir l'autre chemin.
 
 ## Cibles tactiles et zones sûres
 
