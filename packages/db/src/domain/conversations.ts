@@ -1645,9 +1645,8 @@ const CONVERSATION_MESSAGE_INCLUDE = {
 } as const;
 
 /**
- * Fil complet d'une conversation, ordre CHRONOLOGIQUE (façon messagerie) —
- * l'inverse de la pile d'événements de `/messages`, qui présentait les messages
- * du plus récent au plus ancien.
+ * Fil complet d'une conversation, ordre CHRONOLOGIQUE (façon messagerie) : le
+ * plus ancien en haut, le dernier message en bas.
  *
  * Volontairement NON paginé en V1 : une conversation est bornée par nature (un
  * objet d'email, un fil WhatsApp), et un cordon qu'on ne verrait qu'en morceaux
