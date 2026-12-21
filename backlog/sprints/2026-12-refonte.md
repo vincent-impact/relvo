@@ -17,8 +17,10 @@
 > passage (M37.5), le relevé de ce qui reste à passer (M37.6), et le dossier d'analyse d'où se
 > propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
 > passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
-> le dirigeant. M37.7 est construit avec M46.9 ; reste M37.8
-> (le retrait de l'ancien arbre, après le passage de tous). **M38, la tâche et l'accueil, est
+> le dirigeant. M37.7 est construit avec M46.9 ; **le retrait de l'ancien arbre se fait en
+> deux temps** (tranché le 2026-12-21) : ses écrans et ses gestes sont partis (M37.8), ses
+> colonnes et le code du passage partiront dans une migration à part, après le passage de tous
+> (M37.10). **M38, la tâche et l'accueil, est
 > construite** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
 > calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
@@ -49,9 +51,9 @@
 > d'activité (M45.7), le menu d'une activité et sa suppression qui n'efface rien (M45.8) ; la
 > page Canaux est retirée, Paramètres porte la ligne Activités ; « Ajouter une activité » lance
 > son parcours (M45.9, M46.4). Reste M45.10, **[ouvert]**, à dessiner. Ses choix sont validés par
-> le dirigeant (`ecarts`) ; trois gestes que les planches ne dessinent pas restent sans
-> réponse (changer la couleur ou le métier d'une activité ; renommer, changer l'icône ou
-> supprimer un dossier ; la migration d'une boîte). **M46, les parcours, est construite** : le
+> le dirigeant (`ecarts`). Deux gestes que les planches ne dessinent pas, tranchés le
+> 2026-12-21, sont construits et **attendent sa validation** : le menu d'un dossier (M45.11) et
+> « Modifier l'activité » (M45.12) ; la migration d'une boîte reste sans réponse. **M46, les parcours, est construite** : le
 > moteur (M46.1), où les retrouver (M46.2), « Découvrir Relvo » (M46.3), « Créer une activité »
 > (M46.4), « Relier une boîte e-mail » (M46.5), la fin d'une lecture (M46.6), « Relier
 > WhatsApp » par un code (M46.7), « Installer Relvo » et les notifications (M46.8), « Ce qui
@@ -74,7 +76,8 @@
 > ses quinze épiques dans `epics/M35-…` à `epics/M49-…`, leur ordre dans `product-backlog.md`.
 > `conception/` reçoit la refonte à la livraison de chaque comportement, sur la branche : les
 > deux mondes — l'ancien arbre des dossiers et les activités — y vivent côte à côte jusqu'au
-> retrait du premier (M37.8).
+> retrait du premier : l'arbre n'a plus d'écran (M37.8), il reste dans le domaine jusqu'au
+> passage de tous les comptes (M37.10).
 >
 > ▶ **L'ordre.** M49 d'abord, **sur la branche principale** : elle ne dépend pas de la refonte.
 > Puis une branche longue, **`refonte`**, ouverte à partir de M35 : M35 → M36 (le verrou) → le
@@ -1479,3 +1482,7 @@ Tranché le jour même, à l'ouverture de M37.8 : renommer un dossier, changer s
 ### 2026-12-21 — M45.12 : modifier une activité
 
 Tranché le jour même : la couleur et le métier d'une activité ne se changeaient que par l'échange. Dans le menu de sa fiche, « Renommer » devient **« Modifier l'activité »** : une feuille, son nom dans un champ nommé (refusé si une autre activité le porte), sa couleur dans la palette — écrite une fois (`activites/choix-de-couleur.tsx`), serrée ici sur une ligne —, son métier avec les puces de l'écran du parcours (`EcranDuMetier`, sans recherche, « Ce n'est pas un métier » en puce). Il ne part que ce qui a changé (`activiteModifiee`, `modifierLActiviteAction` → `updateActivity`, journalisé) ; une couleur changée fait relire tout le compte. Une activité sans métier ne montre aucune puce prise. Essayé en local : le nom déjà pris, puis nom, couleur et métier changés d'un geste, et remis. Le parcours « Créer une activité » rend comme avant.
+
+### 2026-12-21 — M37.8 : l'ancien arbre n'a plus d'écran
+
+L'item disait « après le passage de tous les comptes », et le passage lit ce qu'il retire : le dirigeant a tranché un retrait en deux temps (`ecarts`). Le premier, ici : la fiche d'un dossier (`/memoire/[id]`, `/memoire/nouveau`) et ses composants, la page `/sujets/nouveau` qu'elle seule ouvrait, la feuille de l'arbre « Ranger dans… », les actions de l'arbre, la lecture en cache de la fiche, et quatre composants que plus rien ne tenait. Les anciennes adresses mènent à Activités (un sujet se crée par la feuille de la page Sujets). La fiche d'un sujet range dans son activité ; sans activité, la pastille dit où il est et n'ouvre rien. Dans l'échange, un dossier mène à ses sujets et une activité à sa fiche. Le dépôt d'une connaissance part avec l'onglet qui le portait (M36.13 : sans écran). **Rien de ce que le passage lit n'a bougé** : colonnes, domaine de l'arbre, chemins, lecture du courrier, outils de l'échange — c'est M37.10, après le passage de tous. L'ancien rendu recule de 42 à 31 fichiers, et plus aucun écran ne dessine une ligne en pointillé à la main.

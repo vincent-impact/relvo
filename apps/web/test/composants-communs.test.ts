@@ -583,12 +583,37 @@ describe("la feuille du bas", () => {
     expect(lire("src/components/feed/nouveau-sujet.tsx")).toContain(
       'from "@/components/shared/choix"',
     );
-    // la pastille de tête ouvre cette feuille pour un compte passé aux
-    // activités, l'arbre pour les autres ; le bandeau annule
+    // la pastille de tête ouvre cette feuille, et le bandeau annule ; sans
+    // activité il n'y a nulle part où ranger : elle ne s'ouvre pas, et rien
+    // n'invite à ranger — l'arbre des dossiers n'a plus de feuille (M37.8)
     const pastille = lire("src/components/subject/fiche-rangement.tsx");
     expect(pastille).toContain("<RangerLeSujet");
-    expect(pastille).toContain("<RangerDansSheet");
+    expect(pastille).not.toContain("RangerDansSheet");
+    expect(pastille).toMatch(/if \(!activite\) \{\s+return pastille \?/);
     expect(pastille).toContain('label: "Annuler"');
+  });
+
+  it("l'arbre des dossiers n'a plus d'écran, et ses adresses mènent ailleurs (M37.8)", () => {
+    // ni fiche d'un dossier, ni composants à elle, ni actions de l'arbre : ce
+    // qui reste de lui vit dans le domaine, pour le passage (M37.10)
+    for (const parti of [
+      "src/app/(shell)/(app)/memoire",
+      "src/app/(shell)/(app)/sujets/nouveau",
+      "src/components/memoire",
+      "src/server/actions/folders.ts",
+    ]) {
+      expect(() => statSync(join(ROOT, parti)), parti).toThrow();
+    }
+    const config = lire("next.config.ts");
+    expect(config).toMatch(
+      /source: "\/:page\(memoire\|dossiers\)\/:reste\+",\s+destination: "\/activites"/,
+    );
+    expect(config).toMatch(/source: "\/sujets\/nouveau", destination: "\/fil"/);
+    // un geste de l'échange ne mène plus à la fiche d'un dossier
+    expect(lire("src/lib/echange-resultats.ts")).not.toContain("/memoire");
+    expect(lire("src/components/relvo-chat/relvo-fil.tsx")).not.toContain(
+      "/memoire",
+    );
   });
 
   it("dans la fiche d'un sujet, une conversation et un document sont des lignes en verre", () => {
@@ -786,10 +811,10 @@ describe("la ligne « Ajouter »", () => {
   });
 
   it("personne ne redessine une ligne en pointillé à la main", () => {
-    // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
+    // Les derniers écrans qui en portaient sont partis avec l'arbre (M37.8).
     expect(
       porteurs(/border-dashed/, ["components/shared/ligne-ajouter.tsx"]),
-    ).toHaveLength(4);
+    ).toHaveLength(0);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { Annulation } from "@relvo/db";
 import type { RelvoUIMessage, SortieOutil } from "@/server/ia/echange/outils";
-import { ficheDeLActivite } from "@/lib/construction";
+import { ficheDeLActivite, sujetsDuDossier } from "@/lib/construction";
 import { premiersMots } from "@/lib/echanges-regles";
 
 // CE QUI EST SORTI D'UN ÉCHANGE (M43.3, M43.5) — pur, tenu par
@@ -137,13 +137,12 @@ export function gesteDeLaSortie(s: SortieOutil): GesteDeRelvo | null {
               : `J’ai retiré l’instruction « ${s.titre} ».`,
         // Celle d'une activité se voit dans sa fiche, à l'onglet Instructions
         // (M45.3) ; celle qui vaut partout, sur la page de Relvo (M43.7).
-        voir: s.folderId
-          ? `/memoire/${s.folderId}`
-          : s.activityId
-            ? ficheDeLActivite(s.activityId, "instructions")
-            : s.partout && s.geste !== "supprimée"
-              ? "/relvo/instructions"
-              : null,
+        // Celle d'un dossier de l'arbre d'avant n'a plus d'écran (M37.8).
+        voir: s.activityId
+          ? ficheDeLActivite(s.activityId, "instructions")
+          : s.partout && s.geste !== "supprimée"
+            ? "/relvo/instructions"
+            : null,
         annulation: s.annulation,
         compte:
           s.geste === "créée"
@@ -159,7 +158,9 @@ export function gesteDeLaSortie(s: SortieOutil): GesteDeRelvo | null {
           s.geste === "créé"
             ? `J’ai créé le dossier ${s.chemin}.`
             : `Le dossier ${s.nom} est maintenant ici : ${s.chemin}.`,
-        voir: `/memoire/${s.folderId}`,
+        // Un dossier s'ouvre sur ses sujets ; celui de l'arbre d'avant n'a
+        // plus d'écran (M37.8).
+        voir: s.activityId ? sujetsDuDossier(s.activityId, s.folderId) : null,
         annulation: s.annulation,
         compte: s.geste === "créé" ? "dossier-cree" : "dossier-deplace",
         objet: s.folderId,

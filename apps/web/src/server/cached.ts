@@ -10,7 +10,6 @@ import {
   getOverdueTasks,
   getUntriagedTasks,
   tenantDb,
-  getDefaultFolder,
   listFolderOptions,
   messageriesReliees,
 } from "@relvo/db";
@@ -243,115 +242,6 @@ export const cachedFilFeed = unstable_cache(
     };
   },
   ["fil-feed", CACHE_V],
-  CACHE,
-);
-
-// ── Mémoire — les domaines en lignes, avec ce qu'ils portent (formes plates) ──
-export type CachedFolderRow = {
-  id: string;
-  name: string;
-  /** « Clients › Franchises », sans Général ; le nom seul au premier niveau. */
-  path: string;
-  /** Les clés de logo du PREMIER NIVEAU (M23.4) — un fils porte la bande de son père. */
-  slug: string;
-  color: string | null;
-  icon: string | null;
-  isDefault: boolean;
-  parentId: string | null;
-  /** Niveaux sous Général : 0 pour Général, 1 pour ses fils… */
-  depth: number;
-  /** Ses dossiers, directement dedans. */
-  children: number;
-  instructions: number;
-  documents: number;
-  /** Les sujets ouverts du dossier ET de ses fils (la portée, M23.4). */
-  openSubjects: number;
-};
-
-export type CachedMemoire = {
-  /** Le dossier « Général » (la racine) : ses instructions sont celles du compte. */
-  defaultFolderId: string | null;
-  folders: CachedFolderRow[];
-  /** Les sujets ouverts sans dossier — ce que Relvo n'a pas su ranger (M27.2). */
-  unfiledOpenSubjects: number;
-};
-
-export const cachedMemoire = unstable_cache(
-  async (accountId: string): Promise<CachedMemoire> => {
-    const db = tenantDb(accountId);
-    const [general, options, subjGroups, docGroups] = await Promise.all([
-      getDefaultFolder(db),
-      listFolderOptions(db),
-      db.subject.groupBy({
-        by: ["folderId"],
-        where: { status: "open" },
-        _count: { _all: true },
-      }),
-      db.knowledgeDocument.groupBy({
-        by: ["folderId", "kind"],
-        _count: { _all: true },
-      }),
-    ]);
-
-    const openByFolder = new Map(
-      subjGroups.map((g) => [g.folderId, g._count._all]),
-    );
-    const filesByFolder = new Map<string, number>();
-    const notesByFolder = new Map<string, number>();
-    for (const g of docGroups) {
-      // Une instruction portée par une activité (M36.8) n'est d'aucun dossier.
-      if (!g.folderId) continue;
-      (g.kind === "file" ? filesByFolder : notesByFolder).set(
-        g.folderId,
-        g._count._all,
-      );
-    }
-
-    // Les sujets ouverts d'un dossier comptent celles de ses fils.
-    const openInSubtree = (id: string): number =>
-      (openByFolder.get(id) ?? 0) +
-      options
-        .filter((o) => o.parentId === id)
-        .reduce((n, o) => n + openInSubtree(o.id), 0);
-    const rows: CachedFolderRow[] = options.map((o) => ({
-      id: o.id,
-      name: o.name,
-      path: o.path,
-      slug: o.slug,
-      color: o.color,
-      icon: o.icon,
-      isDefault: false,
-      parentId: o.parentId,
-      depth: o.depth,
-      children: options.filter((c) => c.parentId === o.id).length,
-      instructions: notesByFolder.get(o.id) ?? 0,
-      documents: filesByFolder.get(o.id) ?? 0,
-      openSubjects: openInSubtree(o.id),
-    }));
-    if (general) {
-      rows.push({
-        id: general.id,
-        name: general.name,
-        path: general.name,
-        slug: general.slug,
-        color: general.color,
-        icon: general.icon,
-        isDefault: true,
-        parentId: null,
-        depth: 0,
-        children: options.filter((o) => o.depth === 1).length,
-        instructions: notesByFolder.get(general.id) ?? 0,
-        documents: filesByFolder.get(general.id) ?? 0,
-        openSubjects: 0,
-      });
-    }
-    return {
-      defaultFolderId: general?.id ?? null,
-      folders: rows,
-      unfiledOpenSubjects: openByFolder.get(null) ?? 0,
-    };
-  },
-  ["memoire", CACHE_V],
   CACHE,
 );
 

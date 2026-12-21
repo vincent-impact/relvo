@@ -37,7 +37,8 @@ function revalidateSubjects() {
   revalidatePath("/");
   revalidatePath("/fil");
   revalidatePath("/sujets/[id]", "page");
-  revalidatePath("/memoire/[id]", "page");
+  // Chaque dossier d'une activité compte ses sujets.
+  revalidatePath("/activites", "layout");
   revalidateTenantData();
 }
 

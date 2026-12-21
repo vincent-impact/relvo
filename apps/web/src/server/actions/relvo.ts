@@ -42,7 +42,7 @@ export async function annulerGesteAction(
   if (result.ok) {
     revalidatePath("/");
     revalidatePath("/fil");
-    revalidatePath("/memoire");
+    revalidatePath("/activites", "layout");
     revalidatePath("/sujets/[id]", "page");
     revalidateTenantData();
   }
@@ -61,7 +61,7 @@ export async function repondreQuestionAction(
   );
   if (result.ok) {
     revalidatePath("/");
-    revalidatePath("/memoire");
+    revalidatePath("/activites", "layout");
     revalidatePath("/relvo");
     revalidateTenantData();
   }

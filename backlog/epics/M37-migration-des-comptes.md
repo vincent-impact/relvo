@@ -22,7 +22,7 @@ le passage est une méthode du domaine, journalisée.
 | M37.5 | **Le passage, par compte, à la première ouverture** : un à la fois, une transaction par étape, journalisé, repris en cas d'échec, sans retour ; l'utilisateur ne voit jamais l'état intermédiaire | Un compte migré deux fois donne le même résultat ; un échec laisse le compte utilisable | 🟡 sur la branche — **redéfini le 2026-12-17** : le passage s'exécute compte par compte, **par script** (`activites:migrer`), avec les ajustements que le dirigeant a décidés sur la simulation ; plus rien ne migre à l'ouverture. Une transaction, idempotent, journalisé ; essayé sur le jeu de démonstration local. **Aucun compte réel n'est passé.** Voir « Écarts » |
 | M37.6 | **Le filet** : le cron du matin migre les comptes qui ne se sont pas ouverts | Aucun compte ne reste dans l'ancien modèle après le passage | 🟡 sur la branche — **redéfini le 2026-12-17** : le filet ne migre personne, il **relève** les comptes qui restent à passer (`comptesAPasser`) : le cron du matin les compte, `activites:a-passer` les liste. Voir « Écarts » |
 | M37.7 | **Le parcours « Ce qui change » s'ouvre** à la première connexion d'un compte migré (construit en M46.9) et reçoit de la migration ses activités et ses boîtes à vérifier | Le parcours montre les vraies activités du compte | 🟡 sur la branche — construit avec M46.9 : `passageDuCompte` date le passage (l'instantané appliqué), le parcours s'ouvre une fois à la connexion qui suit et lit les activités du compte telles qu'elles sont (`arbreDesActivites`) ; une boîte est « à vérifier » quand elle sert plus d'une activité. Essayé en local sur le compte de démonstration, passé par `activites:migrer` |
-| M37.8 | **Le retrait de l'ancien arbre, premier temps : ses écrans et ses gestes** — la fiche d'un dossier, les sous-dossiers, ranger un dossier dans un autre, la vue Dossiers. Avec la refonte, sur la branche | Aucun écran ne montre un dossier à père ; ce que le passage lit est intact | ⬜ — **redéfini le 2026-12-21** : le retrait se fait en deux temps (`ecarts`) |
+| M37.8 | **Le retrait de l'ancien arbre, premier temps : ses écrans et ses gestes** — la fiche d'un dossier, les sous-dossiers, ranger un dossier dans un autre, la vue Dossiers. Avec la refonte, sur la branche | Aucun écran n'ouvre, ne construit ni ne modifie l'arbre des dossiers ; ce que le passage lit est intact | 🟡 sur la branche — **redéfini le 2026-12-21** : le retrait se fait en deux temps (`ecarts`). La fiche d'un dossier et ses composants, la feuille de l'arbre, leurs actions et leurs liens sont partis ; voir « Écarts » |
 | M37.9 | **L'analyse d'un compte avant son passage** : `activites:analyser <e-mail>` sort le dossier d'analyse — l'arbre et ce que chaque dossier porte, ce que le dirigeant y a écrit, les boîtes et où vont leurs sujets, ce que la règle ferait — d'où l'IA propose, dans la session de travail, la **carte** de l'organisation du compte en activités. La carte validée devient le fichier d'ajustements | Chaque compte a sa carte, validée par le dirigeant, avant d'être passé | 🟡 sur la branche — **demandé par le dirigeant le 2026-12-17**. La commande est construite et essayée sur le jeu de démonstration ; **aucun compte réel n'est analysé**. Les ajustements s'étendront selon ce que les cartes demandent |
 | M37.10 | **Le retrait de l'ancien arbre, second temps : ses colonnes et le code du passage** — le père d'un dossier, sa couleur et sa description, le dossier habituel d'un contact, les dossiers qu'une boîte citait, « Général », les chemins « Clients › Franchises » ; l'analyse, la simulation et le passage eux-mêmes. Une migration à part, **après le passage de tous les comptes** : dans la même livraison que la refonte, plus aucun compte ne pourrait être passé | Le dépôt ne connaît plus de dossier à père | ⬜ — enregistré le 2026-12-21 ; attend le passage de tous les comptes |
 
@@ -39,6 +39,28 @@ le passage est une méthode du domaine, journalisée.
   la couleur n'est pas dans la palette prend **la plus proche**.
 
 **Écarts relevés à la construction** :
+
+- **Ce que le premier temps du retrait emporte, et ce qu'il laisse** (M37.8). **Parti** : la
+  fiche d'un dossier (`/memoire/[id]`, `/memoire/nouveau`) et ses douze composants, la page
+  `/sujets/nouveau` qu'elle seule ouvrait, la feuille « Ranger dans… » de l'arbre, les actions
+  de l'arbre (créer, renommer, déplacer, supprimer un dossier à père), la lecture en cache de
+  la fiche, et quatre composants que plus rien ne tenait ; les anciennes adresses mènent à
+  Activités. **Resté, pour le second temps (M37.10)** : les colonnes et le domaine de l'arbre
+  (`domain/folders.ts`), que l'analyse, la simulation et le passage lisent, et que le jeu de
+  démonstration construit ; **les chemins « Clients › Franchises »** sur la ligne et la fiche
+  d'un sujet d'un compte pas encore passé, et sa palette — ils sortent de la projection commune
+  aux deux mondes ; **la lecture du courrier**, qui range encore dans l'arbre d'un tel compte ;
+  **les outils de l'échange**, par lesquels Relvo liste, crée et déplace encore un dossier de
+  l'arbre à la demande, et le jeu d'évaluation écrit pour lui.
+- **Un compte pas encore passé n'a plus de geste sur ses dossiers** (M37.8) : sur la fiche d'un
+  sujet, la pastille dit où il est rangé et n'ouvre rien ; sans dossier, rien n'invite à le
+  ranger. Dans l'échange, « Voir » ne mène plus à un dossier de l'arbre, ni à une instruction
+  qu'il porte. Ce chemin n'a pas pu être rendu en local : tous les comptes locaux sont passés.
+- **Les connaissances déposées n'ont plus d'écran** (M37.8, M36.13) : leur onglet vivait sur la
+  fiche d'un dossier. Le dépôt et son action partent avec lui ; les documents restent en base,
+  portés par leur activité, et la route qui signe un dépôt reste (M4). M11 les reprendra.
+- **Dans l'échange, un dossier mène à ses sujets et une activité à sa fiche** (M37.8) : leurs
+  lignes menaient à la fiche d'un dossier, ou nulle part.
 
 - **L'analyse par l'IA n'était pas prévue** (M37.9) — ni par l'étude, ni par ce qui était
   construit : la simulation rendait des agrégats, et le dirigeant en tirait seul les

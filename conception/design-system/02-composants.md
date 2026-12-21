@@ -213,7 +213,7 @@ une explication en graisse fine. C'est ce qui permet de lire un écran debout : 
 les chiffres d'abord. Un même chiffre n'est jamais rendu deux fois sur un écran.
 
 **La ligne d'un sujet est la même partout** (`SubjectRow`, `shared/subject-row.tsx`) — sur la
-page Sujets, dans la fiche d'un dossier, dans la recherche, dans l'échange. C'est une ligne en
+page Sujets, sur la fiche d'un contact, dans une conversation, dans l'échange. C'est une ligne en
 verre, et une suite de sujets est une suite de lignes séparées, jamais une carte autour
 (`ListeDeSujets`). Sa **tranche** gauche porte la couleur de son activité et, en blanc, l'icône
 de son dossier — la couleur seule quand il n'est rangé dans aucun. Elle écrit son intitulé en
@@ -529,7 +529,7 @@ aperçu qui échoue, donne l'écran du fichier — son nom, son type dit en clai
 raison quand il n'y a pas d'aperçu, puis « Ouvrir avec… » (la feuille de partage de l'appareil)
 et « Télécharger » sous son vrai nom. Le navigateur n'est une issue que pour ce qu'il sait
 afficher : y envoyer le reste ouvre une page blanche. Le geste est le même partout où une pièce
-se touche — conversation, message, documents d'un sujet, connaissances d'un dossier — et il vit
+se touche — conversation, message, documents d'un sujet — et il vit
 dans un seul composant (`AttachmentViewer`).
 
 **Une confirmation nomme ce qu'elle met en jeu.** Jamais « une ou plusieurs sujets » : une

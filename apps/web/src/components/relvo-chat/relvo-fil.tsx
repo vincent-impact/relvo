@@ -46,6 +46,7 @@ import type {
   RelvoUIMessage,
   SortieOutil,
 } from "@/server/ia/echange/outils";
+import { ficheDeLActivite, sujetsDuDossier } from "@/lib/construction";
 import { initialsFor } from "@/lib/display";
 import { motDeLEfface } from "@/lib/echange-epuration";
 import { phraseArret, phraseErreur } from "@/lib/echange-erreurs";
@@ -358,16 +359,8 @@ function Memoire({ connaissances }: { connaissances: ConnaissanceTrouvee[] }) {
             ) : null}
           </>
         );
-        // Ce qu'une ACTIVITÉ porte n'a pas encore de page où mener.
-        return k.folderId ? (
-          <Link
-            key={k.id}
-            href={`/memoire/${k.folderId}`}
-            className={cn(RANG, RANG_TOUCHE)}
-          >
-            {contenu}
-          </Link>
-        ) : (
+        // Une connaissance n'a pas de page où mener : elle se lit ici.
+        return (
           <div key={k.id} className={RANG}>
             {contenu}
           </div>
@@ -378,9 +371,10 @@ function Memoire({ connaissances }: { connaissances: ConnaissanceTrouvee[] }) {
 }
 
 /**
- * Les dossiers du compte, en arbre : l'indentation dit la profondeur. Dans un
- * compte passé aux activités, chaque ACTIVITÉ ouvre ses dossiers — elle se
- * lit en gras et ne mène nulle part : sa page n'existe pas encore.
+ * Les dossiers du compte, en arbre : l'indentation dit la profondeur. Chaque
+ * ACTIVITÉ ouvre ses dossiers — elle se lit en gras et mène à sa fiche ; un
+ * dossier mène à ses sujets. Un dossier de l'arbre d'avant ne mène nulle
+ * part : il n'a plus d'écran (M37.8).
  */
 function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
   if (dossiers.length === 0) return null;
@@ -407,19 +401,24 @@ function Dossiers({ dossiers }: { dossiers: DossierLigne[] }) {
             ) : null}
           </>
         );
-        return d.activite ? (
-          <div key={d.id} className={ligne} style={style}>
-            {contenu}
-          </div>
-        ) : (
+        const href = d.activite
+          ? ficheDeLActivite(d.id)
+          : d.activityId
+            ? sujetsDuDossier(d.activityId, d.id)
+            : null;
+        return href ? (
           <Link
             key={d.id}
-            href={`/memoire/${d.id}`}
+            href={href}
             className={cn(ligne, RANG_TOUCHE)}
             style={style}
           >
             {contenu}
           </Link>
+        ) : (
+          <div key={d.id} className={ligne} style={style}>
+            {contenu}
+          </div>
         );
       })}
     </CarteDeLignes>

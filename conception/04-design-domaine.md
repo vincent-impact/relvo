@@ -678,19 +678,17 @@ créer. Les dossiers **émergent du courrier** ; ils ne s'inventent pas devant u
 Dans l'échange, Relvo liste, crée, déplace un dossier et range un sujet **à la demande du
 dirigeant**, par les fonctions de l'interface.
 
-**La fiche d'un dossier s'ouvre sur sa description** — c'est elle que Relvo lit, avec le
-chemin, pour décider qu'un sujet se range là plutôt qu'ailleurs ; quand elle manque, la fiche
-invite à l'écrire — puis sur quatre onglets, du contenant au contenu : ses dossiers (son arbre),
-ses sujets (les siens et ceux de ses fils), ses instructions, ses connaissances. Chaque onglet
-commence par son geste d'ajout. Général, qui ne range aucun sujet, n'a ni description ni onglet
-Sujets.
+**L'arbre des dossiers n'a plus d'écran.** Tant qu'un compte n'est pas passé aux activités, ses
+dossiers emboîtés restent ce qu'ils sont — Relvo y range ce qu'il lit, les lignes d'un sujet
+disent son chemin, l'échange les liste, en crée et en déplace à la demande — ; mais rien, à
+l'écran, ne les ouvre, ne les modifie ni n'y range un sujet. C'est son passage qui les range
+(« Le passage d'un compte aux activités »).
 
-**Ranger un sujet, déplacer un dossier : une seule feuille.** Elle monte du bas et montre
-l'arbre des dossiers, le dossier actuel cerclé ; pour un sujet, Général est grisé (la racine
-n'en range aucun) et « Sans dossier » reste possible ; pour un dossier, Général se choisit et ce
-que l'arbre refuse est grisé. Elle s'ouvre en glissant une ligne de sujet vers la droite dans
-la fiche d'un dossier, en tapant le dossier dans le ciel de la fiche d'un sujet, et depuis le
-crayon d'un dossier. Un tap range ; un toast annule.
+**Un sujet se range depuis sa fiche.** La pastille de tête dit où il est et ouvre la feuille
+« Ranger dans… » : les dossiers de **son** activité, « Sans dossier », et le chemin vers une
+autre activité. Un toucher range ; un bandeau annule. **Un dossier se construit dans
+Activités** : il s'y crée, s'y modifie — son nom, son icône —, change d'activité avec ses
+sujets, et se supprime sans rien effacer : ses sujets restent dans l'activité, sans dossier.
 
 **La page Sujets est une liste, et une seule.** On y travaille, on n'y construit rien : les
 dossiers n'y forment pas un arbre, et rien ne s'y range en le déposant. Une activité choisie
@@ -703,7 +701,7 @@ en a qu'une —, et changer d'activité le retire ; la recherche, elle, trouve u
 n'importe où, et le choisir pose son activité avec lui. Les contacts qu'on propose sont ceux
 que les sujets regardés nomment. **Les trois compteurs ne suivent que l'activité** : ce que
 les filtres et la recherche laissent se lit au-dessus de la liste. Un sujet se range
-depuis sa fiche ; un dossier se construit depuis la sienne. **Un sujet que le dirigeant crée
+depuis sa fiche ; un dossier se construit dans Activités. **Un sujet que le dirigeant crée
 lui-même, il l'a vu** : il n'est ni nouveau, ni allumé.
 
 **Les instructions qui valent partout se donnent à Relvo, chez lui.** Elles n'ont ni dossier
@@ -794,13 +792,11 @@ Deux natures, et la distinction n'est pas cosmétique : les **documents** (`file
 **références** auxquelles on se fie, non modifiables dans l'app ; les **instructions** (`note`)
 sont une **mémoire** que l'utilisateur façonne. La sensation de contrôle vient des instructions.
 
-Un document se **dépose** depuis l'onglet Connaissances d'un dossier : le navigateur l'envoie
-au stockage en direct, puis il s'inscrit dans le dossier, **à lire**. Il porte ensuite un état
-d'absorption décidé par Relvo : **lu** (injecté dans les prompts) ou
-**écarté**.
-
-Un document déposé **s'ouvre** au tap, par le même geste qu'une pièce jointe (design system,
-« Une pièce s'ouvre dans Relvo »).
+Un document porte un état d'absorption décidé par Relvo : **à lire** quand il vient d'être
+déposé, puis **lu** (injecté dans les prompts) ou **écarté**. **Aucun écran ne dépose ni ne
+montre un document** : ceux qu'un compte a déposés restent, portés par leur activité, et Relvo
+s'appuie sur ceux qu'il a lus. Les instructions, elles, se lisent et s'écrivent dans la fiche
+d'une activité et chez Relvo.
 
 ⚠️ **Deux stockages, jamais un seul.** Le fichier vit dans le stockage objet — **source de
 vérité et seule voie d'affichage**. Une copie part vers la Files API pour l'inférence : elle est

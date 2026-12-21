@@ -286,6 +286,8 @@ export type SortieOutil =
       nom: string;
       chemin: string;
       folderId: string;
+      /** Son activité : « Voir » ouvre ses sujets. Absente dans l'arbre d'avant, qui n'a plus d'écran. */
+      activityId?: string;
       annulation: Annulation;
     }
   /** Une activité créée, ou déplacée dans l'ordre des activités (M36.10). */
@@ -333,6 +335,8 @@ export type DossierLigne = {
   affairesOuvertes: number;
   /** La ligne est une ACTIVITÉ : ses dossiers la suivent. */
   activite?: boolean;
+  /** L'activité du dossier : sa ligne ouvre ses sujets. Absente dans l'arbre d'avant. */
+  activityId?: string;
 };
 
 /** Une lecture du courrier récent, telle que la carte vivante la rend. */
@@ -555,6 +559,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
         chemin: `${x.name} › ${d.name}`,
         profondeur: 2,
         affairesOuvertes: d.enCours,
+        activityId: x.id,
       })),
     ]);
   }
@@ -1699,6 +1704,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               nom: f.name,
               chemin: `${r.activite.name} › ${f.name}`,
               folderId: f.id,
+              activityId: r.activite.id,
               annulation: { type: "dossier", id: f.id, a: a() },
             };
           }
@@ -1765,6 +1771,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               nom: f.name,
               chemin: `${arrivee.activite.name} › ${f.name}`,
               folderId: f.id,
+              activityId: arrivee.activite.id,
               annulation: {
                 type: "dossier-change-d-activite",
                 id: f.id,

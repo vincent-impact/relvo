@@ -264,7 +264,6 @@ export default async function SujetPage({
             rangement={
               <FicheRangement
                 subjectId={subject.id}
-                folders={folders}
                 activites={activites.map((a) => ({
                   id: a.id,
                   name: a.name,

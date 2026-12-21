@@ -93,14 +93,20 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // La page Dossiers n'existe plus, ni la vue qui l'avait remplacée
-      // (M28, M39.1) : ses liens retombent sur Sujets ; la fiche d'un dossier
-      // (`/memoire/[id]`) reste.
+      // (M28, M39.1) : ses liens retombent sur Sujets. La fiche d'un dossier
+      // est partie avec l'arbre (M37.8) : un dossier se construit dans
+      // Activités, et la création d'un sujet est une feuille de la page Sujets.
       {
         source: "/:page(memoire|dossiers)",
         destination: "/fil",
         permanent: true,
       },
-      { source: "/dossiers/:id", destination: "/memoire/:id", permanent: true },
+      {
+        source: "/:page(memoire|dossiers)/:reste+",
+        destination: "/activites",
+        permanent: true,
+      },
+      { source: "/sujets/nouveau", destination: "/fil", permanent: true },
       // Assistant (M44.3) porte l'assistant, les notifications et l'espace :
       // Préférences et Usage ne sont plus des pages.
       {

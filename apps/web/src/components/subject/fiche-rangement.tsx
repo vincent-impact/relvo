@@ -4,10 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
-import {
-  RangerDansSheet,
-  type DossierChoix,
-} from "@/components/memoire/ranger-dans-sheet";
 import { puceAjouterClasses } from "@/components/shared/ligne-ajouter";
 import { Folder } from "@/components/shared/picto";
 import { folderVisual } from "@/lib/folders";
@@ -28,12 +24,16 @@ import { updateSubjectAction } from "@/server/actions/subjects";
 // c'est AUSSI le geste qui le change : un appui ouvre la feuille « Ranger
 // dans… » (`ranger-le-sujet`), limitée aux dossiers de son activité. Le
 // dossier n'est dit qu'une fois sur la fiche.
+//
+// Un compte qui n'est pas encore passé aux activités n'a nulle part où
+// ranger : la pastille dit où est le sujet, sans rien ouvrir, et rien n'invite
+// à le ranger — un bouton sans effet ne se montre pas.
 
-export type EyebrowFolder = DossierChoix;
+const PASTILLE =
+  "verre flex h-9 max-w-full items-center gap-2 rounded-full pr-2.5 pl-1 text-[13px] font-bold text-encre";
 
 export function FicheRangement({
   subjectId,
-  folders,
   folderId,
   activites,
   activiteId,
@@ -41,8 +41,6 @@ export function FicheRangement({
   couleur,
 }: {
   subjectId: string;
-  /** L'arbre des dossiers — pour un compte qui n'a pas d'activité. */
-  folders: EyebrowFolder[];
   folderId: string | null;
   /** Les activités du compte et leurs dossiers ; celle du sujet. */
   activites: readonly ActiviteDeSujets[];
@@ -55,13 +53,12 @@ export function FicheRangement({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
-  const folder = folders.find((f) => f.id === folderId) ?? null;
   const Icone = rangement?.icone
     ? folderVisual({ icon: rangement.icone }).icon
     : Folder;
 
-  // Un compte passé aux activités range dans SON activité (M40.7) ; un compte
-  // qui ne l'est pas garde l'arbre de ses dossiers.
+  // Un sujet se range dans SON activité (M40.7) ; sans activité, il ne se
+  // range pas d'ici.
   const activite = activites.find((a) => a.id === activiteId) ?? null;
 
   /** Range, puis le dit dans un bandeau qui remet le sujet où il était. */
@@ -112,6 +109,37 @@ export function FicheRangement({
     });
   }
 
+  const pastille = rangement ? (
+    <>
+      <span
+        aria-hidden
+        className="grid size-[26px] flex-none place-items-center rounded-[9px] text-white"
+        style={{ background: couleur }}
+      >
+        <Icone className="size-[15px]" />
+      </span>
+      {rangement.activite ? (
+        <>
+          <span className="max-w-[9.5rem] min-w-0 truncate font-semibold text-secondaire">
+            {rangement.activite}
+          </span>
+          <ChevronRight
+            aria-hidden
+            className="size-3.5 flex-none"
+            strokeWidth={2.6}
+          />
+        </>
+      ) : null}
+      <span className="min-w-0 truncate">{rangement.dossier}</span>
+    </>
+  ) : null;
+
+  if (!activite) {
+    return pastille ? (
+      <span className={cn(PASTILLE, "pr-3")}>{pastille}</span>
+    ) : null;
+  }
+
   return (
     <>
       {rangement ? (
@@ -119,28 +147,9 @@ export function FicheRangement({
           type="button"
           onClick={() => setOpen(true)}
           aria-label={nomDuRangement(rangement)}
-          className="verre flex h-9 max-w-full items-center gap-2 rounded-full pr-2.5 pl-1 text-[13px] font-bold text-encre"
+          className={PASTILLE}
         >
-          <span
-            aria-hidden
-            className="grid size-[26px] flex-none place-items-center rounded-[9px] text-white"
-            style={{ background: couleur }}
-          >
-            <Icone className="size-[15px]" />
-          </span>
-          {rangement.activite ? (
-            <>
-              <span className="max-w-[9.5rem] min-w-0 truncate font-semibold text-secondaire">
-                {rangement.activite}
-              </span>
-              <ChevronRight
-                aria-hidden
-                className="size-3.5 flex-none"
-                strokeWidth={2.6}
-              />
-            </>
-          ) : null}
-          <span className="min-w-0 truncate">{rangement.dossier}</span>
+          {pastille}
           <ChevronDown
             aria-hidden
             className="size-3.5 flex-none"
@@ -158,46 +167,25 @@ export function FicheRangement({
         </button>
       )}
 
-      {activite ? (
-        <RangerLeSujet
-          open={open}
-          onOpenChange={setOpen}
-          activites={activites}
-          activiteId={activite.id}
-          folderId={folderId}
-          onRanger={(ou) => {
-            const vers = activites.find((a) => a.id === ou.activityId);
-            ranger(
-              ou,
-              sujetRange({
-                activite: vers?.name ?? activite.name,
-                dossier:
-                  vers?.dossiers.find((d) => d.id === ou.folderId)?.name ??
-                  null,
-                autreActivite: ou.activityId !== activite.id,
-              }),
-            );
-          }}
-        />
-      ) : (
-        <RangerDansSheet
-          open={open}
-          onOpenChange={setOpen}
-          sousTitre={`Ce sujet · aujourd’hui ${folder ? `dans ${folder.path}` : "sans dossier"}`}
-          dossiers={folders}
-          actuel={folderId}
-          racine="grisee"
-          sansDossier
-          onChoix={(nextId) =>
-            ranger(
-              { folderId: nextId },
-              nextId == null
-                ? "Sujet sans dossier"
-                : `Sujet rangé dans ${folders.find((f) => f.id === nextId)?.path ?? "ce dossier"}`,
-            )
-          }
-        />
-      )}
+      <RangerLeSujet
+        open={open}
+        onOpenChange={setOpen}
+        activites={activites}
+        activiteId={activite.id}
+        folderId={folderId}
+        onRanger={(ou) => {
+          const vers = activites.find((a) => a.id === ou.activityId);
+          ranger(
+            ou,
+            sujetRange({
+              activite: vers?.name ?? activite.name,
+              dossier:
+                vers?.dossiers.find((d) => d.id === ou.folderId)?.name ?? null,
+              autreActivite: ou.activityId !== activite.id,
+            }),
+          );
+        }}
+      />
     </>
   );
 }

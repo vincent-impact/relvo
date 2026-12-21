@@ -269,7 +269,7 @@ premières lignes l'une après l'autre, les suivantes d'un bloc.
 ## La feuille du bas
 
 Ce qui se règle **sans quitter l'écran** monte du bas dans une feuille blanche : le détail
-d'une tâche, une création, un choix dans un arbre (« Ranger dans… »), une confirmation, des
+d'une tâche, une création, un choix (« Ranger dans… »), une confirmation, des
 filtres. La page reste visible derrière, assombrie ; toucher le voile referme la feuille.
 
 - **Une feuille porte une chose** : son titre, ce qu'on y règle, et un seul bouton principal.
@@ -318,8 +318,8 @@ gris neutre — rien n'est effacé —, et le bandeau remet tout en place.
 d'ignorer aussi sa conversation. Ne rien faire vaut non.
 
 **Le balayage ne vole pas le défilement** : un doigt qui monte ou descend fait défiler, et
-n'ouvre ni ne balaie rien. Glisser un sujet ou un dossier **dans** un autre demande un
-maintien, pour la même raison.
+n'ouvre ni ne balaie rien. Glisser une tâche sur un jour, ou un dossier dans une autre
+activité, demande un maintien, pour la même raison.
 
 ## Le défilement
 
