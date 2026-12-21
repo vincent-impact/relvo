@@ -3088,6 +3088,26 @@ portent d'autres, relevés un à un avant de construire. Deux réponses :
 
 Épique : M48.
 
+### Entrer dans Relvo : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-21, au compte rendu de l'épique M48 (« Tes choix me
+vont »). Les écarts de construction de M48 valent décision, dont ceux qui changent un
+comportement :
+
+- **Le bouton Google suit les règles de marque de Google**, pas la planche : fond blanc, filet,
+  le « G » en couleurs, une graisse moyenne. Sa police reste celle de l'application — à
+  confirmer lors de la vérification de l'application par Google.
+- **Le mot de passe se retape après un refus** : il ne revient jamais du serveur. Le reste de
+  la saisie est gardé.
+- **L'adresse de la demande suit dans un témoin**, jamais dans l'adresse de la page ; sans lui,
+  « Votre demande est notée. » tient sans l'adresse.
+- **Google se retire** après un refus d'inscription, et de la connexion quand l'accès attend ;
+  après un refus de connexion, il passe sous le formulaire.
+- **Un lien de vérification expiré ne propose rien à refaire.**
+- **Les e-mails envoyés ne sont pas redessinés** : ils gardent leur gabarit et leurs mots.
+
+Épique : M48.
+
 ### Le Bilan : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-20, au compte rendu de l'épique M47 (« Tes choix me
