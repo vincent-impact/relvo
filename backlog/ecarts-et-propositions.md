@@ -3061,6 +3061,27 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Le retrait de l'ancien arbre, le menu d'un dossier, « Modifier l'activité » : les choix de construction sont validés
+
+**`tranché`** par le dirigeant · Le 2026-12-21, au compte rendu de M45.11, M45.12 et M37.8
+(« Tes choix me vont »). Leurs écarts de construction valent décision, dont ceux qui changent
+un comportement :
+
+- **Le menu d'un dossier a trois lignes** : « Modifier le dossier » tient son nom et son icône.
+  Dans l'arbre, où une ligne maintenue se glisse, il s'ouvre quand on la lâche sans avoir
+  bougé ; la souris a son clic droit.
+- **Supprimer un dossier se confirme toujours et ne s'annule pas** ; ses sujets restent dans
+  l'activité, sans dossier.
+- **« Modifier l'activité »** : la palette tient sur une ligne, les métiers n'ont pas de
+  recherche, deux activités peuvent porter la même couleur, et changer de métier ne touche pas
+  aux dossiers.
+- **Les connaissances déposées n'ont plus d'écran ni de dépôt** ; les documents restent en base.
+- **Un compte pas encore passé aux activités** lit où un sujet est rangé sans pouvoir le
+  changer ; ses chemins s'affichent encore, et Relvo range et répond encore dans son arbre,
+  jusqu'au second temps du retrait.
+
+Épiques : M37 (M37.8), M45 (M45.11, M45.12).
+
 ### Le Bilan : efficacité, performance, élan, pression
 
 **`tranché`** par le dirigeant, dans sa structure · Le 2026-12-16, les noms le 2026-12-17 (« on

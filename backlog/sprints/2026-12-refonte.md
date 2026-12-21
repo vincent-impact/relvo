@@ -52,8 +52,8 @@
 > page Canaux est retirée, Paramètres porte la ligne Activités ; « Ajouter une activité » lance
 > son parcours (M45.9, M46.4). Reste M45.10, **[ouvert]**, à dessiner. Ses choix sont validés par
 > le dirigeant (`ecarts`). Deux gestes que les planches ne dessinent pas, tranchés le
-> 2026-12-21, sont construits et **attendent sa validation** : le menu d'un dossier (M45.11) et
-> « Modifier l'activité » (M45.12) ; la migration d'une boîte reste sans réponse. **M46, les parcours, est construite** : le
+> 2026-12-21, sont construits et validés : le menu d'un dossier (M45.11) et « Modifier
+> l'activité » (M45.12) ; la migration d'une boîte reste sans réponse. **M46, les parcours, est construite** : le
 > moteur (M46.1), où les retrouver (M46.2), « Découvrir Relvo » (M46.3), « Créer une activité »
 > (M46.4), « Relier une boîte e-mail » (M46.5), la fin d'une lecture (M46.6), « Relier
 > WhatsApp » par un code (M46.7), « Installer Relvo » et les notifications (M46.8), « Ce qui
