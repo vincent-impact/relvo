@@ -29,6 +29,8 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | 🟡 sur la branche — le menu de la fiche (`activites/menu-d-activite.tsx`) : Renommer, Supprimer l'activité ; la feuille dit ce qu'elle porte, demande où cela va, et l'on revient à l'arborescence. Changer la couleur ou le métier d'une activité n'a pas de planche : voir « Écarts de construction » |
 | M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | 🟡 sur la branche — la ligne « Ajouter une activité », en tête de `/activites`, lance le parcours et y ramène (`AJOUTER_UNE_ACTIVITE`, `lib/construction.ts`) ; un compte sans activité y est mené par « Créer ma première activité » |
 | M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — non dessiné |
+| M45.11 | **Le menu d'un dossier** : maintenu, il ouvre sa feuille — le modifier (son nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité, sans dossier | Non dessiné — composé avec la feuille de menu | ⬜ — **tranché le 2026-12-21** (`ecarts`) |
+| M45.12 | **Modifier une activité** : son nom, sa couleur, son métier, depuis son menu — « Renommer » devient « Modifier l'activité » | Non dessiné — les pièces du parcours « Créer une activité » | ⬜ — **tranché le 2026-12-21** (`ecarts`) |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 

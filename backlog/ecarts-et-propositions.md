@@ -3041,6 +3041,26 @@ production, puis la migration des données compte par compte, à la première ou
 dépend pas de la refonte — M49 — part sur la branche principale sans attendre. Dans la ligne de
 « Tout le monde bascule à la mise en production » : il n'y a pas deux applications côte à côte.
 
+### Le retrait de l'ancien arbre se fait en deux temps
+
+**`tranché`** par le dirigeant · Le 2026-12-21, à l'ouverture de M37.8. L'item disait « après le
+passage de tous les comptes », et le passage lit ce qu'il retire — le père d'un dossier, sa
+couleur, le dossier habituel d'un contact : parti dans la même mise en production que la
+refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
+
+- **Deux temps.** Sur la branche, avec la refonte : les **écrans et les gestes** de l'ancien
+  arbre partent — la fiche d'un dossier, les sous-dossiers, ranger un dossier dans un autre
+  (M37.8). **Après le passage de tous les comptes**, dans une migration à part : les colonnes et
+  le code du passage (M37.10). Entre la mise en production et son passage, un compte n'a plus
+  d'écran pour ses anciens dossiers ; ils restent en base, et le passage les lit.
+- **Un dossier se modifie depuis Activités** : maintenu, il ouvre son menu — le modifier (son
+  nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité,
+  sans dossier (M45.11). Aucune planche ne le dessine : composé avec la feuille de menu.
+- **Une activité se modifie depuis son menu** : « Renommer » devient « Modifier l'activité » —
+  son nom, sa couleur, son métier, avec les pièces du parcours « Créer une activité » (M45.12).
+
+Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
+
 ### Le Bilan : efficacité, performance, élan, pression
 
 **`tranché`** par le dirigeant, dans sa structure · Le 2026-12-16, les noms le 2026-12-17 (« on
@@ -3270,10 +3290,10 @@ comportement :
 - **Les listes vides « Relier une boîte »** mènent à la page Activités.
 - **« Voir », dans l'échange**, ouvre les instructions de l'activité.
 
-Restent ouverts, sans réponse à ce jour : la migration d'une boîte vers le relais Google
-(M45.10 — il ne reste que la question que Relvo pose dans l'échange) ; changer la couleur ou le
-métier d'une activité ; renommer un dossier, changer son icône, le supprimer (à trancher avant
-M37.8). M45.9 attend M46.4. Épique : M45.
+Reste ouverte, sans réponse à ce jour : la migration d'une boîte vers le relais Google
+(M45.10 — il ne reste que la question que Relvo pose dans l'échange). Modifier une activité et
+modifier un dossier sont tranchés le 2026-12-21 (« Le retrait de l'ancien arbre se fait en deux
+temps »). M45.9 attend M46.4. Épique : M45.
 
 ### Les parcours : les choix de construction sont validés
 
