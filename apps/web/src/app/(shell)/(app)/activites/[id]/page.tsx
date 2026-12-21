@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
-import { ouvrirLActivite } from "@relvo/db";
+import { METIERS, ouvrirLActivite } from "@relvo/db";
 import { FicheDActivite } from "@/components/activites/fiche";
 import { Screen } from "@/components/layout/screen";
 import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
@@ -78,6 +78,7 @@ export default async function ActivitePage({
         ongletOuvert={ongletDemande(onglet)}
         maintenant={new Date()}
         contenu={fiche.contenu}
+        metiers={METIERS}
       />
       {seMetEnRoute ? <PollRefresh /> : null}
       <Suspense fallback={null}>

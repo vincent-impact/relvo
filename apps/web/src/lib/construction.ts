@@ -1,6 +1,15 @@
 import { ACTIVITES } from "@/lib/activites";
 import { quandLeDernierMessage } from "@/lib/contacts";
 import { ACTIVITE, BOITE, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
+import {
+  METIER_ECRIT,
+  type MetierPropose,
+  metierEnClair,
+  metierPret,
+  NOM_D_ACTIVITE_MAX,
+  nomPris,
+  SANS_METIER,
+} from "@/lib/parcours-activite";
 import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
@@ -650,18 +659,94 @@ export const bandeauDuDossierSupprime = (nom: string) => `${nom} est supprimé`;
 // ── Le menu d'une activité, sa suppression (M45.8, planche `A-Supprimer`) ────
 
 /** Ce que le menu d'une activité propose. */
-export type GesteDActivite = "renommer" | "supprimer";
+export type GesteDActivite = "modifier" | "supprimer";
 
 /**
  * Les gestes du menu. La dernière activité d'un compte ne se supprime pas : ce
  * qu'elle porte n'aurait nulle part où aller.
  */
 export function gestesDeLActivite(autres: number): GesteDActivite[] {
-  return autres > 0 ? ["renommer", "supprimer"] : ["renommer"];
+  return autres > 0 ? ["modifier", "supprimer"] : ["modifier"];
 }
 
-/** Un nom d'activité tient en une ligne. */
-export const NOM_D_ACTIVITE_MAX = 80;
+/** Un nom d'activité tient en une ligne : la borne du parcours qui la crée. */
+export { NOM_D_ACTIVITE_MAX };
+
+// ── Modifier une activité (M45.12) ───────────────────────────────────────────
+
+/** Les mots de la feuille « Modifier l'activité ». */
+export const MODIFIER_L_ACTIVITE = {
+  geste: "Modifier l’activité",
+  nom: "Son nom",
+  couleur: "Sa couleur",
+  metier: "Son métier",
+  bouton: "Enregistrer",
+  fait: "Activité modifiée",
+} as const;
+
+/** Ce qu'on saisit d'une activité : les trois réglages de sa feuille. */
+export type SaisieDActivite = {
+  nom: string;
+  couleur: string;
+  /** La clé d'un métier proposé, celui qui s'écrit, « aucun » — ou rien de dit. */
+  metier: string | null;
+  metierEcrit: string;
+};
+
+/**
+ * Le métier d'une activité, tel que la feuille le montre : un métier proposé
+ * est pris, un autre s'écrit ; sans métier, RIEN n'est pris — ne pas avoir dit
+ * son métier n'est pas avoir dit « ce n'est pas un métier ».
+ */
+export function metierSaisi(
+  metier: string | null,
+  metiers: readonly Pick<MetierPropose, "cle" | "nom">[],
+): Pick<SaisieDActivite, "metier" | "metierEcrit"> {
+  if (!metier) return { metier: null, metierEcrit: "" };
+  const propose = metiers.find((m) => m.nom === metier);
+  return propose
+    ? { metier: propose.cle, metierEcrit: "" }
+    : { metier: METIER_ECRIT, metierEcrit: metier };
+}
+
+/**
+ * La saisie peut-elle partir ? Un nom, que nulle autre activité ne porte ; et
+ * un métier qui s'écrit a ses mots.
+ */
+export function activitePrete(
+  saisie: SaisieDActivite,
+  autres: readonly string[],
+): boolean {
+  const nom = saisie.nom.trim();
+  if (!nom || nom.length > NOM_D_ACTIVITE_MAX || nomPris(nom, autres)) {
+    return false;
+  }
+  return saisie.metier === null || metierPret(saisie);
+}
+
+/**
+ * Ce qui part quand on enregistre une activité modifiée : ce qui a changé, et
+ * rien d'autre — `null` quand rien n'a bougé.
+ */
+export function activiteModifiee(
+  avant: { name: string; color: string; metier: string | null },
+  saisie: SaisieDActivite,
+  metiers: readonly MetierPropose[],
+): { name?: string; color?: string; metier?: string | null } | null {
+  const change: { name?: string; color?: string; metier?: string | null } = {};
+  const nom = saisie.nom.trim();
+  if (nom !== avant.name) change.name = nom;
+  if (saisie.couleur !== avant.color) change.color = saisie.couleur;
+  // Rien de dit : le métier reste ce qu'il est.
+  const metier =
+    saisie.metier === null
+      ? avant.metier
+      : saisie.metier === SANS_METIER
+        ? null
+        : metierEnClair(saisie, metiers);
+  if (metier !== avant.metier) change.metier = metier;
+  return Object.keys(change).length > 0 ? change : null;
+}
 
 type Porte = { mot: string; pluriel: boolean; feminin: boolean };
 

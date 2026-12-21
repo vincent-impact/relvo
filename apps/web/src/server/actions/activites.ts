@@ -9,6 +9,7 @@ import {
   serveActivity,
   setChannelActivities,
   updateActivity,
+  type UpdateActivityInput,
   updateFolderInActivity,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
@@ -144,16 +145,25 @@ export async function supprimerLeDossierAction(
   return r;
 }
 
-/** RENOMME UNE ACTIVITÉ (M45.8) — depuis le menu de sa fiche. Journalisé. */
-export async function renommerLActiviteAction(
+/**
+ * MODIFIE UNE ACTIVITÉ (M45.8, M45.12) — son nom, sa couleur, son métier,
+ * depuis le menu de sa fiche : ce qui a changé, et rien d'autre
+ * (`updateActivity`, journalisé).
+ */
+export async function modifierLActiviteAction(
   id: string,
-  name: string,
+  change: { name?: string; color?: string; metier?: string | null },
 ): Promise<ActionResult<{ id: string; name: string }>> {
   const r = await domainAction(async (db) => {
-    const a = await updateActivity(db, id, { name });
+    // La palette est jugée par le domaine : une clé inconnue est refusée.
+    const a = await updateActivity(db, id, change as UpdateActivityInput);
     return { id: a.id, name: a.name };
   });
-  if (r.ok) relireLesDossiers();
+  if (r.ok) {
+    relireLesDossiers();
+    // Les tâches, les contacts, les conversations portent sa couleur.
+    if (change.color !== undefined) revalidatePath("/", "layout");
+  }
   return r;
 }
 

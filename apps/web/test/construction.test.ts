@@ -3,10 +3,13 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ChoixDeCouleur } from "@/components/activites/choix-de-couleur";
 import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
   ACTIVITES,
+  activiteModifiee,
+  activitePrete,
   bandeauDeLaSuppression,
   bandeauDuDeplacement,
   bandeauDuDossierSupprime,
@@ -34,6 +37,8 @@ import {
   relierUneBoiteDepuis,
   relierWhatsAppDepuis,
   MENU_DE_DOSSIER,
+  metierSaisi,
+  MODIFIER_L_ACTIVITE,
   MOT_A_RELIER,
   MOT_DU_MAINTIEN,
   motDeLaPoignee,
@@ -905,12 +910,130 @@ describe("le menu d'un dossier (M45.11)", () => {
   });
 });
 
+// Modifier une activité (M45.12) : non dessiné, tranché avec le dirigeant — son
+// nom, sa couleur, son métier, avec les pièces du parcours qui la crée.
+describe("modifier une activité (M45.12)", () => {
+  const METIERS = [
+    { cle: "restauration", nom: "Restauration", dossiers: [] },
+    { cle: "batiment", nom: "Bâtiment", dossiers: [] },
+  ];
+  const avant = { name: "Tasty Crousty", color: "pink", metier: null };
+  const saisie = {
+    nom: "Tasty Crousty",
+    couleur: "pink",
+    metier: null,
+    metierEcrit: "",
+  };
+
+  it("une seule feuille, depuis le menu : le nom, la palette, les métiers du parcours", () => {
+    expect(MODIFIER_L_ACTIVITE).toMatchObject({
+      geste: "Modifier l’activité",
+      nom: "Son nom",
+      couleur: "Sa couleur",
+      metier: "Son métier",
+      bouton: "Enregistrer",
+    });
+    const menu = lire("src/components/activites/menu-d-activite.tsx");
+    expect(menu).toMatch(/<ChoixDeCouleur\s+serree/);
+    expect(menu).toMatch(/<EcranDuMetier\s+dansUneFeuille/);
+    // Le parcours pose la même palette : elle n'est écrite qu'une fois.
+    expect(lire("src/components/parcours/activite-ecrans.tsx")).toMatch(
+      /<ChoixDeCouleur/,
+    );
+    const html = renderToStaticMarkup(
+      createElement(ChoixDeCouleur, {
+        nom: "Couleur de l’activité",
+        couleur: "cyan",
+        onCouleur: () => {},
+        serree: true,
+      }),
+    );
+    expect(html.split('role="radio"')).toHaveLength(9);
+    expect(html).toMatch(/aria-checked="true"[^>]*aria-label="Cyan"/);
+    // Serrée : les huit teintes sur une ligne.
+    expect(html).toContain("grid-cols-8");
+  });
+
+  it("montre le métier qu'elle a : proposé, écrit — et rien quand rien n'est dit", () => {
+    expect(metierSaisi("Bâtiment", METIERS)).toEqual({
+      metier: "batiment",
+      metierEcrit: "",
+    });
+    expect(metierSaisi("Traiteur", METIERS)).toEqual({
+      metier: "autre",
+      metierEcrit: "Traiteur",
+    });
+    // Ne pas avoir dit son métier n'est pas avoir dit « ce n'est pas un métier ».
+    expect(metierSaisi(null, METIERS)).toEqual({
+      metier: null,
+      metierEcrit: "",
+    });
+  });
+
+  it("ne part que ce qui a changé", () => {
+    expect(activiteModifiee(avant, saisie, METIERS)).toBeNull();
+    expect(
+      activiteModifiee(avant, { ...saisie, nom: " Tasty " }, METIERS),
+    ).toEqual({ name: "Tasty" });
+    expect(
+      activiteModifiee(avant, { ...saisie, couleur: "cyan" }, METIERS),
+    ).toEqual({ color: "cyan" });
+    expect(
+      activiteModifiee(avant, { ...saisie, metier: "batiment" }, METIERS),
+    ).toEqual({ metier: "Bâtiment" });
+    expect(
+      activiteModifiee(
+        avant,
+        { ...saisie, metier: "autre", metierEcrit: " Traiteur " },
+        METIERS,
+      ),
+    ).toEqual({ metier: "Traiteur" });
+    // « Ce n'est pas un métier » le retire ; sans métier, il n'y a rien à retirer.
+    expect(
+      activiteModifiee(avant, { ...saisie, metier: "aucun" }, METIERS),
+    ).toBeNull();
+    expect(
+      activiteModifiee(
+        { ...avant, metier: "Bâtiment" },
+        { ...saisie, metier: "aucun" },
+        METIERS,
+      ),
+    ).toEqual({ metier: null });
+    // La couleur change la tranche des sujets et le point des tâches : tout se relit.
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /if \(change\.color !== undefined\) revalidatePath\("\/", "layout"\)/,
+    );
+  });
+
+  it("il faut un nom que nulle autre ne porte, et des mots au métier qui s'écrit", () => {
+    const autres = ["VM Coaching"];
+    expect(activitePrete(saisie, autres)).toBe(true);
+    expect(activitePrete({ ...saisie, nom: "  " }, autres)).toBe(false);
+    expect(activitePrete({ ...saisie, nom: "vm coaching" }, autres)).toBe(
+      false,
+    );
+    expect(activitePrete({ ...saisie, nom: "x".repeat(81) }, autres)).toBe(
+      false,
+    );
+    expect(
+      activitePrete({ ...saisie, metier: "autre", metierEcrit: " " }, autres),
+    ).toBe(false);
+    expect(
+      activitePrete(
+        { ...saisie, metier: "autre", metierEcrit: "Traiteur" },
+        autres,
+      ),
+    ).toBe(true);
+    expect(activitePrete({ ...saisie, metier: "aucun" }, autres)).toBe(true);
+  });
+});
+
 // Supprimer une activité (M45.8, planche `A-Supprimer`) : rien n'est effacé.
 describe("le menu d'une activité, sa suppression (M45.8)", () => {
-  it("le menu renomme, et supprime tant qu'il reste une autre activité", () => {
-    expect(gestesDeLActivite(2)).toEqual(["renommer", "supprimer"]);
+  it("le menu modifie, et supprime tant qu'il reste une autre activité", () => {
+    expect(gestesDeLActivite(2)).toEqual(["modifier", "supprimer"]);
     // La dernière activité d'un compte ne se supprime pas.
-    expect(gestesDeLActivite(0)).toEqual(["renommer"]);
+    expect(gestesDeLActivite(0)).toEqual(["modifier"]);
     const menu = lire("src/components/activites/menu-d-activite.tsx");
     // La feuille de toutes les fiches, jamais un menu de plus.
     expect(menu).toMatch(/<LignesDeMenu/);

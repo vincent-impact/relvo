@@ -232,7 +232,12 @@ n'efface rien**, et la feuille le dit, compté : ses sujets restent dans l'activ
 dossier ; le geste ne se défait pas, il se confirme toujours.
 
 **Le menu d'une activité** est le bouton aux trois points de sa fiche, et la feuille de toutes
-les fiches : son nom, puis « Renommer » et, en rouge, « Supprimer l'activité ». **Supprimer
+les fiches : son nom, puis « Modifier l'activité » et, en rouge, « Supprimer l'activité ».
+**Modifier** tient ses trois réglages dans une feuille, avec les pièces du parcours qui la
+crée : son nom dans un champ nommé — refusé, en rouge, si une autre activité le porte —, sa
+couleur dans la palette, serrée sur une ligne, son métier en puces, « Un autre métier… » qui
+s'écrit et « Ce n'est pas un métier » qui le retire ; « Enregistrer » n'envoie que ce qui a
+changé. **Supprimer
 n'efface rien**, et la feuille le dit avant tout : ce que l'activité porte — ses dossiers, ses
 sujets, ses instructions, comptés — « rejoint une autre activité. Laquelle ? », les autres
 activités en lignes de choix, le bouton rouge, éteint tant que rien n'est choisi, et

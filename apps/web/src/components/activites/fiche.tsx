@@ -17,6 +17,7 @@ import {
   ongletsDeLActivite,
 } from "@/lib/construction";
 import type { InstructionData } from "@/lib/instructions";
+import type { MetierPropose } from "@/lib/parcours-activite";
 
 // LA FICHE D'UNE ACTIVITÉ (M45.3, planches `A-Fiche-*`) — un écran poussé
 // depuis l'arborescence : le retour, puis qui elle est — un carré à sa
@@ -46,6 +47,7 @@ export function FicheDActivite({
   ongletOuvert,
   maintenant,
   contenu,
+  metiers,
 }: {
   activite: ActiviteMontree;
   /** Toutes les activités du compte, dans leur ordre. */
@@ -65,6 +67,8 @@ export function FicheDActivite({
   maintenant: Date;
   /** Ce qu'elle porte : ce que sa suppression déplacerait. */
   contenu: { dossiers: number; sujets: number; instructions: number };
+  /** Les métiers proposés : ce que « Modifier l'activité » offre. */
+  metiers: readonly MetierPropose[];
 }) {
   const [onglet, setOnglet] = useState<OngletDActivite>(ongletOuvert);
   const couleur = couleurActivite(activite.color) ?? "var(--contour)";
@@ -92,6 +96,7 @@ export function FicheDActivite({
             activite={activite}
             autres={activites.filter((a) => a.id !== activite.id)}
             contenu={contenu}
+            metiers={metiers}
           />
         </div>
         <div className="flex items-center gap-3 px-1 pt-3.5 pb-3">

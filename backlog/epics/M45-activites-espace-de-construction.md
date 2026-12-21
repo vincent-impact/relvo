@@ -30,7 +30,7 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | 🟡 sur la branche — la ligne « Ajouter une activité », en tête de `/activites`, lance le parcours et y ramène (`AJOUTER_UNE_ACTIVITE`, `lib/construction.ts`) ; un compte sans activité y est mené par « Créer ma première activité » |
 | M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — non dessiné |
 | M45.11 | **Le menu d'un dossier** : maintenu, il ouvre sa feuille — le modifier (son nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité, sans dossier | Non dessiné — composé avec la feuille de menu | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : le menu (`activites/menu-de-dossier.tsx`, `gestesDuDossier`), « Modifier le dossier » et la suppression confirmée (`modifierLeDossierAction`, `supprimerLeDossierAction`) ; voir « Écarts de construction » |
-| M45.12 | **Modifier une activité** : son nom, sa couleur, son métier, depuis son menu — « Renommer » devient « Modifier l'activité » | Non dessiné — les pièces du parcours « Créer une activité » | ⬜ — **tranché le 2026-12-21** (`ecarts`) |
+| M45.12 | **Modifier une activité** : son nom, sa couleur, son métier, depuis son menu — « Renommer » devient « Modifier l'activité » | Non dessiné — les pièces du parcours « Créer une activité » | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : la feuille « Modifier l'activité » dans son menu (`activites/menu-d-activite.tsx`, règles `activiteModifiee`, `activitePrete`, `metierSaisi`), la palette écrite une fois (`activites/choix-de-couleur.tsx`) ; voir « Écarts de construction » |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -74,11 +74,19 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 - **Le doigt qui se lève après un maintien ne clique sur rien** (M45.11). Une feuille ouverte
   sous un doigt encore posé se refermait à son lâcher — le clic tombait sur son voile. Le
   défaut valait déjà pour « Changer d'activité » sur la fiche (M45.7), jamais essayé au doigt.
+- **« Modifier l'activité », telle qu'elle est construite** (M45.12, non dessiné). Dans la
+  feuille, **la palette tient sur une ligne**, en ronds plus petits que sur l'écran du
+  parcours, et **les métiers n'ont pas de recherche** — son clavier recouvrirait la feuille ;
+  « Ce n'est pas un métier », l'autre bouton de l'écran du parcours, y devient une puce.
+  **Une activité sans métier ne montre aucune puce prise** : ne pas avoir dit son métier n'est
+  pas avoir dit qu'elle n'en a pas, et l'enregistrer ne change rien. **Deux activités peuvent
+  porter la même couleur** : le parcours propose la première libre, la feuille ne l'impose pas.
+  Changer le métier ne touche pas aux dossiers : les dossiers types ne se posent qu'à la
+  création.
 - **Le menu d'une activité** (M45.8) : les planches dessinent le bouton aux trois points et la
   feuille « Supprimer … ? », pas le menu lui-même. Il propose **Renommer** — le geste de toutes
-  les fiches — et **Supprimer l'activité**. **Changer sa couleur ou son métier** n'a pas de
-  planche et n'est pas construit : le domaine sait le faire (`updateActivity`), l'échange avec
-  Relvo aussi. À trancher avec le dirigeant.
+  les fiches — et **Supprimer l'activité**. **Changer sa couleur ou son métier**, tranché le
+  2026-12-21, est M45.12 : « Renommer » est devenu « Modifier l'activité ».
 - **La page Canaux est partie** (M44.9) : `/canaux` mène à Activités, la ligne Messageries a
   quitté Paramètres, et la ligne Activités porte le compte de la planche `M-Menu` et l'alerte
   de `M-Menu-Alerte`. Trois choses que les planches ne dessinent pas :

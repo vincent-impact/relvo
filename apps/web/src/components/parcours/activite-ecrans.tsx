@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, Plus, X } from "lucide-react";
+import { ChoixDeCouleur } from "@/components/activites/choix-de-couleur";
 import {
   ChampDeDossier,
   GrilleDIcones,
@@ -19,13 +20,7 @@ import { SubjectRow } from "@/components/shared/subject-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
-import {
-  COULEURS_ACTIVITE_CSS,
-  type CleCouleurActivite,
-  couleurActivite,
-  NOMS_DES_COULEURS_D_ACTIVITE,
-  PREFIXE_COULEUR_ACTIVITE,
-} from "@/lib/activites";
+import { couleurActivite, PREFIXE_COULEUR_ACTIVITE } from "@/lib/activites";
 import {
   type BrouillonDActivite,
   dossierAAjouter,
@@ -40,6 +35,7 @@ import {
   NOM_DE_DOSSIER_MAX,
   NOMS_D_UN_TOUCHER,
   numeroEcrit,
+  SANS_METIER,
 } from "@/lib/parcours-activite";
 import { cn } from "@/lib/utils";
 
@@ -117,48 +113,12 @@ export function EcranDeLaCouleur({
   const teinte = couleurActivite(couleur) ?? "var(--contour)";
   return (
     <>
-      <div
-        role="radiogroup"
-        aria-label={MOTS.couleur.groupe}
-        className="grid flex-none grid-cols-4 justify-items-center gap-y-3 px-1 pt-1"
-      >
-        {(Object.keys(COULEURS_ACTIVITE_CSS) as CleCouleurActivite[]).map(
-          (cle) => {
-            const prise = cle === couleur;
-            return (
-              <button
-                key={cle}
-                type="button"
-                role="radio"
-                aria-checked={prise}
-                aria-label={NOMS_DES_COULEURS_D_ACTIVITE[cle]}
-                onClick={() => onCouleur(cle)}
-                className="grid size-[68px] place-items-center rounded-full transition-transform duration-(--dur-presse) active:scale-95"
-                style={
-                  prise
-                    ? {
-                        boxShadow: `inset 0 0 0 3px ${COULEURS_ACTIVITE_CSS[cle]}`,
-                      }
-                    : undefined
-                }
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid place-items-center rounded-full text-white",
-                    prise
-                      ? "size-[54px] border-[3px] border-white"
-                      : "size-[54px]",
-                  )}
-                  style={{ background: COULEURS_ACTIVITE_CSS[cle] }}
-                >
-                  {prise ? <Check className="size-5" strokeWidth={3} /> : null}
-                </span>
-              </button>
-            );
-          },
-        )}
-      </div>
+      <ChoixDeCouleur
+        nom={MOTS.couleur.groupe}
+        couleur={couleur}
+        onCouleur={onCouleur}
+        className="flex-none px-1 pt-1"
+      />
 
       {/* L'aperçu : la ligne d'une tâche et celle d'un sujet, à sa couleur.
           Un exemple, rien qui se touche. */}
@@ -227,24 +187,41 @@ export function EcranDuMetier({
   metier,
   metierEcrit,
   changer,
+  dansUneFeuille = false,
 }: {
   metiers: readonly MetierPropose[];
   metier: string | null;
   metierEcrit: string;
-  changer: Changer;
+  /** Il ne règle que le métier : c'est tout ce qu'il change. */
+  changer: (
+    suite: Partial<Pick<BrouillonDActivite, "metier" | "metierEcrit">>,
+  ) => void;
+  /**
+   * Dans la feuille « Modifier l'activité » (M45.12) : pas de recherche — son
+   * clavier recouvrirait la feuille —, et « Ce n'est pas un métier » devient
+   * une puce : le parcours, lui, en fait l'autre bouton de son écran.
+   */
+  dansUneFeuille?: boolean;
 }) {
   const [recherche, setRecherche] = useState("");
   const trouves = metiersTrouves(metiers, recherche);
   const ecrit = metier === METIER_ECRIT;
+  const sans = metier === SANS_METIER;
+  // Sur le blanc d'une feuille, le verre ne se voit pas : la puce a son fond.
+  const libre = dansUneFeuille
+    ? "bg-fond-puce text-encre-feuille"
+    : "verre text-encre";
   return (
     <>
-      <BarreRecherche
-        value={recherche}
-        onValueChange={setRecherche}
-        placeholder={MOTS.metier.chercher}
-        label={MOTS.metier.chercher}
-        className="flex-none"
-      />
+      {dansUneFeuille ? null : (
+        <BarreRecherche
+          value={recherche}
+          onValueChange={setRecherche}
+          placeholder={MOTS.metier.chercher}
+          label={MOTS.metier.chercher}
+          className="flex-none"
+        />
+      )}
       <div
         role="radiogroup"
         aria-label={MOTS.metier.titre}
@@ -261,7 +238,7 @@ export function EcranDuMetier({
               onClick={() => changer({ metier: m.cle })}
               className={cn(
                 PUCE_DE_METIER,
-                pris ? "bg-relvo text-white" : "verre text-encre",
+                pris ? "bg-relvo text-white" : libre,
               )}
             >
               {m.nom}
@@ -290,6 +267,17 @@ export function EcranDuMetier({
         >
           {MOTS.metier.autre}
         </button>
+        {dansUneFeuille ? (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={sans}
+            onClick={() => changer({ metier: SANS_METIER })}
+            className={cn(PUCE_DE_METIER, sans ? "bg-relvo text-white" : libre)}
+          >
+            {MOTS.metier.sans}
+          </button>
+        ) : null}
       </div>
       {trouves.length === 0 && !ecrit ? (
         <p className="flex-none px-1 text-[13px] leading-[19px] text-secondaire">
