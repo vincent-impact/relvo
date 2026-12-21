@@ -97,6 +97,14 @@
 > avant d'écrire l'écran. Ses chiffres et ses noms sont de démonstration. `maquettes/` ne se
 > builde ni ne se sert.
 >
+> ▶ **La suite** (2026-12-21). La construction sur la branche est finie. **La refonte ne part
+> pas en production sans être passée par une préproduction**, qui n'existe pas encore : c'est
+> l'épique **M50** (`epics/M50-preproduction.md`), la prochaine à construire, en commençant par
+> **M50.1** — une lecture : vers quelle base irait aujourd'hui le push d'une branche. Sa
+> contrainte, tranchée : **un seul compte chez Google et chez l'agrégateur** ; deux
+> environnements seulement chez Vercel, au DNS, à la base. **L'analyse des comptes réels
+> (M37.9) attend la préproduction.** Les gestes dans les consoles sont ceux du dirigeant.
+>
 > ▶ **S'arrêter et demander au dirigeant** — c'est sa consigne, elle prime sur l'autonomie
 > habituelle :
 >
@@ -1491,3 +1499,7 @@ L'item disait « après le passage de tous les comptes », et le passage lit ce 
 ### 2026-12-21 — M35.3, M35.5, M35.9 : le socle se ferme
 
 Les trois items attendaient les écrans ; ils sont construits. **M35.3** : les dix pièces communes servent chacune un écran. Le carré d'une case, dessiné à la main dans deux lignes qui sont elles-mêmes la case, est écrit une fois (`CaseTemoin`) ; quatre écrans d'attente montraient encore l'ancien bandeau violet et sont redessinés avec des pièces communes (`layout/attente.tsx`) ; la carte vivante et le bloc de Relvo de l'ancien rendu, que plus rien ne rendait, partent avec cinq autres fichiers et six utilitaires — l'ancien rendu recule à 25 fichiers. **M35.5** : chaque page retirée par la refonte a sa redirection, et `anciennes-adresses.test.ts` suit chaque ancienne adresse jusqu'à une page qui existe. **M35.9** : `03-patterns.md` décrivait encore le ciel, la liste en carte unique et le balayage d'une fiche de dossier ; récrit sur ce qui est livré, avec `02-composants.md`, le brief, et l'invariant des acteurs (n° 2 périmé, n° 45). La bande sombre derrière la barre d'état d'un iPhone, qui tient l'heure lisible sur le fond clair, reste : le dirigeant l'a tranché le même jour, en validant ces choix (`ecarts`).
+
+### 2026-12-21 — M50 enregistrée : la préproduction avant la production
+
+La construction sur la branche est finie : il ne reste que ce qui attend une réponse (M45.10, M46.12), un geste du dirigeant (M49.7) ou la production elle-même (M49.8, M37.10). Le dirigeant ne pousse pas un chantier de cette taille sans l'avoir essayé ailleurs qu'en local : **Relvo se dote d'une préproduction** (M50), et l'analyse des comptes réels attend qu'elle existe. Sa contrainte : pas de second compte chez Google ni chez l'agrégateur — deux environnements seulement chez Vercel, au DNS, à la base, et un jour chez le fournisseur de paiement. L'épique est écrite autour d'elle : chaque environnement ignore ce qu'il ne connaît pas et porte ses propres clés. **La prochaine chose à faire est M50.1**, une lecture : vers quelle base irait aujourd'hui le push d'une branche.

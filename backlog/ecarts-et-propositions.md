@@ -3061,6 +3061,25 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Une préproduction, un seul compte par fournisseur
+
+**`tranché`** par le dirigeant · Le 2026-12-21, la refonte une fois construite sur sa branche.
+Elle ne part pas en production sans avoir été essayée ailleurs qu'en local, et un fournisseur
+de paiement ne se branchera pas sans un environnement d'essai. Trois décisions :
+
+- **Relvo a une préproduction** : un second environnement, à son adresse, par où passe tout ce
+  qui part en production.
+- **Deux environnements seulement là où cela ne coûte ni compte ni réglage en double** : le
+  serveur — l'offre payante est déjà en place —, le DNS, la base, et un jour le fournisseur de
+  paiement. **Chez Google et chez l'agrégateur, un seul compte** : pas de second projet à payer
+  ni à régler. La préproduction s'y ajoute comme une adresse de plus, et c'est l'application
+  qui tient les deux environnements séparés.
+- **L'analyse des comptes réels attend** : l'étape est cruciale, elle se fera après la mise en
+  place de la préproduction.
+
+Restent à trancher, sans bloquer la mise en place : le stockage de la préproduction, et la
+copie des données réelles. Épique : M50.
+
 ### Le socle de la refonte se ferme : les choix de construction sont validés, la bande sombre reste
 
 **`tranché`** par le dirigeant · Le 2026-12-21, au compte rendu de M35.3, M35.5 et M35.9 (« Tes
