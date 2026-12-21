@@ -4,10 +4,12 @@ import {
   type ActionResult,
   createFolderInActivity,
   deleteActivity,
+  deleteFolderInActivity,
   moveFolderToActivity,
   serveActivity,
   setChannelActivities,
   updateActivity,
+  updateFolderInActivity,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
@@ -109,6 +111,35 @@ export async function changerDActiviteAction(
     const d = await moveFolderToActivity(db, folderId, activityId);
     return { id: d.id, name: d.name };
   });
+  if (r.ok) relireLesDossiers();
+  return r;
+}
+
+/**
+ * MODIFIE UN DOSSIER (M45.11) — son nom, son icône, depuis son menu. Il n'a
+ * pas de couleur : c'est celle de son activité (`updateFolderInActivity`,
+ * journalisé).
+ */
+export async function modifierLeDossierAction(
+  folderId: string,
+  change: { name?: string; icon?: string | null },
+): Promise<ActionResult<{ id: string; name: string }>> {
+  const r = await domainAction(async (db) => {
+    const d = await updateFolderInActivity(db, folderId, change);
+    return { id: d.id, name: d.name };
+  });
+  if (r.ok) relireLesDossiers();
+  return r;
+}
+
+/**
+ * SUPPRIME UN DOSSIER (M45.11) : rien n'est effacé — ses sujets restent dans
+ * son activité, sans dossier (`deleteFolderInActivity`, journalisé).
+ */
+export async function supprimerLeDossierAction(
+  folderId: string,
+): Promise<ActionResult<{ id: string }>> {
+  const r = await domainAction((db) => deleteFolderInActivity(db, folderId));
   if (r.ok) relireLesDossiers();
   return r;
 }

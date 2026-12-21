@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ChangerDActivite,
-  type DossierADeplacer,
-  NouveauDossier,
-} from "@/components/activites/dossiers";
+import { NouveauDossier } from "@/components/activites/dossiers";
 import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
+import {
+  MenuDeDossier,
+  useMenuDeDossier,
+} from "@/components/activites/menu-de-dossier";
 import { PRENABLE } from "@/components/home/glisser";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { useAppuiLong } from "@/hooks/use-appui-long";
 import {
   MOT_DES_DOSSIERS,
-  MOT_DU_DEPLACEMENT,
+  MOT_DU_MAINTIEN,
   motDeLaPoignee,
   NOUVEAU_DOSSIER,
   sujetsDuDossier,
@@ -20,9 +20,10 @@ import {
 
 // L'ONGLET DOSSIERS de la fiche d'une activité (M45.3, M45.7 ; planche
 // `A-Fiche-Dossiers`) — ses dossiers, la ligne de l'arbre, puis « Ajouter un
-// dossier » à la suite. Dès qu'il y a une autre activité, un dossier peut y
-// passer : sa poignée, ou la ligne MAINTENUE, ouvre « Changer d'activité » —
-// ici rien ne se glisse, il n'y a qu'une activité à l'écran.
+// dossier » à la suite. Une ligne MAINTENUE ouvre le menu du dossier (M45.11) :
+// le modifier, le changer d'activité, le supprimer. Dès qu'il y a une autre
+// activité, sa poignée ouvre directement « Changer d'activité » — ici rien ne
+// se glisse, il n'y a qu'une activité à l'écran.
 
 type Activite = { id: string; name: string; color: string };
 type Dossier = {
@@ -37,17 +38,20 @@ function Dossier({
   dossier: d,
   activityId,
   couleur,
+  onMenu,
   onDeplacer,
 }: {
   dossier: Dossier;
   activityId: string;
   couleur: string;
+  /** La ligne maintenue : son menu. */
+  onMenu: () => void;
   /** Rien quand il n'y a pas d'autre activité où aller. */
   onDeplacer?: () => void;
 }) {
-  const maintien = useAppuiLong(() => onDeplacer?.());
+  const maintien = useAppuiLong(onMenu);
   return (
-    <div {...(onDeplacer ? maintien : {})} className={PRENABLE}>
+    <div {...maintien} className={PRENABLE}>
       <LigneDeDossier
         href={sujetsDuDossier(activityId, d.id)}
         nom={d.name}
@@ -79,36 +83,35 @@ export function DossiersDeFiche({
 }) {
   const plusieurs = activites.length > 1;
   const [ajout, setAjout] = useState(false);
-  const [deplace, setDeplace] = useState<DossierADeplacer | null>(null);
-  const [deplaceOuvert, setDeplaceOuvert] = useState(false);
+  const menu = useMenuDeDossier();
   return (
     <>
       <p className="px-1 pb-1.5 text-[13px] leading-[19px] text-secondaire">
         {MOT_DES_DOSSIERS}
-        {plusieurs && dossiers.length > 0 ? ` ${MOT_DU_DEPLACEMENT}` : null}
+        {dossiers.length > 0 ? ` ${MOT_DU_MAINTIEN}` : null}
       </p>
       <div className="flex flex-col gap-1.5">
-        {dossiers.map((d) => (
-          <Dossier
-            key={d.id}
-            dossier={d}
-            activityId={activityId}
-            couleur={couleur}
-            onDeplacer={
-              plusieurs
-                ? () => {
-                    setDeplace({
-                      id: d.id,
-                      name: d.name,
-                      sujets: d.sujets,
-                      activityId,
-                    });
-                    setDeplaceOuvert(true);
-                  }
-                : undefined
-            }
-          />
-        ))}
+        {dossiers.map((d) => {
+          const dossier = {
+            id: d.id,
+            name: d.name,
+            icon: d.icon,
+            sujets: d.sujets,
+            activityId,
+          };
+          return (
+            <Dossier
+              key={d.id}
+              dossier={d}
+              activityId={activityId}
+              couleur={couleur}
+              onMenu={() => menu.ouvrir(dossier)}
+              onDeplacer={
+                plusieurs ? () => menu.ouvrir(dossier, "deplacer") : undefined
+              }
+            />
+          );
+        })}
       </div>
       <LigneAjouter className="mt-3" onClick={() => setAjout(true)}>
         {NOUVEAU_DOSSIER.geste}
@@ -119,12 +122,7 @@ export function DossiersDeFiche({
         activites={activites}
         activityId={activityId}
       />
-      <ChangerDActivite
-        open={deplaceOuvert}
-        onOpenChange={setDeplaceOuvert}
-        dossier={deplace}
-        activites={activites}
-      />
+      <MenuDeDossier {...menu.props} activites={activites} />
     </>
   );
 }

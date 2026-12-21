@@ -152,8 +152,8 @@ export const MOT_DES_MESSAGERIES =
   "Ce qui arrive ici est rangé dans cette activité.";
 export const MOT_DES_DOSSIERS =
   "Des dossiers pour ranger les sujets de cette activité.";
-/** Avec plusieurs activités, un dossier peut passer de l'une à l'autre. */
-export const MOT_DU_DEPLACEMENT = "Maintenez une ligne pour la déplacer.";
+/** Un dossier maintenu ouvre son menu : le modifier, le déplacer, le supprimer. */
+export const MOT_DU_MAINTIEN = "Maintenez un dossier pour le modifier.";
 export const MOT_DES_INSTRUCTIONS =
   "Ce que Relvo doit savoir ou faire pour cette activité. Les instructions qui valent partout sont chez Relvo.";
 
@@ -580,6 +580,72 @@ export function consigneDuDossier(activite: string | null): string {
 /** Le bandeau, une fois le dossier passé : il annule. */
 export const bandeauDuDeplacement = (activite: string) =>
   `Passé dans ${activite}`;
+
+// ── Le menu d'un dossier (M45.11) ────────────────────────────────────────────
+
+/** Ce que le menu d'un dossier propose. */
+export type GesteDeDossier = "modifier" | "deplacer" | "supprimer";
+
+/**
+ * Les gestes du menu. Un dossier ne change d'activité que s'il y en a une
+ * autre ; il se modifie et se supprime toujours.
+ */
+export function gestesDuDossier(autres: number): GesteDeDossier[] {
+  return autres > 0
+    ? ["modifier", "deplacer", "supprimer"]
+    : ["modifier", "supprimer"];
+}
+
+/** Les mots du menu d'un dossier et de la feuille « Modifier le dossier ». */
+export const MENU_DE_DOSSIER = {
+  modifier: "Modifier le dossier",
+  deplacer: "Changer d’activité",
+  supprimer: "Supprimer le dossier",
+  enregistrer: "Enregistrer",
+  fait: "Dossier modifié",
+} as const;
+
+/**
+ * Ce qui part quand on enregistre un dossier modifié : ce qui a changé, et
+ * rien d'autre — `null` quand rien n'a bougé, ou qu'il n'a plus de nom.
+ */
+export function dossierModifie(
+  avant: { name: string; icon: string | null },
+  saisie: { nom: string; icone: string | null },
+): { name?: string; icon?: string | null } | null {
+  const name = saisie.nom.trim();
+  if (!name || name.length > NOM_DE_DOSSIER_MAX) return null;
+  const change: { name?: string; icon?: string | null } = {};
+  if (name !== avant.name) change.name = name;
+  if (saisie.icone !== avant.icon) change.icon = saisie.icone;
+  return Object.keys(change).length > 0 ? change : null;
+}
+
+/**
+ * Supprimer un dossier n'efface rien : ses sujets restent dans son activité,
+ * sans dossier. La feuille le dit, compté, avant de confirmer.
+ */
+export function suppressionDuDossier(
+  nom: string,
+  sujets: number,
+  activite: string,
+) {
+  const phrase =
+    sujets <= 0
+      ? "Il ne range aucun sujet."
+      : sujets === 1
+        ? `Son sujet n’est pas effacé : il reste dans ${activite}, sans dossier.`
+        : `Ses ${sujets} sujets ne sont pas effacés : ils restent dans ${activite}, sans dossier.`;
+  return {
+    question: `Supprimer ${nom} ?`,
+    phrase,
+    confirmer: "Supprimer le dossier",
+    garder: "Annuler",
+  } as const;
+}
+
+/** Le bandeau, une fois le dossier supprimé. */
+export const bandeauDuDossierSupprime = (nom: string) => `${nom} est supprimé`;
 
 // ── Le menu d'une activité, sa suppression (M45.8, planche `A-Supprimer`) ────
 

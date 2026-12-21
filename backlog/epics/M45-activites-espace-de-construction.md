@@ -29,7 +29,7 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | 🟡 sur la branche — le menu de la fiche (`activites/menu-d-activite.tsx`) : Renommer, Supprimer l'activité ; la feuille dit ce qu'elle porte, demande où cela va, et l'on revient à l'arborescence. Changer la couleur ou le métier d'une activité n'a pas de planche : voir « Écarts de construction » |
 | M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | 🟡 sur la branche — la ligne « Ajouter une activité », en tête de `/activites`, lance le parcours et y ramène (`AJOUTER_UNE_ACTIVITE`, `lib/construction.ts`) ; un compte sans activité y est mené par « Créer ma première activité » |
 | M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — non dessiné |
-| M45.11 | **Le menu d'un dossier** : maintenu, il ouvre sa feuille — le modifier (son nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité, sans dossier | Non dessiné — composé avec la feuille de menu | ⬜ — **tranché le 2026-12-21** (`ecarts`) |
+| M45.11 | **Le menu d'un dossier** : maintenu, il ouvre sa feuille — le modifier (son nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité, sans dossier | Non dessiné — composé avec la feuille de menu | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : le menu (`activites/menu-de-dossier.tsx`, `gestesDuDossier`), « Modifier le dossier » et la suppression confirmée (`modifierLeDossierAction`, `supprimerLeDossierAction`) ; voir « Écarts de construction » |
 | M45.12 | **Modifier une activité** : son nom, sa couleur, son métier, depuis son menu — « Renommer » devient « Modifier l'activité » | Non dessiné — les pièces du parcours « Créer une activité » | ⬜ — **tranché le 2026-12-21** (`ecarts`) |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
@@ -62,6 +62,18 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   domaine sait le faire (`updateFolderInActivity`, `deleteFolderInActivity`) et l'échange avec
   Relvo aussi, mais aucun écran de l'espace de construction ne le propose. À trancher avec le
   dirigeant avant que l'ancienne fiche d'un dossier (`/memoire/[id]`) ne parte (M37.8).
+- **Le menu d'un dossier, tel qu'il est construit** (M45.11, non dessiné). Trois lignes, pas
+  quatre : **« Modifier le dossier »** tient le nom et l'icône dans une seule feuille — les
+  pièces de « Nouveau dossier » —, comme « Modifier l'activité » tient son nom, sa couleur et
+  son métier. **Dans l'arborescence**, où un dossier maintenu se glisse dès qu'il y a une autre
+  activité, le menu s'ouvre quand on le lâche sans avoir bougé ; sur la fiche, il s'ouvre sous
+  le doigt. **La poignée** garde son geste : elle ouvre directement « Changer d'activité ».
+  **La souris** ouvre le menu au clic droit. **La suppression ne s'annule pas** : elle se
+  confirme toujours, même pour un dossier vide. La phrase de l'onglet Dossiers devient
+  « Maintenez un dossier pour le modifier. », dite même avec une seule activité.
+- **Le doigt qui se lève après un maintien ne clique sur rien** (M45.11). Une feuille ouverte
+  sous un doigt encore posé se refermait à son lâcher — le clic tombait sur son voile. Le
+  défaut valait déjà pour « Changer d'activité » sur la fiche (M45.7), jamais essayé au doigt.
 - **Le menu d'une activité** (M45.8) : les planches dessinent le bouton aux trois points et la
   feuille « Supprimer … ? », pas le menu lui-même. Il propose **Renommer** — le geste de toutes
   les fiches — et **Supprimer l'activité**. **Changer sa couleur ou son métier** n'a pas de

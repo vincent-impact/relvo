@@ -11,12 +11,15 @@ import {
 import type { ActiviteAConstruire } from "@relvo/db";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import {
-  ChangerDActivite,
-  type DossierADeplacer,
   NouveauDossier,
   useDeplacement,
 } from "@/components/activites/dossiers";
 import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
+import {
+  type DossierDuMenu,
+  MenuDeDossier,
+  useMenuDeDossier,
+} from "@/components/activites/menu-de-dossier";
 import {
   ConsigneDeGlisser,
   Miniature,
@@ -26,6 +29,7 @@ import {
 } from "@/components/home/glisser";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
 import { FolderTrait } from "@/components/shared/picto";
+import { useAppuiLong, useClicDroit } from "@/hooks/use-appui-long";
 import { useIdsRetenus } from "@/hooks/use-ids-retenus";
 import { couleurActivite } from "@/lib/activites";
 import {
@@ -59,22 +63,31 @@ import { cn } from "@/lib/utils";
 // reste en pointillé, la consigne dit où il ira, la bande survolée se cerne de
 // violet. Sa poignée ouvre la même chose en feuille (`A-Deplacer`). Les
 // capteurs sont ceux du glisser de l'accueil (`home/glisser`).
+//
+// UN DOSSIER MAINTENU OUVRE SON MENU (M45.11) — le modifier, le changer
+// d'activité, le supprimer. Là où il se glisse, c'est le même doigt : tenu
+// puis lâché sans avoir bougé, ce n'était pas un glisser. La souris a son clic
+// droit.
 
 /** Un dossier qui se prend. Pris, il laisse sa place en pointillé. */
 function DossierGlissable({
   id,
+  onMenu,
   children,
 }: {
   id: string;
+  /** Le clic droit de la souris : le menu que le doigt ouvre en lâchant sur place. */
+  onMenu: () => void;
   children: React.ReactNode;
 }) {
   const { listeners, setNodeRef, isDragging } = useDraggable({ id });
+  // Le menu du téléphone ne s'ouvre pas sur la ligne qu'on maintient.
+  const clicDroit = useClicDroit(onMenu);
   return (
     <div
       ref={setNodeRef}
       {...listeners}
-      // Le menu du téléphone ne s'ouvre pas sur la ligne qu'on maintient.
-      onContextMenu={(e) => e.preventDefault()}
+      {...clicDroit}
       className={cn(
         PRENABLE,
         "rounded-(--rayon-ligne)",
@@ -83,6 +96,22 @@ function DossierGlissable({
       )}
     >
       <div className={cn(isDragging && "invisible")}>{children}</div>
+    </div>
+  );
+}
+
+/** Un dossier qui ne va nulle part — une seule activité : maintenu, son menu. */
+function DossierTenu({
+  onMenu,
+  children,
+}: {
+  onMenu: () => void;
+  children: React.ReactNode;
+}) {
+  const maintien = useAppuiLong(onMenu);
+  return (
+    <div {...maintien} className={PRENABLE}>
+      {children}
     </div>
   );
 }
@@ -168,26 +197,33 @@ export function ArbreDesActivites({
   // Un dossier ne change d'activité que s'il y en a une autre.
   const plusieurs = activites.length > 1;
 
-  // Les deux feuilles : ce qu'on crée, ce qu'on déplace. Leur sujet reste
-  // nommé pendant qu'elles se ferment.
+  // Ce qu'on crée, et le menu d'un dossier. Leur sujet reste nommé pendant
+  // que la feuille se ferme.
   const [ajout, setAjout] = useState<string | null>(null);
   const [ajoutOuvert, setAjoutOuvert] = useState(false);
-  const [deplace, setDeplace] = useState<DossierADeplacer | null>(null);
-  const [deplaceOuvert, setDeplaceOuvert] = useState(false);
+  const menu = useMenuDeDossier();
 
-  const dossiers: DossierADeplacer[] = activites.flatMap((a) =>
+  const dossiers: DossierDuMenu[] = activites.flatMap((a) =>
     a.dossiers.map((d) => ({
       id: d.id,
       name: d.name,
+      icon: d.icon,
       sujets: d.sujets,
       activityId: a.id,
     })),
   );
   const { deplacer } = useDeplacement(activites);
-  const glisser = useGlisser((id, vers) => {
-    const dossier = dossiers.find((d) => d.id === id);
-    if (dossier) deplacer(dossier, vers);
-  });
+  const glisser = useGlisser(
+    (id, vers) => {
+      const dossier = dossiers.find((d) => d.id === id);
+      if (dossier) deplacer(dossier, vers);
+    },
+    // Tenu puis lâché sur place : son menu.
+    (id) => {
+      const dossier = dossiers.find((d) => d.id === id);
+      if (dossier) menu.ouvrir(dossier);
+    },
+  );
   const pris = glisser.pris
     ? (dossiers.find((d) => d.id === glisser.pris) ?? null)
     : null;
@@ -233,6 +269,13 @@ export function ArbreDesActivites({
                   }}
                 >
                   {a.dossiers.map((d) => {
+                    const dossier = {
+                      id: d.id,
+                      name: d.name,
+                      icon: d.icon,
+                      sujets: d.sujets,
+                      activityId: a.id,
+                    };
                     const ligne = (
                       <LigneDeDossier
                         href={sujetsDuDossier(a.id, d.id)}
@@ -244,26 +287,28 @@ export function ArbreDesActivites({
                           plusieurs
                             ? {
                                 mot: motDeLaPoignee(d.name),
-                                onToucher: () => {
-                                  setDeplace({
-                                    id: d.id,
-                                    name: d.name,
-                                    sujets: d.sujets,
-                                    activityId: a.id,
-                                  });
-                                  setDeplaceOuvert(true);
-                                },
+                                onToucher: () =>
+                                  menu.ouvrir(dossier, "deplacer"),
                               }
                             : undefined
                         }
                       />
                     );
                     return plusieurs ? (
-                      <DossierGlissable key={d.id} id={d.id}>
+                      <DossierGlissable
+                        key={d.id}
+                        id={d.id}
+                        onMenu={() => menu.ouvrir(dossier)}
+                      >
                         {ligne}
                       </DossierGlissable>
                     ) : (
-                      <div key={d.id}>{ligne}</div>
+                      <DossierTenu
+                        key={d.id}
+                        onMenu={() => menu.ouvrir(dossier)}
+                      >
+                        {ligne}
+                      </DossierTenu>
                     );
                   })}
                   <button
@@ -290,12 +335,7 @@ export function ArbreDesActivites({
         activites={activites}
         activityId={ajout}
       />
-      <ChangerDActivite
-        open={deplaceOuvert}
-        onOpenChange={setDeplaceOuvert}
-        dossier={deplace}
-        activites={activites}
-      />
+      <MenuDeDossier {...menu.props} activites={activites} />
 
       <DragOverlay modifiers={[sousLeDoigt]}>
         {pris ? <Miniature nue titre={pris.name} /> : null}

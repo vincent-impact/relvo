@@ -44,7 +44,17 @@ import { cn } from "@/lib/utils";
 export const PRENABLE = "select-none [-webkit-touch-callout:none]";
 
 /** Le geste, d'un bout à l'autre : ce qui est pris, le jour survolé, le dépôt. */
-export function useGlisser(auDepot: (id: string, vers: string) => void) {
+/** Ce qu'un doigt peut trembler sans avoir « glissé » : la tolérance du maintien. */
+const SUR_PLACE_PX = 10;
+
+export function useGlisser(
+  auDepot: (id: string, vers: string) => void,
+  /**
+   * Tenu puis lâché SANS AVOIR BOUGÉ : ce n'était pas un glisser, c'était un
+   * appui long — là où une ligne se glisse, c'est ainsi qu'il se fait.
+   */
+  auLacherSurPlace?: (id: string) => void,
+) {
   const [pris, setPris] = useState<string | null>(null);
   const [survol, setSurvol] = useState<string | null>(null);
   // Lâcher une tâche sur elle-même fait naître un clic : il ne doit pas
@@ -89,6 +99,12 @@ export function useGlisser(auDepot: (id: string, vers: string) => void) {
         const vers = e.over ? String(e.over.id) : null;
         finir();
         if (vers) auDepot(id, vers);
+        else if (
+          auLacherSurPlace &&
+          Math.hypot(e.delta.x, e.delta.y) <= SUR_PLACE_PX
+        ) {
+          auLacherSurPlace(id);
+        }
       },
       onDragCancel: finir,
     },

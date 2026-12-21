@@ -9,6 +9,7 @@ import {
   ACTIVITES,
   bandeauDeLaSuppression,
   bandeauDuDeplacement,
+  bandeauDuDossierSupprime,
   CHANGER_D_ACTIVITE,
   consigneDuDossier,
   aChangeDActivites,
@@ -20,6 +21,7 @@ import {
   direDeLActivite,
   direDeLaBoite,
   direDeWhatsApp,
+  dossierModifie,
   estDepliee,
   etiquetteDeLActivite,
   etatDeLaBoite,
@@ -27,11 +29,13 @@ import {
   FEUILLE_DE_BOITE,
   FEUILLE_DE_WHATSAPP,
   gestesDeLActivite,
+  gestesDuDossier,
   ficheDeLActivite,
   relierUneBoiteDepuis,
   relierWhatsAppDepuis,
+  MENU_DE_DOSSIER,
   MOT_A_RELIER,
-  MOT_DU_DEPLACEMENT,
+  MOT_DU_MAINTIEN,
   motDeLaPoignee,
   motDeLaReconnexion,
   motDeLInterrupteur,
@@ -47,6 +51,7 @@ import {
   sansMessagerie,
   suiteDuDeplacement,
   suppressionDeLActivite,
+  suppressionDuDossier,
   sujetsDuDossier,
   titreDuSertA,
 } from "@/lib/construction";
@@ -742,7 +747,6 @@ describe("les dossiers se construisent ici (M45.7)", () => {
     expect(motDeLaPoignee("Fournisseurs")).toBe(
       "Changer Fournisseurs d’activité",
     );
-    expect(MOT_DU_DEPLACEMENT).toBe("Maintenez une ligne pour la déplacer.");
     const avec = renderToStaticMarkup(
       createElement(LigneDeDossier, {
         href: "/fil?activite=c&dossier=d",
@@ -785,13 +789,118 @@ describe("les dossiers se construisent ici (M45.7)", () => {
     expect(consigneDuDossier(null)).toBe("Glissez-le sur une autre activité");
   });
 
-  it("sur la fiche, la ligne maintenue ouvre « Changer d'activité » — rien ne s'y glisse", () => {
+  it("sur la fiche, rien ne se glisse : la poignée ouvre « Changer d'activité »", () => {
     const onglet = lire("src/components/activites/dossiers-de-fiche.tsx");
-    expect(onglet).toMatch(/useAppuiLong\(/);
     expect(onglet).not.toMatch(/dnd-kit/);
-    // La souris n'y passe pas : un clic un peu lent n'est pas un maintien.
-    expect(lire("src/hooks/use-appui-long.ts")).toMatch(
-      /if \(e\.pointerType === "mouse"\) return;/,
+    expect(onglet).toMatch(
+      /plusieurs \? \(\) => menu\.ouvrir\(dossier, "deplacer"\)/,
+    );
+  });
+});
+
+// Le menu d'un dossier (M45.11) : non dessiné, tranché avec le dirigeant quand
+// l'ancienne fiche d'un dossier est partie.
+describe("le menu d'un dossier (M45.11)", () => {
+  it("modifie et supprime toujours, déplace dès qu'il y a une autre activité", () => {
+    expect(gestesDuDossier(2)).toEqual(["modifier", "deplacer", "supprimer"]);
+    expect(gestesDuDossier(0)).toEqual(["modifier", "supprimer"]);
+    expect(MENU_DE_DOSSIER).toMatchObject({
+      modifier: "Modifier le dossier",
+      deplacer: "Changer d’activité",
+      supprimer: "Supprimer le dossier",
+    });
+    const menu = lire("src/components/activites/menu-de-dossier.tsx");
+    // La feuille de toutes les fiches, et les feuilles qui existent déjà.
+    expect(menu).toMatch(/<FeuilleDeMenu/);
+    expect(menu).toMatch(/<ChangerDActivite/);
+    expect(menu).toMatch(/<ChampDeDossier/);
+    expect(menu).toMatch(/<GrilleDIcones/);
+    expect(menu).toMatch(/danger: geste === "supprimer"/);
+    expect(menu).not.toMatch(/autoFocus/);
+  });
+
+  it("un dossier maintenu ouvre son menu — sur la fiche, et dans l'arbre", () => {
+    expect(MOT_DU_MAINTIEN).toBe("Maintenez un dossier pour le modifier.");
+    const onglet = lire("src/components/activites/dossiers-de-fiche.tsx");
+    expect(onglet).toMatch(/useAppuiLong\(onMenu\)/);
+    // Le maintien vaut même avec une seule activité : la phrase le dit toujours.
+    expect(onglet).toMatch(/dossiers\.length > 0 \? ` \$\{MOT_DU_MAINTIEN\}`/);
+    const arbre = lire("src/components/activites/arbre.tsx");
+    // Là où un dossier se glisse, tenu puis lâché sur place ouvre son menu.
+    expect(arbre).toMatch(/if \(dossier\) menu\.ouvrir\(dossier\);/);
+    expect(lire("src/components/home/glisser.tsx")).toMatch(
+      /Math\.hypot\(e\.delta\.x, e\.delta\.y\) <= SUR_PLACE_PX/,
+    );
+    // Sans autre activité rien ne se glisse : la ligne se maintient.
+    expect(arbre).toMatch(/<DossierTenu/);
+  });
+
+  it("le doigt qui se lève après un maintien ne clique sur rien", () => {
+    const hook = lire("src/hooks/use-appui-long.ts");
+    // Sans cela, son clic tombe sur le voile de la feuille et la referme.
+    expect(hook).toMatch(
+      /onTouchEnd\(e: React\.TouchEvent\) \{\s+if \(vientDeTenir\.current\) e\.preventDefault\(\);/,
+    );
+    // Un long maintien ne fait pas toujours naître un clic : la garde se relâche.
+    expect(hook).toMatch(
+      /vientDeTenir\.current = false;\s+\}, APRES_LE_LACHER_MS\)/,
+    );
+  });
+
+  it("la souris n'a pas de maintien : elle a son clic droit", () => {
+    const hook = lire("src/hooks/use-appui-long.ts");
+    // Un clic un peu lent n'est pas un maintien.
+    expect(hook).toMatch(/if \(e\.pointerType === "mouse"\) return;/);
+    // Le même évènement suit un doigt resté posé : il n'y ouvre rien.
+    expect(hook).toMatch(/if \(souris\.current\) auClicDroit\(\);/);
+  });
+
+  it("n'écrit que ce qui a changé, et rien sans nom", () => {
+    const avant = { name: "Clients", icon: "users" };
+    expect(
+      dossierModifie(avant, { nom: "Clients", icone: "users" }),
+    ).toBeNull();
+    expect(
+      dossierModifie(avant, { nom: "  Clientèle ", icone: "users" }),
+    ).toEqual({ name: "Clientèle" });
+    expect(dossierModifie(avant, { nom: "Clients", icone: null })).toEqual({
+      icon: null,
+    });
+    expect(dossierModifie(avant, { nom: "Clientèle", icone: "boxes" })).toEqual(
+      {
+        name: "Clientèle",
+        icon: "boxes",
+      },
+    );
+    expect(dossierModifie(avant, { nom: "   ", icone: "boxes" })).toBeNull();
+    expect(
+      dossierModifie(avant, { nom: "x".repeat(81), icone: "users" }),
+    ).toBeNull();
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /updateFolderInActivity\(db, folderId, change\)/,
+    );
+  });
+
+  it("supprimer n'efface rien : la feuille dit où restent ses sujets, et confirme toujours", () => {
+    expect(suppressionDuDossier("Clients", 3, "VM Coaching")).toEqual({
+      question: "Supprimer Clients ?",
+      phrase:
+        "Ses 3 sujets ne sont pas effacés : ils restent dans VM Coaching, sans dossier.",
+      confirmer: "Supprimer le dossier",
+      garder: "Annuler",
+    });
+    expect(suppressionDuDossier("Clients", 1, "VM Coaching").phrase).toBe(
+      "Son sujet n’est pas effacé : il reste dans VM Coaching, sans dossier.",
+    );
+    expect(suppressionDuDossier("Clients", 0, "VM Coaching").phrase).toBe(
+      "Il ne range aucun sujet.",
+    );
+    expect(bandeauDuDossierSupprime("Clients")).toBe("Clients est supprimé");
+    const menu = lire("src/components/activites/menu-de-dossier.tsx");
+    expect(menu).toMatch(/role="alertdialog"/);
+    expect(menu).toMatch(/className="bg-urgent"/);
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /deleteFolderInActivity\(db, folderId\)/,
     );
   });
 });

@@ -220,8 +220,16 @@ soulève** : sa place reste en pointillé, une miniature à son nom suit le doig
 dit où elle ira (« Relâchez pour passer dans… »), la bande survolée se cerne de violet ; lâchée
 sur une autre activité, elle y passe, et **le bandeau annule**. La poignée ouvre la même chose
 en feuille, **« Changer d'activité »** : ce que le déplacement emporte — la couleur change, ses
-sujets le suivent, comptés —, les activités en lignes de choix, « Déplacer le dossier ». Sur
-la fiche d'une activité, où il n'y a qu'elle à l'écran, la ligne maintenue ouvre cette feuille.
+sujets le suivent, comptés —, les activités en lignes de choix, « Déplacer le dossier ».
+
+**Un dossier maintenu ouvre son menu** — la feuille de toutes les fiches, à son nom :
+« Modifier le dossier », « Changer d'activité » dès qu'il y en a une autre, et, en rouge,
+« Supprimer le dossier ». Sur la fiche d'une activité, la feuille s'ouvre sous le doigt ; dans
+l'arborescence, où la ligne maintenue se soulève, elle s'ouvre quand le doigt la lâche **sans
+avoir bougé**. La souris a son clic droit. **Modifier** reprend les pièces de « Nouveau
+dossier » : le nom derrière la tuile de l'icône, la grille, « Enregistrer ». **Supprimer
+n'efface rien**, et la feuille le dit, compté : ses sujets restent dans l'activité, sans
+dossier ; le geste ne se défait pas, il se confirme toujours.
 
 **Le menu d'une activité** est le bouton aux trois points de sa fiche, et la feuille de toutes
 les fiches : son nom, puis « Renommer » et, en rouge, « Supprimer l'activité ». **Supprimer
