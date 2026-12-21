@@ -59,7 +59,9 @@ avant, sauf quand le geste coûte. Une réussite, une erreur, une information on
 matière : c'est leur phrase qui les distingue.
 
 **La case est carrée** (`ui/checkbox`). À coins arrondis, sur tous les écrans ; cochée, elle
-est violette pleine. Elle se coche sans ouvrir la ligne qui la porte.
+est violette pleine. Elle se coche sans ouvrir la ligne qui la porte. Quand c'est **la ligne
+entière qui se coche** — un message à ranger, une réponse à Relvo —, elle en porte le témoin :
+le même carré, sans geste à lui.
 
 **L'interrupteur** (`ui/switch`). Une seule taille ; violet allumé, gris éteint.
 
@@ -101,19 +103,20 @@ qu'on y écrit est à 16 px : en dessous, le téléphone zoome sur le champ.
 **Une zone de toucher fait 44 px**, même quand ce qu'elle porte est plus petit : la case, un
 petit bouton, la croix d'une pastille débordent de leur dessin.
 
+**En attendant un écran, sa silhouette** (`layout/attente`). Ce qui se montre le temps qu'une
+page réponde a la forme de ce qui arrive et **sa matière** : des carrés et des lignes en verre
+sur le fond de la page, des traits pour ce qui s'écrira. Jamais une couleur que l'écran n'aura
+pas : elle clignoterait.
+
 ## Les règles de composition qui ne se devinent pas
 
-**Une entité de liste est une LIGNE dans UNE carte, pas une carte par ligne.** Une
-conversation, un contact se rendent en ligne, séparées par un filet, dans une carte
-blanche unique (`ListPanel`) posée sur le fond blanc de l'écran. Des cartes empilées avec leurs
-marges et leurs ombres divisent par deux le nombre d'éléments visibles à l'écran — sur un produit
-dont le travail est de *trier*, c'est le mauvais arbitrage. Une ligne pose `data-list-row` sur
-sa racine : c'est ce qui retire le filet de la dernière. **Deux exceptions, voulues** : **une
-tâche est une ligne en verre à elle seule** (`TaskItem`, planche
-`V-Tache-Formes`) : elle se coche, se glisse sur un jour, porte son liseré — une suite de
-tâches est une suite de lignes en verre (`ListeDeTaches`), jamais une carte autour ; **un
-sujet aussi** (`SubjectRow`, planche `S-Formes`) : il se balaie, et sa tranche de couleur va
-d'un bord à l'autre de sa ligne.
+**Une entité de liste est une ligne en verre, à elle seule.** Un sujet (`SubjectRow`, planche
+`S-Formes`), une tâche (`TaskItem`, planche `V-Tache-Formes`), une conversation, un dossier, un
+réglage : chacun a sa ligne, et une suite est une suite de lignes séparées d'un souffle
+(`ListeDeSujets`, `ListeDeTaches`), jamais une carte autour. Une ligne se touche, se coche, se
+balaie, se glisse — elle le fait seule —, et sa tranche de couleur va d'un bord à l'autre.
+**Une exception, voulue** : l'annuaire réunit ses contacts dans une carte par lettre, des
+lignes séparées d'un filet — la lettre fait le groupe.
 
 **Trois cases en tête de page sont des onglets, pas des indicateurs** (`shared/cases.tsx`,
 planches `V-Jour`, `S-Liste`). Chacune porte son pictogramme, son chiffre et son mot ; celle
@@ -167,50 +170,37 @@ la semaine **reste collée** en haut, sur une bande de verre ; le mois, lui, **s
 une semaine — celle du jour choisi — et c'est sa poignée qui le rouvre. La miniature d'une
 tâche qu'on glisse sur un jour est une pilule blanche, soulevée et un peu penchée.
 
-**Un arbre est une liste dont les lignes s'indentent, dans la même carte unique.** La racine
-en tête de carte, sur le fond enfoncé ; chaque branche décalée d'un cran par niveau, reliée à
-son père par un trait de sa couleur de premier niveau, la bande plus fine en descendant. Une
-branche porte **deux gestes qu'on ne confond pas** : un triangle rond à gauche qui replie ou
-déplie (sa zone de frappe fait 44 px, son dessin 26), et la ligne qui entre (le chevron à droite
-le dit). Pas de triangle quand il n'y a rien à replier. Ce qui n'est rangé nulle part se lit au
-pied, avec une bande en pointillé — le pointillé dit « à compléter ».
+**La matière dit l'importance, et il y a quatre matières.** Le **verre** — une carte, une
+ligne, le dock — porte ce qui se lit et se manipule sur la page ; la **feuille blanche**,
+opaque, porte ce qu'on règle sans quitter l'écran ; le **bloc violet de Relvo** — violet très
+clair, cerné de violet — porte ce que l'agent demande, propose ou a fait ; le **texte nu** sur
+le fond porte les titres et ce qui les qualifie. Aucune ne porte d'ombre : c'est la matière et
+la couleur qui hiérarchisent. Corollaire : un texte n'a pas besoin d'une carte, et une carte en
+verre n'en contient pas une autre.
 
-**La MATIÈRE dit l'importance, et il y a quatre matières.** Le **ciel** (le header en livrée,
-qui fond vers le blanc) porte l'identité et le titre de la page ; le **bloc de Relvo** (violet
-pâle, signé du logo) porte tout ce que l'agent dit ; la **carte blanche** porte ce qui se
-lit ou se manipule, chiffres, lignes, formulaires ; le **texte nu** sur le fond blanc porte les
-titres de zone et leurs qualificatifs. Deux cartes blanches de même matière font deux zones
-d'égale importance — donc aucune ; c'est la couleur qui hiérarchise, jamais une ombre plus
-forte. Corollaire : un texte n'a pas besoin d'une carte, et une carte ne contient jamais une
-autre carte avec sa propre ombre — un sujet cité dans un bloc de Relvo est une sous-carte à
-filet, sans ombre.
+**Toute zone est nommée.** Un titre de zone est un texte nu, petit et gras, posé sur le fond
+au-dessus de ce qu'il nomme ; à sa droite, ce qui le qualifie — un compte, une période, un
+lien. Sans libellé, un écran encore vide n'est qu'une suite d'éléments flottants dont le
+lecteur ne sait pas à quoi ils servent. Un libellé ne disparaît jamais parce que sa zone est
+vide : c'est là qu'il sert le plus, au-dessus de la phrase qui dit quoi faire.
 
-**Mais toute zone est NOMMÉE, et les en-têtes sont symétriques.** Sans libellé, un écran encore
-vide n'est qu'une suite d'éléments flottants dont le lecteur ne sait pas à quoi ils servent —
-c'est le même patchwork, en plus plat. Chaque zone porte donc le même en-tête : le titre à
-gauche, et à droite ce qui la qualifie (le compte, la progression, la période). À l'intérieur
-d'une carte, le libellé est en petites capitales interlettrées. La hiérarchie vient de la
-matière, la lisibilité vient du libellé ; les deux ne s'opposent pas. Un libellé ne disparaît
-jamais parce que sa zone est vide : c'est là qu'il sert le plus, au-dessus de l'invite qui
-amorce le remplissage.
+**La couleur d'une activité se lit sur la tranche, une fois par ligne.** Un sujet porte sur
+sa tranche gauche la couleur de son activité et, en blanc, l'icône de son dossier ; un dossier
+aussi ; une conversation borde de cette couleur la puce de chaque sujet qu'elle nourrit. Une
+tâche la porte à deux rôles : le **liseré** sur sa tranche gauche, et le **badge de son
+sujet**, teinté très clair de la même couleur, le titre du sujet à l'encre, précédé de l'icône
+du dossier où il est rangé — c'est lui qui dit d'un coup d'œil qu'un sujet porte la tâche.
+Sans sujet, la tâche nomme son contact, en texte simple. Dans le fil d'une conversation, le
+sujet se lit à un **trait** de sa couleur, qui part de son étiquette et longe ses messages.
+**La couleur d'une activité n'écrit jamais un texte**, et les icônes du dock, les états et les
+disques d'initiales ne la portent pas.
 
-**Le domaine se lit à sa bande, une par carte ou par ligne.** Une carte de sujet, une ligne
-de sujet, un sujet cité par Relvo, le bandeau « Suivi dans » d'une conversation portent sur leur
-tranche gauche la bande pleine de leur domaine et son nom en capitales condensées de la même
-couleur. Une seule bande par surface, sur la tranche : deux bandes sur un même objet, ou une
-bande sur un même sujet, font un camion de foire. Une tâche porte la couleur de son activité
-deux fois, à deux rôles : le **liseré** sur sa tranche gauche, et le **badge de son sujet**,
-teinté très clair de la même couleur, le titre du sujet à l'encre, précédé de l'icône du
-dossier où il est rangé — c'est lui qui dit d'un coup d'œil qu'un sujet porte la tâche. Sans
-sujet, la tâche nomme son contact, en texte simple. Dans le fil d'une conversation,
-le sujet se lit à une **ligne** de sa couleur, dans la gouttière gauche, qui part de la pastille
-de son étiquette et longe ses messages. Les icônes du dock, les pastilles d'état et les avatars
-ne portent jamais la couleur d'un domaine.
-
-**Les chiffres sont gros et condensés, le texte est fin.** Un indicateur, un horaire, un délai,
-un compte à droite d'une ligne sont en condensé gras ; un titre de ligne est en graisse normale,
-une explication en graisse fine. C'est ce qui permet de lire un écran debout : l'œil attrape
-les chiffres d'abord. Un même chiffre n'est jamais rendu deux fois sur un écran.
+**Les chiffres sont gros et gras, à chasse fixe.** Il n'y a qu'une police : c'est la graisse
+qui hiérarchise. Le chiffre d'une case, un compte, une progression sont en gras, et leurs
+chiffres ont tous la même largeur — un nombre qui change ne fait pas bouger ce qui l'entoure ;
+un intitulé est en gras, une explication en graisse normale. C'est ce qui permet de lire un
+écran debout : l'œil attrape les chiffres d'abord. Un même chiffre n'est jamais rendu deux
+fois sur un écran.
 
 **La ligne d'un sujet est la même partout** (`SubjectRow`, `shared/subject-row.tsx`) — sur la
 page Sujets, sur la fiche d'un contact, dans une conversation, dans l'échange. C'est une ligne en
@@ -240,23 +230,21 @@ est là.
 **Sur un sujet, l'urgence est une étiquette rouge pleine, à droite** — la seule tache rouge de
 la ligne, et elle est rare. La tranche garde la couleur de l'activité.
 
-**L'état se lit à la forme avant la couleur.** Sur une tâche, urgent est une pastille pleine, en attente une
-pastille cerclée, en retard un horaire barré, fait une coche sur disque et un titre barré. La
-couleur confirme, la forme suffit. **La sélection est un cerclage** : l'indicateur actif d'une
-page est un chiffre cerclé, à distance de son libellé ; une puce de filtre active est pleine et
-noire ; l'onglet ouvert du dock se lit au violet, à la graisse du mot et au trait de son icône,
-jamais à un cerclage.
+**Un état se dit d'un mot, la couleur confirme.** Sur un sujet, ses états sont des étiquettes
+qui s'écrivent — Urgent, En attente, Nouveau ; sur une tâche, le retard est un point rouge et
+une date rouge, et fait, l'intitulé est barré sous sa case cochée. **Ce qui est choisi se lit
+à sa forme** : la case ouverte en tête de page est pleine, au violet de Relvo ; l'onglet ouvert
+est souligné ; une puce prise est violet pâle, cernée de violet ; l'onglet ouvert du dock se
+lit au violet, à la graisse du mot et au trait de son icône.
 
-**Le bloc de Relvo est un composant, pas une recette.** `RelvoBlock` est la seule façon de
-rendre la voix de l'agent hors de son échange — un état vide qui guide, une question,
-l'avancement d'une lecture. Dans le portail et dans ses échanges, Relvo parle à nu, sous son
-étiquette, et ses pièces sont celles de `relvo-chat/tour.tsx` — le tour, la phrase, la bulle, le
-bloc d'action — avec la question en formulaire (`question-de-relvo.tsx`) et la carte d'une
-lecture (`lecture-vivante.tsx`) ([`03-patterns.md`](03-patterns.md), « Le portail de Relvo »). Deux formes y vivent, qui se consomment telles quelles dans un
-écran comme dans l'échange : la **phrase** (`RelvoSentence`) et son lien fléché ; la **carte
-vivante** (`CarteVivante`) — une phrase qui dit où Relvo en
-est et trois compteurs qui se posent quand ils changent. Un écran qui recopie le bloc à la
-main diverge en une semaine.
+**La voix de Relvo a ses pièces, écrites une fois** (`relvo-chat/tour.tsx`). Dans le portail et
+dans ses échanges, Relvo parle à nu, sous son étiquette : le tour, la phrase, la bulle du
+dirigeant, et **le bloc violet** — violet très clair, cerné de violet — qui porte ce qu'il a
+fait, ce qu'il demande (`question-de-relvo.tsx`) et la **carte vivante** d'une lecture
+(`lecture-vivante.tsx`) : une phrase qui dit où il en est, une barre, des chiffres qui se
+posent quand ils changent ([`03-patterns.md`](03-patterns.md), « Le portail de Relvo »). Les
+mêmes pièces servent hors de l'échange — la lecture dans un parcours, une tâche dans un fil.
+Un écran qui recopie le bloc à la main diverge en une semaine.
 
 **Un état vide guide.** Les sujets, les conversations, l'annuaire : vide, une liste est une
 carte en verre (`ListeVide`) qui dit ce qui est vrai — « L'annuaire se remplit tout seul » —,
@@ -264,15 +252,15 @@ puis quoi en attendre, et mène à relier la première boîte quand rien n'est e
 onglet que l'utilisateur remplit par un geste garde une phrase qui enseigne le geste.
 
 **Chaque phrase de Relvo pointe sa preuve.** Un bloc de Relvo qui parle d'un sujet, d'une tâche
-ou d'un message porte sous la phrase le lien vers cet objet, ou l'objet lui-même en sous-carte ;
+ou d'un message porte sous la phrase le lien vers cet objet, ou l'objet lui-même, dans sa ligne ;
 une affirmation de l'agent sans porte vers ce qu'elle décrit est une affirmation que le
 dirigeant ne peut pas vérifier.
 
-**Un badge à zéro ne s'affiche pas.** Une pastille ou une puce « 0 » n'informe de rien et
-encombre la barre qui la porte. Le compteur d'un onglet à icône est un badge **posé sur
-l'icône**, dans son coin haut droit, comme sur un téléphone ; à côté d'elle, il élargit l'onglet
-et sort de la carte à deux chiffres. Le point du non-lu tient l'autre coin. Un **indicateur**, lui, est une cellule fixe : à zéro, il écrit
-« 0 », en gris clair — un tiret ou un vide y laisserait croire à une donnée manquante.
+**Une pastille à zéro ne s'affiche pas.** La pastille rouge du dock, le nombre de filtres
+posés, le compteur d'un onglet : à zéro, ils n'informent de rien et encombrent ce qui les
+porte. **Une case en tête de page, elle, écrit « 0 »** : c'est une place fixe, et un vide y
+laisserait croire à une donnée manquante ; de même les onglets d'une fiche, dont le compte
+fait partie du mot.
 
 **Une conversation est une ligne en verre** (`conversations/ligne-de-conversation`, règles dans
 `lib/conversation-row`). Un disque violet pâle dit à qui l'on parle — des initiales, un groupe,

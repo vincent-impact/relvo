@@ -19,7 +19,7 @@ import {
   Phrase,
   TourDeRelvo,
 } from "@/components/relvo-chat/tour";
-import type { CarteVivanteData } from "@/components/shared/carte-vivante";
+import type { CarteVivanteData } from "@/lib/carte-vivante";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import type { SubjectRowData } from "@/components/shared/subject-row";
 import { etatDeLEchange, motDuRetour } from "@/lib/echange-relvo";

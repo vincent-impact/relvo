@@ -202,11 +202,11 @@ d'un état.
 
 ## L'ancien rendu
 
-Les écrans qui n'ont pas encore été reconstruits lisent un second jeu de tokens — le ciel et ses
-étoiles, les couleurs d'acteur et de domaine, le noir du dock, les ombres de carte —, rangé à
-part dans `globals.css` sous sa marque. **Un composant neuf n'y touche pas.** Le test compte les
-fichiers qui le lisent encore : ce compte ne peut que baisser, et le bloc disparaît avec le
-dernier.
+Le backoffice, et quelques pièces qui n'ont pas été redessinées — les dialogues où l'on choisit
+un sujet depuis une conversation, l'aperçu d'une pièce —, lisent un second jeu de tokens : un
+en-tête en dégradé violet, des gris et des ombres de carte, rangés à part dans `globals.css`
+sous leur marque. **Un composant neuf n'y touche pas.** Le test compte les fichiers qui le
+lisent encore : ce compte ne peut que baisser, et le bloc disparaît avec le dernier.
 
 ## Le mouvement — court, et il sort vite
 
@@ -248,9 +248,9 @@ propriétés qui ne redessinent pas la page :
 - **Ce qui se presse s'enfonce** (`.pressable`, `active:scale-[0.97]`) : 1 px de translation et
   l'ombre portée qui se raccourcit, en transition — jamais en images-clés, un appui
   s'interrompt. Un aplat de couleur n'est jamais le seul signal d'un état.
-- **Ce qu'on saisit se soulève** (`.souleve`) : une ligne tenue pour être déplacée grandit d'un
-  rien, prend une ombre franche et un cerclage violet, sur la durée courte — le signal que le
-  maintien a pris.
+- **Ce qu'on saisit se soulève** : une tâche ou un dossier tenus pour être déplacés laissent
+  leur place en pointillé, et une miniature blanche, un peu penchée, à l'ombre franche
+  (`--ombre-souleve`), suit le doigt — le signal que le maintien a pris.
 - **Une nouvelle se pose** (`.arrive`) : un chiffre qui change, une nouvelle qui se pose,
   descend de 4 px sur la durée d'accompagnement. **Relvo travaille** (`.respire`) : trois
   points qui respirent ; sur le dock, où il n'y a pas la place de trois points, deux anneaux
@@ -264,8 +264,8 @@ Le mouvement **réduit** du téléphone est respecté : moins et plus doux, pas 
 à comprendre (un fondu) reste, ce qui se déplace ne se déplace plus.
 
 **Ce qui ne s'anime pas**, et c'est une liste à tenir : le changement d'onglet du dock et d'un
-segmented ; le cerclage qui change d'indicateur ; une liste refiltrée ; les étoiles et le ciel ;
-un chiffre d'indicateur ; la saisie et le clavier ; un survol — le produit est tactile, un
+segmented ; la case qui s'ouvre en tête de page ; une liste refiltrée ; le fond et ses halos ;
+le chiffre d'une case ; la saisie et le clavier ; un survol — le produit est tactile, un
 `hover:` s'y déclenche au toucher et ment. Rien ne dure plus de 300 ms hors accompagnement, et
 aucune transition ne porte « tout » : on nomme ce qui bouge.
 

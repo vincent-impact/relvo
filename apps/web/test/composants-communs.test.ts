@@ -15,7 +15,7 @@ import {
 import { SegTabs } from "@/components/shared/seg-tabs";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CaseTemoin, Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 
 // Les composants communs du rendu « Verre » (conception/design-system/
@@ -119,10 +119,28 @@ describe("la case à cocher", () => {
   });
 
   it("personne d'autre ne dessine une case à la main", () => {
-    // Les écrans pas encore reconstruits en portent : ce compte ne monte pas.
-    expect(
-      porteurs(/role="checkbox"/, ["components/ui/checkbox.tsx"]),
-    ).toHaveLength(2);
+    // Deux lignes sont ELLES-MÊMES la case — un message à ranger, une réponse
+    // à Relvo : toute la ligne se touche. Elles n'en dessinent pas le carré,
+    // elles posent le témoin de la case commune.
+    const lignes = porteurs(/role="checkbox"/, ["components/ui/checkbox.tsx"]);
+    expect(lignes.sort()).toEqual([
+      "src/components/conversations/conversation-thread.tsx",
+      "src/components/relvo-chat/question-de-relvo.tsx",
+    ]);
+    for (const ligne of lignes) {
+      const source = lire(ligne);
+      expect(source, ligne).toContain("<CaseTemoin");
+      expect(source, ligne).not.toMatch(/size-6[^"]*border-2/);
+    }
+    // le témoin a le dessin de la case : même carré, même violet une fois coché
+    const vide = rendre(createElement(CaseTemoin, { coche: false }));
+    const pleine = rendre(createElement(CaseTemoin, { coche: true }));
+    for (const classe of ["size-6", "rounded-(--rayon-case)", "border-2"]) {
+      expect(vide, classe).toContain(classe);
+    }
+    expect(vide).toContain("border-contour");
+    expect(vide).toContain('aria-hidden="true"');
+    expect(pleine).toContain("bg-relvo");
   });
 });
 

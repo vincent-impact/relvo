@@ -131,8 +131,7 @@ export function AttachmentPreview({
       )}
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-semibold">{name}</span>
-        {/* Ce que Relvo a lu dans la pièce : un libellé gris, pas la couleur
-            d'un acteur (l'ambre est Externe, et c'est Relvo qui a nommé). */}
+        {/* Ce que Relvo a lu dans la pièce : un libellé gris, sans couleur. */}
         {label ? (
           <span className="mt-0.5 inline-block rounded-full bg-(--fond-puce) px-[7px] py-px text-[11px] font-medium text-gris">
             {label}

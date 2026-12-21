@@ -15,7 +15,7 @@ import {
   QuestionACocher,
 } from "@/components/relvo-chat/question-de-relvo";
 import { BlocDAction } from "@/components/relvo-chat/tour";
-import type { CarteVivanteData } from "@/components/shared/carte-vivante";
+import type { CarteVivanteData } from "@/lib/carte-vivante";
 import {
   etatDeLEchange,
   motDeCreation,

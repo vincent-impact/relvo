@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
 import {
   DISQUE_DU_FIL,
   EmailMessage,
@@ -18,6 +17,7 @@ import type { TaskItemData } from "@/lib/task-item-data";
 import { folderVisual } from "@/lib/folders";
 import { initialsFor } from "@/lib/display";
 import { NETTOYAGE_ACTIF } from "@/lib/nettoyage";
+import { CaseTemoin } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { ThreadMessageData } from "@/lib/conversation-row";
 
@@ -208,23 +208,6 @@ function EmailReplie({
   );
 }
 
-/** La case d'un message à ranger — carrée, violette pleine une fois cochée. */
-function Case({ coche }: { coche: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-6 flex-none place-items-center rounded-(--rayon-case) border-2",
-        coche
-          ? "border-relvo bg-relvo text-white"
-          : "border-contour text-transparent",
-      )}
-    >
-      <Check className="size-3.5" strokeWidth={3} />
-    </span>
-  );
-}
-
 export function ConversationThread({
   messages,
   channelType,
@@ -302,7 +285,7 @@ export function ConversationThread({
         <div className="flex flex-col gap-1.5">
           {messages.map((m) => {
             const coche = selection.has(m.id);
-            const laCase = <Case coche={coche} />;
+            const laCase = <CaseTemoin coche={coche} />;
             return (
               <div
                 key={m.id}

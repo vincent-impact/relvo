@@ -128,7 +128,7 @@ export function EcranDeLaCouleur({
           <span className="w-1.5 flex-none" style={{ background: teinte }} />
           <div className="flex min-w-0 flex-1 items-start gap-1 py-2 pr-3">
             <span className="flex size-11 flex-none items-center justify-center">
-              <span className="size-[22px] rounded-[7px] border-2 border-contour bg-white" />
+              <span className="size-[22px] rounded-(--rayon-case) border-2 border-contour bg-white" />
             </span>
             <div className="min-w-0 flex-1 py-[3px]">
               <div className="flex items-baseline gap-2.5">

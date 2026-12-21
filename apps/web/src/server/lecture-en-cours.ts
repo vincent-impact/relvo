@@ -1,5 +1,5 @@
 import { estUneBoiteMigree } from "@relvo/db";
-import type { CarteVivanteData } from "@/components/shared/carte-vivante";
+import type { CarteVivanteData } from "@/lib/carte-vivante";
 
 // La MISE EN ROUTE d'une boîte : entre le retour de la page du fournisseur et
 // la première tranche de lecture, il y a quelques secondes où rien n'existe

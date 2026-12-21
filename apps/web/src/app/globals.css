@@ -757,50 +757,6 @@
   letter-spacing: -0.02em;
 }
 
-/* Le nom d'un domaine : condensé, capitales, interlettré, dans la couleur
-   TEXTE du domaine. */
-.domaine {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Un libellé dans une carte : petites capitales interlettrées, gris. */
-.libelle {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gris);
-}
-
-/* La bande de domaine : sur la tranche gauche d'une carte (10px) ou d'une
-   ligne (6px, arrondie, dans la hauteur de la ligne). La surface qui la porte
-   est `overflow: hidden`. C'est le geste signature de la direction, assumé
-   contre le détecteur « side-tab » d'impeccable. */
-.bande-carte {
-  flex: none;
-  width: 10px;
-  align-self: stretch;
-}
-.bande-ligne {
-  flex: none;
-  width: 6px;
-  height: 36px;
-  border-radius: 3px;
-}
-
-/* Le cerclage : un indicateur actif est un chiffre cerclé, à distance. */
-.cercle-actif {
-  outline: 2px solid var(--relvo);
-  outline-offset: 4px;
-  border-radius: 999px;
-  color: var(--relvo);
-}
-
 /* État enfoncé : +1px et l'ombre se raccourcit — sur la durée d'appui, en
    transition (jamais en keyframes : un appui s'interrompt). */
 .pressable {
@@ -830,14 +786,6 @@
   from {
     opacity: 0;
     transform: translateX(16px);
-  }
-}
-@keyframes souleve {
-  from {
-    transform: scale(1);
-    box-shadow:
-      0 0 0 0 var(--relvo),
-      var(--ombre-carte);
   }
 }
 @keyframes arrive {
@@ -933,16 +881,6 @@
 }
 .arrive {
   animation: arrive var(--dur-accompagnement) var(--courbe-sortie) both;
-}
-/* Ce qu'on vient de SAISIR pour le déplacer (une ligne de l'arbre des sujets) :
-   il se soulève de la page — un peu plus grand, une ombre franche, cerclé de
-   violet — pour dire, sans un mot, que le maintien a pris. */
-.souleve {
-  transform: scale(1.04);
-  box-shadow:
-    0 0 0 2px var(--relvo),
-    var(--ombre-dock);
-  animation: souleve var(--dur-court) var(--courbe-sortie) both;
 }
 .respire > * {
   animation: respire 900ms var(--courbe-deplacement) infinite;
@@ -1108,13 +1046,4 @@
   to {
     height: 0;
   }
-}
-
-/* Anciens utilitaires de la matière précédente, rendus INERTES le temps de la
-   migration : plus de grain, plus de verre. Un composant neuf ne les pose pas. */
-.grain::after {
-  content: none;
-}
-.glass-relvo {
-  background: var(--noir);
 }

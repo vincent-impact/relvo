@@ -30,4 +30,34 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   );
 }
 
-export { Checkbox };
+/**
+ * Le dessin de la case, sans son geste : pour une ligne qui est ELLE-MÊME la
+ * case à cocher (`role="checkbox"` sur la ligne — un message à ranger, une
+ * réponse à Relvo). Le carré n'y est qu'un témoin ; il est écrit ici pour
+ * qu'il n'y ait qu'une case dans l'application.
+ */
+function CaseTemoin({
+  coche,
+  className,
+}: {
+  coche: boolean;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      data-slot="case-temoin"
+      className={cn(
+        "grid size-6 flex-none place-items-center rounded-(--rayon-case) border-2 transition-[background-color,border-color] duration-(--dur-presse)",
+        coche
+          ? "border-relvo bg-relvo text-white"
+          : "border-contour text-transparent",
+        className,
+      )}
+    >
+      <CheckIcon className="size-3.5" strokeWidth={3} />
+    </span>
+  );
+}
+
+export { CaseTemoin, Checkbox };

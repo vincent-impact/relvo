@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { BLOC_VIOLET } from "@/components/relvo-chat/tour";
+import { CaseTemoin } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 // UNE QUESTION DE RELVO, EN FORMULAIRE (M43.2, planche `R-Echange`, 05
@@ -16,7 +17,8 @@ import { cn } from "@/lib/utils";
 // — est un lien violet. La logique d'une réponse reste chez l'appelant.
 //
 // Registre interrogé : `checkbox` existe, mais la case d'une réponse de Relvo
-// est la LIGNE entière (`role="checkbox"`), pas un carré à viser.
+// est la LIGNE entière (`role="checkbox"`), pas un carré à viser : elle en
+// porte le témoin (`CaseTemoin`, `ui/checkbox`).
 
 export type ReponseProposee<K extends string = string> = {
   key: K;
@@ -206,17 +208,10 @@ export function QuestionACocher<K extends string>({
               disabled={busy}
               className="flex min-h-12 w-full items-center gap-3 text-left disabled:opacity-60"
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-6 flex-none place-items-center rounded-[7px] border-2 transition-[background-color,border-color] duration-(--dur-presse)",
-                  coche
-                    ? "border-relvo bg-relvo text-white"
-                    : "border-contour bg-white text-transparent",
-                )}
-              >
-                <Check className="size-3.5" strokeWidth={3.2} />
-              </span>
+              <CaseTemoin
+                coche={coche}
+                className={coche ? undefined : "bg-white"}
+              />
               <span className="min-w-0 flex-1 py-1.5">
                 <span className="block text-[15px] leading-5 font-bold text-encre">
                   {o.label}

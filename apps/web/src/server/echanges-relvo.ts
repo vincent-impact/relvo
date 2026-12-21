@@ -11,7 +11,7 @@ import {
 import {
   carteDepuisRattrapage,
   type CarteVivanteData,
-} from "@/components/shared/carte-vivante";
+} from "@/lib/carte-vivante";
 import { boiteEnMiseEnRoute, carteEnAttente } from "@/server/lecture-en-cours";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
 import { avancementDeLecture, type LigneDeDemande } from "@/lib/relvo-portail";

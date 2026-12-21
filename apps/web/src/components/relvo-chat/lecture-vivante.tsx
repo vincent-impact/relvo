@@ -1,7 +1,4 @@
-import {
-  phraseLecture,
-  type CarteVivanteData,
-} from "@/components/shared/carte-vivante";
+import { phraseLecture, type CarteVivanteData } from "@/lib/carte-vivante";
 import {
   BarreDAvancement,
   BLOC_VIOLET,

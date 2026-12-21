@@ -1,7 +1,7 @@
 "use client";
 
 import { LectureVivante } from "@/components/relvo-chat/lecture-vivante";
-import type { CarteVivanteData } from "@/components/shared/carte-vivante";
+import type { CarteVivanteData } from "@/lib/carte-vivante";
 import {
   ListeDeTaches,
   TaskItem,

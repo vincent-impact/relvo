@@ -8,7 +8,7 @@ import {
   tachesRelevees,
 } from "@relvo/db";
 import type { BoiteReliee } from "@/components/parcours/relier-une-boite";
-import { carteDepuisRattrapage } from "@/components/shared/carte-vivante";
+import { carteDepuisRattrapage } from "@/lib/carte-vivante";
 import { activitesCochees } from "@/lib/parcours-boite";
 import { toTaskItemData } from "@/lib/task-item-data";
 import { carteEnAttente } from "@/server/lecture-en-cours";

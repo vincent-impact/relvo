@@ -1,20 +1,27 @@
+import {
+  AttenteEntete,
+  AttenteLigne,
+  AttenteTrait,
+} from "@/components/layout/attente";
 import { MobileFrame } from "@/components/layout/mobile-frame";
 
-// Squelette de chargement de l'instructions de Relvo (M28.1).
+// En attendant les instructions qui valent partout : la rangée de tête, la
+// phrase qui les présente, puis une ligne par instruction.
 
 export default function Loading() {
   return (
     <MobileFrame>
-      <div
-        className="bg-relvo px-[22px] pb-5"
-        style={{ paddingTop: "max(env(safe-area-inset-top), 14px)" }}
-      >
-        <div className="h-6 w-44 rounded-lg bg-white/25" />
-      </div>
-      <div className="flex-1 space-y-3 px-4 pt-5">
-        <div className="h-[68px] animate-pulse rounded-2xl bg-(--surface)" />
-        <div className="mt-7 h-3 w-20 rounded bg-(--surface)" />
-        <div className="h-4 w-2/3 rounded bg-(--surface)" />
+      <div aria-hidden className="flex min-h-0 flex-1 animate-pulse flex-col">
+        <AttenteEntete />
+        <div className="flex flex-col gap-2 px-5 pt-5">
+          <AttenteTrait className="w-full" />
+          <AttenteTrait className="w-2/3" />
+        </div>
+        <div className="flex flex-col gap-1.5 px-4 pt-5">
+          <AttenteLigne className="h-[52px]" />
+          <AttenteLigne className="h-14" />
+          <AttenteLigne className="h-14" />
+        </div>
       </div>
     </MobileFrame>
   );

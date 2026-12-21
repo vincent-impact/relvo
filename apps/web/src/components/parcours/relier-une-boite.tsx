@@ -11,10 +11,7 @@ import {
 } from "@/components/parcours/boite-ecrans";
 import { LectureDeLaBoite } from "@/components/parcours/boite-lecture";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
-import {
-  type CarteVivanteData,
-  phraseLecture,
-} from "@/components/shared/carte-vivante";
+import { type CarteVivanteData, phraseLecture } from "@/lib/carte-vivante";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import type { TaskItemData } from "@/components/subject/task-item";
 import { useParcours } from "@/hooks/use-parcours";

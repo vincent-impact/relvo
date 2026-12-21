@@ -169,12 +169,11 @@ describe("design tokens — l'inventaire de 01-tokens.md", () => {
     expect(tokensAttendus.filter((t) => declare(ancien, t))).toEqual([]);
   });
 
-  it("expose la matière en utilitaires : verre, fond, chiffre, libellé", () => {
+  it("expose la matière en utilitaires : verre, fond, chiffre", () => {
     for (const cls of [
       ".verre",
       ".fond-halos",
       ".chiffre",
-      ".libelle",
       ".pressable:active",
       // le mouvement : les primitives et le mode réduit
       "@keyframes apparait",
@@ -301,7 +300,7 @@ describe("design tokens — le contraste", () => {
 // écrans pas reconstruits. Ses tokens sont ceux que `:root` déclare sous sa
 // marque. Le cliquet : le nombre de fichiers qui en lisent un ne peut que
 // baisser ; quand il baisse, on abaisse le plafond dans le même commit.
-const ANCIEN_RENDU_FICHIERS_MAX = 31;
+const ANCIEN_RENDU_FICHIERS_MAX = 25;
 
 describe("design tokens — l'ancien rendu ne regagne pas de terrain", () => {
   it("le nombre de fichiers qui lisent un token de l'ancien rendu ne monte pas", () => {
