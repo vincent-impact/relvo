@@ -99,20 +99,18 @@ hauteur du header, **ni** la forme des chiffres, **ni** l'anatomie d'une ligne, 
 zone montre en premier : c'est le terrain d'une direction, et une direction qui n'y touche pas
 n'est qu'un thème.
 
-**Trois acteurs, un code couleur identitaire.** Le triptyque structure toute la lecture de l'app
-et c'est un pilier de la direction : chaque chose affichée vient de quelqu'un, et ce quelqu'un a
-une couleur, la même partout.
+**Trois voix, qu'on ne confond pas.** Chaque chose affichée vient de quelqu'un : l'utilisateur,
+Relvo, ou le monde extérieur. C'est **la matière** qui les sépare, pas une couleur par acteur :
 
-| Acteur | UI | Couleur sémantique | Sens |
-|---|---|---|---|
-| L'utilisateur | **Moi** | bleu | ce que je fais |
-| L'assistant | **Relvo** | **violet** ✦ | ce que l'agent fait ou suggère |
-| Le monde extérieur | **Externe** | ambre | contacts, fournisseurs, clients |
+| Voix | Ce qu'on lit | Sa matière |
+|---|---|---|
+| L'utilisateur | ce qu'il a écrit | le violet plein |
+| Le monde extérieur | ce qu'il reçoit — contacts, fournisseurs, clients | le verre |
+| Relvo | ce que l'agent demande, propose ou a fait | un bloc violet très clair, cerné de violet, sous son nom |
 
-Le **violet est la livrée de Relvo** : il habille le chrome — le ciel du header, le bouton
-central, l'action principale — **et** il marque la voix de l'agent. Comme le chrome est violet,
-ce qui dit « c'est Relvo qui parle » n'est pas la teinte seule mais **le bloc violet pâle signé
-du logo** : nouvelles, résumé, réponse préparée, question. C'est la convention que l'utilisateur
+Le **violet est la livrée de Relvo**, et il est **ce qui se touche**. Ce qui dit « c'est Relvo
+qui parle » n'est donc pas la teinte seule mais **son bloc** : une question, ce qu'il a fait,
+une tâche dans un fil, la réponse qu'il a préparée. C'est la convention que l'utilisateur
 apprend sans qu'on la lui explique, et le fil identitaire à soigner en priorité.
 
 ## 5. La direction en place : « Verre »
@@ -157,61 +155,58 @@ matière) mais **pas en changer la signification**.
 
 ### Les rôles de couleur
 
-Les rôles sont des **décisions**, les teintes sont des **réglages**. Moi bleu, Relvo violet,
-Externe ambre, urgent rouge, validé vert, en attente ambre. Une direction qui fait évoluer la
-palette **conserve ces associations** ou propose un mapping équivalent explicite. Un bouton de
-l'utilisateur n'est jamais en violet pâle signé : ce bloc-là est réservé à la voix de Relvo. La
+Les rôles sont des **décisions**, les teintes sont des **réglages**. Le violet est ce qui se
+touche et la voix de Relvo ; la couleur d'une tranche, d'un point, d'une icône est celle de
+l'**activité** ; le rouge dit le retard, l'urgence et un geste qui efface ; le vert, ce qui est
+fait ; l'ambre, ce qui attend sans être une faute. Une direction qui fait évoluer la palette
+**conserve ces associations** ou propose un mapping équivalent explicite. Le bloc violet clair
+est réservé à la voix de Relvo : un geste de l'utilisateur n'y ressemble jamais. La
 signification de chaque famille de tokens vit dans [`01-tokens.md`](01-tokens.md).
 
 ### Le bouton Relvo
 
-Le produit est plat ; le **bouton Relvo** est le seul objet coloré du dock. Il déborde de la
-pilule en haut et en bas, dans son axe, et la pilule se soulève autour de lui en courbe douce,
-comme un tissu tendu : il est dans la barre et non posé dessus. Ce qui le désigne, c'est la couleur, pas un
-relief : si une tuile ou un panneau se met à briller, ou si un second objet du dock se colore,
-on perd « ce qui se détache, c'est Relvo ».
+Le **bouton Relvo** est le seul aplat du dock : un disque violet, à plat, au centre, sans
+libellé, qui porte le logo. Ce qui le désigne, c'est la couleur, pas un relief : si une tuile
+ou un panneau se met à briller, ou si un second objet du dock se colore, on perd « ce qui se
+détache, c'est Relvo ».
 
-### Le système d'état des sujets — à rendre visuellement, sans le complexifier
+### Les états d'un sujet — à rendre visuellement, sans les compliquer
 
-- **Statut = cycle de vie à trois valeurs, exclusif.** `ouvert` : le sujet est en cours, défaut
-  à la création, **invisible** — on lit « ouvert » par l'**absence** de badge, parce qu'un badge
-  porté par la quasi-totalité des sujets n'informe pas. `validé` : le travail est fait, badge
-  **Validé** avec coche. `fermé` : le sujet est écarté, hors du flux des ouverts. Validés et
-  fermés vivent dans leurs onglets et ne sont jamais purgés : on les **remet**.
-- **Marqueurs = cumulables, dérivés au calcul, indépendants du statut** : **Nouveau** (sujet
-  frais et jamais ouvert, disparaît à l'ouverture de la fiche), **Urgent** (le mot, en gras, devant le titre — levé
-  seulement sur la priorité `urgent` — **la rareté est le signal** : une ou deux sujets sur
-  vingt-quatre), **À faire** (tâches ouvertes), **En attente** (pastille cerclée : on attend un
-  retour d'un tiers), **En retard** (une échéance dépassée, l'horaire barré en rouge).
-- **Priorité à deux valeurs** : `normal` / `urgent`. Sur un sujet, l'urgence est une étiquette
-  rouge pleine à droite de la ligne ; la tranche de la ligne garde la couleur de son activité.
+- **Un sujet est en cours, terminé, ou à la corbeille** — un seul des trois. « En cours » ne
+  s'écrit pas sur la ligne : un mot porté par presque tous les sujets n'informe pas. Terminés
+  et corbeille vivent dans leurs listes ; on en **remet** un sujet en cours du même geste.
+- **Ses états se cumulent, et se calculent** : **Nouveau** (né de la lecture et jamais ouvert),
+  **Urgent** (levé seulement sur la priorité — **la rareté est le signal**), **En attente** (on
+  attend le retour d'un tiers), **À terminer ?** (Relvo propose de le terminer). Ce sont des
+  étiquettes qui s'écrivent, deux au plus par ligne.
+- **L'urgence est une étiquette rouge pleine**, à droite de la ligne ; la tranche garde la
+  couleur de l'activité.
+- **Le retard se lit sur la tâche**, pas sur le sujet : un point rouge, une date rouge.
 - **Le non-lu se compte sur la conversation** : la ligne d'un sujet ne compte pas les
   messages — elle dit où en sont ses tâches.
-- **On n'ignore pas un sujet, on ignore une source** : une conversation est `active` ou
-  `ignorée`. Les gestes suivent : sur une ligne de sujet, ← **Corbeille** / → **Terminer** ; sur
+- **On n'ignore pas un sujet, on ignore une source** : une conversation est active ou
+  ignorée. Les gestes suivent : sur une ligne de sujet, → **Terminer** / ← **Corbeille** ; sur
   une ligne de conversation, ← **Ignorer**. Rien n'est détruit sur le moment, et le bandeau
   annule.
 
 → Enjeu de direction : **hiérarchiser ces signaux sans saturer la ligne**. L'urgent doit sauter
 aux yeux *parce qu'il est rare*. Le reste reste discret et lisible.
 
-### Les dossiers — la mémoire de Relvo
+### Les activités et leurs dossiers
 
-Les dossiers métier (Fournisseurs, Équipe, Administration, Travaux, Clients…) sont présentés
-comme la vue **Dossiers** de la page Sujets — la mémoire de Relvo —, et s'emboîtent comme sur
-un ordinateur. Chaque dossier
-de **premier niveau** a une **couleur** propre, héritée par ses dossiers, par leurs sujets
-puis par leurs tâches, et manifestée par la **bande** sur la tranche de la carte ou de la ligne :
-la couleur dit la famille, le **chemin** écrit au-dessus du titre (« Fournisseurs › Kiloutou »)
-dit le rangement précis. La palette de dossiers est faite de teintes distinctes et harmonieuses,
-lisibles sans lire les titres, chacune avec sa variante de texte qui tient le contraste sur blanc.
+Un sujet se range dans une **activité**, puis dans un de ses **dossiers** : deux niveaux, pas
+davantage. **La couleur est celle de l'activité** — elle se lit sur la tranche d'un sujet, le
+liseré d'une tâche, un point devant un nom — ; **le dossier se reconnaît à son icône**, posée
+en blanc sur cette tranche. Les couleurs d'activité sont des teintes distinctes, lisibles sans
+lire les noms ; aucune n'est violette, et aucune n'écrit un texte.
 
 ### Le rendu par canal
 
-Le rendu d'un message **diverge par canal** et c'est voulu : **bulles** en messagerie, aux
-couleurs des acteurs ; **pleine largeur, dans une carte blanche**, en-tête expéditeur +
-destinataire + date, en e-mail — un fond teinté fatigue sur du texte long. Le détail de cette
-divergence (typographie, en-têtes, séparateurs) est libre ; son principe ne l'est pas.
+Le rendu d'un message **diverge par canal** et c'est voulu : **des bulles** en messagerie — en
+verre ce qu'on reçoit, en violet plein ce qu'on a écrit — ; **une carte en verre, pleine
+largeur**, en e-mail, avec qui l'écrit, son objet et sa date — un fond teinté fatigue sur du
+texte long. Le détail de cette divergence (typographie, en-têtes, séparateurs) est libre ; son
+principe ne l'est pas.
 
 ## 7. Ce qu'une direction habille
 
@@ -219,32 +214,32 @@ La direction produit un **langage de composants** cohérent. L'inventaire vit da
 (`apps/web/src/components/`) et les règles de composition dans [`02-composants.md`](02-composants.md) ;
 voici les pièces **signature**, celles qui portent l'identité :
 
-**Le chrome**
-- Le **dock** noir flottant à cinq places et le **bouton Relvo** en son centre — l'élément
+**Le cadre**
+- Le **dock** en verre à cinq places et le **bouton Relvo** en son centre — l'élément
   signature du produit.
-- Le **ciel** du header, et l'accueil **sans ciel** : la date, un bonjour, trois cases chiffrées.
+- Le **fond à halos**, et l'en-tête posé dessus sans bandeau : un titre en grand, ou une flèche
+  et un nom.
+- Les **trois cases chiffrées** en tête de l'accueil et de la page Sujets : des onglets, qui se
+  réduisent en pastilles quand la page défile.
 
-**Les lignes et les cartes — réutilisées dans les écrans ET dans l'échange**
+**Les lignes — réutilisées dans les écrans ET dans l'échange**
 - La **ligne de sujet** : tranche à la couleur de l'activité avec l'icône du dossier, titre,
   contact et boîte, ses états à droite, la barre de ses tâches, depuis quand.
   **Le composant le plus important du produit.**
-- La **tâche** : présentation unique partout — horaire en condensé à gauche, titre, sujet, case
-  ronde quand elle se coche.
-- L'**indicateur** cerclé quand il est actif, contextuel par page : les sujets sur Sujets ; sur
-  l'accueil, les trois cases des tâches en tiennent lieu.
-- La **carte de liste** : les lignes vivent dans une carte unique, séparées par un filet, jamais
-  une carte par ligne.
-- La **pastille d'acteur**, les **pastilles d'état** (pleine, cerclée, barrée), la **pastille de
-  non-lus**, sur la conversation comme sur le sujet.
-- Le **bandeau « Suivi dans »** en tête d'une conversation : bande de dossier + titre du sujet.
+- La **ligne de tâche** : présentation unique partout — sa case carrée, l'intitulé, son heure
+  ou son jour à droite, le badge de son sujet.
+- La **ligne de conversation** : à qui l'on parle, par quelle boîte, le dernier message, la
+  tâche qui attend et les sujets qu'elle nourrit.
+- Les **étiquettes d'état** et le **point du non-lu**.
+- La **feuille du bas**, et le **bandeau sombre** qui suit un geste et l'annule.
 
 **Les surfaces de l'échange**
-- L'**échange plein écran** : ciel court avec retour et contexte, blocs de Relvo, bulle de
-  l'utilisateur, **composer** et son disque de dictée. C'est le cœur « agent ».
-- La **réponse préparée par Relvo**, prête dans une conversation, les **blocs d'action**, la **question en
-  formulaire** à grosses options.
-- Les composants des **premiers pas** : les diapositives de première connexion, la carte
-  vivante d'avancement, l'étape-formulaire, les états vides qui guident.
+- Le **portail de Relvo**, plein écran : ce qu'il demande en tête, l'utilisateur en bulle
+  violette, Relvo à nu, la **saisie** et son disque de dictée. C'est le cœur « agent ».
+- La **réponse préparée par Relvo**, dans la zone de réponse d'une conversation ; le **bloc de
+  ce que Relvo a fait** ; la **question en formulaire**, à réponses en lignes.
+- Les **parcours**, une idée par écran, avec leurs dessins à main levée ; la **carte vivante**
+  d'une lecture ; les états vides qui guident.
 
 **Un composant rendu par Relvo est celui de l'écran.** Une seule bibliothèque, deux surfaces.
 
@@ -254,9 +249,9 @@ voici les pièces **signature**, celles qui portent l'identité :
 |---|---|
 | La disposition : cinq places, Relvo au centre, la page Paramètres, l'accueil en trois cases | Hauteur du header, forme des chiffres, anatomie d'une ligne, ce qu'une zone montre en premier |
 | Le violet de Relvo pour ce qui se touche, le contraste du texte à 4,5:1, la zone de toucher de 44 px | Le fond, la matière, la typographie, la densité |
-| Les rôles sémantiques de couleur (Moi / Relvo / Externe, urgent, validé, en attente) et le violet livrée et voix | Température et saturation des teintes, la palette de domaines |
-| Le bouton Relvo, seul objet coloré du dock, dans son axe, le dock soulevé autour | Sa matière, tant qu'elle reste plate |
-| Le statut à trois valeurs, les marqueurs dérivés, la rareté de l'urgent | La forme des pastilles |
+| Les rôles sémantiques de couleur (le violet qui se touche et la voix de Relvo, la couleur de l'activité, urgent, fait, en attente) | Température et saturation des teintes, la palette des activités |
+| Le bouton Relvo, seul aplat du dock, en son centre | Sa matière, tant qu'elle reste plate |
+| En cours, terminé ou corbeille ; les états calculés ; la rareté de l'urgent | La forme des étiquettes |
 | La divergence de rendu par canal | Le détail de cette divergence |
 | Mobile-first, colonne unique, cible tactile généreuse, thème clair | Densité, espacements |
 | Stack : Tailwind v4 + shadcn/ui sur Base UI — la direction reste **implémentable en tokens CSS et en variants** | Tout le reste |

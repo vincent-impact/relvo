@@ -30,23 +30,29 @@ ouvert** ([`02-composants.md`](02-composants.md), « Rendu et fond »).
 
 ### L'en-tête
 
-L'en-tête est un **ciel** : un dégradé violet, qui porte **une seule rangée** — le titre de la
-page, gros, et à sa droite les boutons propres à la page ; sur un écran poussé, la flèche
-retour précède le titre. Le qualificatif se lit au-dessus (le dossier sur une fiche) ou en
-dessous, en petites capitales. Un titre long replie sur deux lignes **à droite de la flèche**, jamais sous elle :
-une rangée de boutons seule au-dessus du titre est un étage de plus sur chaque écran poussé. La
-rangée respire sous la barre d'état du téléphone : collée à l'heure et à la batterie, elle
-étouffe.
+L'en-tête est **posé sur le fond**, sans bandeau ni couleur à lui : ce qui le distingue du reste
+de la page, c'est la taille et la graisse de ce qu'il écrit. Il respire sous la barre d'état du
+téléphone — collé à l'heure et à la batterie, il étouffe. Trois formes, selon ce qu'on regarde :
 
-Le ciel est court sur une page de liste, un peu plus haut sur une fiche dont
-il porte la bande du dossier et les onglets. **Il ne s'arrête jamais net** : il finit sur le violet clair, et c'est **sous** ce
-qui suit — la première carte, un en-tête de zone, le bloc de Relvo — que le violet s'éteint
-dans le fond, sur la hauteur d'une carte et demie, sans prendre de place : un fondu qui
-finissait au bord de l'en-tête était brutal. **La première carte chevauche toujours le bas du
-ciel** : c'est elle qui lie les deux zones, et le ciel réserve la place par son dégradé, jamais
-par une bordure. Quand le ciel est fixe, sa queue est en tête de ce qui défile. Le portail de
-Relvo n'a pas de ciel (plus bas, « Le portail de Relvo »), les écrans par où l'on entre non
-plus (« Entrer dans Relvo »).
+- **Une page du dock** s'ouvre sur son **titre, en grand**, seul sur sa ligne : « Sujets »,
+  « Conversations », « Paramètres » ; l'accueil écrit la date au-dessus et salue. Elle n'a ni
+  flèche ni bouton d'en-tête : ce qu'on y fait est dans la page.
+- **Un écran poussé** — une page ouverte depuis Paramètres, un échange de Relvo, une
+  création — porte **une rangée** : la flèche, le nom de ce qu'on regarde, et dessous, en
+  petit, où on en est quand il y a lieu ; son bouton, s'il en a un, à droite
+  (`layout/entete-d-ecran`). Le nom tient sur une ligne. Une page qui n'a que lui en tête
+  l'écrit en grand.
+- **Une fiche** — un sujet, une conversation, un contact, une activité — porte la flèche et,
+  à droite, le bouton aux trois points de son menu ; dessous, **qui c'est** : son nom en grand,
+  où il est rangé, à qui l'on parle, ses états ([`02-composants.md`](02-composants.md)).
+
+**Ce qui se touche en tête d'écran est un carré en verre de 44 px** : la flèche, le menu, un
+bouton de page. La flèche est à gauche, les boutons de la page à droite, et **la flèche
+n'existe que sur un écran poussé** — elle fait repartir l'écran vers la droite.
+
+Le portail de Relvo, un parcours et les écrans par où l'on entre ont leur propre tête (plus
+bas). Le **backoffice** garde un en-tête en dégradé violet : il n'est lu que par les
+administrateurs, et n'a pas été redessiné.
 
 ### Le dock
 
@@ -251,14 +257,16 @@ bouton plein. Ses dossiers et ses instructions se construisent quand même.
 
 ## La liste
 
-**Une liste est une carte en verre qui porte des lignes**, pas une carte par ligne : les lignes
-se séparent d'un filet, la dernière n'en porte pas. Une ligne se **touche pour entrer** — elle
+**Une liste est une suite de lignes en verre**, chacune la sienne, séparées d'un souffle — un
+sujet, une conversation, une tâche, un dossier, un réglage : il n'y a pas de carte autour.
+Une seule liste réunit ses lignes dans une carte, séparées d'un filet : l'annuaire, une carte
+par lettre, parce que la lettre fait le groupe. Une ligne se **touche pour entrer** — elle
 ouvre la fiche de ce qu'elle montre — et se **balaie pour agir**. Ce qu'elle a de cochable se
 coche sur place, sans l'ouvrir.
 
 **On crée en première ligne.** Quand une liste se nourrit, sa première ligne est
-« Ajouter … », en pointillé : on ne cherche pas où créer. Le « + » de l'en-tête crée ce que
-la page montre.
+« Ajouter … », en pointillé : on ne cherche pas où créer, et il n'y a pas de « + » en tête
+d'écran.
 
 **Une liste vide dit quoi faire**, d'une phrase, à la place des lignes — jamais un écran blanc,
 jamais un chiffre de démonstration.
@@ -293,7 +301,8 @@ serveur.
 | Sujets en cours | Terminer | Mettre à la corbeille |
 | Sujets terminés, corbeille | Remettre en cours | Supprimer |
 | Conversations | Classer — ouvre ses sujets | Ignorer ; dans les ignorées, Réactiver |
-| Sujets d'un dossier | Ranger dans un autre dossier | — |
+| Conversations d'un sujet | — | Retirer du sujet |
+| Sujets d'une conversation | — | Délier de la conversation |
 
 **Un geste se défait, il ne se confirme pas.** Ce qui vient d'être fait s'écrit dans le
 **bandeau** en haut de l'écran, et le bandeau porte de quoi revenir : « Annuler » après avoir
@@ -330,16 +339,23 @@ activité, demande un maintien, pour la même raison.
   lui.
 - **Ce qui part avec la page** : l'en-tête, sur une liste et sur une fiche. Le haut de l'écran
   rend alors toute sa hauteur au contenu.
-- **Ce qui se réduit** : sur la fiche d'un sujet et la page d'une conversation, l'en-tête parti
+- **Les trois cases se réduisent** : sur l'accueil et sur la page Sujets, le titre parti, les
+  cases reviennent en trois pilules sur une bande de verre collée en haut — le chiffre et le
+  mot sur une ligne, la même liste ouverte, le même geste. Sous « Aujourd'hui », la semaine se
+  colle juste dessous, et le mois se replie en semaine ; sa poignée le rouvre.
+- **Une fiche se réduit** : sur la fiche d'un sujet et la page d'une conversation, l'en-tête parti
   laisse une bande en verre collée en haut — le retour, le nom sur une ligne, les autres
   actions, et les onglets dessous (`layout/fiche-defilante`, écrit une fois pour les deux).
-  Une conversation s'ouvre sur son dernier message : elle paraît donc déjà réduite. Elle paraît quand les onglets arrivent en haut, là où ils passaient : rien ne saute.
+  La bande paraît quand les onglets arrivent en haut, là où ils passaient : rien ne saute. Une
+  conversation s'ouvre sur son dernier message : elle paraît donc déjà réduite.
   Un onglet ouvert depuis la bande commence sous elle, même court ; la page ne retrouve son
   en-tête qu'en revenant en haut.
 - **Ce qui se colle** : sur la page Conversations, la recherche et le bouton des filtres
   restent en haut quand la liste défile. C'est la même rangée, qui prend son verre en se
   collant : le champ ne change pas de place, et taper y ramène la page là où ce qu'il propose
   se lit.
+- **Rien ne se déplace quand une bande se colle** : un repère posé dans la page dit quand elle
+  arrive en haut, et elle prend son verre à ce moment-là.
 - **Ce qui reste en haut** : l'en-tête de l'échange avec Relvo ; dans une conversation, la
   bande réduite dit toujours à qui l'on parle. Le fil défile jusqu'à la zone de réponse, et
   reste lisible jusqu'à son dernier message quand elle grandit.
@@ -471,7 +487,8 @@ n'y a qu'à repartir.
 ## Cibles tactiles et zones sûres
 
 Cible tactile minimale : **44 px**. Les zones sûres iOS (`env(safe-area-inset-*)`) sont
-respectées : le dock flotte au-dessus de l'inset bas, et le ciel passe derrière la status bar.
+respectées : le dock flotte au-dessus de l'inset bas, et l'en-tête commence sous la barre
+d'état.
 
 ## PWA — installable, plein écran, sans store
 
@@ -486,10 +503,10 @@ seconde base de code.
   L'installation « Sur l'écran d'accueil » fonctionne donc depuis Safari **comme** depuis
   Chrome iOS (tous deux WebKit). La seule friction réelle est l'absence d'invite automatique :
   le geste est manuel, et il s'accompagne.
-- **Status bar** : en `black-translucent`, la vue occupe tout l'écran, status bar comprise. Un
-  bandeau fixe, de la couleur du haut du ciel, de la hauteur de l'inset haut remplit la zone
-  derrière elle — invisible hors mode installé, où l'inset vaut zéro. `viewport-fit: cover`
-  active les insets.
+- **Status bar** : en `black-translucent`, la vue occupe tout l'écran, status bar comprise, et
+  le téléphone y écrit l'heure en blanc. Un bandeau fixe, violet sombre, de la hauteur de
+  l'inset haut remplit donc la zone derrière elle, pour qu'elle se lise sur le fond clair —
+  invisible hors mode installé, où l'inset vaut zéro. `viewport-fit: cover` active les insets.
 - ⚠️ **L'icône PWA exige un fond opaque.** Avec de la transparence, iOS compose l'icône sur du
   noir au lieu de la respecter.
 

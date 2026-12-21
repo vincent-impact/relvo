@@ -3,8 +3,9 @@ import { ChevronLeft } from "lucide-react";
 import { ECRAN_RETOUR } from "@/components/layout/ecran-transition";
 import { cn } from "@/lib/utils";
 
-// RelvoHeader — le CIEL en tête de chaque écran (design-system/03-patterns,
-// « Le cadre : le ciel en haut, le dock en bas ») : violet nuit, violet de
+// RelvoHeader — l'en-tête du BACKOFFICE, le seul qui garde le ciel de l'ancien
+// rendu (design-system/03-patterns, « L'en-tête ») ; un écran de l'application
+// pose `EnteteDEcran` ou l'en-tête de sa fiche. Le ciel : violet nuit, violet de
 // Relvo, puis sa lueur, avec son champ d'étoiles (`.ciel`, globals.css). Il ne
 // s'arrête jamais net : sa QUEUE (`.ciel-queue`) fond vers le blanc SOUS ce qui
 // suit — la première carte, les puces, le bloc de Relvo se posent dessus. La

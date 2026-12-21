@@ -3,8 +3,9 @@
 ## Démarrage à froid — à lire en premier
 
 > ▶ **Où on en est** (2026-12-17). Sur la branche `refonte`, jamais poussée : M35 (le rendu
-> Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — trois items
-> encore ouverts, qui attendent les écrans qui les remplacent), puis **M36, le modèle des
+> Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — ses neuf
+> items sont faits, les trois derniers fermés le 2026-12-21 une fois les écrans construits),
+> puis **M36, le modèle des
 > activités, construit et testé sans écran** : l'activité (M36.1), le dossier à un niveau
 > (M36.2), le sujet et la tâche qui portent leur activité (M36.3, M36.4), le lien boîte ↔
 > activités (M36.5), la règle de rangement à la réception (M36.6), contact ↔ activités
@@ -1486,3 +1487,7 @@ Tranché le jour même : la couleur et le métier d'une activité ne se changeai
 ### 2026-12-21 — M37.8 : l'ancien arbre n'a plus d'écran
 
 L'item disait « après le passage de tous les comptes », et le passage lit ce qu'il retire : le dirigeant a tranché un retrait en deux temps (`ecarts`). Le premier, ici : la fiche d'un dossier (`/memoire/[id]`, `/memoire/nouveau`) et ses composants, la page `/sujets/nouveau` qu'elle seule ouvrait, la feuille de l'arbre « Ranger dans… », les actions de l'arbre, la lecture en cache de la fiche, et quatre composants que plus rien ne tenait. Les anciennes adresses mènent à Activités (un sujet se crée par la feuille de la page Sujets). La fiche d'un sujet range dans son activité ; sans activité, la pastille dit où il est et n'ouvre rien. Dans l'échange, un dossier mène à ses sujets et une activité à sa fiche. Le dépôt d'une connaissance part avec l'onglet qui le portait (M36.13 : sans écran). **Rien de ce que le passage lit n'a bougé** : colonnes, domaine de l'arbre, chemins, lecture du courrier, outils de l'échange — c'est M37.10, après le passage de tous. L'ancien rendu recule de 42 à 31 fichiers, et plus aucun écran ne dessine une ligne en pointillé à la main.
+
+### 2026-12-21 — M35.3, M35.5, M35.9 : le socle se ferme
+
+Les trois items attendaient les écrans ; ils sont construits. **M35.3** : les dix pièces communes servent chacune un écran. Le carré d'une case, dessiné à la main dans deux lignes qui sont elles-mêmes la case, est écrit une fois (`CaseTemoin`) ; quatre écrans d'attente montraient encore l'ancien bandeau violet et sont redessinés avec des pièces communes (`layout/attente.tsx`) ; la carte vivante et le bloc de Relvo de l'ancien rendu, que plus rien ne rendait, partent avec cinq autres fichiers et six utilitaires — l'ancien rendu recule à 25 fichiers. **M35.5** : chaque page retirée par la refonte a sa redirection, et `anciennes-adresses.test.ts` suit chaque ancienne adresse jusqu'à une page qui existe. **M35.9** : `03-patterns.md` décrivait encore le ciel, la liste en carte unique et le balayage d'une fiche de dossier ; récrit sur ce qui est livré, avec `02-composants.md`, le brief, et l'invariant des acteurs (n° 2 périmé, n° 45). Reste au dirigeant : la bande sombre derrière la barre d'état d'un iPhone, qui tient l'heure lisible sur le fond clair.

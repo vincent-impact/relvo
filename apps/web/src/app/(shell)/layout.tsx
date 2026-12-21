@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     capable: true,
     title: "Relvo",
     // black-translucent : la webview occupe TOUT l'écran (sous la status bar),
-    // le hero violet remonte derrière l'heure (env(safe-area-inset-top) devient
-    // non-nul → RelvoHeader se cale dessous). Un bandeau violet fixe (MobileFrame)
-    // garde l'heure lisible au scroll.
+    // et le téléphone y écrit l'heure en blanc ; `env(safe-area-inset-top)`
+    // devient non nul, et chaque en-tête se cale dessous. Un bandeau violet
+    // sombre, fixe (plus bas), garde l'heure lisible sur le fond clair.
     statusBarStyle: "black-translucent",
   },
   // Meta standard (Android/Chrome) — Next n'émet que la variante apple via
@@ -46,8 +46,8 @@ export const metadata: Metadata = {
   },
 };
 
-// themeColor + viewport-fit=cover : couleur de la barre de statut alignée sur le
-// hero violet, et activation des env(safe-area-inset-*) déjà utilisés par Screen.
+// themeColor + viewport-fit=cover : la barre de statut à la couleur du bandeau
+// du haut, et l'activation des env(safe-area-inset-*) que lisent les en-têtes.
 export const viewport: Viewport = {
   themeColor: "#231b63",
   width: "device-width",
@@ -76,9 +76,9 @@ export default function ShellLayout({
   return (
     <html lang="fr" className={`${fontClassNames} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        {/* Bandeau violet fixe derrière la status bar (standalone iOS, statut
-            black-translucent) : garde l'heure/batterie lisibles partout, y
-            compris quand du contenu blanc scrolle dessous. Hauteur =
+        {/* Bandeau violet sombre, fixe, derrière la status bar (standalone iOS,
+            statut black-translucent) : l'heure et la batterie, écrites en
+            blanc, restent lisibles sur le fond clair de la page. Hauteur =
             safe-area-inset-top → 0 hors standalone (invisible en navigateur). */}
         <div
           aria-hidden

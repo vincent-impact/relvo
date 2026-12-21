@@ -55,14 +55,15 @@ lieu de lui en retirer. La charge mentale doit rester sur les **sujets**, pas su
 
 Chaque chose affichée vient de quelqu'un, et ce quelqu'un est l'une de trois voix :
 
-| UI | Modèle | Couleur | Ce que c'est |
+| UI | Modèle | Ce que c'est | Ce qui la fait reconnaître |
 |---|---|---|---|
-| **Moi** | `user` | bleu | l'utilisateur |
-| **Relvo** | `ai` | violet | l'assistant |
-| **Externe** | `contact` | ambre | le monde extérieur |
+| **Moi** | `user` | l'utilisateur | ce qu'il a écrit est en violet plein |
+| **Relvo** | `ai` | l'assistant | son bloc violet clair, cerné de violet, sous son nom |
+| **Externe** | `contact` | le monde extérieur | ce qu'on reçoit est en verre |
 
-C'est **le seul code couleur que l'utilisateur doit apprendre**, et il est tenu partout : bulles,
-pastilles du journal, badge de source d'une tâche, avatars.
+C'est **la matière qui sépare les voix**, pas une couleur par acteur, et elle est tenue
+partout : les messages d'un fil, une tâche née d'un message, une réponse préparée, ce que Relvo
+a fait dans un échange.
 
 > **Note de nommage.** Dans l'interface, on dit **Relvo** — « Relvo a préparé une réponse… » —
 > jamais « l'IA ». Dans la documentation technique et le modèle, on conserve « IA » et la valeur
@@ -313,8 +314,7 @@ mot dit ce que le geste fait vraiment.
 
 1. `Account` est le tenant. Toutes les ressources portent `account_id`, **toujours dérivé de la
    session**, jamais d'un paramètre client. Pas de clé étrangère utilisateur sur les ressources.
-2. Type partagé `Actor`. UI : **Moi / Relvo / Externe**, badges `M` (bleu) / `R` (violet) /
-   `E` (ambre).
+2. *Périmé — voir le n° 45.*
 3. « **Relvo** » dans l'UI, « IA » dans la documentation technique. L'enum reste `ai`.
 
 **Sujets, conversations, tâches, contacts**
@@ -439,3 +439,7 @@ mot dit ce que le geste fait vraiment.
 44. **Le calendrier n'existe que sur l'accueil, sous « Aujourd'hui »** : une semaine à faire
     glisser, ou un mois, et dessous les tâches du jour choisi. Il n'a pas de page à lui. Une
     tâche s'y replanifie par glissement.
+45. Type partagé `Actor`. UI : **Moi / Relvo / Externe** — trois voix que **la matière**
+    sépare, pas une couleur par acteur : ce que l'utilisateur a écrit est en violet plein, ce
+    qu'il reçoit en verre, et ce que Relvo demande, propose ou a fait vit dans son bloc violet
+    clair, cerné de violet.

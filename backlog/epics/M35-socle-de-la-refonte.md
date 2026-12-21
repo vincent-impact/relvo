@@ -24,13 +24,13 @@ ne dessine aucune animation.
 | ----- | ---- | ---------- | ---- |
 | M35.1 | **L'étude au dépôt.** `backlog/etudes/refonte/` porte les spécifications, le backlog, les décisions, l'inventaire des planches et les maquettes ; `ecarts-et-propositions.md` porte les décisions datées. **Livré** à l'enregistrement | L'étude est lisible depuis le dépôt ; `CLAUDE.md` y renvoie | ✅ |
 | M35.2 | **Les tokens du modèle « Verre ».** Manrope ; violet `#4A3FB5`, encre `#1B1A24`, secondaire `#4D4F60`, rouge `#B3261E` ; fond à trois halos sur `#F4F2FA` ; verre (blanc à 55 %, liseré, flou). `DESIGN.md` et `conception/design-system/` (brief, tokens) réécrits | Les tokens sont la seule source des couleurs ; le contraste du texte tient 4,5:1 | ✅ sur la branche `refonte` (2026-12-17) |
-| M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | 🟡 sur la branche `refonte` (2026-12-17) — les dix pièces existent et sont testées ; huit servent un écran, **le bouton de filtres et la pastille de filtre posé attendent leur premier écran** (M39, M41) |
+| M35.3 | **Les composants communs**, par le registre : carte en verre, feuille du bas, bandeau sombre « Annuler », case carrée, onglets soulignés, bouton principal unique, ligne « Ajouter … », barre de recherche et bouton de filtres, pastille de filtre posé, interrupteur. `02-composants.md` mis à jour | Chaque composant existe une fois, testé, et sert au moins un écran | ✅ sur la branche — les dix pièces existent, sont testées, et chacune sert un écran ; le carré d'une case et l'attente d'un écran sont écrits une fois, voir « Écarts » |
 | M35.4 | **Le dock à cinq places** : Accueil · Sujets · Relvo · Conversations · Paramètres ; icônes fines, libellés entiers à 10,5 px, colonnes en miroir 63 · 78 · 64 · 78 · 63 ; pastille rouge et ondes sur le bouton central ; la dictée au maintien gardée | Les libellés ne se touchent pas à la taille de texte par défaut ; comportement défini en grands caractères (repli « Conv. », « Params. ») | ✅ sur la branche — voir « Écarts » |
-| M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | 🟡 sur la branche — le menu et le burger sont retirés, Paramètres est une page ; toutes les redirections sont posées, chacune avec la page qui la remplace (`/calendrier` M38.6, `/usage` et `/preferences` M44.3, `/recherche` M44.9, `/canaux` avec M45), voir « Écarts » |
+| M35.5 | **Le retrait du menu latéral, du burger et de l'onglet Calendrier.** Redirections : `/calendrier` vers l'accueil ; `/canaux`, `/usage`, `/preferences`, `/recherche` vers leurs nouvelles adresses | Aucune ancienne adresse ne mène à une page vide | ✅ sur la branche — le menu et le burger sont retirés, Paramètres est une page ; chaque page retirée a sa redirection, et un test suit chaque ancienne adresse jusqu'à une page qui existe (`anciennes-adresses.test.ts`), voir « Écarts » |
 | M35.6 | **Le logo retenu** partout : dock, en-têtes, parcours, page d'entrée, icônes de l'application (manifeste, écran d'accueil), favicon | Plus aucun « R » tapé au clavier ni ancien logo dans l'application | ✅ sur la branche — voir « Écarts » |
 | M35.7 | **Le vocabulaire.** En cours / Terminé / Corbeille ; Terminer ; Activité, Dossier ; Messageries ; Paramètres ; Assistant ; réponse préparée ; conversation ignorée. Invariants n° 7 et 35 réécrits (anciens marqués périmés, numéros neufs) | Une recherche des anciens mots dans l'interface ne trouve rien | ✅ sur la branche — voir « Écarts » |
 | M35.8 | **Le fond à motifs** par onglet (fiche d'un sujet, page d'une conversation) | Le motif suit l'onglet ouvert et s'efface en haut de page | ✅ |
-| M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | 🟡 |
+| M35.9 | **Les patterns de disposition** réécrits (`03-patterns.md`) : en-tête, liste, feuille, balayage annulable, défilement avec cases réduites | Le document décrit ce qui est livré, au présent | ✅ sur la branche — l'en-tête, la liste, le balayage et le défilement sont récrits sur ce qui est livré ; `02-composants.md`, le brief et l'invariant des acteurs le sont avec eux, voir « Écarts » |
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
@@ -170,3 +170,35 @@ ne dessine aucune animation.
   chaque `shadcn add`.
 - **L'invariant n° 2** (badges Moi / Relvo / Externe) et la règle « ce qui brille, c'est Relvo »
   (M18, M19) ne sont pas cités par l'étude : à vérifier sur les planches en construisant M35.3.
+- **La clôture des trois items ouverts** (M35.3, M35.5, M35.9) — ce que la relecture a trouvé,
+  les écrans une fois construits :
+  - **Quatre écrans d'attente dessinaient encore l'ancien en-tête** : la fiche d'un sujet, le
+    portail de Relvo, son historique et ses instructions montraient un bandeau violet le temps
+    que la page réponde. Ils ont la silhouette et la matière de l'écran qui arrive, avec des
+    pièces écrites une fois (`layout/attente.tsx`).
+  - **Le carré d'une case était dessiné trois fois.** Deux lignes sont elles-mêmes la case — un
+    message à ranger, une réponse à Relvo ; elles posent le témoin de la case commune
+    (`CaseTemoin`, `ui/checkbox`).
+  - **Ce que plus rien ne tenait est retiré** : la carte vivante et le bloc de Relvo de
+    l'ancien rendu — leurs mots et leur type sont dans `lib/carte-vivante.ts` —, les onglets à
+    chiffre cerclé, la bulle d'acteur, deux primitives du registre sans écran, et les
+    utilitaires de la bande de domaine, du cerclage et du libellé en capitales. Le compte des
+    fichiers qui lisent l'ancien rendu descend à vingt-cinq.
+  - **Ce qui lit encore l'ancien rendu** : le backoffice — son en-tête en dégradé, ses listes en
+    carte —, et dans l'application les dialogues où l'on choisit un sujet depuis une
+    conversation et l'aperçu d'une pièce, pour quelques gris. Aucune planche ne les redessine.
+  - **Le design system parlait encore de l'ancienne direction**, au-delà des patterns : les
+    quatre matières, la bande de domaine, les chiffres condensés, l'arbre indenté
+    (`02-composants.md`) ; les couleurs d'acteur, les statuts, les dossiers emboîtés, les
+    pièces signature (le brief). Récrits sur ce qui est livré.
+  - **L'invariant n° 2 est périmé, le n° 45 le remplace** : Moi, Relvo, Externe restent trois
+    voix, que la matière sépare — plus une couleur par acteur. C'était annoncé avec M42 et
+    n'avait pas été fait.
+  - **La bande sombre de la barre d'état reste**, et c'est maintenant un choix : installée sur
+    un iPhone, l'application occupe tout l'écran et le téléphone écrit l'heure en blanc ; sans
+    bande, elle serait illisible sur le fond clair. La rendre claire demande de changer de
+    style de barre d'état, ce qui déplace tout le cadre de l'application sur iOS : **à décider
+    par le dirigeant, et à essayer sur son téléphone**.
+  - **Le fichier compagnon de `DESIGN.md` n'est pas régénéré** : c'est une sortie de l'outil de
+    design, que rien dans l'application ne lit ; il se régénère à sa prochaine session. Le
+    brief de surface de la page Dossiers, qui visait des fichiers disparus, est retiré.
