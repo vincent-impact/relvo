@@ -97,13 +97,15 @@
 > avant d'écrire l'écran. Ses chiffres et ses noms sont de démonstration. `maquettes/` ne se
 > builde ni ne se sert.
 >
-> ▶ **La suite** (2026-12-21). La construction sur la branche est finie. **La refonte ne part
-> pas en production sans être passée par une préproduction**, qui n'existe pas encore : c'est
-> l'épique **M50** (`epics/M50-preproduction.md`), la prochaine à construire, en commençant par
-> **M50.1** — une lecture : vers quelle base irait aujourd'hui le push d'une branche. Sa
-> contrainte, tranchée : **un seul compte chez Google et chez l'agrégateur** ; deux
-> environnements seulement chez Vercel, au DNS, à la base. **L'analyse des comptes réels
-> (M37.9) attend la préproduction.** Les gestes dans les consoles sont ceux du dirigeant.
+> ▶ **La suite** (2026-12-21). La construction sur la branche est finie. **La refonte part
+> directement en production** : la préproduction (M50) est enregistrée et **reportée**, les
+> corrections se feront à la volée. On reprend par **l'analyse des comptes réels** (M37.9).
+> ⚠️ **Telle qu'elle est écrite, l'analyse ne lit pas la production d'aujourd'hui** : elle
+> filtre sur une colonne née des migrations de la refonte (`folders.activity_id` —
+> `compteEstAPasser`, `lireInstantane`), que la production n'a pas tant que rien n'est poussé.
+> Analyser avant de pousser demande donc de lui apprendre à lire l'ancien schéma ; sinon elle
+> vient après la mise en production. ⚠️ **Jamais vu à l'écran : un compte pas encore passé aux
+> activités** — ce sera l'état de tous les comptes entre le déploiement et leur passage.
 >
 > ▶ **S'arrêter et demander au dirigeant** — c'est sa consigne, elle prime sur l'autonomie
 > habituelle :
@@ -1503,3 +1505,7 @@ Les trois items attendaient les écrans ; ils sont construits. **M35.3** : les d
 ### 2026-12-21 — M50 enregistrée : la préproduction avant la production
 
 La construction sur la branche est finie : il ne reste que ce qui attend une réponse (M45.10, M46.12), un geste du dirigeant (M49.7) ou la production elle-même (M49.8, M37.10). Le dirigeant ne pousse pas un chantier de cette taille sans l'avoir essayé ailleurs qu'en local : **Relvo se dote d'une préproduction** (M50), et l'analyse des comptes réels attend qu'elle existe. Sa contrainte : pas de second compte chez Google ni chez l'agrégateur — deux environnements seulement chez Vercel, au DNS, à la base, et un jour chez le fournisseur de paiement. L'épique est écrite autour d'elle : chaque environnement ignore ce qu'il ne connaît pas et porte ses propres clés. **La prochaine chose à faire est M50.1**, une lecture : vers quelle base irait aujourd'hui le push d'une branche.
+
+### 2026-12-21 — la préproduction reportée, retour à l'analyse des comptes
+
+Le même jour, après avoir pesé ce que la préproduction demande : les testeurs réclament la refonte, ils sont peu nombreux, **elle partira directement en production** et se corrigera à la volée. M50 reste enregistrée, reportée ; ce qui s'en est dit (l'univers de travail du dirigeant, `app.test.relvo.net`, pas de jeu de démonstration, un backoffice à son adresse) est gardé en pied de l'épique. On reprend l'analyse des comptes — et, en la reprenant, un constat : écrite sur le schéma de la refonte, elle ne lit pas la production tant que les migrations n'y sont pas.

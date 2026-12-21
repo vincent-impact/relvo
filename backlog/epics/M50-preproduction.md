@@ -2,8 +2,14 @@
 
 **Objectif** — donner à Relvo un second environnement, à son adresse, où tout ce qui part en
 production est d'abord essayé : les écrans sur un vrai téléphone, les migrations sur une vraie
-base, les allers-retours chez les fournisseurs. **Dépendances** : aucune. **Elle précède la mise
-en production de la refonte**, qui en est le premier usage.
+base, les allers-retours chez les fournisseurs. **Dépendances** : aucune.
+
+> ⏸ **Reportée** (`ecarts`, « La préproduction attend, la refonte part en production »). Les
+> testeurs demandent la refonte, ils sont peu nombreux : elle part directement en production,
+> corrigée à la volée. La préproduction se fera quand leur nombre ne le permettra plus — et au
+> plus tard avant de brancher un fournisseur de paiement. Rien n'a été provisionné. Ce qui suit
+> reste la définition de l'épique ; **à sa reprise, lire d'abord « Ce qui a été discuté depuis
+> l'enregistrement »**, en pied : plusieurs items en sortent changés.
 
 **Pourquoi.** La refonte (M35 à M48) est construite sur une branche jamais poussée, vérifiée en
 local et par ses tests. Le local ne montre ni le passage des données, ni ce qui vient de
@@ -49,7 +55,7 @@ item qui en demande un livre **la liste exacte des gestes et de quoi vérifier q
 | M50.10 | **Une copie des données réelles, neutralisée.** **[ouvert]** — c'est elle qui permet de répéter les migrations et le passage des comptes avant de les faire pour de vrai, et elle contient le courrier des testeurs. Si elle se fait : un script la neutralise avant tout usage — il détache les comptes de l'agrégateur (la clé est partagée : sans cela, la préproduction pourrait écrire ou supprimer au nom d'un testeur), vide les abonnements aux notifications, la file de suppression du stockage et les lectures en cours — et dit ce qu'il a fait | Après le script, aucun geste en préproduction n'atteint un testeur ni son compte chez un fournisseur — tenu par un test sur un jeu qui imite une copie | ⬜ **[ouvert]** |
 | M50.11 | **Les crons.** Ceux de la plateforme ne tournent qu'en production : en préproduction, le passage du matin et celui de la mi-journée se lancent à la main, avec sa clé | La commande est écrite ; lancée, elle ne touche que la préproduction | ⬜ |
 | M50.12 | **Le chemin d'une livraison, écrit.** Local, puis préproduction, puis production : ce qui se vérifie à chaque étape, et le geste qui fait passer de l'une à l'autre. `CLAUDE.md` (« Déploiement »), `PITFALLS.md` #24, la Definition of Done | Un item ne se dit plus livré sans être passé par la préproduction ; les trois documents décrivent ce qui existe | ⬜ |
-| M50.13 | **La répétition générale de la refonte.** La branche `refonte` en préproduction : les essais sur téléphone qui attendent (l'installation et les notifications, l'appui long sur un dossier, l'aller-retour chez Google, WhatsApp par code, « Lire deux semaines de plus »), les migrations jouées sur sa base ; puis, si M50.10 se fait, l'analyse et le passage des comptes répétés sur la copie | Le dirigeant a fait ces essais et dit ce qu'il en garde ; la mise en production se décide là | ⬜ |
+| M50.13 | **La répétition générale de la refonte** — ⚠️ sans objet si la refonte est en production quand l'épique reprend : l'item devient alors la répétition de la livraison du moment. La branche `refonte` en préproduction : les essais sur téléphone qui attendent (l'installation et les notifications, l'appui long sur un dossier, l'aller-retour chez Google, WhatsApp par code, « Lire deux semaines de plus »), les migrations jouées sur sa base ; puis, si M50.10 se fait, l'analyse et le passage des comptes répétés sur la copie | Le dirigeant a fait ces essais et dit ce qu'il en garde ; la mise en production se décide là | ⬜ |
 
 **Ce qu'elle prépare, hors de son périmètre.** Le jour où un fournisseur de paiement se branche,
 ses clés d'essai se posent en préproduction et ses clés réelles en production : c'est le seul
@@ -77,3 +83,33 @@ fournisseur, avec le serveur, le DNS et la base, pour lequel deux environnements
   avec leur mot de passe : à peser dans la même décision.
 - **Le stockage et la copie des données réelles restent à trancher** (M50.4, M50.10) : ils ne
   bloquent ni l'environnement, ni sa base, ni les essais sur le jeu de démonstration.
+
+**Ce qui a été discuté depuis l'enregistrement** (2026-12-21) — des orientations du dirigeant,
+à reprendre et à confirmer quand l'épique repartira ; rien n'en est construit :
+
+- **La préproduction devient l'univers de travail du dirigeant.** Ses boîtes et son WhatsApp
+  quittent la production pour elle : chaque boîte ne vit ainsi que dans un environnement.
+  **Aucun jeu de démonstration** (M50.9 tombe). Ce que cela change : **les crons doivent y
+  tourner** (M50.11 s'inverse — l'abonnement d'une boîte Gmail se renouvelle par le cron du
+  matin, sans lui le courrier cesse d'arriver ; ceux de `vercel.json` ne tournent qu'en
+  production), **le stockage y est obligatoire** (M50.4 : de vraies pièces y vivront) et la clé
+  d'inférence y couvre un usage réel.
+- **Avant de supprimer ses données en production** : la préproduction marche ; son compte y est
+  copié et le passage aux activités y est répété s'il reste à faire — c'est le seul compte réel
+  qui se copie sans l'accord d'un testeur ; un compte administrateur reste en production, avec
+  une boîte d'essai pour témoin de chaque livraison.
+- **Les essais de prise en main** : des comptes neufs, par l'inscription. Une adresse
+  `nom+suffixe@…` suffit pour s'inscrire, pas pour relier une boîte — pour Google c'est la boîte
+  principale, et une boîte n'appartient qu'à un compte de Relvo. Relier demande une vraie
+  seconde adresse.
+- **Les adresses** : `app.test.relvo.net` pour l'application, `test.relvo.net` pour le site, et
+  plus tard `backoffice.test.relvo.net` — le pendant de `app.relvo.net` et de
+  `backoffice.relvo.net` (M50.2 : elles remplacent l'adresse proposée).
+- **Le backoffice à sa propre adresse** est une autre épique, à enregistrer le moment venu.
+  D'abord un hôte de plus du même déployable, comme le site ; une application séparée seulement
+  si un besoin le demande. Si la session se partage un jour entre deux hôtes, son témoin ne se
+  pose pas sur tout le domaine : il vaudrait aussi pour l'environnement d'essai.
+- **Le retrait d'une boîte révoque l'autorisation chez Google** (`server/gmail/fournisseur.ts`),
+  et les deux environnements partagent le même client : une boîte connue des deux, retirée de
+  l'un, serait très probablement coupée de l'autre. C'est la raison de la règle « une boîte,
+  un environnement » (M50.7) ; à vérifier chez Google avant de s'y fier dans un sens ou l'autre.

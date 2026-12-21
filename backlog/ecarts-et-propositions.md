@@ -3061,6 +3061,21 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### La préproduction attend, la refonte part en production
+
+**`tranché`** par le dirigeant · Le 2026-12-21, le jour même de l'enregistrement de M50. Les
+testeurs réclament la refonte et ils sont peu nombreux : **elle part directement en
+production**, et ce qui casse se corrige à la volée. **La préproduction reste nécessaire et
+attend** que le nombre d'utilisateurs l'impose — au plus tard avant un fournisseur de paiement.
+Le chemin reprend donc par **l'analyse des comptes réels**, qui prépare leur passage aux
+activités.
+
+Ce qu'une correction à la volée ne rattrape pas, et qui se traite avant de pousser : les
+données. Une migration et le passage d'un compte ne se défont pas par un commit.
+
+Ce qui s'est dit sur la forme de la préproduction — elle serait l'univers de travail du
+dirigeant, à `app.test.relvo.net`, sans jeu de démonstration — est gardé en pied de l'épique.
+
 ### Une préproduction, un seul compte par fournisseur
 
 **`tranché`** par le dirigeant · Le 2026-12-21, la refonte une fois construite sur sa branche.

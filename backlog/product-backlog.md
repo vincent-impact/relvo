@@ -60,7 +60,7 @@ travail a eu lieu — M16 en est l'exemple.
 | **[M46 — Les parcours](epics/M46-parcours.md)**                           | ⬜ enregistrée le 2026-12-17 — reprend M13.2, M13.6 et M19.9 ; M46.7 tranché le 2026-12-19 ; **construite sur la branche**, choix validés le 2026-12-19 ; M46.12 à trancher | la mise en service              |
 | **[M47 — Le Bilan](epics/M47-bilan.md)**                                  | ⬜ enregistrée le 2026-12-17 — reprend M26 ; M47.1 et M47.9 tranchés le 2026-12-19 ; **construite sur la branche**, choix validés le 2026-12-20 | —                               |
 | **[M48 — Entrer dans Relvo](epics/M48-entrer-dans-relvo.md)**             | ⬜ enregistrée le 2026-12-17 — les mots des planches et M48.5 tranchés le 2026-12-20 ; **construite sur la branche**, choix validés le 2026-12-21 | —                               |
-| **[M50 — La préproduction](epics/M50-preproduction.md)**                   | ⬜ **enregistrée le 2026-12-21, la prochaine à construire** — un second environnement, à son adresse, avec sa base ; un seul compte chez Google et chez l'agrégateur ; le stockage et la copie des données réelles restent à trancher (M50.4, M50.10) | la mise en production de la refonte |
+| **[M50 — La préproduction](epics/M50-preproduction.md)**                   | ⏸ **enregistrée puis reportée le 2026-12-21** — la refonte part directement en production ; la préproduction se fera quand le nombre d'utilisateurs l'imposera, au plus tard avant un fournisseur de paiement. Rien n'est provisionné ; ce qui s'en est dit est en pied de l'épique | — |
 | **[M26 — Des chiffres vrais](epics/M26-chiffres-vrais.md)**                | ⏩ **reprise par M47** (2026-12-17) — le Bilan change de mesures ; l'Usage (M26.3) n'est pas repris | —                               |
 | [M11 — Connaissances](epics/M11-connaissances.md)                          | ⬜ — **hors de la refonte** : les connaissances rejoignent l'activité, sans écran (M36.13, tranché le 2026-12-17) | M7, M10                         |
 | **[M10 — Échange avec Relvo](epics/M10-echange-relvo.md)**                 | ✅ — le déclencheur du script à la connexion d'un canal est M7.19 ; **la refonte l'étend** (M43) : un portail unique, un historique tenu côté serveur | M13                             |
@@ -134,9 +134,9 @@ branche principale**, sans attendre. Le reste vit sur une branche longue, `refon
 livre en une fois** : une seule mise en production, puis chaque compte migre à sa première
 ouverture et voit le parcours « Ce qui change ».
 
-**Elle passe d'abord par la préproduction** (M50, décidé le 2026-12-21) : la branche y est
-essayée — sur téléphone, sur une vraie base, avec les fournisseurs — avant toute mise en
-production. L'analyse des comptes réels, qui prépare leur passage aux activités, vient après.
+**Elle part directement en production** (décidé le 2026-12-21) : la préproduction (M50) est
+reportée, les corrections se font à la volée. Avant de pousser : l'analyse des comptes réels,
+qui prépare leur passage aux activités, et ce qu'un correctif ne rattrape pas — les données.
 
 ```
 M49 (à part, sur la branche principale)
