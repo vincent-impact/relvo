@@ -63,8 +63,10 @@ fournisseur, avec le serveur, le DNS et la base, pour lequel deux environnements
   l'application y lit son nom dans `VERCEL_TARGET_ENV` ; les crons déclarés dans `vercel.json`
   ne tournent qu'en production. Elle ne dit pas si le build d'un environnement nommé est celui
   de la production : à constater au premier déploiement (M50.3).
-- **Il n'y a pas de branche `staging`** : ni sur le poste, ni sur le dépôt distant. La
-  préproduction part de rien.
+- **Il n'y a plus de branche `staging`** : ni sur le poste, ni sur le dépôt distant. Le projet
+  en a eu l'usage à ses débuts — une branche déployée en preview sur sa propre branche de
+  base ; il peut en rester une trace chez Vercel ou chez Neon. C'est M50.1 qui le dira : on
+  ne construit pas sur ce qu'on suppose.
 - **Les deux webhooks ignorent déjà un compte inconnu** — celui de l'agrégateur comme celui de
   Gmail répondent sans rien faire. C'est ce qui rend possible un seul compte par fournisseur ;
   aucun test ne le tient encore comme une règle (M50.7, M50.8).
