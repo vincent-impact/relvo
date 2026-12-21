@@ -3061,6 +3061,24 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Le socle de la refonte se ferme : les choix de construction sont validés, la bande sombre reste
+
+**`tranché`** par le dirigeant · Le 2026-12-21, au compte rendu de M35.3, M35.5 et M35.9 (« Tes
+choix me vont, on garde la bande sombre »). Leurs écarts de construction valent décision :
+
+- **L'invariant n° 2 est périmé, le n° 45 le remplace** : Moi, Relvo, Externe restent trois
+  voix, que la matière sépare — le violet plein, le verre, le bloc violet clair de Relvo —,
+  plus une couleur par acteur.
+- **La bande sombre derrière la barre d'état d'un iPhone reste** : installée, l'application
+  occupe tout l'écran et le téléphone y écrit l'heure en blanc ; la bande la tient lisible sur
+  le fond clair. On n'y revient pas avant la mise en production.
+- **Ce qui lit encore l'ancien rendu reste tel quel** : le backoffice, et dans l'application
+  les dialogues où l'on choisit un sujet depuis une conversation et l'aperçu d'une pièce.
+- **Le fichier compagnon de `DESIGN.md` ne se régénère pas à la main** : c'est une sortie de
+  l'outil de design.
+
+Épique : M35.
+
 ### Le retrait de l'ancien arbre, le menu d'un dossier, « Modifier l'activité » : les choix de construction sont validés
 
 **`tranché`** par le dirigeant · Le 2026-12-21, au compte rendu de M45.11, M45.12 et M37.8

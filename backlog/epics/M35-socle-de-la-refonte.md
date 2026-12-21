@@ -194,11 +194,11 @@ ne dessine aucune animation.
   - **L'invariant n° 2 est périmé, le n° 45 le remplace** : Moi, Relvo, Externe restent trois
     voix, que la matière sépare — plus une couleur par acteur. C'était annoncé avec M42 et
     n'avait pas été fait.
-  - **La bande sombre de la barre d'état reste**, et c'est maintenant un choix : installée sur
-    un iPhone, l'application occupe tout l'écran et le téléphone écrit l'heure en blanc ; sans
-    bande, elle serait illisible sur le fond clair. La rendre claire demande de changer de
-    style de barre d'état, ce qui déplace tout le cadre de l'application sur iOS : **à décider
-    par le dirigeant, et à essayer sur son téléphone**.
+  - **La bande sombre de la barre d'état reste** — tranché par le dirigeant le 2026-12-21
+    (`ecarts`) : installée sur un iPhone, l'application occupe tout l'écran et le téléphone
+    écrit l'heure en blanc ; sans bande, elle serait illisible sur le fond clair. La rendre
+    claire demanderait de changer de style de barre d'état, ce qui déplace tout le cadre de
+    l'application sur iOS.
   - **Le fichier compagnon de `DESIGN.md` n'est pas régénéré** : c'est une sortie de l'outil de
     design, que rien dans l'application ne lit ; il se régénère à sa prochaine session. Le
     brief de surface de la page Dossiers, qui visait des fichiers disparus, est retiré.
