@@ -28,9 +28,28 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.7  | **Créer un dossier** (son activité, son icône), **le changer d'activité** par une feuille ou en le glissant | `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser` | 🟡 sur la branche — « Ajouter un dossier » et la feuille « Nouveau dossier », la poignée et la feuille « Changer d'activité », le glisser dans l'arbre (`activites/dossiers.tsx`, `arbre.tsx`) ; le bandeau annule. Sur la fiche, la ligne maintenue ouvre la feuille |
 | M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | 🟡 sur la branche — le menu de la fiche (`activites/menu-d-activite.tsx`) : Renommer, Supprimer l'activité ; la feuille dit ce qu'elle porte, demande où cela va, et l'on revient à l'arborescence. Changer la couleur ou le métier d'une activité n'a pas de planche : voir « Écarts de construction » |
 | M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | 🟡 sur la branche — la ligne « Ajouter une activité », en tête de `/activites`, lance le parcours et y ramène (`AJOUTER_UNE_ACTIVITE`, `lib/construction.ts`) ; un compte sans activité y est mené par « Créer ma première activité » |
-| M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — non dessiné |
+| M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — un dessin est proposé au dirigeant le 2026-12-22 (voir « Écarts ») ; rien n'est construit tant qu'il n'est pas tranché |
 | M45.11 | **Le menu d'un dossier** : maintenu, il ouvre sa feuille — le modifier (son nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité, sans dossier | Non dessiné — composé avec la feuille de menu | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : le menu (`activites/menu-de-dossier.tsx`, `gestesDuDossier`), « Modifier le dossier » et la suppression confirmée (`modifierLeDossierAction`, `supprimerLeDossierAction`) ; voir « Écarts de construction » |
 | M45.12 | **Modifier une activité** : son nom, sa couleur, son métier, depuis son menu — « Renommer » devient « Modifier l'activité » | Non dessiné — les pièces du parcours « Créer une activité » | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : la feuille « Modifier l'activité » dans son menu (`activites/menu-d-activite.tsx`, règles `activiteModifiee`, `activitePrete`, `metierSaisi`), la palette écrite une fois (`activites/choix-de-couleur.tsx`) ; voir « Écarts de construction » |
+
+**Le dessin proposé pour M45.10** (2026-12-22, sur un canevas hors du dépôt — sept écrans composés
+à partir des planches `A-Boite-Reconnecter`, `B-Email-*`, `B-Activite-6` et `R-Echange` ; il
+n'entre dans `maquettes/` que validé) :
+
+- **Deux portes, un seul chemin.** La question que Relvo pose (`boites:migrer`, inchangée) et
+  la feuille de la boîte ouvrent le même parcours ; la réponse à la question ne part plus droit
+  chez Google.
+- **La ligne et la feuille de la boîte le disent en violet**, pas en ambre : la boîte marche,
+  ce n'est pas une alerte. La feuille reprend la forme de « À reconnecter » — son état, ce
+  qu'il y a à faire, le bouton plein « Relier avec Google ».
+- **Le parcours « Relier une boîte e-mail », raccourci à six écrans** : ce qui va se passer
+  (rien n'est relu, rien ne se perd, elle sert les mêmes activités), les quatre captures de
+  Google — Google s'ouvre déjà sur l'adresse de la boîte —, puis « c'est fait », sans question
+  sur les activités ni lecture ; une autre boîte proposée y est la suite.
+- **Une autre adresse choisie chez Google** a son écran : rien n'a bougé, la boîte continue
+  d'être lue comme avant.
+- **À trancher** : le geste pour les seules boîtes proposées, ou pour toute boîte d'avant ; la
+  mention sur la ligne ; le passage par le parcours ; les mots.
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 

@@ -1557,3 +1557,7 @@ Précision du dirigeant : aucun compte n'échappe au déménagement, vide ou non
 
 Sur la décision du dirigeant. `QuestionACocher` et `motDeCreation` n'avaient plus d'emploi depuis que le parcours « Créer une activité » propose les dossiers d'un métier ; ils partent, avec leurs tests. Une question de Relvo n'a plus qu'une forme — des réponses complètes en lignes —, et `05` comme les patterns le disent ainsi. L'inventaire des cases dessinées à la main n'en compte plus qu'une, celle d'un message à ranger.
 
+### 2026-12-22 — M45.10 : un dessin est proposé
+
+À la demande du dirigeant. Sept écrans, composés à partir des planches de l'étude, sur un canevas hors du dépôt : la question de Relvo, la ligne et la feuille d'une boîte à relier avec Google, le parcours raccourci à six écrans, sa fin, et l'écran d'une autre adresse choisie chez Google. Le mécanisme existe déjà (M24.9) : il ne manque que ces écrans. Quatre points à trancher, listés dans l'épique M45 ; rien n'est construit avant.
+
