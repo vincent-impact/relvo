@@ -30,8 +30,13 @@ async function main() {
   const ajustements = lireAjustements(args);
   // L'adresse se pose AVANT de charger le client, qui la lit à l'import.
   if (production) process.env.DATABASE_URL = adresseDeProduction();
-  const { compteEstAPasser, prisma, simulerLeRangement, tenantDb } =
-    await import("@relvo/db");
+  const {
+    baseDAvantLesActivites,
+    compteEstAPasser,
+    prisma,
+    simulerLeRangement,
+    tenantDb,
+  } = await import("@relvo/db");
 
   const compte = await prisma.account.findUnique({
     where: { email },
@@ -39,15 +44,18 @@ async function main() {
   });
   if (!compte) throw new Error(`compte inconnu : ${email}`);
   const db = tenantDb(compte.id);
+  // Une base d'avant les migrations des activités se simule aussi : c'est elle
+  // qui le dit (`BaseLue`, dans le domaine).
+  const base = { baseDAvant: await baseDAvantLesActivites() };
 
   console.log(
-    `SIMULATION — le passage de ${email} aux activités, ${production ? "PRODUCTION en lecture seule" : "base locale"}. Rien n'est écrit.\n`,
+    `SIMULATION — le passage de ${email} aux activités, ${production ? "PRODUCTION en lecture seule" : "base locale"}${base.baseDAvant ? ", d'avant les migrations des activités" : ""}. Rien n'est écrit.\n`,
   );
-  if (!(await compteEstAPasser(db))) {
+  if (!(await compteEstAPasser(db, base))) {
     console.log("Ce compte est déjà passé aux activités.");
     return;
   }
-  const { releve } = await simulerLeRangement(db, ajustements as never);
+  const { releve } = await simulerLeRangement(db, ajustements as never, base);
   console.log(lignesDuReleve(releve).join("\n"));
 }
 

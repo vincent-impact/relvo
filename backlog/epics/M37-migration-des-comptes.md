@@ -67,6 +67,12 @@ le passage est une méthode du domaine, journalisée.
   ajustements. Le dossier d'analyse porte ce que le relevé taisait : les descriptions, le texte
   des instructions, la répartition des sujets de chaque boîte par dossier principal, et, sur
   accord, les titres des sujets. Il s'écrit hors du dépôt.
+- **L'analyse ne lisait pas la production d'avant la refonte** (M37.9, relevé le 2026-12-22
+  en la lançant pour la première fois) : écrites sur le schéma des activités, les trois
+  lectures — analyser, simuler, relever les comptes — filtraient sur `folders.activity_id`, que
+  la production n'a pas tant que rien n'est poussé. Elles demandent maintenant à la base où
+  elle en est ; rien d'autre de ce qu'elles lisent n'a changé de forme. Éprouvé sur une base
+  locale montée au schéma de la branche principale, puis sur la production, en lecture seule.
 - **Les trois ajustements ne suffiront sans doute pas à une carte** (M37.9, M37.4) : faire
   d'un sous-dossier une activité, répartir un dossier principal entre deux activités, renommer
   un dossier ne se disent pas encore. Ils s'ajouteront quand une carte validée les demandera.

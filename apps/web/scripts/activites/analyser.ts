@@ -14,6 +14,9 @@
 //                  leurs titres, qui viennent du courrier du dirigeant
 //   --production   lit la production par le rôle en LECTURE SEULE
 //
+// Elle lit aussi une base D'AVANT les migrations des activités — la production
+// tant que la refonte n'y est pas : c'est la base qui le dit, pas une option.
+//
 // ⚠️ Sur le compte d'un testeur, chaque passe demande l'accord du dirigeant —
 // et `--titres`, un accord qui le dit.
 import { writeFileSync } from "node:fs";
@@ -45,6 +48,7 @@ async function main() {
   // L'adresse se pose AVANT de charger le client, qui la lit à l'import.
   if (production) process.env.DATABASE_URL = adresseDeProduction();
   const {
+    baseDAvantLesActivites,
     compteEstAPasser,
     lireTitresDesSujets,
     prisma,
@@ -58,12 +62,13 @@ async function main() {
   });
   if (!compte) throw new Error(`compte inconnu : ${email}`);
   const db = tenantDb(compte.id);
-  if (!(await compteEstAPasser(db))) {
+  const base = { baseDAvant: await baseDAvantLesActivites() };
+  if (!(await compteEstAPasser(db, base))) {
     console.log("Ce compte est déjà passé aux activités : rien à analyser.");
     return;
   }
 
-  const { instantane, releve } = await simulerLeRangement(db);
+  const { instantane, releve } = await simulerLeRangement(db, {}, base);
   const titres = avecTitres ? await lireTitresDesSujets(db) : null;
   writeFileSync(
     fichier,
@@ -76,7 +81,7 @@ async function main() {
     }),
   );
   console.log(
-    `Dossier d'analyse de ${email} écrit dans ${fichier} — ${production ? "PRODUCTION en lecture seule" : "base locale"}, ${avecTitres ? "avec" : "sans"} les titres des sujets. Rien n'est écrit en base.`,
+    `Dossier d'analyse de ${email} écrit dans ${fichier} — ${production ? "PRODUCTION en lecture seule" : "base locale"}${base.baseDAvant ? ", d'avant les migrations des activités" : ""}, ${avecTitres ? "avec" : "sans"} les titres des sujets. Rien n'est écrit en base.`,
   );
 }
 

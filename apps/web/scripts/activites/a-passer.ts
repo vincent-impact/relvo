@@ -10,11 +10,13 @@ import { adresseDeProduction } from "../prod-lecture";
 async function main() {
   const production = process.argv.includes("--production");
   if (production) process.env.DATABASE_URL = adresseDeProduction();
-  const { comptesAPasser } = await import("@relvo/db");
+  const { baseDAvantLesActivites, comptesAPasser } = await import("@relvo/db");
 
-  const comptes = await comptesAPasser();
+  // Avant les migrations des activités, tout compte qui a un dossier est à passer.
+  const base = { baseDAvant: await baseDAvantLesActivites() };
+  const comptes = await comptesAPasser(base);
   console.log(
-    `${comptes.length} compte(s) à passer aux activités — ${production ? "PRODUCTION en lecture seule" : "base locale"}.`,
+    `${comptes.length} compte(s) à passer aux activités — ${production ? "PRODUCTION en lecture seule" : "base locale"}${base.baseDAvant ? ", d'avant les migrations des activités" : ""}.`,
   );
   for (const c of comptes) {
     console.log(

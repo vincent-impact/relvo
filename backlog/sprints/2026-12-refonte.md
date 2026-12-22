@@ -100,11 +100,11 @@
 > ▶ **La suite** (2026-12-21). La construction sur la branche est finie. **La refonte part
 > directement en production** : la préproduction (M50) est enregistrée et **reportée**, les
 > corrections se feront à la volée. On reprend par **l'analyse des comptes réels** (M37.9).
-> ⚠️ **Telle qu'elle est écrite, l'analyse ne lit pas la production d'aujourd'hui** : elle
-> filtre sur une colonne née des migrations de la refonte (`folders.activity_id` —
-> `compteEstAPasser`, `lireInstantane`), que la production n'a pas tant que rien n'est poussé.
-> Analyser avant de pousser demande donc de lui apprendre à lire l'ancien schéma ; sinon elle
-> vient après la mise en production. ⚠️ **Jamais vu à l'écran : un compte pas encore passé aux
+> **Elle lit la production telle qu'elle est** (2026-12-22) : l'analyse, la simulation et le
+> relevé des comptes demandent à la base si elle a déjà les activités. La première carte — le
+> compte du dirigeant — est sortie ; celles des testeurs demandent son accord, compte par
+> compte. Les dossiers d'analyse s'écrivent hors du dépôt.
+> ⚠️ **Jamais vu à l'écran : un compte pas encore passé aux
 > activités** — ce sera l'état de tous les comptes entre le déploiement et leur passage.
 >
 > ▶ **S'arrêter et demander au dirigeant** — c'est sa consigne, elle prime sur l'autonomie
@@ -1509,3 +1509,7 @@ La construction sur la branche est finie : il ne reste que ce qui attend une ré
 ### 2026-12-21 — la préproduction reportée, retour à l'analyse des comptes
 
 Le même jour, après avoir pesé ce que la préproduction demande : les testeurs réclament la refonte, ils sont peu nombreux, **elle partira directement en production** et se corrigera à la volée. M50 reste enregistrée, reportée ; ce qui s'en est dit (l'univers de travail du dirigeant, `app.test.relvo.net`, pas de jeu de démonstration, un backoffice à son adresse) est gardé en pied de l'épique. On reprend l'analyse des comptes — et, en la reprenant, un constat : écrite sur le schéma de la refonte, elle ne lit pas la production tant que les migrations n'y sont pas.
+
+### 2026-12-22 — l'analyse lit la production, la première carte est sortie
+
+Trois lectures préparent le passage d'un compte — l'analyse, la simulation, le relevé des comptes — et aucune ne lisait la production : elles filtraient sur une colonne que seules les migrations de la refonte créent. Elles demandent maintenant à la base où elle en est (`baseDAvantLesActivites`), et rien d'autre ne les en séparait. Preuve faite sur une base locale au schéma de la branche principale, puis en production, en lecture seule, sur le compte du dirigeant : son dossier d'analyse et la simulation de sa carte sont sortis. Restent les comptes des testeurs, un accord à la fois.

@@ -89,11 +89,33 @@ export const instantaneSchema = z.object({
 export type InstantaneOrganisation = z.infer<typeof instantaneSchema>;
 
 /**
+ * OÙ EN EST LA BASE QU'ON LIT. Les lectures du passage — l'instantané, la
+ * simulation, le relevé des comptes — servent à PRÉPARER le passage : elles
+ * doivent pouvoir lire une base qui n'a pas encore reçu les migrations des
+ * activités (la production, tant que la refonte n'y est pas). Une seule
+ * colonne les en sépare : `folders.activity_id`, qui distingue les dossiers de
+ * l'arbre de ceux d'une activité. Sur une base d'avant, elle n'existe pas — et
+ * tout dossier est de l'arbre.
+ *
+ * Le passage lui-même écrit : il ne se fait que sur une base migrée.
+ * À retirer avec l'arbre (M37.10).
+ */
+export type BaseLue = { baseDAvant?: boolean };
+
+/** Les dossiers de l'ARBRE — ceux qu'aucune activité ne porte. */
+export function dossiersDeLArbre({
+  baseDAvant = false,
+}: BaseLue = {}): Prisma.FolderWhereInput {
+  return baseDAvant ? {} : { activityId: null };
+}
+
+/**
  * Lit l'organisation d'un compte — huit lectures, aucune écriture. C'est ce
  * que la simulation lit, et ce que le passage garde.
  */
 export async function lireInstantane(
   db: TenantDb | Tx,
+  base: BaseLue = {},
 ): Promise<InstantaneOrganisation> {
   const [
     dossiers,
@@ -106,7 +128,7 @@ export async function lireInstantane(
     ecrits,
   ] = await Promise.all([
     db.folder.findMany({
-      where: { activityId: null },
+      where: dossiersDeLArbre(base),
       orderBy: [{ name: "asc" }, { id: "asc" }],
       select: {
         id: true,

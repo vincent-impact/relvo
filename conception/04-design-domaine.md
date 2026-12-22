@@ -759,6 +759,12 @@ qui se range par défaut, ce qui ne passe pas — sans rien écrire. Il nomme de
 boîtes, jamais un sujet ni un contact. C'est en le lisant que le dirigeant décide des
 ajustements du compte.
 
+**L'analyse, la simulation et le relevé des comptes préparent le passage : ils lisent aussi une
+base qui n'a pas encore les activités.** Une seule colonne les en sépare — celle qui distingue
+un dossier de l'arbre d'un dossier d'activité ; quand la base ne l'a pas, tout dossier est de
+l'arbre. C'est la base qui le dit, jamais celui qui lance la commande (`BaseLue`,
+`baseDAvantLesActivites`). Le passage, lui, écrit : il ne se fait que sur une base qui les a.
+
 **Le passage est d'un seul tenant, et il se décide.** Rien ne migre de lui-même, ni à
 l'ouverture de l'application ni par un cron : un compte passe quand on le passe, après sa
 simulation. L'instantané est pris et gardé, le plan calculé de lui, puis les activités naissent

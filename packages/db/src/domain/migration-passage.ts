@@ -6,8 +6,10 @@ import { DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { slugify } from "./helpers";
 import {
+  dossiersDeLArbre,
   garderInstantane,
   lireInstantane,
+  type BaseLue,
   type InstantaneOrganisation,
 } from "./migration-instantane";
 import {
@@ -31,8 +33,24 @@ import {
 // (contraintes différées) : ou tout passe, ou rien n'a bougé.
 
 /** Un compte est À PASSER tant qu'il a un dossier de l'arbre — « Général » en tête. */
-export async function compteEstAPasser(db: TenantDb | Tx): Promise<boolean> {
-  return (await db.folder.count({ where: { activityId: null } })) > 0;
+export async function compteEstAPasser(
+  db: TenantDb | Tx,
+  base: BaseLue = {},
+): Promise<boolean> {
+  return (await db.folder.count({ where: dossiersDeLArbre(base) })) > 0;
+}
+
+/**
+ * La base qu'on lit est-elle D'AVANT les activités ? Demandé à la base
+ * elle-même, jamais à qui lance la commande : c'est la colonne qui sépare un
+ * dossier de l'arbre d'un dossier d'activité qui le dit (`BaseLue`).
+ */
+export async function baseDAvantLesActivites(): Promise<boolean> {
+  const lignes = await prisma.$queryRaw<unknown[]>`
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = current_schema()
+      AND table_name = 'folders' AND column_name = 'activity_id'`;
+  return lignes.length === 0;
 }
 
 /**
@@ -42,12 +60,13 @@ export async function compteEstAPasser(db: TenantDb | Tx): Promise<boolean> {
 export async function simulerLeRangement(
   db: TenantDb | Tx,
   ajustements: Ajustements = {},
+  base: BaseLue = {},
 ): Promise<{
   instantane: InstantaneOrganisation;
   plan: PlanDeRangement;
   releve: ReleveDuRangement;
 }> {
-  const instantane = await lireInstantane(db);
+  const instantane = await lireInstantane(db, base);
   const plan = rangerLeCompte(instantane, ajustements);
   return { instantane, plan, releve: releveDuRangement(instantane, plan) };
 }
@@ -357,9 +376,11 @@ export type CompteAPasser = {
  * chargé. Hors tenant : c'est une lecture d'exploitation, pour qui passe les
  * comptes un à un — elle ne migre personne.
  */
-export async function comptesAPasser(): Promise<CompteAPasser[]> {
+export async function comptesAPasser(
+  base: BaseLue = {},
+): Promise<CompteAPasser[]> {
   const comptes = await prisma.account.findMany({
-    where: { folders: { some: { activityId: null } } },
+    where: { folders: { some: dossiersDeLArbre(base) } },
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
@@ -367,7 +388,7 @@ export async function comptesAPasser(): Promise<CompteAPasser[]> {
       activatedAt: true,
       _count: {
         select: {
-          folders: { where: { activityId: null, isDefault: false } },
+          folders: { where: { ...dossiersDeLArbre(base), isDefault: false } },
           subjects: true,
           channels: true,
         },

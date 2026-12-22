@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  baseDAvantLesActivites,
+  compteEstAPasser,
+  comptesAPasser,
   createChannel,
   createContact,
   createFolder,
@@ -7,6 +10,7 @@ import {
   createSubject,
   createTask,
   dernierInstantane,
+  dossiersDeLArbre,
   garderInstantane,
   ingestInboundEmail,
   lireInstantane,
@@ -139,6 +143,32 @@ describe("lireInstantane", () => {
 
     expect(i.dossiers.map((d) => d.id)).not.toContain(autre.epinay.id);
     expect(i.boites.map((b) => b.id)).toEqual([c.boite.id]);
+  });
+});
+
+// Les lectures du passage le PRÉPARENT : elles lisent aussi une base qui n'a
+// pas encore les migrations des activités. Une seule colonne les en sépare.
+describe("une base d'avant les activités", () => {
+  it("la base se dit elle-même : celle des tests a les activités", async () => {
+    expect(await baseDAvantLesActivites()).toBe(false);
+  });
+
+  it("le filtre de l'arbre n'y nomme pas la colonne qui manque : tout dossier est de l'arbre", () => {
+    expect(dossiersDeLArbre()).toEqual({ activityId: null });
+    expect(dossiersDeLArbre({ baseDAvant: true })).toEqual({});
+  });
+
+  it("lue comme telle, l'organisation d'un compte est la même", async () => {
+    const c = await decor("inst-b1@relvo.test");
+    const base = { baseDAvant: true };
+
+    expect(await lireInstantane(c.db, base)).toEqual(
+      await lireInstantane(c.db),
+    );
+    expect(await compteEstAPasser(c.db, base)).toBe(true);
+    expect(
+      (await comptesAPasser(base)).find((x) => x.id === c.account.id),
+    ).toMatchObject({ email: "inst-b1@relvo.test", dossiers: 2 });
   });
 });
 
