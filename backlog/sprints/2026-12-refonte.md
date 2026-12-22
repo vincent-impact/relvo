@@ -17,8 +17,10 @@
 > l'instantané (M37.1), la règle et ses ajustements (M37.2, M37.4), la simulation (M37.3), le
 > passage (M37.5), le relevé de ce qui reste à passer (M37.6), et le dossier d'analyse d'où se
 > propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
-> passe**. **Aucun compte réel n'est analysé, simulé ni passé** : chaque passe se décide avec
-> le dirigeant. M37.7 est construit avec M46.9 ; **le retrait de l'ancien arbre se fait en
+> passe**. **Chaque compte qui porte des sujets a sa carte, simulée sur la production en
+> lecture seule** (2026-12-22) — elles sont hors du dépôt, une par compte ; **aucun compte
+> n'est passé** : le passage attend les migrations de la refonte, et chaque carte se resimule
+> juste avant d'être jouée, sur décision du dirigeant. M37.7 est construit avec M46.9 ; **le retrait de l'ancien arbre se fait en
 > deux temps** (tranché le 2026-12-21) : ses écrans et ses gestes sont partis (M37.8), ses
 > colonnes et le code du passage partiront dans une migration à part, après le passage de tous
 > (M37.10). **M38, la tâche et l'accueil, est
@@ -1528,3 +1530,7 @@ La carte du compte du dirigeant reprenait ses trois dossiers principaux et faisa
 ### 2026-12-22 — le déménagement a ses outils : une carte s'applique
 
 Le dirigeant demande que le passage ait de quoi ranger pour de bon, et que les doutes se tranchent sans lui. Les ajustements d'un compte deviennent sa carte : des activités renommées ou nées de rien, leur métier, des dossiers créés, la place de chaque sujet et de chaque tâche sans sujet. La règle ne garde que ce que la carte ne dit pas ; le passage crée les dossiers et déplace les sujets dans sa transaction ; le relevé montre la carte dossier par dossier. Un contact que rien ne situait prend les activités de ses sujets. La carte du compte du dirigeant — trois activités, dix dossiers, quarante-six sujets, vingt-sept tâches — est simulée sur la production, en lecture seule : tout y est placé par la carte, rien par défaut.
+
+### 2026-12-22 — chaque compte a sa carte
+
+Sur l'accord du dirigeant, le relevé des comptes à passer est sorti de la production, en lecture seule : douze portent des sujets, cinq sont vides. Les douze ont leur carte, construite par jugement d'après le titre de leurs sujets et l'enseigne de ceux qui y écrivent — aucun message n'a été lu —, puis simulée : aucun sujet n'y est rangé par défaut. Une carte tient en un fichier par compte, hors du dépôt, et ne porte que des noms d'activités, des noms de dossiers et des identifiants. Trois constats de méthode. Un arbre que le dirigeant du compte a construit lui-même — un restaurant par dossier principal, les mêmes fonctions dessous — est déjà une carte : elle le suit, et ne place que ce qui n'était pas rangé. Des dossiers de fonction posés par défaut se fondent dans l'entreprise que nomment la boîte et ceux qui écrivent. Une activité « Personnel » ne naît que si le compte porte assez de sujets personnels pour la justifier ; sinon ils restent hors dossier dans l'entreprise. Les dossiers d'analyse des testeurs sont effacés. Les cinq comptes vides n'ont pas de carte : la règle leur donnerait une activité par défaut, à décider au passage.
