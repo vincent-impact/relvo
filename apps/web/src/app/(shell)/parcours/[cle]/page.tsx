@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { etatDuParcours, noterParcoursPropose } from "@relvo/db";
+import { notFound, redirect } from "next/navigation";
+import {
+  etatDuParcours,
+  noterParcoursPropose,
+  passageAttendu,
+} from "@relvo/db";
 import { MobileFrame } from "@/components/layout/mobile-frame";
-import { ecranDeDepart, parcoursDe, retourSur } from "@/lib/parcours";
+import { ACTIVITES } from "@/lib/construction";
+import { ACTIVITE, ecranDeDepart, parcoursDe, retourSur } from "@/lib/parcours";
 import { getTenantDb, requireAccount } from "@/server/auth-context";
 import { ECRANS_DES_PARCOURS } from "./ecrans";
 
@@ -30,6 +35,11 @@ export default async function ParcoursPage({
 
   const account = await requireAccount();
   const db = await getTenantDb();
+  // Un compte qui attend son passage aux activités n'en crée pas lui-même
+  // (M37) : une adresse gardée ou tapée mène à la page qui le lui dit.
+  if (parcours.cle === ACTIVITE.cle && (await passageAttendu(db))) {
+    redirect(ACTIVITES);
+  }
   const etat = await etatDuParcours(db, parcours.cle);
   // Noté AVANT de rendre : en sortant, la garde du layout doit déjà le savoir
   // — sinon elle ramènerait ici. Une écriture, à la première ouverture seulement.

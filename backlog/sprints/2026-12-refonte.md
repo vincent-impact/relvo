@@ -20,7 +20,9 @@
 > passe**. **Chaque compte qui porte des sujets a sa carte, simulée sur la production en
 > lecture seule** (2026-12-22) — elles sont hors du dépôt, une par compte ; **aucun compte
 > n'est passé** : le passage attend les migrations de la refonte, et chaque carte se resimule
-> juste avant d'être jouée, sur décision du dirigeant. M37.7 est construit avec M46.9 ; **le retrait de l'ancien arbre se fait en
+> juste avant d'être jouée, sur décision du dirigeant. **D'ici là, un compte qui attend son
+> passage ne crée pas d'activité** (2026-12-22) : il porte une marque, que seul le passage
+> lève, et la page Activités lui dit qu'elles arrivent. M37.7 est construit avec M46.9 ; **le retrait de l'ancien arbre se fait en
 > deux temps** (tranché le 2026-12-21) : ses écrans et ses gestes sont partis (M37.8), ses
 > colonnes et le code du passage partiront dans une migration à part, après le passage de tous
 > (M37.10). **M38, la tâche et l'accueil, est
@@ -1537,5 +1539,9 @@ Sur l'accord du dirigeant, le relevé des comptes à passer est sorti de la prod
 
 ### 2026-12-22 — un compte d'avant, vu après le déploiement
 
-Répétition du déploiement sur une base locale jetable : le schéma de la branche principale, trois comptes créés par son code (la démonstration avec un arbre à trois niveaux, un compte sans dossier, un compte vide), puis les quinze migrations de la refonte par-dessus. Elles passent ; « Découvrir Relvo » est tenu pour fait, le relevé du Bilan reprend ce que la base tient. Les trois comptes s'ouvrent sur tous les écrans sans erreur ; créer un sujet, créer une tâche, la cocher, terminer un sujet tiennent ; la fiche d'un sujet dit le chemin de son ancien dossier. ⚠️ **Un trou** : un compte pas encore passé est invité à « Créer une activité » — chez Relvo, sur la page Activités, par la pastille de Paramètres. S'il le fait, rien ne casse à l'écran, mais ses sujets d'avant restent sans activité et **son passage est refusé** (`migrerLeCompte` : des activités et encore l'ancien arbre) : sa carte ne se joue plus. À trancher avant la poussée : fermer cette porte tant que le compte n'est pas passé, ou passer tous les comptes dans la foulée du déploiement.
+Répétition du déploiement sur une base locale jetable : le schéma de la branche principale, trois comptes créés par son code (la démonstration avec un arbre à trois niveaux, un compte sans dossier, un compte vide), puis les quinze migrations de la refonte par-dessus. Elles passent ; « Découvrir Relvo » est tenu pour fait, le relevé du Bilan reprend ce que la base tient. Les trois comptes s'ouvrent sur tous les écrans sans erreur ; créer un sujet, créer une tâche, la cocher, terminer un sujet tiennent ; la fiche d'un sujet dit le chemin de son ancien dossier. ⚠️ **Un trou** : un compte pas encore passé est invité à « Créer une activité » — chez Relvo, sur la page Activités, par la pastille de Paramètres. S'il le fait, rien ne casse à l'écran, mais ses sujets d'avant restent sans activité et **son passage est refusé** (`migrerLeCompte` : des activités et encore l'ancien arbre) : sa carte ne se joue plus. Tranché le jour même : la porte se ferme dans le code (entrée suivante).
+
+### 2026-12-22 — la porte est fermée : un compte qui attend son passage ne crée pas d'activité
+
+Sur la décision du dirigeant. Le compte porte une marque (`passage_pending`), posée par une migration de plus — additive — sur les comptes d'avant qui portent des sujets, des tâches ou des dossiers à eux, et levée par le passage. Tant qu'elle tient : le domaine refuse la création d'une activité ; « Créer une activité » sort de la liste des parcours, de la ligne de Relvo, de la pastille de Paramètres et de la suite des autres parcours ; son adresse mène à la page Activités, qui dit « Vos activités arrivent ». Rejoué à l'écran sur la base jetable : le compte d'avant lit la phrase et n'a plus d'invitation, le compte vide garde la sienne, et le passage joué rouvre tout — « Créer une activité » revient, fait, avec « Une autre ». Les suites passent. **Reste hors de cette porte** : un compte né après la poussée qui relie une boîte avant de créer sa première activité garde des sujets sans activité, que sa première activité n'adopte pas — à trancher à part.
 

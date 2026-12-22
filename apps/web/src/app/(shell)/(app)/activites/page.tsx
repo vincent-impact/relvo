@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { arbreDesActivites } from "@relvo/db";
+import { arbreDesActivites, passageAttendu } from "@relvo/db";
 import { ArbreDesActivites } from "@/components/activites/arbre";
 import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Screen } from "@/components/layout/screen";
@@ -11,7 +11,11 @@ import {
   ligneAjouterClasses,
 } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
-import { AJOUTER_UNE_ACTIVITE, AUCUNE_ACTIVITE } from "@/lib/construction";
+import {
+  ACTIVITES_EN_CHEMIN,
+  AJOUTER_UNE_ACTIVITE,
+  AUCUNE_ACTIVITE,
+} from "@/lib/construction";
 import { PARAMETRES } from "@/lib/parametres";
 import { getTenantDb } from "@/server/auth-context";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
@@ -25,6 +29,8 @@ export const metadata: Metadata = { title: "Activités" };
 // « Ajouter une activité », en première ligne, lance le parcours de création
 // (M45.9) : il n'y a pas de feuille pour cela. Un lien vers un parcours ne se
 // précharge pas — l'ouvrir le note « proposé ».
+// Un compte qui attend son passage aux activités (M37) lit qu'elles arrivent,
+// et n'a pas de geste pour en créer.
 // `?erreur=` : une connexion de boîte revenue en échec sans qu'on sache de
 // quelle fiche elle était partie — le motif se dit ici, une fois.
 
@@ -35,12 +41,22 @@ export default async function ActivitesPage({
 }) {
   const { erreur } = await searchParams;
   const db = await getTenantDb();
-  const activites = await arbreDesActivites(db);
+  const [activites, attend] = await Promise.all([
+    arbreDesActivites(db),
+    passageAttendu(db),
+  ]);
   return (
     <Screen>
       <EnteteDEcran retour={PARAMETRES} titre="Activités" />
       <div className="px-4 pt-4">
-        {activites.length === 0 ? (
+        {attend ? (
+          // Le compte attend son passage (M37) : ses activités arrivent avec sa
+          // carte. Aucun geste ici — en créer une l'empêcherait d'être jouée.
+          <ListeVide
+            titre={ACTIVITES_EN_CHEMIN.titre}
+            detail={ACTIVITES_EN_CHEMIN.detail}
+          />
+        ) : activites.length === 0 ? (
           <ListeVide
             titre={AUCUNE_ACTIVITE.titre}
             detail={AUCUNE_ACTIVITE.detail}

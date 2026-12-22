@@ -4,6 +4,7 @@ import type { TenantDb, Tx } from "../tenant";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected, slugify } from "./helpers";
+import { PASSAGE_ATTENDU, passageAttendu } from "./passage-attendu";
 
 // Domaine Activités (M36.1). Une ACTIVITÉ est ce que le dirigeant mène : une
 // entreprise, un magasin, une association, « Personnel ». C'est le rang
@@ -106,6 +107,11 @@ export async function creerLActiviteDans(
   tx: Tx,
   data: z.output<typeof createActivitySchema>,
 ) {
+  // Un compte qui attend son passage ne crée pas d'activité lui-même : le
+  // passage les pose, avec tout ce qu'il porte (`passage-attendu.ts`).
+  if (await passageAttendu(tx)) {
+    throw new DomainError("INVALID_STATE", PASSAGE_ATTENDU);
+  }
   const slug = slugDe(data.name);
   await assertNomLibre(tx, slug);
   const position = await tx.activity.count();

@@ -6,6 +6,7 @@ import {
   listActivities,
   messageriesReliees,
   METIERS,
+  passageAttendu,
   type TenantDb,
 } from "@relvo/db";
 import { jourParis } from "@relvo/db/temps";
@@ -37,7 +38,7 @@ import {
 import { lireLeBrouillonDeChange } from "@/lib/parcours-change";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 import { plateformeDe } from "@/lib/parcours-installer";
-import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
+import { aNePasProposer } from "@/lib/parcours-liste";
 import {
   lireLeBrouillonDeWhatsApp,
   repriseDeWhatsApp,
@@ -73,10 +74,11 @@ const decouvrir: EcransDeParcours = async ({
   depart,
   retour,
 }) => {
-  const [etats, activites, relie] = await Promise.all([
+  const [etats, activites, relie, attend] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
+    passageAttendu(db),
   ]);
   return (
     <Decouvrir
@@ -93,7 +95,7 @@ const decouvrir: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        dejaFaitsDuCompte(faitsDe(activites, relie)),
+        aNePasProposer(faitsDe(activites, relie, attend)),
       )}
     />
   );
@@ -119,10 +121,11 @@ const activite: EcransDeParcours = async ({
   brouillon,
   retour,
 }) => {
-  const [etats, activites, relie] = await Promise.all([
+  const [etats, activites, relie, attend] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
+    passageAttendu(db),
   ]);
   const lu = lireLeBrouillon(brouillon);
   return (
@@ -154,7 +157,7 @@ const activite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        dejaFaitsDuCompte(faitsDe(activites, relie)),
+        aNePasProposer(faitsDe(activites, relie, attend)),
       )}
     />
   );
@@ -177,10 +180,11 @@ const boite: EcransDeParcours = async ({
   retour,
   query,
 }) => {
-  const [etats, activites, relie] = await Promise.all([
+  const [etats, activites, relie, attend] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
+    passageAttendu(db),
   ]);
   const garde = lireLeBrouillonDeBoite(brouillon);
   const reliee = await boiteDuParcours(db, {
@@ -234,7 +238,7 @@ const boite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        dejaFaitsDuCompte(faitsDe(activites, relie)),
+        aNePasProposer(faitsDe(activites, relie, attend)),
       )}
     />
   );
@@ -292,11 +296,12 @@ const installer: EcransDeParcours = async ({
   depart,
   retour,
 }) => {
-  const [etats, activites, relie, entetes] = await Promise.all([
+  const [etats, activites, relie, entetes, attend] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
     headers(),
+    passageAttendu(db),
   ]);
   return (
     <InstallerRelvo
@@ -307,7 +312,7 @@ const installer: EcransDeParcours = async ({
       clePublique={clePubliquePush()}
       chaineJouee={chaineJouee(
         etats,
-        dejaFaitsDuCompte(faitsDe(activites, relie)),
+        aNePasProposer(faitsDe(activites, relie, attend)),
         parcours.cle,
       )}
     />

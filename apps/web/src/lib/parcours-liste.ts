@@ -27,6 +27,11 @@ export type FaitsDuCompte = {
   activites: number;
   boites: readonly string[];
   whatsapp: boolean;
+  /**
+   * Le compte ATTEND SON PASSAGE aux activités (M37, `passageAttendu`) : elles
+   * arrivent avec sa carte, il n'en crée pas lui-même d'ici là.
+   */
+  attendSonPassage?: boolean;
 };
 
 /** Les parcours que les faits du compte valent : ils ne se proposent plus. */
@@ -36,6 +41,20 @@ export function dejaFaitsDuCompte(f: FaitsDuCompte): string[] {
     ...(f.boites.length > 0 ? [BOITE.cle] : []),
     ...(f.whatsapp ? [WHATSAPP.cle] : []),
   ];
+}
+
+/**
+ * Les parcours HORS DE PORTÉE du compte pour l'instant : ni faits, ni à faire —
+ * ils ne se montrent pas. Un compte qui attend son passage n'a pas à créer
+ * d'activité : sa carte les pose, et la jouer après lui serait impossible.
+ */
+export function horsDePortee(f: FaitsDuCompte): string[] {
+  return f.attendSonPassage ? [ACTIVITE.cle] : [];
+}
+
+/** Ce qu'un parcours ne propose pas à la suite : ce qui est fait, et ce qui est hors de portée. */
+export function aNePasProposer(f: FaitsDuCompte): string[] {
+  return [...dejaFaitsDuCompte(f), ...horsDePortee(f)];
 }
 
 /**
@@ -92,7 +111,11 @@ export function lignesDesParcours(
     ...etats.filter((e) => e.faitLe).map((e) => e.cle),
     ...dejaFaitsDuCompte(faits),
   ]);
-  return parcoursDuCompte(qui, registre).map((parcours) => {
+  const caches = new Set(horsDePortee(faits));
+  const montres = parcoursDuCompte(qui, registre).filter(
+    (p) => !caches.has(p.cle),
+  );
+  return montres.map((parcours) => {
     const fait = joues.has(parcours.cle);
     const reste = fait ? ceQuIlEnReste(parcours.cle, faits) : null;
     return {

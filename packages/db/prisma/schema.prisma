@@ -371,6 +371,13 @@ model Account {
   /// Compte de test, marqué depuis le backoffice (M21.4) pour le distinguer des
   /// vrais dans les listes et les coûts. Journalisé.
   isTest                Boolean     @default(false) @map("is_test")
+  /// Le compte ATTEND SON PASSAGE aux activités (M37) : il portait des sujets,
+  /// des tâches ou des dossiers quand les activités sont arrivées, et sa carte
+  /// n'est pas encore jouée. Posée une fois, par la migration ; levée par le
+  /// passage (`migrerLeCompte`). Tant qu'elle tient, il ne crée pas d'activité
+  /// lui-même. Un compte né avec les activités ne l'a jamais. Elle part avec
+  /// l'ancien arbre (M37.10).
+  passagePending        Boolean     @default(false) @map("passage_pending")
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 

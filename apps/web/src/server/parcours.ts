@@ -4,6 +4,7 @@ import {
   etatsDesParcours,
   listActivities,
   messageriesReliees,
+  passageAttendu,
   passageDuCompte,
   type TenantDb,
 } from "@relvo/db";
@@ -25,8 +26,11 @@ type Reliees = Awaited<ReturnType<typeof messageriesReliees>>;
 export function faitsDe(
   activites: readonly unknown[],
   relie: Reliees,
+  /** Le compte attend son passage aux activités (`passageAttendu`). */
+  attendSonPassage: boolean,
 ): FaitsDuCompte {
   return {
+    attendSonPassage,
     activites: activites.length,
     boites: relie.boites.map((b) =>
       boiteCourte({ type: "email", identifier: b.adresse }),
@@ -50,16 +54,17 @@ export async function parcoursDuCompte(
   /** Où ramène la croix d'un parcours ouvert d'ici ; par défaut, la page des parcours. */
   retour?: string,
 ): Promise<LigneDeParcours[]> {
-  const [qui, etats, activites, relie] = await Promise.all([
+  const [qui, etats, activites, relie, attend] = await Promise.all([
     compteAuxParcours(db, account),
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
+    passageAttendu(db),
   ]);
   return lignesDesParcours(
     qui,
     etats,
-    faitsDe(activites, relie),
+    faitsDe(activites, relie, attend),
     undefined,
     retour,
   );

@@ -17,12 +17,15 @@ import {
   PARCOURS,
   type Parcours,
   retourSur,
+  parcoursSuivant,
 } from "@/lib/parcours";
 import {
   bilanDesParcours,
   COMMENCER,
+  aNePasProposer,
   dejaFaitsDuCompte,
   type FaitsDuCompte,
+  horsDePortee,
   lignesDesParcours,
   parcoursDuCompte,
   prochainParcours,
@@ -83,6 +86,36 @@ describe("ce qui est fait, ce qui reste", () => {
       direReste: "2 à faire",
     });
     expect(bilanDesParcours(l).part).toBeCloseTo(0.6);
+  });
+
+  it("un compte qui attend son passage aux activités n'a pas « Créer une activité » : ni à faire, ni fait, ni à la suite", () => {
+    const attend: FaitsDuCompte = {
+      activites: 0,
+      boites: ["contact@"],
+      whatsapp: false,
+      attendSonPassage: true,
+    };
+    const l = lignes([etat("decouvrir")], attend);
+
+    expect(horsDePortee(attend)).toEqual(["activite"]);
+    expect(horsDePortee(RIEN)).toEqual([]);
+    expect(l.map((x) => x.parcours.cle)).not.toContain("activite");
+    // Chez Relvo, la ligne du prochain parcours passe au suivant ; le compte
+    // de Paramètres ne le compte pas.
+    expect(prochainParcours(l, "/relvo")?.parcours.cle).toBe("whatsapp");
+    expect(bilanDesParcours(l)).toMatchObject({ total: 4, aFaire: 2 });
+    // À la fin d'un parcours, il ne se propose pas non plus.
+    expect(aNePasProposer(attend)).toEqual(["boite", "activite"]);
+    expect(
+      parcoursSuivant("decouvrir", [], undefined, aNePasProposer(attend))?.cle,
+    ).toBe("whatsapp");
+    // Passé, il le retrouve — fait, puisqu'il a ses activités.
+    const passe = { ...attend, activites: 2, attendSonPassage: false };
+    expect(dire(lignes([], passe))).toContainEqual([
+      "activite",
+      "Fait · 2 activités",
+      "Une autre",
+    ]);
   });
 
   it("ce que le compte a déjà vaut un parcours joué — un compte d'avant les parcours n'a rien à rejouer", () => {

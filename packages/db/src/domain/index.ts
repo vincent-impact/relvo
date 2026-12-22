@@ -25,6 +25,7 @@ export * from "./tache-action";
 export * from "./migration-instantane";
 export * from "./migration-regle";
 export * from "./migration-passage";
+export { PASSAGE_ATTENDU, passageAttendu } from "./passage-attendu";
 export * from "./migration-analyse";
 export * from "./folders";
 export * from "./knowledge";

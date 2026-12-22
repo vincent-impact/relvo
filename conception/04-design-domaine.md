@@ -793,6 +793,16 @@ un dossier de l'arbre d'un dossier d'activité ; quand la base ne l'a pas, tout 
 l'arbre. C'est la base qui le dit, jamais celui qui lance la commande (`BaseLue`,
 `baseDAvantLesActivites`). Le passage, lui, écrit : il ne se fait que sur une base qui les a.
 
+**En attendant son passage, un compte ne crée pas d'activité.** Un compte qui aurait des
+activités à lui et encore son ancien arbre ne peut plus être passé : sa carte nomme des
+activités qui n'existent pas, et la règle refuse de deviner laquelle des siennes hérite de quoi.
+Le compte porte donc une **marque** tant qu'il attend (`passageAttendu`,
+`domain/passage-attendu.ts`) : le domaine **refuse** la création d'une activité, le parcours
+« Créer une activité » ne lui est ni proposé ni ouvert, et la page Activités lui dit que ses
+activités arrivent, sans geste. Tout le reste lui reste ouvert, comme avant : ses sujets, ses
+tâches, ses messages, ses boîtes. Le passage lève la marque ; il retrouve alors le parcours,
+fait, et en crée d'autres.
+
 **Le passage est d'un seul tenant, et il se décide.** Rien ne migre de lui-même, ni à
 l'ouverture de l'application ni par un cron : un compte passe quand on le passe, après sa
 simulation. L'instantané est pris et gardé, le plan calculé de lui, puis les activités naissent

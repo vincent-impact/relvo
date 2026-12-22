@@ -68,6 +68,8 @@ import {
   resoudreRangement,
   type RangementDit,
   ACTIONS_DE_TACHE,
+  PASSAGE_ATTENDU,
+  passageAttendu,
 } from "@relvo/db";
 import { motDeLaCase } from "@/lib/accueil";
 import { type IconeDeParcours, tailleDuParcours } from "@/lib/parcours";
@@ -1444,7 +1446,15 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             RETOUR_DE_L_ECHANGE,
           );
           const ligne = lignes.find((l) => l.parcours.cle === parcours);
-          if (!ligne) return introuvable("Ce parcours n'existe pas.");
+          if (!ligne) {
+            // « Créer une activité » ne se propose pas à un compte qui attend
+            // son passage (M37) : Relvo dit pourquoi.
+            return introuvable(
+              (await passageAttendu(db))
+                ? PASSAGE_ATTENDU
+                : "Ce parcours n'existe pas.",
+            );
+          }
           return {
             type: "parcours-propose",
             cle: ligne.parcours.cle,

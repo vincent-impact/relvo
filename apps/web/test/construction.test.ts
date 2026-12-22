@@ -7,6 +7,7 @@ import { ChoixDeCouleur } from "@/components/activites/choix-de-couleur";
 import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
+  ACTIVITES_EN_CHEMIN,
   ACTIVITES,
   activiteModifiee,
   activitePrete,
@@ -1135,5 +1136,27 @@ describe("ce que la page des messageries faisait en passant", () => {
     expect(lire("src/server/gmail/relier.ts")).toMatch(
       /prepareChannelConnection\(db, \{/,
     );
+  });
+});
+
+describe("un compte qui attend son passage aux activités (M37)", () => {
+  it("lit que ses activités arrivent, sans geste pour en créer", () => {
+    expect(ACTIVITES_EN_CHEMIN.titre).toBe("Vos activités arrivent");
+    expect(ACTIVITES_EN_CHEMIN).not.toHaveProperty("lien");
+    // La page le demande au domaine, et ce cas passe avant l'état vide.
+    const page = lire("src/app/(shell)/(app)/activites/page.tsx");
+    expect(page).toContain("passageAttendu(db)");
+    expect(page.indexOf("attend ? (")).toBeLessThan(
+      page.indexOf("activites.length === 0 ? ("),
+    );
+    expect(page.indexOf("attend ? (")).toBeGreaterThan(-1);
+  });
+
+  it("n'ouvre pas le parcours « Créer une activité », même par son adresse", () => {
+    const ouverture = lire("src/app/(shell)/parcours/[cle]/page.tsx");
+    expect(ouverture).toContain(
+      "parcours.cle === ACTIVITE.cle && (await passageAttendu(db))",
+    );
+    expect(ouverture).toContain("redirect(ACTIVITES)");
   });
 });

@@ -3061,6 +3061,28 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Un compte qui attend son passage ne crée pas d'activité
+
+**`tranché`** par le dirigeant · Le 2026-12-22, au compte rendu de la répétition du déploiement
+(« ferme cette porte dans le code »). Entre la poussée de la refonte et le passage de son
+compte, un dirigeant était invité à « Créer une activité » — chez Relvo, sur la page Activités,
+par la pastille de Paramètres. S'il le faisait, rien ne cassait à l'écran, mais son passage
+était ensuite refusé : sa carte ne se jouait plus.
+
+- **Le compte porte une marque tant qu'il attend.** Elle se pose à la migration, sur un compte
+  d'avant qui porte des sujets, des tâches ou des dossiers à lui ; le passage la lève. Une
+  marque, et pas une règle calculée : un compte né après la poussée, qui relie une boîte avant
+  de créer sa première activité, a lui aussi des sujets sans activité — rien d'autre ne les
+  distingue.
+- **Le domaine refuse**, et dit pourquoi ; le parcours « Créer une activité » ne se propose
+  pas, ni à la suite d'un autre, ni par Relvo dans un échange, et son adresse mène à la page
+  Activités.
+- **La page Activités dit « Vos activités arrivent »** — Relvo range ses sujets dans ses
+  activités, d'ici là rien ne change — sans geste.
+- **Un compte vide ne la reçoit pas** : il n'a rien à passer.
+
+Épique : M37 (M37.5 ; la colonne part avec M37.10).
+
 ### La carte d'un compte se construit par jugement, pas par la règle
 
 **`tranché`** par le dirigeant · Le 2026-12-22, devant la première carte — celle de son propre

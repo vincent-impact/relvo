@@ -77,6 +77,13 @@ Il porte une **marque « test »**, posée par un administrateur pour distinguer
 d'essai des vrais dans les listes et les coûts. Elle ne change rien au comportement du produit.
 Journalisée.
 
+Il porte une **marque « attend son passage »** : vraie pour un compte construit dans l'arbre
+des dossiers qui n'est pas encore passé aux activités (cf. `04`, « Le passage d'un compte aux
+activités »). Elle se pose une fois, quand les activités arrivent en base, sur les comptes qui
+portent des sujets, des tâches ou des dossiers à eux ; **seul le passage la lève**. Tant
+qu'elle tient, le compte ne crée pas d'activité lui-même. Un compte né avec les activités ne la
+porte jamais, et elle part avec l'ancien arbre.
+
 **Un compte = un humain en V1.** Le partage d'un compte entre plusieurs personnes est reporté et
 impliquera une entité `User` distincte.
 

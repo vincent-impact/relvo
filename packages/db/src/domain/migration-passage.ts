@@ -12,6 +12,7 @@ import {
   type BaseLue,
   type InstantaneOrganisation,
 } from "./migration-instantane";
+import { leverLAttente } from "./passage-attendu";
 import {
   rangerLeCompte,
   releveDuRangement,
@@ -137,6 +138,7 @@ export async function migrerLeCompte(
     async (transaction) => {
       const tx = transaction as Tx;
       if (!(await compteEstAPasser(tx))) {
+        await leverLAttente(tx);
         return { dejaPasse: true, rattrapes: await rattraper(tx) };
       }
       if ((await tx.activity.count()) > 0) {
@@ -351,6 +353,9 @@ export async function migrerLeCompte(
           "Le passage laisserait des dossiers hors de toute activité : rien n'a été écrit.",
         );
       }
+
+      // Le compte n'attend plus : il crée désormais ses activités lui-même.
+      await leverLAttente(tx);
 
       await tx.organisationSnapshot.updateMany({
         where: { id: garde.id },

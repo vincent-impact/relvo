@@ -73,6 +73,14 @@ le passage est une méthode du domaine, journalisée.
   la production n'a pas tant que rien n'est poussé. Elles demandent maintenant à la base où
   elle en est ; rien d'autre de ce qu'elles lisent n'a changé de forme. Éprouvé sur une base
   locale montée au schéma de la branche principale, puis sur la production, en lecture seule.
+- **Un compte qui attend son passage ne crée pas d'activité** (M37.5, 2026-12-22, `ecarts`,
+  « Un compte qui attend son passage ne crée pas d'activité ») : la répétition du déploiement
+  a montré qu'un compte d'avant était invité à « Créer une activité », et qu'après l'avoir
+  fait son passage était refusé. Une colonne de plus sur le compte (`passage_pending`), posée
+  par sa migration sur les comptes d'avant qui portent de la matière, levée par
+  `migrerLeCompte` ; le domaine refuse la création, le parcours ne se propose ni ne s'ouvre,
+  la page Activités dit « Vos activités arrivent ». **La colonne part avec M37.10.** Un compte
+  vide ne la reçoit pas : il n'a rien à passer, et commence comme un compte neuf.
 - **La première carte a été refusée, et la méthode avec elle** (M37.9, 2026-12-22, `ecarts`,
   « La carte d'un compte se construit par jugement ») : elle sortait de la règle. Le dossier
   d'analyse est récrit pour le jugement — en tête ce qui nomme des entreprises (le domaine des

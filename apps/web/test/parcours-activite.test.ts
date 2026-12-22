@@ -103,7 +103,9 @@ describe("le parcours et sa place", () => {
     ).not.toBe("activite");
     const ecrans = lire("src/app/(shell)/parcours/[cle]/ecrans.tsx");
     // Ce que le compte a déjà vaut un parcours joué : une seule règle le dit.
-    expect(ecrans).toContain("dejaFaitsDuCompte(faitsDe(activites, relie))");
+    expect(ecrans).toContain(
+      "aNePasProposer(faitsDe(activites, relie, attend))",
+    );
     expect(
       dejaFaitsDuCompte({ activites: 1, boites: [], whatsapp: false }),
     ).toEqual([ACTIVITE.cle]);
