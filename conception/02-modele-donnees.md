@@ -495,7 +495,8 @@ autre activité le sort de son dossier, et un dossier qui change d'activité emm
 La base tient ces règles (dernière section) ; le domaine résout avant elle — l'activité
 du dossier, sinon celle qu'on nomme, sinon la seule du compte — et refuse de deviner entre
 plusieurs. Une activité ne se supprime pas en emportant ses sujets : la clé le refuse. Un compte
-qui n'a encore aucune activité garde des sujets sans activité, rangés dans l'ancien arbre.
+qui n'a encore aucune activité garde des sujets sans activité ; **la première qu'il crée les
+adopte**, avec ses tâches sans sujet (cf. `04`, « La première activité adopte »).
 
 **Un sujet n'a qu'un texte à montrer, et deux colonnes pour le tenir.** Le résumé est ce que
 Relvo rédige à la lecture — une phrase, deux au plus, qui dit de quoi il s'agit et jamais ce

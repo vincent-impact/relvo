@@ -2,6 +2,7 @@ import type { Prisma } from "../generated/prisma/client";
 import { Actor, KnowledgeKind } from "../generated/prisma/enums";
 import { prisma } from "../index";
 import type { TenantDb, Tx } from "../tenant";
+import { adopterCeQuiEstSansActivite } from "./activities";
 import { DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { slugify } from "./helpers";
@@ -112,15 +113,7 @@ async function rattraper(tx: Tx): Promise<{ sujets: number; taches: number }> {
     select: { id: true },
   });
   if (!premiere) return { sujets: 0, taches: 0 };
-  const sujets = await tx.subject.updateMany({
-    where: { activityId: null },
-    data: { activityId: premiere.id },
-  });
-  const taches = await tx.task.updateMany({
-    where: { activityId: null, subjectId: null },
-    data: { activityId: premiere.id },
-  });
-  return { sujets: sujets.count, taches: taches.count };
+  return adopterCeQuiEstSansActivite(tx, premiere.id);
 }
 
 /**

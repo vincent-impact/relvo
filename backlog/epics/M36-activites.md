@@ -45,6 +45,13 @@ Franchises » (M23.5, M23.7), la couleur du premier niveau partout (M23.4, invar
 
 **Écarts relevés à la construction** :
 
+- **La première activité adopte ce que le compte portait sans activité** (M36.3, M36.4 —
+  2026-12-22, `ecarts`, « La première activité d'un compte adopte ses sujets et ses tâches »).
+  Relevé en répétant le déploiement : un compte qui relie une boîte avant de créer sa première
+  activité gardait des sujets et des tâches sans activité, que rien ne rattrapait — la
+  contrainte ne regarde que ce qui naît ou change d'activité. La création de la première
+  activité les prend, dans sa transaction ; un sujet qui était dans un dossier de l'ancien
+  arbre en sort. La règle est écrite une fois, et le filet du passage (M37.5) la lit.
 - **La règle de rangement, telle qu'elle est construite** (M36.6). L'étude disait « d'après le
   contenu » ; le dirigeant y a ajouté le contact et les sujets précédents de la conversation.
   Ce que sa réponse ne dit pas, et qui est fait ainsi : **l'ordre** — le contenu, puis le

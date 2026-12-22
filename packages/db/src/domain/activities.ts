@@ -124,15 +124,48 @@ export async function creerLActiviteDans(
       position,
     } as Prisma.ActivityUncheckedCreateInput,
   });
+  // LA PREMIÈRE ACTIVITÉ ADOPTE : ce que le compte portait avant elle — une
+  // boîte reliée d'abord, des tâches notées — n'avait pas d'activité, et n'en
+  // aurait jamais eu. Les suivantes n'adoptent rien : tout en a déjà une.
+  const adoptes =
+    position === 0 ? await adopterCeQuiEstSansActivite(tx, activity.id) : null;
   await logEvent(tx, {
     entityType: "system",
     entityId: activity.id,
     eventType: EVENT_TYPES.activityCreated,
     title: `Activité « ${activity.name} » créée`,
     actor: "user",
-    metadata: { color: activity.color, metier: activity.metier },
+    metadata: {
+      color: activity.color,
+      metier: activity.metier,
+      ...(adoptes && adoptes.sujets + adoptes.taches > 0 ? { adoptes } : {}),
+    },
   });
   return activity;
+}
+
+/**
+ * Ce que le compte porte SANS ACTIVITÉ rejoint celle-ci : ses sujets — leurs
+ * tâches les suivent, c'est la base qui le tient — et ses tâches sans sujet.
+ * Un sujet sans activité ne pouvait être rangé que dans l'ancien arbre : il en
+ * sort, un dossier de l'arbre n'appartenant à aucune activité.
+ *
+ * Deux appelants, une règle : la première activité qu'un compte crée, et le
+ * filet du passage d'un compte aux activités.
+ */
+export async function adopterCeQuiEstSansActivite(
+  tx: Tx,
+  activityId: string,
+): Promise<{ sujets: number; taches: number }> {
+  const sujets = await tx.subject.updateMany({
+    where: { activityId: null },
+    data: { activityId, folderId: null },
+  });
+  const taches = await tx.task.updateMany({
+    where: { activityId: null, subjectId: null },
+    data: { activityId },
+  });
+  return { sujets: sujets.count, taches: taches.count };
 }
 
 /** Une activité créée se pose à la fin. */

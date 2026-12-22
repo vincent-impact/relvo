@@ -280,6 +280,16 @@ qui efface, et il se confirme. **Une activité sans messagerie n'est pas bloqué
 arrive seul, et elle le dit (« À relier ») ; on y range à la main, on y écrit ses dossiers et
 ses instructions.
 
+**La première activité adopte.** Un compte peut relier une boîte et noter des tâches avant
+d'avoir créé une activité : ce qu'il reçoit et note alors n'en porte pas. **La première
+activité qu'il crée prend tout** — ses sujets, en cours comme terminés, leurs tâches, et ses
+tâches sans sujet —, d'un seul geste avec sa création, quel que soit le chemin : le parcours,
+ou Relvo à qui on le demande. Sans cela ils n'en auraient jamais : rien ne naît sans activité,
+mais rien ne rattrapait ce qui était né avant elle. Les activités suivantes n'adoptent rien ;
+le dirigeant déplace ce qui relève d'une autre, d'un geste, depuis la fiche du sujet. Le
+journal de l'activité dit ce qu'elle a pris (`adopterCeQuiEstSansActivite`,
+`domain/activities.ts` — le filet du passage d'un compte aux activités lit la même règle).
+
 **Le contact apprend du rangement.** Sur une boîte qui ne dit pas l'activité à elle seule, le
 contact dont Relvo range le message dans un sujet prend l'activité de ce sujet — sur preuve
 seulement : un rangement par défaut n'apprend rien. C'est ce qui fait de lui un indice à la

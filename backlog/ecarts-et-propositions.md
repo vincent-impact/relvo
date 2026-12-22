@@ -3061,6 +3061,21 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### La première activité d'un compte adopte ses sujets et ses tâches
+
+**`tranché`** par le dirigeant · Le 2026-12-22, à la suite de la porte fermée du dessous (« la
+première activité adopte ses sujets et ses tâches »). Un compte né avec les activités peut
+relier une boîte avant d'en créer une — la carte de la première ouverture y mène : ses sujets
+et ses tâches naissent alors sans activité, et la première qu'il créait ne les prenait pas.
+
+- **La première activité prend tout ce qui n'en a pas** : les sujets, leurs tâches, les tâches
+  sans sujet — par le parcours comme par Relvo dans un échange. Les suivantes n'adoptent rien.
+- **Les boîtes ne sont pas adoptées** : une boîte qui ne sert aucune activité se montre déjà
+  sur chaque fiche, qui dit de la brancher ; ce qu'elle sert reste un choix du dirigeant.
+- Un compte qui attend son passage n'est pas concerné : il ne crée pas d'activité.
+
+Épique : M36 (M36.3, M36.4).
+
 ### Un compte qui attend son passage ne crée pas d'activité
 
 **`tranché`** par le dirigeant · Le 2026-12-22, au compte rendu de la répétition du déploiement
