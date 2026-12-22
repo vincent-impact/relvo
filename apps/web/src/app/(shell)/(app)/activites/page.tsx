@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { arbreDesActivites, passageAttendu } from "@relvo/db";
+import { after } from "next/server";
+import {
+  arbreDesActivites,
+  messageriesDuCompte,
+  passageAttendu,
+  type TenantDb,
+} from "@relvo/db";
 import { ArbreDesActivites } from "@/components/activites/arbre";
+import { MessageriesDuCompte } from "@/components/activites/messageries-du-compte";
 import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Screen } from "@/components/layout/screen";
 import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
@@ -11,6 +18,7 @@ import {
   ligneAjouterClasses,
 } from "@/components/shared/ligne-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
+import { PollRefresh } from "@/components/shared/poll-refresh";
 import {
   ACTIVITES_EN_CHEMIN,
   AJOUTER_UNE_ACTIVITE,
@@ -18,6 +26,11 @@ import {
 } from "@/lib/construction";
 import { PARAMETRES } from "@/lib/parametres";
 import { getTenantDb } from "@/server/auth-context";
+import {
+  avecLeurEtat,
+  messagerieEnRoute,
+  veillerSurLesLectures,
+} from "@/server/boites";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 
 export const metadata: Metadata = { title: "Activités" };
@@ -30,21 +43,42 @@ export const metadata: Metadata = { title: "Activités" };
 // (M45.9) : il n'y a pas de feuille pour cela. Un lien vers un parcours ne se
 // précharge pas — l'ouvrir le note « proposé ».
 // Un compte qui attend son passage aux activités (M37) lit qu'elles arrivent,
-// et n'a pas de geste pour en créer.
+// et n'a pas de geste pour en créer. Ses MESSAGERIES se montrent ici, faute de
+// fiche où les trouver : leur état est celui que le fournisseur dit
+// (`avecLeurEtat`, PITFALLS #53), et celle qui se tait se reconnecte — le
+// retour du fournisseur ramène ici (`?connected=1`).
 // `?erreur=` : une connexion de boîte revenue en échec sans qu'on sache de
 // quelle fiche elle était partie — le motif se dit ici, une fois.
+
+/** Les messageries d'un compte sans activité, leur état demandé au fournisseur. */
+async function messageriesEnAttente(db: TenantDb) {
+  const lues = await messageriesDuCompte(db);
+  const [boites, whatsapp] = await Promise.all([
+    avecLeurEtat(db, lues.boites),
+    lues.whatsapp ? avecLeurEtat(db, [lues.whatsapp]).then((b) => b[0]!) : null,
+  ]);
+  return { boites, whatsapp };
+}
 
 export default async function ActivitesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string }>;
+  searchParams: Promise<{ erreur?: string; connected?: string }>;
 }) {
-  const { erreur } = await searchParams;
+  const { erreur, connected } = await searchParams;
   const db = await getTenantDb();
   const [activites, attend] = await Promise.all([
     arbreDesActivites(db),
     passageAttendu(db),
   ]);
+  const messageries = attend ? await messageriesEnAttente(db) : null;
+  // Ce que la fiche d'une activité fait en passant : reprendre une lecture en
+  // panne, demander celle qui manque — après la réponse.
+  if (messageries) after(() => veillerSurLesLectures(db));
+  const seMetEnRoute =
+    messageries != null &&
+    (messageries.boites.some((b) => b.enLecture) ||
+      (connected === "1" && (await messagerieEnRoute(db))));
   return (
     <Screen>
       <EnteteDEcran retour={PARAMETRES} titre="Activités" />
@@ -52,10 +86,19 @@ export default async function ActivitesPage({
         {attend ? (
           // Le compte attend son passage (M37) : ses activités arrivent avec sa
           // carte. Aucun geste ici — en créer une l'empêcherait d'être jouée.
-          <ListeVide
-            titre={ACTIVITES_EN_CHEMIN.titre}
-            detail={ACTIVITES_EN_CHEMIN.detail}
-          />
+          <>
+            <ListeVide
+              titre={ACTIVITES_EN_CHEMIN.titre}
+              detail={ACTIVITES_EN_CHEMIN.detail}
+            />
+            {messageries ? (
+              <MessageriesDuCompte
+                boites={messageries.boites}
+                whatsapp={messageries.whatsapp}
+                maintenant={new Date()}
+              />
+            ) : null}
+          </>
         ) : activites.length === 0 ? (
           <ListeVide
             titre={AUCUNE_ACTIVITE.titre}
@@ -84,6 +127,7 @@ export default async function ActivitesPage({
           </div>
         )}
       </div>
+      {seMetEnRoute ? <PollRefresh /> : null}
       <Suspense fallback={null}>
         <ErreurDeConnexion
           message={estUnMotifDeRetour(erreur) ? MOTIFS_DE_RETOUR[erreur] : null}

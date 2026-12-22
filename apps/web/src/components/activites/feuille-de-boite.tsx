@@ -66,10 +66,11 @@ export type BoiteMontree = Omit<BoiteDeFiche, "activites"> & {
 
 /**
  * Les deux gestes qu'une boîte e-mail et WhatsApp ont en commun, écrits une
- * fois : la RECONNECTER chez son fournisseur — le retour ramène à la fiche —,
+ * fois : la RECONNECTER chez son fournisseur — le retour ramène à la fiche, ou
+ * à la page Activités pour un compte qui n'a pas encore d'activité —,
  * et la RETIRER, ce qui efface ses messages et ses pièces.
  */
-export function useGestesDeBoite(activityId: string) {
+export function useGestesDeBoite(activityId: string | null) {
   const [enCours, depart] = useTransition();
   return {
     enCours,

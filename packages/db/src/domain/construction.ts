@@ -184,31 +184,15 @@ export const sertLActivite = (
 ) => boite.activites.some((a) => a.id === activityId);
 
 /**
- * Tout ce que la fiche d'une activité montre, en une lecture : ses
- * messageries, ses dossiers, ses instructions. Une boîte jamais connectée n'y
- * est pas — elle se reprend au prochain « Relier ». `null` : cette activité
- * n'existe pas, ou plus.
+ * Les messageries RELIÉES du compte, telles que l'écran les montre — son état
+ * chez le fournisseur, son dernier message, si Relvo la lit —, avec les
+ * activités que chacune sert, par leur identifiant. Une boîte jamais connectée
+ * n'y est pas.
  */
-export async function ouvrirLActivite(
+async function messageriesLues(
   db: TenantDb | Tx,
-  id: string,
-): Promise<ActiviteOuverte | null> {
-  if (!z.uuid().safeParse(id).success) return null;
-  const activite = await db.activity.findFirst({ where: { id } });
-  if (!activite) return null;
-  const [
-    activites,
-    arbre,
-    sujets,
-    canaux,
-    derniers,
-    instructions,
-    contenu,
-    aPasser,
-  ] = await Promise.all([
-    listActivities(db),
-    listActivityTree(db),
-    sujetsParDossier(db),
+): Promise<(Omit<BoiteAConstruire, "activites"> & { sert: string[] })[]> {
+  const [canaux, derniers, aPasser] = await Promise.all([
     db.channel.findMany({
       orderBy: { createdAt: "asc" },
       select: {
@@ -231,39 +215,84 @@ export async function ouvrirLActivite(
       where: { direction: MessageDirection.incoming },
       _max: { receivedAt: true },
     }),
-    listActivityInstructions(db, id),
-    contenuDeLActivite(db, id),
     listPendingGmailMigrations(db),
   ]);
+  return canaux
+    .filter((c) => !isNeverConnected(c))
+    .map((c) => {
+      const lecture = c.catchups[0]?.status;
+      return {
+        id: c.id,
+        type: c.type,
+        identifier: c.identifier,
+        courte: boiteCourte(c),
+        numero:
+          c.type === ChannelType.whatsapp ? numeroLisible(c.identifier) : null,
+        provider: c.config?.provider ?? null,
+        statut: c.config?.status ?? null,
+        externalAccountId: c.config?.externalAccountId ?? null,
+        sert: c.activities.map((l) => l.activityId),
+        dernierMessage:
+          derniers.find((d) => d.channelId === c.id)?._max.receivedAt ?? null,
+        enLecture:
+          lecture === CatchupStatus.pending ||
+          lecture === CatchupStatus.running,
+        aPasserAuRelais: aPasser.includes(c.id),
+      };
+    });
+}
+
+/**
+ * LES MESSAGERIES D'UN COMPTE SANS ACTIVITÉ — celui qui attend son passage
+ * (M37, `passageAttendu`) : ses boîtes e-mail et son WhatsApp se montrent et
+ * se reconnectent dans la fiche d'une activité, et il n'en a pas encore. La
+ * page Activités les lui montre d'ici, sans rien dire de ce qu'elles servent.
+ */
+export async function messageriesDuCompte(db: TenantDb | Tx): Promise<{
+  boites: BoiteAConstruire[];
+  whatsapp: BoiteAConstruire | null;
+}> {
+  const toutes: BoiteAConstruire[] = (await messageriesLues(db)).map(
+    ({ sert: _sert, ...b }) => ({ ...b, activites: [] }),
+  );
+  return {
+    boites: toutes.filter((b) => b.type === ChannelType.email),
+    whatsapp: toutes.find((b) => b.type === ChannelType.whatsapp) ?? null,
+  };
+}
+
+/**
+ * Tout ce que la fiche d'une activité montre, en une lecture : ses
+ * messageries, ses dossiers, ses instructions. Une boîte jamais connectée n'y
+ * est pas — elle se reprend au prochain « Relier ». `null` : cette activité
+ * n'existe pas, ou plus.
+ */
+export async function ouvrirLActivite(
+  db: TenantDb | Tx,
+  id: string,
+): Promise<ActiviteOuverte | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const activite = await db.activity.findFirst({ where: { id } });
+  if (!activite) return null;
+  const [activites, arbre, sujets, reliees, instructions, contenu] =
+    await Promise.all([
+      listActivities(db),
+      listActivityTree(db),
+      sujetsParDossier(db),
+      messageriesLues(db),
+      listActivityInstructions(db, id),
+      contenuDeLActivite(db, id),
+    ]);
   const courtes: ActiviteCourte[] = activites.map((a) => ({
     id: a.id,
     name: a.name,
     color: a.color,
   }));
-  const reliees = canaux.filter((c) => !isNeverConnected(c));
-  const boites: BoiteAConstruire[] = reliees.map((c) => {
-    const lecture = c.catchups[0]?.status;
-    return {
-      id: c.id,
-      type: c.type,
-      identifier: c.identifier,
-      courte: boiteCourte(c),
-      numero:
-        c.type === ChannelType.whatsapp ? numeroLisible(c.identifier) : null,
-      provider: c.config?.provider ?? null,
-      statut: c.config?.status ?? null,
-      externalAccountId: c.config?.externalAccountId ?? null,
-      // Dans l'ordre des activités, pas dans celui où on les a branchées.
-      activites: courtes.filter((a) =>
-        c.activities.some((l) => l.activityId === a.id),
-      ),
-      dernierMessage:
-        derniers.find((d) => d.channelId === c.id)?._max.receivedAt ?? null,
-      enLecture:
-        lecture === CatchupStatus.pending || lecture === CatchupStatus.running,
-      aPasserAuRelais: aPasser.includes(c.id),
-    };
-  });
+  const boites: BoiteAConstruire[] = reliees.map(({ sert, ...b }) => ({
+    ...b,
+    // Dans l'ordre des activités, pas dans celui où on les a branchées.
+    activites: courtes.filter((a) => sert.includes(a.id)),
+  }));
   const email = boites.filter((b) => b.type === ChannelType.email);
   return {
     activite: {

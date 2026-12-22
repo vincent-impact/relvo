@@ -514,7 +514,8 @@ sujet attend et effacé quand il n'attend plus : c'est ce qui dit de quoi un suj
 attente ». Ce qu'il reste à faire ne s'écrit pas sur le sujet : ce sont ses tâches.
 
 Le **dossier proposé** est un nom libre, renseigné quand aucun dossier existant ne
-convient : c'est de l'accumulation de ces propositions que naît un dossier nouveau (cf. `04 §10`).
+convient : c'est de l'accumulation de ces propositions, dans une même activité, que naît un
+dossier nouveau de cette activité (cf. `04 §10`).
 
 **« Proche de »** désigne le sujet dont celui-ci est **voisin** : à son ouverture, la lecture a
 trouvé un lien faible avec lui — le thème est le même, rien ne dit que c'est la même chose. Un

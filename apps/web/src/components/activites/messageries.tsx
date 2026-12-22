@@ -67,14 +67,14 @@ import { cn } from "@/lib/utils";
 // dit de la même façon, en VIOLET : c'est une invitation, pas une alerte — elle
 // est toujours lue. Son chevron passe au violet, et sa feuille porte le geste.
 
-const LIGNE =
+export const LIGNE =
   "verre flex min-h-[60px] w-full items-center gap-3 rounded-(--rayon-ligne) px-3 py-2 text-left";
 
 /**
  * La phrase d'une ligne — précédée de « À reconnecter » quand la boîte se
  * tait, de « À relier avec Google » quand Relvo l'a proposé.
  */
-function DireDeLigne({ d }: { d: DireDUneBoite }) {
+export function DireDeLigne({ d }: { d: DireDUneBoite }) {
   if (!d.aReconnecter && !d.avecGoogle) return d.dire;
   return (
     <>

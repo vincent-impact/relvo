@@ -24,6 +24,7 @@ import {
   type BoiteDeFiche,
   direDeLActivite,
   direDeLaBoite,
+  direDeLaMessagerie,
   direDeWhatsApp,
   dossierModifie,
   estDepliee,
@@ -41,6 +42,7 @@ import {
   MENU_DE_DOSSIER,
   metierSaisi,
   MODIFIER_L_ACTIVITE,
+  MESSAGERIES_EN_ATTENTE,
   MOT_A_RELIER,
   MOT_DU_MAINTIEN,
   motDeLaPoignee,
@@ -535,6 +537,62 @@ describe("la feuille d'une boîte (M45.4)", () => {
 
 // Une boîte à reconnecter (M45.5, planches `A-Boite-Alerte`,
 // `A-Boite-Reconnecter`).
+describe("les messageries d'un compte qui attend ses activités (M37)", () => {
+  const now = new Date("2026-12-19T10:00:00+01:00");
+  const hier = new Date("2026-12-18T18:00:00+01:00");
+  const seule = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
+    courte: "rh@",
+    activites: [],
+    dernierMessage: hier,
+    enLecture: false,
+    statut: "connected",
+    provider: "unipile",
+    ...b,
+  });
+
+  it("disent ce que Relvo en sait, jamais ce qu'elles servent : rien n'est encore à servir", () => {
+    expect(direDeLaMessagerie(seule(), now)).toEqual({
+      dire: "Dernier message hier",
+      alerte: false,
+      aReconnecter: false,
+      avecGoogle: false,
+    });
+    expect(direDeLaMessagerie(seule({ enLecture: true }), now).dire).toBe(
+      "Lecture en cours",
+    );
+    expect(direDeLaMessagerie(seule({ dernierMessage: null }), now).dire).toBe(
+      "Aucun message reçu",
+    );
+    // Sur une fiche, la même boîte alerterait : « Ne sert aucune activité ».
+    expect(direDeLaBoite(seule(), "c", now).alerte).toBe(true);
+  });
+
+  it("celle qui se tait le dit — « À reconnecter · plus rien depuis hier » —, s'ouvre, et se reconnecte chez son fournisseur ; le retour ramène à la page Activités", () => {
+    expect(direDeLaMessagerie(seule({ statut: "error" }), now)).toEqual({
+      dire: "plus rien depuis hier",
+      alerte: false,
+      aReconnecter: true,
+      avecGoogle: false,
+    });
+    const liste = lire("src/components/activites/messageries-du-compte.tsx");
+    expect(liste).toContain("d.aReconnecter ?");
+    expect(liste).toContain("useGestesDeBoite(null)");
+    expect(liste).toContain("motDeLaReconnexion(vue)");
+    // Rien d'autre ne s'y règle : ni ce qu'elle sert, ni son retrait.
+    expect(liste).not.toContain("deleteChannelAction");
+    expect(liste).not.toContain("servirLesActivitesAction");
+    expect(lire("src/server/actions/activites.ts")).toContain(
+      'activityId ? retourVersLActivite(activityId) : "activites"',
+    );
+    // La page ne les montre qu'au compte qui attend son passage.
+    const page = lire("src/app/(shell)/(app)/activites/page.tsx");
+    expect(page).toContain(
+      "const messageries = attend ? await messageriesEnAttente(db) : null;",
+    );
+    expect(MESSAGERIES_EN_ATTENTE.titre).toBe("Vos messageries");
+  });
+});
+
 describe("une boîte à reconnecter (M45.5)", () => {
   const now = new Date("2026-12-19T10:00:00+01:00");
   const hier = new Date("2026-12-18T18:00:00+01:00");
@@ -588,8 +646,10 @@ describe("une boîte à reconnecter (M45.5)", () => {
   });
 
   it("la reconnexion ramène à la fiche d'où l'on est parti, sans rien supprimer", () => {
-    expect(lire("src/server/actions/activites.ts")).toMatch(
-      /reconnectChannelAction\(channelId, retourVersLActivite\(activityId\)\)/,
+    // La fiche d'où l'on part — ou la page Activités, pour un compte qui
+    // attend les siennes.
+    expect(lire("src/server/actions/activites.ts")).toContain(
+      'activityId ? retourVersLActivite(activityId) : "activites"',
     );
     const action = lire("src/server/actions/channels.ts");
     // Ce qui arrive du navigateur se vérifie.

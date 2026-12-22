@@ -814,8 +814,10 @@ Le compte porte donc une **marque** tant qu'il attend (`passageAttendu`,
 `domain/passage-attendu.ts`) : le domaine **refuse** la création d'une activité, le parcours
 « Créer une activité » ne lui est ni proposé ni ouvert, et la page Activités lui dit que ses
 activités arrivent, sans geste. Tout le reste lui reste ouvert, comme avant : ses sujets, ses
-tâches, ses messages, ses boîtes. Le passage lève la marque ; il retrouve alors le parcours,
-fait, et en crée d'autres.
+tâches, ses messages, ses boîtes. **Ses messageries se montrent sur cette page**, faute de fiche
+d'activité où les trouver : ce que Relvo sait de chacune, et de quoi reconnecter celle qu'il ne
+peut plus lire — rien d'autre ne s'y règle. Le passage lève la marque ; il retrouve alors le
+parcours, fait, et en crée d'autres.
 
 **Le passage est d'un seul tenant, et il se décide.** Rien ne migre de lui-même, ni à
 l'ouverture de l'application ni par un cron : un compte passe quand on le passe, après sa

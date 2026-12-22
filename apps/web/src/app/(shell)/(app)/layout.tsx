@@ -41,9 +41,10 @@ export default async function AppLayout({
   // première connexion, puis chaque mise à jour, une fois. Tant que ce parcours
   // n'a pas été ouvert, le chrome de l'application ne se montre pas. La trace
   // est sur le compte, jamais dans le navigateur.
+  const lecture = etatsDesParcours(db);
   const [etats, qui] = await Promise.all([
-    etatsDesParcours(db),
-    compteAuxParcours(db, account),
+    lecture,
+    compteAuxParcours(db, account, lecture),
   ]);
   const aOuvrir = parcoursAOuvrir(qui, etats);
   if (aOuvrir) redirect(adresseDuParcours(aOuvrir.cle));

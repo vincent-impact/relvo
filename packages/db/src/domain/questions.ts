@@ -11,8 +11,10 @@ import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import {
   createFolderFromProposal,
   ETAPE_DOMAINE_PROPOSE,
+  etapeDeProposition,
   getDefaultFolder,
   listFolderProposals,
+  propositionDeLEtape,
 } from "./folders";
 import { createNote } from "./knowledge";
 import { bilanDeLecture } from "./lecture-finie";
@@ -224,9 +226,14 @@ async function appliquerDestination(
   }
   if (q.originStep?.startsWith(`${ETAPE_DOMAINE_PROPOSE}/`)) {
     if (data.key !== "oui") return { kind: "noted" };
+    // Dans l'activité que la question nomme ; une question de l'ancien arbre
+    // n'en nomme pas, et le dossier va où sont ses sujets.
     const r = await createFolderFromProposal(
       db,
-      { name: nomProposeDe(q.text) },
+      {
+        name: nomProposeDe(q.text),
+        activityId: propositionDeLEtape(q.originStep)?.activityId ?? null,
+      },
       origine,
     );
     return { kind: "folder-created", name: r.name, reclassees: r.reclassees };
@@ -492,8 +499,9 @@ export const ETAPES = {
 } as const;
 
 /**
- * Les DOMAINES PROPOSÉS PAR LE COURRIER (M17.10) : une question par
- * proposition que plusieurs sujets partagent — posée par la lecture après
+ * Les DOSSIERS PROPOSÉS PAR LE COURRIER (M17.10) : une question par
+ * proposition que plusieurs sujets d'une même activité partagent — elle nomme
+ * l'activité dès qu'il y en a plusieurs —, posée par la lecture après
  * chaque salve, et à l'ouverture de l'échange pour celles du fil de l'eau.
  * Idempotente : une proposition ouverte, répondue ou écartée ne revient pas.
  * Rend le nombre de questions posées.
@@ -502,17 +510,22 @@ export async function ensureFolderProposalQuestions(
   db: TenantDb,
 ): Promise<number> {
   const propositions = await listFolderProposals(db);
+  // L'activité ne se nomme que s'il y en a plusieurs : avec une seule, le
+  // dirigeant sait où va le dossier.
+  const plusieurs =
+    propositions.some((p) => p.activityId) && (await db.activity.count()) > 1;
   let n = 0;
   for (const p of propositions) {
-    const step = `${ETAPE_DOMAINE_PROPOSE}/${p.slug}`;
+    const step = etapeDeProposition(p);
     const deja = await db.relvoQuestion.findFirst({
       where: { originStep: step },
       select: { id: true },
     });
     if (deja) continue;
+    const ou = plusieurs && p.activite ? `, dans ${p.activite}` : "";
     await askQuestion(db, {
       scope: QuestionScope.account,
-      text: `Plusieurs sujets parlent de « ${p.name} » (${p.count}). J'en fais un dossier et je les y range ?`,
+      text: `Plusieurs sujets parlent de « ${p.name} » (${p.count})${ou}. J'en fais un dossier et je les y range ?`,
       proposedAnswers: [
         { key: "oui", label: "Oui, créez-le" },
         {

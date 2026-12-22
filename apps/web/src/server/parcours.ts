@@ -8,7 +8,11 @@ import {
   passageDuCompte,
   type TenantDb,
 } from "@relvo/db";
-import type { CompteAuxParcours } from "@/lib/parcours";
+import {
+  type CompteAuxParcours,
+  type EtatDeParcours,
+  passageAAnnoncer,
+} from "@/lib/parcours";
 import {
   type FaitsDuCompte,
   type LigneDeParcours,
@@ -39,12 +43,22 @@ export function faitsDe(
   };
 }
 
-/** Ce que les parcours ont à savoir du compte : depuis quand il existe, et s'il est passé aux activités. */
+/**
+ * Ce que les parcours ont à savoir du compte : depuis quand il existe, et le
+ * passage aux activités qui s'annonce à lui — rien pour un compte qui n'était
+ * jamais entré avant (`passageAAnnoncer`). `etats` : où il en est de ses
+ * parcours, lu par l'appelant — en cours de lecture, on l'attend ici.
+ */
 export async function compteAuxParcours(
   db: TenantDb,
   account: Pick<Account, "createdAt">,
+  etats: readonly EtatDeParcours[] | Promise<readonly EtatDeParcours[]>,
 ): Promise<CompteAuxParcours> {
-  return { creeLe: account.createdAt, passeLe: await passageDuCompte(db) };
+  const [passeLe, lus] = await Promise.all([passageDuCompte(db), etats]);
+  return {
+    creeLe: account.createdAt,
+    passeLe: passageAAnnoncer(passeLe, lus),
+  };
 }
 
 /** Les lignes des parcours du compte : faits, à faire, et où chacun s'ouvre. */
@@ -54,9 +68,10 @@ export async function parcoursDuCompte(
   /** Où ramène la croix d'un parcours ouvert d'ici ; par défaut, la page des parcours. */
   retour?: string,
 ): Promise<LigneDeParcours[]> {
+  const lecture = etatsDesParcours(db);
   const [qui, etats, activites, relie, attend] = await Promise.all([
-    compteAuxParcours(db, account),
-    etatsDesParcours(db),
+    compteAuxParcours(db, account, lecture),
+    lecture,
     listActivities(db),
     messageriesReliees(db),
     passageAttendu(db),

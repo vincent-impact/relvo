@@ -361,6 +361,33 @@ export function direDeWhatsApp(
 }
 
 /**
+ * LES MESSAGERIES D'UN COMPTE QUI ATTEND SES ACTIVITÉS (M37) : la page
+ * Activités les lui montre, faute de fiche où les trouver — pour qu'il voie que
+ * Relvo les lit, et qu'il reconnecte celle qui se tait.
+ */
+export const MESSAGERIES_EN_ATTENTE = { titre: "Vos messageries" } as const;
+
+/**
+ * La ligne d'une messagerie HORS D'UNE FICHE : à reconnecter, sinon ce qu'on
+ * sait d'elle de plus récent. Rien n'y dit ce qu'elle sert — le compte n'a pas
+ * encore d'activité à lui faire servir.
+ */
+export function direDeLaMessagerie(
+  boite: BoiteDeFiche,
+  now: Date,
+): DireDUneBoite {
+  if (aReconnecter(boite)) return direDeLaPanne(boite, now);
+  const quand = quandLeDernierMessage(boite.dernierMessage, now);
+  return ordinaire(
+    boite.enLecture
+      ? "Lecture en cours"
+      : quand
+        ? `Dernier message ${quand}`
+        : "Aucun message reçu",
+  );
+}
+
+/**
  * « Relier une boîte e-mail », depuis la fiche d'une activité : le geste lance
  * le parcours (M46.5), qui dit ce que Google demandera avant d'y partir, puis
  * ramène à la fiche. La boîte reliée de là sert cette activité.

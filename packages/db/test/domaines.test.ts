@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   answerQuestion,
+  createActivity,
   createFolderFromProposal,
   createSubject,
   deleteFolder,
@@ -24,8 +25,15 @@ async function makeAccount(
   email: string,
   sectors: ("food" | "construction")[] = [],
 ) {
+  // Un compte de l'ANCIEN ARBRE : il attend son passage aux activités (M37).
   const account = await prisma.account.create({
-    data: { email, firstName: "Mam's", lastName: "Crousty", sectors },
+    data: {
+      email,
+      firstName: "Mam's",
+      lastName: "Crousty",
+      sectors,
+      passagePending: true,
+    },
   });
   const general = await prisma.folder.create({
     data: {
@@ -65,6 +73,8 @@ describe("les domaines proposés par le courrier", () => {
         slug: "assurances",
         count: 2,
         subjectIds: [a1.id, a2.id],
+        activityId: null,
+        activite: null,
       },
     ]);
     // Une question par proposition, idempotente.
@@ -137,5 +147,166 @@ describe("les domaines proposés par le courrier", () => {
     const r = await createFolderFromProposal(db, { name: "assurances" });
     expect(r.reclassees).toBe(2);
     expect(await db.folder.count({ where: { slug: "assurances" } })).toBe(1);
+  });
+});
+
+describe("un dossier proposé appartient à une activité (M36)", () => {
+  /** Un compte né avec les activités, ou passé : il n'attend rien. */
+  async function compte(email: string) {
+    const account = await prisma.account.create({
+      data: { email, firstName: "Mam's", lastName: "Crousty" },
+    });
+    await prisma.folder.create({
+      data: {
+        accountId: account.id,
+        name: "Général",
+        slug: "general",
+        isDefault: true,
+      },
+    });
+    return tenantDb(account.id);
+  }
+  async function sujet(
+    db: ReturnType<typeof tenantDb>,
+    title: string,
+    proposedFolder: string,
+    activityId: string | null,
+  ) {
+    const s = await createSubject(db, { title, activityId });
+    await prisma.subject.update({
+      where: { id: s.id },
+      data: { proposedFolder },
+    });
+    return s;
+  }
+
+  it("se propose par activité, nomme la sienne, et « Oui » crée le dossier dedans avec ses sujets", async () => {
+    const db = await compte("dom-activite@test.fr");
+    const atelier = await createActivity(db, {
+      name: "Atelier",
+      color: "blue",
+    });
+    const perso = await createActivity(db, {
+      name: "Personnel",
+      color: "teal",
+    });
+    const a1 = await sujet(db, "Multirisque", "Assurances", atelier.id);
+    const a2 = await sujet(db, "Auto flotte", "assurances", atelier.id);
+    // Un seul sujet dans l'autre activité : pas de quoi proposer là-bas.
+    const p1 = await sujet(db, "Habitation", "Assurances", perso.id);
+
+    const props = await listFolderProposals(db);
+    expect(props).toEqual([
+      {
+        name: "Assurances",
+        slug: "assurances",
+        count: 2,
+        subjectIds: [a1.id, a2.id],
+        activityId: atelier.id,
+        activite: "Atelier",
+      },
+    ]);
+    expect(await ensureFolderProposalQuestions(db)).toBe(1);
+    expect(await ensureFolderProposalQuestions(db)).toBe(0);
+    const [q] = await listOpenQuestions(db);
+    expect(q?.originStep).toBe(
+      `${ETAPE_DOMAINE_PROPOSE}/${atelier.id}/assurances`,
+    );
+    expect(q?.text).toBe(
+      "Plusieurs sujets parlent de « Assurances » (2), dans Atelier. J'en fais un dossier et je les y range ?",
+    );
+    const { outcome } = await answerQuestion(db, q!.id, {
+      key: "oui",
+      answer: "Oui, créez-le",
+    });
+    expect(outcome).toEqual({
+      kind: "folder-created",
+      name: "Assurances",
+      reclassees: 2,
+    });
+    const dossiers = await db.folder.findMany({
+      where: { slug: "assurances" },
+    });
+    expect(dossiers.map((d) => d.activityId)).toEqual([atelier.id]);
+    const ranges = await db.subject.findMany({
+      where: { id: { in: [a1.id, a2.id] } },
+    });
+    expect(ranges.every((s) => s.folderId === dossiers[0]!.id)).toBe(true);
+    // Le sujet de l'autre activité n'a pas bougé.
+    const autre = await db.subject.findFirstOrThrow({ where: { id: p1.id } });
+    expect(autre.folderId).toBeNull();
+    expect(autre.activityId).toBe(perso.id);
+  });
+
+  it("un sujet sans activité ne porte pas de proposition ; avec une seule activité, la question ne la nomme pas", async () => {
+    const db = await compte("dom-une-activite@test.fr");
+    await sujet(db, "Sans activité 1", "Banque", null);
+    await sujet(db, "Sans activité 2", "Banque", null);
+    // Un compte neuf, avant sa première activité : rien ne se propose — le
+    // dossier n'aurait nulle part où naître.
+    expect(await listFolderProposals(db)).toEqual([]);
+    expect(await ensureFolderProposalQuestions(db)).toBe(0);
+    // La première activité adopte ses sujets : leur proposition devient la sienne.
+    await createActivity(db, { name: "Atelier", color: "blue" });
+    expect(await ensureFolderProposalQuestions(db)).toBe(1);
+    const [q] = await listOpenQuestions(db);
+    expect(q?.text).toBe(
+      "Plusieurs sujets parlent de « Banque » (2). J'en fais un dossier et je les y range ?",
+    );
+  });
+
+  it("une question posée dans l'ancien arbre se répond après le passage : le dossier naît dans chaque activité de ses sujets, et n'est pas redemandé", async () => {
+    const db = await compte("dom-passe@test.fr");
+    const atelier = await createActivity(db, {
+      name: "Atelier",
+      color: "blue",
+    });
+    const perso = await createActivity(db, {
+      name: "Personnel",
+      color: "teal",
+    });
+    const a1 = await sujet(db, "Multirisque", "Assurances", atelier.id);
+    const a2 = await sujet(db, "Auto flotte", "Assurances", atelier.id);
+    const p1 = await sujet(db, "Habitation", "Assurances", perso.id);
+    // La question d'avant : son étape ne nomme pas d'activité.
+    const avant = await prisma.relvoQuestion.create({
+      data: {
+        accountId: atelier.accountId,
+        scope: "account",
+        text: "Plusieurs sujets parlent de « Assurances » (3). J'en fais un dossier et je les y range ?",
+        proposedAnswers: [{ key: "oui", label: "Oui, créez-le" }],
+        originStep: `${ETAPE_DOMAINE_PROPOSE}/assurances`,
+      },
+    });
+    // Tant qu'elle est ouverte, rien d'autre ne se demande pour ce nom.
+    expect(await listFolderProposals(db)).toEqual([]);
+    expect(await ensureFolderProposalQuestions(db)).toBe(0);
+    const { outcome } = await answerQuestion(db, avant.id, {
+      key: "oui",
+      answer: "Oui, créez-le",
+    });
+    expect(outcome).toEqual({
+      kind: "folder-created",
+      name: "Assurances",
+      reclassees: 3,
+    });
+    const dossiers = await db.folder.findMany({
+      where: { slug: "assurances" },
+    });
+    expect(dossiers.map((d) => d.activityId).sort()).toEqual(
+      [atelier.id, perso.id].sort(),
+    );
+    const sujets = await db.subject.findMany({
+      where: { id: { in: [a1.id, a2.id, p1.id] } },
+      select: { activityId: true, folder: { select: { activityId: true } } },
+    });
+    expect(sujets.every((s) => s.folder?.activityId === s.activityId)).toBe(
+      true,
+    );
+    // Aucun dossier hors d'une activité, à part « Général ».
+    expect(
+      await db.folder.count({ where: { activityId: null, isDefault: false } }),
+    ).toBe(0);
+    expect(await ensureFolderProposalQuestions(db)).toBe(0);
   });
 });

@@ -20,6 +20,7 @@ import {
   type EtatDeParcours,
   PARCOURS,
   parcoursAOuvrir,
+  passageAAnnoncer,
   parcoursSuivant,
 } from "@/lib/parcours";
 import {
@@ -122,7 +123,7 @@ describe("le parcours et quand il s'ouvre", () => {
     const passe = { creeLe: NE, passeLe: PASSE };
     const connu = [etat("decouvrir", { proposeLe: NE, faitLe: NE })];
     expect(parcoursAOuvrir(passe, connu)?.cle).toBe("ce-qui-change");
-    // Avant « Découvrir Relvo », même s'il ne l'a jamais vu : il connaît Relvo.
+    // Avant tout le reste : ce passage-là s'annonce (`passageAAnnoncer`).
     expect(parcoursAOuvrir(passe, [])?.cle).toBe("ce-qui-change");
     // Ouvert une fois — fini ou remis à plus tard —, il ne revient pas de lui-même.
     expect(
@@ -134,6 +135,40 @@ describe("le parcours et quand il s'ouvre", () => {
     // Un compte qui n'est pas passé ne le voit jamais s'ouvrir.
     expect(parcoursAOuvrir({ creeLe: NE, passeLe: null }, connu)).toBeNull();
     expect(parcoursAOuvrir({ creeLe: NE }, [])?.cle).toBe("decouvrir");
+  });
+
+  it("le passage ne s'annonce qu'à qui connaissait Relvo avant : un compte jamais entré découvre Relvo, et rien d'autre", () => {
+    const AVANT = new Date("2026-09-01T08:00:00Z");
+    const APRES = new Date("2027-02-01T08:00:00Z");
+    // Il avait vu la présentation avant son passage : le passage s'annonce.
+    expect(
+      passageAAnnoncer(PASSE, [
+        etat("decouvrir", { proposeLe: AVANT, faitLe: AVANT }),
+      ]),
+    ).toEqual(PASSE);
+    // Ouverte puis quittée avant le passage : il était entré, cela suffit.
+    expect(
+      passageAAnnoncer(PASSE, [etat("decouvrir", { proposeLe: AVANT })]),
+    ).toEqual(PASSE);
+    // Jamais entré : rien ne s'annonce — ni avant d'avoir découvert Relvo…
+    expect(passageAAnnoncer(PASSE, [])).toBeNull();
+    const jamaisEntre = { creeLe: NE, passeLe: passageAAnnoncer(PASSE, []) };
+    expect(parcoursAOuvrir(jamaisEntre, [])?.cle).toBe("decouvrir");
+    // … ni après : la présentation vue après le passage ne change rien.
+    const depuis = [etat("decouvrir", { proposeLe: APRES, faitLe: APRES })];
+    expect(passageAAnnoncer(PASSE, depuis)).toBeNull();
+    const entreDepuis = {
+      creeLe: NE,
+      passeLe: passageAAnnoncer(PASSE, depuis),
+    };
+    expect(parcoursAOuvrir(entreDepuis, depuis)).toBeNull();
+    expect(parcoursDuCompte(entreDepuis).map((p) => p.cle)).not.toContain(
+      "ce-qui-change",
+    );
+    // Un compte qui n'est pas passé n'a pas de passage du tout.
+    expect(
+      passageAAnnoncer(null, [etat("decouvrir", { proposeLe: AVANT })]),
+    ).toBeNull();
   });
 
   it("il se rejoue depuis Paramètres, et rend la main à la chaîne", () => {

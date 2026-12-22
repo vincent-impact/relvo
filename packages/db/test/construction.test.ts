@@ -8,6 +8,7 @@ import {
   createFolderInActivity,
   createNote,
   createSubject,
+  messageriesDuCompte,
   ouvrirLActivite,
   prisma,
   sertLActivite,
@@ -50,6 +51,45 @@ describe("l'arbre des activités", () => {
       },
     });
     expect(await arbreDesActivites(tenantDb(account.id))).toEqual([]);
+  });
+
+  it("un compte sans activité montre quand même ses messageries : il attend son passage, et n'a pas de fiche où les trouver", async () => {
+    const account = await prisma.account.create({
+      data: {
+        email: "construction-attente@relvo.test",
+        firstName: "Vincent",
+        lastName: "Morin",
+      },
+    });
+    const db = tenantDb(account.id);
+    await createChannel(db, {
+      name: "contact",
+      type: "email",
+      identifier: "Contact@comptoir.test",
+    });
+    await createChannel(db, {
+      name: "WhatsApp",
+      type: "whatsapp",
+      identifier: "+33612345678",
+    });
+    const lues = await messageriesDuCompte(db);
+    expect(lues.boites.map((b) => b.courte)).toEqual(["Contact@"]);
+    expect(lues.whatsapp?.type).toBe("whatsapp");
+    // Rien ne dit ce qu'elles servent : il n'y a pas encore d'activité.
+    expect(lues.boites[0]!.activites).toEqual([]);
+    expect(lues.boites[0]).not.toHaveProperty("sert");
+    // Sans messagerie, rien.
+    const vide = await prisma.account.create({
+      data: {
+        email: "construction-attente-vide@relvo.test",
+        firstName: "Vincent",
+        lastName: "Morin",
+      },
+    });
+    expect(await messageriesDuCompte(tenantDb(vide.id))).toEqual({
+      boites: [],
+      whatsapp: null,
+    });
   });
 
   it("chaque activité dit ses boîtes, WhatsApp et ses dossiers, dans l'ordre", async () => {

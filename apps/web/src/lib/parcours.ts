@@ -47,7 +47,10 @@ export const AU_PASSAGE = "passage";
 /** Ce qu'on sait du compte pour décider de ses parcours. */
 export type CompteAuxParcours = {
   creeLe: Date;
-  /** Quand il est passé aux activités (`passageDuCompte`) ; rien s'il est né avec elles. */
+  /**
+   * Le passage aux activités QUI S'ANNONCE à ce compte (`passageAAnnoncer`) ;
+   * rien s'il est né avec elles, ou s'il n'était jamais entré avant.
+   */
   passeLe?: Date | null;
 };
 
@@ -155,6 +158,28 @@ export const PARCOURS: readonly Parcours[] = [
 /** La page Paramètres › Parcours. */
 export const LES_PARCOURS = "/parcours";
 
+/**
+ * LE PASSAGE QUI S'ANNONCE, ou null. « Ce qui change » ne parle qu'à qui
+ * CONNAISSAIT RELVO AVANT son passage aux activités : il en avait vu la
+ * présentation — le premier parcours de la chaîne. Un compte ouvert qui
+ * n'était jamais entré passe comme les autres, mais il découvre Relvo : il n'a
+ * rien à apprendre de ce qui a changé, ni ce jour-là ni ensuite.
+ */
+export function passageAAnnoncer(
+  passeLe: Date | null | undefined,
+  etats: readonly EtatDeParcours[],
+  registre: readonly Parcours[] = PARCOURS,
+): Date | null {
+  if (!passeLe) return null;
+  const premier = registre.find((p) => !p.depuis);
+  const vu = etats.find((e) => e.cle === premier?.cle);
+  const dates = [vu?.proposeLe, vu?.faitLe].flatMap((d) =>
+    d ? [d.getTime()] : [],
+  );
+  if (dates.length === 0) return null;
+  return Math.min(...dates) <= passeLe.getTime() ? passeLe : null;
+}
+
 /** Un parcours par sa clé, ou null. */
 export function parcoursDe(
   cle: string,
@@ -226,7 +251,8 @@ const faits = (etats: readonly EtatDeParcours[]) =>
  *
  * • pour un compte qui vient de passer aux activités, ce que le passage a
  *   changé — avant tout le reste : il connaît Relvo, c'est sa nouvelle forme
- *   qu'il découvre ;
+ *   qu'il découvre (un compte qui n'était jamais entré n'a pas de passage à
+ *   s'entendre annoncer — `passageAAnnoncer`) ;
  * • le premier de la chaîne, à la première connexion ;
  * • puis chaque mise à jour, dans l'ordre, pour un compte qui existait le jour
  *   où elle est annoncée.

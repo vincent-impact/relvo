@@ -3,7 +3,9 @@ import { Prisma } from "../generated/prisma/client";
 import type { TenantDb, Tx } from "../tenant";
 import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
+import { createFolderInActivity } from "./activity-folders";
 import { ensureAffected, slugify } from "./helpers";
+import { passageAttendu } from "./passage-attendu";
 import { updateSubject } from "./subjects";
 
 // Domaine Folders (M3.4, M23). Invariants : un dossier a un PÈRE — « Général »
@@ -655,7 +657,11 @@ export async function deleteFolder(db: TenantDb, id: string) {
 /** Deux sujets au moins pour qu'une proposition vaille une question. */
 export const PROPOSITION_MIN_AFFAIRES = 2;
 
-/** L'étape d'origine d'une question de domaine proposé : le préfixe, puis le slug. */
+/**
+ * L'étape d'origine d'une question de dossier proposé : le préfixe, puis le
+ * slug — et, entre les deux, l'activité quand la proposition est celle d'une
+ * activité (`etapeDeProposition`).
+ */
 export const ETAPE_DOMAINE_PROPOSE = "domaine-propose";
 
 export type FolderProposal = {
@@ -664,94 +670,204 @@ export type FolderProposal = {
   slug: string;
   count: number;
   subjectIds: string[];
+  /** L'activité de ces sujets ; null dans l'ancien arbre. */
+  activityId: string | null;
+  /** Son nom, pour la dire dans la question. */
+  activite: string | null;
 };
 
-/**
- * Les propositions de domaine que plusieurs sujets partagent — sujets
- * ouvertes ou validées, sans domaine —, groupées par slug (la casse et les
- * accents ne séparent pas deux propositions), les plus portées d'abord. Une
- * proposition déjà tranchée — question répondue ou écartée — n'est jamais
- * reproposée.
- */
-export async function listFolderProposals(
-  db: TenantDb,
-): Promise<FolderProposal[]> {
-  const [rows, tranchees] = await Promise.all([
-    db.subject.findMany({
-      where: {
-        folderId: null,
-        proposedFolder: { not: null },
-        status: { in: ["open", "validated"] },
-      },
-      select: { id: true, proposedFolder: true },
-      orderBy: { createdAt: "asc" },
-    }),
-    db.relvoQuestion.findMany({
-      where: {
-        originStep: { startsWith: `${ETAPE_DOMAINE_PROPOSE}/` },
-        status: { not: "open" },
-      },
-      select: { originStep: true },
-    }),
-  ]);
-  const exclus = new Set(
-    tranchees.map((t) => t.originStep!.slice(ETAPE_DOMAINE_PROPOSE.length + 1)),
-  );
-  const groupes = new Map<
-    string,
-    { graphies: Map<string, number>; subjectIds: string[] }
-  >();
-  for (const r of rows) {
-    const nom = r.proposedFolder!.trim();
-    const slug = slugify(nom);
-    if (!slug || exclus.has(slug)) continue;
-    const g = groupes.get(slug) ?? {
-      graphies: new Map<string, number>(),
-      subjectIds: [] as string[],
-    };
-    g.graphies.set(nom, (g.graphies.get(nom) ?? 0) + 1);
-    g.subjectIds.push(r.id);
-    groupes.set(slug, g);
-  }
-  return [...groupes.entries()]
-    .filter(([, g]) => g.subjectIds.length >= PROPOSITION_MIN_AFFAIRES)
-    .map(([slug, g]) => ({
-      slug,
-      name: [...g.graphies.entries()].sort((a, b) => b[1] - a[1])[0]![0],
-      count: g.subjectIds.length,
-      subjectIds: g.subjectIds,
-    }))
-    .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug));
+/** L'étape d'une proposition : `domaine-propose/<slug>`, ou `domaine-propose/<activité>/<slug>`. */
+export function etapeDeProposition(p: {
+  slug: string;
+  activityId: string | null;
+}): string {
+  return p.activityId
+    ? `${ETAPE_DOMAINE_PROPOSE}/${p.activityId}/${p.slug}`
+    : `${ETAPE_DOMAINE_PROPOSE}/${p.slug}`;
 }
 
-/**
- * CRÉE le domaine d'une proposition — ou reprend celui qui porte déjà ce
- * slug — et y range tous les sujets sans domaine qui partagent la
- * proposition, par `updateSubject` (la fonction de la fiche), journalisé.
- */
-export async function createFolderFromProposal(
-  db: TenantDb,
-  input: { name: string },
-  origine?: Origine,
-): Promise<{ folderId: string; name: string; reclassees: number }> {
-  const name = input.name.trim();
-  const slug = slugify(name);
-  if (!slug) throw new DomainError("VALIDATION", "Nom de domaine invalide.");
-  const existant = await db.folder.findFirst({ where: { slug } });
-  const folder = existant ?? (await createFolder(db, { name }));
-  const sujets = await db.subject.findMany({
+/** Ce qu'une étape dit de sa proposition, ou null si ce n'en est pas une. */
+export function propositionDeLEtape(
+  step: string | null | undefined,
+): { slug: string; activityId: string | null } | null {
+  if (!step?.startsWith(`${ETAPE_DOMAINE_PROPOSE}/`)) return null;
+  const reste = step.slice(ETAPE_DOMAINE_PROPOSE.length + 1);
+  const coupe = reste.indexOf("/");
+  return coupe < 0
+    ? { slug: reste, activityId: null }
+    : { slug: reste.slice(coupe + 1), activityId: reste.slice(0, coupe) };
+}
+
+/** Les sujets qui portent une proposition de dossier et n'en ont pas. */
+function sujetsAProposer(db: TenantDb) {
+  return db.subject.findMany({
     where: {
       folderId: null,
       proposedFolder: { not: null },
       status: { in: ["open", "validated"] },
     },
-    select: { id: true, proposedFolder: true },
+    select: {
+      id: true,
+      proposedFolder: true,
+      activityId: true,
+      activity: { select: { name: true } },
+    },
+    orderBy: { createdAt: "asc" },
   });
-  let reclassees = 0;
-  for (const a of sujets) {
-    if (slugify(a.proposedFolder!.trim()) !== slug) continue;
-    await updateSubject(db, a.id, { folderId: folder.id }, origine);
-    reclassees += 1;
+}
+
+/**
+ * Les propositions de dossier que plusieurs sujets partagent — sujets en
+ * cours, sans dossier —, groupées par slug (la casse et les accents ne
+ * séparent pas deux propositions), les plus portées d'abord. UN DOSSIER
+ * APPARTIENT À UNE ACTIVITÉ : une proposition est celle des sujets d'une même
+ * activité, et un sujet sans activité n'en porte pas. Dans l'ancien arbre —
+ * le compte attend son passage (`passageAttendu`) — elle est celle du compte.
+ *
+ * Une proposition déjà tranchée — question répondue ou écartée — n'est jamais
+ * reproposée ; et ce qui a été demandé dans l'ancien arbre vaut pour tout le
+ * compte une fois passé : sa question, encore ouverte, se répond toujours.
+ */
+export async function listFolderProposals(
+  db: TenantDb,
+): Promise<FolderProposal[]> {
+  const [rows, questions, ancienArbre] = await Promise.all([
+    sujetsAProposer(db),
+    db.relvoQuestion.findMany({
+      where: { originStep: { startsWith: `${ETAPE_DOMAINE_PROPOSE}/` } },
+      select: { originStep: true, status: true },
+    }),
+    passageAttendu(db),
+  ]);
+  /** Les slugs demandés dans l'ancien arbre, et s'ils sont tranchés. */
+  const duCompte = new Map<string, boolean>();
+  /** Les propositions d'une activité déjà tranchées. */
+  const tranchees = new Set<string>();
+  for (const q of questions) {
+    const p = propositionDeLEtape(q.originStep);
+    if (!p) continue;
+    const tranchee = q.status !== "open";
+    if (!p.activityId) {
+      duCompte.set(p.slug, (duCompte.get(p.slug) ?? false) || tranchee);
+    } else if (tranchee) tranchees.add(`${p.activityId}/${p.slug}`);
   }
-  return { folderId: folder.id, name: folder.name, reclassees };
+  const groupes = new Map<
+    string,
+    {
+      slug: string;
+      activityId: string | null;
+      activite: string | null;
+      graphies: Map<string, number>;
+      subjectIds: string[];
+    }
+  >();
+  for (const r of rows) {
+    const nom = r.proposedFolder!.trim();
+    const slug = slugify(nom);
+    if (!slug) continue;
+    const activityId = ancienArbre ? null : r.activityId;
+    if (ancienArbre) {
+      if (duCompte.get(slug)) continue;
+    } else if (
+      !activityId ||
+      duCompte.has(slug) ||
+      tranchees.has(`${activityId}/${slug}`)
+    ) {
+      continue;
+    }
+    const cle = `${activityId ?? ""}/${slug}`;
+    const g = groupes.get(cle) ?? {
+      slug,
+      activityId,
+      activite: activityId ? (r.activity?.name ?? null) : null,
+      graphies: new Map<string, number>(),
+      subjectIds: [] as string[],
+    };
+    g.graphies.set(nom, (g.graphies.get(nom) ?? 0) + 1);
+    g.subjectIds.push(r.id);
+    groupes.set(cle, g);
+  }
+  return [...groupes.values()]
+    .filter((g) => g.subjectIds.length >= PROPOSITION_MIN_AFFAIRES)
+    .map((g) => ({
+      name: [...g.graphies.entries()].sort((a, b) => b[1] - a[1])[0]![0],
+      slug: g.slug,
+      count: g.subjectIds.length,
+      subjectIds: g.subjectIds,
+      activityId: g.activityId,
+      activite: g.activite,
+    }))
+    .sort(
+      (a, b) =>
+        b.count - a.count ||
+        a.slug.localeCompare(b.slug) ||
+        (a.activityId ?? "").localeCompare(b.activityId ?? ""),
+    );
+}
+
+/** Un dossier d'activité ne porte pas un nom plus long. */
+const NOM_DE_DOSSIER_MAX = 80;
+
+/**
+ * CRÉE le dossier d'une proposition — ou reprend celui qui porte déjà ce
+ * slug — et y range les sujets sans dossier qui partagent la proposition, par
+ * `updateSubject` (la fonction de la fiche), journalisé.
+ *
+ * Le dossier naît DANS L'ACTIVITÉ DE SES SUJETS : celle que la question
+ * nomme ; et pour une question posée dans l'ancien arbre à un compte passé
+ * depuis, dans chaque activité dont un sujet porte la proposition. Seul un
+ * compte qui attend son passage le reçoit encore dans l'ancien arbre.
+ */
+export async function createFolderFromProposal(
+  db: TenantDb,
+  input: { name: string; activityId?: string | null },
+  origine?: Origine,
+): Promise<{ folderId: string | null; name: string; reclassees: number }> {
+  const name = input.name.trim();
+  const slug = slugify(name);
+  if (!slug) throw new DomainError("VALIDATION", "Nom de dossier invalide.");
+  const sujets = (await sujetsAProposer(db)).filter(
+    (s) => slugify(s.proposedFolder!.trim()) === slug,
+  );
+
+  if (await passageAttendu(db)) {
+    const existant = await db.folder.findFirst({
+      where: { slug, activityId: null },
+    });
+    const folder = existant ?? (await createFolder(db, { name }));
+    for (const s of sujets) {
+      await updateSubject(db, s.id, { folderId: folder.id }, origine);
+    }
+    return {
+      folderId: folder.id,
+      name: folder.name,
+      reclassees: sujets.length,
+    };
+  }
+
+  const activites = input.activityId
+    ? [input.activityId]
+    : [...new Set(sujets.flatMap((s) => (s.activityId ? [s.activityId] : [])))];
+  let premier: { id: string; name: string } | null = null;
+  let reclassees = 0;
+  for (const activityId of activites) {
+    const folder =
+      (await db.folder.findFirst({ where: { slug, activityId } })) ??
+      (await createFolderInActivity(
+        db,
+        { name: name.slice(0, NOM_DE_DOSSIER_MAX), activityId },
+        origine,
+      ));
+    premier ??= folder;
+    for (const s of sujets) {
+      if (s.activityId !== activityId) continue;
+      await updateSubject(db, s.id, { folderId: folder.id }, origine);
+      reclassees += 1;
+    }
+  }
+  return {
+    folderId: premier?.id ?? null,
+    name: premier?.name ?? name,
+    reclassees,
+  };
 }

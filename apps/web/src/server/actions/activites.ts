@@ -57,12 +57,17 @@ export async function servirLesActivitesAction(
 /**
  * RECONNECTE UNE BOÎTE depuis la fiche d'une activité (M45.5) : la même boîte,
  * chez son fournisseur — rien n'est supprimé —, et le retour ramène à la fiche.
+ * Sans activité — le compte attend les siennes (M37) —, il ramène à la page
+ * Activités, d'où l'on est parti.
  */
 export async function reconnecterUneBoiteAction(
   channelId: string,
-  activityId: string,
+  activityId: string | null,
 ): Promise<ActionResult<{ url: string }>> {
-  return reconnectChannelAction(channelId, retourVersLActivite(activityId));
+  return reconnectChannelAction(
+    channelId,
+    activityId ? retourVersLActivite(activityId) : "activites",
+  );
 }
 
 /**
