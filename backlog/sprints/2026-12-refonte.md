@@ -1569,3 +1569,6 @@ Le dessin est validé par le dirigeant, pour les seules boîtes qu'il propose, e
 
 Sur la décision du dirigeant. « Ne plus me le demander » est retiré de cette question, et le domaine refuse de l'écarter : elle reste ouverte, avec la pastille du bouton de Relvo, tant que la boîte n'est pas reliée. « Plus tard » reste.
 
+### 2026-12-22 — un compte qui attend son passage, vérifié à l'écran
+
+À la demande du dirigeant, avant la mise en production : en local, sur un compte d'avant (la marque posée, aucune activité, l'ancien arbre), un e-mail entré par le webhook de l'agrégateur est lu par Relvo — un sujet s'ouvre, rangé dans son dossier d'avant, avec sa tâche datée ; l'accueil, les Sujets, la fiche du sujet et la conversation le montrent ; Relvo répond à une lecture et crée une tâche. Deux défauts trouvés, corrigés. Quand on lui demande de créer une activité, Relvo recevait le refus dans la phrase écrite pour l'écran et annonçait tout de même un parcours qu'aucune carte ne montrait : le refus lui est dit pour lui, et il répond que les activités arrivent. Une réponse de Relvo s'enregistrait sans identifiant, et un échange repris confondait ses tours : le serveur la nomme (`PITFALLS.md` #91). Non vérifié : la même chose en production, et sur WhatsApp.

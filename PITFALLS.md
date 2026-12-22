@@ -1065,3 +1065,19 @@ opacité sous 1, un masque ou un autre `backdrop-filter`.
 parent qui l'enveloppe** (le dock : `layout/bottom-tab-bar.tsx`). Un écran entier peut porter
 un calque — il peint son propre fond, et ses cartes en verre floutent ce fond-là. Un verre se
 juge **avec du contenu derrière** : sur un fond uni, le défaut ne se voit pas.
+
+### #91 — Une réponse de Relvo enregistrée sans identifiant : deux tours que l'écran confond
+
+**Symptôme** : un échange relu, puis repris, fait dire à React « two children with the same
+key » — et un tour de Relvo peut s'afficher deux fois, ou pas du tout. Tant que l'échange vit
+sur l'écran où il est né, rien ne se voit.
+
+**Cause** : le flux de la réponse reçoit `originalMessages` pour que le tour fini revienne
+entier à l'enregistrement, mais **le message de la réponse n'a d'identifiant que si le serveur
+lui en donne un** (`generateMessageId`). Sans lui, il s'enregistre avec un identifiant **vide**
+— le navigateur, lui, s'en était forgé un, et ne le dit à personne. Au second tour de Relvo,
+l'échange gardé porte deux messages au même identifiant.
+
+**Règle** : **un flux qui enregistre ce qu'il rend nomme sa réponse côté serveur**
+(`server/ia/echange/tour.ts`). Un échange se vérifie **relu** — fermé, rouvert, continué —,
+avec au moins deux tours de Relvo : sur l'écran où il est né, le défaut ne se voit pas.

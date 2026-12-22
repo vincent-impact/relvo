@@ -1,6 +1,10 @@
 import "server-only";
 import { after } from "next/server";
-import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
+import {
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  generateId,
+} from "ai";
 import {
   isAssistantEnabled,
   logAiFailure,
@@ -140,6 +144,10 @@ export async function repondreAuTour(entree: EntreeTour): Promise<Response> {
 
   return appel.flux.toUIMessageStreamResponse<RelvoUIMessage>({
     originalMessages: messages,
+    // La réponse reçoit son identifiant ICI : sans lui, le tour s'enregistre
+    // avec un identifiant vide, et un échange relu a deux tours de Relvo que
+    // l'écran ne distingue plus.
+    generateMessageId: generateId,
     sendReasoning: false,
     // Le tour fini s'ENREGISTRE (M43.3) : l'échange se retrouve d'un appareil
     // à l'autre, avec ce qui en est sorti. Avant que le flux se ferme : quand

@@ -439,6 +439,13 @@ function ditPartout(domaine: string | null): boolean {
   return q === "partout" || q === "général" || q === "general";
 }
 
+/**
+ * Ce que Relvo lit quand on lui demande un parcours qu'un compte en attente de
+ * son passage aux activités n'a pas (M37) : la phrase du domaine est écrite
+ * pour un écran — ici il faut lui dire qu'il n'y a RIEN à annoncer.
+ */
+const PAS_DE_PARCOURS_AVANT_LE_PASSAGE = `Refusé : aucun parcours ne se propose et aucune carte ne s'affiche. Ce compte ne crée pas encore d'activité — ses activités arrivent toutes faites, avec ses sujets rangés dedans ; il pourra en ajouter ensuite. Dis-le au dirigeant en une phrase, sans annoncer de parcours. Ce qui s'écrit pour lui à l'écran : « ${PASSAGE_ATTENDU} »`;
+
 function introuvable(message: string): SortieOutil {
   return { type: "introuvable", message };
 }
@@ -1448,12 +1455,11 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
           const ligne = lignes.find((l) => l.parcours.cle === parcours);
           if (!ligne) {
             // « Créer une activité » ne se propose pas à un compte qui attend
-            // son passage (M37) : Relvo dit pourquoi.
-            return introuvable(
-              (await passageAttendu(db))
-                ? PASSAGE_ATTENDU
-                : "Ce parcours n'existe pas.",
-            );
+            // son passage (M37) : Relvo dit pourquoi — un refus, dit pour lui,
+            // sans quoi il annonce un parcours qu'aucune carte ne montre.
+            return (await passageAttendu(db))
+              ? { type: "erreur", message: PAS_DE_PARCOURS_AVANT_LE_PASSAGE }
+              : introuvable("Ce parcours n'existe pas.");
           }
           return {
             type: "parcours-propose",
