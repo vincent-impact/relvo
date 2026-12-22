@@ -396,15 +396,22 @@ describe("migrerLeCompte", () => {
 });
 
 describe("comptesAPasser", () => {
-  it("relève les comptes qui ont encore leur arbre, et eux seuls", async () => {
+  it("relève les comptes qui attendent leur passage, et eux seuls", async () => {
     const reste = await decor("passage-c1@relvo.test");
     const passe = await decor("passage-c2@relvo.test");
+    // Né avec les activités : il a son « Général », et rien à déménager.
+    const neuf = await decor("passage-c3@relvo.test");
+    await prisma.account.updateMany({
+      where: { id: { in: [reste.account.id, passe.account.id] } },
+      data: { passagePending: true },
+    });
     await migrerLeCompte(passe.db);
 
     const releve = await comptesAPasser();
 
     expect(releve.map((c) => c.email)).toContain("passage-c1@relvo.test");
     expect(releve.map((c) => c.email)).not.toContain("passage-c2@relvo.test");
+    expect(releve.map((c) => c.id)).not.toContain(neuf.account.id);
     expect(releve.find((c) => c.id === reste.account.id)).toEqual({
       id: reste.account.id,
       email: "passage-c1@relvo.test",

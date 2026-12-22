@@ -803,6 +803,10 @@ un dossier de l'arbre d'un dossier d'activité ; quand la base ne l'a pas, tout 
 l'arbre. C'est la base qui le dit, jamais celui qui lance la commande (`BaseLue`,
 `baseDAvantLesActivites`). Le passage, lui, écrit : il ne se fait que sur une base qui les a.
 
+**Tous les comptes d'avant passent, sans exception** — un compte vide comme un compte chargé.
+Un compte né avec les activités n'a rien à déménager : il ne passe pas, et ne figure pas au
+relevé de ce qui reste à passer.
+
 **En attendant son passage, un compte ne crée pas d'activité.** Un compte qui aurait des
 activités à lui et encore son ancien arbre ne peut plus être passé : sa carte nomme des
 activités qui n'existent pas, et la règle refuse de deviner laquelle des siennes hérite de quoi.

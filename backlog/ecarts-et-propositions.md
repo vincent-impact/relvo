@@ -3094,9 +3094,15 @@ par la pastille de Paramètres. S'il le faisait, rien ne cassait à l'écran, ma
   Activités.
 - **La page Activités dit « Vos activités arrivent »** — Relvo range ses sujets dans ses
   activités, d'ici là rien ne change — sans geste.
-- **Un compte vide ne la reçoit pas** : il n'a rien à passer.
+- **Tous les comptes d'avant la reçoivent, sans exception** — précisé par le dirigeant le même
+  jour (« tous les comptes doivent passer par cette phase de déménagement, sans aucune
+  exception, dossier Général ou pas ») : un compte vide attend et passe comme les autres. La
+  première version épargnait les comptes vides ; elle n'a pas été poussée.
+- **Le relevé des comptes à passer lit la marque** : il retenait tout compte qui a un dossier
+  « Général », donc aussi chaque compte né après — qui n'a rien à déménager, et qui y serait
+  resté à vie.
 
-Épique : M37 (M37.5 ; la colonne part avec M37.10).
+Épique : M37 (M37.5, M37.6 ; la colonne part avec M37.10).
 
 ### La carte d'un compte se construit par jugement, pas par la règle
 

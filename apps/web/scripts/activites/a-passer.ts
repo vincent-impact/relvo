@@ -1,5 +1,6 @@
-// LES COMPTES QUI RESTENT À PASSER AUX ACTIVITÉS (M37.6) — un relevé : ceux
-// qui ont encore l'arbre de leurs dossiers, du plus chargé au moins chargé.
+// LES COMPTES QUI RESTENT À PASSER AUX ACTIVITÉS (M37.6) — un relevé : tous
+// ceux d'avant les activités qui ne sont pas encore passés, sans exception, du
+// plus chargé au moins chargé. Un compte né avec les activités n'y figure pas.
 // Il ne migre personne : un compte se passe par `activites:migrer`, après sa
 // simulation. Le cron du matin compte les mêmes.
 //

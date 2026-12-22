@@ -89,6 +89,24 @@ describe("un compte qui attend son passage", () => {
     expect(autre.name).toBe("Coaching");
   });
 
+  it("passe aussi quand il est vide : sans exception", async () => {
+    const c = await compte("vide-attend@relvo.test", { attend: true });
+
+    await migrerLeCompte(c.db);
+
+    expect(await marque(c.account.id)).toBe(false);
+    const activites = await prisma.activity.findMany({
+      where: { accountId: c.account.id },
+    });
+    // Sans carte, la règle lui donne une activité par défaut ; sa carte la nomme.
+    expect(activites.map((a) => a.name)).toEqual(["Mon activité"]);
+    expect(
+      await prisma.folder.count({
+        where: { accountId: c.account.id, activityId: null },
+      }),
+    ).toBe(0);
+  });
+
   it("le passage d'un autre compte ne lève pas son attente", async () => {
     const c = await compte("reste@relvo.test", { attend: true });
     await createSubject(c.db, { title: "Bail du nouveau local" });
@@ -128,7 +146,7 @@ describe("la marque, telle que la migration la pose", () => {
   );
   const poser = sql.slice(sql.indexOf('UPDATE "accounts"'));
 
-  it("marque ce qui porte de la matière d'avant, et rien d'autre", async () => {
+  it("marque tous les comptes d'avant, sans exception — un compte vide aussi", async () => {
     const sujets = await compte("sujets@relvo.test");
     await createSubject(sujets.db, { title: "Bail du nouveau local" });
     const taches = await compte("taches@relvo.test");
@@ -149,7 +167,7 @@ describe("la marque, telle que la migration la pose", () => {
     expect(await marque(sujets.account.id)).toBe(true);
     expect(await marque(taches.account.id)).toBe(true);
     expect(await marque(dossiers.account.id)).toBe(true);
-    expect(await marque(vide.account.id)).toBe(false);
+    expect(await marque(vide.account.id)).toBe(true);
     expect(await marque(passe.account.id)).toBe(false);
     expect(await marque(sansArbre.id)).toBe(false);
   });

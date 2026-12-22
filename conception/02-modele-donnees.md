@@ -79,8 +79,9 @@ Journalisée.
 
 Il porte une **marque « attend son passage »** : vraie pour un compte construit dans l'arbre
 des dossiers qui n'est pas encore passé aux activités (cf. `04`, « Le passage d'un compte aux
-activités »). Elle se pose une fois, quand les activités arrivent en base, sur les comptes qui
-portent des sujets, des tâches ou des dossiers à eux ; **seul le passage la lève**. Tant
+activités »). Elle se pose une fois, quand les activités arrivent en base, sur **tous** les comptes
+qui existent alors, vides ou non ; **seul le passage la lève**. C'est elle qui dit les comptes
+qui restent à passer. Tant
 qu'elle tient, le compte ne crée pas d'activité lui-même. Un compte né avec les activités ne la
 porte jamais, et elle part avec l'ancien arbre.
 

@@ -79,8 +79,10 @@ le passage est une méthode du domaine, journalisée.
   fait son passage était refusé. Une colonne de plus sur le compte (`passage_pending`), posée
   par sa migration sur les comptes d'avant qui portent de la matière, levée par
   `migrerLeCompte` ; le domaine refuse la création, le parcours ne se propose ni ne s'ouvre,
-  la page Activités dit « Vos activités arrivent ». **La colonne part avec M37.10.** Un compte
-  vide ne la reçoit pas : il n'a rien à passer, et commence comme un compte neuf.
+  la page Activités dit « Vos activités arrivent ». **La colonne part avec M37.10.** **Tous
+  les comptes d'avant la reçoivent, vides compris** (précisé le même jour), et **le relevé de
+  M37.6 la lit** : un compte né avec les activités, qui a lui aussi son « Général », n'y
+  figure plus. Un compte vide passé sans carte reçoit l'activité par défaut de la règle.
 - **La première carte a été refusée, et la méthode avec elle** (M37.9, 2026-12-22, `ecarts`,
   « La carte d'un compte se construit par jugement ») : elle sortait de la règle. Le dossier
   d'analyse est récrit pour le jugement — en tête ce qui nomme des entreprises (le domaine des

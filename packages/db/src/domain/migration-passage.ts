@@ -412,15 +412,23 @@ export type CompteAPasser = {
 };
 
 /**
- * Les comptes qui ont encore leur arbre de dossiers, du plus chargé au moins
- * chargé. Hors tenant : c'est une lecture d'exploitation, pour qui passe les
- * comptes un à un — elle ne migre personne.
+ * Les comptes qui ATTENDENT LEUR PASSAGE, du plus chargé au moins chargé :
+ * tous ceux d'avant les activités, sans exception, tant qu'ils ne sont pas
+ * passés — la marque du compte le dit (`passage-attendu.ts`). Un compte né
+ * avec les activités n'a rien à déménager : il n'y figure jamais, quoiqu'il
+ * ait lui aussi son dossier « Général ». Sur une base d'avant les migrations,
+ * la marque n'existe pas encore : tout compte qui a un dossier est à passer.
+ *
+ * Hors tenant : c'est une lecture d'exploitation, pour qui passe les comptes
+ * un à un — elle ne migre personne.
  */
 export async function comptesAPasser(
   base: BaseLue = {},
 ): Promise<CompteAPasser[]> {
   const comptes = await prisma.account.findMany({
-    where: { folders: { some: dossiersDeLArbre(base) } },
+    where: base.baseDAvant
+      ? { folders: { some: dossiersDeLArbre(base) } }
+      : { passagePending: true },
     orderBy: { createdAt: "asc" },
     select: {
       id: true,

@@ -1548,3 +1548,8 @@ Sur la décision du dirigeant. Le compte porte une marque (`passage_pending`), p
 ### 2026-12-22 — la première activité adopte
 
 Sur la décision du dirigeant. La première activité qu'un compte crée prend ses sujets, leurs tâches et ses tâches sans sujet, dans la transaction de sa création — par le parcours comme par Relvo dans un échange ; les suivantes n'adoptent rien. Un sujet qui était dans un dossier de l'ancien arbre en sort. La règle est écrite une fois (`adopterCeQuiEstSansActivite`) et le filet du passage la lit. Les boîtes ne sont pas adoptées : celle qui ne sert aucune activité se montre déjà sur chaque fiche. Six tests d'intégration ; les suites passent. Aucune migration.
+
+### 2026-12-22 — tous les comptes d'avant passent, sans exception
+
+Précision du dirigeant : aucun compte n'échappe au déménagement, vide ou non. La marque se pose donc sur tous les comptes qui existent à l'arrivée des activités (la migration, pas encore poussée, est récrite), et le relevé des comptes à passer la lit — il retenait tout compte qui a un « Général », donc aussi chaque compte né après la refonte, qui n'a rien à déménager. Un compte vide passé sans carte reçoit « Mon activité » : sa carte lui donnera son nom au passage. Les suites passent.
+
