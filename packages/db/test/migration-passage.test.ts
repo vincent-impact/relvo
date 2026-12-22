@@ -10,7 +10,7 @@ import {
   createSubject,
   createTask,
   dernierInstantane,
-  lireTitresDesSujets,
+  lireMatiereDeLaCarte,
   listerInstructionsPartout,
   migrerLeCompte,
   passageDuCompte,
@@ -417,26 +417,52 @@ describe("comptesAPasser", () => {
   });
 });
 
-describe("lireTitresDesSujets", () => {
-  it("rend les titres des sujets du compte, et d'eux seuls — pour l'analyse, sur demande", async () => {
+describe("lireMatiereDeLaCarte", () => {
+  it("rend de quoi parle le compte, et lui seul : ses sujets, ses tâches sans sujet, et l'enseigne de qui y écrit — jamais un nom", async () => {
     const c = await decor("passage-d1@relvo.test");
     const autre = await decor("passage-d2@relvo.test");
+    const metro = await createContact(c.db, {
+      firstName: "Nadia",
+      lastName: "Benali",
+      company: "Metro",
+      email: "nadia@gmail.com",
+    });
+    const sysco = await createContact(c.db, {
+      firstName: "Paul",
+      lastName: "Martin",
+      email: "paul.martin@sysco.test",
+    });
+    const voisin = await createContact(c.db, {
+      firstName: "Karim",
+      lastName: "Haddad",
+      email: "karim@gmail.com",
+    });
+    await prisma.subject.update({
+      where: { id: c.sujets.rh.id },
+      data: { contactIds: [sysco.id, metro.id, voisin.id] },
+    });
 
-    const titres = await lireTitresDesSujets(c.db);
+    const m = await lireMatiereDeLaCarte(c.db);
 
-    expect(titres.map((t) => t.titre).sort()).toEqual([
+    expect(m.sujets.map((t) => t.titre).sort()).toEqual([
       "Bail d'Épinay",
       "Embauche d'un commis",
       "Palette bloquée",
       "Planning de mars",
       "Séance de janvier",
     ]);
-    expect(titres.find((t) => t.id === c.sujets.rh.id)).toMatchObject({
+    // L'entreprise de la fiche, sinon le domaine ; un particulier ne dit rien.
+    expect(m.sujets.find((t) => t.id === c.sujets.rh.id)).toMatchObject({
       titre: "Planning de mars",
       etat: "open",
+      avec: ["Metro", "sysco.test"],
     });
-    expect(titres.map((t) => t.id)).not.toContain(autre.sujets.rh.id);
-    // L'instantané, lui, n'en porte aucun.
+    expect(JSON.stringify(m)).not.toMatch(/Benali|Martin|Haddad|Nadia|Karim/);
+    expect(m.sujets.map((t) => t.id)).not.toContain(autre.sujets.rh.id);
+    // Les tâches sans sujet, et elles seules.
+    expect(m.taches.map((t) => t.id)).toEqual([c.tacheSeule.id]);
+    expect(m.taches.map((t) => t.id)).not.toContain(c.tacheDuSujet.id);
+    // L'instantané, lui, ne porte aucun titre.
     const { instantane } = await simulerLeRangement(c.db);
     expect(JSON.stringify(instantane)).not.toContain("Planning de mars");
   });

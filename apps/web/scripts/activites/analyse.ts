@@ -1,37 +1,52 @@
 // LE DOSSIER D'ANALYSE D'UN COMPTE (M37.9) — ce qu'il faut lire de son
-// organisation pour proposer la carte de ce qu'elle devrait devenir en
-// activités : l'arbre de ses dossiers avec ce que chacun porte, ce que le
-// dirigeant y a écrit (descriptions, instructions), ses boîtes et où vont
-// leurs sujets, puis ce que la règle ferait sans ajustement. Avec les titres,
-// de quoi parlent ses sujets, dossier par dossier.
+// organisation pour proposer la CARTE de ce qu'elle devrait devenir : ses
+// activités, leurs dossiers, où va chaque sujet.
 //
-// Pur : de l'instantané et du relevé du domaine à un texte. Aucun message,
-// aucun nom de contact.
+// LA CARTE SE CONSTRUIT PAR JUGEMENT, pas par la règle. Une activité est une
+// entreprise : ce qui la nomme, ce sont les adresses des boîtes reliées et les
+// enseignes de ceux qui écrivent — pas le nom d'un dossier de l'ancien arbre,
+// qui n'est souvent qu'un mot de rangement. Le dossier d'analyse met donc en
+// tête ce qui nomme des entreprises, et ne donne ce que la règle ferait qu'à
+// la fin, pour mémoire.
+//
+// Pur : de l'instantané, du relevé et de la matière du domaine à un texte.
+// Aucun message, aucun nom de personne : d'un interlocuteur, son enseigne.
+//
+// ⚠️ Rien que des TYPES de `@relvo/db` ici : le client lit l'adresse de la base
+// à l'import, et la commande la pose avant. Ce qui vient du domaine entre en
+// argument (`domaineQuiNomme`).
 import type {
   InstantaneOrganisation,
+  MatiereDeLaCarte,
   ReleveDuRangement,
-  TitreDeSujet,
 } from "@relvo/db";
 import { lignesDuReleve } from "./releve";
 
-/** Au plus tant de titres par dossier, les plus récents. */
-export const TITRES_PAR_DOSSIER = 40;
+/** Au plus tant d'enseignes dans le relevé de celles qui reviennent. */
+export const ENSEIGNES_RELEVEES = 40;
 
 const ETAT: Record<string, string> = {
   open: "en cours",
   validated: "validé",
   closed: "fermé",
+  done: "faite",
 };
+
+/** Ce qui suit un titre : la boîte, les enseignes, l'identifiant qui le désigne dans une carte. */
+const suite = (boite: string | null, avec: readonly string[], id: string) =>
+  `${boite ? ` — ${boite}` : ""}${avec.length ? ` — avec : ${avec.join(", ")}` : ""} — #${id}`;
 
 export function dossierDAnalyse(args: {
   email: string;
   secteurs: readonly string[];
   instantane: InstantaneOrganisation;
   releve: ReleveDuRangement;
-  /** Nul : l'analyse se fait sans les titres. */
-  titres: readonly TitreDeSujet[] | null;
+  /** Nul : l'analyse se fait sans les titres — et sans carte possible. */
+  matiere: MatiereDeLaCarte | null;
+  /** Le domaine d'une adresse quand il nomme une organisation — du domaine. */
+  domaineQuiNomme: (adresse: string | null) => string | null;
 }): string {
-  const { instantane: i, titres } = args;
+  const { instantane: i, matiere, domaineQuiNomme } = args;
   const parId = new Map(i.dossiers.map((d) => [d.id, d]));
   const general = i.dossiers.find((d) => d.parDefaut) ?? null;
   const enfants = (id: string | null) =>
@@ -61,9 +76,44 @@ export function dossierDAnalyse(args: {
     `Secteurs déclarés : ${args.secteurs.length ? args.secteurs.join(", ") : "aucun"}`,
     `${i.sujets.length} sujet(s) dont ${enCours(i.sujets)} en cours · ${i.dossiers.filter((d) => !d.parDefaut).length} dossier(s) · ${i.boites.length} boîte(s) · ${i.contacts.length} contact(s) · ${i.taches.length} tâche(s) sans sujet`,
     "",
-    "## L'arbre des dossiers",
+    "## Ce qui nomme des entreprises",
+    "",
+    "Une activité est une entreprise. Les adresses des boîtes reliées :",
     "",
   ];
+  for (const b of i.boites) {
+    const domaine = b.type === "email" ? domaineQuiNomme(b.identifiant) : null;
+    lignes.push(
+      `- ${b.identifiant} (${b.type})${domaine ? ` → ${domaine}` : ""}`,
+    );
+  }
+  if (!i.boites.length) lignes.push("Aucune boîte.");
+  if (matiere) {
+    const parEnseigne = new Map<string, number>();
+    for (const s of matiere.sujets) {
+      for (const e of s.avec) parEnseigne.set(e, (parEnseigne.get(e) ?? 0) + 1);
+    }
+    const classees = [...parEnseigne.entries()].sort(
+      (x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "fr"),
+    );
+    lignes.push("", "Ceux qui écrivent, par nombre de sujets :", "");
+    lignes.push(
+      classees.length
+        ? classees
+            .slice(0, ENSEIGNES_RELEVEES)
+            .map(([e, n]) => `${e} ${n}`)
+            .join(" · ") +
+            (classees.length > ENSEIGNES_RELEVEES
+              ? ` · … et ${classees.length - ENSEIGNES_RELEVEES} autre(s)`
+              : "")
+        : "Aucune enseigne connue.",
+    );
+  }
+  lignes.push(
+    "",
+    "## L'arbre des dossiers — une habitude de rangement, pas une carte",
+    "",
+  );
 
   const ligneDuDossier = (id: string, niveau: number) => {
     const d = parId.get(id)!;
@@ -144,17 +194,16 @@ export function dossierDAnalyse(args: {
   }
   if (!i.boites.length) lignes.push("Aucune boîte.");
 
-  lignes.push(
-    "",
-    "## Ce que la règle ferait sans ajustement",
-    "",
-    ...lignesDuReleve(args.releve),
-  );
-
-  if (titres) {
-    const titreDe = new Map(titres.map((t) => [t.id, t]));
+  if (matiere) {
+    const lu = new Map(matiere.sujets.map((t) => [t.id, t]));
     const boiteDe = new Map(i.boites.map((b) => [b.id, b.identifiant]));
-    lignes.push("", "## De quoi parlent les sujets", "");
+    lignes.push(
+      "",
+      "## De quoi parlent les sujets",
+      "",
+      "Tous, du plus récent au plus ancien : une carte dit où va chacun.",
+      "",
+    );
     const groupes: [string, InstantaneOrganisation["sujets"]][] = [
       ...i.dossiers
         .filter((d) => !d.parDefaut)
@@ -167,23 +216,36 @@ export function dossierDAnalyse(args: {
     ];
     for (const [nom, siens] of groupes) {
       if (!siens.length) continue;
-      const dates = siens
-        .map((s) => ({ s, t: titreDe.get(s.id) }))
-        .filter((x): x is { s: typeof x.s; t: TitreDeSujet } => !!x.t)
-        .sort((a, b) => b.t.creeLe.getTime() - a.t.creeLe.getTime());
       lignes.push(`### ${nom} (${siens.length})`, "");
-      for (const { s, t } of dates.slice(0, TITRES_PAR_DOSSIER)) {
+      const dates = siens
+        .flatMap((s) => {
+          const t = lu.get(s.id);
+          return t ? [{ s, t }] : [];
+        })
+        .sort((a, b) => b.t.creeLe.getTime() - a.t.creeLe.getTime());
+      for (const { s, t } of dates) {
         lignes.push(
-          `- [${ETAT[t.etat] ?? t.etat}] ${t.titre}${s.boite ? ` — ${boiteDe.get(s.boite) ?? "boîte inconnue"}` : ""}`,
-        );
-      }
-      if (dates.length > TITRES_PAR_DOSSIER) {
-        lignes.push(
-          `- … et ${dates.length - TITRES_PAR_DOSSIER} autre(s), plus ancien(s).`,
+          `- [${ETAT[t.etat] ?? t.etat}] ${t.titre}${suite(s.boite ? (boiteDe.get(s.boite) ?? "boîte inconnue") : null, t.avec, t.id)}`,
         );
       }
       lignes.push("");
     }
+    lignes.push(`## Les tâches sans sujet (${matiere.taches.length})`, "");
+    for (const t of matiere.taches) {
+      lignes.push(
+        `- [${ETAT[t.etat] ?? t.etat}] ${t.titre}${suite(t.boite ? (boiteDe.get(t.boite) ?? "boîte inconnue") : null, t.avec, t.id)}`,
+      );
+    }
+    if (!matiere.taches.length) lignes.push("Aucune.");
   }
+
+  lignes.push(
+    "",
+    "## Pour mémoire — ce que la règle ferait seule",
+    "",
+    "Elle reprend l'ancien arbre tel quel : ce n'est pas une carte.",
+    "",
+    ...lignesDuReleve(args.releve),
+  );
   return `${lignes.join("\n").trimEnd()}\n`;
 }

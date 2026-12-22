@@ -1,17 +1,21 @@
 // SORT LE DOSSIER D'ANALYSE D'UN COMPTE (M37.9) — la matière d'où se propose
-// la CARTE de son organisation en activités, avant tout passage : l'arbre de
-// ses dossiers et ce que chacun porte, ce que le dirigeant y a écrit, ses
-// boîtes et où vont leurs sujets, ce que la règle ferait sans ajustement.
+// la CARTE de son organisation en activités, avant tout passage : ce qui nomme
+// des entreprises (les adresses de ses boîtes, les enseignes de ceux qui lui
+// écrivent), l'arbre de ses dossiers et ce que chacun porte, ce que le
+// dirigeant y a écrit, de quoi parle chaque sujet.
 // N'écrit rien en base. Le dossier s'écrit dans un fichier HORS du dépôt et
 // ne s'imprime pas : il porte ce que le dirigeant a écrit pour Relvo.
 //
-// La suite : la carte est proposée à partir de lui, le dirigeant la valide,
-// elle devient le fichier d'ajustements de `activites:simuler`, puis de
-// `activites:migrer`.
+// LA CARTE SE CONSTRUIT PAR JUGEMENT, en le lisant — pas par la règle, qui ne
+// fait que reprendre l'ancien arbre. Le dirigeant la valide, puis elle se
+// simule (`activites:simuler`) et s'applique (`activites:migrer`).
 //
 // Usage : pnpm --filter web activites:analyser <e-mail> --sortie <fichier.md> [--titres] [--production]
-//   --titres       ajoute de quoi parlent les sujets, dossier par dossier :
-//                  leurs titres, qui viennent du courrier du dirigeant
+//   --titres       ajoute de quoi parle le compte : le titre de ses sujets et
+//                  de ses tâches sans sujet, qui viennent de son courrier, et
+//                  l'enseigne de ceux qui y écrivent (leur entreprise ou le
+//                  domaine de leur adresse, jamais leur nom). Sans lui, aucune
+//                  carte ne se propose.
 //   --production   lit la production par le rôle en LECTURE SEULE
 //
 // Elle lit aussi une base D'AVANT les migrations des activités — la production
@@ -50,7 +54,8 @@ async function main() {
   const {
     baseDAvantLesActivites,
     compteEstAPasser,
-    lireTitresDesSujets,
+    domaineQuiNomme,
+    lireMatiereDeLaCarte,
     prisma,
     simulerLeRangement,
     tenantDb,
@@ -69,7 +74,7 @@ async function main() {
   }
 
   const { instantane, releve } = await simulerLeRangement(db, {}, base);
-  const titres = avecTitres ? await lireTitresDesSujets(db) : null;
+  const matiere = avecTitres ? await lireMatiereDeLaCarte(db) : null;
   writeFileSync(
     fichier,
     dossierDAnalyse({
@@ -77,11 +82,12 @@ async function main() {
       secteurs: compte.sectors,
       instantane,
       releve,
-      titres,
+      matiere,
+      domaineQuiNomme,
     }),
   );
   console.log(
-    `Dossier d'analyse de ${email} écrit dans ${fichier} — ${production ? "PRODUCTION en lecture seule" : "base locale"}${base.baseDAvant ? ", d'avant les migrations des activités" : ""}, ${avecTitres ? "avec" : "sans"} les titres des sujets. Rien n'est écrit en base.`,
+    `Dossier d'analyse de ${email} écrit dans ${fichier} — ${production ? "PRODUCTION en lecture seule" : "base locale"}${base.baseDAvant ? ", d'avant les migrations des activités" : ""}, ${avecTitres ? "avec" : "sans"} les titres et les enseignes. Rien n'est écrit en base.`,
   );
 }
 

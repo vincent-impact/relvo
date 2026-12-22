@@ -102,8 +102,13 @@
 > corrections se feront à la volée. On reprend par **l'analyse des comptes réels** (M37.9).
 > **Elle lit la production telle qu'elle est** (2026-12-22) : l'analyse, la simulation et le
 > relevé des comptes demandent à la base si elle a déjà les activités. La première carte — le
-> compte du dirigeant — est sortie ; celles des testeurs demandent son accord, compte par
-> compte. Les dossiers d'analyse s'écrivent hors du dépôt.
+> compte du dirigeant — est sortie, et **il l'a refusée : elle sortait de la règle**. ⚠️ **Une
+> carte se construit par jugement** (`ecarts`, 2026-12-22) : une activité est une entreprise,
+> nommée par l'adresse des boîtes et par ceux qui écrivent, jamais par un dossier de l'ancien
+> arbre ; elle propose les dossiers de chaque activité et place chaque sujet. **Reste à
+> construire : de quoi l'appliquer** — le passage ne sait ni créer un dossier ni placer un
+> sujet à la fois. Les cartes des testeurs demandent l'accord du dirigeant, compte par compte ;
+> les dossiers d'analyse s'écrivent hors du dépôt.
 > ⚠️ **Jamais vu à l'écran : un compte pas encore passé aux
 > activités** — ce sera l'état de tous les comptes entre le déploiement et leur passage.
 >
@@ -1513,3 +1518,7 @@ Le même jour, après avoir pesé ce que la préproduction demande : les testeur
 ### 2026-12-22 — l'analyse lit la production, la première carte est sortie
 
 Trois lectures préparent le passage d'un compte — l'analyse, la simulation, le relevé des comptes — et aucune ne lisait la production : elles filtraient sur une colonne que seules les migrations de la refonte créent. Elles demandent maintenant à la base où elle en est (`baseDAvantLesActivites`), et rien d'autre ne les en séparait. Preuve faite sur une base locale au schéma de la branche principale, puis en production, en lecture seule, sur le compte du dirigeant : son dossier d'analyse et la simulation de sa carte sont sortis. Restent les comptes des testeurs, un accord à la fois.
+
+### 2026-12-22 — la première carte refusée : une carte se construit par jugement
+
+La carte du compte du dirigeant reprenait ses trois dossiers principaux et faisait de « Business » une activité. Refusée : aucune entreprise ne s'appelle ainsi, et l'adresse de la boîte reliée disait VCC Impact. La méthode change pour tous les comptes — c'est l'IA qui construit la carte, en session, d'après ce qui nomme des entreprises, avec les dossiers de chaque activité et la place de chaque sujet. Le dossier d'analyse est récrit pour cela (le domaine des boîtes, les enseignes de ceux qui écrivent, tous les sujets, les tâches sans sujet ; la règle pour mémoire). Une carte ainsi faite ne s'applique pas encore : c'est le prochain développement.

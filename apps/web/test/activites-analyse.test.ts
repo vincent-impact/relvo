@@ -1,18 +1,19 @@
 import type {
   InstantaneOrganisation,
+  MatiereDeLaCarte,
   ReleveDuRangement,
-  TitreDeSujet,
 } from "@relvo/db";
 import { describe, expect, it } from "vitest";
 import {
-  TITRES_PAR_DOSSIER,
+  ENSEIGNES_RELEVEES,
   dossierDAnalyse,
 } from "../scripts/activites/analyse";
 
 // LE DOSSIER D'ANALYSE D'UN COMPTE (M37.9) — ce qui se lit de son organisation
 // pour proposer la carte de ses activités. Il doit dire l'arbre, ce que le
 // dirigeant a écrit, où vont les sujets de chaque boîte ; les titres des
-// sujets n'y entrent que sur demande.
+// sujets n'y entrent que sur demande. Il met en tête ce qui nomme des
+// entreprises : la carte se construit par jugement, pas par la règle.
 
 const dossier = (
   id: string,
@@ -108,20 +109,52 @@ const releve: ReleveDuRangement = {
   },
 };
 
-const titres: TitreDeSujet[] = [
-  { id: "s1", titre: "Commande de bar", etat: "open", creeLe: new Date(3) },
-  { id: "s4", titre: "Séance d'essai", etat: "open", creeLe: new Date(2) },
-];
+const matiere: MatiereDeLaCarte = {
+  sujets: [
+    {
+      id: "s1",
+      titre: "Commande de bar",
+      etat: "open",
+      creeLe: new Date(3),
+      avec: ["Metro", "sysco.test"],
+    },
+    {
+      id: "s4",
+      titre: "Séance d'essai",
+      etat: "open",
+      creeLe: new Date(2),
+      avec: ["Metro"],
+    },
+  ],
+  taches: [
+    {
+      id: "t1",
+      titre: "Rappeler le notaire",
+      etat: "open",
+      boite: null,
+      avec: [],
+    },
+    {
+      id: "t2",
+      titre: "Signer le devis",
+      etat: "done",
+      boite: "b1",
+      avec: ["sysco.test"],
+    },
+  ],
+};
 
 const base = {
   email: "demo@exemple.test",
   secteurs: ["food"],
   instantane,
   releve,
+  domaineQuiNomme: (adresse: string | null) =>
+    adresse?.endsWith("@gmail.com") ? null : (adresse?.split("@")[1] ?? null),
 };
 
 describe("dossierDAnalyse", () => {
-  const texte = dossierDAnalyse({ ...base, titres: null });
+  const texte = dossierDAnalyse({ ...base, matiere: null });
 
   it("dit l'arbre, ce que chaque dossier porte, et ce que le dirigeant en a écrit", () => {
     expect(texte).toContain("Secteurs déclarés : food");
@@ -147,27 +180,72 @@ describe("dossierDAnalyse", () => {
     expect(texte).toContain(
       "- contact@comptoir.test (email) — 4 sujet(s) : Comptoir 2 · Coaching 1 · sans dossier 1 ; dossiers donnés : Comptoir › Fournisseurs",
     );
-    expect(texte).toContain("## Ce que la règle ferait sans ajustement");
+    // La règle n'est donnée qu'à la fin, pour mémoire : elle n'est pas une carte.
+    expect(texte).toContain("## Pour mémoire — ce que la règle ferait seule");
     expect(texte).toContain("4 — 3 par leur dossier");
+    expect(texte.indexOf("## Pour mémoire")).toBeGreaterThan(
+      texte.indexOf("## Les boîtes"),
+    );
   });
 
-  it("sans les titres, aucun sujet n'est nommé ; avec, dossier par dossier", () => {
+  it("met en tête ce qui nomme des entreprises : le domaine des boîtes, puis ceux qui écrivent", () => {
+    expect(texte.indexOf("## Ce qui nomme des entreprises")).toBeLessThan(
+      texte.indexOf("## L'arbre des dossiers"),
+    );
+    expect(texte).toContain("- contact@comptoir.test (email) → comptoir.test");
+    // Une adresse de tout le monde ne nomme rien ; une messagerie non plus.
+    const perso = dossierDAnalyse({
+      ...base,
+      matiere: null,
+      instantane: {
+        ...instantane,
+        boites: [
+          { ...instantane.boites[0]!, identifiant: "mams@gmail.com" },
+          {
+            ...instantane.boites[0]!,
+            id: "b2",
+            identifiant: "+33600000000",
+            type: "whatsapp",
+          },
+        ],
+      },
+    });
+    expect(perso).toContain("- mams@gmail.com (email)\n");
+    expect(perso).toContain("- +33600000000 (whatsapp)\n");
+
+    const avec = dossierDAnalyse({ ...base, matiere });
+    expect(avec).toContain("Ceux qui écrivent, par nombre de sujets :");
+    expect(avec).toContain("Metro 2 · sysco.test 1");
+  });
+
+  it("sans les titres, aucun sujet n'est nommé ; avec, chacun l'est — sa boîte, qui y écrit, et de quoi le désigner", () => {
     expect(texte).not.toContain("De quoi parlent les sujets");
     expect(texte).not.toContain("Commande de bar");
+    expect(texte).not.toContain("Ceux qui écrivent");
+    expect(texte).not.toContain("Les tâches sans sujet");
 
-    const avec = dossierDAnalyse({ ...base, titres });
+    const avec = dossierDAnalyse({ ...base, matiere });
     expect(avec).toContain("### Comptoir › Fournisseurs (1)");
     expect(avec).toContain(
-      "- [en cours] Commande de bar — contact@comptoir.test",
+      "- [en cours] Commande de bar — contact@comptoir.test — avec : Metro, sysco.test — #s1",
     );
     expect(avec).toContain("### Sans dossier (1)");
     expect(avec).toContain(
-      "- [en cours] Séance d'essai — contact@comptoir.test",
+      "- [en cours] Séance d'essai — contact@comptoir.test — avec : Metro — #s4",
     );
   });
 
-  it("borne les titres d'un dossier aux plus récents, et dit ce qu'il tait", () => {
-    const n = TITRES_PAR_DOSSIER + 3;
+  it("dit les tâches sans sujet, celle écrite à la main comme celle venue d'une boîte", () => {
+    const avec = dossierDAnalyse({ ...base, matiere });
+    expect(avec).toContain("## Les tâches sans sujet (2)");
+    expect(avec).toContain("- [en cours] Rappeler le notaire — #t1");
+    expect(avec).toContain(
+      "- [faite] Signer le devis — contact@comptoir.test — avec : sysco.test — #t2",
+    );
+  });
+
+  it("nomme TOUS les sujets d'un dossier : une carte dit où va chacun", () => {
+    const n = 60;
     const nombreux = dossierDAnalyse({
       ...base,
       instantane: {
@@ -180,15 +258,22 @@ describe("dossierDAnalyse", () => {
           etat: "open",
         })),
       },
-      titres: Array.from({ length: n }, (_, k) => ({
-        id: `n${k}`,
-        titre: `Sujet ${k}`,
-        etat: "open",
-        creeLe: new Date(k),
-      })),
+      matiere: {
+        taches: [],
+        sujets: Array.from({ length: n }, (_, k) => ({
+          id: `n${k}`,
+          titre: `Sujet ${k}`,
+          etat: "open",
+          creeLe: new Date(k),
+          avec: [`enseigne-${String(k).padStart(2, "0")}`],
+        })),
+      },
     });
-    expect(nombreux).toContain(`- [en cours] Sujet ${n - 1}\n`);
-    expect(nombreux).not.toContain("- [en cours] Sujet 0\n");
-    expect(nombreux).toContain("- … et 3 autre(s), plus ancien(s).");
+    expect(nombreux).toContain(
+      "- [en cours] Sujet 0 — avec : enseigne-00 — #n0",
+    );
+    expect(nombreux).toContain(`- [en cours] Sujet ${n - 1} `);
+    // Le relevé des enseignes, lui, se borne — et le dit.
+    expect(nombreux).toContain(`… et ${n - ENSEIGNES_RELEVEES} autre(s)`);
   });
 });

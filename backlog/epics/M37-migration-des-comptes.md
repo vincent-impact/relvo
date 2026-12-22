@@ -73,6 +73,16 @@ le passage est une méthode du domaine, journalisée.
   la production n'a pas tant que rien n'est poussé. Elles demandent maintenant à la base où
   elle en est ; rien d'autre de ce qu'elles lisent n'a changé de forme. Éprouvé sur une base
   locale montée au schéma de la branche principale, puis sur la production, en lecture seule.
+- **La première carte a été refusée, et la méthode avec elle** (M37.9, 2026-12-22, `ecarts`,
+  « La carte d'un compte se construit par jugement ») : elle sortait de la règle. Le dossier
+  d'analyse est récrit pour le jugement — en tête ce qui nomme des entreprises (le domaine des
+  boîtes, les enseignes de ceux qui écrivent), puis **tous** les sujets, chacun avec sa boîte,
+  qui y écrit et de quoi le désigner, puis les tâches sans sujet ; ce que la règle ferait
+  n'est plus donné qu'à la fin, pour mémoire. `--titres` lit donc aussi l'enseigne des
+  interlocuteurs — jamais leur nom.
+- **Une carte ne s'applique pas encore** (M37.9, M37.4, M37.5) : elle crée des dossiers dans
+  une activité et place les sujets un par un, ce que les trois ajustements ne disent pas.
+  **C'est ce qui reste à construire avant le premier passage.**
 - **Les trois ajustements ne suffiront sans doute pas à une carte** (M37.9, M37.4) : faire
   d'un sous-dossier une activité, répartir un dossier principal entre deux activités, renommer
   un dossier ne se disent pas encore. Ils s'ajouteront quand une carte validée les demandera.

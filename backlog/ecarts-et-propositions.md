@@ -3061,6 +3061,25 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### La carte d'un compte se construit par jugement, pas par la règle
+
+**`tranché`** par le dirigeant · Le 2026-12-22, devant la première carte — celle de son propre
+compte —, qu'il a refusée. Elle reprenait ses trois dossiers principaux tels quels et faisait
+de « Business » une activité : aucune entreprise ne s'appelle ainsi, alors que l'adresse de la
+boîte reliée donnait son nom tout de suite.
+
+- **Une activité est une entreprise** (ou un projet à part entière). Elle se nomme d'après ce
+  que le compte reçoit — l'adresse de ses boîtes, ceux qui lui écrivent —, pas d'après un
+  dossier de l'ancien arbre.
+- **La carte propose aussi les dossiers de chaque activité**, et dit où va chaque sujet.
+- **C'est l'IA qui la construit, en session, avec bon sens** — pas un algorithme. La règle du
+  passage reste ce qui applique ; son relevé n'est plus donné que pour mémoire.
+- **La leçon vaut pour tous les comptes.**
+
+Conséquence, à construire : le passage ne sait porter que trois ajustements (fondre un dossier
+principal, renommer une activité, restreindre une boîte). Une carte demande davantage — créer
+des dossiers, placer un sujet à la fois.
+
 ### La préproduction attend, la refonte part en production
 
 **`tranché`** par le dirigeant · Le 2026-12-21, le jour même de l'enregistrement de M50. Les

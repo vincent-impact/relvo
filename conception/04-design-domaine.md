@@ -746,12 +746,21 @@ ajustement qui ne désigne rien est refusé.
 La règle est pure (`domain/migration-regle.ts`) : elle ne lit que l'instantané et les
 ajustements, si bien que la simulation et le passage calculent le même plan.
 
-**Un compte s'analyse avant de se passer.** Son organisation est lue en entier — l'arbre de
-ses dossiers et ce que chacun porte, ce que le dirigeant y a écrit, ses boîtes et où vont leurs
-sujets, ce que la règle ferait seule — et une **carte** en est proposée : ce à quoi son
-organisation devrait ressembler en activités. L'analyse se fait compte par compte, hors du
-produit ; elle ne lit aucun message, et les titres des sujets seulement quand le dirigeant
-l'accorde. Le dirigeant valide ou corrige la carte : elle devient les ajustements du compte.
+**Un compte s'analyse avant de se passer, et sa carte se construit par jugement.** Une
+**carte** dit ce à quoi son organisation devrait ressembler : ses activités, leurs dossiers, où
+va chaque sujet. Elle ne sort pas de la règle, qui ne sait que reprendre l'ancien arbre — or
+un dossier d'avant est une habitude de rangement, souvent un mot de fonction, pas une
+entreprise. **Une activité est une entreprise**, ou un projet qui en tient lieu : ce qui la
+nomme se lit dans ce que le compte reçoit — l'adresse de ses boîtes d'abord, puis l'enseigne
+de ceux qui lui écrivent, ce que le dirigeant a écrit, ce dont parlent ses sujets. Dans chaque
+activité, la carte propose des dossiers d'après ce dont on y parle, place les sujets un par
+un, et dit ceux dont elle doute plutôt que de les laisser tomber par défaut.
+
+L'analyse se fait compte par compte, hors du produit, par l'IA en session avec le dirigeant.
+Elle ne lit aucun message. Les titres des sujets et des tâches, et l'enseigne de leurs
+interlocuteurs — leur entreprise ou le domaine de leur adresse, jamais leur nom —, ne se lisent
+que quand le dirigeant l'accorde ; sans eux, aucune carte ne se propose. Le dirigeant valide ou
+corrige la carte : c'est elle qui se simule, puis s'applique.
 
 **Puis le passage se simule.** La simulation lit le compte et rend le **relevé** du
 rangement — les activités, leurs dossiers, la part des sujets de chaque boîte par activité, ce
