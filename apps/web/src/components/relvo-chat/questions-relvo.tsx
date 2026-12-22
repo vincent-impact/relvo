@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import type { OpenQuestion, QuestionOutcome } from "@relvo/db";
 import { QuestionAChoix } from "@/components/relvo-chat/question-de-relvo";
 import { BlocDAction, Phrase, TourDeRelvo } from "@/components/relvo-chat/tour";
+import { adresseDuRelais } from "@/lib/parcours-relais";
 import {
   ecarterQuestionAction,
-  migrerBoiteDepuisEchangeAction,
   repondreQuestionAction,
 } from "@/server/actions/relvo";
 
@@ -141,21 +141,19 @@ export function useQuestionsRelvo(
       setLibre(true);
       return opts.onEcrire?.();
     }
-    // La boîte à passer au relais (M24.9) : la clé « gmail » rouvre le consentement
-    // Google sur CE canal, et c'est la bascule qui fermera la question.
+    // La boîte à passer au relais (M24.9, M45.10) : la clé « gmail » ouvre le
+    // parcours « Relier une boîte e-mail » sur CE canal — il montre ce que
+    // Google demandera avant d'y partir, et sa croix ramène ici. La question
+    // reste ouverte : c'est le retour de Google qui la fermera. Navigation
+    // complète : un parcours vit hors de l'application, sans dock.
     if (question.migreBoite && key === "gmail") {
-      const channelId = question.migreBoite;
       setBusyKey(key);
-      setError(null);
-      start(async () => {
-        const res = await migrerBoiteDepuisEchangeAction(channelId);
-        if (res.ok) {
-          window.location.href = res.data.url;
-          return;
-        }
-        setBusyKey(null);
-        setError(res.message);
-      });
+      window.location.assign(
+        adresseDuRelais(
+          question.migreBoite,
+          `${window.location.pathname}${window.location.search}`,
+        ),
+      );
       return;
     }
     repondre(key, option?.label ?? key);

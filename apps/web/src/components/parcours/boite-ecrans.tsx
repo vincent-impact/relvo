@@ -7,9 +7,14 @@ import {
   ShieldCheckTrait,
   WarningCircleTrait,
 } from "@/components/shared/picto";
+import {
+  EcranDeParcours,
+  type GesteDeParcours,
+} from "@/components/parcours/ecran";
 import { PointsDeParcours } from "@/components/parcours/points";
 import { Checkbox } from "@/components/ui/checkbox";
 import { couleurActivite } from "@/lib/activites";
+import type { Parcours } from "@/lib/parcours";
 import {
   CAPTURES_DE_GOOGLE,
   type EchecDeLaBoite,
@@ -18,7 +23,8 @@ import {
 
 // LES ÉCRANS DE « RELIER UNE BOÎTE E-MAIL » (M46.5, planches `B-Email-*`) — ce
 // que chacun montre sous son titre. Aucun ne sait où en est le parcours :
-// `relier-une-boite.tsx` les enchaîne et part chez Google. L'écran de la
+// `relier-une-boite.tsx` les enchaîne et part chez Google ; `relier-a-nouveau.tsx`
+// reprend les captures pour une boîte que le compte a déjà (M45.10). L'écran de la
 // lecture, qui porte de vraies tâches, vit à part (`boite-lecture.tsx`).
 
 const POINTS = [EnvelopeTrait, ClockTrait, ShieldCheckTrait] as const;
@@ -39,7 +45,7 @@ export function CeQueRelvoFera() {
  * Un écran de Google, tel qu'il s'affichera : une vraie capture, le geste à
  * faire désigné dessus. Elle tient la place d'un dessin.
  */
-export function CaptureDeGoogle({
+function CaptureDeGoogle({
   ecran,
 }: {
   ecran: keyof typeof CAPTURES_DE_GOOGLE;
@@ -54,6 +60,59 @@ export function CaptureDeGoogle({
       // La première se voit dès l'écran d'avant : elle arrive sans attendre.
       priority={ecran === "adresse"}
       className="h-auto max-h-full w-auto max-w-[286px] rounded-[22px] shadow-souleve ring-1 ring-encre/15"
+    />
+  );
+}
+
+/** Ce qu'on dit sous chaque capture : le geste à faire sur la page de Google. */
+function TexteDeCapture({ ecran }: { ecran: keyof typeof CAPTURES_DE_GOOGLE }) {
+  if (ecran === "avertissement") {
+    return (
+      <>
+        Il le fait pour toute application qu’il n’a pas encore validée. Touchez{" "}
+        <b>Accéder à Relvo (non sécurisée)</b>.
+      </>
+    );
+  }
+  if (ecran === "cases") {
+    return (
+      <>
+        Lire vos e-mails et y répondre : il me faut les deux. Puis{" "}
+        <b>Continuer</b>, en bas de la page de Google.
+      </>
+    );
+  }
+  return MOTS[ecran];
+}
+
+/**
+ * UN ÉCRAN DE GOOGLE, montré avant d'y aller : sa capture, son titre, le geste
+ * à y faire. Écrit une fois pour une boîte neuve et pour une boîte qu'on relie
+ * à nouveau (M45.10) — celle-ci dit autre chose de la première page, où Google
+ * s'ouvre déjà sur son adresse.
+ */
+export function EcranDeCapture({
+  ecran,
+  titre,
+  texte,
+  ...cadre
+}: {
+  ecran: keyof typeof CAPTURES_DE_GOOGLE;
+  /** À la place de ce que la capture dit d'ordinaire. */
+  titre?: string;
+  texte?: string;
+  parcours: Pick<Parcours, "nom" | "ecrans">;
+  courant: number;
+  onRetour?: () => void;
+  onQuitter: () => void;
+  action: GesteDeParcours;
+}) {
+  return (
+    <EcranDeParcours
+      {...cadre}
+      dessin={<CaptureDeGoogle ecran={ecran} />}
+      titre={titre ?? CAPTURES_DE_GOOGLE[ecran].titre}
+      texte={texte ?? <TexteDeCapture ecran={ecran} />}
     />
   );
 }

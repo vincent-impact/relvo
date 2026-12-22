@@ -1,5 +1,5 @@
 # Relvo — Refonte : inventaire des écrans
-Engendré depuis le canevas le 17 décembre 2026 : pour chaque page, le texte de ses notes puis ses planches. Une planche est le fichier `maquettes/<nom>.dc.html` ; son adresse est `https://claude.ai/artifact/CYp1RLfADbeA3U7qpLPc4Q#artboard-<nom>`.
+Engendré depuis le canevas le 17 décembre 2026 : pour chaque page, le texte de ses notes puis ses planches. Une planche est le fichier `maquettes/<nom>.dc.html` ; son adresse est `https://claude.ai/artifact/CYp1RLfADbeA3U7qpLPc4Q#artboard-<nom>`. Les planches `*-Google*` (M45.10) ont été dessinées après, sur un autre canevas, et validées le 22 décembre 2026 : seul leur fichier fait foi.
 
 ## 01 · Entrer dans Relvo
 
@@ -101,6 +101,10 @@ Les écrans 2 et 4 sont dessinés à main levée : trait d'encre, aplats décal�
 | `B-Email-4` | Boîte e-mail — 4. Chez Google : continuer |
 | `B-Email-5` | Boîte e-mail — 5. Chez Google : tout sélectionner |
 | `B-Email-5-Echec` | Boîte e-mail — une case manquait |
+| `B-Email-Google-1` | Une boîte à relier à nouveau avec Google — 1. Ce qui va se passer |
+| `B-Email-Google-2` | Une boîte à relier à nouveau — 2. Chez Google : vérifier l'adresse (les trois captures suivantes sont celles de `B-Email-3` à `B-Email-5`) |
+| `B-Email-Google-Fin` | Une boîte à relier à nouveau — c'est fait, et la boîte suivante |
+| `B-Email-Google-Echec` | Une boîte à relier à nouveau — une autre adresse choisie chez Google |
 | `B-Email-6` | Boîte e-mail — 6. Reliée : quelles activités sert-elle ? |
 | `B-Email-7` | Boîte e-mail — Relvo lit, le parcours suivant |
 | `B-Email-Fin` | Plus tard, la lecture finie : ce que vous avez à faire |
@@ -373,6 +377,7 @@ La pastille rouge compte les échanges qui attendent une réponse. Les ondes dis
 | `R-Ecoute` | La dictée : toute la page écoute |
 | `R-Echange` | Un échange de Relvo : sa question, en formulaire |
 | `R-Echange-Fin` | L'échange est terminé : il passe dans les échanges passés |
+| `R-Echange-Google` | Relvo propose de relier une boîte à nouveau avec Google : la réponse ouvre le parcours |
 | `R-Lecture` | Un échange en cours : la lecture d'une boîte |
 | `R-Historique` | L'historique : tout échange, avec ce qui en est sorti |
 | `R-Relu` | Un échange relu : ses résultats en tête |
@@ -484,6 +489,8 @@ WhatsApp est unique : on choisit les activités qu'il sert.
 | `A-Boite-Alerte` | Une boîte à reconnecter : elle le dit dans la liste |
 | `A-Boite` | Toucher une boîte : son état, les activités qu'elle sert |
 | `A-Boite-Reconnecter` | Une boîte à reconnecter |
+| `A-Boite-Google-Liste` | Une boîte à relier à nouveau avec Google : elle le dit dans la liste, en violet |
+| `A-Boite-Google` | Une boîte à relier à nouveau avec Google : sa feuille, et le geste qui lance le parcours |
 | `A-Boite-Changer` | Les activités que sert une boîte |
 | `A-Boite-Retirer` | Retirer une boîte : ses messages s'effacent |
 | `A-WhatsApp` | WhatsApp : les activités qu'il sert |

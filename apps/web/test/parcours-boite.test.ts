@@ -46,6 +46,7 @@ const EN_ROUTE: BrouillonDeBoite = {
   channelId: "canal-1",
   activite: "a1",
   retour: "/activites/a1",
+  relais: false,
 };
 const reprise = (
   e: Partial<Parameters<typeof repriseDeLaBoite>[0]>,

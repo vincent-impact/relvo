@@ -70,6 +70,7 @@ export const InfoTrait = auTrait(P.Info, "Info");
 export const BellTrait = auTrait(P.Bell, "Bell");
 export const ClockTrait = auTrait(P.Clock, "Clock");
 export const ShieldCheckTrait = auTrait(P.ShieldCheck, "ShieldCheck");
+export const CheckTrait = auTrait(P.Check, "Check");
 
 // Le chrome et le menu
 export const Brain = plein(P.Brain, "Brain");

@@ -1,7 +1,9 @@
 // Propose la MIGRATION d'une boîte de l'agrégateur vers le relais Gmail
 // (M24.9) : Relvo pose la question au dirigeant — relier la boîte à nouveau,
 // avec Google — et la pousse (M12.9). Rien ne bascule ici : la boîte continue
-// par l'agrégateur tant que le dirigeant n'a pas fait le geste ; c'est le
+// par l'agrégateur tant que le dirigeant n'a pas fait le geste — la réponse à
+// la question et la feuille de la boîte ouvrent le parcours « Relier une boîte
+// e-mail » pour elle (M45.10), et seule une boîte proposée ici le peut ; c'est le
 // retour du consentement qui la fait passer, sans relire les quatorze jours,
 // puis efface l'ancien compte chez l'agrégateur. Par le domaine, journalisé —
 // jamais de SQL direct.

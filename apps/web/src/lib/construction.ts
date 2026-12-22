@@ -11,6 +11,7 @@ import {
   SANS_METIER,
 } from "@/lib/parcours-activite";
 import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
+import { adresseDuRelais } from "@/lib/parcours-relais";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) — ses règles, pures : où
@@ -193,6 +194,11 @@ export type BoiteDeFiche = {
   statut: string | null;
   /** Le fournisseur qui la lit. */
   provider: string | null;
+  /**
+   * Relvo a proposé de la relier à nouveau avec Google, et elle passe encore
+   * par un intermédiaire (M45.10).
+   */
+  aPasserAuRelais?: boolean;
 };
 
 /**
@@ -263,31 +269,32 @@ export function ongletsDeLActivite(
 /**
  * Ce qu'une ligne dit sous son nom : une phrase, et si elle demande
  * l'attention. `aReconnecter` : la phrase suit le mot « À reconnecter », seul
- * en ambre — `dire` peut alors être vide.
+ * en ambre — `dire` peut alors être vide. `avecGoogle` : elle suit « À relier
+ * avec Google », en violet — une invitation, pas une alerte.
  */
 export type DireDUneBoite = {
   dire: string;
   alerte: boolean;
   aReconnecter: boolean;
+  avecGoogle: boolean;
 };
 
 const ordinaire = (dire: string): DireDUneBoite => ({
   dire,
   alerte: false,
   aReconnecter: false,
+  avecGoogle: false,
 });
 const enAlerte = (dire: string): DireDUneBoite => ({
-  dire,
+  ...ordinaire(dire),
   alerte: true,
-  aReconnecter: false,
 });
 
 /** Une boîte à reconnecter : « À reconnecter · plus rien depuis hier ». */
 function direDeLaPanne(boite: BoiteDeFiche, now: Date): DireDUneBoite {
   const depuis = depuisLeDernierMessage(boite.dernierMessage, now);
   return {
-    dire: depuis ? `plus rien depuis ${depuis}` : "",
-    alerte: false,
+    ...ordinaire(depuis ? `plus rien depuis ${depuis}` : ""),
     aReconnecter: true,
   };
 }
@@ -297,7 +304,8 @@ function direDeLaPanne(boite: BoiteDeFiche, now: Date): DireDUneBoite {
  * ce qui compte le plus, d'abord — Relvo ne peut plus la lire ; elle ne sert
  * aucune activité (rien ne dit où ranger ce qu'elle reçoit) ; puis « E-mail »
  * et : elle sert aussi une autre activité ; Relvo la lit encore ; sinon, quand
- * elle a reçu son dernier message.
+ * elle a reçu son dernier message. Une boîte À RELIER AVEC GOOGLE (M45.10,
+ * planche `A-Boite-Google-Liste`) le dit à la place d'« E-mail ».
  */
 export function direDeLaBoite(
   boite: BoiteDeFiche,
@@ -316,6 +324,9 @@ export function direDeLaBoite(
         : quand
           ? `dernier message ${quand}`
           : null;
+  if (boite.aPasserAuRelais) {
+    return { ...ordinaire(suite ?? ""), avecGoogle: true };
+  }
   return ordinaire(suite ? `E-mail · ${suite}` : "E-mail");
 }
 
@@ -361,6 +372,17 @@ export function relierUneBoiteDepuis(activityId: string): string {
     adresseDuParcours(BOITE.cle, ficheDeLActivite(activityId)),
     { activite: activityId },
   );
+}
+
+/**
+ * « Relier avec Google », dans la feuille d'une boîte à relier à nouveau
+ * (M45.10) : le même parcours, pour CETTE boîte — il ramène à la fiche.
+ */
+export function relierAvecGoogleDepuis(
+  activityId: string,
+  channelId: string,
+): string {
+  return adresseDuRelais(channelId, ficheDeLActivite(activityId));
 }
 
 /** « Relier WhatsApp », sur la fiche d'une activité : son parcours (M46.7), qui y ramène. */

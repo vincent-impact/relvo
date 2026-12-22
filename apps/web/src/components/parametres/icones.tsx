@@ -1,5 +1,6 @@
 import { TRACE_DU_CHEMIN } from "@/components/parcours/icones";
 import type { IconeParametres } from "@/lib/parametres";
+import { cn } from "@/lib/utils";
 
 // Les icônes de la page Paramètres, au trait (planche `M-Menu`) : 24 px, trait
 // de 1,8, bouts ronds. Décoratives — le nom de l'entrée est écrit à côté.
@@ -62,9 +63,12 @@ export function IconeDeParametres({ icone }: { icone: IconeParametres }) {
 }
 
 /** Le chevron d'une ligne qui ouvre une page. */
-export function Chevron() {
+export function Chevron({ className }: { className?: string } = {}) {
   return (
-    <span aria-hidden="true" className="flex flex-none text-secondaire">
+    <span
+      aria-hidden="true"
+      className={cn("flex flex-none text-secondaire", className)}
+    >
       <Trait taille={20} epaisseur={2.2}>
         <path d="M9 6l6 6-6 6" />
       </Trait>

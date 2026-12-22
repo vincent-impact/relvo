@@ -134,14 +134,14 @@ describe("le consentement", () => {
         JSON.stringify({
           nonce: "n",
           channelId: "c",
-          retour: "relvo",
+          retour: "parcours",
           adresse: "moi@x.fr",
         }),
       ),
     ).toEqual({
       nonce: "n",
       channelId: "c",
-      retour: "relvo",
+      retour: "parcours",
       adresse: "moi@x.fr",
     });
     expect(lireEtat(JSON.stringify({ nonce: "n", channelId: "c" }))).toBeNull();
@@ -157,8 +157,8 @@ describe("le consentement", () => {
     expect(pageDeRetour("activites", { connected: true })).toBe(
       "/activites?connected=1",
     );
-    expect(pageDeRetour("relvo", { connected: true })).toBe(
-      "/relvo?from=%2F&connected=1",
+    expect(pageDeRetour("parcours", { connected: true })).toBe(
+      "/parcours/boite?connected=1",
     );
     expect(pageDeRetour("activites", { erreur: "perimetres" })).toBe(
       "/activites?erreur=perimetres",

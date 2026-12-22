@@ -17,6 +17,7 @@ import {
 } from "./channels";
 import { numeroLisible } from "./conversation-fiche";
 import { listActivityInstructions } from "./knowledge";
+import { listPendingGmailMigrations } from "./migration-gmail";
 
 // L'ESPACE DE CONSTRUCTION (M45) — ce que lit la page Activités : chaque
 // activité avec ce qui la RELIE (ses boîtes e-mail, WhatsApp) et ce qui la
@@ -146,6 +147,11 @@ export type BoiteAConstruire = {
   dernierMessage: Date | null;
   /** Relvo lit encore son courrier récent. */
   enLecture: boolean;
+  /**
+   * Relvo a proposé de la relier à nouveau avec Google, et elle passe encore
+   * par l'agrégateur (M45.10) : sa ligne le dit, sa feuille en porte le geste.
+   */
+  aPasserAuRelais: boolean;
 };
 
 export type ActiviteOuverte = {
@@ -190,36 +196,45 @@ export async function ouvrirLActivite(
   if (!z.uuid().safeParse(id).success) return null;
   const activite = await db.activity.findFirst({ where: { id } });
   if (!activite) return null;
-  const [activites, arbre, sujets, canaux, derniers, instructions, contenu] =
-    await Promise.all([
-      listActivities(db),
-      listActivityTree(db),
-      sujetsParDossier(db),
-      db.channel.findMany({
-        orderBy: { createdAt: "asc" },
-        select: {
-          id: true,
-          type: true,
-          identifier: true,
-          config: {
-            select: { provider: true, status: true, externalAccountId: true },
-          },
-          activities: { select: { activityId: true } },
-          catchups: {
-            orderBy: { requestedAt: "desc" },
-            take: 1,
-            select: { status: true },
-          },
+  const [
+    activites,
+    arbre,
+    sujets,
+    canaux,
+    derniers,
+    instructions,
+    contenu,
+    aPasser,
+  ] = await Promise.all([
+    listActivities(db),
+    listActivityTree(db),
+    sujetsParDossier(db),
+    db.channel.findMany({
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        type: true,
+        identifier: true,
+        config: {
+          select: { provider: true, status: true, externalAccountId: true },
         },
-      }),
-      db.message.groupBy({
-        by: ["channelId"],
-        where: { direction: MessageDirection.incoming },
-        _max: { receivedAt: true },
-      }),
-      listActivityInstructions(db, id),
-      contenuDeLActivite(db, id),
-    ]);
+        activities: { select: { activityId: true } },
+        catchups: {
+          orderBy: { requestedAt: "desc" },
+          take: 1,
+          select: { status: true },
+        },
+      },
+    }),
+    db.message.groupBy({
+      by: ["channelId"],
+      where: { direction: MessageDirection.incoming },
+      _max: { receivedAt: true },
+    }),
+    listActivityInstructions(db, id),
+    contenuDeLActivite(db, id),
+    listPendingGmailMigrations(db),
+  ]);
   const courtes: ActiviteCourte[] = activites.map((a) => ({
     id: a.id,
     name: a.name,
@@ -246,6 +261,7 @@ export async function ouvrirLActivite(
         derniers.find((d) => d.channelId === c.id)?._max.receivedAt ?? null,
       enLecture:
         lecture === CatchupStatus.pending || lecture === CatchupStatus.running,
+      aPasserAuRelais: aPasser.includes(c.id),
     };
   });
   const email = boites.filter((b) => b.type === ChannelType.email);

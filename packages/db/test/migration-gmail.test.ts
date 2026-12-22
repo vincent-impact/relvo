@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   answerQuestion,
+  boiteAPasserAuRelais,
+  boiteAuRelais,
+  createActivity,
   createChannel,
   estUneBoiteMigree,
   etapeDeMigration,
@@ -9,8 +12,10 @@ import {
   listOpenQuestions,
   listPendingGmailMigrations,
   migrateChannelToGmail,
+  ouvrirLActivite,
   prisma,
   proposeGmailMigration,
+  setChannelActivities,
   tenantDb,
   upsertChannelConfig,
 } from "../src/index";
@@ -56,7 +61,7 @@ const JETONS = {
 };
 
 describe("proposeGmailMigration", () => {
-  it("pose la question une fois, qui ouvre le consentement sur ce canal, et la page des canaux la connaît", async () => {
+  it("pose la question une fois, qui ouvre le parcours sur ce canal, et la fiche d'une activité la connaît", async () => {
     const { db } = await compte("migration-propose@test.fr");
     const boite = await boiteDeLAgregateur(db, "pro@exemple.fr", "acc_1");
 
@@ -84,7 +89,31 @@ describe("proposeGmailMigration", () => {
     expect(ouvertes[0]!.id).toBe(premiere.question.id);
     const q = ouvertes[0]!;
     expect(q.migreBoite).toBe(boite.id);
-    expect(q.proposedAnswers.map((p) => p.key)).toEqual(["gmail"]);
+    // La réponse ouvre le parcours, qui montre Google avant d'y partir (M45.10).
+    expect(q.proposedAnswers).toEqual([
+      {
+        key: "gmail",
+        label: "Relier avec Google maintenant",
+        hint: "Je vous montre d’abord ce que Google va demander",
+      },
+    ]);
+    // Une question posée avant dit la même chose : la réponse se lit du
+    // domaine, pas de ce que la question a gardé.
+    await prisma.relvoQuestion.updateMany({
+      where: { id: q.id },
+      data: {
+        proposedAnswers: [
+          {
+            key: "gmail",
+            label: "Relier avec Google maintenant",
+            hint: "Avant",
+          },
+        ],
+      },
+    });
+    expect((await listOpenQuestions(db))[0]!.proposedAnswers[0]!.hint).toBe(
+      "Je vous montre d’abord ce que Google va demander",
+    );
 
     expect(await listPendingGmailMigrations(db)).toEqual([boite.id]);
 
@@ -94,7 +123,7 @@ describe("proposeGmailMigration", () => {
       answer: "Relier avec Google maintenant",
     });
     expect(r.outcome.kind).toBe("noted");
-    // La proposition reste connue de la page des canaux tant que la boîte
+    // La proposition reste connue de la fiche d'une activité tant que la boîte
     // passe par l'agrégateur, question fermée ou pas.
     expect(await listPendingGmailMigrations(db)).toEqual([boite.id]);
   });
@@ -139,6 +168,101 @@ describe("proposeGmailMigration", () => {
     await expect(proposeGmailMigration(db, orpheline.id)).rejects.toSatisfy(
       (e) => isDomainError(e) && e.code === "INVALID_STATE",
     );
+  });
+});
+
+describe("une boîte à relier à nouveau (M45.10)", () => {
+  it("le geste n'existe que pour une boîte proposée : sa ligne le dit, elle seule part chez Google", async () => {
+    const { db } = await compte("migration-geste@test.fr");
+    const comptoir = await createActivity(db, {
+      name: "Le Comptoir des Arènes",
+      color: "teal",
+    });
+    const coaching = await createActivity(db, {
+      name: "VM Coaching",
+      color: "pink",
+    });
+    const contact = await boiteDeLAgregateur(db, "Contact@Exemple.fr", "acc_a");
+    const compta = await boiteDeLAgregateur(db, "compta@exemple.fr", "acc_b");
+    const rh = await boiteDeLAgregateur(db, "rh@exemple.fr", "acc_c");
+    await setChannelActivities(db, {
+      channelId: contact.id,
+      // Dans le désordre : la boîte les nomme dans l'ordre des activités.
+      activityIds: [coaching.id, comptoir.id],
+    });
+    for (const b of [compta, rh]) {
+      await setChannelActivities(db, {
+        channelId: b.id,
+        activityIds: [comptoir.id],
+      });
+    }
+
+    // Personne n'a rien proposé : aucune boîte ne le dit, aucune ne part.
+    const avant = (await ouvrirLActivite(db, comptoir.id))!;
+    expect(avant.boites.map((b) => b.aPasserAuRelais)).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(await boiteAuRelais(db, contact.id)).toBeNull();
+    await expect(boiteAPasserAuRelais(db, contact.id)).rejects.toSatisfy(
+      (e) => isDomainError(e) && e.code === "INVALID_STATE",
+    );
+
+    await proposeGmailMigration(db, contact.id);
+    await proposeGmailMigration(db, rh.id);
+
+    const fiche = (await ouvrirLActivite(db, comptoir.id))!;
+    expect(fiche.boites.map((b) => [b.courte, b.aPasserAuRelais])).toEqual([
+      ["Contact@", true],
+      ["compta@", false],
+      ["rh@", true],
+    ]);
+    // Google s'ouvrira sur son adresse, en minuscules.
+    expect(await boiteAPasserAuRelais(db, contact.id)).toEqual({
+      adresse: "contact@exemple.fr",
+    });
+    await expect(boiteAPasserAuRelais(db, compta.id)).rejects.toSatisfy(
+      (e) => isDomainError(e) && e.code === "INVALID_STATE",
+    );
+
+    // Ce que le parcours en lit : qui elle sert, et ce qu'il reste à relier.
+    expect(await boiteAuRelais(db, contact.id)).toEqual({
+      id: contact.id,
+      adresse: "Contact@Exemple.fr",
+      courte: "Contact@",
+      activites: ["Le Comptoir des Arènes", "VM Coaching"],
+      etat: "a-relier",
+      restantes: [{ id: rh.id, adresse: "rh@exemple.fr" }],
+    });
+    expect(await boiteAuRelais(db, compta.id)).toBeNull();
+    expect(await boiteAuRelais(db, "pas-un-identifiant")).toBeNull();
+
+    // Reliée : elle le dit, la ligne ne demande plus rien, et il en reste une.
+    await migrateChannelToGmail(db, contact.id, {
+      externalAccountId: "contact@exemple.fr",
+      connectionData: JETONS,
+    });
+    expect(await boiteAuRelais(db, contact.id)).toMatchObject({
+      etat: "reliee",
+      adresse: "contact@exemple.fr",
+      restantes: [{ id: rh.id, adresse: "rh@exemple.fr" }],
+    });
+    await expect(boiteAPasserAuRelais(db, contact.id)).rejects.toSatisfy(
+      (e) => isDomainError(e) && e.code === "INVALID_STATE",
+    );
+    const apres = (await ouvrirLActivite(db, comptoir.id))!;
+    expect(apres.boites.map((b) => [b.courte, b.aPasserAuRelais])).toEqual([
+      ["contact@", false],
+      ["compta@", false],
+      ["rh@", true],
+    ]);
+    // La dernière : plus rien ne reste.
+    expect((await boiteAuRelais(db, rh.id))!.restantes).toEqual([]);
+
+    // La boîte d'un autre compte n'existe pas pour celui-ci.
+    const autre = await compte("migration-geste-2@test.fr");
+    expect(await boiteAuRelais(autre.db, rh.id)).toBeNull();
   });
 });
 

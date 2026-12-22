@@ -3061,6 +3061,28 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Une boîte que l'agrégateur lit encore se relie à nouveau par le parcours
+
+**`tranché`** par le dirigeant · Le 2026-12-22, sur un dessin de sept écrans (« construis M45.10
+sur cette base »). Les boîtes e-mail reliées avant que Relvo ne lise le courrier lui-même
+passent encore par l'agrégateur ; l'autorisation ne se transfère pas, il faut que chacun relie
+la sienne à nouveau, avec Google. Ce qui est tranché :
+
+- **Le geste n'existe que pour les boîtes que le dirigeant propose** (`boites:migrer`) — pas
+  pour toute boîte d'avant : chaque compte passe quand on le lui demande.
+- **Relvo le demande, et lui seul** : sa question, la pastille rouge sur son bouton dans le
+  dock, la notification poussée. Aucun courriel ne part.
+- **Deux portes, un seul chemin** : la réponse à la question et la feuille de la boîte ouvrent
+  le parcours « Relier une boîte e-mail », raccourci — ce qui va se passer, les captures de
+  Google, « c'est fait ». Plus rien ne part droit chez Google.
+- **La boîte le dit en violet, pas en ambre** : elle est lue, ce n'est pas une alerte.
+- **Rien n'est relu, rien ne se perd, elle sert les mêmes activités** : le parcours ne demande
+  pas ce qu'elle sert et ne montre aucune lecture.
+- **Une autre adresse choisie chez Google** a son écran, et la boîte continue d'être lue comme
+  avant.
+
+Épique : M45 (M45.10) — ses écarts de construction y sont. M24 (M24.9) pour ce qui bascule.
+
 ### Une question de Relvo n'a plus de cases à cocher
 
 **`tranché`** par le dirigeant · Le 2026-12-22 (« retire QuestionACocher »). Les cases à

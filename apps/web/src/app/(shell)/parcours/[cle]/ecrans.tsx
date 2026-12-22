@@ -1,6 +1,7 @@
 import {
   type Account,
   arbreDesActivites,
+  boiteAuRelais,
   COULEURS_ACTIVITE,
   etatsDesParcours,
   listActivities,
@@ -15,10 +16,12 @@ import { CeQuiChange } from "@/components/parcours/ce-qui-change";
 import { CreerUneActivite } from "@/components/parcours/creer-une-activite";
 import { Decouvrir } from "@/components/parcours/decouvrir";
 import { InstallerRelvo } from "@/components/parcours/installer-relvo";
+import { RelierANouveau } from "@/components/parcours/relier-a-nouveau";
 import { RelierUneBoite } from "@/components/parcours/relier-une-boite";
 import { RelierWhatsApp } from "@/components/parcours/relier-whatsapp";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
+import { nomsDesActivites } from "@/lib/construction";
 import {
   chaineJouee,
   type Parcours,
@@ -31,6 +34,7 @@ import {
   lireLeBrouillon,
 } from "@/lib/parcours-activite";
 import {
+  BROUILLON_DE_BOITE_VIDE,
   echecDeLaBoite,
   lireLeBrouillonDeBoite,
   repriseDeLaBoite,
@@ -39,6 +43,12 @@ import { lireLeBrouillonDeChange } from "@/lib/parcours-change";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 import { plateformeDe } from "@/lib/parcours-installer";
 import { aNePasProposer } from "@/lib/parcours-liste";
+import {
+  BOITE_A_RELIER,
+  boiteDuRelais,
+  echecDuRelais,
+  repriseDuRelais,
+} from "@/lib/parcours-relais";
 import {
   lireLeBrouillonDeWhatsApp,
   repriseDeWhatsApp,
@@ -169,8 +179,9 @@ const dit = (v: string | string[] | undefined) =>
 /**
  * « Relier une boîte e-mail » (M46.5). L'adresse dit d'où l'on vient — de
  * Google (`?connected=1`, `?erreur=<motif>`), de la fiche d'une activité
- * (`?activite=`), d'une adresse notée (`?adresse=`) — ; le compte garde le
- * reste : la boîte que ce passage reliait, et où ramène sa croix.
+ * (`?activite=`), d'une adresse notée (`?adresse=`), pour une boîte à relier à
+ * nouveau (`?relais=`, M45.10) — ; le compte garde le reste : la boîte que ce
+ * passage reliait, et où ramène sa croix.
  */
 const boite: EcransDeParcours = async ({
   parcours,
@@ -186,24 +197,71 @@ const boite: EcransDeParcours = async ({
     messageriesReliees(db),
     passageAttendu(db),
   ]);
-  const garde = lireLeBrouillonDeBoite(brouillon);
+  const erreur = dit(query.erreur);
+  const voulue = dit(query.activite);
+  const pourUneAutre =
+    voulue != null || dit(query.adresse) != null || dit(query.nouvelle) != null;
+  const lu = lireLeBrouillonDeBoite(brouillon);
+
+  // UNE BOÎTE QU'ON RELIE À NOUVEAU (M45.10) : le même parcours, plus court.
+  const visee = boiteDuRelais({
+    demandee: dit(query[BOITE_A_RELIER]),
+    brouillon: lu,
+    pourUneAutre,
+  });
+  const auRelais = visee ? await boiteAuRelais(db, visee) : null;
+  const ecranDuRelais = auRelais
+    ? repriseDuRelais({
+        etape: depart,
+        etat: auRelais.etat,
+        duPassage: lu.relais && lu.channelId === auRelais.id,
+      })
+    : null;
+  if (auRelais && ecranDuRelais != null) {
+    const laBoite = { courte: auRelais.courte, adresse: auRelais.adresse };
+    const echec =
+      erreur && estUnMotifDeRetour(erreur) && auRelais.etat === "a-relier"
+        ? echecDuRelais(erreur, MOTIFS_DE_RETOUR[erreur], laBoite)
+        : null;
+    return (
+      <RelierANouveau
+        // Une autre boîte, un autre retour de Google : l'écran repart de ce
+        // que le serveur en dit.
+        key={`${auRelais.id}:${auRelais.etat}:${erreur ?? ""}`}
+        depart={ecranDuRelais}
+        // L'adresse du retour de Google ne dit plus d'où l'on était parti.
+        retour={dit(query.retour) ? retour : retourSur(lu.retour)}
+        boite={{
+          id: auRelais.id,
+          ...laBoite,
+          sert:
+            auRelais.activites.length > 0
+              ? nomsDesActivites(
+                  auRelais.activites.map((name) => ({ id: name, name })),
+                )
+              : null,
+        }}
+        echec={echec}
+        suivante={auRelais.restantes[0] ?? null}
+        restantes={auRelais.restantes.length}
+      />
+    );
+  }
+
+  // Le brouillon d'un passage au relais ne dit rien d'une boîte neuve.
+  const garde = lu.relais ? BROUILLON_DE_BOITE_VIDE : lu;
   const reliee = await boiteDuParcours(db, {
     channelId: garde.channelId,
     voulue: garde.activite,
     activites,
   });
-  const erreur = dit(query.erreur);
-  const voulue = dit(query.activite);
   const reprise = repriseDeLaBoite({
     etape: depart,
     brouillon: garde,
     reliee: reliee != null,
     aDesActivites: activites.length > 0,
     deGoogle: dit(query.connected) != null || erreur != null,
-    pourUneAutre:
-      voulue != null ||
-      dit(query.adresse) != null ||
-      dit(query.nouvelle) != null,
+    pourUneAutre,
   });
   // Un passage neuf oublie la boîte du précédent.
   const laBoite = reprise.brouillon.channelId ? reliee : null;

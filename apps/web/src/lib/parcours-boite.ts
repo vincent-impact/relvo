@@ -93,18 +93,25 @@ export type BrouillonDeBoite = {
   activite: string | null;
   /** Où ramène la croix : l'adresse du retour de Google ne le dit plus. */
   retour: string | null;
+  /**
+   * Ce passage relie À NOUVEAU une boîte que le compte a déjà, pour la passer
+   * au relais (M45.10, `lib/parcours-relais.ts`) : `channelId` est la sienne.
+   */
+  relais: boolean;
 };
 
 export const BROUILLON_DE_BOITE_VIDE: BrouillonDeBoite = {
   channelId: null,
   activite: null,
   retour: null,
+  relais: false,
 };
 
 const brouillonSchema = z.object({
   channelId: z.string().min(1).max(64).nullable().catch(null),
   activite: z.string().min(1).max(64).nullable().catch(null),
   retour: z.string().min(1).max(300).nullable().catch(null),
+  relais: z.boolean().catch(false),
 });
 
 /** Le brouillon gardé sur le compte, relu sans confiance. */

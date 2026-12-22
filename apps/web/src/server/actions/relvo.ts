@@ -11,7 +11,6 @@ import {
   voirLAnnonceDeLecture,
 } from "@relvo/db";
 import { domainAction } from "@/lib/action-result";
-import { migrerBoiteAction } from "@/server/actions/channels";
 import { getTenantDb } from "@/server/auth-context";
 import { revalidateTenantData } from "@/server/cached";
 import { noterAnnulation } from "@/server/echanges";
@@ -66,15 +65,6 @@ export async function repondreQuestionAction(
     revalidateTenantData();
   }
   return result;
-}
-
-/**
- * La boîte à passer au relais Gmail (M24.9), depuis la question de Relvo :
- * le consentement Google rouvert sur ce canal, retour dans l'échange. La
- * question n'est pas répondue ici : c'est la bascule qui la ferme.
- */
-export async function migrerBoiteDepuisEchangeAction(channelId: string) {
-  return migrerBoiteAction(channelId, "relvo");
 }
 
 /**

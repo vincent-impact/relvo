@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
@@ -17,9 +18,11 @@ import {
   FEUILLE_DE_BOITE,
   motDeLaReconnexion,
   nomsDesActivites,
+  relierAvecGoogleDepuis,
   retraitDeLaBoite,
   titreDuSertA,
 } from "@/lib/construction";
+import { MOTS_DU_RELAIS } from "@/lib/parcours-relais";
 import { cn } from "@/lib/utils";
 import {
   reconnecterUneBoiteAction,
@@ -44,6 +47,12 @@ import { deleteChannelAction } from "@/server/actions/channels";
 // l'ambre, Relvo dit qui ne le laisse plus lire et depuis quand, et le bouton
 // plein rouvre la boîte chez son fournisseur — « Reconnecter avec Google » pour
 // le relais. Rien n'est supprimé ; le retour ramène à la fiche.
+//
+// À RELIER AVEC GOOGLE (M45.10, planche `A-Boite-Google`) : la boîte est
+// connectée, et Relvo a proposé de la relier à nouveau pour la lire lui-même.
+// Sous son état, un bloc violet le dit dans sa voix, et le bouton plein LANCE
+// LE PARCOURS « Relier une boîte e-mail » pour cette boîte — jamais Google
+// directement : le parcours montre d'abord ce que Google demandera.
 
 type Activite = { id: string; name: string; color: string };
 
@@ -243,6 +252,26 @@ export function FeuilleDeBoite({
                   <EnvelopeTrait className="size-5" />
                   {enCours ? "Ouverture…" : motDeLaReconnexion(boite)}
                 </Button>
+              ) : boite.aPasserAuRelais ? (
+                <>
+                  <div className="rounded-(--rayon-bloc) border-[1.5px] border-relvo-filet bg-relvo-voile px-3.5 py-3">
+                    <p className="text-[15px] leading-[21px] font-extrabold text-encre-feuille">
+                      {MOTS_DU_RELAIS.aRelier}
+                    </p>
+                    <p className="mt-0.5 text-[13px] leading-[18px] text-encre-feuille">
+                      {MOTS_DU_RELAIS.feuille.phrase}
+                    </p>
+                  </div>
+                  {/* Un lien vers un parcours ne se précharge pas : l'ouvrir le note. */}
+                  <Link
+                    href={relierAvecGoogleDepuis(activityId, boite.id)}
+                    prefetch={false}
+                    className={buttonVariants()}
+                  >
+                    <EnvelopeTrait className="size-5" />
+                    {MOTS_DU_RELAIS.feuille.geste}
+                  </Link>
+                </>
               ) : null}
               <button
                 type="button"

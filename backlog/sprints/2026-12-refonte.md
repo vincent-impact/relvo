@@ -55,7 +55,7 @@
 > (M45.5), WhatsApp et son interrupteur par activité (M45.6), créer un dossier et le changer
 > d'activité (M45.7), le menu d'une activité et sa suppression qui n'efface rien (M45.8) ; la
 > page Canaux est retirée, Paramètres porte la ligne Activités ; « Ajouter une activité » lance
-> son parcours (M45.9, M46.4). Reste M45.10, **[ouvert]**, à dessiner. Ses choix sont validés par
+> son parcours (M45.9, M46.4). M45.10, dessiné puis tranché le 2026-12-22, est construit : une boîte que l'agrégateur lit encore se relie à nouveau par le parcours. Ses choix sont validés par
 > le dirigeant (`ecarts`). Deux gestes que les planches ne dessinent pas, tranchés le
 > 2026-12-21, sont construits et validés : le menu d'un dossier (M45.11) et « Modifier
 > l'activité » (M45.12) ; la migration d'une boîte reste sans réponse. **M46, les parcours, est construite** : le
@@ -1560,4 +1560,8 @@ Sur la décision du dirigeant. `QuestionACocher` et `motDeCreation` n'avaient pl
 ### 2026-12-22 — M45.10 : un dessin est proposé
 
 À la demande du dirigeant. Sept écrans, composés à partir des planches de l'étude, sur un canevas hors du dépôt : la question de Relvo, la ligne et la feuille d'une boîte à relier avec Google, le parcours raccourci à six écrans, sa fin, et l'écran d'une autre adresse choisie chez Google. Le mécanisme existe déjà (M24.9) : il ne manque que ces écrans. Quatre points à trancher, listés dans l'épique M45 ; rien n'est construit avant.
+
+### 2026-12-22 — M45.10 construit : une boîte se relie à nouveau par le parcours
+
+Le dessin est validé par le dirigeant, pour les seules boîtes qu'il propose, et sans courriel : c'est Relvo qui demande, par sa question et la pastille de son bouton. Construit : la ligne violette de la boîte et le bloc de sa feuille (`aPasserAuRelais`, lu du domaine) ; le parcours « Relier une boîte e-mail » en six écrans pour une boîte que le compte a déjà (`parcours/relier-a-nouveau.tsx`, `lib/parcours-relais.ts`) — les captures de Google écrites une fois pour les deux passages (`EcranDeCapture`) ; le départ chez Google gardé par le domaine (`boiteAPasserAuRelais` : une boîte que personne n'a proposée ne part pas) ; « Ce n'est pas la bonne boîte. » au retour d'une autre adresse ; la boîte suivante proposée sur le dernier écran. La réponse à la question de Relvo ouvre le parcours : l'action qui partait droit chez Google et le retour vers l'échange sont retirés. La question dit ce qu'elle ouvre, et une question déjà posée le dit aussi — sa réponse se lit du domaine. Les sept planches entrent dans l'étude. Vérifié en local sur deux boîtes d'essai, sans partir chez Google : la fiche, la feuille, les cinq écrans, les deux échecs, « c'est fait » après une bascule jouée par le domaine, la boîte suivante, la question de Relvo. **Non vérifié** : l'aller-retour réel chez Google, qui s'essaiera sur un téléphone avec les autres parcours. Les écarts au dessin sont dans l'épique M45.
 

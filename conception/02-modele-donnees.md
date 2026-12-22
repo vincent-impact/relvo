@@ -291,7 +291,9 @@ relais au retour du même consentement, sur le même canal — ses conversations
 restent, seule sa configuration change : le fournisseur, le compte externe, les données de
 connexion, et la trace de sa migration (`migreDe`), qui dit qu'aucune lecture du courrier récent
 ne doit être demandée pour elle. La migration se **propose** par une question de Relvo, elle ne
-s'impose pas.
+s'impose pas — et **seule une boîte proposée part chez le fournisseur** : sa ligne et sa
+feuille le disent, et sa question ouvre le parcours qui y mène (`05`, « Une boîte que
+l'agrégateur lit encore »).
 
 **Dix boîtes e-mail par compte, un seul WhatsApp.** Le domaine refuse la onzième boîte et le
 second WhatsApp. Motif : l'exigence des testeurs pour l'e-mail — toutes leurs boîtes, sans qu'une

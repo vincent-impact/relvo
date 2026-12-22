@@ -4,10 +4,10 @@ import { BOITE, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 
 // La PAGE DE RETOUR d'une connexion de boîte (M5, M13.2, M24.2) : d'où
 // l'utilisateur est parti vers le fournisseur — la fiche d'une activité
-// (M45.3 : la boîte qu'on y relie la sert), ou l'échange avec Relvo quand
-// c'est une question de Relvo qui rouvre Google (la migration d'une boîte), le
-// parcours « Relier une boîte e-mail » (M46.5) ou « Relier WhatsApp » (M46.7),
-// qui reprend où il en était ; la
+// (M45.3 : la boîte qu'on y relie la sert), le parcours « Relier une boîte
+// e-mail » (M46.5 — une boîte qu'on relie à nouveau pour la passer au relais
+// part de lui aussi, M45.10) ou « Relier WhatsApp » (M46.7), qui reprend où il
+// en était ; la
 // page Activités quand on ne sait plus d'où il venait — et ce
 // qu'on lui dit en revenant : `connected=1` (la page se
 // rafraîchit jusqu'à voir la lecture), ou `erreur=<motif>` (la page le dit).
@@ -17,14 +17,12 @@ const DEPUIS_UNE_ACTIVITE = "activite:";
 
 export type RetourConnexion =
   | "activites"
-  | "relvo"
   | "parcours"
   | "parcours-whatsapp"
   | `${typeof DEPUIS_UNE_ACTIVITE}${string}`;
 
 const RETOURS = {
   activites: ACTIVITES,
-  relvo: "/relvo?from=%2F",
   parcours: adresseDuParcours(BOITE.cle),
   "parcours-whatsapp": adresseDuParcours(WHATSAPP.cle),
 } as const;

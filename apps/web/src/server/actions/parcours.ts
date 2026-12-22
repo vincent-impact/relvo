@@ -37,8 +37,12 @@ import {
   type BrouillonDeBoite,
   rangDeLEcranDeBoite,
 } from "@/lib/parcours-boite";
+import { rangDeLEcranDuRelais } from "@/lib/parcours-relais";
 import { revalidateTenantData } from "@/server/cached";
-import { relierUneBoiteGmail } from "@/server/gmail/relier";
+import {
+  passerUneBoiteAuRelais,
+  relierUneBoiteGmail,
+} from "@/server/gmail/relier";
 
 // Server Actions des PARCOURS (M46.1) : où l'on en est, et qu'il est joué. La
 // trace vit dans le domaine, jamais dans le navigateur. Seul un parcours que
@@ -136,6 +140,7 @@ export async function partirChezGoogleAction(input: {
     channelId: r.data.channelId,
     activite: input.activite,
     retour: input.retour ? retourSur(input.retour) : null,
+    relais: false,
   };
   // Sans cette trace, le retour de Google ne saurait plus de quelle boîte il
   // s'agit : on ne part pas.
@@ -143,6 +148,36 @@ export async function partirChezGoogleAction(input: {
     await avancerLeParcours(db, {
       cle: BOITE.cle,
       etape: rangDeLEcranDeBoite("cases"),
+      brouillon,
+    });
+    return null;
+  });
+  if (!garde.ok) return garde;
+  return { ok: true, data: { url: r.data.url } };
+}
+
+/**
+ * LE PARCOURS PART CHEZ GOOGLE POUR UNE BOÎTE QUE LE COMPTE A DÉJÀ (M45.10) :
+ * Google s'ouvre sur son adresse, et le compte garde — AVANT de partir — que
+ * ce passage la relie à nouveau, et la page où ramène sa croix. Rien n'est
+ * préparé : c'est le retour de Google qui la fait passer au relais.
+ */
+export async function partirAuRelaisAction(input: {
+  channelId: string;
+  retour: string | null;
+}): Promise<ActionResult<{ url: string }>> {
+  const r = await passerUneBoiteAuRelais(input.channelId, "parcours");
+  if (!r.ok) return r;
+  const brouillon: BrouillonDeBoite = {
+    channelId: input.channelId,
+    activite: null,
+    retour: input.retour ? retourSur(input.retour) : null,
+    relais: true,
+  };
+  const garde = await domainAction(async (db) => {
+    await avancerLeParcours(db, {
+      cle: BOITE.cle,
+      etape: rangDeLEcranDuRelais("cases"),
       brouillon,
     });
     return null;

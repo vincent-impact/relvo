@@ -35,6 +35,7 @@ import {
   gestesDeLActivite,
   gestesDuDossier,
   ficheDeLActivite,
+  relierAvecGoogleDepuis,
   relierUneBoiteDepuis,
   relierWhatsAppDepuis,
   MENU_DE_DOSSIER,
@@ -266,6 +267,43 @@ describe("la fiche d'une activité (M45.3)", () => {
     ).toBe("E-mail · dernier message hier");
     // Aucune date qu'on n'ait pas : elle ne dit que ce qu'elle est.
     expect(direDeLaBoite(boite(), "c", now).dire).toBe("E-mail");
+  });
+
+  it("une boîte à relier avec Google le dit à la place d'« E-mail », sans alerte (M45.10)", () => {
+    const aRelier = (plus: Partial<BoiteDeFiche> = {}) =>
+      boite({ aPasserAuRelais: true, ...plus });
+    expect(
+      direDeLaBoite(
+        aRelier({ dernierMessage: new Date("2026-12-19T08:12:00+01:00") }),
+        "c",
+        now,
+      ),
+    ).toEqual({
+      dire: "dernier message à 8 h 12",
+      alerte: false,
+      aReconnecter: false,
+      avecGoogle: true,
+    });
+    expect(
+      direDeLaBoite(aRelier({ activites: [comptoir, coaching] }), "c", now)
+        .dire,
+    ).toBe("sert aussi à VM Coaching");
+    // Rien à ajouter : le mot violet suffit.
+    expect(direDeLaBoite(aRelier(), "c", now).dire).toBe("");
+    // Ce qui presse passe devant : elle ne se lit plus, elle ne range rien.
+    expect(
+      direDeLaBoite(aRelier({ statut: "disconnected" }), "c", now),
+    ).toMatchObject({ aReconnecter: true, avecGoogle: false });
+    expect(direDeLaBoite(aRelier({ activites: [] }), "c", now)).toMatchObject({
+      alerte: true,
+      avecGoogle: false,
+    });
+    // Une boîte ordinaire ne le dit pas.
+    expect(direDeLaBoite(boite(), "c", now).avecGoogle).toBe(false);
+    // Son geste lance le parcours pour CETTE boîte, et ramène à la fiche.
+    expect(relierAvecGoogleDepuis("act-1", "canal-1")).toBe(
+      "/parcours/boite?retour=%2Factivites%2Fact-1&relais=canal-1",
+    );
   });
 
   it("une boîte qui ne sert aucune activité demande l'attention", () => {
@@ -515,6 +553,7 @@ describe("une boîte à reconnecter (M45.5)", () => {
       dire: "plus rien depuis hier",
       alerte: false,
       aReconnecter: true,
+      avecGoogle: false,
     });
     // Même partagée, même sans activité : c'est la panne qui se dit.
     expect(
@@ -643,6 +682,7 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
       dire: "plus rien depuis hier",
       alerte: false,
       aReconnecter: true,
+      avecGoogle: false,
     });
   });
 

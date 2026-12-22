@@ -352,7 +352,7 @@ export type OpenQuestion = {
   text: string;
   proposedAnswers: ProposedAnswer[];
   originStep: string | null;
-  /** La boîte à passer au relais Gmail (M24.9) : la réponse rouvre le consentement sur ce canal. */
+  /** La boîte à passer au relais Gmail (M24.9) : la réponse ouvre le parcours sur ce canal. */
   migreBoite: string | null;
   /** La fiche concernée, pour la nommer dans l'échange. */
   about: { kind: "subject" | "contact" | "folder"; label: string } | null;
@@ -392,7 +392,9 @@ export async function listOpenQuestions(
     id: r.id,
     scope: r.scope,
     text: r.text,
-    proposedAnswers: readProposedAnswers(r.proposedAnswers),
+    proposedAnswers: canalDeLEtapeDeMigration(r.originStep)
+      ? REPONSES_DE_MIGRATION
+      : readProposedAnswers(r.proposedAnswers),
     originStep: r.originStep,
     migreBoite: canalDeLEtapeDeMigration(r.originStep),
     about: r.subject
@@ -424,11 +426,25 @@ export const CLE_AUTRE = "autre";
 /**
  * La MIGRATION d'une boîte de l'agrégateur vers le relais Gmail (M24.9,
  * `migration-gmail.ts`) : une question par canal, hors script, dont l'étape
- * porte l'identifiant du canal ; sa clé ouvre le consentement Google — sur ce
- * canal, pas sur un nouveau.
+ * porte l'identifiant du canal ; sa clé ouvre le parcours « Relier une boîte
+ * e-mail » sur CE canal (M45.10) — il montre ce que Google demandera avant
+ * d'y partir, et c'est le retour de Google qui la ferme.
  */
 export const ETAPE_MIGRATION_GMAIL = "migration-gmail";
 export const CLE_MIGRER_BOITE = "gmail";
+
+/**
+ * Ce que la question de migration propose. Lu ICI, jamais de ce que la question
+ * a gardé : une question posée avant que la réponse n'ouvre le parcours dit la
+ * même chose que les autres.
+ */
+export const REPONSES_DE_MIGRATION: ProposedAnswer[] = [
+  {
+    key: CLE_MIGRER_BOITE,
+    label: "Relier avec Google maintenant",
+    hint: "Je vous montre d’abord ce que Google va demander",
+  },
+];
 
 export function etapeDeMigration(channelId: string): string {
   return `${ETAPE_MIGRATION_GMAIL}/${channelId}`;

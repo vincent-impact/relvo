@@ -8,13 +8,14 @@ import {
   QuestionStatus,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
+import { boiteCourte } from "./channels";
 import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
 import {
   askQuestion,
-  CLE_MIGRER_BOITE,
   ETAPE_MIGRATION_GMAIL,
+  REPONSES_DE_MIGRATION,
   canalDeLEtapeDeMigration,
   etapeDeMigration,
 } from "./questions";
@@ -30,6 +31,12 @@ import {
 // relecture des quatorze jours : les identifiants de message du relais ne sont
 // pas ceux de l'agrégateur, une relecture ferait entrer chaque message deux
 // fois (`estUneBoiteMigree` le dit à qui demande les lectures manquantes).
+//
+// LE GESTE (M45.10) n'existe que pour une boîte PROPOSÉE : la question de
+// Relvo, la ligne de la boîte sur la fiche d'une activité et sa feuille mènent
+// toutes au parcours « Relier une boîte e-mail », qui montre ce que Google
+// demandera avant d'y partir. Une boîte de l'agrégateur que personne n'a
+// proposée ne montre rien et ne part pas (`boiteAPasserAuRelais`).
 
 /** Ce que les données de connexion d'une boîte migrée retiennent de son passé. */
 export type MigrationDeBoite = {
@@ -111,7 +118,7 @@ async function canalMigrable(
 
 /**
  * PROPOSE la migration d'une boîte de l'agrégateur : la question de Relvo,
- * dans sa voix, qui ouvre le consentement Google ; « Plus tard » la laisse
+ * dans sa voix, qui ouvre le parcours ; « Plus tard » la laisse
  * ouverte, la connexion la ferme (`migrateChannelToGmail`). Une question
  * ouverte pour ce canal n'est pas reposée. L'appelant la pousse (M12.9) : elle
  * naît hors écran, par le script.
@@ -126,13 +133,7 @@ export async function proposeGmailMigration(db: TenantDb, channelId: string) {
   const question = await askQuestion(db, {
     scope: QuestionScope.account,
     text: `Je lis désormais votre courrier moi-même, sans intermédiaire. Pour continuer avec ${channel.identifier}, reliez-la à nouveau avec Google : vos conversations et vos sujets restent, rien ne se perd.`,
-    proposedAnswers: [
-      {
-        key: CLE_MIGRER_BOITE,
-        label: "Relier avec Google maintenant",
-        hint: "Deux écrans chez Google, et c'est fait",
-      },
-    ],
+    proposedAnswers: REPONSES_DE_MIGRATION,
     originStep: step,
   });
   return { question, deja: deja != null, identifier: channel.identifier };
@@ -140,12 +141,13 @@ export async function proposeGmailMigration(db: TenantDb, channelId: string) {
 
 /**
  * Les boîtes dont la migration a été PROPOSÉE — question posée, ouverte,
- * remise à plus tard ou écartée — et qui passent encore par l'agrégateur : la
- * page des canaux leur montre le geste, pour qui n'ouvre pas l'échange.
+ * remise à plus tard ou écartée — et qui passent encore par l'agrégateur, dans
+ * l'ordre où elles ont été reliées : la fiche d'une activité leur montre le
+ * geste, pour qui n'ouvre pas l'échange.
  */
-export async function listPendingGmailMigrations(
-  db: TenantDb,
-): Promise<string[]> {
+async function boitesAPasser(
+  db: TenantDb | Tx,
+): Promise<{ id: string; identifier: string }[]> {
   const questions = await db.relvoQuestion.findMany({
     where: { originStep: { startsWith: `${ETAPE_MIGRATION_GMAIL}/` } },
     select: { originStep: true },
@@ -156,15 +158,101 @@ export async function listPendingGmailMigrations(
       .filter((id): id is string => id != null),
   );
   if (vises.size === 0) return [];
-  const encore = await db.channel.findMany({
+  return db.channel.findMany({
     where: {
       id: { in: [...vises] },
       type: ChannelType.email,
       config: { provider: "unipile", externalAccountId: { not: null } },
     },
-    select: { id: true },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, identifier: true },
   });
-  return encore.map((c) => c.id);
+}
+
+export async function listPendingGmailMigrations(
+  db: TenantDb | Tx,
+): Promise<string[]> {
+  return (await boitesAPasser(db)).map((c) => c.id);
+}
+
+/**
+ * LA BOÎTE QUI PART CHEZ GOOGLE pour passer au relais : migrable, et PROPOSÉE
+ * — le geste n'existe pour aucune autre. Rend son adresse, en minuscules :
+ * c'est elle que Google ouvrira, et la seule que le retour acceptera.
+ */
+export async function boiteAPasserAuRelais(
+  db: TenantDb,
+  channelId: string,
+): Promise<{ adresse: string }> {
+  const channel = await canalMigrable(db, channelId);
+  if (!(await listPendingGmailMigrations(db)).includes(channel.id)) {
+    throw new DomainError(
+      "INVALID_STATE",
+      `Rien ne demande de relier ${channel.identifier} à nouveau.`,
+    );
+  }
+  return { adresse: channel.identifier.trim().toLowerCase() };
+}
+
+/** Une boîte, vue du parcours qui la passe au relais (M45.10). */
+export type BoiteAuRelais = {
+  id: string;
+  /** Son adresse entière : celle qu'il faut garder chez Google. */
+  adresse: string;
+  /** « contact@ » */
+  courte: string;
+  /** Les activités qu'elle sert, par leur nom, dans l'ordre des activités. */
+  activites: string[];
+  /**
+   * `a-relier` : proposée, et encore lue par l'agrégateur. `reliee` : passée
+   * au relais — ses messages et ses sujets n'ont pas bougé.
+   */
+  etat: "a-relier" | "reliee";
+  /** Les AUTRES boîtes à relier de la même façon, dans l'ordre où elles ont été reliées. */
+  restantes: { id: string; adresse: string }[];
+};
+
+/**
+ * Ce que le parcours lit d'une boîte à passer au relais. `null` : elle
+ * n'existe pas, ou rien ne la concerne — ni proposée, ni passée.
+ */
+export async function boiteAuRelais(
+  db: TenantDb,
+  channelId: string,
+): Promise<BoiteAuRelais | null> {
+  if (!z.uuid().safeParse(channelId).success) return null;
+  const [canal, aPasser] = await Promise.all([
+    db.channel.findFirst({
+      where: { id: channelId, type: ChannelType.email },
+      select: {
+        id: true,
+        type: true,
+        identifier: true,
+        config: { select: { provider: true, connectionData: true } },
+        activities: {
+          orderBy: { activity: { position: "asc" } },
+          select: { activity: { select: { name: true } } },
+        },
+      },
+    }),
+    boitesAPasser(db),
+  ]);
+  if (!canal) return null;
+  const proposee = aPasser.some((b) => b.id === canal.id);
+  const passee =
+    canal.config?.provider === "gmail" &&
+    estUneBoiteMigree(canal.config.connectionData);
+  if (!proposee && !passee) return null;
+  return {
+    id: canal.id,
+    adresse: canal.identifier,
+    courte: boiteCourte(canal),
+    activites: canal.activities.map((l) => l.activity.name),
+    etat: proposee ? "a-relier" : "reliee",
+    restantes: aPasser
+      .filter((b) => b.id !== canal.id)
+      .map((b) => ({ id: b.id, adresse: b.identifier })),
+  };
 }
 
 export const migrateChannelToGmailSchema = z.object({

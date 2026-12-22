@@ -28,35 +28,15 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
 | M45.7  | **Créer un dossier** (son activité, son icône), **le changer d'activité** par une feuille ou en le glissant | `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser` | 🟡 sur la branche — « Ajouter un dossier » et la feuille « Nouveau dossier », la poignée et la feuille « Changer d'activité », le glisser dans l'arbre (`activites/dossiers.tsx`, `arbre.tsx`) ; le bandeau annule. Sur la fiche, la ligne maintenue ouvre la feuille |
 | M45.8  | **Supprimer une activité** : rien n'est effacé (M36.9) | `A-Supprimer` | 🟡 sur la branche — le menu de la fiche (`activites/menu-d-activite.tsx`) : Renommer, Supprimer l'activité ; la feuille dit ce qu'elle porte, demande où cela va, et l'on revient à l'arborescence. Changer la couleur ou le métier d'une activité n'a pas de planche : voir « Écarts de construction » |
 | M45.9  | **« Ajouter une activité »** lance le parcours de création (M46.4) | Pas de feuille de création | 🟡 sur la branche — la ligne « Ajouter une activité », en tête de `/activites`, lance le parcours et y ramène (`AJOUTER_UNE_ACTIVITE`, `lib/construction.ts`) ; un compte sans activité y est mené par « Créer ma première activité » |
-| M45.10 | **La migration d'une boîte vers le relais Google** (« Relier avec Google ») : à dessiner avant d'être construite | — | ⬜ **[ouvert]** — un dessin est proposé au dirigeant le 2026-12-22 (voir « Écarts ») ; rien n'est construit tant qu'il n'est pas tranché |
+| M45.10 | **Relier à nouveau, avec Google, une boîte que l'agrégateur lit encore** (« Relier avec Google ») | `R-Echange-Google`, `A-Boite-Google-Liste`, `A-Boite-Google`, `B-Email-Google-1`, `B-Email-Google-2`, `B-Email-Google-Fin`, `B-Email-Google-Echec` | 🟡 sur la branche — **tranché le 2026-12-22** (`ecarts`) : le geste n'existe que pour une boîte que Relvo a proposé de relier (`boites:migrer`, `boiteAPasserAuRelais`) ; sa ligne le dit en violet (`direDeLaBoite`), sa feuille porte le bloc et le bouton (`activites/feuille-de-boite.tsx`), la question de Relvo et la feuille ouvrent le même parcours, raccourci (`parcours/relier-a-nouveau.tsx`, règles dans `lib/parcours-relais.ts`, matière dans le domaine — `boiteAuRelais`) ; voir « Écarts de construction » |
 | M45.11 | **Le menu d'un dossier** : maintenu, il ouvre sa feuille — le modifier (son nom, son icône), le changer d'activité, le supprimer ; ses sujets restent dans l'activité, sans dossier | Non dessiné — composé avec la feuille de menu | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : le menu (`activites/menu-de-dossier.tsx`, `gestesDuDossier`), « Modifier le dossier » et la suppression confirmée (`modifierLeDossierAction`, `supprimerLeDossierAction`) ; voir « Écarts de construction » |
 | M45.12 | **Modifier une activité** : son nom, sa couleur, son métier, depuis son menu — « Renommer » devient « Modifier l'activité » | Non dessiné — les pièces du parcours « Créer une activité » | 🟡 sur la branche — **tranché le 2026-12-21** (`ecarts`) : la feuille « Modifier l'activité » dans son menu (`activites/menu-d-activite.tsx`, règles `activiteModifiee`, `activitePrete`, `metierSaisi`), la palette écrite une fois (`activites/choix-de-couleur.tsx`) ; voir « Écarts de construction » |
-
-**Le dessin proposé pour M45.10** (2026-12-22, sur un canevas hors du dépôt — sept écrans composés
-à partir des planches `A-Boite-Reconnecter`, `B-Email-*`, `B-Activite-6` et `R-Echange` ; il
-n'entre dans `maquettes/` que validé) :
-
-- **Deux portes, un seul chemin.** La question que Relvo pose (`boites:migrer`, inchangée) et
-  la feuille de la boîte ouvrent le même parcours ; la réponse à la question ne part plus droit
-  chez Google.
-- **La ligne et la feuille de la boîte le disent en violet**, pas en ambre : la boîte marche,
-  ce n'est pas une alerte. La feuille reprend la forme de « À reconnecter » — son état, ce
-  qu'il y a à faire, le bouton plein « Relier avec Google ».
-- **Le parcours « Relier une boîte e-mail », raccourci à six écrans** : ce qui va se passer
-  (rien n'est relu, rien ne se perd, elle sert les mêmes activités), les quatre captures de
-  Google — Google s'ouvre déjà sur l'adresse de la boîte —, puis « c'est fait », sans question
-  sur les activités ni lecture ; une autre boîte proposée y est la suite.
-- **Une autre adresse choisie chez Google** a son écran : rien n'a bougé, la boîte continue
-  d'être lue comme avant.
-- **À trancher** : le geste pour les seules boîtes proposées, ou pour toute boîte d'avant ; la
-  mention sur la ligne ; le passage par le parcours ; les mots.
 
 **Écarts relevés à l'enregistrement** (2026-12-17) :
 
 - **Six boîtes passent encore par l'agrégateur** (comptage du 2026-12-15). Leur migration
   existe aujourd'hui comme une question que Relvo pose (`boites:migrer`, M24.9, l'échange
-  `boite:<canal>`) : tant que M45.10 n'est pas dessiné, ce chemin reste, et la fiche d'une
-  boîte de l'agrégateur doit dire son état sans proposer « Reconnecter avec Google ».
+  `boite:<canal>`) : M45.10 la garde, et lui donne son geste sur la fiche et son parcours.
 - **« Changer les activités d'une boîte ne déplace pas ce qui est déjà rangé »** est une règle
   [proposée] de l'étude (spéc. §2) : elle se pose dans `04` avec M45.4.
 - **La description et les connaissances d'un dossier** n'ont pas d'onglet dans la fiche d'une
@@ -64,6 +44,21 @@ n'entre dans `maquettes/` que validé) :
 
 **Écarts de construction** (branche `refonte`) :
 
+- **Relier à nouveau une boîte avec Google, tel que c'est construit** (M45.10, sept planches
+  validées le 2026-12-22). Ce qui s'écarte du dessin, parce que le dépôt disait autre chose :
+  - **la ligne dit « dernier message … »**, pas « lue ce matin », et la feuille « Dernier
+    message … » : la règle de M45.3, le dépôt ne garde pas de date de lecture ;
+  - **le parcours annonce « 5 étapes »**, pas six : six écrans, dont le dernier ne demande
+    rien — la règle de comptage des autres parcours ;
+  - **« c'est fait » porte la croix**, pas la flèche : la boîte est reliée, on ne recule pas
+    vers Google, et la croix termine — comme l'écran de la lecture ;
+  - **la question de Relvo garde la forme de toutes ses questions** : son texte entier dans
+    le bloc, « Plus tard » et « Ne plus me le demander », l'adresse entière en titre. Écartée,
+    elle ne se repose plus ; la ligne et la feuille de la boîte gardent le geste ;
+  - **une boîte à relier que l'agrégateur ne lit plus** dit d'abord « À reconnecter » et
+    garde le geste de M45.5 : ce qui presse passe devant. À revoir si le cas se présente ;
+  - **parti d'une question de Relvo**, le dernier écran mène à l'accueil — la question est
+    close, il n'y a plus d'échange où revenir ; parti d'une fiche, il y ramène.
 - **« lue ce matin » devient « dernier message … »** (M45.3). La planche dit quand une boîte a
   été lue ; le dépôt ne garde pas cette date (`lastSyncAt` est celle de la connexion). La ligne
   dit ce qui est vrai : quand la boîte a reçu son dernier message, les mots de la planche pour
@@ -111,8 +106,8 @@ n'entre dans `maquettes/` que validé) :
   de `M-Menu-Alerte`. Trois choses que les planches ne dessinent pas :
   - **la bande d'une activité porte « À reconnecter »** quand une de ses messageries ne se lit
     plus — sans elle, l'alerte de Paramètres mène à une arborescence qui ne dit pas où aller ;
-  - **le bouton de migration d'une boîte de l'agrégateur** n'a plus d'écran : il reste la
-    question que Relvo pose dans l'échange (M45.10 [ouvert]) ;
+  - **le bouton de migration d'une boîte de l'agrégateur** est revenu avec M45.10, dans la
+    feuille de la boîte, pour les seules boîtes que Relvo a proposé de relier ;
   - **les listes vides qui disaient « Relier une boîte »** (Sujets, Conversations, Contacts)
     mènent à la page Activités, où l'activité à relier le dit.
   Un canal resté sans compte (`PITFALLS.md` #70) ne se montre plus : le geste qui relie le

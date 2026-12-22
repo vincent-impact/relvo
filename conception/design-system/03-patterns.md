@@ -186,9 +186,8 @@ dessous **une seule chose, la plus utile** — elle sert aussi une autre activit
 à… », l'article du nom fondu : « au Comptoir… ») ; Relvo la lit encore ; sinon quand elle a
 reçu son dernier message. **WhatsApp est unique** : chaque fiche le montre, qu'il serve
 l'activité ou non, et dit qui d'autre il sert. Une boîte qui ne sert aucune activité se montre
-sur chaque fiche, sa phrase en ambre. « Relier une boîte e-mail » ouvre une feuille qui dit ce
-que Relvo lira et ce que Google demandera, puis part chez Google ; le retour ramène à la
-fiche, et une connexion revenue en échec le dit une fois.
+sur chaque fiche, sa phrase en ambre. « Relier une boîte e-mail » lance le parcours du même
+nom, qui montre ce que Google demandera avant d'y partir ; sa croix ramène à la fiche.
 
 **Une boîte s'ouvre en feuille.** Sa ligne porte un chevron ; la feuille porte son nom court,
 puis **son état** dans une carte grise — un point vert ou ambre, un mot, ce qu'on sait d'elle
@@ -205,6 +204,14 @@ tait (« plus rien depuis hier ») ; le point d'exclamation cerclé prend la pla
 Dans sa feuille, le point de l'état passe à l'ambre, Relvo dit qui ne le laisse plus lire et
 depuis quand il n'a rien reçu, et **un bouton plein** rouvre la boîte chez son fournisseur —
 « Reconnecter avec Google » pour une boîte du relais. Le retour ramène à la fiche.
+
+**Une boîte à relier à nouveau avec Google le dit en violet, pas en ambre** : elle est lue,
+c'est une invitation. Dans la liste, sa phrase commence par « À relier avec Google », en
+violet et en gras, à la place d'« E-mail », et son chevron passe au violet. Dans sa feuille,
+son état reste « Connectée » ; dessous, **un bloc violet** le dit dans la voix de Relvo, et
+**un bouton plein**, « Relier avec Google », lance le parcours pour cette boîte — jamais la
+page de Google directement. Une boîte que Relvo ne peut plus lire dit d'abord qu'elle est à
+reconnecter.
 
 **WhatsApp porte un interrupteur par activité.** Sur sa ligne, celui de l'activité qu'on
 regarde ; le reste de la ligne ouvre sa feuille — son état (« Connecté », son numéro, son

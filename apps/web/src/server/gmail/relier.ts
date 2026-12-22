@@ -1,5 +1,6 @@
 import {
   type ActionResult,
+  boiteAPasserAuRelais,
   err,
   isDomainError,
   ok,
@@ -63,6 +64,40 @@ export async function relierUneBoiteGmail(
     // (M19.9) : une boîte reliée doit cesser d'être demandée tout de suite.
     revalidateTenantData();
     return ok({ url, channelId });
+  } catch (error) {
+    if (isDomainError(error)) return err(error.code, error.message);
+    return err("INVALID_STATE", "La connexion de la boîte email a échoué.");
+  }
+}
+
+/**
+ * RELIE À NOUVEAU UNE BOÎTE DE L'AGRÉGATEUR, pour la passer au relais (M24.9,
+ * M45.10) : le consentement Google s'ouvre sur l'adresse de CE canal — le
+ * retour exige cette adresse et, voyant un canal de l'agrégateur, le bascule
+ * (`migrateChannelToGmail`) au lieu d'en finaliser un nouveau. Rien ne change
+ * tant que le dirigeant n'est pas revenu de Google : sa boîte continue par
+ * l'agrégateur. Le geste n'existe que pour une boîte que Relvo a proposé de
+ * relier (`boiteAPasserAuRelais`) ; rien n'est préparé ni écrit ici.
+ */
+export async function passerUneBoiteAuRelais(
+  channelId: string,
+  retour: RetourConnexion,
+): Promise<ActionResult<{ url: string }>> {
+  if (!gmailConfigure()) {
+    return err(
+      "INVALID_STATE",
+      "Le relais Gmail n'est pas configuré (GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET).",
+    );
+  }
+  const boite = await domainAction((db) => boiteAPasserAuRelais(db, channelId));
+  if (!boite.ok) return boite;
+  try {
+    const url = await demarrerConnexionGmail({
+      channelId,
+      retour,
+      adresse: boite.data.adresse,
+    });
+    return ok({ url });
   } catch (error) {
     if (isDomainError(error)) return err(error.code, error.message);
     return err("INVALID_STATE", "La connexion de la boîte email a échoué.");

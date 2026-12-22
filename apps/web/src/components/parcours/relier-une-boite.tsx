@@ -5,9 +5,9 @@ import { toast } from "sonner";
 import {
   type ActiviteAServir,
   ActivitesServies,
-  CaptureDeGoogle,
   CarteDEchec,
   CeQueRelvoFera,
+  EcranDeCapture,
 } from "@/components/parcours/boite-ecrans";
 import { LectureDeLaBoite } from "@/components/parcours/boite-lecture";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
@@ -18,7 +18,6 @@ import { useParcours } from "@/hooks/use-parcours";
 import { adresseDuParcours, type Parcours } from "@/lib/parcours";
 import {
   type BrouillonDeBoite,
-  CAPTURES_DE_GOOGLE,
   type EchecDeLaBoite,
   ECRANS_DE_LA_BOITE,
   MOTS_DE_LA_BOITE as MOTS,
@@ -151,36 +150,18 @@ export function RelierUneBoite({
     case "avertissement":
     case "continuer":
       return (
-        <EcranDeParcours
+        <EcranDeCapture
           {...commun}
-          dessin={<CaptureDeGoogle ecran={ecran} />}
-          titre={CAPTURES_DE_GOOGLE[ecran].titre}
-          texte={
-            ecran === "avertissement" ? (
-              <>
-                Il le fait pour toute application qu’il n’a pas encore validée.
-                Touchez <b>Accéder à Relvo (non sécurisée)</b>.
-              </>
-            ) : (
-              MOTS[ecran]
-            )
-          }
+          ecran={ecran}
           action={{ mot: "Continuer", onClick: () => p.suivant() }}
         />
       );
 
     case "cases":
       return (
-        <EcranDeParcours
+        <EcranDeCapture
           {...commun}
-          dessin={<CaptureDeGoogle ecran="cases" />}
-          titre={CAPTURES_DE_GOOGLE.cases.titre}
-          texte={
-            <>
-              Lire vos e-mails et y répondre : il me faut les deux. Puis{" "}
-              <b>Continuer</b>, en bas de la page de Google.
-            </>
-          }
+          ecran="cases"
           action={{ mot: MOTS.partir, enCours: enRoute, onClick: chezGoogle }}
         />
       );
