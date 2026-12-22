@@ -28,10 +28,13 @@ import {
   installerDepuis,
   lireLeBrouillonDInstaller,
   MOTS_D_INSTALLER as MOTS,
+  ouvertureDansLApplication,
   plateformeDe,
   rangDeLEcranDInstaller,
+  relvoEstInstalle,
   tousLesParcours,
 } from "@/lib/parcours-installer";
+import { dejaFaitsDuCompte, lignesDesParcours } from "@/lib/parcours-liste";
 
 // « INSTALLER RELVO » (M46.8, planches `B-Installer-*`) : trois gestes dans
 // Safari sur iPhone, un écran ailleurs, et les notifications à la fin. Ce que
@@ -55,6 +58,8 @@ const etat = (
   ...e,
 });
 const FAIT = new Date("2026-12-19T09:00:00Z");
+/** Un compte qui n'a encore rien. */
+const RIEN = { activites: 0, boites: [], whatsapp: false };
 
 describe("le parcours et sa place", () => {
   it("quatre écrans, trois étapes ; le dernier de la chaîne, que Relvo n'ouvre jamais de lui-même à la connexion", () => {
@@ -154,20 +159,69 @@ describe("la fin se joue dans l'application installée", () => {
     ).toBe(false);
     expect(lireLeBrouillonDInstaller("n'importe quoi")).toEqual({
       rouvert: false,
+      installee: false,
     });
+  });
+
+  it("l'application installée se fait connaître du compte, une fois — et qui l'avait installée avant les parcours n'a rien à rejouer", () => {
+    // Jamais ouvert : rien à rouvrir, mais le compte retient l'installation.
+    expect(ouvertureDansLApplication(null)).toEqual({
+      rouvrir: false,
+      aGarder: { rouvert: false, installee: true },
+    });
+    // Commencé dans le navigateur : elle le rouvre, et les deux traces partent.
+    expect(
+      ouvertureDansLApplication(etat({ cle: "installer", etape: 2 })),
+    ).toEqual({ rouvrir: true, aGarder: { rouvert: true, installee: true } });
+    // Le compte le sait déjà : plus rien à écrire, à aucune ouverture.
+    const su = etat({
+      cle: "installer",
+      etape: 2,
+      brouillon: { rouvert: true, installee: true },
+    });
+    expect(ouvertureDansLApplication(su)).toEqual({
+      rouvrir: false,
+      aGarder: null,
+    });
+    // Joué jusqu'au bout, il est fait : rien à retenir de plus.
+    expect(
+      ouvertureDansLApplication(etat({ cle: "installer", faitLe: FAIT })),
+    ).toEqual({ rouvrir: false, aGarder: null });
+
+    expect(relvoEstInstalle(null)).toBe(false);
+    expect(relvoEstInstalle(etat({ cle: "installer", etape: 2 }))).toBe(false);
+    expect(relvoEstInstalle(su)).toBe(true);
+    expect(dejaFaitsDuCompte({ ...RIEN, installee: true })).toEqual([
+      "installer",
+    ]);
+    // La liste le dit fait, et le rejoue ; il ne se propose plus à la suite.
+    const lignes = lignesDesParcours({ creeLe: FAIT, passeLe: null }, [], {
+      ...RIEN,
+      installee: true,
+    });
+    expect(lignes.find((l) => l.parcours.cle === "installer")).toMatchObject({
+      fait: true,
+      dire: "Fait",
+      geste: "Rejouer",
+    });
+    // La trace vient du compte : la matière des parcours la lit de ses états.
+    expect(lire("src/server/parcours.ts")).toContain(
+      "installee: relvoEstInstalle(etats.find((e) => e.cle === INSTALLER.cle))",
+    );
   });
 
   it("le layout ne monte la reprise que si elle a lieu d'être, et la trace se pose sur le compte", () => {
     const layout = lire("src/app/(shell)/(app)/layout.tsx");
-    expect(layout).toContain("aFinirDansLApplication(");
+    expect(layout).toContain("ouvertureDansLApplication(");
     expect(layout).toContain(
-      "{installationAFinir ? <RepriseInstallee /> : null}",
+      "{installationAConstater ? <RepriseInstallee /> : null}",
     );
     const reprise = lire("src/components/parcours/reprise-installee.tsx");
     expect(reprise).toContain("if (!estInstallee()) return;");
     expect(reprise).toContain("rouvrirLInstallationAction()");
     const actions = lire("src/server/actions/parcours.ts");
-    expect(actions).toContain("brouillon: { rouvert: true }");
+    expect(actions).toContain("ouvertureDansLApplication(etat)");
+    expect(actions).toContain("brouillon: aGarder,");
   });
 
   it("sur iPhone, dans Safari, le dernier écran dit d'ouvrir Relvo depuis son icône et ne termine pas", () => {

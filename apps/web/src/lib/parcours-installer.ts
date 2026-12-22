@@ -66,8 +66,11 @@ export function ecranDAvant(
   return i > 0 ? (ecrans[i - 1] ?? null) : null;
 }
 
-/** Ce que le compte garde du parcours : l'application l'a-t-elle déjà rouvert. */
-export type BrouillonDInstaller = { rouvert: boolean };
+/**
+ * Ce que le compte garde du parcours : l'application l'a-t-elle déjà rouvert,
+ * et Relvo a-t-il déjà été ouvert depuis son icône (`installee`).
+ */
+export type BrouillonDInstaller = { rouvert: boolean; installee: boolean };
 
 /** Le brouillon gardé par le compte, relu sans lui faire confiance. */
 export function lireLeBrouillonDInstaller(
@@ -77,7 +80,25 @@ export function lireLeBrouillonDInstaller(
     brouillon && typeof brouillon === "object"
       ? (brouillon as Record<string, unknown>)
       : {};
-  return { rouvert: b.rouvert === true };
+  return { rouvert: b.rouvert === true, installee: b.installee === true };
+}
+
+type EtatDInstaller = {
+  etape: number;
+  faitLe: Date | null;
+  brouillon?: unknown;
+};
+
+/**
+ * RELVO EST INSTALLÉ, d'après ce que le compte en garde : l'application s'est
+ * ouverte une fois depuis son icône. C'est ce que le parcours sert à faire —
+ * un compte qui l'avait installé avant les parcours n'a rien à rejouer
+ * (`dejaFaitsDuCompte`).
+ */
+export function relvoEstInstalle(
+  etat: Pick<EtatDInstaller, "brouillon"> | null | undefined,
+): boolean {
+  return lireLeBrouillonDInstaller(etat?.brouillon).installee;
 }
 
 /**
@@ -85,15 +106,35 @@ export function lireLeBrouillonDInstaller(
  * navigateur, pas fini, et pas déjà rouvert. C'est le seul moyen d'en
  * atteindre la fin sur iPhone.
  */
-export function aFinirDansLApplication(
-  etat: { etape: number; faitLe: Date | null; brouillon?: unknown } | null,
-): boolean {
+export function aFinirDansLApplication(etat: EtatDInstaller | null): boolean {
   return (
     etat != null &&
     etat.etape > 0 &&
     !etat.faitLe &&
     !lireLeBrouillonDInstaller(etat.brouillon).rouvert
   );
+}
+
+/**
+ * CE QUE L'APPLICATION INSTALLÉE FAIT EN S'OUVRANT : elle rouvre le parcours
+ * s'il est à finir chez elle, et le compte retient qu'elle est installée —
+ * une fois, il n'y a rien à récrire ensuite. Un parcours joué jusqu'au bout
+ * n'a plus rien à retenir : il est fait.
+ */
+export function ouvertureDansLApplication(etat: EtatDInstaller | null): {
+  rouvrir: boolean;
+  /** Ce que le compte doit garder, ou null quand il le sait déjà. */
+  aGarder: BrouillonDInstaller | null;
+} {
+  const rouvrir = aFinirDansLApplication(etat);
+  const garde = lireLeBrouillonDInstaller(etat?.brouillon);
+  if (etat?.faitLe || (garde.installee && !rouvrir)) {
+    return { rouvrir, aGarder: null };
+  }
+  return {
+    rouvrir,
+    aGarder: { rouvert: garde.rouvert || rouvrir, installee: true },
+  };
 }
 
 /** Le parcours, depuis la carte des notifications de l'Assistant. */

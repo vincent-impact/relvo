@@ -16,6 +16,7 @@ import {
   ouvrirLActivite,
   prisma,
   proposeGmailMigration,
+  retirerLaPropositionDeMigration,
   setChannelActivities,
   tenantDb,
   upsertChannelConfig,
@@ -270,6 +271,76 @@ describe("une boîte à relier à nouveau (M45.10)", () => {
     // La boîte d'un autre compte n'existe pas pour celui-ci.
     const autre = await compte("migration-geste-2@test.fr");
     expect(await boiteAuRelais(autre.db, rh.id)).toBeNull();
+  });
+});
+
+describe("une proposition faite à tort se retire", () => {
+  it("la question disparaît, la boîte ne montre plus le geste et reste lue par l'agrégateur — le journal le garde", async () => {
+    const { account, db } = await compte("retrait@test.local");
+    const boite = await boiteDeLAgregateur(db, "contact@hors.test", "acc_r1");
+    const autre = await boiteDeLAgregateur(db, "rh@hors.test", "acc_r2");
+    await proposeGmailMigration(db, boite.id);
+    await proposeGmailMigration(db, autre.id);
+    expect(await listPendingGmailMigrations(db)).toEqual([boite.id, autre.id]);
+
+    expect(await retirerLaPropositionDeMigration(db, boite.id)).toEqual({
+      retiree: true,
+      identifier: "contact@hors.test",
+    });
+    // Plus de question, plus de geste — pour cette boîte seulement.
+    expect((await listOpenQuestions(db)).map((q) => q.originStep)).toEqual([
+      etapeDeMigration(autre.id),
+    ]);
+    expect(await listPendingGmailMigrations(db)).toEqual([autre.id]);
+    expect(await boiteAuRelais(db, boite.id)).toBeNull();
+    await expect(boiteAPasserAuRelais(db, boite.id)).rejects.toSatisfy(
+      isDomainError,
+    );
+    // Elle n'a pas bougé : toujours chez l'agrégateur, toujours connectée.
+    const config = await prisma.channelConfig.findFirst({
+      where: { channelId: boite.id },
+    });
+    expect(config).toMatchObject({
+      provider: "unipile",
+      externalAccountId: "acc_r1",
+      status: "connected",
+    });
+    const trace = await prisma.eventLog.findFirst({
+      where: {
+        accountId: account.id,
+        entityId: boite.id,
+        eventType: EVENT_TYPES.questionDismissed,
+      },
+    });
+    expect(trace?.title).toBe(
+      "Proposition retirée : relier contact@hors.test avec Google",
+    );
+    expect(trace?.metadata).toMatchObject({ outcome: "proposal-withdrawn" });
+
+    // Rien à retirer une seconde fois ; et la proposer à nouveau reste possible.
+    expect(await retirerLaPropositionDeMigration(db, boite.id)).toMatchObject({
+      retiree: false,
+    });
+    const { deja } = await proposeGmailMigration(db, boite.id);
+    expect(deja).toBe(false);
+    expect(await listPendingGmailMigrations(db)).toEqual([boite.id, autre.id]);
+  });
+
+  it("une proposition écartée avant que ce soit interdit se retire aussi", async () => {
+    const { db } = await compte("retrait-ecartee@test.local");
+    const boite = await boiteDeLAgregateur(
+      db,
+      "contact@ecartee.test",
+      "acc_r3",
+    );
+    const { question } = await proposeGmailMigration(db, boite.id);
+    await prisma.relvoQuestion.update({
+      where: { id: question.id },
+      data: { status: "dismissed" },
+    });
+    expect(await listPendingGmailMigrations(db)).toEqual([boite.id]);
+    await retirerLaPropositionDeMigration(db, boite.id);
+    expect(await listPendingGmailMigrations(db)).toEqual([]);
   });
 });
 

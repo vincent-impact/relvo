@@ -56,7 +56,7 @@ describe("le parcours et sa place", () => {
     // Déjà relié, il ne se propose ni après la découverte, ni après une
     // activité, ni pendant la lecture d'une boîte.
     expect(
-      ecrans.split("aNePasProposer(faitsDe(activites, relie, attend))"),
+      ecrans.split("aNePasProposer(faitsDe(activites, relie, attend, etats))"),
     ).toHaveLength(5);
     expect(
       dejaFaitsDuCompte({ activites: 0, boites: [], whatsapp: true }),

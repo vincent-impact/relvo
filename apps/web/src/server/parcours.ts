@@ -11,8 +11,10 @@ import {
 import {
   type CompteAuxParcours,
   type EtatDeParcours,
+  INSTALLER,
   passageAAnnoncer,
 } from "@/lib/parcours";
+import { relvoEstInstalle } from "@/lib/parcours-installer";
 import {
   type FaitsDuCompte,
   type LigneDeParcours,
@@ -32,9 +34,12 @@ export function faitsDe(
   relie: Reliees,
   /** Le compte attend son passage aux activités (`passageAttendu`). */
   attendSonPassage: boolean,
+  /** Où il en est de ses parcours : l'application installée y laisse sa trace. */
+  etats: readonly EtatDeParcours[],
 ): FaitsDuCompte {
   return {
     attendSonPassage,
+    installee: relvoEstInstalle(etats.find((e) => e.cle === INSTALLER.cle)),
     activites: activites.length,
     boites: relie.boites.map((b) =>
       boiteCourte({ type: "email", identifier: b.adresse }),
@@ -79,7 +84,7 @@ export async function parcoursDuCompte(
   return lignesDesParcours(
     qui,
     etats,
-    faitsDe(activites, relie, attend),
+    faitsDe(activites, relie, attend, etats),
     undefined,
     retour,
   );

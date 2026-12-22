@@ -140,6 +140,38 @@ export async function proposeGmailMigration(db: TenantDb, channelId: string) {
 }
 
 /**
+ * RETIRE la proposition faite à une boîte : sa question disparaît — ouverte,
+ * remise à plus tard ou écartée —, la pastille de Relvo avec elle, et la boîte
+ * ne montre plus le geste ; l'agrégateur continue de la lire, comme avant.
+ * Pour une boîte proposée à tort : elle n'est pas chez Google, le relais ne
+ * saura jamais la lire, et la question ne se fermerait pas. Le dirigeant ne
+ * l'écarte pas lui-même (`dismissQuestion`) — c'est qui a proposé qui retire,
+ * par le script, et le journal le garde. La proposer à nouveau reste possible.
+ */
+export async function retirerLaPropositionDeMigration(
+  db: TenantDb,
+  channelId: string,
+): Promise<{ retiree: boolean; identifier: string }> {
+  const channel = await canalMigrable(db, channelId);
+  const step = etapeDeMigration(channel.id);
+  return db.$transaction(async (tx) => {
+    const { count } = await tx.relvoQuestion.deleteMany({
+      where: { originStep: step },
+    });
+    if (count === 0) return { retiree: false, identifier: channel.identifier };
+    await logEvent(tx as Tx, {
+      entityType: "system",
+      entityId: channel.id,
+      eventType: EVENT_TYPES.questionDismissed,
+      title: `Proposition retirée : relier ${channel.identifier} avec Google`,
+      actor: Actor.system,
+      metadata: { originStep: step, outcome: "proposal-withdrawn" },
+    });
+    return { retiree: true, identifier: channel.identifier };
+  });
+}
+
+/**
  * Les boîtes dont la migration a été PROPOSÉE — question posée, ouverte,
  * remise à plus tard ou écartée — et qui passent encore par l'agrégateur, dans
  * l'ordre où elles ont été reliées : la fiche d'une activité leur montre le

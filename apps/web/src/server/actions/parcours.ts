@@ -23,8 +23,8 @@ import {
   rangDeLEcranWhatsApp,
 } from "@/lib/parcours-whatsapp";
 import {
-  aFinirDansLApplication,
-  type BrouillonDInstaller,
+  ouvertureDansLApplication,
+  relvoEstInstalle,
 } from "@/lib/parcours-installer";
 import { relierWhatsApp } from "@/server/unipile/relier";
 import {
@@ -215,21 +215,25 @@ export async function partirPourWhatsAppAction(input: {
 }
 
 /**
- * L'APPLICATION INSTALLÉE DEMANDE SI ELLE ROUVRE « INSTALLER RELVO » (M46.8) :
- * oui si le parcours est commencé et pas fini, et une seule fois — la trace se
- * pose ici, sur le compte.
+ * L'APPLICATION INSTALLÉE S'OUVRE (M46.8) : le compte retient que Relvo est
+ * installé — « Installer Relvo » n'est plus à faire —, et elle demande si elle
+ * rouvre le parcours : oui s'il est commencé et pas fini, une seule fois. Les
+ * deux traces se posent ici, sur le compte (`ouvertureDansLApplication`).
  */
 export async function rouvrirLInstallationAction(): Promise<
-  ActionResult<{ rouvrir: boolean }>
+  ActionResult<{ rouvrir: boolean; constate: boolean }>
 > {
   return domainAction(async (db) => {
     const etat = await etatDuParcours(db, INSTALLER.cle);
-    if (!etat || !aFinirDansLApplication(etat)) return { rouvrir: false };
-    await avancerLeParcours(db, {
-      cle: INSTALLER.cle,
-      etape: etat.etape,
-      brouillon: { rouvert: true } satisfies BrouillonDInstaller,
-    });
-    return { rouvrir: true };
+    const { rouvrir, aGarder } = ouvertureDansLApplication(etat);
+    if (aGarder) {
+      await avancerLeParcours(db, {
+        cle: INSTALLER.cle,
+        etape: etat?.etape ?? 0,
+        brouillon: aGarder,
+      });
+    }
+    // Constaté à l'instant : les listes qui montrent le parcours le relisent.
+    return { rouvrir, constate: aGarder != null && !relvoEstInstalle(etat) };
   });
 }

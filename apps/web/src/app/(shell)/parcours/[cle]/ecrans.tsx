@@ -105,7 +105,7 @@ const decouvrir: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        aNePasProposer(faitsDe(activites, relie, attend)),
+        aNePasProposer(faitsDe(activites, relie, attend, etats)),
       )}
     />
   );
@@ -167,7 +167,7 @@ const activite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        aNePasProposer(faitsDe(activites, relie, attend)),
+        aNePasProposer(faitsDe(activites, relie, attend, etats)),
       )}
     />
   );
@@ -296,7 +296,7 @@ const boite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        aNePasProposer(faitsDe(activites, relie, attend)),
+        aNePasProposer(faitsDe(activites, relie, attend, etats)),
       )}
     />
   );
@@ -370,7 +370,7 @@ const installer: EcransDeParcours = async ({
       clePublique={clePubliquePush()}
       chaineJouee={chaineJouee(
         etats,
-        aNePasProposer(faitsDe(activites, relie, attend)),
+        aNePasProposer(faitsDe(activites, relie, attend, etats)),
         parcours.cle,
       )}
     />

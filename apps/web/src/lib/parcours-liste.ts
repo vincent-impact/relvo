@@ -5,6 +5,7 @@ import {
   type CompteAuxParcours,
   concerne,
   type EtatDeParcours,
+  INSTALLER,
   LES_PARCOURS,
   PARCOURS,
   type Parcours,
@@ -19,14 +20,20 @@ import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 // ligne de Paramètres qui y mène, et chez Relvo UNE ligne pour le prochain.
 //
 // Un parcours est FAIT quand il a été joué jusqu'au bout — ou quand le compte
-// a déjà ce qu'il sert à faire : une activité, une boîte reliée, WhatsApp. Un
-// compte d'avant les parcours n'a pas à rejouer ce qu'il a construit.
+// a déjà ce qu'il sert à faire : une activité, une boîte reliée, WhatsApp,
+// Relvo sur son écran d'accueil. Un compte d'avant les parcours n'a pas à
+// rejouer ce qu'il a construit.
 
 /** Ce que le compte a déjà. `boites` : ses boîtes reliées, en court (« contact@ »). */
 export type FaitsDuCompte = {
   activites: number;
   boites: readonly string[];
   whatsapp: boolean;
+  /**
+   * Relvo a déjà été ouvert depuis son icône (`relvoEstInstalle`) : c'est
+   * l'application installée qui le constate, et le compte le garde.
+   */
+  installee?: boolean;
   /**
    * Le compte ATTEND SON PASSAGE aux activités (M37, `passageAttendu`) : elles
    * arrivent avec sa carte, il n'en crée pas lui-même d'ici là.
@@ -40,6 +47,7 @@ export function dejaFaitsDuCompte(f: FaitsDuCompte): string[] {
     ...(f.activites > 0 ? [ACTIVITE.cle] : []),
     ...(f.boites.length > 0 ? [BOITE.cle] : []),
     ...(f.whatsapp ? [WHATSAPP.cle] : []),
+    ...(f.installee ? [INSTALLER.cle] : []),
   ];
 }
 

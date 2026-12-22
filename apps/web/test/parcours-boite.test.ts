@@ -108,6 +108,35 @@ describe("le parcours et sa place", () => {
   });
 });
 
+describe("une boîte qui n'est pas chez Google", () => {
+  it("Relvo le dit avant qu'on parte, propose ce qui se relie d'autre, et ne tient pas la boîte pour reliée", () => {
+    const { ailleurs } = MOTS;
+    expect(ailleurs.lien).toBe("Ma boîte n’est pas chez Google");
+    expect(ailleurs.titre).toBe("Je ne lis que les boîtes Google.");
+    expect(ailleurs.texte).toContain("Gmail");
+    expect(ailleurs.texte).toContain("pour l’instant");
+    // Un écran à côté : il ne compte pas dans les rangs que le compte garde.
+    expect(ECRANS_DE_LA_BOITE).not.toContain("ailleurs");
+
+    const ecrans = lire("src/components/parcours/relier-une-boite.tsx");
+    // Il s'ouvre de la présentation, par le second geste.
+    expect(ecrans).toMatch(
+      /second=\{\{\s+mot: MOTS\.ailleurs\.lien,\s+onClick: \(\) => setAilleurs\(true\),/,
+    );
+    const ecran = ecrans.slice(
+      ecrans.indexOf("if (ailleurs) {"),
+      ecrans.indexOf("switch (ecran) {"),
+    );
+    // Le parcours suivant se propose ; celui-ci n'est pas joué pour autant.
+    expect(ecran).toContain("annonce={MOTS.ailleurs.enAttendant}");
+    expect(ecran).toContain("adresseDuParcours(suivant.cle, retour)");
+    expect(ecran).not.toContain("terminer");
+    // « J'ai une boîte Google » reprend aux captures.
+    expect(ecran).toContain("mot: MOTS.ailleurs.revenir");
+    expect(ecran).toContain("p.suivant();");
+  });
+});
+
 describe("le détour chez Google", () => {
   it("avant de partir, le compte garde la boîte, l'activité et la page de retour — et rien d'autre", () => {
     expect(lireLeBrouillonDeBoite(null)).toEqual(BROUILLON_DE_BOITE_VIDE);

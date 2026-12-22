@@ -64,6 +64,20 @@ export const MOTS_DE_LA_BOITE = {
     ],
     action: "Voir ce que Google va demander",
   },
+  /**
+   * LA BOÎTE N'EST PAS CHEZ GOOGLE : Relvo ne la lit pas, et le dit avant
+   * qu'on parte chez Google pour rien. Un écran à côté de la présentation —
+   * il ne compte pas dans les rangs que le compte garde.
+   */
+  ailleurs: {
+    lien: "Ma boîte n’est pas chez Google",
+    titre: "Je ne lis que les boîtes Google.",
+    texte:
+      "Si vous lisez votre courrier dans Gmail, la vôtre en est une. Ailleurs — Outlook, Orange, Free… —, je ne sais pas la lire pour l’instant.",
+    revenir: "J’ai une boîte Google",
+    enAttendant: "En attendant",
+    fermer: "Fermer",
+  },
   adresse:
     "Google ouvre une page à lui. Saisissez l’adresse que je dois lire, pas forcément la vôtre.",
   continuer: "Google rappelle l’adresse que je vais lire.",

@@ -1,11 +1,15 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { estInstallee } from "@/lib/installation";
 import { adresseDuParcours, INSTALLER } from "@/lib/parcours";
 import { rouvrirLInstallationAction } from "@/server/actions/parcours";
 
-// L'APPLICATION INSTALLÉE ROUVRE « INSTALLER RELVO » (M46.8), une fois. Sur
+// L'APPLICATION INSTALLÉE SE FAIT CONNAÎTRE (M46.8). Ouverte depuis son icône,
+// elle le dit au compte, qui le retient : « Installer Relvo » n'est plus à
+// faire pour qui l'avait installé avant les parcours. Et elle ROUVRE le
+// parcours, une fois, quand il est resté à finir chez elle. Sur
 // iPhone, le parcours commence dans Safari et ne peut finir que dans
 // l'application — c'est elle qui demande les notifications —, et elle ne
 // partage rien avec Safari : ni la page, ni la session. Le compte, lui, sait
@@ -16,17 +20,20 @@ import { rouvrirLInstallationAction } from "@/server/actions/parcours";
 // Navigation complète (`PITFALLS.md` #60).
 
 export function RepriseInstallee() {
+  const router = useRouter();
   useEffect(() => {
     if (!estInstallee()) return;
     let vivant = true;
     void rouvrirLInstallationAction().then((r) => {
-      if (vivant && r.ok && r.data.rouvrir) {
+      if (!vivant || !r.ok) return;
+      if (r.data.rouvrir) {
         window.location.assign(adresseDuParcours(INSTALLER.cle));
-      }
+        // Ce que les listes disaient du parcours ne vaut plus : elles le relisent.
+      } else if (r.data.constate) router.refresh();
     });
     return () => {
       vivant = false;
     };
-  }, []);
+  }, [router]);
   return null;
 }

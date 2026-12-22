@@ -81,6 +81,9 @@ export function RelierUneBoite({
   const [echec, setEchec] = useState(echecAuRetour);
   const [cochees, setCochees] = useState(() => new Set(boite?.cochees ?? []));
   const [enRoute, partir] = useTransition();
+  // « Ma boîte n'est pas chez Google » : un écran à côté de la présentation,
+  // que le compte ne garde pas — on y revient en le redemandant.
+  const [ailleurs, setAilleurs] = useState(false);
 
   const ecran = ECRANS_DE_LA_BOITE[p.ecran] ?? "presentation";
   const commun = {
@@ -130,6 +133,45 @@ export function RelierUneBoite({
     );
   }
 
+  if (ailleurs) {
+    return (
+      <EcranDeParcours
+        {...commun}
+        onRetour={() => setAilleurs(false)}
+        titre={MOTS.ailleurs.titre}
+        texte={MOTS.ailleurs.texte}
+        // Relvo ne s'arrête pas là : ce qui se relie d'autre se propose. Le
+        // parcours de la boîte, lui, reste à faire — on n'y a rien relié.
+        suite={
+          suivant ? (
+            <ParcoursSuivant
+              parcours={suivant}
+              annonce={MOTS.ailleurs.enAttendant}
+            />
+          ) : undefined
+        }
+        action={
+          suivant
+            ? {
+                mot: "Continuer",
+                onClick: () =>
+                  window.location.assign(
+                    adresseDuParcours(suivant.cle, retour),
+                  ),
+              }
+            : { mot: MOTS.ailleurs.fermer, onClick: p.quitter }
+        }
+        second={{
+          mot: MOTS.ailleurs.revenir,
+          onClick: () => {
+            setAilleurs(false);
+            p.suivant();
+          },
+        }}
+      />
+    );
+  }
+
   switch (ecran) {
     case "presentation":
       return (
@@ -140,6 +182,10 @@ export function RelierUneBoite({
           action={{
             mot: MOTS.presentation.action,
             onClick: () => p.suivant(),
+          }}
+          second={{
+            mot: MOTS.ailleurs.lien,
+            onClick: () => setAilleurs(true),
           }}
         >
           <CeQueRelvoFera />
