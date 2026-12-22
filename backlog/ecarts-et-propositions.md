@@ -3061,6 +3061,17 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Une question de Relvo n'a plus de cases à cocher
+
+**`tranché`** par le dirigeant · Le 2026-12-22 (« retire QuestionACocher »). Les cases à
+cocher d'une question de Relvo servaient à proposer les dossiers types d'un métier ; le
+parcours « Créer une activité » a repris ce rôle (M46.4), et plus rien ne les affichait. Elles
+sont retirées, avec le mot de leur bouton : une question de Relvo n'a qu'une forme, des
+réponses complètes en lignes. Les dossiers que le courrier propose se demandent déjà un par
+un. La planche `R-Echange` ne fait plus foi sur ce point.
+
+Épiques : M43 (M43.2), M46 (M46.4).
+
 ### La première activité d'un compte adopte ses sujets et ses tâches
 
 **`tranché`** par le dirigeant · Le 2026-12-22, à la suite de la porte fermée du dessous (« la

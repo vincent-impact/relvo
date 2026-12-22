@@ -119,13 +119,12 @@ describe("la case à cocher", () => {
   });
 
   it("personne d'autre ne dessine une case à la main", () => {
-    // Deux lignes sont ELLES-MÊMES la case — un message à ranger, une réponse
-    // à Relvo : toute la ligne se touche. Elles n'en dessinent pas le carré,
-    // elles posent le témoin de la case commune.
+    // Une ligne est ELLE-MÊME la case — un message à ranger : toute la ligne
+    // se touche. Elle n'en dessine pas le carré, elle pose le témoin de la
+    // case commune.
     const lignes = porteurs(/role="checkbox"/, ["components/ui/checkbox.tsx"]);
     expect(lignes.sort()).toEqual([
       "src/components/conversations/conversation-thread.tsx",
-      "src/components/relvo-chat/question-de-relvo.tsx",
     ]);
     for (const ligne of lignes) {
       const source = lire(ligne);

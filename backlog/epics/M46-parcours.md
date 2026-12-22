@@ -100,10 +100,11 @@ jamais dans le stockage du navigateur.
   l'activité, ou chez Relvo.
 - **Les questions du script encore ouvertes** — métier, dossiers, première règle — sont
   écartées par la migration (M46.4) : elles n'auraient plus de réponse possible à l'écran.
-- **Les cases à cocher d'une question de Relvo n'ont plus d'emploi** (M46.4) : `QuestionACocher`
-  et `motDeCreation` servaient la question des dossiers types. Ils restent au dépôt — la planche
-  `R-Echange` les montre, validée en M43 — **en attendant la décision du dirigeant** : les
-  retirer, ou les rebrancher sur les dossiers que le courrier propose.
+- **Les cases à cocher d'une question de Relvo n'avaient plus d'emploi** (M46.4) :
+  `QuestionACocher` et `motDeCreation` servaient la question des dossiers types, que le
+  parcours « Créer une activité » a reprise. **Retirés le 2026-12-22, sur décision du
+  dirigeant** : une question de Relvo n'a plus qu'une forme, des réponses complètes en lignes.
+  La planche `R-Echange` les montre encore ; elle ne fait plus foi sur ce point.
 - **Une adresse notée se reprend en la touchant** (M46.4) : elle revient dans le champ. Pas de
   croix sur la ligne, pour garder le rendu de `B-Activite-4`. WhatsApp déjà relié se retire de
   l'activité d'un toucher sur sa ligne.

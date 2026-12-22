@@ -33,12 +33,6 @@ export function etatDeLEchange(
     : `Question ${e.passees + e.rang + 1} sur ${total}`;
 }
 
-/** Le bouton d'une question où l'on coche des dossiers à créer. */
-export function motDeCreation(coches: number): string {
-  if (coches === 0) return "Créer ces dossiers";
-  return coches === 1 ? "Créer ce dossier" : `Créer ces ${coches} dossiers`;
-}
-
 /** Terminé, l'échange rend la page d'où l'on vient — et la nomme. */
 export function motDuRetour(href: string): string {
   const chemin = href.split("?")[0];

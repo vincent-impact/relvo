@@ -1553,3 +1553,7 @@ Sur la décision du dirigeant. La première activité qu'un compte crée prend s
 
 Précision du dirigeant : aucun compte n'échappe au déménagement, vide ou non. La marque se pose donc sur tous les comptes qui existent à l'arrivée des activités (la migration, pas encore poussée, est récrite), et le relevé des comptes à passer la lit — il retenait tout compte qui a un « Général », donc aussi chaque compte né après la refonte, qui n'a rien à déménager. Un compte vide passé sans carte reçoit « Mon activité » : sa carte lui donnera son nom au passage. Les suites passent.
 
+### 2026-12-22 — les cases à cocher d'une question de Relvo sont retirées
+
+Sur la décision du dirigeant. `QuestionACocher` et `motDeCreation` n'avaient plus d'emploi depuis que le parcours « Créer une activité » propose les dossiers d'un métier ; ils partent, avec leurs tests. Une question de Relvo n'a plus qu'une forme — des réponses complètes en lignes —, et `05` comme les patterns le disent ainsi. L'inventaire des cases dessinées à la main n'en compte plus qu'une, celle d'un message à ranger.
+

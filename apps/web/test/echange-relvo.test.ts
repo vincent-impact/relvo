@@ -10,18 +10,10 @@ import {
   LectureDeRelvo,
   LectureVivante,
 } from "@/components/relvo-chat/lecture-vivante";
-import {
-  QuestionAChoix,
-  QuestionACocher,
-} from "@/components/relvo-chat/question-de-relvo";
+import { QuestionAChoix } from "@/components/relvo-chat/question-de-relvo";
 import { BlocDAction } from "@/components/relvo-chat/tour";
 import type { CarteVivanteData } from "@/lib/carte-vivante";
-import {
-  etatDeLEchange,
-  motDeCreation,
-  motDeLecture,
-  motDuRetour,
-} from "@/lib/echange-relvo";
+import { etatDeLEchange, motDeLecture, motDuRetour } from "@/lib/echange-relvo";
 
 // UN ÉCHANGE DE RELVO (M43.2, planches `R-Echange`, `R-Echange-Fin`,
 // `R-Lecture`) — à part et nommé : où il en est sous son nom, sa question en
@@ -151,34 +143,6 @@ describe("un échange de Relvo — sa question en formulaire", () => {
     expect(html).toContain("animate-spin");
     expect(html).toContain('role="alert"');
     expect(html).toContain("Je n’ai pas pu ouvrir la page de Google.");
-  });
-
-  it("on en garde plusieurs : des cases, et un bouton plein qui attend qu'on coche", () => {
-    const html = renderToStaticMarkup(
-      createElement(QuestionACocher, {
-        question: "Voulez-vous un dossier pour chacune ?",
-        options: [
-          { key: "clients", label: "Clients" },
-          { key: "fournisseurs", label: "Fournisseurs" },
-          { key: "banque", label: "Banque" },
-          { key: "tard", label: "Plus tard", secondary: true },
-        ],
-        onChoose: () => {},
-        confirmer: motDeCreation,
-      }),
-    );
-    expect(html.split('role="checkbox"')).toHaveLength(4);
-    expect(html.split('aria-checked="false"')).toHaveLength(4);
-    expect(html).toContain("Créer ces dossiers");
-    // rien de coché : le bouton plein n'engage rien encore
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*bg-relvo[^>]*>/);
-    expect(html).toContain("Plus tard");
-  });
-
-  it("le bouton dit ce qu'il crée", () => {
-    expect(motDeCreation(0)).toBe("Créer ces dossiers");
-    expect(motDeCreation(1)).toBe("Créer ce dossier");
-    expect(motDeCreation(2)).toBe("Créer ces 2 dossiers");
   });
 
   it("« Je vous l'écris » amène dans la saisie du bas, qui reste là", () => {

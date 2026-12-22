@@ -412,8 +412,7 @@ couleur du produit, et il ne dure que le temps d'un geste.
 dessous où il en est. Le fil y est le même — Relvo à nu, les réponses données en bulles
 violettes. **Le violet cerné est réservé à trois choses** : une ligne de « Relvo vous demande »,
 **une question en formulaire** — la question en gras, des réponses complètes en lignes blanches,
-ou des cases et un bouton plein quand on en garde plusieurs, puis en liens ce qui n'engage rien
-—, et **ce que Relvo a fait** : une coche, la phrase, et en pilules cernées ce qu'on peut en
+puis en liens ce qui n'engage rien —, et **ce que Relvo a fait** : une coche, la phrase, et en pilules cernées ce qu'on peut en
 faire. La **carte vivante** d'une lecture est de la même matière : où elle en est, les points
 tant qu'elle tourne, la barre quand le total est connu, trois chiffres sur des tuiles blanches.
 Terminé, l'échange rend la page d'où l'on vient par une pilule de verre qui la nomme.
