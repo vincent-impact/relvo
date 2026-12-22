@@ -319,7 +319,11 @@ export function titreInstruction(question: string): string {
   );
 }
 
-/** ÉCARTE une question : jamais reposée. */
+/**
+ * ÉCARTE une question : jamais reposée. Une boîte à relier à nouveau ne
+ * s'écarte pas (M45.10) : sa question attend que la boîte soit reliée — on la
+ * remet à plus tard, c'est le retour de Google qui la ferme.
+ */
 export async function dismissQuestion(
   db: TenantDb,
   id: string,
@@ -330,6 +334,12 @@ export async function dismissQuestion(
     "Question",
   );
   if (q.status !== QuestionStatus.open) return q;
+  if (canalDeLEtapeDeMigration(q.originStep)) {
+    throw new DomainError(
+      "INVALID_STATE",
+      "Cette question attend que la boîte soit reliée : elle ne s'écarte pas.",
+    );
+  }
   const maj = await db.relvoQuestion.update({
     where: { id },
     data: { status: QuestionStatus.dismissed, answeredAt: new Date() },

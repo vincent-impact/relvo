@@ -5,6 +5,7 @@ import {
   boiteAuRelais,
   createActivity,
   createChannel,
+  dismissQuestion,
   estUneBoiteMigree,
   etapeDeMigration,
   EVENT_TYPES,
@@ -116,6 +117,12 @@ describe("proposeGmailMigration", () => {
     );
 
     expect(await listPendingGmailMigrations(db)).toEqual([boite.id]);
+
+    // Elle ne s'écarte pas : elle attend que la boîte soit reliée (M45.10).
+    await expect(dismissQuestion(db, q.id)).rejects.toSatisfy(
+      (e) => isDomainError(e) && e.code === "INVALID_STATE",
+    );
+    expect((await listOpenQuestions(db))[0]!.id).toBe(q.id);
 
     // Une réponse directe à la question ne bascule rien : elle est notée.
     const r = await answerQuestion(db, q.id, {

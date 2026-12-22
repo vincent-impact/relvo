@@ -234,11 +234,17 @@ export function QuestionsRelvoVue({
                   },
                 ]),
             { key: PLUS_TARD, label: "Plus tard", secondary: true },
-            {
-              key: ECARTER,
-              label: "Ne plus me le demander",
-              secondary: true,
-            },
+            // Une boîte à relier à nouveau ne s'écarte pas (M45.10) : sa
+            // question attend que la boîte soit reliée.
+            ...(question.migreBoite
+              ? []
+              : [
+                  {
+                    key: ECARTER,
+                    label: "Ne plus me le demander",
+                    secondary: true,
+                  },
+                ]),
           ]}
           onChoose={q.choisir}
           busyKey={busyKey}

@@ -3072,6 +3072,8 @@ la sienne à nouveau, avec Google. Ce qui est tranché :
   pour toute boîte d'avant : chaque compte passe quand on le lui demande.
 - **Relvo le demande, et lui seul** : sa question, la pastille rouge sur son bouton dans le
   dock, la notification poussée. Aucun courriel ne part.
+- **La question ne s'écarte pas** (« retire "Ne plus me le demander" de cette question ») :
+  elle se remet à plus tard et reste ouverte tant que la boîte n'est pas reliée.
 - **Deux portes, un seul chemin** : la réponse à la question et la feuille de la boîte ouvrent
   le parcours « Relier une boîte e-mail », raccourci — ce qui va se passer, les captures de
   Google, « c'est fait ». Plus rien ne part droit chez Google.

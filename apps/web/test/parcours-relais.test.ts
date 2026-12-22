@@ -223,6 +223,10 @@ describe("ce qui y mène", () => {
       /adresseDuRelais\(\s+question\.migreBoite,\s+`\$\{window\.location\.pathname\}\$\{window\.location\.search\}`,\s+\)/,
     );
     expect(questions).not.toMatch(/migrerBoite/);
+    // Elle se remet à plus tard, elle ne s'écarte pas : elle attend la boîte.
+    expect(questions).toMatch(
+      /\.\.\.\(question\.migreBoite\s+\? \[\]\s+: \[\s+\{\s+key: ECARTER,/,
+    );
     expect(lire("src/server/actions/relvo.ts")).not.toMatch(/migrerBoite/);
     expect(lire("src/server/actions/channels.ts")).not.toMatch(/migrerBoite/);
   });

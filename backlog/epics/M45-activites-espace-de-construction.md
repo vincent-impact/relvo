@@ -53,8 +53,8 @@ autre (M28.3). L'onglet Instructions de la fiche d'une activité porte ce que M1
   - **« c'est fait » porte la croix**, pas la flèche : la boîte est reliée, on ne recule pas
     vers Google, et la croix termine — comme l'écran de la lecture ;
   - **la question de Relvo garde la forme de toutes ses questions** : son texte entier dans
-    le bloc, « Plus tard » et « Ne plus me le demander », l'adresse entière en titre. Écartée,
-    elle ne se repose plus ; la ligne et la feuille de la boîte gardent le geste ;
+    le bloc, l'adresse entière en titre. Comme sur le dessin, elle n'a que « Plus tard » :
+    elle ne s'écarte pas, le domaine le refuse (`dismissQuestion`) ;
   - **une boîte à relier que l'agrégateur ne lit plus** dit d'abord « À reconnecter » et
     garde le geste de M45.5 : ce qui presse passe devant. À revoir si le cas se présente ;
   - **parti d'une question de Relvo**, le dernier écran mène à l'accueil — la question est
