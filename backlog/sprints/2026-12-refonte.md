@@ -105,10 +105,12 @@
 > compte du dirigeant — est sortie, et **il l'a refusée : elle sortait de la règle**. ⚠️ **Une
 > carte se construit par jugement** (`ecarts`, 2026-12-22) : une activité est une entreprise,
 > nommée par l'adresse des boîtes et par ceux qui écrivent, jamais par un dossier de l'ancien
-> arbre ; elle propose les dossiers de chaque activité et place chaque sujet. **Reste à
-> construire : de quoi l'appliquer** — le passage ne sait ni créer un dossier ni placer un
-> sujet à la fois. Les cartes des testeurs demandent l'accord du dirigeant, compte par compte ;
-> les dossiers d'analyse s'écrivent hors du dépôt.
+> arbre ; elle propose les dossiers de chaque activité et place chaque sujet. **Elle
+> s'applique** : les ajustements d'un compte créent des dossiers et placent sujets et tâches,
+> le passage les suit. **Un doute se tranche, il ne se pose pas au dirigeant** (`04`) : il ne
+> peut pas décider pour le compte d'un autre. La carte du dirigeant est écrite et simulée.
+> Les cartes des testeurs demandent son accord, compte par compte ; dossiers d'analyse et
+> cartes s'écrivent hors du dépôt.
 > ⚠️ **Jamais vu à l'écran : un compte pas encore passé aux
 > activités** — ce sera l'état de tous les comptes entre le déploiement et leur passage.
 >
@@ -1522,3 +1524,7 @@ Trois lectures préparent le passage d'un compte — l'analyse, la simulation, l
 ### 2026-12-22 — la première carte refusée : une carte se construit par jugement
 
 La carte du compte du dirigeant reprenait ses trois dossiers principaux et faisait de « Business » une activité. Refusée : aucune entreprise ne s'appelle ainsi, et l'adresse de la boîte reliée disait VCC Impact. La méthode change pour tous les comptes — c'est l'IA qui construit la carte, en session, d'après ce qui nomme des entreprises, avec les dossiers de chaque activité et la place de chaque sujet. Le dossier d'analyse est récrit pour cela (le domaine des boîtes, les enseignes de ceux qui écrivent, tous les sujets, les tâches sans sujet ; la règle pour mémoire). Une carte ainsi faite ne s'applique pas encore : c'est le prochain développement.
+
+### 2026-12-22 — le déménagement a ses outils : une carte s'applique
+
+Le dirigeant demande que le passage ait de quoi ranger pour de bon, et que les doutes se tranchent sans lui. Les ajustements d'un compte deviennent sa carte : des activités renommées ou nées de rien, leur métier, des dossiers créés, la place de chaque sujet et de chaque tâche sans sujet. La règle ne garde que ce que la carte ne dit pas ; le passage crée les dossiers et déplace les sujets dans sa transaction ; le relevé montre la carte dossier par dossier. Un contact que rien ne situait prend les activités de ses sujets. La carte du compte du dirigeant — trois activités, dix dossiers, quarante-six sujets, vingt-sept tâches — est simulée sur la production, en lecture seule : tout y est placé par la carte, rien par défaut.

@@ -3076,9 +3076,13 @@ boîte reliée donnait son nom tout de suite.
   passage reste ce qui applique ; son relevé n'est plus donné que pour mémoire.
 - **La leçon vaut pour tous les comptes.**
 
-Conséquence, à construire : le passage ne sait porter que trois ajustements (fondre un dossier
-principal, renommer une activité, restreindre une boîte). Une carte demande davantage — créer
-des dossiers, placer un sujet à la fois.
+Le même jour, deux précisions du dirigeant :
+
+- **Le déménagement a ses outils.** Les ajustements d'un compte créent des dossiers et placent
+  chaque sujet ; le passage les applique.
+- **Les doutes se tranchent en autonomie.** Il ne pourra pas décider de la place d'un sujet
+  dans le compte d'un autre : il s'en remet à l'analyse. Un doute suit donc un ordre de preuves
+  écrit, et se dit dans le compte rendu de la carte — il ne se pose pas en question.
 
 ### La préproduction attend, la refonte part en production
 

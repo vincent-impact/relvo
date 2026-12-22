@@ -97,10 +97,11 @@ const instantane: InstantaneOrganisation = {
 const releve: ReleveDuRangement = {
   activites: [],
   boites: [],
-  sujets: { total: 4, dossier: 3, boite: 0, contact: 0, defaut: 1 },
-  taches: { total: 0, dossier: 0, boite: 0, contact: 0, defaut: 0 },
+  sujets: { total: 4, carte: 0, dossier: 3, boite: 0, contact: 0, defaut: 1 },
+  taches: { total: 0, carte: 0, dossier: 0, boite: 0, contact: 0, defaut: 0 },
   contacts: { total: 1, sansActivite: 0 },
-  dossiers: { gardes: 1, remontes: 0 },
+  dossiers: { gardes: 1, crees: 0, remontes: 0 },
+  horsDuCompte: { sujets: 0, taches: 0 },
   instructionsPartout: 1,
   perdu: {
     fichiersDeGeneral: 0,

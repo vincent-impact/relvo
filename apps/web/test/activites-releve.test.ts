@@ -18,6 +18,12 @@ const releve: ReleveDuRangement = {
       couleur: "ochre",
       origine: "dossier principal",
       dossiers: ["Fournisseurs", "RH"],
+      repartition: [
+        { dossier: "Fournisseurs", sujets: 9, cree: false },
+        { dossier: "RH", sujets: 4, cree: true },
+        { dossier: null, sujets: 8, cree: false },
+      ],
+      metier: "restauration",
       sujets: 21,
       enCours: 12,
       instructions: 3,
@@ -29,6 +35,8 @@ const releve: ReleveDuRangement = {
       couleur: "slate",
       origine: "ajustement",
       dossiers: [],
+      repartition: [{ dossier: null, sujets: 2, cree: false }],
+      metier: null,
       sujets: 2,
       enCours: 1,
       instructions: 0,
@@ -55,10 +63,11 @@ const releve: ReleveDuRangement = {
       parts: [],
     },
   ],
-  sujets: { total: 23, dossier: 20, boite: 0, contact: 1, defaut: 2 },
-  taches: { total: 3, dossier: 0, boite: 1, contact: 0, defaut: 2 },
+  sujets: { total: 23, carte: 0, dossier: 20, boite: 0, contact: 1, defaut: 2 },
+  taches: { total: 3, carte: 0, dossier: 0, boite: 1, contact: 0, defaut: 2 },
   contacts: { total: 9, sansActivite: 1 },
-  dossiers: { gardes: 2, remontes: 1 },
+  dossiers: { gardes: 1, crees: 1, remontes: 1 },
+  horsDuCompte: { sujets: 0, taches: 0 },
   instructionsPartout: 4,
   perdu: {
     fichiersDeGeneral: 1,
@@ -72,10 +81,33 @@ describe("lignesDuReleve", () => {
 
   it("nomme chaque activité, sa couleur en clair et d'où elle naît", () => {
     expect(texte).toContain(
-      "1. Le Comptoir des Arènes (ocre, dossier principal) — 21 sujet(s) dont 12 en cours, 3 instruction(s), 8 contact(s)",
+      "1. Le Comptoir des Arènes (ocre, dossier principal, métier : restauration) — 21 sujet(s) dont 12 en cours, 3 instruction(s), 8 contact(s)",
     );
-    expect(texte).toContain("dossiers : Fournisseurs, RH");
     expect(texte).toContain("2. Coaching (ardoise, ajustement)");
+  });
+
+  it("dit les sujets dossier par dossier, ce qui reste hors dossier et ce que la carte crée : de quoi vérifier une carte", () => {
+    expect(texte).toContain(
+      "dossiers : Fournisseurs 9 · RH 4 (créé) · hors dossier 8",
+    );
+    expect(texte).toContain(
+      "Dossiers : 1 gardé(s), 1 créé(s), 1 remonté(s) dans un autre",
+    );
+    // Sans carte, rien n'en parle.
+    expect(texte).not.toContain("par la carte");
+    expect(texte).not.toContain("n'a plus");
+
+    const avecCarte = lignesDuReleve({
+      ...releve,
+      sujets: { ...releve.sujets, carte: 18, dossier: 2 },
+      horsDuCompte: { sujets: 2, taches: 1 },
+    }).join("\n");
+    expect(avecCarte).toContain(
+      "Sujets : 23 — 18 par la carte, 2 par leur dossier, 0 par leur boîte, 1 par leur contact, 2 PAR DÉFAUT",
+    );
+    expect(avecCarte).toContain(
+      "⚠️ La carte désigne 2 sujet(s) et 1 tâche(s) que le compte n'a plus : rien n'en est fait.",
+    );
   });
 
   it("donne les parts d'une boîte partagée : de quoi décider de la rassembler", () => {

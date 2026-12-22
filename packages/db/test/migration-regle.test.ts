@@ -330,12 +330,19 @@ describe("les boîtes et ce qui n'a pas de dossier", () => {
     expect(boiteDe("vide")).toMatchObject({ activites: [], preuve: "aucune" });
   });
 
-  it("un contact prend l'activité de son dossier habituel, sinon celle de la boîte qui le dit seule", () => {
+  it("un contact prend l'activité de son dossier habituel, sinon celle de la boîte qui le dit seule, sinon celles des sujets où on l'a vu", () => {
     expect(plan.contacts).toEqual([
       { id: "karim", activites: ["Coaching"] },
       { id: "lea", activites: ["Coaching"] },
-      { id: "inconnu", activites: [] },
+      // Ni dossier, ni boîte qui tranche : son sujet est allé au Restaurant.
+      { id: "inconnu", activites: ["Restaurant"] },
     ]);
+    // Celui qu'on n'a vu nulle part reste sans activité.
+    const seul = rangerLeCompte({
+      ...i,
+      contacts: [...i.contacts, { id: "jamais-vu", dossier: null, boites: [] }],
+    });
+    expect(seul.contacts.at(-1)).toEqual({ id: "jamais-vu", activites: [] });
   });
 
   it("sur une boîte partagée, le contact tranche ; sans lui, l'activité où la boîte a le plus de sujets, par défaut", () => {
@@ -358,12 +365,13 @@ describe("les boîtes et ce qui n'a pas de dossier", () => {
     const releve = releveDuRangement(i, plan);
     expect(releve.sujets).toEqual({
       total: 23,
+      carte: 0,
       dossier: 20,
       boite: 0,
       contact: 1,
       defaut: 2,
     });
-    expect(releve.contacts).toEqual({ total: 3, sansActivite: 1 });
+    expect(releve.contacts).toEqual({ total: 3, sansActivite: 0 });
     expect(
       releve.boites.map((b) => [b.identifiant, b.partagee, b.sansActivite]),
     ).toEqual([
@@ -523,5 +531,195 @@ describe("la couleur la plus proche", () => {
         new Set(COULEURS_ACTIVITE),
       ),
     ).toBe("pink");
+  });
+});
+
+// LA CARTE (M37.9) — ce que l'organisation d'un compte devrait être se décide
+// par jugement et s'écrit dans ses ajustements : des activités qui sont des
+// entreprises, leurs dossiers, la place de chaque sujet. La règle ne garde que
+// ce que la carte ne dit pas.
+describe("la carte d'un compte", () => {
+  // Trois dossiers d'habitude — « Business » n'est le nom d'aucune entreprise.
+  const i = instantane({
+    dossiers: [
+      { chemin: "Business", couleur: "red" },
+      "Produit",
+      "Produit › Tech",
+    ],
+    boites: [boite("conseil"), boite("produit")],
+    sujets: [
+      sujet("mission", "Business", "conseil", ["client"]),
+      sujet("devis", "Business", "conseil"),
+      sujet("formation", "Business", "conseil"),
+      sujet("conformite", "Business", "produit"),
+      sujet("pr-1", "Produit › Tech", "conseil"),
+      sujet("tarif", "Produit", "produit"),
+      sujet("facture", null, "conseil"),
+      sujet("arrive-depuis", null, "produit"),
+    ],
+    taches: [
+      { id: "payer", boite: "conseil", contact: null },
+      { id: "menage", boite: null, contact: null },
+    ],
+    contacts: [{ id: "client", dossier: null, boites: ["conseil"] }],
+  });
+  const carte = {
+    noms: { Business: "Atelier Conseil" },
+    activites: {
+      "Atelier Conseil": {
+        metier: "conseil",
+        dossiers: {
+          "Clients et missions": ["mission", "devis"],
+          Formation: { icone: "calendar", sujets: ["formation"] },
+          "À venir": [],
+        },
+        sujets: ["facture"],
+        taches: ["payer"],
+      },
+      Produit: {
+        dossiers: { Tech: [], Offres: ["tarif", "conformite"] },
+      },
+      Personnel: { taches: ["menage"] },
+    },
+  };
+  const plan = rangerLeCompte(i, carte);
+  const nomDe = new Map(plan.activites.map((a) => [a.cle, a.nom]));
+  const ou = (id: string) => {
+    const s = plan.sujets.find((x) => x.id === id)!;
+    const d = plan.dossiers.find((x) => x.id === s.dossier);
+    return [nomDe.get(s.activite), d?.nom ?? null, s.preuve];
+  };
+
+  it("nomme les activités comme des entreprises, dit leur métier, et en fait naître une que rien de l'arbre ne portait", () => {
+    expect(plan.activites.map((a) => [a.nom, a.origine, a.metier])).toEqual([
+      ["Atelier Conseil", "Business", "conseil"],
+      ["Produit", "Produit", undefined],
+      ["Personnel", null, undefined],
+    ]);
+    // Une activité se désigne par son nom voulu comme par le dossier dont elle naît — une seule fois.
+    expect(() =>
+      rangerLeCompte(i, {
+        noms: { Business: "Atelier Conseil" },
+        activites: { "Atelier Conseil": {}, Business: {} },
+      }),
+    ).toThrow(/déjà décrite/);
+  });
+
+  it("crée les dossiers qu'une activité n'avait pas — vides aussi — et reconnaît ceux qu'elle avait", () => {
+    expect(
+      plan.dossiers.map((d) => [
+        nomDe.get(d.activite),
+        d.nom,
+        d.nouveau,
+        d.icone,
+      ]),
+    ).toEqual([
+      ["Produit", "Tech", undefined, undefined],
+      ["Atelier Conseil", "Clients et missions", true, undefined],
+      ["Atelier Conseil", "Formation", true, "calendar"],
+      ["Atelier Conseil", "À venir", true, undefined],
+      ["Produit", "Offres", true, undefined],
+    ]);
+  });
+
+  it("place chaque sujet où la carte le dit : dans un dossier créé, d'une activité à l'autre, hors de tout dossier", () => {
+    expect(ou("mission")).toEqual([
+      "Atelier Conseil",
+      "Clients et missions",
+      "carte",
+    ]);
+    expect(ou("formation")).toEqual(["Atelier Conseil", "Formation", "carte"]);
+    // Rangé par habitude dans « Business », il parlait du produit.
+    expect(ou("conformite")).toEqual(["Produit", "Offres", "carte"]);
+    expect(ou("tarif")).toEqual(["Produit", "Offres", "carte"]);
+    expect(ou("facture")).toEqual(["Atelier Conseil", null, "carte"]);
+  });
+
+  it("laisse à la règle ce que la carte ne dit pas — du courrier arrive entre l'analyse et le passage", () => {
+    expect(ou("pr-1")).toEqual(["Produit", "Tech", "dossier"]);
+    // Sans dossier, non placé : sa boîte ne sert plus que le Produit.
+    expect(ou("arrive-depuis")).toEqual(["Produit", null, "boite"]);
+  });
+
+  it("place les tâches sans sujet, et situe un contact par les sujets où on l'a vu", () => {
+    expect(
+      plan.taches.map((t) => [t.id, nomDe.get(t.activite), t.preuve]),
+    ).toEqual([
+      ["payer", "Atelier Conseil", "carte"],
+      ["menage", "Personnel", "carte"],
+    ]);
+    expect(plan.contacts).toEqual([
+      { id: "client", activites: [plan.activites[0]!.cle] },
+    ]);
+  });
+
+  it("les boîtes servent les activités où la carte a mis leurs sujets", () => {
+    expect(
+      plan.boites.map((b) => [b.id, b.activites.map((a) => nomDe.get(a))]),
+    ).toEqual([
+      ["conseil", ["Atelier Conseil", "Produit"]],
+      ["produit", ["Produit"]],
+    ]);
+  });
+
+  it("le relevé dit la carte dossier par dossier, sans nommer un sujet", () => {
+    const releve = releveDuRangement(i, plan);
+    expect(releve.activites[0]).toMatchObject({
+      nom: "Atelier Conseil",
+      metier: "conseil",
+      repartition: [
+        { dossier: "À venir", sujets: 0, cree: true },
+        { dossier: "Clients et missions", sujets: 2, cree: true },
+        { dossier: "Formation", sujets: 1, cree: true },
+        { dossier: null, sujets: 1, cree: false },
+      ],
+    });
+    expect(releve.sujets).toEqual({
+      total: 8,
+      carte: 6,
+      dossier: 1,
+      boite: 1,
+      contact: 0,
+      defaut: 0,
+    });
+    expect(releve.dossiers).toEqual({ gardes: 1, crees: 4, remontes: 0 });
+    expect(JSON.stringify(releve)).not.toContain("conformite");
+  });
+
+  it("refuse un sujet placé deux fois ; un sujet que le compte n'a plus se compte, sans rien empêcher", () => {
+    expect(() =>
+      rangerLeCompte(i, {
+        activites: {
+          Business: { sujets: ["mission"], dossiers: { Clients: ["mission"] } },
+        },
+      }),
+    ).toThrow(/placé deux fois/);
+    expect(() =>
+      rangerLeCompte(i, {
+        activites: {
+          Business: { taches: ["payer"] },
+          Produit: { taches: ["payer"] },
+        },
+      }),
+    ).toThrow(/placée deux fois/);
+
+    const efface = rangerLeCompte(i, {
+      activites: {
+        Business: {
+          sujets: ["mission", "nettoye-depuis"],
+          taches: ["faite-depuis"],
+        },
+      },
+    });
+    expect(efface.horsDuCompte).toEqual({ sujets: 1, taches: 1 });
+    expect(efface.sujets.map((s) => s.id)).not.toContain("nettoye-depuis");
+    expect(releveDuRangement(i, efface).horsDuCompte).toEqual({
+      sujets: 1,
+      taches: 1,
+    });
+  });
+
+  it("sans carte, le plan ne désigne rien hors du compte", () => {
+    expect(rangerLeCompte(i).horsDuCompte).toEqual({ sujets: 0, taches: 0 });
   });
 });

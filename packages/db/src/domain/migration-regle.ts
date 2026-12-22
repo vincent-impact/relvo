@@ -21,14 +21,25 @@ import type { InstantaneOrganisation } from "./migration-instantane";
 //   · un sujet sans dossier → l'activité de sa boîte ; si elle ne le dit pas,
 //     celle de son contact ; sinon par défaut, et le plan le compte ;
 //   · un contact → l'activité de son dossier habituel, sinon celle des boîtes
-//     où il a écrit ;
+//     où il a écrit, sinon celles des sujets où on l'a vu ;
 //   · « GÉNÉRAL » DISPARAÎT ; ses INSTRUCTIONS RESTENT, hors de tout dossier :
 //     elles valent partout (M43.7). Ce qu'on y avait déposé part avec lui.
 //
-// LE DIRIGEANT AJUSTE, au cas par cas (`ajustementsSchema`) : un dossier
-// principal qui n'est pas une entreprise ENTRE dans une activité au lieu d'en
-// devenir une ; une boîte ne sert que telles activités ; une activité prend un
-// autre nom. Un ajustement qui ne désigne rien est REFUSÉ : rien ne se devine.
+// LA RÈGLE NE FAIT PAS UNE CARTE. Elle reprend l'ancien arbre, qui n'est
+// qu'une habitude de rangement ; ce que l'organisation d'un compte devrait
+// être se décide par jugement, compte par compte, et s'écrit dans le fichier
+// d'ajustements (`ajustementsSchema`) — LA CARTE du compte :
+//   · un dossier principal qui n'est pas une entreprise ENTRE dans une
+//     activité au lieu d'en devenir une ; une activité prend un autre nom ; une
+//     boîte ne sert que telles activités ;
+//   · une activité NAÎT sans qu'aucun dossier ne la porte ; elle dit son métier ;
+//   · des dossiers se CRÉENT dans une activité ;
+//   · un sujet, une tâche sans sujet, vont OÙ LA CARTE LES PLACE — elle prime
+//     sur tout ce que la règle en aurait dit.
+// Ce que la carte ne place pas suit la règle : entre l'analyse et le passage,
+// du courrier arrive. Un NOM qui ne désigne rien est REFUSÉ — rien ne se
+// devine ; un sujet désigné qui n'existe plus (le nettoyage est passé) se
+// compte, et le relevé le dit.
 
 // ─────────────────────────────────────────────────────────────
 // Les couleurs
@@ -84,6 +95,38 @@ export function couleurLaPlusProche(
 // ─────────────────────────────────────────────────────────────
 
 const nom = z.string().trim().min(1).max(80);
+const identifiant = z.string().trim().min(1).max(64);
+
+/** Ce qu'une activité porte, d'après la carte. */
+const placementSchema = z
+  .object({
+    /** Son métier : une clé des métiers proposés (`./metiers`), ou ses mots. */
+    metier: nom.optional(),
+    /**
+     * Ses dossiers : le nom → les sujets qui y entrent (ou une icône et ces
+     * sujets). Un dossier que l'activité n'a pas est CRÉÉ — vide, s'il n'en
+     * reçoit aucun.
+     */
+    dossiers: z
+      .record(
+        z.string(),
+        z.union([
+          z.array(identifiant),
+          z
+            .object({
+              icone: z.string().trim().min(1).max(40).optional(),
+              sujets: z.array(identifiant).default([]),
+            })
+            .strict(),
+        ]),
+      )
+      .default({}),
+    /** Les sujets de l'activité, hors de tout dossier. */
+    sujets: z.array(identifiant).default([]),
+    /** Ses tâches sans sujet : celles d'un sujet le suivent. */
+    taches: z.array(identifiant).default([]),
+  })
+  .strict();
 
 export const ajustementsSchema = z
   .object({
@@ -99,6 +142,11 @@ export const ajustementsSchema = z
     boites: z.record(z.string(), z.array(nom)).default({}),
     /** Le nom de l'activité d'un compte qui n'a aucun dossier principal. */
     activiteParDefaut: nom.optional(),
+    /**
+     * LA CARTE, activité par activité : le nom de l'activité → ce qu'elle
+     * porte. Une activité que rien de l'arbre ne donne naît de ce nom.
+     */
+    activites: z.record(z.string(), placementSchema).default({}),
   })
   .strict();
 
@@ -112,7 +160,12 @@ export const ACTIVITE_PAR_DEFAUT = "Mon activité";
 // ─────────────────────────────────────────────────────────────
 
 /** Ce qui a dit l'activité d'un sujet ou d'une tâche. */
-export type PreuveDuRangement = "dossier" | "boite" | "contact" | "defaut";
+export type PreuveDuRangement =
+  | "carte"
+  | "dossier"
+  | "boite"
+  | "contact"
+  | "defaut";
 
 export type PlanDeRangement = {
   /** Les activités à créer, dans leur ordre : celle qui porte le plus de sujets d'abord. */
@@ -123,14 +176,23 @@ export type PlanDeRangement = {
     couleur: CouleurActivite;
     /** Le dossier principal dont elle naît — nul pour une activité née d'un ajustement ou par défaut. */
     origine: string | null;
+    /** Son métier, quand la carte le dit. */
+    metier?: string;
   }[];
-  /** Les dossiers GARDÉS : ils entrent dans une activité, avec ce qu'ils absorbent. */
+  /**
+   * Les dossiers des activités : ceux de l'arbre qui sont GARDÉS, avec ce
+   * qu'ils absorbent, et ceux que la carte CRÉE.
+   */
   dossiers: {
+    /** L'identifiant du dossier gardé — une clé du plan pour un dossier créé. */
     id: string;
     activite: string;
     nom: string;
     /** Les dossiers dont les sujets remontent ici, et qui disparaissent. */
     absorbes: string[];
+    /** Créé par la carte : aucun dossier de l'arbre ne le porte. */
+    nouveau?: true;
+    icone?: string;
   }[];
   /** Les dossiers qui disparaissent, du plus profond au moins profond — « Général » en dernier. */
   supprimes: string[];
@@ -156,6 +218,8 @@ export type PlanDeRangement = {
     parts: { activite: string; sujets: number }[];
   }[];
   contacts: { id: string; activites: string[] }[];
+  /** Ce que la carte désigne et que le compte n'a plus : rien n'en est fait. */
+  horsDuCompte: { sujets: number; taches: number };
 };
 
 type Dossier = InstantaneOrganisation["dossiers"][number];
@@ -223,7 +287,12 @@ export function rangerLeCompte(
   }
 
   // ── Les activités ──
-  type Activite = { cle: string; nom: string; origine: string | null };
+  type Activite = {
+    cle: string;
+    nom: string;
+    origine: string | null;
+    metier?: string;
+  };
   const activites: Activite[] = principaux
     .filter((p) => !fondus.has(p.id))
     .map((p) => ({
@@ -249,6 +318,21 @@ export function rangerLeCompte(
       activites.push(a);
     }
     arrivee.set(p.id, a.cle);
+  }
+  // ── La carte : ses activités — celles de l'arbre, ou de nouvelles ──
+  const carte = new Map<string, z.output<typeof placementSchema>>();
+  for (const [voulu, porte] of Object.entries(aj.activites)) {
+    if (!slugify(voulu)) refuser("Carte : une activité n'a pas de nom.");
+    let a = activiteNommee(voulu);
+    if (!a) {
+      a = { cle: `carte:${slugify(voulu)}`, nom: voulu.trim(), origine: null };
+      activites.push(a);
+    }
+    if (carte.has(a.cle)) {
+      refuser(`Carte : « ${voulu} » désigne une activité déjà décrite.`);
+    }
+    if (porte.metier) a.metier = porte.metier;
+    carte.set(a.cle, porte);
   }
   if (activites.length === 0) {
     activites.push({
@@ -301,6 +385,55 @@ export function rangerLeCompte(
   }
   if (general) supprimes.push(general.id);
 
+  // ── La carte : les dossiers qu'elle crée, et où elle place chaque chose ──
+  const place = new Map<string, { activite: string; dossier: string | null }>();
+  const tachePlacee = new Map<string, string>();
+  const placer = (
+    id: string,
+    ou: { activite: string; dossier: string | null },
+  ) => {
+    if (place.has(id)) refuser(`Carte : le sujet ${id} est placé deux fois.`);
+    place.set(id, ou);
+  };
+  for (const [cle, porte] of carte) {
+    for (const [voulu, valeur] of Object.entries(porte.dossiers)) {
+      const v = Array.isArray(valeur)
+        ? { sujets: valeur, icone: undefined }
+        : valeur;
+      const slug = slugify(voulu);
+      if (!slug) refuser("Carte : un dossier n'a pas de nom.");
+      let d = dossiers.find(
+        (x) => x.activite === cle && slugify(x.nom) === slug,
+      );
+      if (!d) {
+        d = {
+          id: `nouveau:${cle}:${slug}`,
+          activite: cle,
+          nom: voulu.trim(),
+          absorbes: [],
+          nouveau: true,
+          ...(v.icone ? { icone: v.icone } : {}),
+        };
+        dossiers.push(d);
+      }
+      for (const id of v.sujets) placer(id, { activite: cle, dossier: d.id });
+    }
+    for (const id of porte.sujets) placer(id, { activite: cle, dossier: null });
+    for (const id of porte.taches) {
+      if (tachePlacee.has(id)) {
+        refuser(`Carte : la tâche ${id} est placée deux fois.`);
+      }
+      tachePlacee.set(id, cle);
+    }
+  }
+  const sujetsConnus = new Set(instantane.sujets.map((s) => s.id));
+  const tachesConnues = new Set(instantane.taches.map((t) => t.id));
+  const horsDuCompte = {
+    sujets: [...place.keys()].filter((id) => !sujetsConnus.has(id)).length,
+    taches: [...tachePlacee.keys()].filter((id) => !tachesConnues.has(id))
+      .length,
+  };
+
   // ── Instructions et connaissances ──
   const connaissances: PlanDeRangement["connaissances"] = [];
   const instructionsPartout: string[] = [];
@@ -312,19 +445,20 @@ export function rangerLeCompte(
     else connaissancesPerdues.push(k.id);
   }
 
-  // ── Les sujets rangés dans un dossier ──
+  // ── Les sujets que la carte place, puis ceux qu'un dossier range ──
   const sujets: PlanDeRangement["sujets"] = [];
   const sansDossier: InstantaneOrganisation["sujets"] = [];
   const poids = new Map<string, number>();
   /** Par boîte, les sujets rangés par dossier, par activité. */
   const partsDe = new Map<string, Map<string, number>>();
   for (const s of instantane.sujets) {
-    const ou = s.dossier ? lieu.get(s.dossier) : null;
+    const voulu = place.get(s.id);
+    const ou = voulu ?? (s.dossier ? lieu.get(s.dossier) : null);
     if (!ou) {
       sansDossier.push(s);
       continue;
     }
-    sujets.push({ id: s.id, ...ou, preuve: "dossier" });
+    sujets.push({ id: s.id, ...ou, preuve: voulu ? "carte" : "dossier" });
     poids.set(ou.activite, (poids.get(ou.activite) ?? 0) + 1);
     if (s.boite) {
       const parts = partsDe.get(s.boite) ?? new Map<string, number>();
@@ -460,10 +594,32 @@ export function rangerLeCompte(
       ...sansDossierVers(s.boite, s.contacts),
     });
   }
-  const taches: PlanDeRangement["taches"] = instantane.taches.map((t) => ({
-    id: t.id,
-    ...sansDossierVers(t.boite, t.contact ? [t.contact] : []),
-  }));
+  const taches: PlanDeRangement["taches"] = instantane.taches.map((t) => {
+    const voulue = tachePlacee.get(t.id);
+    return voulue
+      ? { id: t.id, activite: voulue, preuve: "carte" }
+      : {
+          id: t.id,
+          ...sansDossierVers(t.boite, t.contact ? [t.contact] : []),
+        };
+  });
+
+  // Un contact que ni son dossier ni ses boîtes ne situent sert les activités
+  // de ses sujets : c'est là qu'on l'a vu.
+  const vuDans = new Map<string, string[]>();
+  const contactsDuSujet = new Map(
+    instantane.sujets.map((s) => [s.id, s.contacts]),
+  );
+  for (const s of sujets) {
+    for (const c of contactsDuSujet.get(s.id) ?? []) {
+      vuDans.set(c, [...(vuDans.get(c) ?? []), s.activite]);
+    }
+  }
+  const contactsSitues = contacts.map((c) =>
+    c.activites.length
+      ? c
+      : { id: c.id, activites: dansLOrdre(vuDans.get(c.id) ?? []) },
+  );
 
   return {
     activites: activites.map((a) => ({
@@ -478,7 +634,8 @@ export function rangerLeCompte(
     sujets,
     taches,
     boites,
-    contacts,
+    contacts: contactsSitues,
+    horsDuCompte,
   };
 }
 
@@ -493,6 +650,9 @@ export type ReleveDuRangement = {
     /** D'où elle naît. */
     origine: "dossier principal" | "ajustement" | "par défaut";
     dossiers: string[];
+    /** Ses sujets, dossier par dossier — et, sous `null`, hors de tout dossier. */
+    repartition: { dossier: string | null; sujets: number; cree: boolean }[];
+    metier: string | null;
     sujets: number;
     /** Dont ouverts. */
     enCours: number;
@@ -512,7 +672,9 @@ export type ReleveDuRangement = {
   sujets: Record<PreuveDuRangement, number> & { total: number };
   taches: Record<PreuveDuRangement, number> & { total: number };
   contacts: { total: number; sansActivite: number };
-  dossiers: { gardes: number; remontes: number };
+  dossiers: { gardes: number; crees: number; remontes: number };
+  /** Ce que la carte désignait et que le compte n'a plus. */
+  horsDuCompte: { sujets: number; taches: number };
   /** Les instructions de « Général » : elles restent, et valent partout. */
   instructionsPartout: number;
   /** Ce qui ne passe pas. */
@@ -536,6 +698,7 @@ export function releveDuRangement(
   const compter = <T extends { preuve: PreuveDuRangement }>(liste: T[]) => {
     const n = {
       total: liste.length,
+      carte: 0,
       dossier: 0,
       boite: 0,
       contact: 0,
@@ -544,7 +707,9 @@ export function releveDuRangement(
     for (const x of liste) n[x.preuve] += 1;
     return n;
   };
-  const gardes = new Set(plan.dossiers.map((d) => d.id));
+  const gardes = new Set(
+    plan.dossiers.filter((d) => !d.nouveau).map((d) => d.id),
+  );
   const parties = new Set(plan.connaissancesPerdues);
   const perdues = instantane.connaissances.filter((k) => parties.has(k.id));
   const disparus = plan.supprimes
@@ -553,6 +718,10 @@ export function releveDuRangement(
   return {
     activites: plan.activites.map((a) => {
       const siens = plan.sujets.filter((s) => s.activite === a.cle);
+      const sesDossiers = plan.dossiers
+        .filter((d) => d.activite === a.cle)
+        .sort((x, y) => x.nom.localeCompare(y.nom, "fr"));
+      const horsDossier = siens.filter((s) => s.dossier === null).length;
       return {
         nom: a.nom,
         couleur: a.couleur,
@@ -561,10 +730,18 @@ export function releveDuRangement(
           : a.cle === "defaut"
             ? "par défaut"
             : "ajustement",
-        dossiers: plan.dossiers
-          .filter((d) => d.activite === a.cle)
-          .map((d) => d.nom)
-          .sort((x, y) => x.localeCompare(y, "fr")),
+        dossiers: sesDossiers.map((d) => d.nom),
+        repartition: [
+          ...sesDossiers.map((d) => ({
+            dossier: d.nom as string | null,
+            sujets: siens.filter((s) => s.dossier === d.id).length,
+            cree: d.nouveau === true,
+          })),
+          ...(horsDossier
+            ? [{ dossier: null, sujets: horsDossier, cree: false }]
+            : []),
+        ],
+        metier: a.metier ?? null,
         sujets: siens.length,
         enCours: siens.filter((s) => etatDe.get(s.id) === "open").length,
         instructions: plan.connaissances.filter((k) => k.activite === a.cle)
@@ -595,8 +772,10 @@ export function releveDuRangement(
     },
     dossiers: {
       gardes: gardes.size,
+      crees: plan.dossiers.filter((d) => d.nouveau).length,
       remontes: plan.dossiers.reduce((n, d) => n + d.absorbes.length, 0),
     },
+    horsDuCompte: plan.horsDuCompte,
     instructionsPartout: plan.instructionsPartout.length,
     perdu: {
       fichiersDeGeneral: perdues.length,

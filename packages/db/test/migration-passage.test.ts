@@ -139,7 +139,7 @@ describe("simulerLeRangement", () => {
       boites: ["epinay@tastycrousty.test"],
       contacts: 1,
     });
-    expect(releve.dossiers).toEqual({ gardes: 1, remontes: 1 });
+    expect(releve.dossiers).toEqual({ gardes: 1, crees: 0, remontes: 1 });
     expect(releve.instructionsPartout).toBe(1);
     expect(await etat(c.account.id)).toEqual(avant);
     expect(await compteEstAPasser(c.db)).toBe(true);
@@ -414,6 +414,110 @@ describe("comptesAPasser", () => {
       sujets: 5,
       boites: 1,
     });
+  });
+});
+
+describe("migrerLeCompte, avec la carte du compte", () => {
+  it("applique la carte d'un seul tenant : l'activité renommée et son métier, les dossiers créés, chaque sujet à sa place, une activité née de rien", async () => {
+    const c = await decor("passage-e1@relvo.test");
+    const carte = {
+      noms: { Épinay: "Tasty Crousty" },
+      activites: {
+        "Tasty Crousty": {
+          metier: "restauration",
+          dossiers: {
+            // Créé : le bail et la palette y entrent, d'où qu'ils viennent.
+            Local: { icone: "building", sujets: [c.sujets.direct.id] },
+            Fournisseurs: [c.sujets.sansDossier.id],
+            // Il existait : la séance de coaching le rejoint, d'une autre activité.
+            RH: [c.sujets.coaching.id],
+            "À venir": [],
+          },
+        },
+        Personnel: { taches: [c.tacheSeule.id] },
+      },
+    };
+
+    const bilan = await migrerLeCompte(c.db, carte);
+
+    expect(bilan.dejaPasse).toBe(false);
+    const activites = await c.db.activity.findMany({
+      orderBy: { position: "asc" },
+    });
+    expect(activites.map((a) => [a.name, a.metier])).toEqual([
+      ["Tasty Crousty", "restauration"],
+      ["Coaching", null],
+      ["Personnel", null],
+    ]);
+    const idDe = new Map(activites.map((a) => [a.name, a.id]));
+    const tasty = idDe.get("Tasty Crousty")!;
+
+    const dossiers = (await c.db.folder.findMany()).sort((a, b) =>
+      a.name.localeCompare(b.name, "fr"),
+    );
+    expect(
+      dossiers.map((d) => [d.name, d.activityId, d.parentId, d.slug, d.icon]),
+    ).toEqual([
+      ["À venir", tasty, null, "a-venir", null],
+      ["Fournisseurs", tasty, null, "fournisseurs", null],
+      ["Local", tasty, null, "local", "building"],
+      ["RH", tasty, null, "rh", null],
+    ]);
+    // « RH » est le dossier d'avant, gardé ; les trois autres viennent de naître.
+    const dossierDe = new Map(dossiers.map((d) => [d.name, d.id]));
+    expect(dossierDe.get("RH")).toBe(c.rh.id);
+    expect(await compteEstAPasser(c.db)).toBe(false);
+
+    const sujets = new Map(
+      (await c.db.subject.findMany()).map((s) => [s.id, s]),
+    );
+    const place = (id: string) => {
+      const x = sujets.get(id)!;
+      return [x.activityId, x.folderId];
+    };
+    expect(place(c.sujets.direct.id)).toEqual([tasty, dossierDe.get("Local")]);
+    expect(place(c.sujets.sansDossier.id)).toEqual([
+      tasty,
+      dossierDe.get("Fournisseurs"),
+    ]);
+    // Venu du dossier principal « Coaching », qui a disparu avec son arbre.
+    expect(place(c.sujets.coaching.id)).toEqual([tasty, c.rh.id]);
+    // Ce que la carte ne dit pas suit la règle : le dossier profond remonte dans « RH ».
+    expect(place(c.sujets.profond.id)).toEqual([tasty, c.rh.id]);
+    expect(place(c.sujets.rh.id)).toEqual([tasty, c.rh.id]);
+
+    // La tâche d'un sujet le suit ; la tâche seule va où la carte la met.
+    const taches = new Map((await c.db.task.findMany()).map((t) => [t.id, t]));
+    expect(taches.get(c.tacheDuSujet.id)?.activityId).toBe(tasty);
+    expect(taches.get(c.tacheSeule.id)?.activityId).toBe(idDe.get("Personnel"));
+
+    // La carte est gardée avec l'instantané : on sait d'après quoi on a rangé.
+    const garde = await dernierInstantane(c.db);
+    expect(garde?.ajustements).toMatchObject({
+      noms: { Épinay: "Tasty Crousty" },
+    });
+    if (bilan.dejaPasse) throw new Error("le passage devait se faire");
+    expect(bilan.releve.sujets).toMatchObject({ total: 5, carte: 3 });
+    expect(bilan.releve.dossiers).toMatchObject({ gardes: 1, crees: 3 });
+  });
+
+  it("ne range rien si la carte nomme deux fois le même sujet : ou tout passe, ou rien n'a bougé", async () => {
+    const c = await decor("passage-e2@relvo.test");
+    const avant = await etat(c.account.id);
+
+    await expect(
+      migrerLeCompte(c.db, {
+        activites: {
+          Épinay: {
+            sujets: [c.sujets.direct.id],
+            dossiers: { Local: [c.sujets.direct.id] },
+          },
+        },
+      }),
+    ).rejects.toThrow(/placé deux fois/);
+
+    expect(await etat(c.account.id)).toEqual(avant);
+    expect(await compteEstAPasser(c.db)).toBe(true);
   });
 });
 

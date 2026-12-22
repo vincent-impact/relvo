@@ -80,12 +80,20 @@ le passage est une méthode du domaine, journalisée.
   qui y écrit et de quoi le désigner, puis les tâches sans sujet ; ce que la règle ferait
   n'est plus donné qu'à la fin, pour mémoire. `--titres` lit donc aussi l'enseigne des
   interlocuteurs — jamais leur nom.
-- **Une carte ne s'applique pas encore** (M37.9, M37.4, M37.5) : elle crée des dossiers dans
-  une activité et place les sujets un par un, ce que les trois ajustements ne disent pas.
-  **C'est ce qui reste à construire avant le premier passage.**
-- **Les trois ajustements ne suffiront sans doute pas à une carte** (M37.9, M37.4) : faire
-  d'un sous-dossier une activité, répartir un dossier principal entre deux activités, renommer
-  un dossier ne se disent pas encore. Ils s'ajouteront quand une carte validée les demandera.
+- **Une carte s'applique** (M37.9, M37.4, M37.5 — 2026-12-22, sur demande du dirigeant :
+  « équiper ce déménagement de tous les outils nécessaires ») : les ajustements d'un compte
+  disent maintenant ses activités — renommées, nées de rien, avec leur métier —, **créent des
+  dossiers** et **placent chaque sujet et chaque tâche sans sujet**. La règle garde ce que la
+  carte ne dit pas ; le passage crée les dossiers et y fait entrer les sujets dans la même
+  transaction ; le relevé dit la carte dossier par dossier. Ce qui ne se dit toujours pas :
+  l'icône ne se vérifie pas contre le jeu de l'application, et une instruction ne se déplace
+  pas d'une activité à l'autre — à ajouter si une carte le demande.
+- **Les doutes se tranchent sans le dirigeant** (M37.9, 2026-12-22) : il ne peut pas décider
+  pour le compte d'un autre. L'ordre des preuves est écrit (`04`, « Un doute se tranche ») ; le
+  compte rendu d'une carte nomme ce qui a été tranché ainsi.
+- **Un contact que rien ne situait sert les activités de ses sujets** (M37.4) — **[proposé]**,
+  ajouté en construisant la carte : sur le premier compte analysé, la règle laissait presque
+  tous les contacts sans activité, parce qu'ils écrivent sur des boîtes partagées.
 
 - **Une seule transaction, pas une par étape** (M37.5). L'item prévoyait une transaction par
   étape et une reprise en cas d'échec. Un sujet ou une tâche sans activité est impossible dès

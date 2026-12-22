@@ -34,6 +34,7 @@ function parPreuve(
   { dossier }: { dossier: boolean },
 ): string {
   const morceaux = [
+    ...(n.carte ? [`${n.carte} par la carte`] : []),
     ...(dossier ? [`${n.dossier} par leur dossier`] : []),
     `${n.boite} par leur boîte`,
     `${n.contact} par leur contact`,
@@ -46,10 +47,19 @@ export function lignesDuReleve(releve: ReleveDuRangement): string[] {
   const lignes: string[] = [`${releve.activites.length} activité(s)`];
   for (const [i, a] of releve.activites.entries()) {
     lignes.push(
-      `  ${i + 1}. ${a.nom} (${NOM_DE_COULEUR[a.couleur] ?? a.couleur}, ${a.origine}) — ${a.sujets} sujet(s) dont ${a.enCours} en cours, ${a.instructions} instruction(s), ${a.contacts} contact(s)`,
+      `  ${i + 1}. ${a.nom} (${NOM_DE_COULEUR[a.couleur] ?? a.couleur}, ${a.origine}${a.metier ? `, métier : ${a.metier}` : ""}) — ${a.sujets} sujet(s) dont ${a.enCours} en cours, ${a.instructions} instruction(s), ${a.contacts} contact(s)`,
     );
     if (a.dossiers.length) {
-      lignes.push(`     dossiers : ${a.dossiers.join(", ")}`);
+      // Dossier par dossier : c'est ce qui se vérifie d'une carte.
+      lignes.push(
+        `     dossiers : ${a.repartition
+          .map((r) =>
+            r.dossier === null
+              ? `hors dossier ${r.sujets}`
+              : `${r.dossier} ${r.sujets}${r.cree ? " (créé)" : ""}`,
+          )
+          .join(" · ")}`,
+      );
     }
     if (a.boites.length) lignes.push(`     boîtes : ${a.boites.join(", ")}`);
   }
@@ -75,14 +85,19 @@ export function lignesDuReleve(releve: ReleveDuRangement): string[] {
     `Sujets : ${parPreuve(releve.sujets, { dossier: true })}`,
     `Tâches sans sujet : ${parPreuve(releve.taches, { dossier: false })}`,
     `Contacts : ${releve.contacts.total}, dont ${releve.contacts.sansActivite} sans activité`,
-    `Dossiers : ${releve.dossiers.gardes} gardé(s), ${releve.dossiers.remontes} remonté(s) dans un autre`,
+    `Dossiers : ${releve.dossiers.gardes} gardé(s), ${releve.dossiers.crees} créé(s), ${releve.dossiers.remontes} remonté(s) dans un autre`,
+    ...(releve.horsDuCompte.sujets || releve.horsDuCompte.taches
+      ? [
+          `⚠️ La carte désigne ${releve.horsDuCompte.sujets} sujet(s) et ${releve.horsDuCompte.taches} tâche(s) que le compte n'a plus : rien n'en est fait.`,
+        ]
+      : []),
     `Ce qui vaut partout : ${releve.instructionsPartout} instruction(s) de « Général », gardée(s) hors de tout dossier`,
     `Ce qui ne passe pas : ${releve.perdu.fichiersDeGeneral} fichier(s) de « Général », ${releve.perdu.descriptions} description(s) de dossier, ${releve.perdu.questions} question(s) de Relvo`,
   );
   return lignes;
 }
 
-/** Les ajustements du dirigeant pour ce compte : un fichier JSON, hors du dépôt. */
+/** La carte du compte — ses ajustements : un fichier JSON, hors du dépôt. */
 export function lireAjustements(args: string[]): unknown {
   const i = args.indexOf("--ajustements");
   if (i < 0) return {};

@@ -161,7 +161,7 @@ export async function migrerLeCompte(
             name: a.nom,
             slug: slugify(a.nom),
             color: a.couleur,
-            metier: null,
+            metier: a.metier ?? null,
             position,
           } as Prisma.ActivityUncheckedCreateInput,
           select: { id: true },
@@ -195,6 +195,8 @@ export async function migrerLeCompte(
       // ── 3. Ce que portait un dossier absorbé remonte dans celui qui reste ──
       const cibleDe = new Map<string, string>();
       for (const d of plan.dossiers) {
+        // Un dossier que la carte crée n'a rien à absorber : il naît à l'étape 5.
+        if (d.nouveau) continue;
         cibleDe.set(d.id, d.id);
         for (const absorbe of d.absorbes) cibleDe.set(absorbe, d.id);
         if (!d.absorbes.length) continue;
@@ -233,15 +235,20 @@ export async function migrerLeCompte(
       // ── 5. Les dossiers ──
       // D'abord ceux qui se sont vidés dans un autre, du plus profond au moins
       // profond : un dossier qui a des fils n'entre pas dans une activité.
-      const gardes = new Set(plan.dossiers.map((d) => d.id));
+      const gardes = new Set(
+        plan.dossiers.filter((d) => !d.nouveau).map((d) => d.id),
+      );
       const absorbes = plan.supprimes.filter((id) => cibleDe.has(id));
       const principaux = plan.supprimes.filter((id) => !cibleDe.has(id));
       for (const id of absorbes) {
         await tx.folder.deleteMany({ where: { id } });
       }
       // Puis ceux qui restent entrent dans leur activité — leurs sujets les
-      // suivent, par trigger. Un nom par activité.
+      // suivent, par trigger — et ceux que la carte crée y naissent. Un nom
+      // par activité.
       const slugsPris = new Map<string, Set<string>>();
+      /** L'identifiant réel d'un dossier du plan : le sien, ou celui qui vient de naître. */
+      const dossierReel = new Map<string, string>();
       for (const d of plan.dossiers) {
         const pris = slugsPris.get(d.activite) ?? new Set<string>();
         slugsPris.set(d.activite, pris);
@@ -249,10 +256,45 @@ export async function migrerLeCompte(
         let slug = base;
         for (let n = 2; pris.has(slug); n += 1) slug = `${base}-${n}`;
         pris.add(slug);
+        if (d.nouveau) {
+          const cree = await tx.folder.create({
+            data: {
+              name: d.nom,
+              slug,
+              icon: d.icone ?? null,
+              activityId: activite(d.activite),
+            } as Prisma.FolderUncheckedCreateInput,
+            select: { id: true },
+          });
+          dossierReel.set(d.id, cree.id);
+          continue;
+        }
+        dossierReel.set(d.id, d.id);
         await tx.folder.updateMany({
           where: { id: d.id },
           data: { parentId: null, activityId: activite(d.activite), slug },
         });
+      }
+      // Ce que la carte place dans un dossier y entre maintenant qu'il est
+      // dans son activité — avant que les dossiers principaux ne partent :
+      // un sujet placé peut encore s'y trouver.
+      for (const [cle, siens] of parCle(
+        plan.sujets.filter((s) => s.preuve === "carte" && s.dossier !== null),
+        (s) => `${s.activite}\u0000${s.dossier}`,
+      )) {
+        const [cleActivite, cleDossier] = cle.split("\u0000") as [
+          string,
+          string,
+        ];
+        for (const lot of lots(siens.map((s) => s.id))) {
+          await tx.subject.updateMany({
+            where: { id: { in: lot } },
+            data: {
+              folderId: dossierReel.get(cleDossier)!,
+              activityId: activite(cleActivite),
+            },
+          });
+        }
       }
       // Enfin les dossiers principaux devenus activités, et « Général » — ce
       // qu'on y avait déposé part avec lui ; ses instructions sont déjà sorties.

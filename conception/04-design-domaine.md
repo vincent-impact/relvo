@@ -722,7 +722,8 @@ l'activité ; ce qui est plus profond **remonte** dans son dossier de second niv
 instructions et les connaissances d'un dossier, à tout niveau, rejoignent **l'activité**. Une
 boîte sert les activités de ses sujets rangés — à deux, elle est **partagée**, sans seuil ; à
 défaut, celles des dossiers que le dirigeant lui avait donnés. Un contact prend l'activité de
-son dossier habituel, sinon celle des boîtes où il a écrit, quand elles la disent seules. Un
+son dossier habituel, sinon celle des boîtes où il a écrit, quand elles la disent seules,
+sinon celles des sujets où on l'a vu. Un
 sujet **sans dossier** suit sa boîte ; si elle ne dit pas l'activité, son contact ; sinon il se
 range **par défaut** — là où sa boîte a le plus de sujets, sinon dans la première activité —,
 et le relevé du rangement le compte : c'est ce que le dirigeant regarde avant de valider.
@@ -735,13 +736,31 @@ disparaît — devenu activité, ou remonté dans un autre — perd sa descripti
 Relvo qui tenaient à lui tombent avec lui. L'instantané du compte les garde
 (`02-modele-donnees.md`).
 
-**Ce que le dirigeant ajuste, compte par compte.** Un dossier principal qui n'est pas une
-entreprise — « Personnel », « Fournisseurs » — **entre dans une activité** au lieu d'en devenir
-une : il y devient un dossier, et ses sous-dossiers y remontent ; l'activité est celle d'un
-autre dossier principal, ou naît du nom donné, et plusieurs dossiers peuvent s'y retrouver. Une
-**boîte** ne sert que les activités dites, quoi que disent ses sujets — c'est ainsi qu'on
-rassemble quand presque tout va dans la même. Une activité prend **un autre nom**. Un
-ajustement qui ne désigne rien est refusé.
+**La carte d'un compte : ce que la règle ne décide pas.** La règle reprend l'ancien arbre ; ce
+que l'organisation devrait être s'écrit, compte par compte, dans ses **ajustements** — sa
+carte. Elle dit :
+
+- **quelles sont les activités.** Un dossier principal qui n'est pas une entreprise —
+  « Personnel », « Fournisseurs » — **entre dans une activité** au lieu d'en devenir une : il y
+  devient un dossier, et ses sous-dossiers y remontent. Une activité prend **un autre nom**,
+  celui de l'entreprise. Une activité **naît** sans qu'aucun dossier ne la porte. Chacune dit
+  son **métier** ;
+- **quels dossiers elles ont.** Un dossier que l'activité n'avait pas est **créé**, même vide ;
+- **où va chaque sujet**, et chaque tâche sans sujet : dans telle activité, dans tel dossier ou
+  hors de tout dossier. La carte prime sur ce que la règle en aurait dit ;
+- **quelles activités sert une boîte**, quoi que disent ses sujets. Sans cela, une boîte sert
+  les activités où la carte a mis ses sujets.
+
+Ce que la carte ne place pas suit la règle : entre l'analyse et le passage, du courrier arrive.
+Un **nom** qui ne désigne rien est refusé, et un sujet placé deux fois aussi — rien ne se
+devine. Un sujet que la carte désigne et que le compte n'a plus, parce que le nettoyage est
+passé, n'empêche rien : il se compte, et le relevé le dit.
+
+**Un doute se tranche, il ne se remonte pas.** Celui qui construit la carte décide de chaque
+sujet : d'abord ce qui le prouve — qui y écrit, par quelle boîte il est arrivé — ; à défaut,
+l'activité qui hérite du dossier où il était ; à défaut encore, celle où sa boîte a le plus de
+sujets, hors de tout dossier. Aucun dossier ne se crée pour loger un doute. Le dirigeant du
+compte déplacera ce qui est mal placé, d'un geste, depuis la fiche du sujet.
 
 La règle est pure (`domain/migration-regle.ts`) : elle ne lit que l'instantané et les
 ajustements, si bien que la simulation et le passage calculent le même plan.
