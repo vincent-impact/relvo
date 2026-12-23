@@ -66,7 +66,7 @@ const METIERS: MetierPropose[] = [
       { nom: "Clients", icone: "utensils" },
       { nom: "Fournisseurs", icone: "boxes" },
       { nom: "Équipe", icone: "users" },
-      { nom: "Administratif", icone: "scale" },
+      { nom: "Administratif", icone: "files" },
     ],
   },
   {

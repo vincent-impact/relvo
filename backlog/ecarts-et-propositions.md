@@ -3061,6 +3061,27 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### L'icône d'un dossier se lit de son titre
+
+**`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production, son compte
+passé aux activités (« les logos des dossiers sont tous identiques : ils doivent être choisis
+en fonction du titre du dossier »). Au passage, un dossier naissait sans icône sauf si la carte
+lui en donnait une, et un dossier d'avant n'en avait que par le nom de code des six dossiers de
+démonstration : sur un compte réel, tous portaient le dossier nu. **Un dossier auquel on n'a pas
+choisi d'icône reçoit celle que son titre appelle** — la règle est pure, dans le domaine
+(`iconeDuNom`) : le premier mot reconnu décide, sans casse ni accent. Elle est posée à la
+naissance du dossier, d'où qu'il naisse, suit un renommage tant que personne n'y a touché, et
+la feuille « Nouveau dossier » la montre pendant qu'on écrit. Le jeu d'icônes passe de douze à
+quarante-deux, rangé par famille, sept par rangée : une première version à vingt-quatre a été
+refusée par le dirigeant le même jour (« j'attends plus de diversité et de sens ») — **une icône
+dit la chose, pas son symbole** : l'administratif est des papiers, pas une balance ; la technique
+une roue dentée ; la balance reste au droit. Le dossier « Administratif » que propose chaque
+métier suit. Une icône
+choisie par le dirigeant reste, une icône retirée aussi ; un titre qui ne dit rien laisse le
+dossier nu. **Écarté** : lire l'icône du titre à l'affichage — une quinzaine d'endroits dessinent
+un dossier, et l'un d'eux aurait fini par l'oublier ; la clé stockée est la même partout. Les
+dossiers nés avant la règle se réparent par un script, une fois (`dossiers:icones`).
+
 ### Une boîte e-mail se nomme par son adresse entière
 
 **`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production, devant le

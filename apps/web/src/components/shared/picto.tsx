@@ -156,6 +156,38 @@ export const Truck = plein(P.Truck, "Truck");
 export const ForkKnife = plein(P.ForkKnife, "ForkKnife");
 export const Money = plein(P.Money, "Money");
 export const Wrench = plein(P.Wrench, "Wrench");
+export const Bank = plein(P.Bank, "Bank");
+export const Handshake = plein(P.Handshake, "Handshake");
+export const Receipt = plein(P.Receipt, "Receipt");
+export const GraduationCap = plein(P.GraduationCap, "GraduationCap");
+export const GlobeHemisphereWest = plein(
+  P.GlobeHemisphereWest,
+  "GlobeHemisphereWest",
+);
+export const Storefront = plein(P.Storefront, "Storefront");
+export const Gear = plein(P.Gear, "Gear");
+export const ChartBar = plein(P.ChartBar, "ChartBar");
+export const Warning = plein(P.Warning, "Warning");
+export const Heart = plein(P.Heart, "Heart");
+export const Files = plein(P.Files, "Files");
+export const Laptop = plein(P.Laptop, "Laptop");
+export const Calculator = plein(P.Calculator, "Calculator");
+export const IdentificationBadge = plein(
+  P.IdentificationBadge,
+  "IdentificationBadge",
+);
+export const Target = plein(P.Target, "Target");
+export const Lightbulb = plein(P.Lightbulb, "Lightbulb");
+export const Rocket = plein(P.Rocket, "Rocket");
+export const Key = plein(P.Key, "Key");
+export const Lifebuoy = plein(P.Lifebuoy, "Lifebuoy");
+export const ShoppingCart = plein(P.ShoppingCart, "ShoppingCart");
+export const ShareNetwork = plein(P.ShareNetwork, "ShareNetwork");
+export const Gift = plein(P.Gift, "Gift");
+export const Factory = plein(P.Factory, "Factory");
+export const HardHat = plein(P.HardHat, "HardHat");
+export const ClipboardText = plein(P.ClipboardText, "ClipboardText");
+export const MapPin = plein(P.MapPin, "MapPin");
 export const Folder = plein(P.Folder, "Folder");
 // Les onglets d'un dossier (M27.3) : ses sujets (la corbeille à courrier),
 // ses instructions (la note), ses connaissances (le livre ouvert).

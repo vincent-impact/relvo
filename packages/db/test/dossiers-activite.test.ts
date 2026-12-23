@@ -7,6 +7,9 @@ import {
   createNote,
   createSubject,
   deleteFolderInActivity,
+  donnerLeursIcones,
+  iconeDuNom,
+  ICONES_DE_LA_REGLE,
   listActivityTree,
   moveFolder,
   moveFolderToActivity,
@@ -353,5 +356,156 @@ describe("supprimer un dossier d'activité", () => {
     await expect(
       createNote(db, { folderId: rh.id, name: "Congés" }),
     ).rejects.toThrow(/sur l'activité/);
+  });
+});
+
+describe("l'icône d'un dossier se lit de son titre", () => {
+  it("le premier mot reconnu décide, sans casse ni accent ; un titre qui ne dit rien ne rend rien", () => {
+    expect(iconeDuNom("Administratif")).toBe("files");
+    expect(iconeDuNom("ADMINISTRATION & JURIDIQUE")).toBe("files");
+    expect(iconeDuNom("Technique")).toBe("gear");
+    expect(iconeDuNom("Fournisseurs")).toBe("boxes");
+    expect(iconeDuNom("FOURNISSEURS ET COMMANDES")).toBe("boxes");
+    expect(iconeDuNom("Équipe et paie")).toBe("users");
+    expect(iconeDuNom("RH Siège")).toBe("badge");
+    expect(iconeDuNom("Ressources humaines")).toBe("badge");
+    expect(iconeDuNom("Juridique et société")).toBe("scale");
+    expect(iconeDuNom("Marketing & commercial")).toBe("megaphone");
+    expect(iconeDuNom("Prospects et partenaires")).toBe("target");
+    expect(iconeDuNom("FINANCE &COMPTABILITÉ")).toBe("banknote");
+    expect(iconeDuNom("Comptabilité et fiscalité")).toBe("calculator");
+    expect(iconeDuNom("Banque et assurance")).toBe("bank");
+    expect(iconeDuNom("Bons de livraison")).toBe("receipt");
+    expect(iconeDuNom("Devis")).toBe("receipt");
+    expect(iconeDuNom("Qualité et conformité")).toBe("shield");
+    expect(iconeDuNom("Audits du réseau")).toBe("clipboard");
+    expect(iconeDuNom("Travaux et maintenance")).toBe("hardhat");
+    expect(iconeDuNom("Locaux et loyers")).toBe("key");
+    expect(iconeDuNom("Copropriété")).toBe("building");
+    expect(iconeDuNom("Développement du réseau")).toBe("rocket");
+    expect(iconeDuNom("Franchise et marque")).toBe("storefront");
+    expect(iconeDuNom("Implantations")).toBe("pin");
+    expect(iconeDuNom("Formation")).toBe("graduation");
+    expect(iconeDuNom("Réseau et mentorat")).toBe("network");
+    expect(iconeDuNom("International")).toBe("globe");
+    expect(iconeDuNom("Outils et pilotage")).toBe("laptop");
+    expect(iconeDuNom("R&D")).toBe("lightbulb");
+    expect(iconeDuNom("Production des sauces")).toBe("factory");
+    expect(iconeDuNom("Réclamations et incidents")).toBe("lifebuoy");
+    expect(iconeDuNom("Santé")).toBe("heart");
+    expect(iconeDuNom("Famille")).toBe("house");
+    expect(iconeDuNom("Dons et surplus")).toBe("gift");
+    expect(iconeDuNom("Réunion")).toBe("calendar");
+    expect(iconeDuNom("Clients et missions")).toBe("handshake");
+    expect(iconeDuNom("Offres et partenariats")).toBe("briefcase");
+    expect(iconeDuNom("Approvisionnement et logistique")).toBe("truck");
+    // Un produit qu'on conçoit n'est pas des produits qu'on stocke.
+    expect(iconeDuNom("Produit et développement")).toBe("lightbulb");
+    expect(iconeDuNom("Produits et carte")).toBe("boxes");
+    // Un mot se reconnaît à son début, jamais au milieu d'un autre.
+    expect(iconeDuNom("Équipement")).toBe("wrench");
+    expect(iconeDuNom("Comptes et abonnements")).toBe("laptop");
+    // Rien de reconnu : le dossier reste nu.
+    expect(iconeDuNom("À venir")).toBeNull();
+    expect(iconeDuNom("   ")).toBeNull();
+    expect(ICONES_DE_LA_REGLE.length).toBeGreaterThan(35);
+  });
+
+  it("un dossier créé sans icône reçoit celle de son titre ; celle qu'on lui choisit reste", async () => {
+    const { db, comptoir } = await deuxActivites("icone-creer@relvo.test");
+    const sans = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Fournisseurs",
+    });
+    const nulle = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Banque",
+      icon: null,
+    });
+    const choisie = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Équipe",
+      icon: "calendar",
+    });
+    const muet = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "À venir",
+    });
+    expect([sans.icon, nulle.icon, choisie.icon, muet.icon]).toEqual([
+      "boxes",
+      "bank",
+      "calendar",
+      null,
+    ]);
+  });
+
+  it("renommé, il suit son nouveau titre tant qu'on n'a pas touché son icône", async () => {
+    const { db, comptoir } = await deuxActivites("icone-renommer@relvo.test");
+    const suivi = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Fournisseurs",
+    });
+    const choisi = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Équipe",
+      icon: "calendar",
+    });
+    const retire = await createFolderInActivity(db, {
+      activityId: comptoir.id,
+      name: "Banque",
+    });
+    await updateFolderInActivity(db, retire.id, { icon: null });
+
+    expect(
+      (await updateFolderInActivity(db, suivi.id, { name: "Formation" })).icon,
+    ).toBe("graduation");
+    expect(
+      (await updateFolderInActivity(db, choisi.id, { name: "Devis" })).icon,
+    ).toBe("calendar");
+    // Retirée par le dirigeant, elle reste retirée.
+    expect(
+      (await updateFolderInActivity(db, retire.id, { name: "Assurances" }))
+        .icon,
+    ).toBeNull();
+  });
+
+  it("la réparation pose les icônes qui manquent, et elles seules ; simulée, elle n'écrit rien", async () => {
+    const { account, db, comptoir } = await deuxActivites(
+      "icone-reparer@relvo.test",
+    );
+    // Des dossiers nés avant la règle : sans icône, quel que soit leur titre.
+    const nu = (name: string, slug: string, icon: string | null = null) =>
+      prisma.folder.create({
+        data: {
+          accountId: account.id,
+          name,
+          slug,
+          icon,
+          activityId: comptoir.id,
+        },
+      });
+    const fournisseurs = await nu("Fournisseurs", "fournisseurs");
+    const muet = await nu("PMS Group", "pms-group");
+    const choisi = await nu("Équipe", "equipe", "calendar");
+
+    const prevu = await donnerLeursIcones(db, { simuler: true });
+    expect(prevu).toEqual({
+      poses: [{ nom: "Fournisseurs", icone: "boxes" }],
+      restesNus: 1,
+    });
+    const lire = async (id: string) =>
+      (await prisma.folder.findUniqueOrThrow({ where: { id } })).icon;
+    expect(await lire(fournisseurs.id)).toBeNull();
+
+    expect(await donnerLeursIcones(db)).toEqual(prevu);
+    expect(await lire(fournisseurs.id)).toBe("boxes");
+    expect(await lire(muet.id)).toBeNull();
+    expect(await lire(choisi.id)).toBe("calendar");
+    expect((await journal(account.id, "folder_updated")).at(-1)).toMatchObject({
+      title: "Dossier « Fournisseurs » : icône posée d'après son titre",
+      metadata: { avant: { icon: null }, apres: { icon: "boxes" } },
+    });
+    // Relancée, elle n'a plus rien à poser.
+    expect((await donnerLeursIcones(db)).poses).toEqual([]);
   });
 });

@@ -29,7 +29,7 @@ export type Metier = {
   dossiers: readonly DossierType[];
 };
 
-const ADMINISTRATIF: DossierType = { nom: "Administratif", icone: "scale" };
+const ADMINISTRATIF: DossierType = { nom: "Administratif", icone: "files" };
 
 export const METIERS: readonly Metier[] = [
   {

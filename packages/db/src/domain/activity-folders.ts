@@ -6,6 +6,7 @@ import { listActivities } from "./activities";
 import { DomainError, assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected, slugify } from "./helpers";
+import { iconeApresRenommage, iconeDuNom } from "./icone-de-dossier";
 
 // Le DOSSIER D'UNE ACTIVITÉ (M36.2) : Activité › Dossier › Sujet, deux niveaux
 // fixes. Un dossier appartient à une activité, porte un nom et une icône — pas
@@ -15,6 +16,10 @@ import { ensureAffected, slugify } from "./helpers";
 //
 // Il est FACULTATIF : un sujet « sans dossier » est un état normal, dans
 // chaque activité.
+//
+// SON ICÔNE SE LIT DE SON TITRE (`icone-de-dossier.ts`) tant qu'on ne lui en a
+// pas choisi une : elle est posée à sa naissance, et suit un nouveau nom tant
+// que personne n'y a touché. Retirée par le dirigeant, elle reste retirée.
 //
 // Les dossiers de l'ancien arbre (un père, pas d'activité — `folders.ts`)
 // vivent à côté tant que leur compte n'est pas passé aux activités ; aucune
@@ -31,7 +36,7 @@ const icone = z
 export const createFolderInActivitySchema = z.object({
   activityId: z.uuid(),
   name: nom,
-  /** Clé du jeu d'icônes (le rendu le tient). */
+  /** Clé du jeu d'icônes (le rendu le tient). Sans elle, celle que le nom appelle. */
   icon: icone.optional(),
 });
 
@@ -144,7 +149,7 @@ export async function creerLeDossierDans(
     data: {
       name: data.name,
       slug,
-      icon: data.icon ?? null,
+      icon: data.icon ?? iconeDuNom(data.name),
       activityId: activite.id,
     } as Prisma.FolderUncheckedCreateInput,
   });
@@ -171,7 +176,53 @@ export async function createFolderInActivity(
   return db.$transaction((tx) => creerLeDossierDans(tx as Tx, data, origine));
 }
 
-/** Renommer, changer d'icône — ce qui est donné, seulement. Un dossier n'a pas de couleur. */
+/**
+ * Donne leur icône aux dossiers d'activité qui n'en ont pas : celle que leur
+ * titre appelle. C'est la réparation des dossiers nés avant la règle — un
+ * script la passe, une fois (`dossiers:icones`) ; `simuler` compte sans écrire.
+ * Un dossier dont le titre n'appelle rien reste nu.
+ */
+export async function donnerLeursIcones(
+  db: TenantDb,
+  options: { simuler?: boolean } = {},
+) {
+  return db.$transaction(async (tx) => {
+    const nus = await tx.folder.findMany({
+      where: { activityId: { not: null }, icon: null },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+    const poses: { nom: string; icone: string }[] = [];
+    for (const d of nus) {
+      const icone = iconeDuNom(d.name);
+      if (!icone) continue;
+      poses.push({ nom: d.name, icone });
+      if (options.simuler) continue;
+      await tx.folder.updateMany({
+        where: { id: d.id, icon: null },
+        data: { icon: icone },
+      });
+      await logEvent(tx as Tx, {
+        entityType: "system",
+        entityId: d.id,
+        eventType: EVENT_TYPES.folderUpdated,
+        title: `Dossier « ${d.name} » : icône posée d'après son titre`,
+        actor: "system",
+        metadata: {
+          avant: { name: d.name, icon: null },
+          apres: { name: d.name, icon: icone },
+        },
+      });
+    }
+    return { poses, restesNus: nus.length - poses.length };
+  });
+}
+
+/**
+ * Renommer, changer d'icône — ce qui est donné, seulement. Un dossier n'a pas
+ * de couleur. Renommé sans qu'on dise son icône, il garde celle qu'on lui a
+ * choisie ; celle que son ancien titre appelait suit le nouveau.
+ */
 export async function updateFolderInActivity(
   db: TenantDb,
   id: string,
@@ -189,7 +240,11 @@ export async function updateFolderInActivity(
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name, slug } : {}),
-        ...(data.icon !== undefined ? { icon: data.icon } : {}),
+        ...(data.icon !== undefined
+          ? { icon: data.icon }
+          : data.name !== undefined
+            ? { icon: iconeApresRenommage(avant, data.name) }
+            : {}),
       },
     });
     ensureAffected(count, "Dossier");

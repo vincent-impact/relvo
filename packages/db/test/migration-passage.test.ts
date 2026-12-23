@@ -465,10 +465,13 @@ describe("migrerLeCompte, avec la carte du compte", () => {
     expect(
       dossiers.map((d) => [d.name, d.activityId, d.parentId, d.slug, d.icon]),
     ).toEqual([
+      // Un dossier sans icône reçoit celle que son titre appelle — celui qui
+      // naît comme celui d'avant ; celle de la carte reste, et un titre qui
+      // n'en appelle aucune laisse le dossier nu.
       ["À venir", tasty, null, "a-venir", null],
-      ["Fournisseurs", tasty, null, "fournisseurs", null],
+      ["Fournisseurs", tasty, null, "fournisseurs", "boxes"],
       ["Local", tasty, null, "local", "building"],
-      ["RH", tasty, null, "rh", null],
+      ["RH", tasty, null, "rh", "badge"],
     ]);
     // « RH » est le dossier d'avant, gardé ; les trois autres viennent de naître.
     const dossierDe = new Map(dossiers.map((d) => [d.name, d.id]));

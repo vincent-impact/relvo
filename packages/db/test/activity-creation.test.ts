@@ -132,7 +132,7 @@ describe("créer une activité entière", () => {
       Clients: "utensils",
       Fournisseurs: "boxes",
       Équipe: "users",
-      Administratif: "scale",
+      Administratif: "files",
     });
     expect((await messageriesNotees(db)).map((n) => n.value)).toEqual([
       "contact@comptoir-arenes.fr",

@@ -13,6 +13,7 @@ import {
 } from "@/components/activites/saisie-de-dossier";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
 import { couleurActivite } from "@/lib/activites";
+import { iconeDuDossierEcrit } from "@/lib/folders";
 import {
   bandeauDuDeplacement,
   CHANGER_D_ACTIVITE,
@@ -103,7 +104,9 @@ export function NouveauDossier({
   const couleur =
     couleurActivite(activites.find((a) => a.id === prise)?.color) ??
     "var(--contour)";
-  const pret = nouveauDossier({ nom, activityId: prise, icone });
+  // Tant qu'on n'a pas touché la grille, l'icône est celle du titre qu'on écrit.
+  const montree = iconeDuDossierEcrit(nom, icone);
+  const pret = nouveauDossier({ nom, activityId: prise, icone: montree });
 
   function creer(e: React.FormEvent) {
     e.preventDefault();
@@ -144,7 +147,7 @@ export function NouveauDossier({
           <ChampDeDossier
             nom={nom}
             onNom={setNom}
-            icone={icone}
+            icone={montree}
             couleur={couleur}
             libelle={NOUVEAU_DOSSIER.nom}
             max={NOM_DE_DOSSIER_MAX}
@@ -165,8 +168,9 @@ export function NouveauDossier({
           <div className="flex flex-col gap-2">
             <p className={SOUS_TITRE}>{NOUVEAU_DOSSIER.icone}</p>
             <GrilleDIcones
-              prise={icone}
+              prise={montree}
               couleur={couleur}
+              retirable={false}
               onChoisir={setIcone}
             />
           </div>

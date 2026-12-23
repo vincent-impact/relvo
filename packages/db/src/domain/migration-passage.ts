@@ -6,6 +6,7 @@ import { adopterCeQuiEstSansActivite } from "./activities";
 import { DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { slugify } from "./helpers";
+import { iconeDuNom } from "./icone-de-dossier";
 import {
   dossiersDeLArbre,
   garderInstantane,
@@ -240,7 +241,8 @@ export async function migrerLeCompte(
       }
       // Puis ceux qui restent entrent dans leur activité — leurs sujets les
       // suivent, par trigger — et ceux que la carte crée y naissent. Un nom
-      // par activité.
+      // par activité. Un dossier sans icône reçoit celle que son titre appelle
+      // (`iconeDuNom`) : une icône déjà choisie, ou donnée par la carte, reste.
       const slugsPris = new Map<string, Set<string>>();
       /** L'identifiant réel d'un dossier du plan : le sien, ou celui qui vient de naître. */
       const dossierReel = new Map<string, string>();
@@ -256,7 +258,7 @@ export async function migrerLeCompte(
             data: {
               name: d.nom,
               slug,
-              icon: d.icone ?? null,
+              icon: d.icone ?? iconeDuNom(d.nom),
               activityId: activite(d.activite),
             } as Prisma.FolderUncheckedCreateInput,
             select: { id: true },
@@ -268,6 +270,10 @@ export async function migrerLeCompte(
         await tx.folder.updateMany({
           where: { id: d.id },
           data: { parentId: null, activityId: activite(d.activite), slug },
+        });
+        await tx.folder.updateMany({
+          where: { id: d.id, icon: null },
+          data: { icon: iconeDuNom(d.nom) },
         });
       }
       // Ce que la carte place dans un dossier y entre maintenant qu'il est

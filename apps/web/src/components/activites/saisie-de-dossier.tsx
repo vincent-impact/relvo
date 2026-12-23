@@ -80,7 +80,7 @@ export function GrilleDIcones({
   retirable?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-6 gap-2">
+    <div className="grid grid-cols-7 gap-2">
       {FOLDER_ICONS.map((i) => {
         const Glyphe = i.icon;
         const estPrise = i.key === prise;

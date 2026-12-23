@@ -64,7 +64,8 @@ import {
   sujetsDuDossier,
   titreDuSertA,
 } from "@/lib/construction";
-import { FOLDER_ICONS } from "@/lib/folders";
+import { FOLDER_ICONS, iconeDuDossierEcrit } from "@/lib/folders";
+import { ICONES_DE_LA_REGLE } from "@relvo/db/icone-de-dossier";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) : ce que la page Activités
 // dit et où elle mène.
@@ -805,9 +806,22 @@ describe("les dossiers se construisent ici (M45.7)", () => {
     expect(
       nouveauDossier({ nom: "x".repeat(81), activityId: "c", icone: null }),
     ).toBeNull();
-    // Douze icônes, chacune avec le nom qu'un lecteur d'écran en dit.
-    expect(FOLDER_ICONS).toHaveLength(12);
+    // Une grille pleine, sept par rangée ; chaque icône a le nom qu'un lecteur
+    // d'écran en dit, et sa clé n'est donnée qu'une fois.
+    expect(FOLDER_ICONS.length % 7).toBe(0);
+    expect(lire("src/components/activites/saisie-de-dossier.tsx")).toMatch(
+      /grid-cols-7/,
+    );
     expect(FOLDER_ICONS.every((i) => i.nom.length > 0)).toBe(true);
+    const cles = new Set(FOLDER_ICONS.map((i) => i.key));
+    expect(cles.size).toBe(FOLDER_ICONS.length);
+    // Toute icône que le titre d'un dossier peut appeler se dessine.
+    expect(ICONES_DE_LA_REGLE.filter((c) => !cles.has(c))).toEqual([]);
+    // Tant qu'on n'a pas touché la grille, l'icône est celle du titre qu'on écrit.
+    expect(iconeDuDossierEcrit("Administratif", null)).toBe("files");
+    expect(iconeDuDossierEcrit("Fournisseurs", null)).toBe("boxes");
+    expect(iconeDuDossierEcrit("Fournisseurs", "truck")).toBe("truck");
+    expect(iconeDuDossierEcrit("À venir", null)).toBeNull();
     const feuille = lire("src/components/activites/dossiers.tsx");
     // Le champ et la grille sont ceux du parcours « Créer une activité » (M46.4).
     const saisie = lire("src/components/activites/saisie-de-dossier.tsx");

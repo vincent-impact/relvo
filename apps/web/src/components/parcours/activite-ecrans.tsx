@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { couleurActivite, PREFIXE_COULEUR_ACTIVITE } from "@/lib/activites";
+import { iconeDuDossierEcrit } from "@/lib/folders";
 import {
   type BrouillonDActivite,
   dossierAAjouter,
@@ -498,7 +499,10 @@ export function EcranDesDossiers({
 
   function ajouter(e: React.FormEvent) {
     e.preventDefault();
-    const r = dossierAAjouter(dossiers, nouveau);
+    const r = dossierAAjouter(dossiers, {
+      ...nouveau,
+      icone: iconeDuDossierEcrit(nouveau.nom, nouveau.icone),
+    });
     if ("refus" in r) {
       setRefus(r.refus);
       return;
@@ -610,7 +614,7 @@ export function EcranDesDossiers({
                   setNouveau((n) => ({ ...n, nom }));
                   setRefus(null);
                 }}
-                icone={nouveau.icone}
+                icone={iconeDuDossierEcrit(nouveau.nom, nouveau.icone)}
                 couleur={teinte}
                 libelle={MOTS.dossiers.nomDuDossier}
                 max={NOM_DE_DOSSIER_MAX}
@@ -629,8 +633,9 @@ export function EcranDesDossiers({
                 {MOTS.dossiers.icone}
               </p>
               <GrilleDIcones
-                prise={nouveau.icone}
+                prise={iconeDuDossierEcrit(nouveau.nom, nouveau.icone)}
                 couleur={teinte}
+                retirable={false}
                 onChoisir={(cle) => setNouveau((n) => ({ ...n, icone: cle }))}
               />
             </div>

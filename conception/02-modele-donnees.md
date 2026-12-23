@@ -124,6 +124,14 @@ activité, son chemin se lit « Activité › Dossier », et son icône est cell
 couleur d'un dossier ne sert plus qu'à ce qui n'a pas d'activité. Une seule projection le
 porte (`presentationDe`), et les listes la lisent toutes.
 
+**L'icône d'un dossier se lit de son titre** tant qu'on ne lui en a pas choisi une : la règle
+est pure, écrite une fois dans le domaine (`iconeDuNom`, `domain/icone-de-dossier.ts`) — le
+premier mot reconnu décide. Elle est posée à la naissance du dossier, d'où qu'il naisse (le
+dirigeant, Relvo, le passage d'un compte aux activités), et suit un nouveau nom tant que
+personne n'y a touché. Une icône choisie reste ; retirée, elle reste retirée ; un titre qui
+n'en appelle aucune laisse le dossier nu. La clé est stockée, le rendu la dessine, et un test
+garde les deux jeux d'accord.
+
 **Le métier** est un texte court. Nul, il dit que l'activité n'est pas un métier — une
 association, la vie personnelle —, pas qu'on ne le connaît pas. Le domaine tient la liste des
 métiers que Relvo **connaît** (`domain/metiers.ts`) : chacun propose ses **dossiers types** à la

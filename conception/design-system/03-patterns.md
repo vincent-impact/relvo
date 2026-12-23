@@ -229,8 +229,13 @@ pour enregistrer, et il bouge sous le doigt sans attendre. Tant que WhatsApp n'e
 lien violet sous ceux d'une activité dépliée, la ligne en pointillé à la fin de l'onglet
 Dossiers. Il ouvre la feuille **« Nouveau dossier »** : le nom derrière la tuile de son icône,
 à la couleur de l'activité choisie ; l'activité en lignes de choix, celle d'où l'on vient déjà
-prise ; l'icône dans une grille, celle qui est prise à la couleur de l'activité. Un dossier
-n'a pas de couleur à lui.
+prise ; l'icône dans une grille, celle qui est prise à la couleur de l'activité. **L'icône
+est déjà là** : tant qu'on n'a pas touché la grille, c'est celle que le titre appelle, et elle
+change pendant qu'on écrit — « Administratif » des papiers, « Technique » une roue dentée,
+« Fournisseurs » un colis. **Une icône dit la chose, pas son symbole.** La grille range le jeu
+par famille, sept par rangée. Deux dossiers
+ne portent la même icône que s'ils parlent de la même chose. Un dossier n'a pas de couleur à
+lui.
 
 **Dès qu'il y a une autre activité, un dossier peut y passer**, et sa ligne porte une
 **poignée** — six points, à côté du lien. Dans l'arborescence, la ligne **maintenue se
