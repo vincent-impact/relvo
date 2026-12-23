@@ -12,7 +12,10 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DndContext, DragOverlay, useDroppable } from "@dnd-kit/core";
 import { toast } from "sonner";
-import { HAUT_DES_PASTILLES } from "@/components/home/cases-de-taches";
+import {
+  HAUT_DES_PASTILLES,
+  PICTOS_DES_CASES,
+} from "@/components/home/cases-de-taches";
 import {
   Consigne,
   type EtatDuJour,
@@ -518,6 +521,9 @@ export function CalendrierDuJour({
           />
         ) : taches.length === 0 ? (
           <ListeVide
+            ample
+            muet
+            picto={PICTOS_DES_CASES.aujourdhui}
             titre={
               estAujourdhui
                 ? "Rien de prévu aujourd'hui."

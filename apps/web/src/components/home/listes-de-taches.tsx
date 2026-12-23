@@ -4,7 +4,10 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { toast } from "sonner";
-import { HAUT_DES_PASTILLES } from "@/components/home/cases-de-taches";
+import {
+  HAUT_DES_PASTILLES,
+  PICTOS_DES_CASES,
+} from "@/components/home/cases-de-taches";
 import {
   Consigne,
   type EtatDuJour,
@@ -177,6 +180,8 @@ export function ListeAFaire({
       <SousTitre>Sans date, les plus récentes d’abord</SousTitre>
       {restantes.length === 0 ? (
         <ListeVide
+          ample
+          picto={PICTOS_DES_CASES.afaire}
           titre="Rien à faire sans date."
           detail="Les tâches que Relvo relève dans vos messages arrivent ici."
         />
@@ -201,7 +206,11 @@ export function ListeEnRetard({ taches }: { taches: TaskItemData[] }) {
   return (
     <>
       {taches.length === 0 ? (
-        <ListeVide titre="Aucune tâche en retard." />
+        <ListeVide
+          ample
+          picto={PICTOS_DES_CASES.retard}
+          titre="Aucune tâche en retard."
+        />
       ) : (
         <>
           <SousTitre>De la plus récente à la plus ancienne</SousTitre>

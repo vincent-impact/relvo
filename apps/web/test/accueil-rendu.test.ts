@@ -118,14 +118,19 @@ describe("l'accueil en trois cases", () => {
     expect(html).not.toContain("Aucune tâche en retard.");
   });
 
-  it("une journée vide le dit, et renvoie à ce qui attend sans date", () => {
+  it("une journée vide se voit d'un grand pictogramme, et renvoie à ce qui attend sans date", () => {
     const html = rendre({
       aFaire: [
         tache("d", { startDate: null }),
         tache("e", { startDate: null }),
       ],
     });
-    expect(html).toContain("Rien de prévu aujourd&#x27;hui.");
+    // Le calendrier de la case tient la place de la liste ; la phrase qui
+    // constatait le vide ne se lit plus qu'au lecteur d'écran.
+    expect(html).toContain('data-slot="liste-vide-ample"');
+    expect(html).toMatch(
+      /<p class="sr-only">Rien de prévu aujourd&#x27;hui\.<\/p>/,
+    );
     expect(html).toContain("2 tâches vous attendent dans « À faire ».");
     expect(rendre({})).not.toContain("vous attend");
   });

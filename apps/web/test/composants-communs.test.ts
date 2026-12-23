@@ -865,6 +865,51 @@ describe("une liste vide", () => {
     expect(html).toContain("<svg");
   });
 
+  it("sur l'accueil, sans carte : le pictogramme de la case en grand, gris clair, et des phrases grises", () => {
+    const html = rendre(
+      createElement(ListeVide, {
+        ample: true,
+        picto: Trash,
+        titre: "Aucune tâche en retard.",
+        detail: "Tout est à jour.",
+      }),
+    );
+    expect(html).toContain('data-slot="liste-vide-ample"');
+    expect(html).not.toContain("verre");
+    expect(html).not.toContain("bg-relvo-pale");
+    expect(html).toContain("size-24");
+    expect(html).toContain("text-contour-doux/45");
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain("Aucune tâche en retard.");
+    expect(html).not.toContain("sr-only");
+    // Un titre que le pictogramme dit déjà se tait : il reste au lecteur d'écran.
+    const muet = rendre(
+      createElement(ListeVide, {
+        ample: true,
+        muet: true,
+        picto: Trash,
+        titre: "Rien de prévu aujourd'hui.",
+        detail: null,
+      }),
+    );
+    expect(muet).toMatch(
+      /<p class="sr-only">Rien de prévu aujourd&#x27;hui\.<\/p>/,
+    );
+  });
+
+  it("les trois listes de l'accueil prennent cette forme, sous le pictogramme de leur case", () => {
+    const jour = lire("src/components/home/calendrier-du-jour.tsx");
+    const listes = lire("src/components/home/listes-de-taches.tsx");
+    expect(jour).toContain("picto={PICTOS_DES_CASES.aujourdhui}");
+    expect(listes).toContain("picto={PICTOS_DES_CASES.afaire}");
+    expect(listes).toContain("picto={PICTOS_DES_CASES.retard}");
+    for (const source of [jour, listes]) {
+      const vides = source.match(/<ListeVide[^>]*>/g) ?? [];
+      expect(vides.length).toBeGreaterThan(0);
+      for (const v of vides) expect(v).toMatch(/\bample\b/);
+    }
+  });
+
   it("la page Sujets n'a qu'une forme d'état vide, pour ses trois listes", () => {
     const page = lire("src/components/feed/feed-view.tsx");
     expect(page.match(/<ListeVide/g)).toHaveLength(1);

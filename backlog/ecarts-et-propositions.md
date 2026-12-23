@@ -3092,6 +3092,22 @@ demande » devient « Notification de Relvo »**, accordé au pluriel quand il y
 dirigeant a dit le singulier ; l'accord est un choix de rédaction, à défaire s'il préfère un
 titre fixe. Les planches `R-Nouveau` et `R-Calme` ne font plus foi sur ces points.
 
+### Une liste vide de l'accueil se voit, d'un grand pictogramme gris
+
+**`tranché`** par le dirigeant · Le 2026-12-23, devant l'accueil en production un jour sans
+tâche (« la phrase "Rien de prévu aujourd'hui" est peu pertinente, et l'occupation de l'espace
+vraiment mauvaise ; il faudrait une image ou une icône légère, gris clair, qui occupe l'espace
+pour signifier que la zone est vide »). La refonte posait là une carte en verre d'une ligne, ses
+deux phrases à gauche, et disait « jamais une illustration » : sur ce point, les planches
+`V-Jour-Vide`, `V-AFaire-Vide` et `V-Retard-Vide` ne font plus foi. **Sur l'accueil, une liste
+vide n'a plus de carte** : le pictogramme de sa case — le calendrier, la liste cochée, l'horloge
+—, grand et gris clair, tient la place des lignes (`ListeVide`, forme `ample`). **Une journée
+vide ne le dit plus en toutes lettres** : la phrase reste au lecteur d'écran, et dessous ne se
+lit que le renvoi vers « À faire », quand des tâches y attendent. « À faire » et « En retard »
+prennent la même forme et gardent leurs phrases, en gris — un choix de cohérence, que le
+dirigeant n'a pas demandé : à défaire s'il les préfère muettes aussi. Les autres pages gardent
+la carte et son disque.
+
 ### L'icône d'un dossier se lit de son titre
 
 **`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production, son compte

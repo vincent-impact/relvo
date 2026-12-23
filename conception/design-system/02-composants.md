@@ -131,10 +131,13 @@ qui est ouverte est pleine, au violet de Relvo, les deux autres en verre. Une se
 lit dessous, et la case compte ce que cette liste montre. L'accueil a les siennes —
 Aujourd'hui · À faire · En retard, où « En retard » s'écrit en rouge dès qu'il compte
 (`CasesDeTaches`) —, la page Sujets les siennes — En cours · Terminés · Corbeille
-(`CasesDeSujets`) : la même forme, le même geste. Une liste vide se dit d'une carte en verre (`ListeVide`) : ce qui est vrai, puis où
-regarder — jamais une illustration. Sur la page Sujets, les deux phrases se centrent sous le
-pictogramme de la case, dans un disque : le même pictogramme, pour dire de quelle liste on
-parle ; les terminés et la corbeille y apprennent le balayage qui les remplit, et sans boîte
+(`CasesDeSujets`) : la même forme, le même geste. Une liste vide se dit sous le pictogramme de
+sa case (`ListeVide`) — le même pictogramme, pour dire de quelle liste on parle —, jamais d'un
+dessin fait pour elle. Sur l'accueil, où la liste est toute la page, il n'y a pas de carte : le
+pictogramme, grand et gris clair, tient la place des lignes, et dessous une phrase grise dit où
+regarder ; une journée vide ne le constate pas en toutes lettres, le zéro de sa case et son
+calendrier le disent. Sur la page Sujets, les deux phrases se centrent sous le pictogramme,
+dans un disque, sur une carte en verre ; les terminés et la corbeille y apprennent le balayage qui les remplit, et sans boîte
 reliée la liste des sujets en cours mène à en relier une. La page Conversations fait de même :
 « Rien à traiter » sous une coche, « Aucune conversation ne correspond » sous les traits du
 filtre — un filtre de trop passe avant tout autre état. « À faire » et « En retard » disent d'abord, en petit, ce
@@ -255,7 +258,8 @@ Un écran qui recopie le bloc à la main diverge en une semaine.
 
 **Un état vide guide.** Les sujets, les conversations, l'annuaire : vide, une liste est une
 carte en verre (`ListeVide`) qui dit ce qui est vrai — « L'annuaire se remplit tout seul » —,
-puis quoi en attendre, et mène à relier la première boîte quand rien n'est encore arrivé. Un
+puis quoi en attendre, et mène à relier la première boîte quand rien n'est encore arrivé. Les
+listes de l'accueil prennent sa forme ample, sans carte. Un
 onglet que l'utilisateur remplit par un geste garde une phrase qui enseigne le geste.
 
 **Chaque phrase de Relvo pointe sa preuve.** Un bloc de Relvo qui parle d'un sujet, d'une tâche

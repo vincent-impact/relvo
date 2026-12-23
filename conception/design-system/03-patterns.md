@@ -287,7 +287,8 @@ siennes l'alourdit. Sous un onglet d'une fiche, où l'en-tête porte son menu, l
 ligne en pointillé.
 
 **Une liste vide dit quoi faire**, d'une phrase, à la place des lignes — jamais un écran blanc,
-jamais un chiffre de démonstration.
+jamais un chiffre de démonstration. Quand la liste est toute la page, comme sur l'accueil, le
+pictogramme de sa case occupe la place en grand, gris clair : le vide se voit avant de se lire.
 
 **Ce que le serveur livre après coup apparaît**, il ne surgit pas : une liste pose ses
 premières lignes l'une après l'autre, les suivantes d'un bloc.

@@ -15,7 +15,8 @@ import { CASES_DE_TACHES, type CaseDeTaches } from "@/lib/accueil";
 
 export { HAUT_DES_PASTILLES };
 
-const PICTOS = {
+/** Le pictogramme de chaque case — celui aussi de sa liste quand elle est vide. */
+export const PICTOS_DES_CASES = {
   aujourdhui: CalendarBlank,
   afaire: ListChecks,
   retard: Clock,
@@ -24,7 +25,7 @@ const PICTOS = {
 const CASES: Case<CaseDeTaches>[] = CASES_DE_TACHES.map(({ cle, mot }) => ({
   cle,
   mot,
-  picto: PICTOS[cle],
+  picto: PICTOS_DES_CASES[cle],
   alerte: cle === "retard",
 }));
 
