@@ -74,9 +74,16 @@ mot, qui s'y accorde (« Document 0 », « Conversations 3 »), et se dit toujou
 rouge le suit quand il y a du nouveau dessous. Sur la page d'une conversation, les trois mots
 restent **centrés, à parts égales**, et leur compte se dit de la même façon.
 
-**« Ajouter … », en première ligne** (`shared/ligne-ajouter`). Un cadre en pointillé, le « + »,
-le mot en violet. C'est la première ligne de la liste qu'elle nourrit : on ne cherche pas où
-créer. Dans une feuille, la même invitation tient dans une **puce** en pointillé (« + Dossier »,
+**Le « + » d'une page** (`shared/bouton-ajouter`). Ajouter se fait d'un bouton, **en haut à
+droite de l'en-tête** : le bouton en verre de l'en-tête, le « + » en violet. Une liste ne montre
+que ce qu'elle contient — jamais une ligne « Ajouter … » parmi ses lignes. Le bouton mène à la
+page qui crée, ou demande l'ajout à la liste affichée, qui seule sait ce qu'on ajoute (au jour
+regardé, dans la liste ouverte). C'est la règle des pages : l'accueil, Sujets, Activités,
+Contacts, les instructions, l'historique des échanges.
+
+**« Ajouter … », dans une fiche** (`shared/ligne-ajouter`). Un cadre en pointillé, le « + »,
+le mot en violet : sous un onglet d'une fiche, où l'en-tête porte déjà son menu, l'ajout reste
+une ligne de la liste qu'elle nourrit. Dans une feuille, la même invitation tient dans une **puce** en pointillé (« + Dossier »,
 « + Interlocuteur », « Ajouter à un sujet ») : touchée, elle se cerne de violet et déplie son
 choix ; le choix fait, elle se remplit et le dit.
 

@@ -9,6 +9,8 @@ import {
 } from "@/components/home/cases-de-taches";
 import { ListeAFaire, ListeEnRetard } from "@/components/home/listes-de-taches";
 import { PremiereBoite } from "@/components/home/premiere-boite";
+import { useAjout } from "@/components/shared/bouton-ajouter";
+import { NouvelleTache } from "@/components/subject/nouvelle-tache";
 import { ProgressionDeLaSemaine } from "@/components/home/progression-de-la-semaine";
 import { usePasseLeHaut, zoneDe } from "@/hooks/use-passe-le-haut";
 import { type CaseDeTaches, compteursDesCases } from "@/lib/accueil";
@@ -24,9 +26,9 @@ import type { TaskItemData } from "@/lib/task-item-data";
 //                  poser une date fait sortir la tâche de la liste.
 //  - En retard   : les tâches dont la date est passée, de la plus récente à la
 //                  plus ancienne.
-// Chaque case compte ce que sa liste montre (`compteursDesCases`). « Ajouter
-// une tâche » est la première ligne des deux listes où l'on pose une tâche
-// (`CalendrierDuJour`, `ListeAFaire`). À la première ouverture — rien de relié,
+// Chaque case compte ce que sa liste montre (`compteursDesCases`). On ajoute
+// une tâche par le « + » de l'en-tête (`BoutonAjouter`) : la liste ouverte y
+// répond — au jour regardé, ou sans date. À la première ouverture — rien de relié,
 // rien à faire —, une carte tient la place des listes (`PremiereBoite`). Sous
 // les cases, la progression de la semaine ouvre le Bilan (M38.10) — absente
 // tant qu'aucune messagerie n'est reliée.
@@ -62,6 +64,9 @@ export function AccueilTaches({
   semaine?: SemaineDeLAccueil | null;
 }) {
   const [ouverte, setOuverte] = useState<CaseDeTaches>("aujourdhui");
+  // À la première ouverture aucune liste n'est là pour répondre au « + ».
+  const [ajout, setAjout] = useState(false);
+  useAjout(() => setAjout(true), premiere);
 
   const compteurs = compteursDesCases({
     duJour,
@@ -124,6 +129,9 @@ export function AccueilTaches({
           navigateur ne doit pas rattraper ce saut de lui-même. */}
       <div className="flex flex-col px-4 pt-2.5 [overflow-anchor:none]">
         {premiere ? <PremiereBoite /> : null}
+        {premiere && ajout ? (
+          <NouvelleTache open onOpenChange={setAjout} />
+        ) : null}
         {!premiere && ouverte === "aujourdhui" ? (
           <CalendrierDuJour
             initialTasksByDay={tasksByDay}

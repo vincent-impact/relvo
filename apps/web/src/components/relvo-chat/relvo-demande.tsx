@@ -13,10 +13,11 @@ import {
   type LigneDeDemande,
   type LigneDeParcoursAFaire,
   motDeLAttente,
+  titreDesNotifications,
 } from "@/lib/relvo-portail";
 import { cn } from "@/lib/utils";
 
-// « RELVO VOUS DEMANDE » (M43.1, planches `R-Nouveau`, `R-Fil`) — ce que Relvo
+// LES NOTIFICATIONS DE RELVO (M43.1, planches `R-Nouveau`, `R-Fil`) — ce que Relvo
 // a à dire ne se mêle jamais à ce qu'on lui demande (05 §11.12) : c'est une
 // LIGNE PAR ÉCHANGE, violette cernée, qui ouvre l'échange à part. Une ligne
 // qui attend dit combien de questions ; une ligne où Relvo TRAVAILLE (une
@@ -111,7 +112,7 @@ export function RelvoVousDemande({
   return (
     <section aria-labelledby="relvo-vous-demande" className={className}>
       <h2 id="relvo-vous-demande" className={cn(TITRE, "px-1")}>
-        Relvo vous demande
+        {titreDesNotifications(lignes.length + (parcours ? 1 : 0))}
       </h2>
       <div className="mt-2 flex flex-col gap-1.5">
         {lignes.map((l) => (
@@ -138,7 +139,7 @@ export function DemandesRepliees({ lignes }: { lignes: LigneDeDemande[] }) {
         className="flex h-11 w-full items-center gap-2.5 rounded-(--rayon-champ) border-[1.5px] border-relvo-filet bg-relvo-voile pr-3 pl-3.5 text-left"
       >
         <span className="min-w-0 flex-1 truncate text-[14px] leading-5 font-extrabold text-encre">
-          Relvo vous demande
+          {titreDesNotifications(lignes.length)}
         </span>
         {attendent > 0 ? (
           <span

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AccueilTaches } from "@/components/home/accueil-taches";
 import { Screen } from "@/components/layout/screen";
+import { BoutonAjouter } from "@/components/shared/bouton-ajouter";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import {
   fenetreDuMois,
@@ -136,15 +137,19 @@ export default async function AccueilPage({
     <Screen>
       <PollRefresh />
       <header
-        className="px-5"
+        className="flex items-start gap-3 px-5"
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 22px)" }}
       >
-        <p className="text-[13px] leading-[18px] text-secondaire first-letter:uppercase">
-          {date}
-        </p>
-        <h1 className="font-heading text-[28px] leading-9 font-extrabold tracking-[-0.02em] text-encre">
-          {salutation(calendrierParis(now).heures)} {account.firstName}
-        </h1>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] leading-[18px] text-secondaire first-letter:uppercase">
+            {date}
+          </p>
+          <h1 className="font-heading text-[28px] leading-9 font-extrabold tracking-[-0.02em] text-encre">
+            {salutation(calendrierParis(now).heures)} {account.firstName}
+          </h1>
+        </div>
+        {/* Le « + » de la page : la liste ouverte y répond (`useAjout`). */}
+        <BoutonAjouter libelle="Ajouter une tâche" />
       </header>
 
       <Suspense fallback={<TachesSquelette />}>

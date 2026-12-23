@@ -234,20 +234,22 @@ describe("l'annuaire — la page", () => {
   const annuaire = lire("src/components/contacts/annuaire.tsx");
 
   it("est un écran poussé depuis Paramètres, lu d'une seule lecture du domaine", () => {
-    expect(page).toContain(
-      '<EnteteDEcran retour={PARAMETRES} titre="Contacts"',
+    expect(page).toMatch(
+      /<EnteteDEcran\s+retour=\{PARAMETRES\}\s+titre="Contacts"/,
     );
     expect(page).toContain("listerAnnuaire(db)");
     expect(page).not.toContain("RelvoHeader");
   });
 
-  it("pose la recherche, les deux onglets soulignés avec leur compte, puis « Ajouter un contact »", () => {
-    const ordre = [
-      "<BarreRecherche",
-      "<SegTabs",
-      '<LigneAjouter className="mb-1.5" onClick={() => setNouveau(true)}>',
-      "sections.map",
-    ].map((m) => annuaire.indexOf(m));
+  it("pose la recherche, puis les deux onglets soulignés avec leur compte ; « Ajouter un contact » est le « + » de l'en-tête", () => {
+    expect(page).toContain(
+      'action={<BoutonAjouter libelle="Ajouter un contact" />}',
+    );
+    expect(annuaire).toContain("useAjout(() => setNouveau(true))");
+    expect(annuaire).not.toContain("LigneAjouter");
+    const ordre = ["<BarreRecherche", "<SegTabs", "sections.map"].map((m) =>
+      annuaire.indexOf(m),
+    );
     expect(ordre.every((i) => i > 0)).toBe(true);
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
     expect(annuaire).toContain('placeholder="Nom ou entreprise"');
@@ -256,10 +258,10 @@ describe("l'annuaire — la page", () => {
     expect(annuaire).toContain('label: "Groupes"');
   });
 
-  it("prend les pièces communes : la barre de recherche, la ligne d'ajout, la liste vide, le verre", () => {
+  it("prend les pièces communes : la barre de recherche, le « + » de l'en-tête, la liste vide, le verre", () => {
     for (const piece of [
       "@/components/shared/recherche",
-      "@/components/shared/ligne-ajouter",
+      "@/components/shared/bouton-ajouter",
       "@/components/shared/liste-vide",
       "@/components/shared/seg-tabs",
     ]) {

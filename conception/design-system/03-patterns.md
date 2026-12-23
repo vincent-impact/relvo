@@ -70,7 +70,7 @@ côte se lisent, un mot coupé non ; le nom dit au lecteur d'écran reste entier
 L'accès à Relvo vit **au centre**, à la même place sur toutes les pages : un disque violet,
 plat, sans libellé — le seul aplat du dock. Il dit deux choses, qui se cumulent : une
 **pastille rouge** compte les échanges de Relvo qui attendent une réponse (des échanges, pas
-des questions — le compte de la ligne « Relvo vous demande » repliée), et des **ondes** partent
+des questions — le compte de la ligne des notifications repliée), et des **ondes** partent
 de lui tant que Relvo lit le courrier. Ce que Relvo propose sans rien attendre ne fait ni
 l'un ni l'autre. On le touche
 pour ouvrir l'échange, on le maintient pour parler. Le dock est présent sur les pages à onglet
@@ -104,7 +104,7 @@ quand il est plein. Règles dans `lib/assistant.ts`.
 
 **L'annuaire est rangé par lettre, une carte en verre par lettre.** En tête, la recherche
 « Nom ou entreprise », puis deux onglets soulignés — Contacts · Groupes —, chacun avec son
-compte, zéro compris ; « Ajouter un contact » est la première ligne. La lettre est la première
+compte, zéro compris ; « Ajouter un contact » est le « + » de l'en-tête. La lettre est la première
 du nom tel qu'il s'écrit — « Karim Benali » sous K. **Une ligne** : un disque violet pâle à ses
 initiales, son nom en gras, dessous son entreprise et son rôle, et **au bout un point à la
 couleur de chaque activité qu'il sert** — leurs noms sont dits à qui ne voit pas les points.
@@ -281,9 +281,10 @@ par lettre, parce que la lettre fait le groupe. Une ligne se **touche pour entre
 ouvre la fiche de ce qu'elle montre — et se **balaie pour agir**. Ce qu'elle a de cochable se
 coche sur place, sans l'ouvrir.
 
-**On crée en première ligne.** Quand une liste se nourrit, sa première ligne est
-« Ajouter … », en pointillé : on ne cherche pas où créer, et il n'y a pas de « + » en tête
-d'écran.
+**On crée par le « + » de l'en-tête.** Une page qui se nourrit porte un « + » en haut à
+droite : une liste ne montre que ce qu'elle contient, et une ligne « Ajouter … » parmi les
+siennes l'alourdit. Sous un onglet d'une fiche, où l'en-tête porte son menu, l'ajout reste une
+ligne en pointillé.
 
 **Une liste vide dit quoi faire**, d'une phrase, à la place des lignes — jamais un écran blanc,
 jamais un chiffre de démonstration.
@@ -388,7 +389,7 @@ ciel. Trois zones, de haut en bas, et seule celle du milieu défile.
 Relvo et son nom ; à droite, l'historique et les instructions qui valent partout. Rien d'autre.
 
 **Ce que Relvo demande ne se mêle jamais à ce qu'on lui demande.** Dans l'échange vide, c'est
-la première chose qu'on lit : « Relvo vous demande », puis **une ligne par échange**, violette et
+la première chose qu'on lit : « Notification de Relvo » — accordé à leur nombre —, puis **une ligne par échange**, violette et
 cernée — ce n'est pas une ligne de liste, c'est Relvo qui parle. Une ligne qui attend dit
 combien de questions ; une ligne où il **travaille** est vivante : trois points qui respirent à
 la place du chevron, et la barre de ce qui est fait dès qu'il sait combien il y a à faire.
@@ -396,11 +397,10 @@ la place du chevron, et la barre de ce qui est fait dès qu'il sait combien il y
 titre, le nombre d'échanges qui attendent en pastille rouge, les points s'il travaille, un
 chevron qui la déplie. Elle ne défile pas avec le fil, et rien de ce qu'elle porte n'y entre.
 
-**L'échange vide n'est pas une page blanche** : « Que puis-je faire pour vous ? », gros, puis des
-phrases qu'on lui dirait, en **pilules de verre** alignées à gauche — une pilule touchée se pose
-dans le champ, elle ne part pas seule —, puis les derniers échanges, des lignes de verre qui
-disent ce qui en est sorti, et « Tout voir ». Quand Relvo demande, il y a moins de pilules et
-moins d'échanges : ses lignes passent devant.
+**L'échange vide est vierge** : « Que puis-je faire pour vous ? », gros, et rien d'autre — ni
+phrases à toucher, ni derniers échanges, qu'on prenait pour un échange en cours. **Le champ où
+l'on écrit se voit** : blanc sur une barre presque blanche, un filet le cerne, violet dès qu'on
+y écrit.
 
 **Le fil** : ce qu'on écrit est une **bulle violette**, à droite. Ce que Relvo répond se lit **à
 nu** sur le fond, sous son étiquette — le signe et « Relvo » — : un tour n'est pas une carte. Ce
@@ -427,16 +427,15 @@ couleur du produit, et il ne dure que le temps d'un geste.
 
 **Un échange de Relvo est un écran poussé** depuis le portail : la flèche, son **nom**, et
 dessous où il en est. Le fil y est le même — Relvo à nu, les réponses données en bulles
-violettes. **Le violet cerné est réservé à trois choses** : une ligne de « Relvo vous demande »,
+violettes. **Le violet cerné est réservé à trois choses** : une notification de Relvo,
 **une question en formulaire** — la question en gras, des réponses complètes en lignes blanches,
 puis en liens ce qui n'engage rien —, et **ce que Relvo a fait** : une coche, la phrase, et en pilules cernées ce qu'on peut en
 faire. La **carte vivante** d'une lecture est de la même matière : où elle en est, les points
 tant qu'elle tourne, la barre quand le total est connu, trois chiffres sur des tuiles blanches.
 Terminé, l'échange rend la page d'où l'on vient par une pilule de verre qui la nomme.
 
-**L'historique est une liste de verre** sous la ligne « Nouvel échange », en pointillé comme
-toute première ligne qui ajoute : un échange y tient en une ligne — son nom, ce qui en est sorti
-dessous, quand à droite —, la même que sous « Derniers échanges ». **Relu, un échange montre
+**L'historique est une liste de verre**, « Nouvel échange » en « + » dans son en-tête : un
+échange y tient en une ligne — son nom, ce qui en est sorti dessous, quand à droite. **Relu, un échange montre
 d'abord ses résultats** : une carte de verre en tête, « Ce qui en est sorti », une ligne par
 chose faite — la coche, ce qui a changé, une pilule « Voir » —, puis le fil. Sans résultat, pas
 de carte.

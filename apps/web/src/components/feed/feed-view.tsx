@@ -16,7 +16,7 @@ import { SwipeableSubject } from "@/components/feed/swipeable-subject";
 import { SwipeableDoneSubject } from "@/components/feed/swipeable-done-subject";
 import { HAUT_DES_PASTILLES } from "@/components/shared/cases";
 import { ECRAN_POUSSE } from "@/components/layout/ecran-transition";
-import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { useAjout } from "@/components/shared/bouton-ajouter";
 import {
   BarreRecherche,
   BoutonFiltres,
@@ -124,6 +124,8 @@ export function FeedView({
   const [feuille, setFeuille] = useState(false);
   // « Nouveau sujet » : la feuille est montée à la demande, vierge à chaque fois.
   const [creation, setCreation] = useState(false);
+  // Le « + » de l'en-tête ouvre la feuille « Nouveau sujet ».
+  useAjout(() => setCreation(true));
 
   // Les cases comptent les sujets de l'activité ; la liste, ce que les
   // filtres et la recherche en laissent.
@@ -325,14 +327,6 @@ export function FeedView({
           <p className="px-1 pb-2.5 text-[12px] leading-[18px] text-secondaire">
             {PROMESSE_DE_LA_CORBEILLE}
           </p>
-        ) : null}
-
-        {/* On n'ouvre un sujet que là où il arrivera : dans « En cours » — et
-            pas au milieu d'une recherche. */}
-        {ouverte === "encours" && !restreinte ? (
-          <LigneAjouter className="mb-1.5" onClick={() => setCreation(true)}>
-            Ajouter un sujet
-          </LigneAjouter>
         ) : null}
 
         {/* Rien à montrer, et rien qui restreigne : la liste dit son état,

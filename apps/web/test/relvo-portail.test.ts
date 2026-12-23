@@ -17,10 +17,9 @@ import {
 } from "@/components/relvo-chat/tour";
 import {
   avancementDeLecture,
-  mesureDuPortail,
   quandLEchange,
   resumeDesDemandes,
-  suggestionsGenerales,
+  titreDesNotifications,
   type LigneDeDemande,
   motDeLAttente,
 } from "@/lib/relvo-portail";
@@ -137,21 +136,9 @@ describe("le portail — ce que la ligne repliée résume", () => {
 });
 
 describe("le portail — l'échange vide", () => {
-  it("quand Relvo demande, ses lignes passent devant : moins de suggestions, moins d'échanges", () => {
-    expect(mesureDuPortail(0)).toEqual({ suggestions: 4, derniers: 3 });
-    expect(mesureDuPortail(1)).toEqual({ suggestions: 2, derniers: 2 });
-    expect(mesureDuPortail(5)).toEqual({ suggestions: 2, derniers: 2 });
-  });
-
-  it("propose des phrases qu'on dirait, dont une nomme un sujet en cours", () => {
-    expect(suggestionsGenerales("Ouverture Nîmes")).toEqual([
-      "Qu’ai-je à faire aujourd’hui ?",
-      "Où en est Ouverture Nîmes ?",
-      "Quels sujets attendent une réponse ?",
-      "Qu’est-ce qui est urgent aujourd’hui ?",
-    ]);
-    expect(suggestionsGenerales(null)).toHaveLength(3);
-    expect(suggestionsGenerales(null).join(" ")).not.toContain("Où en est");
+  it("ce que Relvo a à dire s'appelle « Notification de Relvo », accordé à ce qu'il y a dessous", () => {
+    expect(titreDesNotifications(1)).toBe("Notification de Relvo");
+    expect(titreDesNotifications(2)).toBe("Notifications de Relvo");
   });
 
   it("date un échange au plus court, en jours français", () => {
@@ -179,13 +166,20 @@ describe("le portail — l'échange vide", () => {
   });
 });
 
-describe("le portail — « Relvo vous demande »", () => {
+describe("le portail — les notifications de Relvo", () => {
   const html = renderToStaticMarkup(
     createElement(RelvoVousDemande, { lignes: [QUESTIONS, SUJET, VIVANTE] }),
   );
 
   it("une ligne par échange, qui ouvre l'échange à part", () => {
-    expect(html).toContain("Relvo vous demande");
+    expect(html).toContain("Notifications de Relvo");
+    expect(html).not.toContain("Relvo vous demande");
+    // Une seule : le titre s'accorde.
+    expect(
+      renderToStaticMarkup(
+        createElement(RelvoVousDemande, { lignes: [QUESTIONS] }),
+      ),
+    ).toContain("Notification de Relvo<");
     expect(html.split("<a ")).toHaveLength(4);
     expect(html).toContain('href="/relvo/echanges/lecture%3Arh?from=%2Frelvo"');
     expect(html).toContain("2 questions");
@@ -229,7 +223,7 @@ describe("le portail — dès qu'on lui parle, une seule ligne", () => {
 
   it("repliée : le nombre qui attend en pastille rouge, les points s'il travaille", () => {
     expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain("Relvo vous demande");
+    expect(html).toContain("Notifications de Relvo");
     expect(html).toContain("bg-urgent");
     expect(html).toContain('aria-label="2 échanges attendent votre réponse"');
     expect(html.split("respire")).toHaveLength(2);
@@ -283,40 +277,22 @@ describe("le portail — son en-tête et son échange vide", () => {
     expect(ecran).not.toContain("RelvoBlock");
   });
 
-  it("des phrases à toucher, puis les derniers échanges et « Tout voir »", () => {
-    const html = renderToStaticMarkup(
-      createElement(PortailAccueil, {
-        suggestions: ["Qu’ai-je à faire aujourd’hui ?"],
-        derniers: [
-          {
-            cle: "e1",
-            href: "/relvo?reprendre=e1",
-            titre: "Passe Ouverture Nîmes en urgent",
-            resume: "2 sujets modifiés",
-            quand: "hier",
-          },
-        ],
-        onSuggestion: () => {},
-      }),
-    );
+  it("l'échange vide reste vierge : la question, et rien d'autre — ni phrases à toucher, ni derniers échanges", () => {
+    const html = renderToStaticMarkup(createElement(PortailAccueil));
     expect(html).toContain("Que puis-je faire pour vous ?");
-    expect(html).toContain("Qu’ai-je à faire aujourd’hui ?");
-    expect(html).toContain('href="/relvo?reprendre=e1"');
-    expect(html).toContain("2 sujets modifiés");
-    expect(html).toContain("hier");
-    expect(html).toContain("Tout voir");
-  });
-
-  it("sans échange passé, pas de titre orphelin", () => {
-    const html = renderToStaticMarkup(
-      createElement(PortailAccueil, {
-        suggestions: ["Bonjour"],
-        derniers: [],
-        onSuggestion: () => {},
-      }),
-    );
+    expect(html).not.toMatch(/<(button|a) /);
     expect(html).not.toContain("Derniers échanges");
     expect(html).not.toContain("Tout voir");
+    // La page ne charge plus rien pour eux.
+    const page = lire("src/app/(shell)/relvo/page.tsx");
+    expect(page).not.toMatch(/suggestions|derniers=|listerEchanges/);
+  });
+
+  it("le champ de saisie se détache de sa barre : un filet, violet quand on y écrit", () => {
+    const saisie = lire("src/components/relvo-chat/saisie-relvo.tsx");
+    expect(saisie).toMatch(
+      /border-\[1\.5px\] border-contour bg-white[^"]*focus-within:border-relvo/,
+    );
   });
 });
 

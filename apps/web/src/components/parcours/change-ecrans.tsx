@@ -1,14 +1,10 @@
-import { Check, ChevronLeft } from "lucide-react";
+import { Check, ChevronLeft, Plus } from "lucide-react";
 import {
   CarteEfficacite,
   CarteElan,
   CartePerformance,
 } from "@/components/bilan/indicateurs";
 import { CorpsDeLaProgression } from "@/components/home/progression-de-la-semaine";
-import {
-  ligneAjouterClasses,
-  LigneAjouterContenu,
-} from "@/components/shared/ligne-ajouter";
 import { EnvelopeTrait } from "@/components/shared/picto";
 import { couleurActivite } from "@/lib/activites";
 import { MOTS_DU_BILAN } from "@/lib/bilan";
@@ -117,13 +113,19 @@ export function MiniatureDeLAccueil({
   return (
     <Miniature dire="Le nouvel accueil : vos tâches du jour, et la semaine">
       <div className="flex flex-col gap-4 px-5 pt-[22px]">
-        <div>
-          <p className="text-[13px] leading-[18px] text-secondaire">
-            {semaine.date}
-          </p>
-          <p className="text-[28px] leading-9 font-extrabold tracking-[-0.02em]">
-            {prenom ? `Bonjour ${prenom}` : "Bonjour"}
-          </p>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] leading-[18px] text-secondaire">
+              {semaine.date}
+            </p>
+            <p className="text-[28px] leading-9 font-extrabold tracking-[-0.02em]">
+              {prenom ? `Bonjour ${prenom}` : "Bonjour"}
+            </p>
+          </div>
+          {/* Le « + » de la page, comme sur l'accueil. */}
+          <span className="grid size-11 flex-none place-items-center rounded-(--rayon-champ) border border-verre-lisere bg-verre text-relvo-texte">
+            <Plus className="size-6" strokeWidth={2.4} />
+          </span>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {ACCUEIL.cases.map((c, i) => (
@@ -202,9 +204,6 @@ export function MiniatureDeLAccueil({
             {ACCUEIL.taches.length} restantes
           </span>
         </div>
-        <span className={cn(ligneAjouterClasses, "mb-1.5")}>
-          <LigneAjouterContenu>Ajouter une tâche</LigneAjouterContenu>
-        </span>
         <div className="flex flex-col gap-1.5">
           {ACCUEIL.taches.map((t) => (
             <span

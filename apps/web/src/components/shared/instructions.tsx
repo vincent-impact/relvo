@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { FeuilleDeConfirmation } from "@/components/shared/feuille-de-confirmation";
 import { TeteDeFeuille } from "@/components/shared/feuille-de-menu";
+import { useAjout } from "@/components/shared/bouton-ajouter";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
 import { PencilSimpleTrait } from "@/components/shared/picto";
 import {
@@ -23,10 +24,11 @@ import {
 } from "@/server/actions/knowledge";
 
 // DES INSTRUCTIONS (M43.7, planche `R-Instructions`) — ce que Relvo doit savoir
-// ou faire. « Ajouter une instruction » en première ligne, puis une ligne de
-// verre par instruction : ce qu'elle dit, et le crayon qui l'ouvre. Sur la
-// fiche d'une activité (M45.3, planche `A-Fiche-Instructions`), l'ajout suit
-// la liste, comme dans ses deux autres onglets (`ajoutEnFin`). Une
+// ou faire. Une ligne de verre par instruction : ce qu'elle dit, et le crayon
+// qui l'ouvre. Sur leur page, on en ajoute une par le « + » de l'en-tête
+// (`ajoutEnEntete`) ; sur la fiche d'une activité (M45.3, planche
+// `A-Fiche-Instructions`), l'ajout suit la liste, comme dans ses deux autres
+// onglets (`ajoutEnFin`). Une
 // instruction est une phrase : la feuille n'a qu'un champ. Elle s'y désactive
 // — Relvo ne l'applique plus, elle reste écrite — et s'y supprime, confirmé.
 // Seul le dirigeant les écrit ici (invariant 20) : rien n'y porte le signe de
@@ -46,6 +48,7 @@ export function Instructions({
   instructions,
   intro,
   ajoutEnFin = false,
+  ajoutEnEntete = false,
 }: {
   domicile: DomicileDInstruction;
   instructions: InstructionData[];
@@ -53,12 +56,15 @@ export function Instructions({
   intro: string;
   /** « Ajouter une instruction » après la liste, et non en première ligne. */
   ajoutEnFin?: boolean;
+  /** L'ajout est le « + » de l'en-tête de la page : aucune ligne ici. */
+  ajoutEnEntete?: boolean;
 }) {
   // Ce que la feuille montre : rien, une instruction neuve, ou celle qu'on modifie.
   const [ouverte, setOuverte] = useState<InstructionData | "neuve" | null>(
     null,
   );
-  const ajouter = (
+  useAjout(() => setOuverte("neuve"), ajoutEnEntete);
+  const ajouter = ajoutEnEntete ? null : (
     <LigneAjouter className="mt-3" onClick={() => setOuverte("neuve")}>
       Ajouter une instruction
     </LigneAjouter>
@@ -70,7 +76,7 @@ export function Instructions({
       {instructions.length > 0 ? (
         <ul
           className={
-            ajoutEnFin
+            ajoutEnFin || ajoutEnEntete
               ? "mt-3 flex flex-col gap-1.5"
               : "mt-6 flex flex-col gap-1.5"
           }

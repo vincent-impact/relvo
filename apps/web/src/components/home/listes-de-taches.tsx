@@ -14,7 +14,7 @@ import {
   sousLeDoigt,
   useGlisser,
 } from "@/components/home/glisser";
-import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { useAjout } from "@/components/shared/bouton-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { NouvelleTache } from "@/components/subject/nouvelle-tache";
 import { ListeDeTaches, TaskItem } from "@/components/subject/task-item";
@@ -98,6 +98,8 @@ export function ListeAFaire({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [ajout, setAjout] = useState(false);
+  // Le « + » de l'en-tête : la tâche naît sans date, dans cette liste.
+  useAjout(() => setAjout(true));
   // Celles qu'on vient de dater : elles quittent la liste sans attendre le
   // serveur, et y reviennent s'il refuse ou si l'on annule.
   const [parties, setParties] = useState<ReadonlySet<string>>(new Set());
@@ -173,9 +175,6 @@ export function ListeAFaire({
       ) : null}
 
       <SousTitre>Sans date, les plus récentes d’abord</SousTitre>
-      <LigneAjouter onClick={() => setAjout(true)} className="mb-1.5">
-        Ajouter une tâche
-      </LigneAjouter>
       {restantes.length === 0 ? (
         <ListeVide
           titre="Rien à faire sans date."
@@ -196,13 +195,20 @@ export function ListeAFaire({
 }
 
 export function ListeEnRetard({ taches }: { taches: TaskItemData[] }) {
-  if (taches.length === 0) {
-    return <ListeVide titre="Aucune tâche en retard." />;
-  }
+  // Le « + » de l'en-tête répond ici aussi : la tâche naît sans date.
+  const [ajout, setAjout] = useState(false);
+  useAjout(() => setAjout(true));
   return (
     <>
-      <SousTitre>De la plus récente à la plus ancienne</SousTitre>
-      <Taches taches={taches} />
+      {taches.length === 0 ? (
+        <ListeVide titre="Aucune tâche en retard." />
+      ) : (
+        <>
+          <SousTitre>De la plus récente à la plus ancienne</SousTitre>
+          <Taches taches={taches} />
+        </>
+      )}
+      {ajout ? <NouvelleTache open onOpenChange={setAjout} /> : null}
     </>
   );
 }

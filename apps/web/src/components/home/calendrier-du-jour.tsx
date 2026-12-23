@@ -22,7 +22,7 @@ import {
   sousLeDoigt,
   useGlisser,
 } from "@/components/home/glisser";
-import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { useAjout } from "@/components/shared/bouton-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { NouvelleTache } from "@/components/subject/nouvelle-tache";
 import { ListeDeTaches } from "@/components/subject/task-item";
@@ -248,6 +248,8 @@ export function CalendrierDuJour({
   const [vue, setVue] = useState<Vue>("semaine");
   const [replie, setReplie] = useState(false);
   const [ajout, setAjout] = useState(false);
+  // Le « + » de l'en-tête : la tâche naît au jour qu'on regarde.
+  useAjout(() => setAjout(true));
 
   // Resynchronise avec le serveur après un rafraîchissement, sans effet : la
   // référence de `initialTasksByDay` ne change qu'à ce moment-là, l'état
@@ -497,8 +499,8 @@ export function CalendrierDuJour({
           </div>
         </div>
 
-        {/* Le jour choisi : son nom, ce qu'il reste ; « Ajouter une tâche » en
-            première ligne ; ses tâches. */}
+        {/* Le jour choisi : son nom, ce qu'il reste, ses tâches. On en ajoute
+            une par le « + » de l'en-tête. */}
         <div className="flex items-baseline justify-between px-1 pt-3.5 pb-1.5">
           <h2 className="text-[13px] leading-[18px] font-extrabold text-secondaire">
             {estAujourdhui ? "Aujourd'hui" : jourLong(choisi)}
@@ -509,9 +511,6 @@ export function CalendrierDuJour({
             </span>
           ) : null}
         </div>
-        <LigneAjouter onClick={() => setAjout(true)} className="mb-1.5">
-          Ajouter une tâche
-        </LigneAjouter>
         {!charge ? (
           <div
             aria-hidden

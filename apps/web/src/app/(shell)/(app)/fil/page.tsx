@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { FeedView } from "@/components/feed/feed-view";
 import { Screen } from "@/components/layout/screen";
+import { BoutonAjouter } from "@/components/shared/bouton-ajouter";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { requireAccountId } from "@/server/auth-context";
 import { cachedChannelCount, cachedFilFeed } from "@/server/cached";
@@ -57,12 +58,14 @@ export default async function FilPage() {
     <Screen>
       <PollRefresh />
       <header
-        className="px-5"
+        className="flex items-center gap-3 px-5"
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 22px)" }}
       >
-        <h1 className="font-heading text-[28px] leading-9 font-extrabold tracking-[-0.02em] text-encre">
+        <h1 className="min-w-0 flex-1 font-heading text-[28px] leading-9 font-extrabold tracking-[-0.02em] text-encre">
           Sujets
         </h1>
+        {/* Le « + » de la page : la liste y répond (`useAjout`). */}
+        <BoutonAjouter libelle="Ajouter un sujet" />
       </header>
 
       <Suspense fallback={<SujetsSquelette />}>

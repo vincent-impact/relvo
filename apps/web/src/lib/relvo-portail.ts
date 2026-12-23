@@ -82,29 +82,11 @@ export function resumeDesDemandes(lignes: readonly LigneDeDemande[]): {
 }
 
 /**
- * La place de ce qui suit les demandes : quand Relvo demande, ses lignes
- * passent devant — moins de suggestions, moins de derniers échanges.
+ * Le titre de ce que Relvo a à dire, en tête de l'échange : « Notification de
+ * Relvo », accordé à ce qu'il y a dessous.
  */
-export function mesureDuPortail(demandes: number): {
-  suggestions: number;
-  derniers: number;
-} {
-  return demandes > 0
-    ? { suggestions: 2, derniers: 2 }
-    : { suggestions: 4, derniers: 3 };
-}
-
-/**
- * Ce qu'on peut demander à Relvo, hors de toute page : des phrases qu'on
- * dirait, dont une nomme un sujet du compte quand il y en a un en cours.
- */
-export function suggestionsGenerales(sujet: string | null): string[] {
-  return [
-    "Qu’ai-je à faire aujourd’hui ?",
-    ...(sujet ? [`Où en est ${sujet} ?`] : []),
-    "Quels sujets attendent une réponse ?",
-    "Qu’est-ce qui est urgent aujourd’hui ?",
-  ];
+export function titreDesNotifications(combien: number): string {
+  return combien > 1 ? "Notifications de Relvo" : "Notification de Relvo";
 }
 
 /**

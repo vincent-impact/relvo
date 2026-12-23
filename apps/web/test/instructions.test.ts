@@ -111,7 +111,12 @@ describe("la page des instructions (`/relvo/instructions`)", () => {
   });
 
   it("est un écran poussé depuis le portail, sans ciel", () => {
-    expect(page).toContain('<EnteteDEcran retour="/relvo"');
+    expect(page).toMatch(/<EnteteDEcran\s+retour="\/relvo"/);
+    // On en ajoute une par le « + » de l'en-tête : la liste n'a pas de ligne d'ajout.
+    expect(page).toContain(
+      'action={<BoutonAjouter libelle="Ajouter une instruction" />}',
+    );
+    expect(page).toContain("ajoutEnEntete");
     expect(page).not.toContain("Sky");
   });
 });
@@ -119,7 +124,11 @@ describe("la page des instructions (`/relvo/instructions`)", () => {
 describe("la liste et sa feuille (`shared/instructions.tsx`)", () => {
   const source = lire("src/components/shared/instructions.tsx");
 
-  it("ajoute en première ligne, et ouvre chaque instruction par son crayon", () => {
+  it("ajoute par le « + » de l'en-tête sur sa page, par une ligne après la liste sur une fiche, et ouvre chaque instruction par son crayon", () => {
+    expect(source).toContain(
+      'useAjout(() => setOuverte("neuve"), ajoutEnEntete)',
+    );
+    expect(source).toContain("const ajouter = ajoutEnEntete ? null : (");
     expect(source).toContain("<LigneAjouter");
     expect(source).toContain("Ajouter une instruction");
     expect(source).toContain('aria-label="Modifier cette instruction"');

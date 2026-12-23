@@ -16,7 +16,6 @@ import {
 } from "@/components/relvo-chat/relvo-demande";
 import { SaisieRelvo } from "@/components/relvo-chat/saisie-relvo";
 import type {
-  EchangeDeLHistorique,
   LigneDeDemande,
   LigneDeParcoursAFaire,
 } from "@/lib/relvo-portail";
@@ -24,11 +23,12 @@ import type { RelvoUIMessage } from "@/server/ia/echange/outils";
 import type { EchangePourLEcran } from "@/server/echanges";
 
 // LE PORTAIL DE RELVO, plein écran (M43.1, planches `R-Nouveau`, `R-Calme`,
-// `R-Fil`) — un seul écran pour lui parler, sans onglets. Vide, il montre ce
-// que Relvo demande, puis « Que puis-je faire pour vous ? » et des phrases
-// qu'on lui dirait — jamais de fausses bulles (invariant 28) —, puis les
-// derniers échanges. Dès le premier tour, le fil prend la place. Un envoi part
-// à la route de l'échange, qui répond en flux (`useChat`).
+// `R-Fil`) — un seul écran pour lui parler, sans onglets. Vide, il montre les
+// notifications de Relvo, puis « Que puis-je faire pour vous ? » — et rien
+// d'autre : l'écran reste vierge, sans phrases à toucher ni derniers échanges
+// (jamais de fausses bulles, invariant 28). Dès le premier tour, le fil prend
+// la place. Un envoi part à la route de l'échange, qui répond en flux
+// (`useChat`).
 //
 // Conscient de la page (invariant 26) : la page d'origine voyage avec chaque
 // tour (`from`), et la puce de contexte s'efface d'une croix pour passer en
@@ -44,13 +44,13 @@ import type { EchangePourLEcran } from "@/server/echanges";
 //
 // Relvo parle en premier (invariant 36), mais il NE MÉLANGE PAS ce qu'il a à
 // dire avec la discussion du dirigeant (05 §11.12) : ses questions, la lecture
-// du courrier, chaque chose est un ÉCHANGE À PART. Ici, « Relvo vous demande »
-// en donne une ligne chacun, en tête de l'échange vide ; dès qu'on lui parle,
+// du courrier, chaque chose est un ÉCHANGE À PART. Ici, ses notifications
+// en donnent une ligne chacun, en tête de l'échange vide ; dès qu'on lui parle,
 // elles se replient en une seule, épinglée sous l'en-tête — jamais dans le fil
 // (`relvo-demande.tsx`).
 //
-// UN ÉCHANGE RELU (M43.4, planche `R-Relu`) — rouvert depuis l'historique ou
-// les derniers échanges : c'est un écran poussé, avec la flèche, son intitulé
+// UN ÉCHANGE RELU (M43.4, planche `R-Relu`) — rouvert depuis l'historique :
+// c'est un écran poussé, avec la flèche, son intitulé
 // et, dessous, quand et ce qui en est sorti ; il montre D'ABORD ses résultats
 // (`CeQuiEnEstSorti`), puis son fil. La saisie reste : on peut le reprendre.
 
@@ -72,8 +72,6 @@ function RelvoSession({
   backHref,
   from,
   contextLabel,
-  suggestions,
-  derniers = [],
   initialText = "",
   dicte = null,
   demandes = [],
@@ -86,11 +84,7 @@ function RelvoSession({
   from: string | null;
   /** Libellé de la puce page-aware (le titre d'un sujet, « Sujets »), ou null. */
   contextLabel: string | null;
-  /** Des phrases qu'on lui dirait, d'après la page d'où l'on vient. */
-  suggestions: string[];
-  /** Les derniers échanges, à rouvrir depuis l'échange vide. */
-  derniers?: EchangeDeLHistorique[];
-  /** Premier tour proposé (une suggestion de l'accueil) : pré-rempli, jamais envoyé seul. */
+  /** Premier tour proposé (`?q=`) : pré-rempli, jamais envoyé seul. */
   initialText?: string;
   /** Une dictée depuis le disque du dock (M22.8) : ENVOYÉE en premier tour, sans relecture. */
   dicte?: string | null;
@@ -106,10 +100,6 @@ function RelvoSession({
   // en cours change sous les yeux.
   const [initial] = useState(ouvert);
   useEffect(oublierLaMemoireLocale, []);
-  // Une suggestion touchée se pose dans le champ : la saisie repart avec ce
-  // texte (la clé change), l'utilisateur l'envoie ou le corrige.
-  const [seed, setSeed] = useState(initialText);
-  const [seedKey, setSeedKey] = useState(0);
   const [general, setGeneral] = useState(false);
 
   // La page et le mode voyagent avec CHAQUE tour (corps de la requête), pas
@@ -138,11 +128,6 @@ function RelvoSession({
     url.searchParams.delete("dicte");
     window.history.replaceState(null, "", url.toString());
   }, [dicte, messages.length, sendMessage, from, general]);
-
-  function fill(text: string) {
-    setSeed(text);
-    setSeedKey((k) => k + 1);
-  }
 
   // Le fil suit ce qui arrive : on reste en bas tant que Relvo écrit.
   const mainRef = useRef<HTMLElement>(null);
@@ -194,11 +179,7 @@ function RelvoSession({
               parcours={parcours}
               className="mb-6"
             />
-            <PortailAccueil
-              suggestions={suggestions}
-              derniers={derniers}
-              onSuggestion={fill}
-            />
+            <PortailAccueil />
           </>
         ) : (
           <div className="flex flex-col gap-4">
@@ -217,8 +198,7 @@ function RelvoSession({
       </main>
 
       <SaisieRelvo
-        key={seedKey}
-        defaultValue={seed}
+        defaultValue={initialText}
         onSend={(text) => {
           // Un tour à la fois : le texte reste dans le champ tant que Relvo écrit.
           if (busy) return false;

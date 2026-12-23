@@ -1,11 +1,16 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { TaskItemData } from "@/lib/task-item-data";
 
+const lire = (chemin: string) =>
+  readFileSync(join(__dirname, "..", chemin), "utf8");
+
 // L'ACCUEIL EN TROIS CASES, ce qu'il écrit (M38.5, M38.6 ; planches `V-Jour`,
 // `V-Jour-Vide`). Rendu hors navigateur : les trois cases, leurs chiffres, la
-// semaine du jour, la liste du jour et sa première ligne. Les gestes — la
+// semaine du jour, la liste du jour. Les gestes — la
 // semaine qui glisse, le mois, le repli au défilement — se vérifient à l'écran.
 
 // Le vibreur parle au téléphone : ici, il n'y en a pas.
@@ -93,12 +98,22 @@ describe("l'accueil en trois cases", () => {
     expect(chiffreDe(html, "En retard")).toBe("2");
   });
 
-  it("s'ouvre sur « Aujourd'hui », « Ajouter une tâche » en première ligne", () => {
+  it("s'ouvre sur « Aujourd'hui » : ses tâches, sans ligne d'ajout — on ajoute par le « + » de l'en-tête", () => {
     const html = rendre({ duJour: [tache("a"), tache("b")] });
     expect(html).toContain("2 restantes");
-    const ajouter = html.indexOf("Ajouter une tâche");
-    expect(ajouter).toBeGreaterThan(-1);
-    expect(ajouter).toBeLessThan(html.indexOf("Tâche a"));
+    expect(html).toContain("Tâche a");
+    expect(html).not.toContain("Ajouter une tâche");
+    expect(html).not.toContain("ligne-ajouter");
+    // Le « + » est dans l'en-tête de la page, et chaque liste y répond.
+    const page = lire("src/app/(shell)/(app)/page.tsx");
+    expect(page).toContain('<BoutonAjouter libelle="Ajouter une tâche" />');
+    for (const liste of [
+      "src/components/home/calendrier-du-jour.tsx",
+      "src/components/home/listes-de-taches.tsx",
+      "src/components/home/accueil-taches.tsx",
+    ]) {
+      expect(lire(liste), liste).toContain("useAjout(");
+    }
     // Une seule liste à la fois : celle des retards n'est pas rendue.
     expect(html).not.toContain("Aucune tâche en retard.");
   });
@@ -153,16 +168,15 @@ describe("les listes « À faire » et « En retard »", () => {
       tache(`s${i + 1}`, { startDate: null }),
     );
 
-  it("« À faire » dit ce qu'elle montre, puis « Ajouter une tâche », puis les tâches", () => {
+  it("« À faire » dit ce qu'elle montre, puis les tâches — sans ligne d'ajout", () => {
     const html = renderToStaticMarkup(
       createElement(ListeAFaire, { taches: sansDate(3), todayKey: JOUR }),
     );
     const titre = html.indexOf("Sans date, les plus récentes d’abord");
-    const ajouter = html.indexOf("Ajouter une tâche");
     const premiere = html.indexOf("Tâche s1");
     expect(titre).toBeGreaterThan(-1);
-    expect(ajouter).toBeGreaterThan(titre);
-    expect(premiere).toBeGreaterThan(ajouter);
+    expect(premiere).toBeGreaterThan(titre);
+    expect(html).not.toContain("Ajouter une tâche");
     expect(html).not.toContain("autres tâches");
   });
 
@@ -175,7 +189,7 @@ describe("les listes « À faire » et « En retard »", () => {
     expect(html).toContain("17 autres tâches…");
   });
 
-  it("vide, « À faire » le dit et garde sa ligne d'ajout", () => {
+  it("vide, « À faire » le dit, et rien d'autre", () => {
     const html = renderToStaticMarkup(
       createElement(ListeAFaire, { taches: [], todayKey: JOUR }),
     );
@@ -183,10 +197,10 @@ describe("les listes « À faire » et « En retard »", () => {
     expect(html).toContain(
       "Les tâches que Relvo relève dans vos messages arrivent ici.",
     );
-    expect(html).toContain("Ajouter une tâche");
+    expect(html).not.toContain("Ajouter une tâche");
   });
 
-  it("« En retard » dit son ordre, et l'on n'y ajoute rien", () => {
+  it("« En retard » dit son ordre, sans ligne d'ajout", () => {
     const html = renderToStaticMarkup(
       createElement(ListeEnRetard, {
         taches: [tache("r1", { startDate: "2031-03-12", overdue: true })],

@@ -13,10 +13,7 @@ import { MessageriesDuCompte } from "@/components/activites/messageries-du-compt
 import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Screen } from "@/components/layout/screen";
 import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
-import {
-  LigneAjouterContenu,
-  ligneAjouterClasses,
-} from "@/components/shared/ligne-ajouter";
+import { BoutonAjouter } from "@/components/shared/bouton-ajouter";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import {
@@ -39,7 +36,7 @@ export const metadata: Metadata = { title: "Activités" };
 // depuis Paramètres : l'arborescence activités › dossiers. Sujets est l'endroit
 // où l'on travaille ; ici on construit et on relie. La lecture vient du
 // domaine (`arbreDesActivites`), les phrases de `lib/construction.ts`.
-// « Ajouter une activité », en première ligne, lance le parcours de création
+// « Ajouter une activité », le « + » de l'en-tête, lance le parcours de création
 // (M45.9) : il n'y a pas de feuille pour cela. Un lien vers un parcours ne se
 // précharge pas — l'ouvrir le note « proposé ».
 // Un compte qui attend son passage aux activités (M37) lit qu'elles arrivent,
@@ -81,7 +78,20 @@ export default async function ActivitesPage({
       (connected === "1" && (await messagerieEnRoute(db))));
   return (
     <Screen>
-      <EnteteDEcran retour={PARAMETRES} titre="Activités" />
+      <EnteteDEcran
+        retour={PARAMETRES}
+        titre="Activités"
+        action={
+          // Un compte qui attend son passage n'en crée pas (M37).
+          attend ? null : (
+            <BoutonAjouter
+              libelle={AJOUTER_UNE_ACTIVITE.mot}
+              href={AJOUTER_UNE_ACTIVITE.href}
+              prefetch={false}
+            />
+          )
+        }
+      />
       <div className="px-4 pt-4">
         {attend ? (
           // Le compte attend son passage (M37) : ses activités arrivent avec sa
@@ -113,18 +123,7 @@ export default async function ActivitesPage({
             </Link>
           </ListeVide>
         ) : (
-          <div className="flex flex-col gap-1.5">
-            <Link
-              href={AJOUTER_UNE_ACTIVITE.href}
-              prefetch={false}
-              className={ligneAjouterClasses}
-            >
-              <LigneAjouterContenu>
-                {AJOUTER_UNE_ACTIVITE.mot}
-              </LigneAjouterContenu>
-            </Link>
-            <ArbreDesActivites activites={activites} />
-          </div>
+          <ArbreDesActivites activites={activites} />
         )}
       </div>
       {seMetEnRoute ? <PollRefresh /> : null}

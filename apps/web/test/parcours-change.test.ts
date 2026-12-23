@@ -364,7 +364,8 @@ describe("ce que ses écrans disent", () => {
     );
     expect(html).toContain("Bonjour Chloé");
     expect(html).toContain("Mardi 15 décembre");
-    expect(html).toContain("Ajouter une tâche");
+    // On ajoute par le « + » de l'en-tête : plus de ligne d'ajout dans la liste.
+    expect(html).not.toContain("Ajouter une tâche");
     // Un dessin : rien ne s'y touche.
     expect(html).not.toMatch(/<(button|a) /);
     expect(html).toContain('role="img"');

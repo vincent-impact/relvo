@@ -131,7 +131,7 @@ describe("Paramètres — la page", () => {
       expect(
         lire(`src/app/(shell)/(app)/${fichier}/page.tsx`),
         fichier,
-      ).toContain("<EnteteDEcran retour={PARAMETRES}");
+      ).toMatch(/<EnteteDEcran\s+retour=\{PARAMETRES\}/);
     }
   });
 

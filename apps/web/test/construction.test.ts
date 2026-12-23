@@ -157,8 +157,12 @@ describe("l'arborescence activités › dossiers (M45.1)", () => {
   it("la page s'ouvre depuis Paramètres et lit le domaine", () => {
     const page = lire("src/app/(shell)/(app)/activites/page.tsx");
     expect(page).toMatch(
-      /EnteteDEcran retour=\{PARAMETRES\} titre="Activités"/,
+      /EnteteDEcran\s+retour=\{PARAMETRES\}\s+titre="Activités"/,
     );
+    // « Ajouter une activité » est le « + » de l'en-tête, jamais une ligne de
+    // la liste — et un compte qui attend son passage ne l'a pas.
+    expect(page).toMatch(/attend \? null : \(\s+<BoutonAjouter/);
+    expect(page).not.toContain("ligne-ajouter");
     expect(page).toMatch(/arbreDesActivites\(db\)/);
     // Sans cases chiffrées : c'est l'espace de construction, pas celui de travail.
     expect(page).not.toMatch(/CasesDeSujets|cases-de-sujets/);

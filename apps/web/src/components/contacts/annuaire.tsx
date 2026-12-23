@@ -12,7 +12,7 @@ import {
 import { ContactsGroups } from "@/components/contacts/contacts-groups";
 import { NouveauContact } from "@/components/contacts/nouveau-contact";
 import { ListeVide } from "@/components/shared/liste-vide";
-import { LigneAjouter } from "@/components/shared/ligne-ajouter";
+import { useAjout } from "@/components/shared/bouton-ajouter";
 import { UsersTrait } from "@/components/shared/picto";
 import { BarreRecherche } from "@/components/shared/recherche";
 import { SegTabs } from "@/components/shared/seg-tabs";
@@ -117,6 +117,8 @@ export function Annuaire({
   const [onglet, setOnglet] = useState<Onglet>(ongletInitial);
   const [recherche, setRecherche] = useState("");
   const [nouveau, setNouveau] = useState(false);
+  // Le « + » de l'en-tête ouvre la feuille « Nouveau contact ».
+  useAjout(() => setNouveau(true));
   const cherche = sansAccent(recherche) !== "";
 
   const sections = useMemo(() => annuaireParLettre(contacts), [contacts]);
@@ -176,9 +178,6 @@ export function Annuaire({
         </div>
       ) : (
         <div className="flex flex-col gap-2.5 pt-0.5">
-          <LigneAjouter className="mb-1.5" onClick={() => setNouveau(true)}>
-            Ajouter un contact
-          </LigneAjouter>
           {contacts.length === 0 ? (
             <ListeVide
               picto={UsersTrait}

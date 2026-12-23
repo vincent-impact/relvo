@@ -110,13 +110,12 @@ describe("l'historique — tout échange, avec ce qui en est sorti", () => {
     expect(html).toContain("verre");
   });
 
-  it("la page : « Nouvel échange » en première ligne, et rien de ce qui attend encore", () => {
+  it("la page : « Nouvel échange » est le « + » de l'en-tête, et rien de ce qui attend encore", () => {
     const page = lire("src/app/(shell)/relvo/historique/page.tsx");
-    expect(page).toContain('href="/relvo?nouveau=1"');
-    expect(page).toContain("<LigneAjouterContenu>Nouvel échange");
-    expect(page.indexOf("Nouvel échange")).toBeLessThan(
-      page.indexOf("<ListeDEchanges"),
+    expect(page).toMatch(
+      /<BoutonAjouter\s+libelle="Nouvel échange"\s+href="\/relvo\?nouveau=1"/,
     );
+    expect(page).not.toContain("LigneAjouter");
     // un échange de Relvo encore en tête du portail n'est pas passé
     expect(page).toContain(
       "deRelvo.termines.filter((e) => !enTete.has(e.cle))",

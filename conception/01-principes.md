@@ -207,7 +207,7 @@ bonjour, puis **trois cases chiffrées** — **Aujourd'hui**, **À faire**, **En
 ouvrent chacune sa liste, **une seule à la fois**. « Aujourd'hui » montre la semaine et les
 tâches du jour choisi ; « À faire », les tâches sans date ; « En retard », celles dont la date
 est passée. Chaque case compte ce que sa liste montre, et une tâche s'y lit comme partout.
-« Ajouter une tâche » est la première ligne des listes où l'on en pose une. **L'accueil est la
+On ajoute une tâche par le « + » de l'en-tête : une liste ne montre que ses tâches. **L'accueil est la
 page des tâches** : rien d'autre ne s'y montre, et ce que Relvo a à dire passe par son bouton,
 au centre du dock — une lecture du courrier qui tourne n'y montre rien, c'est le bouton qui
 respire. **Vide, elle dit par où commencer** : tant qu'aucune messagerie n'est reliée et que

@@ -6,40 +6,17 @@ import { ErreurDeConnexion } from "@/components/shared/erreur-de-connexion";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { getTenantDb, requireAccount } from "@/server/auth-context";
 import { parcoursDuCompte } from "@/server/parcours";
-import { listerEchanges } from "@relvo/db";
-import {
-  demandesDuPortail,
-  echangesDeRelvo,
-  historiqueDeRelvo,
-} from "@/server/echanges-relvo";
+import { demandesDuPortail, echangesDeRelvo } from "@/server/echanges-relvo";
 import { echangeAOuvrir } from "@/server/echanges";
 import { urlEchangeRelvo } from "@/lib/echanges-regles";
 import { etatDuRelu } from "@/lib/echange-relvo";
 import { prochainParcours } from "@/lib/parcours-liste";
-import {
-  historiqueFondu,
-  mesureDuPortail,
-  quandLEchange,
-  suggestionsGenerales,
-} from "@/lib/relvo-portail";
+import { quandLEchange } from "@/lib/relvo-portail";
 
 // Le portail de Relvo, plein écran (M43.1). Conscient de la page : `from`
-// porte la page d'origine pour la croix, la puce de contexte et les
-// suggestions ; hors de toute page, elles sont celles de `suggestionsGenerales`.
-
-const PROMPTS = {
-  fil: [
-    "Qu'est-ce qui est urgent aujourd'hui ?",
-    "Quels sujets attendent une réponse ?",
-    "Range mes sujets en cours par priorité",
-  ],
-  subject: [
-    "Résume-moi ce sujet",
-    "Prépare une réponse",
-    "Quelles tâches restent à faire ?",
-    "Qui sont les contacts impliqués ?",
-  ],
-};
+// porte la page d'origine pour la croix et la puce de contexte. L'échange vide
+// ne charge que ce que Relvo a à dire : ni phrases proposées, ni derniers
+// échanges — ils sont dans l'historique.
 
 export default async function ConversationPage({
   searchParams,
@@ -83,7 +60,6 @@ export default async function ConversationPage({
   }
 
   let contextLabel: string | null = null;
-  let prompts: string[] | null = null;
 
   const sujetMatch = from?.match(/^\/sujets\/([0-9a-f-]+)/i);
   if (sujetMatch) {
@@ -94,14 +70,12 @@ export default async function ConversationPage({
     if (subject) {
       // Le titre seul : personne ne reconnaît un sujet à son code.
       contextLabel = subject.title;
-      prompts = PROMPTS.subject;
     }
   } else if (from?.startsWith("/fil")) {
     contextLabel = "Sujets";
-    prompts = PROMPTS.fil;
   }
-  // Depuis l'accueil, pas de puce « Contexte » : elle ne changeait rien aux
-  // invites, et une puce qui ne change rien est une rangée en trop.
+  // Depuis l'accueil, pas de puce « Contexte » : une puce qui ne change rien
+  // est une rangée en trop.
 
   // Une suggestion ou une dictée commence un échange neuf.
   const texte = q?.trim() || "";
@@ -110,40 +84,16 @@ export default async function ConversationPage({
   const reprise = reprendre?.trim() || null;
   const echange = await echangeAOuvrir(db, { reprendre: reprise, neuf });
 
-  // L'échange vide : ce que Relvo demande passe devant, puis des phrases qu'on
-  // lui dirait et les derniers échanges — moins des deux quand il demande.
+  // L'échange vide : les notifications de Relvo, et rien d'autre.
   const demandes = demandesDuPortail(tout);
   // Le prochain parcours à faire s'y propose aussi, en une ligne (M46.2).
   const prochain =
     echange.messages.length > 0
       ? null
       : prochainParcours(await parcoursDuCompte(db, account), "/relvo");
-  const mesure = mesureDuPortail(demandes.length + (prochain ? 1 : 0));
   const maintenant = new Date();
-  const [enCours, aSoi, deRelvo] =
-    echange.messages.length > 0
-      ? [null, [], null]
-      : await Promise.all([
-          prompts
-            ? null
-            : db.subject.findFirst({
-                where: { status: "open" },
-                orderBy: { updatedAt: "desc" },
-                select: { title: true },
-              }),
-          listerEchanges(db, { limit: mesure.derniers }),
-          historiqueDeRelvo(db),
-        ]);
-  // Un échange de Relvo qui se montre encore en tête n'est pas un échange passé.
-  const enTete = new Set(tout.echanges.map((e) => e.cle));
-  const derniers = historiqueFondu(
-    aSoi,
-    (deRelvo?.termines ?? []).filter((e) => !enTete.has(e.cle)),
-    maintenant,
-    { limite: mesure.derniers },
-  );
 
-  // Rouvert depuis l'historique ou les derniers échanges, un échange est RELU :
+  // Rouvert depuis l'historique, un échange est RELU :
   // un écran poussé, qui dit quand et ce qui en est sorti.
   const relu =
     reprise && echange.dernierTourLe
@@ -155,10 +105,6 @@ export default async function ConversationPage({
           ),
         }
       : null;
-  const suggestions = (
-    prompts ?? suggestionsGenerales(enCours?.title ?? null)
-  ).slice(0, mesure.suggestions);
-
   return (
     <>
       <RelvoChatShell
@@ -167,8 +113,6 @@ export default async function ConversationPage({
         backHref={backHref}
         from={from ?? null}
         contextLabel={contextLabel}
-        suggestions={suggestions}
-        derniers={derniers}
         relu={relu}
         initialText={texte}
         dicte={dictee}

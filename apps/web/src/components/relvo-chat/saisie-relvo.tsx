@@ -103,7 +103,9 @@ export function SaisieRelvo({
         </div>
       ) : null}
       <div className="flex items-end gap-2.5">
-        <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-3xl bg-white px-4 py-2.5">
+        {/* Le champ se voit : un filet le détache du fond de la barre, presque
+            aussi blanc que lui ; il passe au violet quand on y écrit. */}
+        <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-3xl border-[1.5px] border-contour bg-white px-4 py-2.5 transition-colors duration-(--dur-presse) focus-within:border-relvo">
           <textarea
             ref={champ}
             rows={1}

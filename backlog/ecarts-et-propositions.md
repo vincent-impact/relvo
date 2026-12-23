@@ -3061,6 +3061,37 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### On ajoute par un « + » en tête de page, plus par une ligne de la liste
+
+**`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production (« les actions
+d'ajout ne doivent plus être présentées comme un élément de liste : cela alourdit la liste et la
+lisibilité ; il faut un bouton "+" dans le coin en haut à droite de chaque menu, comme la version
+d'avant — il en va de même pour les instructions, les échanges »). La refonte posait « Ajouter … »
+en première ligne de chaque liste, en pointillé, et disait qu'il n'y avait pas de « + » en tête
+d'écran : sur ce point, ses planches ne font plus foi. **Une page qui se nourrit porte un « + »
+en haut à droite de son en-tête** (`shared/bouton-ajouter.tsx`) — l'accueil, Sujets, Activités,
+Contacts, les instructions qui valent partout, l'historique des échanges. Le bouton mène à la
+page qui crée, ou demande l'ajout à la liste affichée, qui seule sait ce qu'on ajoute (`useAjout`
+: une tâche naît au jour qu'on regarde, ou sans date). **Reste une ligne**, faute de décision :
+l'ajout sous un onglet d'une fiche — une tâche ou une conversation sur la fiche d'un sujet, une
+boîte, un dossier ou une instruction sur la fiche d'une activité, « Ajouter à un sujet » sur la
+page d'une conversation, « Ajouter un dossier » sous une activité dépliée — où l'en-tête porte
+déjà le menu de la fiche. À trancher avec le dirigeant.
+
+### L'échange vide avec Relvo est vierge
+
+**`tranché`** par le dirigeant · Le 2026-12-23, devant l'écran de Relvo en production (« les
+suggestions de phrases sont trop présentes, on dirait presque un ancien échange ; pareil pour
+les derniers échanges, c'est inutile et sature l'espace qui doit être vierge ; on ne voit pas la
+zone de saisie, blanche sur un fond presque blanc ; "Relvo vous demande" devrait s'appeler
+"Notification de Relvo" »). **L'échange vide ne montre plus que les notifications de Relvo et
+« Que puis-je faire pour vous ? »** : ni phrases à toucher, ni derniers échanges — la page ne
+charge plus rien pour eux, et les échanges passés restent dans l'historique, un bouton de
+l'en-tête. **Le champ de saisie est cerné d'un filet**, violet quand on y écrit. **« Relvo vous
+demande » devient « Notification de Relvo »**, accordé au pluriel quand il y en a plusieurs — le
+dirigeant a dit le singulier ; l'accord est un choix de rédaction, à défaire s'il préfère un
+titre fixe. Les planches `R-Nouveau` et `R-Calme` ne font plus foi sur ces points.
+
 ### L'icône d'un dossier se lit de son titre
 
 **`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production, son compte
