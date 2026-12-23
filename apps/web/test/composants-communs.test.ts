@@ -680,6 +680,17 @@ describe("le bandeau qui suit un geste", () => {
     expect(bandeau).toContain('actionButton: "bandeau-action"');
   });
 
+  it("se pose sous la barre d'état du téléphone, jamais derrière l'heure", () => {
+    expect(bandeau).toContain('"calc(env(safe-area-inset-top, 0px) + 16px)"');
+    // Côté par côté : une seule valeur décalerait aussi la gauche et la droite.
+    expect(bandeau).toContain(
+      "{ top: SOUS_LA_BARRE_D_ETAT, right: 16, bottom: 16, left: 16 }",
+    );
+    expect(bandeau).toContain("offset={DECALAGE}");
+    expect(bandeau).toContain("mobileOffset={DECALAGE}");
+    expect(bandeau).not.toMatch(/[oO]ffset=\{16\}/);
+  });
+
   it("donne 56 px au bandeau et 44 px à « Annuler », dans ses couleurs", () => {
     const regle = (fin: string) =>
       css.split(`.bandeau[data-sonner-toast]${fin} {`)[1]?.split("}")[0] ?? "";

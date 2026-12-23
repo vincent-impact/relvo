@@ -52,8 +52,8 @@ question nomme ce sur quoi porte le geste, une phrase dit ce qu'il coûte, le bo
 redit le geste — rouge quand il ne s'annule pas —, et dessous un lien garde les choses comme
 elles sont. Le regard se pose sur la question, jamais sur le bouton.
 
-**Le bandeau qui suit un geste** (`ui/sonner`). Tout `toast()` se rend en haut de l'écran, en
-aplat d'encre : ce qui vient d'être fait en gras, ce sur quoi le geste a porté dessous, et
+**Le bandeau qui suit un geste** (`ui/sonner`). Tout `toast()` se rend en haut de l'écran, sous
+la barre d'état du téléphone, en aplat d'encre : ce qui vient d'être fait en gras, ce sur quoi le geste a porté dessous, et
 **« Annuler »** à droite. C'est ainsi qu'un geste se défait — jamais par une confirmation
 avant, sauf quand le geste coûte. Une réussite, une erreur, une information ont la même
 matière : c'est leur phrase qui les distingue.

@@ -19,13 +19,22 @@ import {
 // `theme="dark"` n'est pas le thème de l'application (elle est claire, et
 // seulement claire) : c'est la matière du bandeau lui-même, posée en dur pour
 // que Sonner ne la résolve pas contre le réglage du téléphone (PITFALLS #51).
+//
+// ⚠️ Il se pose SOUS LA BARRE D'ÉTAT, jamais derrière elle : installée, Relvo
+// occupe tout l'écran, et Sonner ne connaît pas la zone de l'heure — à 16 px
+// du haut, le bandeau se lisait derrière l'heure, dans le flou que le
+// téléphone y pose (PITFALLS #92). Le décalage se donne côté par côté : une
+// seule valeur irait aussi à gauche et à droite.
+const SOUS_LA_BARRE_D_ETAT = "calc(env(safe-area-inset-top, 0px) + 16px)";
+const DECALAGE = { top: SOUS_LA_BARRE_D_ETAT, right: 16, bottom: 16, left: 16 };
+
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="dark"
       position="top-center"
-      offset={16}
-      mobileOffset={16}
+      offset={DECALAGE}
+      mobileOffset={DECALAGE}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

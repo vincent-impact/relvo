@@ -1081,3 +1081,21 @@ l'échange gardé porte deux messages au même identifiant.
 **Règle** : **un flux qui enregistre ce qu'il rend nomme sa réponse côté serveur**
 (`server/ia/echange/tour.ts`). Un échange se vérifie **relu** — fermé, rouvert, continué —,
 avec au moins deux tours de Relvo : sur l'écran où il est né, le défaut ne se voit pas.
+
+### #92 — Un bandeau posé à 16 px du haut : derrière l'heure, et flou
+
+**Symptôme** : sur l'iPhone, dans l'application installée, le bandeau qui suit un geste
+(« Tâche terminée », « Annuler ») ne se lit pas : son titre est sous l'heure, et son texte est
+flou. Dans un navigateur, sur ordinateur, tout va bien.
+
+**Cause** : installée, Relvo occupe tout l'écran, barre d'état comprise (`black-translucent`,
+`viewportFit: "cover"`). Sonner place son bandeau à `offset` du haut de l'écran et ne connaît
+pas la zone de l'heure : 16 px le posent dessous, là où le téléphone floute ce qui passe.
+Chaque en-tête se cale sur `env(safe-area-inset-top)` ; le bandeau, monté une fois dans la
+coquille, avait été oublié. Hors de l'application installée, la zone vaut zéro : le défaut ne
+se voit que sur le téléphone.
+
+**Règle** : **ce qui se pose en haut de l'écran ajoute `env(safe-area-inset-top)`**, bandeau
+compris (`ui/sonner.tsx`, tenu par `composants-communs.test.ts`). Le décalage de Sonner se
+donne **côté par côté** : une seule valeur s'applique aussi à gauche et à droite. Un élément
+fixe se vérifie dans l'application installée, pas dans un onglet.
