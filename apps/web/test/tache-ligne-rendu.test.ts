@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -14,6 +16,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/server/actions/tasks", () => ({
   completeTaskAction: async () => ({ ok: true }),
   reopenTaskAction: async () => ({ ok: true }),
+  deleteTaskAction: async () => ({ ok: true }),
+  restoreTaskAction: async () => ({ ok: true }),
 }));
 
 // La feuille s'ouvre par son hôte, dans la coquille : ici, il n'y en a pas.
@@ -63,9 +67,61 @@ describe("la ligne d'une tâche", () => {
     expect(html).toContain("rounded-(--rayon-ligne)");
     expect(html).toContain("background:var(--activite-sarcelle)");
     expect(html).toContain("size-11");
-    expect(html).toContain(
-      'aria-label="Marquer comme faite : Envoyer le devis traiteur"',
+  });
+
+  it("sa case est un témoin, sans geste à elle : elle se coche dans la feuille", () => {
+    const html = ligne({});
+    expect(html).toContain('data-slot="case-temoin"');
+    expect(html).not.toContain('data-slot="checkbox"');
+    expect(html).not.toContain('role="checkbox"');
+    expect(html).not.toContain("Marquer comme faite");
+    // Toucher la ligne ouvre sa feuille, au clavier aussi.
+    expect(html).toContain('role="button"');
+    expect(html).toContain('tabindex="0"');
+    const source = readFileSync(
+      join(__dirname, "..", "src/components/subject/task-item.tsx"),
+      "utf8",
     );
+    expect(source).not.toContain("<Checkbox");
+    expect(source).toContain("<CaseTemoin coche={done} />");
+  });
+
+  it("se balaie, comme un sujet : à droite elle se termine ou se remet à faire, à gauche elle se supprime, et le bandeau annule", () => {
+    const source = readFileSync(
+      join(__dirname, "..", "src/components/subject/task-item.tsx"),
+      "utf8",
+    );
+    expect(source).toContain("<SwipeRow");
+    expect(source).toContain("verre");
+    expect(source).toContain('label: done ? "À faire" : "Terminer"');
+    expect(source).toContain('label: "Supprimer"');
+    expect(source).toContain('tone: "danger"');
+    // Le geste se défait par le bandeau : rouvrir, ou rendre la tâche supprimée.
+    expect(source.match(/label: "Annuler"/g)).toHaveLength(2);
+    expect(source).toContain("restoreTaskAction(task.id)");
+    // Tenue pour être glissée sur un jour, elle ne se balaie pas.
+    expect(source).toContain("gele={gele}");
+    expect(
+      readFileSync(
+        join(__dirname, "..", "src/components/home/glisser.tsx"),
+        "utf8",
+      ),
+    ).toContain("gele={gele}");
+  });
+
+  it("la ligne balayable lui laisse ses clics : le doigt n'est retenu qu'une fois le glissé parti, et glisser n'ouvre rien", () => {
+    const balayage = readFileSync(
+      join(__dirname, "..", "src/components/shared/swipe-row.tsx"),
+      "utf8",
+    );
+    // Jamais de capture à l'appui : un toucher franc arrive à ce qu'il touche.
+    const appui = balayage.slice(
+      balayage.indexOf("function onPointerDown"),
+      balayage.indexOf("function onPointerMove"),
+    );
+    expect(appui).not.toContain("setPointerCapture");
+    expect(balayage.match(/setPointerCapture/g)).toHaveLength(1);
+    expect(balayage).toContain("onClickCapture");
   });
 
   it("dit son sujet dans un badge teinté à la couleur de l'activité, avec l'icône du dossier où il est rangé", () => {
@@ -83,7 +139,8 @@ describe("la ligne d'une tâche", () => {
   it("un sujet sans dossier : le badge, sans icône", () => {
     const html = ligne({ inFolder: false, folderIcon: null });
     expect(html).toContain("Mariage Lefèvre");
-    expect(html).not.toContain("<svg");
+    // Il ne reste que la coche du témoin de la case.
+    expect(html.match(/<svg/g)).toHaveLength(1);
   });
 
   it("sans sujet : le contact, en texte simple — sauf dans sa conversation", () => {
@@ -159,9 +216,9 @@ describe("la ligne d'une tâche", () => {
     });
     expect(html).toContain("line-through");
     expect(html).toContain("opacity-45");
-    expect(html).toContain(
-      'aria-label="Remettre à faire : Envoyer le devis traiteur"',
-    );
+    // Le témoin est plein, et le mot le dit à qui ne voit pas la case.
+    expect(html).toContain("border-relvo bg-relvo");
+    expect(html).toContain('<span class="sr-only">Faite : </span>');
     expect(html).not.toContain("/conversations/");
     expect(html).not.toContain("4 j");
   });

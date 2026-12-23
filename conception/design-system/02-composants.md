@@ -59,9 +59,10 @@ avant, sauf quand le geste coûte. Une réussite, une erreur, une information on
 matière : c'est leur phrase qui les distingue.
 
 **La case est carrée** (`ui/checkbox`). À coins arrondis, sur tous les écrans ; cochée, elle
-est violette pleine. Elle se coche sans ouvrir la ligne qui la porte. Quand c'est **la ligne
-entière qui se coche** — un message à ranger, une réponse à Relvo —, elle en porte le témoin :
-le même carré, sans geste à lui.
+est violette pleine. Quand c'est **la ligne entière qui se coche** — un message à ranger, une
+réponse à Relvo —, elle en porte le témoin : le même carré, sans geste à lui. **La ligne d'une
+tâche** porte ce témoin aussi : une case à cocher sur une ligne qui s'ouvre fait les deux à la
+fois sous le pouce ; la tâche se termine d'un balayage, et sa case se coche dans sa feuille.
 
 **L'interrupteur** (`ui/switch`). Une seule taille ; violet allumé, gris éteint.
 
@@ -405,7 +406,11 @@ contact, puis **depuis quand elle attend** quand elle n'a pas de date — une t�
 dit pas, sa date suffit —, et au bout **son action** quand elle se fait ailleurs : « Répondre › »
 ou « Décider › », un lien violet dont la zone de toucher dépasse le mot. « Ouvrir le message »
 n'est que dans la feuille ; il n'y a plus de bouton sous la tâche, ni de canal sur la ligne.
-Faite, l'intitulé est barré, le liseré et le badge s'estompent.
+Faite, l'intitulé est barré, le liseré et le badge s'estompent. **Elle se balaie, comme un
+sujet** (`SwipeRow`) : vers la droite, « Terminer » sur fond violet — faite, « À faire » la
+remet — ; vers la gauche, « Supprimer » sur fond rouge ; le bandeau nomme la tâche et annule,
+la suppression comprise. La toucher, case comprise, ouvre sa feuille ; tenue pour être glissée
+sur un jour, elle ne se balaie pas.
 
 **La feuille d'une tâche se lit sans libellé.** C'est une feuille du bas. En tête, **où la
 tâche se range** : une pastille — un disque à la couleur de l'activité, qui porte l'icône du
@@ -420,7 +425,8 @@ deux est ouvert, la feuille ne montre que lui. Puis **ce que Relvo en dit**, dan
 dessous par qui et par où la tâche est arrivée (« Karim Benali · WhatsApp », « Chloé Martin ·
 rh@comptoir-arenes.fr ») ; sans phrase de Relvo, cette provenance se lit seule, hors du bloc. Enfin **un seul
 bouton principal**, celui de son action — « Ouvrir le message », « Décider » ou « Répondre » ;
-une tâche posée à la main n'en a pas — et « Supprimer la tâche », en rouge. Retirer la date
+une tâche posée à la main n'en a pas ; faite, il ne reste qu'à relire son message, et « Ouvrir
+le message » prend la place des deux autres — et « Supprimer la tâche », en rouge. Retirer la date
 laisse la feuille ouverte et le dit dans un bandeau, qui annule.
 
 **« Nouvelle tâche » est la même feuille, vide.** En tête, la pastille en pointillé « Ajouter

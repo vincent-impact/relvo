@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type DragEndEvent,
   type DragOverEvent,
@@ -211,6 +211,13 @@ export function TacheGlissable({
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: task.id,
   });
+  // Tenue pour être glissée sur un jour, la ligne ne se balaie pas : un seul
+  // geste parle à la fois.
+  const tenue = useRef(false);
+  useEffect(() => {
+    tenue.current = isDragging;
+  }, [isDragging]);
+  const gele = useCallback(() => tenue.current, []);
   return (
     <div
       ref={setNodeRef}
@@ -228,6 +235,7 @@ export function TacheGlissable({
           task={task}
           flat
           dansSonJour={dansSonJour}
+          gele={gele}
           onStatusChange={onStatusChange}
         />
       </div>

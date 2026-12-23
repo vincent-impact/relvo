@@ -561,6 +561,22 @@ describe("les accès — deux portes, un seul écran (M47.8, M38.10)", () => {
     ).toContain("M5 20V11M12 20V4M19 20v-6");
   });
 
+  it("les activités ont une boutique, l'assistant un robot", () => {
+    const boutique = rendre(
+      createElement(IconeDeParametres, { icone: "activites" }),
+    );
+    // L'auvent et ses festons, les murs, la porte.
+    expect(boutique).toContain("M4.5 4h15L21 9.5H3z");
+    expect(boutique).toContain("M10 20v-4.5h4V20");
+    const robot = rendre(
+      createElement(IconeDeParametres, { icone: "assistant" }),
+    );
+    // La tête, l'antenne et sa boule.
+    expect(robot).toContain("<rect");
+    expect(robot).toContain("M12 8V4.6");
+    expect(robot).toContain('<circle cx="12" cy="3.6" r="1"');
+  });
+
   it("sa ligne dit la semaine en cours — le chiffre du Bilan, lu du domaine", () => {
     expect(direDeLaSemaine({ faites: 9 })).toBe(
       "Cette semaine : 9 tâches faites",

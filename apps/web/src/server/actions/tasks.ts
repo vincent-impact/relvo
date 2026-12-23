@@ -12,6 +12,7 @@ import {
   joursDeTaches,
   loadFolderTree,
   reopenTask,
+  restoreTask,
   updateTask,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
@@ -99,6 +100,13 @@ export async function reopenTaskAction(id: string) {
 
 export async function deleteTaskAction(id: string) {
   const result = await domainAction((db) => deleteTask(db, id));
+  if (result.ok) revalidateTasks();
+  return result;
+}
+
+/** « Annuler », sur le bandeau d'une suppression : la tâche revient telle qu'elle était. */
+export async function restoreTaskAction(id: string) {
+  const result = await domainAction((db) => restoreTask(db, id));
   if (result.ok) revalidateTasks();
   return result;
 }

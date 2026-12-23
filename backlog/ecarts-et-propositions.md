@@ -3092,6 +3092,33 @@ demande » devient « Notification de Relvo »**, accordé au pluriel quand il y
 dirigeant a dit le singulier ; l'accord est un choix de rédaction, à défaire s'il préfère un
 titre fixe. Les planches `R-Nouveau` et `R-Calme` ne font plus foi sur ces points.
 
+### Une tâche se balaie ; sa case se coche dans sa feuille
+
+**`tranché`** par le dirigeant · Le 2026-12-23, devant l'accueil en production (« cliquer sur la
+case pour valider termine la tâche ET génère un clic dessus ; il faut le même mécanisme que pour
+le sujet, avec des swipes : swipe right pour valider, swipe left pour supprimer ; dans la pop-up
+de la tâche, on peut cliquer sur la case ; cocher la case dans la pop-up supprime "Ouvrir le
+message" alors que cela ne devrait pas »). **La case de la ligne n'est plus qu'un témoin**
+(`CaseTemoin`) : une case à cocher sur une ligne qui s'ouvre faisait les deux à la fois.
+**La ligne se balaie** (`SwipeRow`, la ligne en verre des sujets) : à droite « Terminer » — ou
+« À faire » sur une tâche faite —, à gauche « Supprimer » ; le bandeau nomme la tâche et annule,
+et une tâche supprimée revient telle qu'elle était (`restoreTask`, déjà dans le domaine pour
+Relvo ; `restoreTaskAction`). La ligne est la même partout (invariant n° 31) : le geste vaut donc
+sur l'accueil, la fiche d'un sujet, l'onglet Tâches d'une conversation et les listes que Relvo
+montre — le dirigeant n'a parlé que de l'accueil. Là où une tâche se glisse sur un jour, le
+maintien la prend et le balayage se tait ; à la souris, le glisser part le premier : sur
+l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se coche**, et
+**« Ouvrir le message » reste sur une tâche faite** — son message se relit toujours — ; il y
+remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
+pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
+
+### Paramètres : une boutique pour les activités, un robot pour l'assistant
+
+**`tranché`** par le dirigeant · Le 2026-12-23. Les deux icônes de la page Paramètres changent —
+un drapeau et des curseurs sur la planche `M-Menu`, qui ne fait plus foi sur elles : une
+boutique, parce qu'une activité est une entreprise, et un robot. Elles restent dessinées au
+trait de la page (`parametres/icones.tsx`).
+
 ### Une liste vide de l'accueil se voit, d'un grand pictogramme gris
 
 **`tranché`** par le dirigeant · Le 2026-12-23, devant l'accueil en production un jour sans

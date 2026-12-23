@@ -81,7 +81,8 @@ conversation et dans l'échange, où l'on écrit.
 
 La dernière place du dock ouvre une **page**, pas un volet : son titre posé sur le fond, sans
 ciel ; le **compte** en tête — son disque, son nom, son adresse —, qui ouvre le Profil ; puis
-**une ligne en verre par page**, chacune avec son icône au trait dans un carré violet pâle, son
+**une ligne en verre par page**, chacune avec son icône au trait dans un carré violet pâle — une
+boutique pour les activités, qui sont des entreprises, un robot pour l'assistant —, son
 nom, ce qu'elle tient en une ligne, et un chevron ; « Se déconnecter » en pied, en gris. Pour un
 administrateur, la dernière ligne est le Backoffice. **Sous son nom, une ligne compte ce que
 sa page tient** — sous Activités, les activités et les messageries qui les relient ; sous

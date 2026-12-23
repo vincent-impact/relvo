@@ -392,8 +392,10 @@ mot dit ce que le geste fait vraiment.
     Remplacé par 34. Ce qui en reste : la barre d'indicateurs est **contextuelle par page** —
     jamais deux lentilles sur un écran.
 31. **Présentation unique des tâches partout** : même rendu dans la liste d'un sujet et dans une
-    liste à plat, seul le contexte affiché varie. Cocher termine, décocher remet à faire ; le tap
-    ouvre la fiche ; le liseré porte la couleur de l'activité — celle du dossier de premier
+    liste à plat, seul le contexte affiché varie. La ligne se balaie, comme un sujet : vers la
+    droite elle se termine — faite, elle se remet à faire —, vers la gauche elle se supprime, et
+    le bandeau annule ; la toucher ouvre sa feuille, où sa case se coche — sur la ligne, la case
+    n'est qu'un témoin ; le liseré porte la couleur de l'activité — celle du dossier de premier
     niveau pour un compte qui n'a pas d'activité.
 32. **Une tâche peut n'avoir aucun sujet** — créée à la volée, ou détachée.
 

@@ -257,7 +257,7 @@ describe("le bouton de la feuille", () => {
     ).toEqual(["Répondre"]);
   });
 
-  it("une tâche posée à la main, ou faite, n'en a pas ; « Supprimer la tâche » reste", () => {
+  it("une tâche posée à la main n'en a pas, faite non plus ; « Supprimer la tâche » reste", () => {
     const aLaMain = feuille({
       manuelle: true,
       sourceActor: "user",
@@ -265,7 +265,35 @@ describe("le bouton de la feuille", () => {
     });
     expect(principaux(aLaMain)).toEqual([]);
     expect(aLaMain).toContain("Supprimer la tâche");
-    expect(principaux(feuille({}, true))).toEqual([]);
+    expect(
+      principaux(
+        feuille({ manuelle: true, sourceActor: "user", action: null }, true),
+      ),
+    ).toEqual([]);
+  });
+
+  it("faite, son message se relit encore : « Ouvrir le message » reste, et remplace « Répondre » et « Décider »", () => {
+    // Cochée dans la feuille : l'action de la tâche est encore celle d'avant.
+    const cochee = feuille({}, true);
+    expect(principaux(cochee)).toEqual(["Ouvrir le message"]);
+    expect(cochee).toContain(
+      'href="/conversations/c1?message=m1&amp;from=%2F"',
+    );
+    // Déjà faite à l'ouverture : le domaine ne lui donne plus d'action.
+    expect(principaux(feuille({ status: "done", action: null }, true))).toEqual(
+      ["Ouvrir le message"],
+    );
+    for (const action of ["repondre", "decider"] as const) {
+      const html = feuille({ action, replyConversationId: "c2" }, true);
+      expect(principaux(html)).toEqual(["Ouvrir le message"]);
+      expect(html).not.toContain("repondre=t1");
+    }
+    // Son message ne se lit plus : rien à ouvrir.
+    expect(
+      principaux(
+        feuille({ sourceConversationId: null, sourceMessageId: null }, true),
+      ),
+    ).toEqual([]);
   });
 });
 

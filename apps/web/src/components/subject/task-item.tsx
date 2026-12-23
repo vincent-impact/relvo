@@ -4,19 +4,27 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight, RotateCcw } from "lucide-react";
 import { folderVisual } from "@/lib/folders";
 import { ancienneteDe, echeanceDeLigne } from "@/lib/tache-ligne";
 import { type TaskItemData } from "@/lib/task-item-data";
+import { Trash } from "@/components/shared/picto";
+import { SwipeRow } from "@/components/shared/swipe-row";
 import { useFeuilleDeTache } from "@/components/subject/feuille-de-tache";
-import { Checkbox } from "@/components/ui/checkbox";
-import { completeTaskAction, reopenTaskAction } from "@/server/actions/tasks";
+import { CaseTemoin } from "@/components/ui/checkbox";
+import {
+  completeTaskAction,
+  deleteTaskAction,
+  reopenTaskAction,
+  restoreTaskAction,
+} from "@/server/actions/tasks";
 import { cn } from "@/lib/utils";
 
 // TaskItem — LA LIGNE D'UNE TÂCHE, la même sur toutes les pages (invariant
 // n° 31, planche `V-Tache-Formes`). Une ligne en verre par tâche :
 //
-//   • à gauche, un LISERÉ à la couleur de son activité, puis la case ;
+//   • à gauche, un LISERÉ à la couleur de son activité, puis la case — un
+//     TÉMOIN de son état, sans geste à lui ;
 //   • l'intitulé, avec son heure ou son jour À SA DROITE — rouges, et un
 //     point rouge devant l'intitulé, quand l'échéance est passée ;
 //   • dessous : son SUJET dans un badge teinté à la couleur de l'activité,
@@ -26,7 +34,12 @@ import { cn } from "@/lib/utils";
 //     « Décider › » (`domain/tache-action.ts`). « Ouvrir le message » n'est
 //     que dans la feuille.
 //
-// Cocher termine, décocher remet à faire ; toucher la ligne ouvre sa feuille.
+// LA LIGNE SE BALAIE, comme un sujet : vers la DROITE elle se termine — faite,
+// le même geste la remet à faire —, vers la GAUCHE elle se supprime ; le
+// bandeau dit ce qui vient d'être fait, sur quelle tâche, et l'annule. Toucher
+// la ligne, case comprise, ouvre sa feuille : c'est là que la case se coche.
+// ⚠️ La case de la ligne ne se coche pas : un toucher sur elle terminait la
+// tâche ET ouvrait sa feuille.
 
 export type { TaskItemData };
 
@@ -49,6 +62,7 @@ export function TaskItem({
   dansSonJour = false,
   dansSaConversation = false,
   dansSonSujet = false,
+  gele,
   onStatusChange,
 }: {
   task: TaskItemData;
@@ -60,6 +74,8 @@ export function TaskItem({
   dansSaConversation?: boolean;
   /** La ligne se lit DANS son sujet : elle dit son contact, pas son sujet. */
   dansSonSujet?: boolean;
+  /** Un autre geste tient la ligne (elle se glisse sur un jour) : pas de balayage. */
+  gele?: () => boolean;
   /** Notifie le parent du changement de statut (optimiste) — ex. l'agenda met
    *  à jour ses compteurs sans attendre le router.refresh. */
   onStatusChange?: (id: string, status: "open" | "done") => void;
@@ -69,22 +85,76 @@ export function TaskItem({
   const [pending, startTransition] = useTransition();
   const ouvrirLaFeuille = useFeuilleDeTache();
   const [done, setDone] = useState(task.status === "done");
+  // La ligne balayée vers la gauche se retire ; un refus, ou « Annuler », la
+  // remet : elle se remonte.
+  const [remise, setRemise] = useState(0);
 
-  function toggle(next = !done) {
-    setDone(next); // optimiste
-    onStatusChange?.(task.id, next ? "done" : "open");
+  /** Pose l'état, ici et chez qui compte (optimiste). */
+  function poser(faite: boolean) {
+    setDone(faite);
+    onStatusChange?.(task.id, faite ? "done" : "open");
+  }
+
+  /**
+   * Termine, ou remet à faire. `annulable` : le geste vient du balayage — le
+   * bandeau nomme la tâche et l'annule ; depuis la feuille, sa case le défait.
+   */
+  function toggle(next = !done, annulable = false) {
+    poser(next); // optimiste
     startTransition(async () => {
       const res = next
         ? await completeTaskAction(task.id)
         : await reopenTaskAction(task.id);
-      if (res.ok) {
-        toast.success(next ? "Tâche terminée" : "Tâche rouverte");
-        router.refresh();
-      } else {
+      if (!res.ok) {
         toast.error(res.message);
-        setDone(!next);
-        onStatusChange?.(task.id, next ? "open" : "done");
+        poser(!next);
+        return;
       }
+      router.refresh();
+      const dit = next ? "Tâche terminée" : "Tâche remise à faire";
+      if (!annulable) return void toast.success(dit);
+      toast(dit, {
+        description: task.title,
+        action: {
+          label: "Annuler",
+          // Le bandeau survit à la ligne : son geste ne dépend pas d'elle.
+          onClick: () => {
+            void (
+              next ? reopenTaskAction(task.id) : completeTaskAction(task.id)
+            ).then((r) => {
+              if (!r.ok) return void toast.error(r.message);
+              poser(!next);
+              router.refresh();
+            });
+          },
+        },
+      });
+    });
+  }
+
+  /** Supprime la tâche ; le bandeau la rend telle qu'elle était. */
+  function supprimer() {
+    startTransition(async () => {
+      const res = await deleteTaskAction(task.id);
+      if (!res.ok) {
+        toast.error(res.message);
+        setRemise((n) => n + 1);
+        return;
+      }
+      router.refresh();
+      toast("Tâche supprimée", {
+        description: task.title,
+        action: {
+          label: "Annuler",
+          onClick: () => {
+            void restoreTaskAction(task.id).then((r) => {
+              if (!r.ok) return void toast.error(r.message);
+              setRemise((n) => n + 1);
+              router.refresh();
+            });
+          },
+        },
+      });
     });
   }
 
@@ -121,11 +191,41 @@ export function TaskItem({
         }
       : null;
 
+  const ouvrir = () =>
+    ouvrirLaFeuille(task, { done, basculer: (faite) => toggle(faite) });
+
   return (
-    <>
+    <SwipeRow
+      key={remise}
+      verre
+      gele={gele}
+      right={{
+        onAct: () => {
+          if (!pending) toggle(!done, true);
+        },
+        label: done ? "À faire" : "Terminer",
+        icon: done ? RotateCcw : Check,
+        tone: "brand",
+      }}
+      left={{
+        onAct: supprimer,
+        label: "Supprimer",
+        icon: Trash,
+        tone: "danger",
+      }}
+    >
       <div
-        onClick={() => ouvrirLaFeuille(task, { done, basculer: toggle })}
-        className="verre flex cursor-pointer overflow-hidden rounded-(--rayon-ligne) active:bg-white/70"
+        role="button"
+        tabIndex={0}
+        onClick={ouvrir}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            ouvrir();
+          }
+        }}
+        className="verre flex cursor-pointer overflow-hidden rounded-(--rayon-ligne) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-white/70"
       >
         <span
           aria-hidden
@@ -133,19 +233,9 @@ export function TaskItem({
           style={{ background: visuel.color }}
         />
         <div className="flex min-w-0 flex-1 items-start gap-1 py-2 pr-3">
+          {/* Le témoin de l'état : la case se coche dans la feuille. */}
           <span className="flex size-11 flex-none items-center justify-center">
-            <Checkbox
-              aria-label={
-                done
-                  ? `Remettre à faire : ${task.title}`
-                  : `Marquer comme faite : ${task.title}`
-              }
-              checked={done}
-              disabled={pending}
-              // La case se coche au pouce sans ouvrir la feuille de la ligne.
-              onClick={(e) => e.stopPropagation()}
-              onCheckedChange={() => toggle()}
-            />
+            <CaseTemoin coche={done} />
           </span>
 
           <div className="min-w-0 flex-1 py-[3px]">
@@ -156,6 +246,7 @@ export function TaskItem({
                   done ? "text-secondaire line-through" : "text-encre",
                 )}
               >
+                {done ? <span className="sr-only">Faite : </span> : null}
                 {late ? (
                   <span
                     aria-hidden
@@ -237,6 +328,6 @@ export function TaskItem({
           </div>
         </div>
       </div>
-    </>
+    </SwipeRow>
   );
 }

@@ -42,7 +42,9 @@ import { jourParis } from "@relvo/db/temps";
 // en grand. DESSOUS, la date et l'heure, chacune sur sa ligne avec sa
 // corbeille (`BlocDateHeure`). Puis ce que Relvo en dit, et par qui et par où
 // elle est arrivée. ENFIN son action, LA SEULE (M38.2) : ouvrir le message,
-// décider, répondre — une tâche posée à la main n'en a pas.
+// décider, répondre — une tâche posée à la main n'en a pas. Faite, plus rien
+// n'est attendu d'elle, mais son message se relit : « Ouvrir le message »
+// reste, et prend la place de « Décider » et de « Répondre ».
 //
 // Trois choses se modifient — l'intitulé, la date, l'heure — et chaque
 // changement s'enregistre aussitôt : il n'y a pas de bouton d'enregistrement.
@@ -191,30 +193,36 @@ export function TaskSheet({
     [task.expediteur, task.boite].filter(Boolean).join(" · ") || null;
 
   // Son action, la seule. Décider et répondre se font dans la conversation où
-  // l'on répond ; ouvrir le message y mène, au message.
-  const action = done
-    ? null
-    : (task.action === "repondre" || task.action === "decider") &&
-        task.replyConversationId
+  // l'on répond ; ouvrir le message y mène, au message. Faite, la tâche
+  // n'attend plus ni choix ni réponse : il reste à relire son message.
+  const aRepondre =
+    !done &&
+    (task.action === "repondre" || task.action === "decider") &&
+    task.replyConversationId;
+  const aRelire =
+    !task.manuelle &&
+    task.sourceConversationId &&
+    (done || task.action === "ouvrir-le-message");
+  const action = aRepondre
+    ? {
+        mot: task.action === "decider" ? "Décider" : "Répondre",
+        Picto: task.action === "decider" ? ArrowsSplit : ArrowBendUpLeft,
+        href: `/conversations/${task.replyConversationId}?repondre=${task.id}&from=${from}`,
+      }
+    : aRelire
       ? {
-          mot: task.action === "decider" ? "Décider" : "Répondre",
-          Picto: task.action === "decider" ? ArrowsSplit : ArrowBendUpLeft,
-          href: `/conversations/${task.replyConversationId}?repondre=${task.id}&from=${from}`,
+          mot: "Ouvrir le message",
+          Picto: Chat,
+          href: `/conversations/${task.sourceConversationId}?${new URLSearchParams(
+            {
+              ...(task.sourceMessageId
+                ? { message: task.sourceMessageId }
+                : {}),
+              from: pathname,
+            },
+          ).toString()}`,
         }
-      : task.action === "ouvrir-le-message" && task.sourceConversationId
-        ? {
-            mot: "Ouvrir le message",
-            Picto: Chat,
-            href: `/conversations/${task.sourceConversationId}?${new URLSearchParams(
-              {
-                ...(task.sourceMessageId
-                  ? { message: task.sourceMessageId }
-                  : {}),
-                from: pathname,
-              },
-            ).toString()}`,
-          }
-        : null;
+      : null;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

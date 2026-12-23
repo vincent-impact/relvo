@@ -11,6 +11,11 @@ import { cn } from "@/lib/utils";
 //
 // Discipline de scroll : `onTap` uniquement sur un
 // pointerup sans déplacement ; un scroll vertical (pointercancel) n'ouvre rien.
+//
+// Une ligne peut aussi GARDER SES CLICS (une tâche : la ligne ouvre sa
+// feuille, son badge mène au sujet) : le doigt n'est retenu par la ligne
+// qu'une fois le glissé parti — un toucher franc arrive donc à ce qu'il
+// touche —, et le clic qui suit un glissé est avalé : glisser n'ouvre rien.
 
 const THRESHOLD = 80;
 /** Ce qu'une ligne en verre laisse voir de son fond : la colonne du geste. */
@@ -85,6 +90,10 @@ export function SwipeRow({
     decided: false,
     horiz: false,
     moved: false,
+    /** Le doigt est retenu par la ligne : le glissé est parti. */
+    retenu: false,
+    /** Un glissé vient de finir : le clic qu'il fait naître ne compte pas. */
+    glisse: false,
   });
 
   function setX(x: number, animate = false) {
@@ -120,7 +129,7 @@ export function SwipeRow({
     s.decided = false;
     s.horiz = false;
     s.moved = false;
-    cardRef.current?.setPointerCapture?.(e.pointerId);
+    s.retenu = false;
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -142,6 +151,11 @@ export function SwipeRow({
       s.moved = true;
     }
     if (s.decided && s.horiz) {
+      // Le glissé est parti : la ligne retient le doigt jusqu'au lâcher.
+      if (!s.retenu) {
+        s.retenu = true;
+        cardRef.current?.setPointerCapture?.(e.pointerId);
+      }
       // On ne suit le doigt que dans un sens ARMÉ (handler présent).
       let dx = mx;
       if (dx < 0 && !left) dx = 0;
@@ -157,6 +171,12 @@ export function SwipeRow({
     const s = g.current;
     if (!s.active) return;
     s.active = false;
+    if (s.horiz) {
+      s.glisse = true;
+      window.setTimeout(() => {
+        s.glisse = false;
+      }, 400);
+    }
     if (gele?.()) {
       setDir(0);
       setX(0, true);
@@ -264,6 +284,12 @@ export function SwipeRow({
           onPointerMove={onPointerMove}
           onPointerUp={() => finish(false)}
           onPointerCancel={() => finish(true)}
+          onClickCapture={(e) => {
+            if (!g.current.glisse) return;
+            g.current.glisse = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }}
           className={cn(
             "relative flow-root touch-pan-y",
             verre

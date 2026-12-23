@@ -4,9 +4,16 @@ import { cn } from "@/lib/utils";
 
 // Les icônes de la page Paramètres, au trait (planche `M-Menu`) : 24 px, trait
 // de 1,8, bouts ronds. Décoratives — le nom de l'entrée est écrit à côté.
+// Une boutique pour les activités — ce sont des entreprises —, un robot pour
+// l'assistant : tranché par le dirigeant, la planche ne fait plus foi sur elles.
 
 const TRACES: Record<IconeParametres, React.ReactNode> = {
-  activites: <path d="M5 21V4M5 5h12l-2.5 3.5L17 12H5" />,
+  activites: (
+    <>
+      <path d="M4.5 4h15L21 9.5H3zM3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+      <path d="M5 12.3V20h14v-7.7M10 20v-4.5h4V20" />
+    </>
+  ),
   contacts: (
     <>
       <circle cx="9" cy="8" r="3.2" />
@@ -17,9 +24,9 @@ const TRACES: Record<IconeParametres, React.ReactNode> = {
   parcours: TRACE_DU_CHEMIN,
   assistant: (
     <>
-      <path d="M5 7h9M18 7h1M5 17h1M10 17h9" />
-      <circle cx="16" cy="7" r="2" />
-      <circle cx="8" cy="17" r="2" />
+      <rect x="4.5" y="8" width="15" height="11.5" rx="3" />
+      <path d="M12 8V4.6M2.5 12.6v2.6M21.5 12.6v2.6M9.4 12.6v1.8M14.6 12.6v1.8M9.8 16.6h4.4" />
+      <circle cx="12" cy="3.6" r="1" />
     </>
   ),
   backoffice: (
