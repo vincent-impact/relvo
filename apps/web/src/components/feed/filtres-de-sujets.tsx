@@ -17,6 +17,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { initialsFor } from "@/lib/display";
+import { folderVisual } from "@/lib/folders";
 import { MOT_ETAT_DE_SUJET } from "@/lib/sujet-ligne";
 import {
   type ActiviteDeSujets,
@@ -30,14 +31,19 @@ import {
 } from "@/lib/sujets";
 import { cn } from "@/lib/utils";
 
-// LA FEUILLE « FILTRER » DE LA PAGE SUJETS (M39.5, planches `W-Filtres`,
-// `W-Filtres-Toutes`) — trois filtres : un contact, un dossier, un état. Le
-// dossier ne se propose que dans UNE activité : sur « Toutes », la feuille dit
-// pourquoi. Chaque choix se pose aussitôt — la liste suit derrière la
-// feuille — et le bouton dit ce qu'il reste à voir.
+// LA FEUILLE « FILTRER » DE LA PAGE SUJETS (M39.5) — trois filtres : un
+// contact, un dossier, un état. Elle ne montre que ce qui sert :
+//  - le CONTACT se cherche — aucun n'est proposé d'avance ; seul celui qui
+//    est posé se montre, pour se retirer ;
+//  - le DOSSIER ne se propose que dans UNE activité : sur « Toutes », la
+//    feuille n'en parle pas. Chaque dossier porte son icône, à la couleur de
+//    l'activité, comme partout où un dossier se nomme ;
+//  - l'ÉTAT.
+// Chaque choix se pose aussitôt — la liste suit derrière la feuille — et le
+// bouton dit ce qu'il reste à voir.
 
-/** Combien de contacts la feuille montre avant qu'on en cherche un. */
-const CONTACTS_MONTRES = 6;
+/** Combien de contacts une recherche montre au plus. */
+const CONTACTS_TROUVES = 8;
 
 export function FiltresDeSujetsSheet({
   open,
@@ -62,12 +68,13 @@ export function FiltresDeSujetsSheet({
 }) {
   const [cherche, setCherche] = useState("");
   const q = normaliser(cherche);
-  // Sans recherche : les plus présents, et celui qui est posé, toujours.
+  // Sans recherche : rien que celui qui est posé. On cherche : ceux qui
+  // portent ce nom, les plus présents d'abord.
   const montres = q
-    ? contacts.filter((c) => normaliser(c.name).includes(q))
-    : contacts.filter(
-        (c, i) => i < CONTACTS_MONTRES || c.id === filtres.contact,
-      );
+    ? contacts
+        .filter((c) => normaliser(c.name).includes(q))
+        .slice(0, CONTACTS_TROUVES)
+    : contacts.filter((c) => c.id === filtres.contact);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -98,37 +105,39 @@ export function FiltresDeSujetsSheet({
                 className="min-w-0 flex-1 border-none bg-transparent text-base text-encre-feuille outline-none placeholder:text-discret [&::-webkit-search-cancel-button]:hidden"
               />
             </label>
-            <div className="-mt-1 flex flex-wrap gap-2">
-              {montres.map((c) => {
-                const pris = c.id === filtres.contact;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={pris}
-                    onClick={() => onFiltrer({ contact: pris ? null : c.id })}
-                    className={cn(
-                      PUCE_DE_FILTRE,
-                      "max-w-full gap-2 pr-3.5 pl-1.5",
-                      pris ? PUCE_PRISE : PUCE_LIBRE,
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className="grid size-7 flex-none place-items-center rounded-full bg-white text-[10.5px] font-extrabold text-encre-feuille"
+            {montres.length > 0 || q ? (
+              <div className="-mt-1 flex flex-wrap gap-2">
+                {montres.map((c) => {
+                  const pris = c.id === filtres.contact;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={pris}
+                      onClick={() => onFiltrer({ contact: pris ? null : c.id })}
+                      className={cn(
+                        PUCE_DE_FILTRE,
+                        "max-w-full gap-2 pr-3.5 pl-1.5",
+                        pris ? PUCE_PRISE : PUCE_LIBRE,
+                      )}
                     >
-                      {initialsFor(c.name) ?? "?"}
-                    </span>
-                    <span className="truncate">{c.name}</span>
-                  </button>
-                );
-              })}
-              {montres.length === 0 ? (
-                <p className="py-2 text-[13.5px] leading-[19px] text-discret">
-                  Aucun contact à ce nom parmi ces sujets.
-                </p>
-              ) : null}
-            </div>
+                      <span
+                        aria-hidden
+                        className="grid size-7 flex-none place-items-center rounded-full bg-white text-[10.5px] font-extrabold text-encre-feuille"
+                      >
+                        {initialsFor(c.name) ?? "?"}
+                      </span>
+                      <span className="truncate">{c.name}</span>
+                    </button>
+                  );
+                })}
+                {montres.length === 0 ? (
+                  <p className="py-2 text-[13.5px] leading-[19px] text-discret">
+                    Aucun contact à ce nom parmi ces sujets.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </>
         ) : (
           <p className="rounded-(--rayon-bloc) bg-fond-puce/60 px-3.5 py-3 text-[13.5px] leading-[19px] text-discret">
@@ -136,43 +145,51 @@ export function FiltresDeSujetsSheet({
           </p>
         )}
 
-        <TitreDeFiltre>
-          {hote ? `Dossier · ${hote.name}` : "Dossier"}
-        </TitreDeFiltre>
+        {/* Les dossiers sont propres à une activité : sur « Toutes », il n'y
+            a rien à proposer, et la feuille n'en parle pas. */}
         {hote ? (
-          <div
-            role="radiogroup"
-            aria-label={`Dossier · ${hote.name}`}
-            className="flex flex-wrap gap-2"
-          >
-            <ChoixDeFiltre
-              pris={filtres.dossier === null}
-              onClick={() => onFiltrer({ dossier: null })}
+          <>
+            <TitreDeFiltre>{`Dossier · ${hote.name}`}</TitreDeFiltre>
+            <div
+              role="radiogroup"
+              aria-label={`Dossier · ${hote.name}`}
+              className="flex flex-wrap gap-2"
             >
-              Tous
-            </ChoixDeFiltre>
-            {hote.dossiers.map((d) => (
               <ChoixDeFiltre
-                key={d.id}
-                pris={filtres.dossier === d.id}
-                onClick={() => onFiltrer({ dossier: d.id })}
+                pris={filtres.dossier === null}
+                onClick={() => onFiltrer({ dossier: null })}
               >
-                {d.name}
+                Tous
               </ChoixDeFiltre>
-            ))}
-            <ChoixDeFiltre
-              pris={filtres.dossier === SANS_DOSSIER}
-              onClick={() => onFiltrer({ dossier: SANS_DOSSIER })}
-            >
-              Sans dossier
-            </ChoixDeFiltre>
-          </div>
-        ) : (
-          <p className="rounded-(--rayon-bloc) bg-fond-puce/60 px-3.5 py-3 text-[13.5px] leading-[19px] text-discret">
-            Les dossiers sont propres à chaque activité : choisissez-en une, en
-            haut de la page, pour filtrer par dossier.
-          </p>
-        )}
+              {hote.dossiers.map((d) => {
+                const visuel = folderVisual({
+                  color: hote.color,
+                  icon: d.icon,
+                });
+                return (
+                  <ChoixDeFiltre
+                    key={d.id}
+                    pris={filtres.dossier === d.id}
+                    onClick={() => onFiltrer({ dossier: d.id })}
+                  >
+                    <visuel.icon
+                      aria-hidden
+                      className="mr-1.5 -ml-0.5 size-[17px] flex-none"
+                      style={{ color: visuel.color }}
+                    />
+                    {d.name}
+                  </ChoixDeFiltre>
+                );
+              })}
+              <ChoixDeFiltre
+                pris={filtres.dossier === SANS_DOSSIER}
+                onClick={() => onFiltrer({ dossier: SANS_DOSSIER })}
+              >
+                Sans dossier
+              </ChoixDeFiltre>
+            </div>
+          </>
+        ) : null}
 
         <TitreDeFiltre>État</TitreDeFiltre>
         <div

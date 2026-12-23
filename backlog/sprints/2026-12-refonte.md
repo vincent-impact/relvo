@@ -1621,3 +1621,7 @@ Sixième et septième retours de l'essai en production, tranchés par le dirigea
 ### 2026-12-23 — le bandeau d'un geste se lit, sous la barre d'état
 
 Huitième retour de l'essai en production : sur l'iPhone, « Tâche terminée » et son « Annuler » se posaient derrière l'heure, dans le flou de la barre d'état. Le bandeau était à 16 px du haut de l'écran, sans la zone de l'heure ; il se pose maintenant dessous (`ui/sonner.tsx`, `PITFALLS.md` #92). Le défaut datait d'avant le balayage des tâches : celui-ci l'a rendu visible, en faisant du bandeau le seul endroit où un geste s'annule. Pas vérifiable hors de l'application installée : à juger sur l'iPhone.
+
+### 2026-12-23 — la feuille « Filtrer » des sujets, allégée
+
+Neuvième retour de l'essai en production : la feuille des filtres de la page Sujets était « beaucoup trop chargée ». Elle ne propose plus de contacts d'avance — le champ « Chercher un contact » suffit, et le contact posé se montre seul, pour se retirer ; sur « Toutes », elle ne parle plus de dossier — le titre et la phrase qui expliquait pourquoi sont partis ; dans une activité, chaque dossier porte son icône, à la couleur de l'activité (`feed/filtres-de-sujets.tsx`). Un test de rendu tient les trois (`filtres-de-sujets-rendu.test.ts`). Vu en local, à la taille d'un téléphone : sur « Toutes », Contact et État seulement ; en cherchant, le contact trouvé ; dans une activité, six dossiers avec leur icône, « Tous » et « Sans dossier » sans. Pas essayé sur iPhone.

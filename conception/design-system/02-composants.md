@@ -290,7 +290,11 @@ le nombre de filtres posés ; chaque filtre y est un groupe titré de puces, la 
 filtrant rien (« Toutes », « Avec ou sans »), celle qui est prise cerclée de violet. Un choix se
 pose aussitôt — la liste suit derrière la feuille —, le bouton plein dit ce qu'il reste à voir,
 « Tout effacer » retire tout. Ce qui est posé se lit sur la page en pastilles violet pâle, que
-l'on retire d'un toucher. Les sujets se filtrent par contact, dossier et état ; les
+l'on retire d'un toucher. Les sujets se filtrent par contact, dossier et état — **la feuille
+ne montre que ce qui sert** : un contact se cherche, aucun n'est proposé d'avance, et celui qui
+est posé se montre seul, pour se retirer ; le dossier ne s'y propose que dans une activité —
+sur « Toutes », la feuille n'en parle pas —, et chaque dossier y porte son icône, à la couleur
+de son activité ; les
 conversations par ce qu'on **affiche** — tout, ce qui est à traiter, les ignorées —, par
 **boîte** — à partir de deux —, nature et présence d'un sujet. Sous les pastilles, **une ligne
 compte ce que la liste montre** ; pour les ignorées, elle dit aussi ce que c'est de l'être.

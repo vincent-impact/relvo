@@ -3112,6 +3112,16 @@ l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se c
 remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
 pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
 
+### La feuille « Filtrer » des sujets ne montre que ce qui sert
+
+**`tranché`** par le dirigeant · Le 2026-12-23, à l'essai en production (« Le filtrage des
+sujets est beaucoup trop chargé »). Trois retraits et un ajout, sur lesquels les planches
+`W-Filtres` et `W-Filtres-Toutes` ne font plus foi : **aucun contact n'est proposé d'avance** —
+il se cherche, et seul celui qui est posé se montre, pour se retirer ; **hors d'une activité,
+la feuille ne parle pas de dossier** — plus de titre, plus de phrase qui explique pourquoi ;
+**un dossier y porte son icône**, à la couleur de son activité, devant son nom
+(`feed/filtres-de-sujets.tsx`, tenu par `filtres-de-sujets-rendu.test.ts`).
+
 ### Paramètres : une boutique pour les activités, un robot pour l'assistant
 
 **`tranché`** par le dirigeant · Le 2026-12-23. Les deux icônes de la page Paramètres changent —
