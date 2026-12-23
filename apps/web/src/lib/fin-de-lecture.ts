@@ -42,7 +42,7 @@ export type FinDeLecture = {
 
 /** L'annonce, d'après ce que la lecture laisse à faire. */
 export function finDeLaLecture(b: {
-  courte: string;
+  nom: string;
   messagesImported: number;
   semaines: number;
   taches: number;
@@ -50,8 +50,8 @@ export function finDeLaLecture(b: {
   const n = b.messagesImported;
   const lus =
     n === 0
-      ? `Aucun message sur ${b.courte}`
-      : `${n} ${n > 1 ? "messages" : "message"} sur ${b.courte}`;
+      ? `Aucun message sur ${b.nom}`
+      : `${n} ${n > 1 ? "messages" : "message"} sur ${b.nom}`;
   const quand = periodeLue(b.semaines);
   if (b.taches > 0) {
     return {

@@ -10,7 +10,7 @@ import { listActivities } from "./activities";
 import { listActivityTree } from "./activity-folders";
 import { contenuDeLActivite } from "./activity-suppression";
 import {
-  boiteCourte,
+  nomDeBoite,
   isNeverConnected,
   MAX_EMAIL_CHANNELS,
   messagerieAReconnecter,
@@ -55,8 +55,8 @@ export type ActiviteAConstruire = {
   name: string;
   color: string;
   metier: string | null;
-  /** Ses boîtes e-mail, par leur nom court (« contact@ »), dans l'ordre où elles ont été reliées. */
-  boites: { id: string; courte: string }[];
+  /** Ses boîtes e-mail, par leur adresse (« contact@exemple.fr »), dans l'ordre où elles ont été reliées. */
+  boites: { id: string; nom: string }[];
   /** WhatsApp la sert. */
   whatsapp: boolean;
   /**
@@ -101,7 +101,7 @@ export async function arbreDesActivites(
       metier: a.metier,
       boites: siennes
         .filter((c) => c.type === ChannelType.email)
-        .map((c) => ({ id: c.id, courte: boiteCourte(c) })),
+        .map((c) => ({ id: c.id, nom: nomDeBoite(c) })),
       whatsapp: siennes.some((c) => c.type === ChannelType.whatsapp),
       aReconnecter: enPanne.some(
         (c) =>
@@ -128,8 +128,8 @@ export type BoiteAConstruire = {
   id: string;
   type: ChannelType;
   identifier: string;
-  /** « contact@ », « WhatsApp ». */
-  courte: string;
+  /** « contact@exemple.fr », « WhatsApp ». */
+  nom: string;
   /** Le numéro d'une messagerie, lisible (« +33 6 12 34 56 78 ») ; rien pour une boîte e-mail. */
   numero: string | null;
   /** Le fournisseur qui la lit ; rien pour une boîte sans configuration. */
@@ -225,7 +225,7 @@ async function messageriesLues(
         id: c.id,
         type: c.type,
         identifier: c.identifier,
-        courte: boiteCourte(c),
+        nom: nomDeBoite(c),
         numero:
           c.type === ChannelType.whatsapp ? numeroLisible(c.identifier) : null,
         provider: c.config?.provider ?? null,

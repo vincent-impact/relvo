@@ -26,11 +26,26 @@ export type LigneDeMenu = {
   onChoisir: () => void;
 };
 
-/** La tête d'une feuille : son titre sur une ligne, et la croix qui la ferme. */
-export function TeteDeFeuille({ titre }: { titre: string }) {
+/**
+ * La tête d'une feuille : son titre sur une ligne, et la croix qui la ferme.
+ * `entier` : le titre est une adresse, qui se lit en entier — il passe à la
+ * ligne plutôt que de se couper.
+ */
+export function TeteDeFeuille({
+  titre,
+  entier = false,
+}: {
+  titre: string;
+  entier?: boolean;
+}) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <SheetTitle className="min-w-0 truncate text-[20px] leading-[26px] font-extrabold text-encre-feuille">
+      <SheetTitle
+        className={cn(
+          "min-w-0 text-[20px] leading-[26px] font-extrabold text-encre-feuille",
+          entier ? "break-words" : "truncate",
+        )}
+      >
         {titre}
       </SheetTitle>
       <SheetClose

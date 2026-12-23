@@ -102,8 +102,8 @@ export const MOTS_DE_CE_QUI_CHANGE = {
   },
 } as const;
 
-/** « Vérifier compta@ » */
-export const motDeLaVerification = (courte: string) => `Vérifier ${courte}`;
+/** « Vérifier compta@exemple.fr » */
+export const motDeLaVerification = (nom: string) => `Vérifier ${nom}`;
 
 // ── Ses activités, et ses boîtes partagées ───────────────────────────────────
 
@@ -112,7 +112,7 @@ export type ActiviteDuCompte = {
   id: string;
   name: string;
   color: string;
-  boites: readonly { id: string; courte: string }[];
+  boites: readonly { id: string; nom: string }[];
   whatsapp: boolean;
   /** Combien de dossiers elle a. */
   dossiers: number;
@@ -122,14 +122,14 @@ export type ActiviteReprise = {
   id: string;
   name: string;
   color: string;
-  /** « contact@ · commandes@ · 5 dossiers » */
+  /** « contact@exemple.fr · commandes@exemple.fr · 5 dossiers » */
   dire: string;
 };
 
 export type BoitePartagee = {
   id: string;
-  /** « compta@ » */
-  courte: string;
+  /** « compta@exemple.fr » */
+  nom: string;
   /** Les activités qu'elle sert, par leur identifiant. */
   activites: string[];
 };
@@ -147,7 +147,7 @@ export function boitesPartagees(
     for (const b of a.boites) {
       const deja = vues.get(b.id);
       if (deja) deja.activites.push(a.id);
-      else vues.set(b.id, { id: b.id, courte: b.courte, activites: [a.id] });
+      else vues.set(b.id, { id: b.id, nom: b.nom, activites: [a.id] });
     }
   }
   return [...vues.values()].filter((b) => b.activites.length > 1);
@@ -168,7 +168,7 @@ export function activitesReprises(
     name: a.name,
     color: a.color,
     dire: [
-      ...a.boites.filter((b) => !partagees.has(b.id)).map((b) => b.courte),
+      ...a.boites.filter((b) => !partagees.has(b.id)).map((b) => b.nom),
       ...(a.whatsapp ? ["WhatsApp"] : []),
       dossiers(a.dossiers),
     ].join(" · "),
@@ -183,10 +183,10 @@ export const direDeLaPartagee = (boite: Pick<BoitePartagee, "activites">) =>
  * CE QUE L'ÉCRAN D'UNE BOÎTE DIT, d'après ce qui est coché : elle reste
  * partagée, ou elle ne sert plus qu'une activité et y range tout.
  */
-export function direDeLaBoiteAVerifier(courte: string, cochees: number) {
+export function direDeLaBoiteAVerifier(nom: string, cochees: number) {
   if (cochees > 1) {
     return {
-      titre: `${courte} sert ${enLettres(cochees)} activités.`,
+      titre: `${nom} sert ${enLettres(cochees)} activités.`,
       texte:
         "Elle reste partagée : je range chaque message dans l’activité qu’il concerne.",
     };
@@ -194,8 +194,8 @@ export function direDeLaBoiteAVerifier(courte: string, cochees: number) {
   return {
     titre:
       cochees === 1
-        ? `${courte} sert une activité.`
-        : `${courte} ne sert aucune activité.`,
+        ? `${nom} sert une activité.`
+        : `${nom} ne sert aucune activité.`,
     texte:
       cochees === 1
         ? "Elle n’est plus partagée : je range tout ce qui arrive dans cette activité."
@@ -235,7 +235,7 @@ export function boiteAVerifier(
  */
 export function apresLaVerification(
   activites: readonly ActiviteDuCompte[],
-  boite: Pick<BoitePartagee, "id" | "courte">,
+  boite: Pick<BoitePartagee, "id" | "nom">,
   cochees: ReadonlySet<string>,
 ): ActiviteDuCompte[] {
   return activites.map((a) => {
@@ -243,7 +243,7 @@ export function apresLaVerification(
     return {
       ...a,
       boites: cochees.has(a.id)
-        ? [...sans, { id: boite.id, courte: boite.courte }]
+        ? [...sans, { id: boite.id, nom: boite.nom }]
         : sans,
     };
   });

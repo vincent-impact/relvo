@@ -94,7 +94,7 @@ function ConversationRow({
         {/* Par où elle arrive : la boîte, comme sur la ligne du sujet. */}
         <span className="flex items-center gap-[5px] text-[12px] leading-[18px] font-bold text-secondaire">
           <ChannelIcon aria-hidden className="size-3 flex-none" />
-          {row.boite}
+          <span className="min-w-0 truncate">{row.boite}</span>
         </span>
         <span className="flex items-center gap-2">
           <span className="block min-w-0 flex-1 truncate text-[13px] leading-[18px] text-secondaire">

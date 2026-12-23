@@ -2,7 +2,7 @@ import type { Prisma } from "../generated/prisma/client";
 import { Actor, CatchupStatus, TaskStatus } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { CATCHUP_RESUMABLE_REASONS, requestChannelCatchup } from "./catchup";
-import { boiteCourte } from "./channels";
+import { nomDeBoite } from "./channels";
 import { assertFound, DomainError } from "./errors";
 import { RETENTION_SANS_SUJET_JOURS } from "./nettoyage";
 
@@ -74,8 +74,8 @@ export function resteDuCourrierAvant(since: Date, now: Date): boolean {
 export type BilanDeLecture = {
   id: string;
   channelId: string;
-  /** La boîte, en court : « contact@ ». */
-  courte: string;
+  /** La boîte : « contact@exemple.fr ». */
+  nom: string;
   status: CatchupStatus;
   finie: boolean;
   messagesImported: number;
@@ -122,7 +122,7 @@ export async function bilanDeLecture(
   return {
     id: l.id,
     channelId: l.channelId,
-    courte: boiteCourte(l.channel),
+    nom: nomDeBoite(l.channel),
     status: l.status,
     finie,
     messagesImported: l.messagesImported,

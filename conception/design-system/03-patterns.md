@@ -164,7 +164,7 @@ Sujets est l'endroit où l'on travaille ; **Activités est celui où l'on constr
 relie** — une page ouverte depuis Paramètres, sans cases chiffrées ni recherche. Elle montre
 **l'arborescence, sur deux niveaux et pas un de plus** : une **bande par activité**, teintée à
 sa couleur — son point, son nom, et ce qui la relie et la range en une ligne (« 4 boîtes ·
-WhatsApp · 3 dossiers » ; une seule boîte se nomme, « coach@ » ; sans boîte ni WhatsApp, elle
+WhatsApp · 3 dossiers » ; une seule boîte se nomme, « coach@vm-coaching.fr » ; sans boîte ni WhatsApp, elle
 dit « Aucune messagerie ») —, puis **ses dossiers en lignes de verre**, le long d'un filet de
 la même couleur : la tranche à la couleur de l'activité avec l'icône du dossier, son nom, ses
 sujets en cours. **La couleur dit l'activité, l'icône dit le dossier.** La bande ouvre la fiche
@@ -181,15 +181,20 @@ commence par une phrase qui dit ce qu'il tient, et **son ajout suit sa liste** �
 est courte et se lit d'abord. L'onglet ouvert s'écrit dans l'adresse.
 
 **Une messagerie est une ligne de réglages, un cran plus serrée** (`parametres/ligne`,
-`CorpsDeLigne`) : son pictogramme dans un carré violet pâle, son nom court (« contact@ »), et
-dessous **une seule chose, la plus utile** — elle sert aussi une autre activité (« sert aussi
+`CorpsDeLigne`) : son pictogramme dans un carré violet pâle, son adresse, et dessous **une seule chose, la plus utile** — elle sert aussi une autre activité (« sert aussi
 à… », l'article du nom fondu : « au Comptoir… ») ; Relvo la lit encore ; sinon quand elle a
 reçu son dernier message. **WhatsApp est unique** : chaque fiche le montre, qu'il serve
 l'activité ou non, et dit qui d'autre il sert. Une boîte qui ne sert aucune activité se montre
 sur chaque fiche, sa phrase en ambre. « Relier une boîte e-mail » lance le parcours du même
 nom, qui montre ce que Google demandera avant d'y partir ; sa croix ramène à la fiche.
 
-**Une boîte s'ouvre en feuille.** Sa ligne porte un chevron ; la feuille porte son nom court,
+**Une boîte e-mail se nomme par son adresse, écrite en entier** (« contact@comptoir-arenes.fr »),
+partout où elle se dit — une ligne, un titre, une phrase de Relvo, un bouton : son seul début ne
+dit pas de quelle boîte on parle (`nomDeBoite`, dans le domaine). Trop longue pour sa ligne ou
+son bouton, elle se coupe d'une ellipse ; dans un titre de parcours et en tête de sa feuille,
+elle passe à la ligne.
+
+**Une boîte s'ouvre en feuille.** Sa ligne porte un chevron ; la feuille porte son adresse,
 puis **son état** dans une carte grise — un point vert ou ambre, un mot, ce qu'on sait d'elle
 de plus récent —, **ce qu'elle sert** dans une carte bordée — « Elle sert à », ses activités
 nommées derrière leurs points, « Modifier » en violet —, et en pied, seul et en rouge,

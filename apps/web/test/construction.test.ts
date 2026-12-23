@@ -73,13 +73,17 @@ const ROOT = join(__dirname, "..");
 const lire = (chemin: string) => readFileSync(join(ROOT, chemin), "utf8");
 
 describe("l'arborescence activités › dossiers (M45.1)", () => {
-  const boites = (...courtes: string[]) =>
-    courtes.map((courte) => ({ courte }));
+  const boites = (...courtes: string[]) => courtes.map((nom) => ({ nom }));
 
   it("la bande d'une activité dit ses messageries, puis ses dossiers", () => {
     expect(
       direDeLActivite({
-        boites: boites("contact@", "compta@", "rh@", "direction@"),
+        boites: boites(
+          "contact@exemple.fr",
+          "compta@exemple.fr",
+          "rh@exemple.fr",
+          "direction@exemple.fr",
+        ),
         whatsapp: true,
         dossiers: 3,
       }),
@@ -87,18 +91,18 @@ describe("l'arborescence activités › dossiers (M45.1)", () => {
     // Une seule boîte se nomme.
     expect(
       direDeLActivite({
-        boites: boites("coach@"),
+        boites: boites("coach@exemple.fr"),
         whatsapp: true,
         dossiers: 2,
       }),
-    ).toBe("coach@ · WhatsApp · 2 dossiers");
+    ).toBe("coach@exemple.fr · WhatsApp · 2 dossiers");
     expect(
       direDeLActivite({
-        boites: boites("perso@"),
+        boites: boites("perso@exemple.fr"),
         whatsapp: false,
         dossiers: 1,
       }),
-    ).toBe("perso@ · 1 dossier");
+    ).toBe("perso@exemple.fr · 1 dossier");
     expect(direDeLActivite({ boites: [], whatsapp: true, dossiers: 0 })).toBe(
       "WhatsApp · Aucun dossier",
     );
@@ -168,7 +172,7 @@ describe("la fiche d'une activité (M45.3)", () => {
   const perso = { id: "p", name: "Personnel" };
   const now = new Date("2026-12-19T10:00:00+01:00");
   const boite = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
-    courte: "contact@",
+    nom: "contact@exemple.fr",
     activites: [comptoir],
     dernierMessage: null,
     enLecture: false,
@@ -194,11 +198,11 @@ describe("la fiche d'une activité (M45.3)", () => {
       {
         boites: [
           boite(),
-          boite({ courte: "compta@", activites: [comptoir, coaching] }),
+          boite({ nom: "compta@exemple.fr", activites: [comptoir, coaching] }),
           // Une boîte qui ne sert aucune activité se montre, sans compter.
-          boite({ courte: "perdue@", activites: [] }),
+          boite({ nom: "perdue@exemple.fr", activites: [] }),
         ],
-        whatsapp: boite({ courte: "WhatsApp", activites: [comptoir] }),
+        whatsapp: boite({ nom: "WhatsApp", activites: [comptoir] }),
         dossiers: [1, 2, 3],
         instructions: [1, 2],
       },
@@ -317,7 +321,7 @@ describe("la fiche d'une activité (M45.3)", () => {
 
   it("WhatsApp dit qui d'autre il sert, qu'il serve cette activité ou non", () => {
     const w = (activites: BoiteDeFiche["activites"]) =>
-      boite({ courte: "WhatsApp", activites });
+      boite({ nom: "WhatsApp", activites });
     expect(direDeWhatsApp(w([comptoir, coaching]), "c", now)).toMatchObject({
       sert: true,
       dire: "Sert aussi à VM Coaching",
@@ -343,12 +347,12 @@ describe("la fiche d'une activité (M45.3)", () => {
       createElement(CorpsDeLigne, {
         serree: true,
         icone: null,
-        label: "perdue@",
+        label: "perdue@exemple.fr",
         dire: "Ne sert aucune activité",
         alerte: true,
       }),
     );
-    expect(html).toContain("perdue@");
+    expect(html).toContain("perdue@exemple.fr");
     expect(html).toContain("text-attente-texte");
     expect(html).toContain("size-10");
   });
@@ -386,7 +390,10 @@ describe("une activité sans messagerie (M45.2)", () => {
     expect(sansMessagerie({ boites: [], whatsapp: false })).toBe(true);
     expect(sansMessagerie({ boites: [], whatsapp: true })).toBe(false);
     expect(
-      sansMessagerie({ boites: [{ courte: "perso@" }], whatsapp: false }),
+      sansMessagerie({
+        boites: [{ nom: "perso@exemple.fr" }],
+        whatsapp: false,
+      }),
     ).toBe(false);
     expect(MOT_A_RELIER).toBe("À relier");
     const sans = { boites: [], whatsapp: false, aReconnecter: false };
@@ -400,7 +407,7 @@ describe("une activité sans messagerie (M45.2)", () => {
   it("une messagerie à reconnecter passe devant : la bande mène de Paramètres à la fiche où elle se reconnecte", () => {
     expect(
       etiquetteDeLActivite({
-        boites: [{ courte: "perso@" }],
+        boites: [{ nom: "perso@exemple.fr" }],
         whatsapp: false,
         aReconnecter: true,
       }),
@@ -498,7 +505,9 @@ describe("la feuille d'une boîte (M45.4)", () => {
       ]),
     ).toBe("Le Comptoir des Arènes et VM Coaching");
     expect(nomsDesActivites([])).toBe("Aucune activité");
-    expect(titreDuSertA("contact@")).toBe("contact@ sert à");
+    expect(titreDuSertA("contact@exemple.fr")).toBe(
+      "contact@exemple.fr sert à",
+    );
     const feuille = lire("src/components/activites/feuille-de-boite.tsx");
     expect(feuille).toMatch(/<InterrupteursDActivites/);
     // L'interrupteur est celui du registre, jamais un dessin de plus.
@@ -520,8 +529,8 @@ describe("la feuille d'une boîte (M45.4)", () => {
   });
 
   it("retirer une boîte se confirme, en rouge, en disant ce que cela efface", () => {
-    expect(retraitDeLaBoite("contact@")).toMatchObject({
-      question: "Retirer contact@ ?",
+    expect(retraitDeLaBoite("contact@exemple.fr")).toMatchObject({
+      question: "Retirer contact@exemple.fr ?",
       phrase:
         "Les messages et les pièces reçus par cette boîte seront effacés de Relvo, et la boîte sera déconnectée. Cela ne se défait pas.",
       confirmer: "Retirer la boîte",
@@ -541,7 +550,7 @@ describe("les messageries d'un compte qui attend ses activités (M37)", () => {
   const now = new Date("2026-12-19T10:00:00+01:00");
   const hier = new Date("2026-12-18T18:00:00+01:00");
   const seule = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
-    courte: "rh@",
+    nom: "rh@exemple.fr",
     activites: [],
     dernierMessage: hier,
     enLecture: false,
@@ -597,7 +606,7 @@ describe("une boîte à reconnecter (M45.5)", () => {
   const now = new Date("2026-12-19T10:00:00+01:00");
   const hier = new Date("2026-12-18T18:00:00+01:00");
   const enPanne = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
-    courte: "rh@",
+    nom: "rh@exemple.fr",
     activites: [{ id: "c", name: "Le Comptoir des Arènes" }],
     dernierMessage: hier,
     enLecture: false,
@@ -727,7 +736,7 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
     expect(
       direDeWhatsApp(
         {
-          courte: "WhatsApp",
+          nom: "WhatsApp",
           activites: [{ id: "c", name: "Le Comptoir" }],
           dernierMessage: new Date("2026-12-18T18:00:00+01:00"),
           enLecture: false,

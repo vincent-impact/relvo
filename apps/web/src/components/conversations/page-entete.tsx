@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 // L'EN-TÊTE DE LA PAGE D'UNE CONVERSATION (M42.1, planches `P-Fil`,
 // `P-Plusieurs`, `P-WhatsApp`) — posé sur le fond de la page, sans ciel : le
 // retour en verre, puis À QUI L'ON PARLE (son disque, son nom, qui c'est), PAR
-// OÙ c'est arrivé (« Reçu sur contact@ »), la NATURE que Relvo a posée, et UN
+// OÙ c'est arrivé (« Reçu sur contact@exemple.fr »), la NATURE que Relvo a posée, et UN
 // MOT DE RELVO : de quoi parlent les derniers échanges. Le rang n'y est plus —
 // la liste le dit. Les règles sont dans `lib/conversation-page.ts`.
 //
@@ -88,7 +88,7 @@ export function EnteteDeConversation({
   /** Le bouton de droite : les autres actions. */
   action?: React.ReactNode;
   qui: QuiDeLaPage;
-  /** Sa boîte, en court : « contact@ », « WhatsApp ». */
+  /** Sa boîte : « contact@exemple.fr », « WhatsApp ». */
   boite: string;
   canal: string;
   /** La nature posée par Relvo — tue sur une conversation ignorée, qui la dit elle-même. */

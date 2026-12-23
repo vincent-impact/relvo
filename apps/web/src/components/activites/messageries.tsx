@@ -179,7 +179,7 @@ export function Messageries({
                 <CorpsDeLigne
                   serree
                   icone={<EnvelopeTrait className="size-[22px]" />}
-                  label={b.courte}
+                  label={b.nom}
                   dire={<DireDeLigne d={d} />}
                   alerte={d.alerte}
                 />

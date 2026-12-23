@@ -38,7 +38,7 @@ export function LigneDeA({
       onClick={onChanger}
       className="flex h-8 max-w-full items-center gap-1.5 self-start text-[12.5px] text-secondaire"
     >
-      <span className="flex-none">
+      <span className="max-w-[58%] min-w-0 flex-none truncate">
         De <b className="font-extrabold text-encre">{ligne.de}</b>
       </span>
       <span aria-hidden>·</span>

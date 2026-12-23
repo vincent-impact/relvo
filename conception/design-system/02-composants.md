@@ -296,7 +296,7 @@ règles dans `lib/conversation-page`). Le retour, un bouton carré en verre ; pu
 parle** : un disque blanc — des initiales, un groupe, une enveloppe pour un fil à plusieurs —,
 son nom en grand, et dessous l'autre nom que sa fiche porte puis son adresse ou son numéro ; à
 plusieurs, ce que c'est et combien y parlent, et un fil d'e-mails nomme ses participants, une
-puce en verre chacun. Puis **par où c'est arrivé** — « Reçu sur contact@ », en verre ; la
+puce en verre chacun. Puis **par où c'est arrivé** — « Reçu sur contact@comptoir-arenes.fr », en verre ; la
 messagerie se nomme seule —, **la nature** que Relvo a posée, en violet pâle, et **un mot de
 Relvo** : une carte en verre signée de son nom, qui dit en une phrase de quoi parlent les
 derniers échanges. Le rang ne s'y lit pas : c'est la liste qui le dit. Défilée, la page garde
@@ -353,8 +353,8 @@ on la relit, on la retouche, et c'est le bouton qui envoie. Pas de trombone tant
 pas joindre de fichier : un bouton sans effet se retire.
 
 **La zone de réponse d'un e-mail dit toujours « De … · À … »** (`conversations/de-a`, règles
-dans `lib/conversation-page`) : une ligne au-dessus du champ — la boîte qui écrit, en court,
-et ceux à qui la réponse part —, suivie d'un chevron : **elle se touche**, et ouvre la feuille
+dans `lib/conversation-page`) : une ligne au-dessus du champ — la boîte qui écrit, par son
+adresse, et ceux à qui la réponse part —, suivie d'un chevron : **elle se touche**, et ouvre la feuille
 « Votre réponse ». La feuille porte trois choses, chacune sous son titre : **De** — la boîte
 qui écrit, à choisir quand plusieurs sont reliées, celle de la conversation d'office ; **À** —
 chaque destinataire, **son adresse sous son nom** : c'est elle qui dit où ça part ; **Objet** —
@@ -407,7 +407,7 @@ marque les jours qui portent déjà une tâche — rouge quand elles sont en ret
 déplie **deux molettes**, les minutes de cinq en cinq, et un bouton « OK » ; tant que l'un des
 deux est ouvert, la feuille ne montre que lui. Puis **ce que Relvo en dit**, dans son bloc, avec
 dessous par qui et par où la tâche est arrivée (« Karim Benali · WhatsApp », « Chloé Martin ·
-rh@ ») ; sans phrase de Relvo, cette provenance se lit seule, hors du bloc. Enfin **un seul
+rh@comptoir-arenes.fr ») ; sans phrase de Relvo, cette provenance se lit seule, hors du bloc. Enfin **un seul
 bouton principal**, celui de son action — « Ouvrir le message », « Décider » ou « Répondre » ;
 une tâche posée à la main n'en a pas — et « Supprimer la tâche », en rouge. Retirer la date
 laisse la feuille ouverte et le dit dans un bandeau, qui annule.
@@ -485,7 +485,7 @@ pas lié ». Puis leur avancée en tête — le mot, la barre, « 2/5 » —,
 « Ajouter une tâche » en première ligne, puis les tâches, qui disent leur contact : le sujet,
 on y est. **Conversations** : « Ajouter une conversation » en première ligne, puis une ligne en
 verre par conversation — les initiales dans un disque violet pâle, le nom et le moment, la
-boîte par où elle arrive (« WhatsApp », « direction@ »), le dernier message sur une ligne, et
+boîte par où elle arrive (« WhatsApp », « direction@comptoir-arenes.fr »), le dernier message sur une ligne, et
 le nombre de non-lus s'il y en a ; elle ouvre la conversation dans son écran. Sur un sujet en
 cours, elle se **retire du sujet** d'un balayage vers la gauche ; le bandeau — « Conversation
 retirée du sujet », son nom dessous — la remet.

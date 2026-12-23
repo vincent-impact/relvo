@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { boiteCourte } from "./channels";
+import { nomDeBoite } from "./channels";
 import { loadFolderTree, presentationDe } from "./folders";
 import {
   Actor,
@@ -686,7 +686,7 @@ export type ConversationListItem = {
   status: ConversationStatus;
   /** `email` | `whatsapp` — pilote l'icône de canal de la ligne. */
   channelType: ChannelType;
-  /** Sa boîte, en court : « WhatsApp », « rh@ ». */
+  /** Sa boîte : « WhatsApp », « rh@exemple.fr ». */
   boite: string;
   /** Contact rattaché (null = interlocuteur non enregistré → avatar icône). */
   contactId: string | null;
@@ -991,7 +991,7 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
     type: c.type,
     status: c.status,
     channelType: c.channel.type,
-    boite: boiteCourte(c.channel),
+    boite: nomDeBoite(c.channel),
     contactId: c.contactId,
     interlocutorName,
     interlocutorRaw: c.interlocutorRaw,
@@ -1126,8 +1126,7 @@ export type BoiteDeConversations = { id: string; mot: string };
 
 /**
  * Les boîtes par lesquelles la liste se filtre : chaque boîte e-mail du
- * compte, par son nom court (« contact@ ») — son adresse entière quand deux
- * boîtes portent le même —, puis « WhatsApp » dès qu'un numéro est relié.
+ * compte, par son adresse, puis « WhatsApp » dès qu'un numéro est relié.
  */
 export async function listBoitesDeConversations(
   db: TenantDb,
@@ -1136,16 +1135,10 @@ export async function listBoitesDeConversations(
     select: { id: true, type: true, identifier: true },
     orderBy: [{ createdAt: "asc" }],
   });
-  const emails = channels.filter((c) => c.type === ChannelType.email);
-  const courts = emails.map((c) => boiteCourte(c));
   return [
-    ...emails.map((c, i) => ({
-      id: c.id,
-      mot:
-        courts.filter((m) => m === courts[i]).length > 1
-          ? c.identifier
-          : courts[i]!,
-    })),
+    ...channels
+      .filter((c) => c.type === ChannelType.email)
+      .map((c) => ({ id: c.id, mot: nomDeBoite(c) })),
     ...(channels.some((c) => c.type === ChannelType.whatsapp)
       ? [{ id: BOITE_WHATSAPP, mot: "WhatsApp" }]
       : []),

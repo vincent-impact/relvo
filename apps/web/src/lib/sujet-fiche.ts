@@ -54,7 +54,7 @@ export function nomDuRangement(r: RangementDeFiche | null): string {
 }
 
 /**
- * Avec qui, et par où : « Atelier Lumen, Me Roche · contact@, direction@ ».
+ * Avec qui, et par où : « Atelier Lumen, Me Roche · contact@exemple.fr, direction@exemple.fr ».
  * Tous les interlocuteurs, toutes les boîtes — la ligne de la liste n'en dit
  * qu'un de chaque.
  */

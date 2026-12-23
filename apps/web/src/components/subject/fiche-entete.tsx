@@ -45,7 +45,7 @@ export function FicheEntete({
   /** La pastille du dossier, ou l'invitation à ranger. */
   rangement: React.ReactNode;
   titre: React.ReactNode;
-  /** « Atelier Lumen, Me Roche · contact@, direction@ ». */
+  /** « Atelier Lumen, Me Roche · contact@exemple.fr, direction@exemple.fr ». */
   provenance: string | null;
   /** Le bouton « Urgent ». */
   urgent: React.ReactNode;

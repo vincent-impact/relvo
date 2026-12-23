@@ -158,7 +158,7 @@ export function EcranDeLaCouleur({
             title: apercu.sujet,
             folderColor: `${PREFIXE_COULEUR_ACTIVITE}${couleur}`,
             contactName: "Atelier Lumen",
-            boite: "contact@",
+            boite: "contact@exemple.fr",
             status: "open",
             openedAt: apercu.depuis,
             urgent: false,

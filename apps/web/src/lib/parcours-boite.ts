@@ -196,14 +196,14 @@ export function activitesCochees(e: {
   return e.toutes[0] ? [e.toutes[0].id] : [];
 }
 
-/** « contact@ est reliée. » */
-export function titreDeLaBoiteReliee(courte: string): string {
-  return `${courte} est reliée.`;
+/** « contact@exemple.fr est reliée. » */
+export function titreDeLaBoiteReliee(nom: string): string {
+  return `${nom} est reliée.`;
 }
 
-/** « Je lis contact@. » — ou, la lecture finie avant qu'on parte, « J'ai lu contact@. » */
-export function titreDeLaLecture(courte: string, enCours: boolean): string {
-  return enCours ? `Je lis ${courte}.` : `J’ai lu ${courte}.`;
+/** « Je lis contact@exemple.fr. » — ou, la lecture finie avant qu'on parte, « J'ai lu contact@exemple.fr. » */
+export function titreDeLaLecture(nom: string, enCours: boolean): string {
+  return enCours ? `Je lis ${nom}.` : `J’ai lu ${nom}.`;
 }
 
 export type EchecDeLaBoite = { titre: string; message: string };

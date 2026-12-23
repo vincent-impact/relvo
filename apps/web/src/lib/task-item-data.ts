@@ -33,7 +33,7 @@ export type TaskItemData = {
   /** L'icône du dossier où le sujet est rangé, et s'il l'est : le badge du sujet (M38.1). */
   folderIcon?: string | null;
   inFolder?: boolean;
-  /** Où elle se range, en clair (« Le Comptoir › Clients »), et par qui et par où elle est arrivée (« Karim Benali », « WhatsApp » ou « rh@ ») : la feuille (M38.3). */
+  /** Où elle se range, en clair (« Le Comptoir › Clients »), et par qui et par où elle est arrivée (« Karim Benali », « WhatsApp » ou « rh@exemple.fr ») : la feuille (M38.3). */
   rangement?: string | null;
   expediteur?: string | null;
   boite?: string | null;

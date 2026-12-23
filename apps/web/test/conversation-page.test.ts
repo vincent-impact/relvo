@@ -109,19 +109,23 @@ describe("l'en-tête : à qui l'on parle (M42.1)", () => {
     });
   });
 
-  it("la boîte : « Reçu sur contact@ » ; la messagerie se nomme seule", () => {
-    expect(provenanceDeLaPage("contact@", "email")).toBe("Reçu sur contact@");
+  it("la boîte : « Reçu sur contact@exemple.fr » ; la messagerie se nomme seule", () => {
+    expect(provenanceDeLaPage("contact@exemple.fr", "email")).toBe(
+      "Reçu sur contact@exemple.fr",
+    );
     expect(provenanceDeLaPage("WhatsApp", "whatsapp")).toBe("WhatsApp");
   });
 
   it("défilée, la page garde la boîte et la nature sur une ligne", () => {
-    expect(ligneReduite("contact@", "email", "professional")).toBe(
-      "Reçu sur contact@ · Professionnel",
+    expect(ligneReduite("contact@exemple.fr", "email", "professional")).toBe(
+      "Reçu sur contact@exemple.fr · Professionnel",
     );
     expect(ligneReduite("WhatsApp", "whatsapp", "automatic")).toBe(
       "WhatsApp · Message automatique",
     );
-    expect(ligneReduite("contact@", "email", null)).toBe("Reçu sur contact@");
+    expect(ligneReduite("contact@exemple.fr", "email", null)).toBe(
+      "Reçu sur contact@exemple.fr",
+    );
   });
 
   it("un mot de Relvo : sa phrase, à défaut son intitulé — rien tant qu'il n'a rien lu", () => {
@@ -368,7 +372,7 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
       id,
       email: true,
       reliee: true,
-      courte: `${id}@`,
+      nom: `${id}@tasty.fr`,
       adresse: `${id}@tasty.fr`,
       ...plus,
     });
@@ -383,8 +387,8 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
         "contact",
       ),
     ).toEqual([
-      { id: "contact", courte: "contact@", adresse: "contact@tasty.fr" },
-      { id: "rh", courte: "rh@", adresse: "rh@tasty.fr" },
+      { id: "contact", nom: "contact@tasty.fr", adresse: "contact@tasty.fr" },
+      { id: "rh", nom: "rh@tasty.fr", adresse: "rh@tasty.fr" },
     ]);
     // celle de la conversation reste proposée, même si elle n'est plus reliée
     expect(
@@ -417,7 +421,7 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
   it("la ligne dit « De … · À … », et l'objet seulement s'il n'est pas celui qu'on attend", () => {
     const devis = { cle: "devis d'enseigne", libelle: "Devis d'enseigne" };
     const facture = { cle: "facture", libelle: "Facture de novembre" };
-    const de = "contact@";
+    const de = "contact@exemple.fr";
     expect(
       ligneDeReponse({
         de,
@@ -426,10 +430,10 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
         objetAttendu: null,
       }),
     ).toEqual({
-      de: "contact@",
+      de: "contact@exemple.fr",
       a: "Julie Lefèvre, Paul Lefèvre",
       objet: null,
-      aLire: "De contact@, à Julie Lefèvre, Paul Lefèvre. Changer",
+      aLire: "De contact@exemple.fr, à Julie Lefèvre, Paul Lefèvre. Changer",
     });
     // l'objet attendu ne se dit pas
     expect(
@@ -445,7 +449,7 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
     });
     expect(autre.objet).toBe("Re: Facture de novembre");
     expect(autre.aLire).toBe(
-      "De contact@, à Julie Lefèvre, Re: Facture de novembre. Changer",
+      "De contact@exemple.fr, à Julie Lefèvre, Re: Facture de novembre. Changer",
     );
     expect(
       ligneDeReponse({
@@ -462,7 +466,7 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
     const ligne = renderToStaticMarkup(
       createElement(LigneDeA, {
         ligne: ligneDeReponse({
-          de: "contact@",
+          de: "contact@exemple.fr",
           a: [julie],
           objet: null,
           objetAttendu: null,
@@ -471,9 +475,9 @@ describe("la zone de réponse d'un e-mail (M42.5)", () => {
       }),
     );
     expect(ligne).toMatch(
-      /<button[^>]*aria-label="De contact@, à Julie Lefèvre. Changer"/,
+      /<button[^>]*aria-label="De contact@exemple.fr, à Julie Lefèvre. Changer"/,
     );
-    expect(ligne).toContain("contact@");
+    expect(ligne).toContain("contact@exemple.fr");
     const segment = renderToStaticMarkup(
       createElement(SegmentDeDestinataires, {
         choix: choixDeDestinataires("fil", dernier),

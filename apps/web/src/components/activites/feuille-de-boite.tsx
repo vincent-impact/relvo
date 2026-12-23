@@ -202,7 +202,7 @@ export function FeuilleDeBoite({
     useGestesDeBoite(activityId);
   if (!boite) return null;
   const actuelles = boite.activites.map((a) => a.id);
-  const mots = retraitDeLaBoite(boite.courte);
+  const mots = retraitDeLaBoite(boite.nom);
   const etat = etatDeLaBoite(boite, maintenant);
 
   function modifier() {
@@ -243,7 +243,7 @@ export function FeuilleDeBoite({
                 L’état de cette boîte, les activités qu’elle sert, et de quoi la
                 retirer.
               </SheetDescription>
-              <TeteDeFeuille titre={boite.courte} />
+              <TeteDeFeuille titre={boite.nom} entier />
               <CarteDEtat etat={etat} />
               {etat.ton === "alerte" ? (
                 <Button
@@ -325,7 +325,7 @@ export function FeuilleDeBoite({
               <SheetDescription className="sr-only">
                 Un interrupteur par activité : celles que cette boîte sert.
               </SheetDescription>
-              <TeteDeFeuille titre={titreDuSertA(boite.courte)} />
+              <TeteDeFeuille titre={titreDuSertA(boite.nom)} entier />
               <InterrupteursDActivites
                 activites={activites}
                 allumees={allumees}

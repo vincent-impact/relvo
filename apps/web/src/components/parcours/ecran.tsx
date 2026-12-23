@@ -130,7 +130,7 @@ export function EcranDeParcours({
             {dessin}
           </div>
           <div className="flex-none">
-            <h1 className="text-[28px] leading-[34px] font-extrabold tracking-[-0.02em]">
+            <h1 className="text-[28px] leading-[34px] font-extrabold tracking-[-0.02em] break-words">
               {titre}
             </h1>
             {texte ? <p className="mt-2 text-base leading-6">{texte}</p> : null}
@@ -143,7 +143,7 @@ export function EcranDeParcours({
           className="entre-ecran flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-2.5 pb-2"
         >
           <div className="flex-none px-1">
-            <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.02em]">
+            <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.02em] break-words">
               {titre}
             </h1>
             {texte ? (
@@ -169,7 +169,8 @@ export function EcranDeParcours({
           disabled={action.eteint || action.enCours}
         >
           {action.icone}
-          {action.mot}
+          {/* Une adresse entière peut s'y lire (« Vérifier … ») : elle se coupe, le bouton tient. */}
+          <span className="min-w-0 truncate">{action.mot}</span>
         </Button>
         {second ? (
           <Button
@@ -187,7 +188,7 @@ export function EcranDeParcours({
             )}
           >
             {second.icone}
-            {second.mot}
+            <span className="min-w-0 truncate">{second.mot}</span>
           </Button>
         ) : null}
       </footer>
@@ -208,7 +209,7 @@ export function ParcoursSuivant({
   parcours: Pick<Parcours, "nom" | "icone" | "taille">;
   /** Le mot au-dessus : « Ensuite », « La suite », « Pendant que je lis ». */
   annonce?: string;
-  /** Un nom plus précis que celui du parcours : « Relier contact@… ». */
+  /** Un nom plus précis que celui du parcours : « Relier contact@exemple.fr… ». */
   nom?: string;
 }) {
   return (

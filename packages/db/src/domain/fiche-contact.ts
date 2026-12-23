@@ -6,7 +6,7 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { type ActiviteDAnnuaire } from "./annuaire";
-import { boiteCourte } from "./channels";
+import { nomDeBoite } from "./channels";
 import { memeNumero } from "./telephone";
 
 // LA FICHE D'UN CONTACT (M44.7) — ce que la page lit d'une personne. Elle
@@ -21,7 +21,7 @@ import { memeNumero } from "./telephone";
 export type ConversationDuContact = {
   id: string;
   canal: ChannelType;
-  /** La boîte par où elle arrive, en court : « contact@ », « WhatsApp ». */
+  /** La boîte par où elle arrive : « contact@exemple.fr », « WhatsApp ». */
   boite: string;
   lastMessageAt: Date | null;
 };
@@ -135,7 +135,7 @@ export async function ficheDuContact(
     conversations: conversations.map((c) => ({
       id: c.id,
       canal: c.channel.type,
-      boite: boiteCourte(c.channel),
+      boite: nomDeBoite(c.channel),
       lastMessageAt: c.lastMessageAt,
     })),
     ecritDe,

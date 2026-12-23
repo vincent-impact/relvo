@@ -147,7 +147,7 @@ describe("la fiche d'un contact", () => {
       {
         id: mail.id,
         canal: "email",
-        boite: "contact@",
+        boite: "contact@comptoir.test",
         lastMessageAt: new Date("2026-12-13T09:00:00Z"),
       },
     ]);

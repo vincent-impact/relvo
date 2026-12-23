@@ -63,7 +63,7 @@ export function enteteDeContact(
 
 export type ConversationDeFiche = {
   id: string;
-  /** « Dernier message le 13 déc. · contact@ » — quand, et par quelle boîte. */
+  /** « Dernier message le 13 déc. · contact@exemple.fr » — quand, et par quelle boîte. */
   dessous: string;
   /** Sa page, d'où la flèche ramène à la fiche. */
   href: string;

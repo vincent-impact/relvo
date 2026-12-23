@@ -1,6 +1,6 @@
 import {
   type Account,
-  boiteCourte,
+  nomDeBoite,
   etatsDesParcours,
   listActivities,
   messageriesReliees,
@@ -42,7 +42,7 @@ export function faitsDe(
     installee: relvoEstInstalle(etats.find((e) => e.cle === INSTALLER.cle)),
     activites: activites.length,
     boites: relie.boites.map((b) =>
-      boiteCourte({ type: "email", identifier: b.adresse }),
+      nomDeBoite({ type: "email", identifier: b.adresse }),
     ),
     whatsapp: relie.whatsapp != null,
   };

@@ -1,7 +1,7 @@
 import {
   type TenantDb,
   PREMIERES_TACHES,
-  boiteCourte,
+  nomDeBoite,
   enrichTasks,
   getLatestChannelCatchup,
   isNeverConnected,
@@ -57,7 +57,7 @@ export async function boiteDuParcours(
     : [];
   return {
     id: canal.id,
-    courte: boiteCourte(canal),
+    nom: nomDeBoite(canal),
     cochees: activitesCochees({
       servies: canal.activities.map((a) => a.activityId),
       voulue: e.voulue,

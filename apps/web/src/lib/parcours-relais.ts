@@ -83,9 +83,9 @@ export const MOTS_DU_RELAIS = {
     "En attendant, je continue de la lire comme avant : vous ne manquez aucun message.",
 } as const;
 
-/** « Relions contact@ avec Google. » */
-export function titreDuRelais(courte: string): string {
-  return `Relions ${courte} avec Google.`;
+/** « Relions contact@exemple.fr avec Google. » */
+export function titreDuRelais(nom: string): string {
+  return `Relions ${nom} avec Google.`;
 }
 
 /**
@@ -111,9 +111,9 @@ export function texteDeLAdresse(adresse: string): string {
   return `Google ouvre une page à lui, sur ${adresse}. C’est elle qu’il faut relier, pas une autre.`;
 }
 
-/** « contact@ est reliée avec Google. » */
-export function titreDeLaBoiteAuRelais(courte: string): string {
-  return `${courte} est reliée avec Google.`;
+/** « contact@exemple.fr est reliée avec Google. » */
+export function titreDeLaBoiteAuRelais(nom: string): string {
+  return `${nom} est reliée avec Google.`;
 }
 
 /** « Il vous reste une boîte à relier de la même façon. » — rien quand il n'en reste pas. */
@@ -137,9 +137,9 @@ export type EchecDuRelais = EchecDeLaBoite & {
 export function echecDuRelais(
   motif: string,
   phrase: string,
-  boite: { courte: string; adresse: string },
+  boite: { nom: string; adresse: string },
 ): EchecDuRelais {
-  const cadre = `${boite.courte} n’est pas reliée avec Google`;
+  const cadre = `${boite.nom} n’est pas reliée avec Google`;
   if (motif === "autre-boite") {
     return {
       cadre,

@@ -19,8 +19,8 @@ import {
 // page, la feuille des filtres et l'action du défilement lisent toutes.
 
 const BOITES = [
-  { id: "b-contact", mot: "contact@" },
-  { id: "b-rh", mot: "rh@" },
+  { id: "b-contact", mot: "contact@exemple.fr" },
+  { id: "b-rh", mot: "rh@exemple.fr" },
   { id: "whatsapp", mot: "WhatsApp" },
 ];
 
@@ -75,7 +75,7 @@ describe("les filtres posés", () => {
         BOITES,
       ),
     ).toEqual([
-      { cle: "boite", mot: "contact@" },
+      { cle: "boite", mot: "contact@exemple.fr" },
       { cle: "sujet", mot: "Avec sujet" },
     ]);
     expect(
@@ -96,7 +96,7 @@ describe("les filtres posés", () => {
       ),
     ).toEqual([
       { cle: "afficher", mot: "Ignorées" },
-      { cle: "boite", mot: "rh@" },
+      { cle: "boite", mot: "rh@exemple.fr" },
     ]);
     expect(
       filtresPoses({ ...AUCUN_FILTRE, afficher: "a-traiter" }, BOITES),
@@ -220,7 +220,7 @@ describe("la recherche de la page (M41.3)", () => {
     expect(filtresPoses(r.filtres, BOITES, NOMS)).toEqual([
       { cle: "dossier", mot: "Dossier : Clients" },
       { cle: "contact", mot: "Contact : Karim Haddad" },
-      { cle: "boite", mot: "rh@" },
+      { cle: "boite", mot: "rh@exemple.fr" },
     ]);
     expect(
       filtresPoses({ ...AUCUN_FILTRE, nourrit: "s-1" }, BOITES, {

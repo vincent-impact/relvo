@@ -36,7 +36,7 @@ const lire = (chemin: string) => readFileSync(join(ROOT, chemin), "utf8");
 const QUESTIONS: LigneDeDemande = {
   cle: "lecture:rh",
   href: "/relvo/echanges/lecture%3Arh?from=%2Frelvo",
-  titre: "Lecture de rh@",
+  titre: "Lecture de rh@exemple.fr",
   sousTitre: "2 questions",
   enCours: false,
   part: null,
@@ -54,7 +54,7 @@ const SUJET: LigneDeDemande = {
 const VIVANTE: LigneDeDemande = {
   cle: "lecture:contact",
   href: "/relvo/echanges/lecture%3Acontact?from=%2Frelvo",
-  titre: "Lecture de contact@",
+  titre: "Lecture de contact@exemple.fr",
   sousTitre: "128 fils lus sur 212",
   enCours: true,
   part: 128 / 212,
@@ -235,7 +235,7 @@ describe("le portail — dès qu'on lui parle, une seule ligne", () => {
     expect(html.split("respire")).toHaveLength(2);
     // repliée, aucune ligne ne se montre
     expect(html).not.toContain("<a ");
-    expect(html).not.toContain("Lecture de rh@");
+    expect(html).not.toContain("Lecture de rh@exemple.fr");
   });
 
   it("sans rien qui attende, pas de pastille ; sans travail, pas de points", () => {

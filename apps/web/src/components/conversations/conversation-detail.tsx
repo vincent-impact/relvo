@@ -100,7 +100,7 @@ export type Onglet = OngletDeConversation;
 export type FicheData = {
   /** Ignorée : elle ne reçoit ni n'envoie. */
   ignoree: boolean;
-  /** Sa boîte, en court : « contact@ », « WhatsApp ». */
+  /** Sa boîte : « contact@exemple.fr », « WhatsApp ». */
   boite: string;
   nature: NatureCle | null;
   actualite: { title: string; summary: string } | null;
@@ -317,7 +317,7 @@ export function ConversationDetail({
     aQui,
   });
   const ligne = ligneDeReponse({
-    de: boites.find((b) => b.id === boite)?.courte ?? fiche.boite,
+    de: boites.find((b) => b.id === boite)?.nom ?? fiche.boite,
     a: destinataires,
     objet: !emailPersonne
       ? null

@@ -455,14 +455,14 @@ describe("l'effacement des sujets fermés", () => {
     expect((await simulerLeNettoyage(c.db, lendemain)).sujetsFermes).toBe(1);
   });
 
-  it("un sujet dit par où il est arrivé : la boîte de sa conversation, en court", async () => {
+  it("un sujet dit par où il est arrivé : la boîte de sa conversation, par son adresse", async () => {
     const c = await compte();
     const s = await sujetSur(c, "Relance facture", 3);
     const sujets = await prisma.subject.findMany({
       where: { id: s.subjectId },
     });
     const [ligne] = await enrichSubjects(c.db, sujets, NOW);
-    expect(ligne!.boite).toMatch(/^[^@]+@$/);
+    expect(ligne!.boite).toBe(c.email);
     // Sa fiche dit toutes ses boîtes, de la même façon, sans redite (M40.1).
     const fiche = await getSubjectDetail(c.db, s.subjectId);
     expect(fiche!.boites).toEqual([ligne!.boite]);

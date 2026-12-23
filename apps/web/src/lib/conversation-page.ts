@@ -56,7 +56,7 @@ export function disqueDeLaPage(
 }
 
 /**
- * Par où la conversation est arrivée : « Reçu sur contact@ » pour une boîte
+ * Par où la conversation est arrivée : « Reçu sur contact@exemple.fr » pour une boîte
  * e-mail ; la messagerie se nomme seule (« WhatsApp »).
  */
 export const provenanceDeLaPage = (boite: string, canal: string) =>
@@ -194,8 +194,8 @@ export function piedDeLaTache(t: {
 /** Une boîte e-mail reliée, qui peut écrire la réponse. */
 export type BoiteQuiEcrit = {
   id: string;
-  /** « contact@ » — ce que la ligne « De » dit. */
-  courte: string;
+  /** « contact@exemple.fr » — ce que la ligne « De » dit. */
+  nom: string;
   /** L'adresse entière — ce que la feuille dit. */
   adresse: string;
 };
@@ -210,7 +210,7 @@ export function boitesQuiEcrivent(
     id: string;
     email: boolean;
     reliee: boolean;
-    courte: string;
+    nom: string;
     adresse: string;
   }[],
   celleDeLaConversation: string,
@@ -222,7 +222,7 @@ export function boitesQuiEcrivent(
         Number(b.id === celleDeLaConversation) -
         Number(a.id === celleDeLaConversation),
     )
-    .map(({ id, courte, adresse }) => ({ id, courte, adresse }));
+    .map(({ id, nom, adresse }) => ({ id, nom, adresse }));
 }
 
 /** À qui part la réponse, dans un fil à plusieurs : à tous, ou à celui qui a écrit en dernier. */
@@ -262,7 +262,7 @@ export function destinatairesDeLaReponse(c: {
 export type ObjetDeReponse = { cle: string; libelle: string };
 
 /**
- * La ligne au-dessus du champ : « De contact@ · À Atelier Lumen ». Elle ne dit
+ * La ligne au-dessus du champ : « De contact@exemple.fr · À Atelier Lumen ». Elle ne dit
  * l'objet que s'il n'est pas celui qu'on attend — le dernier reçu, ou celui de
  * la tâche — : « Nouvel objet », ou « Re: Facture de novembre ».
  */

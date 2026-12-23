@@ -326,8 +326,8 @@ geste l'attend sur la fiche d'une activité, dans Paramètres.
 a à faire, préparer des réponses qui ne partent pas seules. Puis les écrans que son fournisseur
 va lui présenter, un par un, en vraies captures, le bouton à toucher désigné sur chacune —
 l'avertissement qu'il faut passer, les cases qu'il faut toutes cocher. Sur le dernier, il part
-chez son fournisseur, et revient dans l'application. « contact@ est reliée. » Relvo lui demande
-quelles activités elle sert : la sienne est déjà cochée. Puis « Je lis contact@. » : une carte
+chez son fournisseur, et revient dans l'application. « contact@comptoir-arenes.fr est reliée. » Relvo lui demande
+quelles activités elle sert : la sienne est déjà cochée. Puis « Je lis contact@comptoir-arenes.fr. » : une carte
 se met à jour — ce qui est lu, les sujets ouverts —, et ses premières tâches apparaissent
 dessous, comme partout ailleurs. Quand plusieurs sujets se ressemblent, Relvo propose des
 dossiers à cocher, tirés de son courrier. Il répond, ou il passe. Quand Relvo a fini, il le

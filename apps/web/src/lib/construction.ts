@@ -48,23 +48,23 @@ export function ficheDeLActivite(id: string, onglet?: OngletDActivite): string {
 const compte = (n: number, un: string, plusieurs: string) =>
   `${n} ${n > 1 ? plusieurs : un}`;
 
-/** Ce qui relie une activité : ses boîtes e-mail, par leur nom court, et WhatsApp. */
+/** Ce qui relie une activité : ses boîtes e-mail, par leur adresse, et WhatsApp. */
 export type MessageriesDActivite = {
-  boites: readonly { courte: string }[];
+  boites: readonly { nom: string }[];
   whatsapp: boolean;
 };
 
 /**
  * Ce que la bande d'une activité dit d'elle (planche `A-Arbre`) : ses
  * messageries, puis ses dossiers — « 4 boîtes · WhatsApp · 3 dossiers ». Une
- * seule boîte se nomme (« coach@ ») ; sans boîte ni WhatsApp, elle le dit.
+ * seule boîte se nomme (« coach@exemple.fr ») ; sans boîte ni WhatsApp, elle le dit.
  */
 export function direDeLActivite(
   a: MessageriesDActivite & { dossiers: number },
 ): string {
   const messageries = [
     a.boites.length === 1
-      ? a.boites[0]!.courte
+      ? a.boites[0]!.nom
       : a.boites.length > 1
         ? compte(a.boites.length, "boîte", "boîtes")
         : null,
@@ -182,7 +182,7 @@ type Nommee = { id: string; name: string };
 
 /** Une boîte, pour ce que la fiche en dit. */
 export type BoiteDeFiche = {
-  courte: string;
+  nom: string;
   /** Toutes les activités qu'elle sert. */
   activites: readonly Nommee[];
   dernierMessage: Date | string | null;
@@ -499,8 +499,8 @@ export const FEUILLE_DE_BOITE = {
   enregistrer: "Enregistrer",
 } as const;
 
-/** Le titre de la feuille où l'on change ce qu'une boîte sert : « contact@ sert à ». */
-export const titreDuSertA = (courte: string) => `${courte} sert à`;
+/** Le titre de la feuille où l'on change ce qu'une boîte sert : « contact@exemple.fr sert à ». */
+export const titreDuSertA = (nom: string) => `${nom} sert à`;
 
 /** Le jeu d'activités a-t-il changé ? L'ordre ne compte pas. */
 export function aChangeDActivites(
@@ -514,14 +514,14 @@ export function aChangeDActivites(
  * Retirer une boîte (planche `A-Boite-Retirer`) : le seul geste de la page qui
  * efface. La feuille dit ce qu'il emporte, et qu'il ne se défait pas.
  */
-export function retraitDeLaBoite(courte: string) {
+export function retraitDeLaBoite(nom: string) {
   return {
-    question: `Retirer ${courte} ?`,
+    question: `Retirer ${nom} ?`,
     phrase:
       "Les messages et les pièces reçus par cette boîte seront effacés de Relvo, et la boîte sera déconnectée. Cela ne se défait pas.",
     confirmer: "Retirer la boîte",
     garder: "Annuler",
-    fait: `${courte} est retirée.`,
+    fait: `${nom} est retirée.`,
   } as const;
 }
 

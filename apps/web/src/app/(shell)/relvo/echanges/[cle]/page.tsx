@@ -78,7 +78,7 @@ export default async function EchangeRelvoPage({
     return (
       <FinDeLecture
         lectureId={bilan.id}
-        titre={`Lecture de ${bilan.courte}`}
+        titre={`Lecture de ${bilan.nom}`}
         backHref={backHref}
         annonce={finDeLaLecture(bilan)}
         aVoir={echange.ouvertes.length > 0}

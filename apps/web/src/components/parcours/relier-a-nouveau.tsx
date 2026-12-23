@@ -54,8 +54,8 @@ export type BoiteARelier = {
   id: string;
   /** Son adresse entière : celle qu'il faut garder chez Google. */
   adresse: string;
-  /** « contact@ » */
-  courte: string;
+  /** « contact@exemple.fr » */
+  nom: string;
   /** Les activités qu'elle sert, nommées ; rien si elle n'en sert aucune. */
   sert: string | null;
 };
@@ -150,7 +150,7 @@ export function RelierANouveau({
       return (
         <EcranDeParcours
           {...commun}
-          titre={titreDuRelais(boite.courte)}
+          titre={titreDuRelais(boite.nom)}
           texte={MOTS.presentation.texte}
           action={{
             mot: MOTS.presentation.action,
@@ -214,7 +214,7 @@ export function RelierANouveau({
           // Reliée : on ne retourne pas chez Google, la croix termine.
           onRetour={undefined}
           onQuitter={() => p.terminer()}
-          titre={titreDeLaBoiteAuRelais(boite.courte)}
+          titre={titreDeLaBoiteAuRelais(boite.nom)}
           suite={
             suivante ? (
               <>

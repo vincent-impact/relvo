@@ -63,9 +63,9 @@ const COMPTOIR: ActiviteDuCompte = {
   name: "Le Comptoir des Arènes",
   color: "teal",
   boites: [
-    { id: "b1", courte: "contact@" },
-    { id: "b2", courte: "commandes@" },
-    { id: "b9", courte: "compta@" },
+    { id: "b1", nom: "contact@exemple.fr" },
+    { id: "b2", nom: "commandes@exemple.fr" },
+    { id: "b9", nom: "compta@exemple.fr" },
   ],
   whatsapp: false,
   dossiers: 5,
@@ -75,8 +75,8 @@ const COACHING: ActiviteDuCompte = {
   name: "VM Coaching",
   color: "pink",
   boites: [
-    { id: "b3", courte: "julie@" },
-    { id: "b9", courte: "compta@" },
+    { id: "b3", nom: "julie@" },
+    { id: "b9", nom: "compta@exemple.fr" },
   ],
   whatsapp: true,
   dossiers: 3,
@@ -85,7 +85,7 @@ const PERSONNEL: ActiviteDuCompte = {
   id: "a3",
   name: "Personnel",
   color: "blue",
-  boites: [{ id: "b4", courte: "vincent.morin@" }],
+  boites: [{ id: "b4", nom: "vincent.morin@" }],
   whatsapp: false,
   dossiers: 1,
 };
@@ -199,7 +199,7 @@ describe("le parcours et quand il s'ouvre", () => {
 describe("ses activités, telles que le passage les a reprises", () => {
   it("une boîte partagée sert plus d'une activité ; elle a sa ligne à elle", () => {
     expect(boitesPartagees(ACTIVITES)).toEqual([
-      { id: "b9", courte: "compta@", activites: ["a1", "a2"] },
+      { id: "b9", nom: "compta@exemple.fr", activites: ["a1", "a2"] },
     ]);
     expect(direDeLaPartagee({ activites: ["a1", "a2"] })).toBe(
       "Partagée entre deux activités",
@@ -209,7 +209,7 @@ describe("ses activités, telles que le passage les a reprises", () => {
         id: "a1",
         name: "Le Comptoir des Arènes",
         color: "teal",
-        dire: "contact@ · commandes@ · 5 dossiers",
+        dire: "contact@exemple.fr · commandes@exemple.fr · 5 dossiers",
       },
       {
         id: "a2",
@@ -237,7 +237,7 @@ describe("ses activités, telles que le passage les a reprises", () => {
     );
     for (const a of ACTIVITES) expect(html).toContain(a.name);
     expect(html).toContain("var(--activite-sarcelle)");
-    expect(html).toContain("compta@");
+    expect(html).toContain("compta@exemple.fr");
     expect(html).toContain("Partagée entre deux activités");
     expect(html).toContain(MOTS.activites.aVerifier);
 
@@ -254,10 +254,12 @@ describe("ses activités, telles que le passage les a reprises", () => {
 
   it("on vérifie les boîtes partagées une à une ; vérifiée, on ne la redemande pas", () => {
     const partagees = boitesPartagees(ACTIVITES);
-    expect(boiteAVerifier(partagees, { verifiees: [] })?.courte).toBe(
-      "compta@",
+    expect(boiteAVerifier(partagees, { verifiees: [] })?.nom).toBe(
+      "compta@exemple.fr",
     );
-    expect(motDeLaVerification("compta@")).toBe("Vérifier compta@");
+    expect(motDeLaVerification("compta@exemple.fr")).toBe(
+      "Vérifier compta@exemple.fr",
+    );
     expect(boiteAVerifier(partagees, { verifiees: ["b9"] })).toBeNull();
     expect(boiteAVerifier([], { verifiees: [] })).toBeNull();
     // Ce que le compte avait gardé, quoi qu'il porte.
@@ -271,38 +273,38 @@ describe("ses activités, telles que le passage les a reprises", () => {
   });
 
   it("l'écran d'une boîte dit ce que ses cases valent", () => {
-    expect(direDeLaBoiteAVerifier("compta@", 2)).toEqual({
-      titre: "compta@ sert deux activités.",
+    expect(direDeLaBoiteAVerifier("compta@exemple.fr", 2)).toEqual({
+      titre: "compta@exemple.fr sert deux activités.",
       texte:
         "Elle reste partagée : je range chaque message dans l’activité qu’il concerne.",
     });
-    expect(direDeLaBoiteAVerifier("compta@", 1).titre).toBe(
-      "compta@ sert une activité.",
+    expect(direDeLaBoiteAVerifier("compta@exemple.fr", 1).titre).toBe(
+      "compta@exemple.fr sert une activité.",
     );
-    expect(direDeLaBoiteAVerifier("compta@", 1).texte).toContain(
+    expect(direDeLaBoiteAVerifier("compta@exemple.fr", 1).texte).toContain(
       "n’est plus partagée",
     );
-    expect(direDeLaBoiteAVerifier("compta@", 0).titre).toBe(
-      "compta@ ne sert aucune activité.",
+    expect(direDeLaBoiteAVerifier("compta@exemple.fr", 0).titre).toBe(
+      "compta@exemple.fr ne sert aucune activité.",
     );
   });
 
   it("une boîte qu'on ramène à une activité n'est plus partagée : elle rejoint sa ligne", () => {
     const apres = apresLaVerification(
       ACTIVITES,
-      { id: "b9", courte: "compta@" },
+      { id: "b9", nom: "compta@exemple.fr" },
       new Set(["a2"]),
     );
     expect(boitesPartagees(apres)).toEqual([]);
     expect(activitesReprises(apres).map((a) => a.dire)).toEqual([
-      "contact@ · commandes@ · 5 dossiers",
-      "julie@ · compta@ · WhatsApp · 3 dossiers",
+      "contact@exemple.fr · commandes@exemple.fr · 5 dossiers",
+      "julie@ · compta@exemple.fr · WhatsApp · 3 dossiers",
       "vincent.morin@ · 1 dossier",
     ]);
     // Cochée sur une activité de plus, elle la sert aussi.
     const plus = apresLaVerification(
       ACTIVITES,
-      { id: "b9", courte: "compta@" },
+      { id: "b9", nom: "compta@exemple.fr" },
       new Set(["a1", "a2", "a3"]),
     );
     expect(boitesPartagees(plus)[0]?.activites).toEqual(["a1", "a2", "a3"]);

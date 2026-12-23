@@ -19,7 +19,7 @@ const base: ConversationRowData = {
   preview: "Le bail est prêt, à 17 h 30.",
   time: "hier",
   channelType: "email",
-  boite: "direction@",
+  boite: "direction@exemple.fr",
   type: "email",
   contactId: "k1",
   interlocutorName: "Me Roche",
@@ -51,7 +51,7 @@ describe("la ligne d'une conversation", () => {
   it("avec une personne : ses initiales, sa boîte, le dernier message", () => {
     const html = ligne();
     expect(html).toContain(">MR<");
-    expect(html).toContain("direction@");
+    expect(html).toContain("direction@exemple.fr");
     expect(html).toContain("· Le bail est prêt, à 17 h 30.");
     expect(html).toContain("hier");
     expect(html).toContain("verre");

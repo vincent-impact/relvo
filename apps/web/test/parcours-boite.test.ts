@@ -262,9 +262,15 @@ describe("au retour", () => {
   });
 
   it("ses activités sont des cases, à leur couleur ; la boîte qui lit se nomme en court", () => {
-    expect(titreDeLaBoiteReliee("contact@")).toBe("contact@ est reliée.");
-    expect(titreDeLaLecture("contact@", true)).toBe("Je lis contact@.");
-    expect(titreDeLaLecture("contact@", false)).toBe("J’ai lu contact@.");
+    expect(titreDeLaBoiteReliee("contact@exemple.fr")).toBe(
+      "contact@exemple.fr est reliée.",
+    );
+    expect(titreDeLaLecture("contact@exemple.fr", true)).toBe(
+      "Je lis contact@exemple.fr.",
+    );
+    expect(titreDeLaLecture("contact@exemple.fr", false)).toBe(
+      "J’ai lu contact@exemple.fr.",
+    );
     const html = renderToStaticMarkup(
       createElement(ActivitesServies, {
         activites: [

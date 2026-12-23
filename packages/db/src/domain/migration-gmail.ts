@@ -8,7 +8,7 @@ import {
   QuestionStatus,
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
-import { boiteCourte } from "./channels";
+import { nomDeBoite } from "./channels";
 import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
@@ -231,8 +231,8 @@ export type BoiteAuRelais = {
   id: string;
   /** Son adresse entière : celle qu'il faut garder chez Google. */
   adresse: string;
-  /** « contact@ » */
-  courte: string;
+  /** « contact@exemple.fr » */
+  nom: string;
   /** Les activités qu'elle sert, par leur nom, dans l'ordre des activités. */
   activites: string[];
   /**
@@ -278,7 +278,7 @@ export async function boiteAuRelais(
   return {
     id: canal.id,
     adresse: canal.identifier,
-    courte: boiteCourte(canal),
+    nom: nomDeBoite(canal),
     activites: canal.activities.map((l) => l.activity.name),
     etat: proposee ? "a-relier" : "reliee",
     restantes: aPasser

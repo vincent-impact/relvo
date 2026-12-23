@@ -67,13 +67,13 @@ describe("ce qui est fait, ce qui reste", () => {
   it("la planche : trois faits sur cinq, ce qu'ils ont laissé, « Rejouer » ou « Une autre »", () => {
     const l = lignes([etat("decouvrir"), etat("activite"), etat("boite")], {
       activites: 3,
-      boites: ["contact@"],
+      boites: ["contact@exemple.fr"],
       whatsapp: false,
     });
     expect(dire(l)).toEqual([
       ["decouvrir", "Fait", "Rejouer"],
       ["activite", "Fait · 3 activités", "Une autre"],
-      ["boite", "Fait · contact@", "Rejouer"],
+      ["boite", "Fait · contact@exemple.fr", "Rejouer"],
       ["whatsapp", "À faire · 2 étapes", null],
       ["installer", "À faire · 3 étapes", null],
     ]);
@@ -91,7 +91,7 @@ describe("ce qui est fait, ce qui reste", () => {
   it("un compte qui attend son passage aux activités n'a pas « Créer une activité » : ni à faire, ni fait, ni à la suite", () => {
     const attend: FaitsDuCompte = {
       activites: 0,
-      boites: ["contact@"],
+      boites: ["contact@exemple.fr"],
       whatsapp: false,
       attendSonPassage: true,
     };
@@ -121,7 +121,7 @@ describe("ce qui est fait, ce qui reste", () => {
   it("ce que le compte a déjà vaut un parcours joué — un compte d'avant les parcours n'a rien à rejouer", () => {
     const faits = {
       activites: 1,
-      boites: ["contact@", "rh@"],
+      boites: ["contact@exemple.fr", "rh@exemple.fr"],
       whatsapp: true,
     };
     expect(dejaFaitsDuCompte(faits)).toEqual(["activite", "boite", "whatsapp"]);
@@ -176,7 +176,7 @@ describe("où chaque ligne mène", () => {
   });
 
   it("rejouer « Relier une boîte e-mail », c'est en relier une de plus", () => {
-    const l = lignes([], { ...RIEN, boites: ["contact@"] });
+    const l = lignes([], { ...RIEN, boites: ["contact@exemple.fr"] });
     expect(l[2]!.href).toBe("/parcours/boite?retour=%2Fparcours&nouvelle=1");
     // Pas encore reliée : le parcours, tel quel.
     expect(lignes([])[2]!.href).toBe("/parcours/boite?retour=%2Fparcours");

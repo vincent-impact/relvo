@@ -11,7 +11,7 @@ import { Actor, ChannelType, SubjectStatus } from "../generated/prisma/enums";
 import type { TenantDb } from "../tenant";
 import { contactDisplayName } from "./contacts";
 import { PAS_UNE_TRACE } from "./attachments";
-import { boiteCourte } from "./channels";
+import { nomDeBoite } from "./channels";
 import { loadFolderTree, presentationDe } from "./folders";
 import { resolveReplyTargets } from "./brouillon";
 import { effacementDuSujet } from "./nettoyage";
@@ -286,7 +286,7 @@ export type EnrichedTask = {
   /**
    * Par qui et par où elle est arrivée (M38.3) : la personne de la
    * conversation de son message d'origine — le titre du fil quand ils sont
-   * plusieurs —, et « WhatsApp » ou la boîte e-mail en court (« rh@ »). Rien
+   * plusieurs —, et « WhatsApp » ou l'adresse de la boîte e-mail (« rh@exemple.fr »). Rien
    * pour une tâche posée à la main.
    */
   expediteur: string | null;
@@ -559,7 +559,7 @@ export async function enrichTasks(
         ? ((origine.contactId ? nameById.get(origine.contactId) : null) ??
           origine.title)
         : null,
-      boite: origine ? boiteCourte(origine.channel) : null,
+      boite: origine ? nomDeBoite(origine.channel) : null,
       folderIcon: dossier?.icon ?? null,
       inFolder: (dossier?.chainIds.length ?? 0) > 0,
       contactName: s
@@ -622,8 +622,8 @@ export type EnrichedSubject = {
   /** La chaîne du dossier, Général exclu — ce qui fait répondre au filtre d'un père. */
   folderChainIds: string[];
   /**
-   * Par où il est arrivé (M39.4) : « WhatsApp », ou la boîte e-mail en court
-   * (« rh@ ») — celle de sa conversation la plus récente. Rien pour un sujet
+   * Par où il est arrivé (M39.4) : « WhatsApp », ou l'adresse de la boîte e-mail
+   * (« rh@exemple.fr ») — celle de sa conversation la plus récente. Rien pour un sujet
    * sans conversation.
    */
   boite: string | null;
@@ -716,7 +716,7 @@ export async function enrichSubjects(
   const boiteDe = new Map<string, string>();
   for (const l of liens) {
     if (!boiteDe.has(l.subjectId)) {
-      boiteDe.set(l.subjectId, boiteCourte(l.conversation.channel));
+      boiteDe.set(l.subjectId, nomDeBoite(l.conversation.channel));
     }
   }
   const toucheesLe = new Map(
@@ -851,9 +851,9 @@ export async function getSubjectDetail(db: TenantDb, id: string) {
     company: c.company,
   }));
 
-  // Ses boîtes, dites comme sur sa ligne (« rh@ », « WhatsApp »), sans redite.
+  // Ses boîtes, dites comme sur sa ligne (« rh@exemple.fr », « WhatsApp »), sans redite.
   const boites = [
-    ...new Set(conversations.map((l) => boiteCourte(l.conversation.channel))),
+    ...new Set(conversations.map((l) => nomDeBoite(l.conversation.channel))),
   ];
 
   return { subject, contacts, tasks, attachments, boites };

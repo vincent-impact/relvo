@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import {
-  boiteCourte,
+  nomDeBoite,
   enrichSubjects,
   enrichTasks,
   getConversationFiche,
@@ -150,7 +150,7 @@ export default async function ConversationDetailPage({
             id: c.id,
             email: c.type === "email",
             reliee: c.config?.status === "connected",
-            courte: boiteCourte(c),
+            nom: nomDeBoite(c),
             adresse: c.identifier,
           })),
           thread.channelId,

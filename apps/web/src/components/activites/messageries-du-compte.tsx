@@ -78,7 +78,7 @@ export function MessageriesDuCompte({
                   <EnvelopeTrait className="size-[22px]" />
                 )
               }
-              label={estWhatsApp(b) ? FEUILLE_DE_WHATSAPP.titre : b.courte}
+              label={estWhatsApp(b) ? FEUILLE_DE_WHATSAPP.titre : b.nom}
               dire={<DireDeLigne d={d} />}
               alerte={d.alerte}
             />
@@ -115,9 +115,8 @@ export function MessageriesDuCompte({
           {vue && etat ? (
             <div className="flex flex-col gap-3.5">
               <TeteDeFeuille
-                titre={
-                  estWhatsApp(vue) ? FEUILLE_DE_WHATSAPP.titre : vue.courte
-                }
+                titre={estWhatsApp(vue) ? FEUILLE_DE_WHATSAPP.titre : vue.nom}
+                entier
               />
               <CarteDEtat etat={etat} />
               {etat.ton === "alerte" ? (

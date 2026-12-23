@@ -218,7 +218,7 @@ const boite: EcransDeParcours = async ({
       })
     : null;
   if (auRelais && ecranDuRelais != null) {
-    const laBoite = { courte: auRelais.courte, adresse: auRelais.adresse };
+    const laBoite = { nom: auRelais.nom, adresse: auRelais.adresse };
     const echec =
       erreur && estUnMotifDeRetour(erreur) && auRelais.etat === "a-relier"
         ? echecDuRelais(erreur, MOTIFS_DE_RETOUR[erreur], laBoite)

@@ -589,13 +589,13 @@ describe("le filtre par boîte (M41.5)", () => {
     // Un identifiant qui n'en est pas un ne trouve rien.
     expect(await par("ailleurs")).toEqual([]);
 
-    // Ce par quoi l'on filtre : les boîtes e-mail par leur nom court, puis WhatsApp.
+    // Ce par quoi l'on filtre : les boîtes e-mail par leur adresse, puis WhatsApp.
     expect(await listBoitesDeConversations(db)).toEqual([
-      { id: emailChannel.id, mot: "contact@" },
-      { id: seconde.id, mot: "direction@" },
+      { id: emailChannel.id, mot: "contact@boites.test" },
+      { id: seconde.id, mot: "direction@boites.test" },
       { id: BOITE_WHATSAPP, mot: "WhatsApp" },
     ]);
-    // Deux boîtes au même nom court se disent par leur adresse entière.
+    // Deux boîtes au même début ne se confondent pas : chacune dit son adresse.
     const homonyme = await prisma.channel.create({
       data: {
         accountId: account.id,

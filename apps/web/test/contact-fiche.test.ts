@@ -93,7 +93,7 @@ describe("la fiche d'un contact — ce qu'on vient y chercher", () => {
         [
           {
             id: "c1",
-            boite: "contact@",
+            boite: "contact@exemple.fr",
             lastMessageAt: "2026-12-09T08:00:00Z",
           },
           { id: "c2", boite: "WhatsApp", lastMessageAt: null },
@@ -104,7 +104,7 @@ describe("la fiche d'un contact — ce qu'on vient y chercher", () => {
     ).toEqual([
       {
         id: "c1",
-        dessous: "Dernier message le 9 déc. · contact@",
+        dessous: "Dernier message le 9 déc. · contact@exemple.fr",
         href: "/conversations/c1?from=%2Fcontacts%2Fhugo",
       },
       {

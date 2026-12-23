@@ -51,7 +51,7 @@ export function FinDeLecture({
   plusLoin,
 }: {
   lectureId: string;
-  /** « Lecture de contact@ ». */
+  /** « Lecture de contact@exemple.fr ». */
   titre: string;
   backHref: string;
   annonce: Annonce;
@@ -107,7 +107,7 @@ export function FinDeLecture({
 
       <main className="entre-ecran flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-2 text-encre">
         <div className="flex-none px-1">
-          <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.02em]">
+          <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.02em] break-words">
             {annonce.titre}
           </h1>
           <p className="mt-1.5 text-[15px] leading-[22px] text-secondaire">

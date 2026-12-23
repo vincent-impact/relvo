@@ -2,7 +2,14 @@
 
 ## Démarrage à froid — à lire en premier
 
-> ▶ **Où on en est** (2026-12-17). Sur la branche `refonte`, jamais poussée : M35 (le rendu
+> ▶ **En production depuis le 2026-12-23.** La refonte est fusionnée dans la branche principale
+> et déployée ; ses seize migrations sont appliquées. **Les comptes se passent aux activités un
+> par un** (`activites:simuler` puis `activites:migrer`, avec la carte de chaque compte, hors du
+> dépôt) : `activites:a-passer --production` dit ceux qui restent — tant qu'un compte attend, il
+> lit « Vos activités arrivent ». Les correctifs se font sur la branche principale, poussés sur
+> décision du dirigeant. Les deux dernières entrées du journal disent le détail.
+>
+> ▶ **Ce qui a été construit** (2026-12-17 → 2026-12-22, sur la branche `refonte`) : M35 (le rendu
 > Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — ses neuf
 > items sont faits, les trois derniers fermés le 2026-12-21 une fois les écrans construits),
 > puis **M36, le modèle des
@@ -1580,3 +1587,11 @@ Sur la décision du dirigeant. « Ne plus me le demander » est retiré de cette
 ### 2026-12-22 — l'entrée dans Relvo : les trois angles morts qui restaient
 
 À la demande du dirigeant. **Une boîte qui n'est pas chez Google ne reçoit plus la question du relais** : `boites:migrer` regarde où arrive son courrier avant de proposer et refuse sinon (`--quand-meme` passe outre) ; une proposition faite à tort se retire par le même script (`--retirer`, `retirerLaPropositionDeMigration`) — la question disparaît, la boîte reste lue par l'agrégateur, le journal le garde. Le dirigeant ne l'écarte toujours pas lui-même. **Le parcours « Relier une boîte e-mail » dit que Relvo ne lit que les boîtes Google** : « Ma boîte n'est pas chez Google », dès le premier écran, mène à un écran qui le dit, propose le parcours suivant et laisse celui-ci à faire. Aucun autre fournisseur n'est ouvert : la décision « l'e-mail, c'est Gmail » tient. **« Installer Relvo » est fait pour qui l'a déjà installé** : l'application ouverte depuis son icône le dit au compte, qui le retient ; la liste, la ligne chez Relvo et la suite des autres parcours le lisent de la même règle. Les notifications ne sont pas redemandées à ces comptes : rejouer le parcours y mène, et le réglage reste dans Assistant. Essayé en local : le refus, la proposition forcée et le retrait sur la base jetable ; les deux écrans dans le navigateur.
+
+### 2026-12-23 — la refonte est en production
+
+Vérifications faites sur la branche (types, lint, format, les trois suites, le build et sa ligne du proxy), un point de restauration pris chez l'hébergeur de la base (une branche de la base de production, nommée `avant-refonte-2026-12-23`, sans point de calcul), puis `refonte` fusionnée dans la branche principale en avance rapide et poussée. Le build a appliqué les seize migrations ; celle du relevé du Bilan, qui reprend l'existant, a pris cinq minutes. Déploiement prêt, CI verte. Le relevé des comptes à passer en compte dix-sept, comme attendu. **Le compte du dirigeant est passé le premier**, après sa resimulation — trois activités, dix dossiers créés, tout placé par sa carte sauf ce qui était arrivé depuis la veille (un sujet par son ancien dossier, deux tâches par défaut). Le relevé en compte seize. ⚠️ Le point de restauration ne vaut que pour les premières minutes : y revenir après un passage ou du courrier arrivé ferait perdre des données, et c'est une décision du dirigeant. **Restent à passer** : les seize autres comptes, un par un, chacun resimulé avec sa carte avant d'être joué ; cinq comptes vides n'ont pas encore de carte.
+
+### 2026-12-23 — une boîte se nomme par son adresse entière
+
+Premier retour de l'essai en production, devant « Ce qui change » : « vincent@ » ne dit pas de quelle boîte on parle. Tranché par le dirigeant — l'adresse s'écrit en entier, partout (`ecarts`). La règle était écrite une fois : `boiteCourte` devient `nomDeBoite` et rend l'adresse ; le champ `courte` devient `nom` partout où une boîte se dit ; le filtre des conversations n'a plus à départager deux boîtes au même début. Pour qu'une longue adresse tienne : le titre d'un parcours et la tête de la feuille d'une boîte passent à la ligne, le bouton d'un parcours, la ligne d'une conversation, la conversation d'un sujet et la ligne « De · À » se coupent d'une ellipse. L'exemple du parcours « Créer une activité » dit une adresse entière. Le dessin de « Découvrir Relvo » garde ses deux étiquettes. Les suites passent. **Non vérifié à l'écran** : aucun rendu local n'a été fait, c'est l'essai sur le téléphone du dirigeant qui le dira.

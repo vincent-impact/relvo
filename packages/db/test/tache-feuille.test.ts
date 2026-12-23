@@ -69,7 +69,7 @@ describe("où une tâche se range", () => {
 });
 
 describe("par qui et par où une tâche est arrivée", () => {
-  it("nomme la personne de la conversation de son message, et sa boîte : « WhatsApp », ou l'adresse en court", async () => {
+  it("nomme la personne de la conversation de son message, et sa boîte : « WhatsApp », ou son adresse", async () => {
     const c = await decor("tache-feuille-b1@relvo.test");
     const karim = await createContact(c.db, {
       firstName: "Karim",
@@ -147,7 +147,7 @@ describe("par qui et par où une tâche est arrivée", () => {
 
     expect(lignes.map((l) => [l.expediteur, l.boite])).toEqual([
       ["Karim Benali", "WhatsApp"],
-      ["Demande de stage", "rh@"],
+      ["Demande de stage", "rh@lecomptoir.example"],
       [null, null],
     ]);
   });

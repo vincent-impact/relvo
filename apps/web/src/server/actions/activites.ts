@@ -40,7 +40,7 @@ function relireLesDossiers() {
 
 /**
  * CE QU'UNE BOÎTE SERT (M45.4) : le jeu entier de ses activités, d'un geste —
- * la feuille « contact@ sert à ». Ce qui est déjà rangé ne bouge pas : seule la
+ * la feuille « contact@exemple.fr sert à ». Ce qui est déjà rangé ne bouge pas : seule la
  * réception à venir suit (`setChannelActivities`, journalisé).
  */
 export async function servirLesActivitesAction(

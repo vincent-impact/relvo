@@ -110,11 +110,14 @@ export function LigneDeConversation({
         </span>
 
         <span className="flex items-center gap-[5px] text-[13px] leading-[18px] text-secondaire">
-          <span className="flex flex-none items-center gap-1 text-[12px] font-bold">
-            <Boite aria-hidden className="size-[13px]" />
-            {data.boite}
+          {/* L'adresse s'écrit en entier : elle cède la place quand elle est longue, sans chasser l'aperçu. */}
+          <span className="flex max-w-[62%] min-w-0 flex-none items-center gap-1 text-[12px] font-bold">
+            <Boite aria-hidden className="size-[13px] flex-none" />
+            <span className="truncate">{data.boite}</span>
           </span>
-          <span className="min-w-0 truncate">· {apercuDeLigne(data)}</span>
+          <span className="min-w-0 flex-1 truncate">
+            · {apercuDeLigne(data)}
+          </span>
         </span>
 
         {data.tache && !data.ignored ? (

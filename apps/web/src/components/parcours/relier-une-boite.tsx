@@ -40,8 +40,8 @@ import { partirChezGoogleAction } from "@/server/actions/parcours";
 /** La boîte que ce passage a reliée, vue du serveur. */
 export type BoiteReliee = {
   id: string;
-  /** « contact@ » */
-  courte: string;
+  /** « contact@exemple.fr » */
+  nom: string;
   /** Les activités cochées au départ. */
   cochees: string[];
   lecture: CarteVivanteData;
@@ -228,7 +228,7 @@ export function RelierUneBoite({
           {...commun}
           // Reliée : on ne retourne pas chez Google, la croix quitte.
           onRetour={undefined}
-          titre={titreDeLaBoiteReliee(boite.courte)}
+          titre={titreDeLaBoiteReliee(boite.nom)}
           texte={MOTS.activites.texte}
           action={{
             mot: "Continuer",
@@ -265,7 +265,7 @@ export function RelierUneBoite({
           // La boîte lit : il n'y a plus rien à reprendre, la croix termine.
           onRetour={undefined}
           onQuitter={() => p.terminer()}
-          titre={titreDeLaLecture(boite.courte, tourne)}
+          titre={titreDeLaLecture(boite.nom, tourne)}
           texte={
             tourne
               ? MOTS.lecture.texte

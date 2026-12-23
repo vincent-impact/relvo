@@ -168,7 +168,7 @@ describe("le bilan d'une lecture", () => {
 
     const bilan = (await bilanDeLecture(c.db, c.lecture.id))!;
     expect(bilan).toMatchObject({
-      courte: `${c.moi.split("@")[0]}@`,
+      nom: c.moi,
       finie: true,
       messagesImported: 212,
       subjectsOpened: 5,
@@ -202,11 +202,11 @@ describe("le bilan d'une lecture", () => {
 
 describe("l'annonce", () => {
   it("dit combien de tâches attendent, et sur quelle boîte", () => {
-    expect(texteDeLAnnonce({ courte: "contact@", taches: 9 })).toBe(
-      "C'est lu : 9 tâches vous attendent sur contact@.",
+    expect(texteDeLAnnonce({ nom: "contact@exemple.fr", taches: 9 })).toBe(
+      "C'est lu : 9 tâches vous attendent sur contact@exemple.fr.",
     );
-    expect(texteDeLAnnonce({ courte: "contact@", taches: 1 })).toBe(
-      "C'est lu : une tâche vous attend sur contact@.",
+    expect(texteDeLAnnonce({ nom: "contact@exemple.fr", taches: 1 })).toBe(
+      "C'est lu : une tâche vous attend sur contact@exemple.fr.",
     );
   });
 
@@ -226,7 +226,7 @@ describe("l'annonce", () => {
 
     const annonce = (await poserFinDeLecture(c.db, c.lecture.id))!;
     expect(annonce.text).toBe(
-      `C'est lu : 2 tâches vous attendent sur ${c.moi.split("@")[0]}@.`,
+      `C'est lu : 2 tâches vous attendent sur ${c.moi}.`,
     );
     expect(annonce.proposedAnswers).toBeNull();
     expect(annonce.originStep).toBe(`${ETAPES.finDeLecture}/${c.lecture.id}`);
@@ -261,7 +261,7 @@ describe("l'annonce", () => {
     const demande = new Date("2026-12-19T08:00:00Z");
     const annonce = {
       id: "q1",
-      text: "C'est lu : 9 tâches vous attendent sur contact@.",
+      text: "C'est lu : 9 tâches vous attendent sur contact@exemple.fr.",
       status: "open" as const,
       answer: null,
       originStep: `${ETAPES.finDeLecture}/l1`,

@@ -7,16 +7,13 @@ import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
 
 /**
- * Une boîte, en court : « WhatsApp », ou le début de l'adresse (« rh@ »). La
- * même partout où un sujet, une conversation ou une tâche dit par où il arrive.
+ * Le nom d'une boîte : « WhatsApp », ou son adresse, écrite EN ENTIER
+ * (« rh@lecomptoir.fr ») — jamais le seul début, qui ne dit pas de quelle
+ * boîte on parle. Le même partout où un sujet, une conversation ou une tâche
+ * dit par où il arrive.
  */
-export function boiteCourte(channel: {
-  type: ChannelType;
-  identifier: string;
-}) {
-  return channel.type === ChannelType.email
-    ? `${channel.identifier.split("@")[0]}@`
-    : "WhatsApp";
+export function nomDeBoite(channel: { type: ChannelType; identifier: string }) {
+  return channel.type === ChannelType.email ? channel.identifier : "WhatsApp";
 }
 
 // Domaine Channels (M3.6). Un Channel est un point d'entrée côté utilisateur

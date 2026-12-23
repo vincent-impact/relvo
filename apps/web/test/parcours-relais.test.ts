@@ -34,7 +34,10 @@ const lire = (chemin: string) => readFileSync(join(ROOT, chemin), "utf8");
 
 const PARTIR = rangDeLEcranDuRelais("cases");
 const FAIT = rangDeLEcranDuRelais("reliee");
-const BOITE_ = { courte: "contact@", adresse: "contact@comptoir-arenes.fr" };
+const BOITE_ = {
+  nom: "contact@exemple.fr",
+  adresse: "contact@comptoir-arenes.fr",
+};
 
 describe("le passage", () => {
   it("est le même parcours, plus court : six écrans, cinq étapes", () => {
@@ -65,7 +68,9 @@ describe("le passage", () => {
   });
 
   it("dit que c'est la même boîte, que rien ne se perd, et ce qu'elle sert toujours", () => {
-    expect(titreDuRelais("contact@")).toBe("Relions contact@ avec Google.");
+    expect(titreDuRelais("contact@exemple.fr")).toBe(
+      "Relions contact@exemple.fr avec Google.",
+    );
     expect(
       pointsDuRelais({ ...BOITE_, sert: "Le Comptoir des Arènes" }),
     ).toEqual([
@@ -104,8 +109,8 @@ describe("le passage", () => {
     expect(
       repriseDuRelais({ etape: 0, etat: "reliee", duPassage: false }),
     ).toBeNull();
-    expect(titreDeLaBoiteAuRelais("contact@")).toBe(
-      "contact@ est reliée avec Google.",
+    expect(titreDeLaBoiteAuRelais("contact@exemple.fr")).toBe(
+      "contact@exemple.fr est reliée avec Google.",
     );
     expect(MOTS.reliee.faits).toEqual([
       "Je la lis moi-même, dès maintenant.",
@@ -160,7 +165,7 @@ describe("le passage", () => {
     expect(
       echecDuRelais("autre-boite", MOTIFS_DE_RETOUR["autre-boite"], BOITE_),
     ).toEqual({
-      cadre: "contact@ n’est pas reliée avec Google",
+      cadre: "contact@exemple.fr n’est pas reliée avec Google",
       titre: "Ce n’est pas la bonne boîte.",
       message:
         "Chez Google, vous avez choisi une autre adresse. C’est contact@comptoir-arenes.fr qu’il faut relier.",
@@ -169,7 +174,7 @@ describe("le passage", () => {
     expect(
       echecDuRelais("perimetres", MOTIFS_DE_RETOUR.perimetres, BOITE_),
     ).toMatchObject({
-      cadre: "contact@ n’est pas reliée avec Google",
+      cadre: "contact@exemple.fr n’est pas reliée avec Google",
       titre: "Il manque une case.",
     });
     expect(

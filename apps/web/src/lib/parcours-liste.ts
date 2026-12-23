@@ -24,7 +24,7 @@ import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 // Relvo sur son écran d'accueil. Un compte d'avant les parcours n'a pas à
 // rejouer ce qu'il a construit.
 
-/** Ce que le compte a déjà. `boites` : ses boîtes reliées, en court (« contact@ »). */
+/** Ce que le compte a déjà. `boites` : ses boîtes reliées, par leur adresse (« contact@exemple.fr »). */
 export type FaitsDuCompte = {
   activites: number;
   boites: readonly string[];

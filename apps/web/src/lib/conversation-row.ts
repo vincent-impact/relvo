@@ -92,7 +92,7 @@ export type ConversationRowData = {
   /** Horodatage relatif préformaté (« 35 min », « hier », « 12 juin »). */
   time: string;
   channelType: string;
-  /** Sa boîte, en court : « WhatsApp », « rh@ ». */
+  /** Sa boîte : « WhatsApp », « rh@exemple.fr ». */
   boite: string;
   type: string;
   /** Contact rattaché (null = non enregistré → avatar icône + création). */

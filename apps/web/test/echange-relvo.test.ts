@@ -85,14 +85,14 @@ describe("un échange de Relvo — où il en est, sous son nom", () => {
     const html = renderToStaticMarkup(
       createElement(EnteteDEcran, {
         retour: "/relvo",
-        titre: "Lecture de rh@",
+        titre: "Lecture de rh@exemple.fr",
         etat: "Question 2 sur 2",
       }),
     );
     expect(html).toContain('aria-label="Retour"');
     expect(html).toContain('href="/relvo"');
     expect(html).toContain("<h1");
-    expect(html).toContain("Lecture de rh@");
+    expect(html).toContain("Lecture de rh@exemple.fr");
     expect(html).toContain("Question 2 sur 2");
   });
 });

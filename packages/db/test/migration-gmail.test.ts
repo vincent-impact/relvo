@@ -221,10 +221,10 @@ describe("une boîte à relier à nouveau (M45.10)", () => {
     await proposeGmailMigration(db, rh.id);
 
     const fiche = (await ouvrirLActivite(db, comptoir.id))!;
-    expect(fiche.boites.map((b) => [b.courte, b.aPasserAuRelais])).toEqual([
-      ["Contact@", true],
-      ["compta@", false],
-      ["rh@", true],
+    expect(fiche.boites.map((b) => [b.nom, b.aPasserAuRelais])).toEqual([
+      ["Contact@Exemple.fr", true],
+      ["compta@exemple.fr", false],
+      ["rh@exemple.fr", true],
     ]);
     // Google s'ouvrira sur son adresse, en minuscules.
     expect(await boiteAPasserAuRelais(db, contact.id)).toEqual({
@@ -238,7 +238,7 @@ describe("une boîte à relier à nouveau (M45.10)", () => {
     expect(await boiteAuRelais(db, contact.id)).toEqual({
       id: contact.id,
       adresse: "Contact@Exemple.fr",
-      courte: "Contact@",
+      nom: "Contact@Exemple.fr",
       activites: ["Le Comptoir des Arènes", "VM Coaching"],
       etat: "a-relier",
       restantes: [{ id: rh.id, adresse: "rh@exemple.fr" }],
@@ -260,10 +260,10 @@ describe("une boîte à relier à nouveau (M45.10)", () => {
       (e) => isDomainError(e) && e.code === "INVALID_STATE",
     );
     const apres = (await ouvrirLActivite(db, comptoir.id))!;
-    expect(apres.boites.map((b) => [b.courte, b.aPasserAuRelais])).toEqual([
-      ["contact@", false],
-      ["compta@", false],
-      ["rh@", true],
+    expect(apres.boites.map((b) => [b.nom, b.aPasserAuRelais])).toEqual([
+      ["contact@exemple.fr", false],
+      ["compta@exemple.fr", false],
+      ["rh@exemple.fr", true],
     ]);
     // La dernière : plus rien ne reste.
     expect((await boiteAuRelais(db, rh.id))!.restantes).toEqual([]);

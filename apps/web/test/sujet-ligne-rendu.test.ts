@@ -25,7 +25,7 @@ const base: SubjectRowData = {
   folderIcon: "users",
   folderChainIds: ["d1"],
   contactName: "Atelier Lumen",
-  boite: "contact@",
+  boite: "contact@exemple.fr",
   status: "open",
   openedAt: "2020-12-02T09:00:00.000Z",
   closedAt: null,
@@ -66,7 +66,7 @@ describe("la ligne d'un sujet", () => {
 
   it("dit le contact et la boîte, la barre des tâches et depuis quand", () => {
     const html = ligne();
-    expect(html).toContain("Atelier Lumen · contact@");
+    expect(html).toContain("Atelier Lumen · contact@exemple.fr");
     expect(html).toContain('aria-label="2 tâches faites sur 5"');
     expect(html).toContain("2/5");
     expect(html).toContain("width:40%");

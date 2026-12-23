@@ -59,16 +59,18 @@ describe("avec qui, et par où", () => {
     expect(
       provenanceDeFiche(
         ["Atelier Lumen", "Me Roche"],
-        ["contact@", "direction@"],
+        ["contact@exemple.fr", "direction@exemple.fr"],
       ),
-    ).toBe("Atelier Lumen, Me Roche · contact@, direction@");
+    ).toBe(
+      "Atelier Lumen, Me Roche · contact@exemple.fr, direction@exemple.fr",
+    );
   });
 
   it("sans redite, et sans ce qui manque", () => {
     expect(provenanceDeFiche(["Karim Benali"], ["WhatsApp", "WhatsApp"])).toBe(
       "Karim Benali · WhatsApp",
     );
-    expect(provenanceDeFiche([], ["rh@"])).toBe("rh@");
+    expect(provenanceDeFiche([], ["rh@exemple.fr"])).toBe("rh@exemple.fr");
     expect(provenanceDeFiche(["Chloé Martin"], [])).toBe("Chloé Martin");
     expect(provenanceDeFiche([], [])).toBeNull();
   });
@@ -114,7 +116,7 @@ describe("ce que l'en-tête rend", () => {
       retour: "/fil",
       rangement: createElement("span", null, "RANGEMENT"),
       titre: createElement("h1", null, "Ouverture Nîmes"),
-      provenance: "Atelier Lumen · contact@",
+      provenance: "Atelier Lumen · contact@exemple.fr",
       urgent: createElement("button", null, "Urgent"),
       etats: ["a-terminer"],
       periode: "depuis le 2 déc.",
@@ -130,7 +132,7 @@ describe("ce que l'en-tête rend", () => {
     const ordre = [
       "RANGEMENT",
       "Ouverture Nîmes",
-      "Atelier Lumen · contact@",
+      "Atelier Lumen · contact@exemple.fr",
       "Urgent",
       "À terminer ?",
       "depuis le 2 déc.",

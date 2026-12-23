@@ -542,10 +542,10 @@ export async function ensureFolderProposalQuestions(
 }
 
 /** Ce que l'annonce d'une lecture finie dit, et que la notification porte. */
-export function texteDeLAnnonce(l: { courte: string; taches: number }): string {
+export function texteDeLAnnonce(l: { nom: string; taches: number }): string {
   return l.taches > 1
-    ? `C'est lu : ${l.taches} tâches vous attendent sur ${l.courte}.`
-    : `C'est lu : une tâche vous attend sur ${l.courte}.`;
+    ? `C'est lu : ${l.taches} tâches vous attendent sur ${l.nom}.`
+    : `C'est lu : une tâche vous attend sur ${l.nom}.`;
 }
 
 /**

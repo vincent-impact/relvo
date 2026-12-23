@@ -41,7 +41,7 @@ const A_SOI = [
 const DE_RELVO = [
   {
     cle: "lecture:c1",
-    titre: "Lecture de compta@",
+    titre: "Lecture de compta@exemple.fr",
     resume: "4 sujets ouverts, 12 conversations ignorées",
     finLe: "2026-12-17T15:00:00.000Z",
   },
@@ -58,7 +58,7 @@ describe("l'historique — tout échange, avec ce qui en est sorti", () => {
     const lignes = historiqueFondu(A_SOI, DE_RELVO, MAINTENANT);
     expect(lignes.map((l) => l.titre)).toEqual([
       "Qu'est-ce que j'ai à faire aujourd'hui ?",
-      "Lecture de compta@",
+      "Lecture de compta@exemple.fr",
       "Passe Ouverture Nîmes en urgent",
       "Prise en main",
     ]);
@@ -104,7 +104,7 @@ describe("l'historique — tout échange, avec ce qui en est sorti", () => {
       }),
     );
     expect(html.split("<a ")).toHaveLength(5);
-    expect(html).toContain("Lecture de compta@");
+    expect(html).toContain("Lecture de compta@exemple.fr");
     expect(html).toContain("3 réponses notées");
     expect(html).toContain("9 déc.");
     expect(html).toContain("verre");

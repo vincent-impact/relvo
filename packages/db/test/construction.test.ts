@@ -73,7 +73,7 @@ describe("l'arbre des activités", () => {
       identifier: "+33612345678",
     });
     const lues = await messageriesDuCompte(db);
-    expect(lues.boites.map((b) => b.courte)).toEqual(["Contact@"]);
+    expect(lues.boites.map((b) => b.nom)).toEqual(["Contact@comptoir.test"]);
     expect(lues.whatsapp?.type).toBe("whatsapp");
     // Rien ne dit ce qu'elles servent : il n'y a pas encore d'activité.
     expect(lues.boites[0]!.activites).toEqual([]);
@@ -145,8 +145,8 @@ describe("l'arbre des activités", () => {
       color: "teal",
       metier: "Restauration",
       boites: [
-        { id: contact.id, courte: "contact@" },
-        { id: compta.id, courte: "compta@" },
+        { id: contact.id, nom: "contact@comptoir.test" },
+        { id: compta.id, nom: "compta@comptoir.test" },
       ],
       whatsapp: false,
       // Par nom ; un sujet sans dossier ne compte dans aucun.
@@ -156,7 +156,7 @@ describe("l'arbre des activités", () => {
       ],
     });
     expect(arbre[1]).toMatchObject({
-      boites: [{ id: compta.id, courte: "compta@" }],
+      boites: [{ id: compta.id, nom: "compta@comptoir.test" }],
       whatsapp: true,
       dossiers: [],
     });
@@ -181,7 +181,7 @@ describe("l'arbre des activités", () => {
       identifier: rh.identifier,
     });
     expect((await arbreDesActivites(db))[0]!.boites).toEqual([
-      { id: rh.id, courte: "rh@" },
+      { id: rh.id, nom: "rh@comptoir.test" },
     ]);
   });
 
@@ -263,7 +263,10 @@ describe("la fiche d'une activité (M45.3)", () => {
       metier: "Restauration",
     });
     // Ses boîtes seulement, dans l'ordre où elles ont été reliées.
-    expect(fiche.boites.map((b) => b.courte)).toEqual(["contact@", "compta@"]);
+    expect(fiche.boites.map((b) => b.nom)).toEqual([
+      "contact@comptoir.test",
+      "compta@comptoir.test",
+    ]);
     // Une boîte partagée dit toutes ses activités, dans l'ordre des activités.
     expect(fiche.boites[1]!.activites.map((a) => a.name)).toEqual([
       "Le Comptoir des Arènes",

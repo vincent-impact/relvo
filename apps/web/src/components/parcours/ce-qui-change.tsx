@@ -159,7 +159,7 @@ export function CeQuiChange({
       );
     case "activites": {
       if (boite) {
-        const dire = direDeLaBoiteAVerifier(boite.courte, cochees.size);
+        const dire = direDeLaBoiteAVerifier(boite.nom, cochees.size);
         return (
           <EcranDeParcours
             {...cadre}
@@ -197,7 +197,7 @@ export function CeQuiChange({
           action={
             aVerifier
               ? {
-                  mot: motDeLaVerification(aVerifier.courte),
+                  mot: motDeLaVerification(aVerifier.nom),
                   onClick: () => ouvrir(aVerifier),
                 }
               : continuer

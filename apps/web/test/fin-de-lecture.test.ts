@@ -19,7 +19,7 @@ const ROOT = join(__dirname, "..");
 const lire = (chemin: string) => readFileSync(join(ROOT, chemin), "utf8");
 
 const LUE = {
-  courte: "contact@",
+  nom: "contact@exemple.fr",
   messagesImported: 212,
   semaines: 2,
   taches: 9,
@@ -32,7 +32,8 @@ describe("ce que l'annonce dit", () => {
     expect(finDeLaLecture(LUE)).toEqual({
       vide: false,
       titre: "C’est lu. Voici ce que vous avez à faire.",
-      texte: "212 messages sur contact@, les deux dernières semaines.",
+      texte:
+        "212 messages sur contact@exemple.fr, les deux dernières semaines.",
     });
     expect(chiffresDeLaFin(LUE)).toEqual([
       { n: 9, un: "tâche", des: "tâches" },
@@ -51,17 +52,19 @@ describe("ce que l'annonce dit", () => {
         vide: true,
         titre: "C’est lu. Rien ne vous attend.",
         texte:
-          "38 messages sur contact@, les deux dernières semaines : aucun ne vous demande quelque chose.",
+          "38 messages sur contact@exemple.fr, les deux dernières semaines : aucun ne vous demande quelque chose.",
       },
     );
     expect(
       finDeLaLecture({ ...LUE, messagesImported: 1, taches: 0 }).texte,
     ).toBe(
-      "1 message sur contact@, les deux dernières semaines : il ne vous demande rien.",
+      "1 message sur contact@exemple.fr, les deux dernières semaines : il ne vous demande rien.",
     );
     expect(
       finDeLaLecture({ ...LUE, messagesImported: 0, taches: 0 }).texte,
-    ).toBe("Aucun message sur contact@, les deux dernières semaines.");
+    ).toBe(
+      "Aucun message sur contact@exemple.fr, les deux dernières semaines.",
+    );
     expect(MOTS.plusLoin).toEqual({
       mot: "Lire deux semaines de plus",
       dire: "Les deux semaines d’avant",
@@ -78,7 +81,7 @@ describe("ce que l'annonce dit", () => {
     expect(periodeLue(1)).toBe("la dernière semaine");
     expect(periodeLue(12)).toBe("les 12 dernières semaines");
     expect(finDeLaLecture({ ...LUE, semaines: 4 }).texte).toBe(
-      "212 messages sur contact@, les quatre dernières semaines.",
+      "212 messages sur contact@exemple.fr, les quatre dernières semaines.",
     );
   });
 

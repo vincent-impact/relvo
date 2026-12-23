@@ -3061,6 +3061,22 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### Une boîte e-mail se nomme par son adresse entière
+
+**`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production, devant le
+parcours « Ce qui change » (« il faut écrire les adresses mail en entier, et ce dans tous les
+menus »). Les planches de la refonte nommaient une boîte par le début de son adresse —
+« contact@ », « rh@ » — et l'application les suivait partout : la ligne d'un sujet, d'une
+conversation, d'une tâche, la fiche d'une activité, les parcours, les phrases de Relvo. Sur un
+compte réel, le début ne dit pas de quelle boîte on parle. **Une boîte e-mail se dit par son
+adresse, en entier, partout** ; la règle reste écrite une fois (`nomDeBoite`, dans le domaine).
+Une adresse trop longue pour sa ligne ou son bouton se coupe d'une ellipse ; dans un titre de
+parcours et en tête de la feuille d'une boîte, elle passe à la ligne. Sur ce point, les planches
+ne font plus foi. **Reste tel quel** : le dessin à main levée de « Découvrir Relvo », dont les
+deux enveloppes portent « contact@ » et « commandes@ » — un tracé, où une adresse entière ne
+tient pas ; à redessiner si le dirigeant le demande. Une annonce de fin de lecture déjà posée
+garde la phrase qu'elle portait.
+
 ### Une boîte que l'agrégateur lit encore se relie à nouveau par le parcours
 
 **`tranché`** par le dirigeant · Le 2026-12-22, sur un dessin de sept écrans (« construis M45.10

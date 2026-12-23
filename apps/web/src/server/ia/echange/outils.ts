@@ -154,7 +154,7 @@ export type ConversationLigne = {
   nonLus: number;
   /** Les sujets en cours dans ce fil. */
   sujets: string[];
-  /** Sa boîte, en court : « WhatsApp », « rh@ ». */
+  /** Sa boîte : « WhatsApp », « rh@exemple.fr ». */
   boite?: string;
   /** Avec une personne, un groupe de messagerie, ou un fil d'e-mails à plusieurs. */
   genre?: "personne" | "groupe" | "fil";
