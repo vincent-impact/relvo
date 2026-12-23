@@ -65,7 +65,6 @@ export const MOTS_DU_RELAIS = {
   },
   presentation: {
     texte: "Je la lirai moi-même, sans intermédiaire.",
-    action: MOTS_DE_LA_BOITE.presentation.action,
   },
   adresse: { titre: "Vérifiez l’adresse." },
   reliee: {

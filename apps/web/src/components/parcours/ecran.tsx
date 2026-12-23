@@ -1,18 +1,38 @@
-import { ChevronLeft, X } from "lucide-react";
+"use client";
+
+import { ArrowRight, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { IconeDeParcours, SigneDeParcours } from "@/components/parcours/icones";
 import { BOUTON_D_ENTETE } from "@/components/subject/fiche-entete";
 import {
   barreDAvancement,
   enTeteDuParcours,
+  glisseDeCote,
+  MOTS_DU_PARCOURS,
   type Parcours,
+  type SensDeParcours,
+  sensDuGlisse,
+  sensDuToucher,
 } from "@/lib/parcours";
 import { cn } from "@/lib/utils";
 
 // L'ÉCRAN D'UN PARCOURS (M46.1, planches `B-*`) — le cadre de tous : plein
-// écran, sans dock. En tête, la croix qui quitte (ou la flèche qui recule) et
-// la barre d'avancement, puis le nom du parcours ; au milieu UNE idée ; en bas
-// UNE action, et au plus un second geste qui n'engage rien.
+// écran, sans dock. En tête, la barre d'avancement et le nom du parcours ; au
+// milieu UNE idée.
+//
+// ON Y NAVIGUE AU DOIGT. Glisser vers la gauche tire l'écran suivant, vers la
+// droite ramène celui d'avant ; toucher la moitié droite avance, la gauche
+// recule. En bas, une ligne le rappelle — elle se touche aussi. Les flèches du
+// clavier font de même.
+//
+// UN BOUTON N'EXISTE QUE POUR CE QUI FAIT QUELQUE CHOSE : partir chez Google,
+// créer l'activité, enregistrer un choix, finir. Aucun bouton ne sert à passer
+// à l'écran suivant. Un écran qui attend son bouton ne se glisse pas vers
+// l'avant (`onSuivant` absent).
+//
+// LA CROIX quitte, et rien d'autre — elle n'apparaît que pour un parcours déjà
+// joué (`onQuitter` absent sinon) : à son premier affichage, il se parcourt.
 //
 // Deux dispositions, selon ce que l'écran porte :
 //
@@ -34,10 +54,155 @@ export type GesteDeParcours = {
   icone?: React.ReactNode;
 };
 
+/** Où l'on écrit : le doigt y déplace le curseur, il ne tourne pas la page. */
+const SAISIE = "input, textarea, select, [contenteditable='true']";
+/** Ce qui répond déjà au toucher : il ne tourne pas la page. */
+const REPOND =
+  "a, button, label, summary, [role='button'], [role='switch'], [role='radio'], [role='checkbox'], [role='tab'], [data-sans-toucher]";
+/** Sous le doigt, la page suit — retenue quand il n'y a rien de ce côté. */
+const SUIT = 0.35;
+const RETIENT = 0.1;
+
+type Gestes = { suivant?: () => void; precedent?: () => void };
+
+/**
+ * LA NAVIGATION AU DOIGT, posée sur le cadre : le glissé partout, le toucher
+ * sur le corps de l'écran — et seulement s'il ne porte rien à régler : sur un
+ * écran de réglages, un toucher à côté d'un champ ne tourne pas la page.
+ */
+function useNavigationAuDoigt(
+  racine: React.RefObject<HTMLElement | null>,
+  corps: React.RefObject<HTMLElement | null>,
+  gestes: Gestes,
+) {
+  const derniers = useRef(gestes);
+  useEffect(() => {
+    derniers.current = gestes;
+  });
+
+  useEffect(() => {
+    const el = racine.current;
+    if (!el) return;
+    let doigt: {
+      id: number;
+      x: number;
+      y: number;
+      t: number;
+      deCote: boolean | null;
+    } | null = null;
+    // Un glissé vient de finir : le clic qui le suit n'en est pas un.
+    let glisse = false;
+
+    const aller = (sens: SensDeParcours) => {
+      const geste = derniers.current[sens];
+      if (!geste) return false;
+      // L'écran qui arrive entre du côté d'où on le tire (`globals.css`).
+      document.documentElement.dataset.parcoursSens = sens;
+      geste();
+      return true;
+    };
+
+    const poser = (dx: number, lache: boolean) => {
+      const c = corps.current;
+      if (!c) return;
+      c.style.transition = lache
+        ? "transform var(--dur-moyen) var(--courbe-sortie)"
+        : "none";
+      c.style.transform = dx === 0 ? "" : `translateX(${dx}px)`;
+    };
+
+    const debut = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const cible = e.target instanceof Element ? e.target : null;
+      if (cible?.closest(`${SAISIE}, [data-sans-glisser]`)) return;
+      doigt = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        t: e.timeStamp,
+        deCote: null,
+      };
+    };
+
+    const bouge = (e: PointerEvent) => {
+      if (!doigt || e.pointerId !== doigt.id) return;
+      const dx = e.clientX - doigt.x;
+      if (doigt.deCote === null) {
+        doigt.deCote = glisseDeCote(dx, e.clientY - doigt.y);
+        if (doigt.deCote) el.setPointerCapture?.(doigt.id);
+      }
+      if (!doigt.deCote) return;
+      const libre =
+        dx < 0 ? derniers.current.suivant : derniers.current.precedent;
+      poser(dx * (libre ? SUIT : RETIENT), false);
+    };
+
+    const fin = (e: PointerEvent) => {
+      if (!doigt || e.pointerId !== doigt.id) return;
+      const { deCote, x, t } = doigt;
+      doigt = null;
+      if (!deCote) return;
+      glisse = true;
+      window.setTimeout(() => (glisse = false), 400);
+      const sens =
+        e.type === "pointerup"
+          ? sensDuGlisse(e.clientX - x, e.timeStamp - t)
+          : null;
+      // Parti : l'écran d'après arrive à sa place. Resté : il revient.
+      if (sens && aller(sens)) poser(0, false);
+      else poser(0, true);
+    };
+
+    const clic = (e: MouseEvent) => {
+      if (glisse) {
+        glisse = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const c = corps.current;
+      const cible = e.target instanceof Element ? e.target : null;
+      if (!c || !cible || !c.contains(cible)) return;
+      if (cible.closest(`${REPOND}, ${SAISIE}`)) return;
+      // Un écran qui porte de quoi régler ne se tourne qu'en glissant.
+      if (c.querySelector(`${SAISIE}, button, [role='switch']`)) return;
+      if (window.getSelection()?.toString()) return;
+      const cadre = c.getBoundingClientRect();
+      aller(sensDuToucher(e.clientX, cadre.left, cadre.width));
+    };
+
+    const touche = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (e.target instanceof Element && e.target.closest(SAISIE)) return;
+      if (aller(e.key === "ArrowRight" ? "suivant" : "precedent")) {
+        e.preventDefault();
+      }
+    };
+
+    el.addEventListener("pointerdown", debut);
+    el.addEventListener("pointermove", bouge);
+    el.addEventListener("pointerup", fin);
+    el.addEventListener("pointercancel", fin);
+    el.addEventListener("click", clic, true);
+    window.addEventListener("keydown", touche);
+    return () => {
+      el.removeEventListener("pointerdown", debut);
+      el.removeEventListener("pointermove", bouge);
+      el.removeEventListener("pointerup", fin);
+      el.removeEventListener("pointercancel", fin);
+      el.removeEventListener("click", clic, true);
+      window.removeEventListener("keydown", touche);
+    };
+  }, [racine, corps]);
+}
+
 export function EcranDeParcours({
   parcours,
   courant,
+  cle,
   onRetour,
+  onSuivant,
   onQuitter,
   dessin,
   titre,
@@ -51,9 +216,20 @@ export function EcranDeParcours({
   parcours: Pick<Parcours, "nom" | "ecrans">;
   /** L'écran qu'on regarde, compté de zéro. */
   courant: number;
-  /** L'écran d'avant ; absent sur le premier, où la croix quitte. */
+  /**
+   * Un écran À CÔTÉ de celui que la barre compte — un échec, une boîte qu'on
+   * vérifie : il entre comme un écran à part.
+   */
+  cle?: string;
+  /** L'écran d'avant ; absent sur le premier, et là où l'on ne recule plus. */
   onRetour?: () => void;
-  onQuitter: () => void;
+  /**
+   * L'écran d'après ; absent sur le dernier, et sur un écran qui attend son
+   * bouton — partir, créer, enregistrer.
+   */
+  onSuivant?: () => void;
+  /** La croix ; absente tant que le parcours n'a jamais été joué. */
+  onQuitter?: () => void;
   /** Le dessin de l'écran : il prend la place, le titre passe dessous. */
   dessin?: React.ReactNode;
   titre: string;
@@ -62,39 +238,47 @@ export function EcranDeParcours({
   children?: React.ReactNode;
   /** Le parcours suivant, au-dessus de l'action du dernier écran. */
   suite?: React.ReactNode;
-  action: GesteDeParcours;
+  /** Ce que l'écran FAIT ; jamais « passer à l'écran suivant ». */
+  action?: GesteDeParcours;
   /** Ce qui n'engage rien : « Plus tard », « Aucun dossier pour l'instant ». */
   second?: GesteDeParcours;
   /** Le second geste est un vrai choix : un bouton cerné, pas un lien. */
   cerne?: boolean;
 }) {
   const barre = barreDAvancement(parcours.ecrans, courant);
+  const racine = useRef<HTMLDivElement>(null);
+  const corps = useRef<HTMLElement>(null);
+  useNavigationAuDoigt(racine, corps, {
+    suivant: onSuivant,
+    precedent: onRetour,
+  });
+  // La clé rejoue l'entrée à chaque écran : on avance, l'idée arrive.
+  const ecran = cle ?? String(courant);
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col text-encre">
+    <div
+      ref={racine}
+      // Le doigt qui va de côté est à nous ; de haut en bas, la page défile.
+      className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-x-clip text-encre"
+    >
       <header
         className="flex flex-none items-center gap-2 px-4"
         style={{
           paddingTop: "calc(max(env(safe-area-inset-top), 0px) + 14px)",
         }}
       >
-        {onRetour ? (
+        {onQuitter ? (
           <button
             type="button"
-            aria-label="Écran précédent"
-            onClick={onRetour}
-            className={BOUTON_D_ENTETE}
-          >
-            <ChevronLeft className="size-[22px]" strokeWidth={2.4} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            aria-label="Quitter le parcours"
+            aria-label={MOTS_DU_PARCOURS.quitter}
             onClick={onQuitter}
             className={BOUTON_D_ENTETE}
           >
             <X className="size-[22px]" strokeWidth={2.2} />
           </button>
+        ) : (
+          // Jamais joué : il se parcourt, rien ne le quitte. La barre garde sa place.
+          <span aria-hidden className="size-11 flex-none" />
         )}
         <span
           role="img"
@@ -113,6 +297,12 @@ export function EcranDeParcours({
         </span>
         {/* La barre reste centrée : la place d'un bouton, à droite. */}
         <span aria-hidden className="size-11 flex-none" />
+        {/* Sans doigt ni clavier fléché : l'écran d'avant reste atteignable. */}
+        {onRetour ? (
+          <button type="button" onClick={onRetour} className="sr-only">
+            {MOTS_DU_PARCOURS.precedent}
+          </button>
+        ) : null}
       </header>
 
       <p className="flex flex-none items-center gap-1.5 px-5 pt-3 text-[13px] leading-[18px] font-extrabold text-relvo-texte">
@@ -120,11 +310,11 @@ export function EcranDeParcours({
         {enTeteDuParcours(parcours)}
       </p>
 
-      {/* La clé rejoue l'entrée à chaque écran : on avance, l'idée arrive. */}
       {dessin ? (
         <main
-          key={courant}
-          className="entre-ecran flex min-h-0 flex-1 flex-col px-6"
+          ref={corps}
+          key={ecran}
+          className="entre-parcours flex min-h-0 flex-1 flex-col px-6"
         >
           <div className="grid min-h-0 flex-1 place-items-center py-2">
             {dessin}
@@ -139,8 +329,11 @@ export function EcranDeParcours({
         </main>
       ) : (
         <main
-          key={courant}
-          className="entre-ecran flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-2.5 pb-2"
+          ref={corps}
+          key={ecran}
+          // Il défile : le doigt de côté doit y rester à nous aussi — ce que le
+          // cadre en dit ne passe pas à l'intérieur d'une zone qui défile.
+          className="entre-parcours flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto px-4 pt-2.5 pb-2"
         >
           <div className="flex-none px-1">
             <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.02em] break-words">
@@ -163,15 +356,35 @@ export function EcranDeParcours({
         }}
       >
         {suite ? <div className="pb-1.5">{suite}</div> : null}
-        <Button
-          type="button"
-          onClick={action.onClick}
-          disabled={action.eteint || action.enCours}
-        >
-          {action.icone}
-          {/* Une adresse entière peut s'y lire (« Vérifier … ») : elle se coupe, le bouton tient. */}
-          <span className="min-w-0 truncate">{action.mot}</span>
-        </Button>
+        {action ? (
+          <Button
+            type="button"
+            onClick={action.onClick}
+            disabled={action.eteint || action.enCours}
+          >
+            {action.icone}
+            {/* Une adresse entière peut s'y lire (« Vérifier … ») : elle se coupe, le bouton tient. */}
+            <span className="min-w-0 truncate">{action.mot}</span>
+          </Button>
+        ) : onSuivant ? (
+          // Le rappel du geste — pas un bouton : une ligne, qui se touche aussi.
+          <button
+            type="button"
+            data-slot="rappel-du-geste"
+            onClick={() => {
+              document.documentElement.dataset.parcoursSens = "suivant";
+              onSuivant();
+            }}
+            className="mx-auto flex h-11 flex-none items-center gap-1 px-3 text-[14px] leading-5 font-bold text-secondaire"
+          >
+            {MOTS_DU_PARCOURS.glisser}
+            <ArrowRight
+              aria-hidden
+              className="rappel-du-geste size-[18px] text-relvo"
+              strokeWidth={2.4}
+            />
+          </button>
+        ) : null}
         {second ? (
           <Button
             type="button"

@@ -3112,6 +3112,32 @@ l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se c
 remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
 pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
 
+### Un parcours se navigue au doigt, et se parcourt la première fois
+
+**`tranché`** par le dirigeant · Le 2026-12-23, à l'essai en production (« Par réflexe, les
+utilisateurs swipent […]. La croix en haut à gauche permet simplement de sortir du parcours.
+[…] les parcours sont obligatoires à leur premier affichage, donc la croix n'apparaît que
+lorsque le parcours a déjà été parcouru. […] Les CTA qui font avancer les slides n'ont plus de
+raison d'être. »). Quatre choses, sur lesquelles les planches `B-*` ne font plus foi :
+
+- **on avance et on recule au doigt** — en glissant, ou d'un toucher sur le côté ; il n'y a plus
+  de flèche en tête ;
+- **aucun bouton ne passe à l'écran suivant** : il ne reste que ceux qui font quelque chose —
+  partir chez Google ou chez l'agrégateur, installer, créer l'activité, enregistrer ce qu'une
+  boîte sert, finir ;
+- **la croix n'apparaît que pour un parcours déjà joué** ; le « Plus tard » du premier écran de
+  « Découvrir Relvo » et de « Ce qui change » disparaît ;
+- **un parcours rejoué repart de son premier écran**, « Installer Relvo » compris dans
+  l'application installée.
+
+Trois choix faits en l'écrivant, que le dirigeant n'a pas dictés et peut reprendre. **Le sens du
+glissé** : le doigt vers la gauche tire l'écran suivant — le geste d'un carrousel ; le message
+disait l'inverse, lu comme un lapsus. **« Plus tard » reste là où le parcours demande de sortir
+de Relvo** (Google, le code de WhatsApp, l'installation), tant que la croix n'est pas là : on
+ne peut pas obliger quelqu'un à relier une boîte qu'il n'a pas sous la main. **Une ligne
+rappelle le geste** en bas de l'écran, « Glissez pour continuer » : sans elle, rien ne dit
+comment avancer à qui n'a pas le réflexe.
+
 ### La feuille « Filtrer » des sujets ne montre que ce qui sert
 
 **`tranché`** par le dirigeant · Le 2026-12-23, à l'essai en production (« Le filtrage des

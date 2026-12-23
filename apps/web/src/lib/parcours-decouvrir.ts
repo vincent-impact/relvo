@@ -56,5 +56,6 @@ export const ECRANS_DE_DECOUVRIR: readonly EcranDeDecouvrir[] = [
 
 export const MOTS_DE_DECOUVRIR = {
   continuer: "Continuer",
+  terminer: "Terminer",
   plusTard: "Plus tard",
 } as const;

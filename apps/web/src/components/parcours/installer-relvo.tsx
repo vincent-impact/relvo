@@ -31,9 +31,10 @@ import {
 
 // « INSTALLER RELVO » (M46.8, planches `B-Installer-*`). Sur iPhone, trois
 // gestes dans Safari, montrés un par un ; ailleurs, le téléphone installe d'un
-// geste. Le dernier écran demande les notifications — et sur iPhone il ne se
-// joue que dans l'application installée : tant qu'on est dans Safari, il dit
-// d'ouvrir Relvo depuis son icône, et le parcours reste à finir.
+// geste. Les gestes se parcourent au doigt ; le seul bouton est celui qui
+// installe. Le dernier écran demande les notifications — et sur iPhone il ne
+// se joue que dans l'application installée : tant qu'on est dans Safari, il
+// dit d'ouvrir Relvo depuis son icône, et le parcours reste à finir.
 
 const jamais = () => false;
 
@@ -66,9 +67,9 @@ export function InstallerRelvo({
   const offre = useSyncExternalStore(sAbonnerALOffre, offreDInstaller, jamais);
   const [enCours, demander] = useTransition();
 
-  const ecran = ecranDInstaller({ etape: p.ecran, plateforme, installee });
+  const ecran = ecranDInstaller({ etape: p.ecran, plateforme });
   const ecrans = ecransDe(plateforme);
-  const avant = installee ? null : ecranDAvant(ecran, plateforme);
+  const avant = ecranDAvant(ecran, plateforme);
   const aller = (vers: EcranDInstaller) =>
     p.aller(rangDeLEcranDInstaller(vers));
 
@@ -77,7 +78,7 @@ export function InstallerRelvo({
     parcours: { nom: parcours.nom, ecrans: ecrans.length },
     courant: ecrans.indexOf(ecran),
     onRetour: avant ? () => aller(avant) : undefined,
-    onQuitter: p.quitter,
+    onQuitter: p.croix,
   };
 
   function installerIci() {
@@ -101,24 +102,30 @@ export function InstallerRelvo({
                 ? MOTS.presentation.autre
                 : MOTS.presentation.sansInvite
           }
-          action={
+          // Sur iPhone, les gestes se montrent ensuite ; sans offre du
+          // navigateur, c'est son menu qui installe : on glisse. Avec elle, un
+          // bouton installe — et ne s'impose pas : sans croix, « Plus tard ».
+          onSuivant={
             plateforme === "iphone"
-              ? {
-                  mot: MOTS.presentation.voir,
-                  onClick: () => aller("partager"),
-                }
+              ? () => aller("partager")
               : offre
-                ? {
-                    mot: MOTS.presentation.installer,
-                    enCours,
-                    onClick: installerIci,
-                  }
-                : {
-                    mot: MOTS.presentation.fait,
-                    onClick: () => aller("installe"),
-                  }
+                ? undefined
+                : () => aller("installe")
           }
-          second={{ mot: MOTS.presentation.plusTard, onClick: p.quitter }}
+          action={
+            plateforme !== "iphone" && offre
+              ? {
+                  mot: MOTS.presentation.installer,
+                  enCours,
+                  onClick: installerIci,
+                }
+              : undefined
+          }
+          second={
+            plateforme !== "iphone" && offre && !p.croix
+              ? { mot: MOTS.presentation.plusTard, onClick: p.quitter }
+              : undefined
+          }
         />
       );
 
@@ -129,10 +136,7 @@ export function InstallerRelvo({
           dessin={<BarreDeSafari />}
           titre={MOTS.partager.titre}
           texte={MOTS.partager.texte}
-          action={{
-            mot: MOTS.partager.action,
-            onClick: () => aller("ecran-d-accueil"),
-          }}
+          onSuivant={() => aller("ecran-d-accueil")}
         />
       );
 
@@ -143,10 +147,7 @@ export function InstallerRelvo({
           dessin={<FeuilleDePartage />}
           titre={MOTS.ecranDAccueil.titre}
           texte={MOTS.ecranDAccueil.texte}
-          action={{
-            mot: MOTS.ecranDAccueil.action,
-            onClick: () => aller("installe"),
-          }}
+          onSuivant={() => aller("installe")}
         />
       );
 
@@ -167,9 +168,8 @@ export function InstallerRelvo({
       return (
         <EcranDeParcours
           {...commun}
-          // Installé : on ne revient pas aux gestes, la croix termine.
-          onRetour={undefined}
-          onQuitter={() => p.terminer()}
+          // Le dernier écran : la croix termine.
+          onQuitter={p.croixQuiTermine}
           titre={MOTS.installe.titre}
           action={{
             mot: MOTS.installe.action,

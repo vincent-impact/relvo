@@ -1099,3 +1099,18 @@ se voit que sur le téléphone.
 compris (`ui/sonner.tsx`, tenu par `composants-communs.test.ts`). Le décalage de Sonner se
 donne **côté par côté** : une seule valeur s'applique aussi à gauche et à droite. Un élément
 fixe se vérifie dans l'application installée, pas dans un onglet.
+
+### #93 — `touch-action` sur un parent : le glissé ne passe pas dans une zone qui défile
+
+**Symptôme** : dans un parcours, glisser de côté tourne la page sur les écrans dessinés et ne
+fait rien sur les écrans à réglages. Aucune erreur : le geste commence, puis s'éteint.
+
+**Cause** : `touch-action: pan-y` posé sur le cadre dit au navigateur « le doigt de côté est à
+moi ». Mais ce que dit un parent **ne traverse pas une zone qui défile** : à l'intérieur d'un
+`overflow-y-auto`, le navigateur ne regarde que de l'élément touché jusqu'à cette zone. Le
+corps des écrans à réglages défile ; le doigt de côté y redevenait celui du navigateur, qui
+annule le geste (`pointercancel`) pour un défilement horizontal qui n'existe pas.
+
+**Règle** : **`touch-action` se pose sur chaque zone qui défile, pas seulement sur le cadre**
+(`parcours/ecran.tsx`, tenu par `parcours.test.ts`). Un geste se vérifie sur un écran qui
+défile et sur un qui ne défile pas.

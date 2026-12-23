@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { estInstallee } from "@/lib/installation";
-import { adresseDuParcours, INSTALLER } from "@/lib/parcours";
+import { adresseDeReprise, INSTALLER } from "@/lib/parcours";
 import { rouvrirLInstallationAction } from "@/server/actions/parcours";
 
 // L'APPLICATION INSTALLÉE SE FAIT CONNAÎTRE (M46.8). Ouverte depuis son icône,
@@ -27,7 +27,8 @@ export function RepriseInstallee() {
     void rouvrirLInstallationAction().then((r) => {
       if (!vivant || !r.ok) return;
       if (r.data.rouvrir) {
-        window.location.assign(adresseDuParcours(INSTALLER.cle));
+        // Une REPRISE : le parcours s'ouvre sur sa fin, pas sur son début.
+        window.location.assign(adresseDeReprise(INSTALLER.cle));
         // Ce que les listes disaient du parcours ne vaut plus : elles le relisent.
       } else if (r.data.constate) router.refresh();
     });

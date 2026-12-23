@@ -105,34 +105,36 @@ export function CreerUneActivite({
     parcours,
     courant: p.ecran,
     onRetour: p.precedent,
-    onQuitter: p.quitter,
+    onQuitter: p.croix,
   };
 
   switch (p.ecran) {
-    case rangDeLEcran("nom"):
+    case rangDeLEcran("nom"): {
+      // On n'avance qu'avec un nom qui tient : d'ici là, l'écran ne se glisse pas.
+      const versLaCouleur = nomPret(b.nom, nomsPris)
+        ? () =>
+            p.suivant({
+              ...b,
+              nom: b.nom.trim(),
+              couleur: b.couleur ?? couleurProposee,
+            })
+        : undefined;
       return (
         <EcranDeParcours
           {...commun}
           titre={titreDuNom(nomsPris.length > 0)}
           texte={MOTS.nom.texte}
-          action={{
-            mot: MOTS.continuer,
-            eteint: !nomPret(b.nom, nomsPris),
-            onClick: () =>
-              p.suivant({
-                ...b,
-                nom: b.nom.trim(),
-                couleur: b.couleur ?? couleurProposee,
-              }),
-          }}
+          onSuivant={versLaCouleur}
         >
           <EcranDuNom
             nom={b.nom}
             refus={nomPris(b.nom, nomsPris) ? MOTS.nom.pris : null}
             onNom={(nom) => changer({ nom })}
+            onValider={versLaCouleur}
           />
         </EcranDeParcours>
       );
+    }
 
     case rangDeLEcran("couleur"):
       return (
@@ -140,11 +142,9 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.couleur.titre}
           texte={MOTS.couleur.texte}
-          action={{
-            mot: MOTS.continuer,
-            eteint: !b.couleur,
-            onClick: () => p.suivant(b),
-          }}
+          onSuivant={() =>
+            p.suivant({ ...b, couleur: b.couleur ?? couleurProposee })
+          }
         >
           <EcranDeLaCouleur
             couleur={b.couleur ?? couleurProposee}
@@ -160,11 +160,12 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.metier.titre}
           texte={MOTS.metier.texte}
-          action={{
-            mot: MOTS.continuer,
-            eteint: !metierPret(b) || b.metier === SANS_METIER,
-            onClick: () => p.suivant(b),
-          }}
+          // Un métier choisi, on avance ; sans métier, c'est le lien du bas.
+          onSuivant={
+            metierPret(b) && b.metier !== SANS_METIER
+              ? () => p.suivant(b)
+              : undefined
+          }
           second={{
             mot: MOTS.metier.sans,
             onClick: () => p.suivant({ ...b, metier: SANS_METIER }),
@@ -202,21 +203,15 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.messagerie.titre}
           texte={MOTS.messagerie.texte}
-          action={{
-            mot: MOTS.continuer,
-            onClick: () => {
-              const adresses = noter();
-              if (!adresses) return;
-              if (
-                b.numero.trim() &&
-                !relie.whatsapp &&
-                !numeroEcrit(b.numero)
-              ) {
-                toast.error(MOTS.messagerie.pasUnNumero);
-                return;
-              }
-              versLesDossiers({ adresses });
-            },
+          // Avancer note ce qui est écrit — ou dit ce qui ne se tient pas.
+          onSuivant={() => {
+            const adresses = noter();
+            if (!adresses) return;
+            if (b.numero.trim() && !relie.whatsapp && !numeroEcrit(b.numero)) {
+              toast.error(MOTS.messagerie.pasUnNumero);
+              return;
+            }
+            versLesDossiers({ adresses });
           }}
           second={{
             mot: MOTS.messagerie.plusTard,
@@ -272,8 +267,9 @@ export function CreerUneActivite({
               ? MOTS.dossiers.texte
               : MOTS.dossiers.texteSans
           }
+          // Ici le parcours FAIT : l'activité se crée, d'un bouton — pas d'un glissé.
           action={{
-            mot: MOTS.continuer,
+            mot: MOTS.dossiers.creer,
             enCours: enCreation,
             onClick: () => fonder(true),
           }}
@@ -316,7 +312,7 @@ export function CreerUneActivite({
         <EcranDeParcours
           parcours={parcours}
           courant={rangDeLEcran("prete")}
-          onQuitter={() => fin()}
+          onQuitter={p.croixQuiTermine}
           titre={titreDeLaFin(creee?.nom ?? b.nom)}
           suite={
             suite ? (

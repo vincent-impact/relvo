@@ -198,12 +198,16 @@ describe("le détour par l'agrégateur", () => {
     const parcours = lire("src/components/parcours/relier-whatsapp.tsx");
     // Déjà relié, le second écran ne repart pas chez l'agrégateur.
     expect(parcours).toMatch(
-      /relie\s+\? \{ mot: MOTS\.code\.dejaRelie, onClick: \(\) => p\.suivant\(\) \}/,
+      /onSuivant=\{relie \? \(\) => p\.suivant\(\) : undefined\}/,
+    );
+    // Partir ne s'impose pas : sans croix, le départ se remet à plus tard.
+    expect(parcours).toMatch(
+      /relie \|\| p\.croix\s+\? undefined\s+: \{ mot: MOTS_DU_PARCOURS\.plusTard, onClick: p\.quitter \}/,
     );
     // La confirmation de l'agrégateur arrive après la page : l'écran l'attend.
     expect(parcours).toMatch(
       /\{relie \? null : <PollRefresh intervalMs=\{5_000\} \/>\}/,
     );
-    expect(parcours).toMatch(/onQuitter=\{\(\) => p\.terminer\(\)\}/);
+    expect(parcours).toMatch(/onQuitter=\{p\.croixQuiTermine\}/);
   });
 });

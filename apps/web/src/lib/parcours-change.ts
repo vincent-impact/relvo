@@ -30,13 +30,10 @@ export const rangDeLEcranDeChange = (ecran: EcranDeChange) =>
   ECRANS_DE_CE_QUI_CHANGE.indexOf(ecran);
 
 export const MOTS_DE_CE_QUI_CHANGE = {
-  continuer: "Continuer",
   change: {
     titre: "Relvo a changé.",
     texte:
       "Un design plus simple, plus épuré : vos tâches d’abord, et moins d’écrans. Rien n’a été perdu.",
-    action: "Voir ce qui change",
-    plusTard: "Plus tard",
   },
   principe: {
     titre: "Le principe reste le même.",
@@ -62,6 +59,7 @@ export const MOTS_DE_CE_QUI_CHANGE = {
     corriger: "Corriger dans Activités",
   },
   boite: {
+    valider: "Valider",
     note: "Décochez une activité si cette boîte ne la sert pas. Une boîte qui n’en sert qu’une y range tout, sans rien demander.",
   },
   bilan: {

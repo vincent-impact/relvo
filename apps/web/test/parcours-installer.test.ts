@@ -22,6 +22,7 @@ import {
 import {
   aFinirDansLApplication,
   ecranDAvant,
+  departDInstaller,
   ecranDInstaller,
   ECRANS_D_INSTALLER,
   ecransDe,
@@ -108,19 +109,30 @@ describe("les écrans de chaque appareil", () => {
     expect(ecransDe("autre")).toEqual(["presentation", "installe"]);
   });
 
-  it("dans l'application installée, il n'y a plus rien à installer : le dernier écran", () => {
-    for (const plateforme of ["iphone", "autre"] as const) {
-      for (const etape of [0, 1, 2, 3]) {
-        expect(ecranDInstaller({ etape, plateforme, installee: true })).toBe(
-          "installe",
-        );
-      }
+  it("rejoué, il repart de son premier écran — aussi dans l'application installée ; elle ne va droit à la fin que pour le finir", () => {
+    const fin = rangDeLEcranDInstaller("installe");
+    // L'application installée rouvre le parcours pour le finir : son dernier écran.
+    for (const etape of [0, 1, 2, 3]) {
+      expect(departDInstaller(etape, true)).toBe(fin);
     }
+    // Ouvert par quelqu'un : là où la page le dit — le début, quand on le rejoue.
+    expect(departDInstaller(0, false)).toBe(0);
+    expect(departDInstaller(2, false)).toBe(2);
+    // L'écran ne se décide plus d'après l'application installée.
+    const ecran = lire("src/components/parcours/installer-relvo.tsx");
+    expect(ecran).toContain("ecranDInstaller({ etape: p.ecran, plateforme })");
+    const ecrans = lire("src/app/(shell)/parcours/[cle]/ecrans.tsx");
+    expect(ecrans).toMatch(
+      /depart=\{departDInstaller\(depart, dit\(query\[REPRISE\]\) != null\)\}/,
+    );
+    expect(lire("src/components/parcours/reprise-installee.tsx")).toContain(
+      "adresseDeReprise(INSTALLER.cle)",
+    );
   });
 
   it("dans le navigateur, on reprend où le compte s'est arrêté — sur un écran que l'appareil montre", () => {
     const sur = (plateforme: "iphone" | "autre", etape: number) =>
-      ecranDInstaller({ etape, plateforme, installee: false });
+      ecranDInstaller({ etape, plateforme });
     expect(sur("iphone", 0)).toBe("presentation");
     expect(sur("iphone", rangDeLEcranDInstaller("partager"))).toBe("partager");
     expect(sur("iphone", rangDeLEcranDInstaller("installe"))).toBe("installe");

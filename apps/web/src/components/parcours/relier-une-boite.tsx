@@ -15,7 +15,11 @@ import { type CarteVivanteData, phraseLecture } from "@/lib/carte-vivante";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import type { TaskItemData } from "@/components/subject/task-item";
 import { useParcours } from "@/hooks/use-parcours";
-import { adresseDuParcours, type Parcours } from "@/lib/parcours";
+import {
+  adresseDuParcours,
+  MOTS_DU_PARCOURS,
+  type Parcours,
+} from "@/lib/parcours";
 import {
   type BrouillonDeBoite,
   type EchecDeLaBoite,
@@ -90,8 +94,13 @@ export function RelierUneBoite({
     parcours,
     courant: p.ecran,
     onRetour: p.precedent,
-    onQuitter: p.quitter,
+    onQuitter: p.croix,
   };
+  // Partir chez Google ne s'impose pas : tant que la croix n'est pas là, le
+  // départ se remet à plus tard.
+  const plusTard = p.croix
+    ? undefined
+    : { mot: MOTS_DU_PARCOURS.plusTard, onClick: p.quitter };
 
   /** Chez Google. La page s'en va : le bouton attend jusque-là. */
   function chezGoogle() {
@@ -115,6 +124,7 @@ export function RelierUneBoite({
     return (
       <EcranDeParcours
         {...commun}
+        cle="echec"
         courant={rangDeLEcranDeBoite("cases")}
         onRetour={() => revoir(rangDeLEcranDeBoite("continuer"))}
         titre={echec.titre}
@@ -137,6 +147,7 @@ export function RelierUneBoite({
     return (
       <EcranDeParcours
         {...commun}
+        cle="ailleurs"
         onRetour={() => setAilleurs(false)}
         titre={MOTS.ailleurs.titre}
         texte={MOTS.ailleurs.texte}
@@ -179,10 +190,7 @@ export function RelierUneBoite({
           {...commun}
           titre={MOTS.presentation.titre}
           texte={MOTS.presentation.texte}
-          action={{
-            mot: MOTS.presentation.action,
-            onClick: () => p.suivant(),
-          }}
+          onSuivant={() => p.suivant()}
           second={{
             mot: MOTS.ailleurs.lien,
             onClick: () => setAilleurs(true),
@@ -199,7 +207,7 @@ export function RelierUneBoite({
         <EcranDeCapture
           {...commun}
           ecran={ecran}
-          action={{ mot: "Continuer", onClick: () => p.suivant() }}
+          onSuivant={() => p.suivant()}
         />
       );
 
@@ -209,6 +217,7 @@ export function RelierUneBoite({
           {...commun}
           ecran="cases"
           action={{ mot: MOTS.partir, enCours: enRoute, onClick: chezGoogle }}
+          second={plusTard}
         />
       );
 
@@ -226,12 +235,13 @@ export function RelierUneBoite({
       return (
         <EcranDeParcours
           {...commun}
-          // Reliée : on ne retourne pas chez Google, la croix quitte.
+          // Reliée : on ne retourne pas chez Google.
           onRetour={undefined}
           titre={titreDeLaBoiteReliee(boite.nom)}
           texte={MOTS.activites.texte}
+          // Ce qu'elle sert s'enregistre : un bouton, pas un glissé.
           action={{
-            mot: "Continuer",
+            mot: MOTS.activites.valider,
             // Une boîte qui ne sert rien ne range rien d'elle-même.
             eteint: cochees.size === 0,
             enCours: enRoute,
@@ -264,7 +274,7 @@ export function RelierUneBoite({
           {...commun}
           // La boîte lit : il n'y a plus rien à reprendre, la croix termine.
           onRetour={undefined}
-          onQuitter={() => p.terminer()}
+          onQuitter={p.croixQuiTermine}
           titre={titreDeLaLecture(boite.nom, tourne)}
           texte={
             tourne

@@ -62,7 +62,6 @@ export const MOTS_DE_LA_BOITE = {
       "Je lis les deux dernières semaines.",
       "Rien ne part sans votre accord.",
     ],
-    action: "Voir ce que Google va demander",
   },
   /**
    * LA BOÎTE N'EST PAS CHEZ GOOGLE : Relvo ne la lit pas, et le dit avant
@@ -89,6 +88,7 @@ export const MOTS_DE_LA_BOITE = {
   },
   activites: {
     texte: "Quelles activités sert-elle ? Le plus souvent une seule.",
+    valider: "Valider",
     note: "Avec une seule activité, tout ce qui arrive s’y range. Avec plusieurs, je range chaque message d’après ce qu’il concerne.",
   },
   lecture: {

@@ -11,6 +11,10 @@ import { adresseDuParcours, INSTALLER } from "@/lib/parcours";
 //   l'on en est, et l'application rouvre le parcours à son dernier écran.
 // • AILLEURS, un écran : le téléphone installe d'un geste, puis le dernier.
 //
+// REJOUÉ, il repart de son premier écran comme tous les autres — aussi dans
+// l'application installée : seule la REPRISE, quand l'application rouvre le
+// parcours pour le finir, s'ouvre sur le dernier (`departDInstaller`).
+//
 // Les notifications se demandent ici, à la fin, et nulle part ailleurs ; elles
 // se règlent ensuite dans Assistant.
 
@@ -42,18 +46,25 @@ export function ecransDe(plateforme: Plateforme): readonly EcranDInstaller[] {
 }
 
 /**
- * L'ÉCRAN OÙ L'ON EST. Dans l'application installée, le dernier : il n'y a
- * plus rien à installer. Sinon là où le compte s'est arrêté — ramené à un
- * écran que cet appareil montre.
+ * L'ÉCRAN OÙ L'ON EST : le rang que le parcours tient, ramené à un écran que
+ * cet appareil montre.
  */
 export function ecranDInstaller(e: {
   etape: number;
   plateforme: Plateforme;
-  installee: boolean;
 }): EcranDInstaller {
-  if (e.installee) return "installe";
   const voulu = ECRANS_D_INSTALLER[e.etape] ?? "presentation";
   return ecransDe(e.plateforme).includes(voulu) ? voulu : "presentation";
+}
+
+/**
+ * LE RANG OÙ LE PARCOURS S'OUVRE. L'application installée qui le rouvre pour
+ * le finir (`reprise`) va droit au dernier écran : il n'y a plus rien à
+ * installer, il reste à dire oui aux notifications. Sinon là où la page le
+ * dit — le premier écran, quand on le rejoue.
+ */
+export function departDInstaller(depart: number, reprise: boolean): number {
+  return reprise ? rangDeLEcranDInstaller("installe") : depart;
 }
 
 /** L'écran d'avant sur cet appareil, ou null sur le premier. */
@@ -152,20 +163,16 @@ export const MOTS_D_INSTALLER = {
     /** Le navigateur n'offre pas d'installer d'un geste : on dit où c'est. */
     sansInvite:
       "Une icône sur l’écran d’accueil, comme une application. Dans le menu de votre navigateur, touchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
-    voir: "Voir comment",
     installer: "Installer",
-    fait: "C’est fait",
     plusTard: "Plus tard",
   },
   partager: {
     titre: "Touchez Partager.",
     texte: "Le bouton est dans la barre de Safari, en bas de l’écran.",
-    action: "C’est fait",
   },
   ecranDAccueil: {
     titre: "Puis « Sur l’écran d’accueil ».",
     texte: "Validez avec Ajouter, puis ouvrez Relvo depuis sa nouvelle icône.",
-    action: "C’est fait",
     /** Les lignes de la feuille de partage, celle à toucher au milieu. */
     lignes: [
       "Copier",

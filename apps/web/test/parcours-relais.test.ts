@@ -119,7 +119,7 @@ describe("le passage", () => {
     // Rien à reprendre : la croix termine, et on ne recule pas vers Google.
     const ecran = lire("src/components/parcours/relier-a-nouveau.tsx");
     expect(ecran).toMatch(
-      /onRetour=\{undefined\}\s+onQuitter=\{\(\) => p\.terminer\(\)\}/,
+      /onRetour=\{undefined\}\s+onQuitter=\{p\.croixQuiTermine\}/,
     );
   });
 

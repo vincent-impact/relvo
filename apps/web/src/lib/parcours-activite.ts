@@ -78,6 +78,7 @@ export const MOTS_DE_L_ACTIVITE = {
     nomDuDossier: "Nom du dossier",
     icone: "Icône",
     ajouterLeDossier: "Ajouter le dossier",
+    creer: "Créer l’activité",
     aucun: "Aucun dossier pour l’instant",
     dejaLa: "Un dossier porte déjà ce nom.",
   },
@@ -88,7 +89,6 @@ export const MOTS_DE_L_ACTIVITE = {
     terminer: "Terminer",
     autre: "Créer une autre activité",
   },
-  continuer: "Continuer",
 } as const;
 
 /** Ce qu'on propose d'un toucher, sous le champ du nom. */

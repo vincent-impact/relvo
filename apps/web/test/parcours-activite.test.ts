@@ -415,7 +415,12 @@ describe("la création, et la fin", () => {
     expect(action).not.toMatch(/from "next\/navigation"/);
     const parcours = lire("src/components/parcours/creer-une-activite.tsx");
     // Le dernier écran : pas de retour, la croix termine.
-    expect(parcours).toMatch(/onQuitter=\{\(\) => fin\(\)\}/);
+    expect(parcours).toMatch(/onQuitter=\{p\.croixQuiTermine\}/);
+    // L'activité se crée d'un bouton, qui le dit — pas d'un glissé.
+    expect(parcours).toMatch(
+      /mot: MOTS\.dossiers\.creer,\s+enCours: enCreation,\s+onClick: \(\) => fonder\(true\)/,
+    );
+    expect(MOTS.dossiers.creer).toBe("Créer l’activité");
     // Un nom pris entre-temps ramène au premier écran.
     expect(parcours).toMatch(
       /r\.code === "CONFLICT"\) p\.aller\(rangDeLEcran\("nom"\)\)/,

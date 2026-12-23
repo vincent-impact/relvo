@@ -11,7 +11,11 @@ import {
 } from "@/components/parcours/whatsapp-ecrans";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { useParcours } from "@/hooks/use-parcours";
-import { adresseDuParcours, type Parcours } from "@/lib/parcours";
+import {
+  adresseDuParcours,
+  MOTS_DU_PARCOURS,
+  type Parcours,
+} from "@/lib/parcours";
 import {
   type BrouillonDeWhatsApp,
   ECRANS_DE_WHATSAPP,
@@ -62,7 +66,7 @@ export function RelierWhatsApp({
     parcours,
     courant: p.ecran,
     onRetour: p.precedent,
-    onQuitter: p.quitter,
+    onQuitter: p.croix,
   };
 
   /** Chez l'agrégateur. La page s'en va : le bouton attend jusque-là. */
@@ -81,6 +85,7 @@ export function RelierWhatsApp({
     return (
       <EcranDeParcours
         {...commun}
+        cle="echec"
         courant={rangDeLEcranWhatsApp("code")}
         onRetour={() => {
           setEchec(false);
@@ -108,10 +113,7 @@ export function RelierWhatsApp({
           {...commun}
           titre={MOTS.presentation.titre}
           texte={MOTS.presentation.texte}
-          action={{
-            mot: MOTS.presentation.action,
-            onClick: () => p.suivant(),
-          }}
+          onSuivant={() => p.suivant()}
         >
           <AvantDeRelier />
         </EcranDeParcours>
@@ -123,15 +125,22 @@ export function RelierWhatsApp({
           {...commun}
           titre={MOTS.code.titre}
           texte={MOTS.code.texte}
+          // Déjà relié : le parcours se relit, il ne repart pas — on glisse.
+          onSuivant={relie ? () => p.suivant() : undefined}
           action={
-            // Déjà relié : le parcours se relit, il ne repart pas.
             relie
-              ? { mot: MOTS.code.dejaRelie, onClick: () => p.suivant() }
+              ? undefined
               : {
                   mot: MOTS.code.partir,
                   enCours: enRoute,
                   onClick: recevoirLeCode,
                 }
+          }
+          // Partir ne s'impose pas : sans croix, le départ se remet à plus tard.
+          second={
+            relie || p.croix
+              ? undefined
+              : { mot: MOTS_DU_PARCOURS.plusTard, onClick: p.quitter }
           }
         >
           <GestesDansWhatsApp />
@@ -144,7 +153,7 @@ export function RelierWhatsApp({
           {...commun}
           // Relié : on ne retourne pas chez l'agrégateur, la croix termine.
           onRetour={undefined}
-          onQuitter={() => p.terminer()}
+          onQuitter={p.croixQuiTermine}
           titre={MOTS.relie.titre}
           suite={suivant ? <ParcoursSuivant parcours={suivant} /> : undefined}
           action={

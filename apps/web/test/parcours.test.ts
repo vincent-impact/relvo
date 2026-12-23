@@ -7,13 +7,22 @@ import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import * as DESSINS from "@/components/parcours/dessins/decouvrir";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import {
+  adresseDeReprise,
   adresseDuParcours,
   barreDAvancement,
   chaineJouee,
   DECOUVRIR,
   ecranDeDepart,
   enTeteDuParcours,
+  estUneReprise,
   type EtatDeParcours,
+  GLISSE,
+  glisseDeCote,
+  MOTS_DU_PARCOURS,
+  ouvertureDuParcours,
+  REPRISE,
+  sensDuGlisse,
+  sensDuToucher,
   type Parcours,
   PARCOURS,
   parcoursAOuvrir,
@@ -80,6 +89,38 @@ const etat = (
 const jour = (j: string) => new Date(`${j}T10:00:00Z`);
 
 describe("le moteur d'un parcours (M46.1)", () => {
+  it("un parcours déjà joué se rejoue depuis son premier écran ; une reprise continue ce qui est en route", () => {
+    const p = ESSAI[0];
+    const laisse = etat("premier", { etape: 3, brouillon: { nom: "Nîmes" } });
+    // Jamais joué : il reprend où il en était, avec ce qu'il gardait.
+    expect(
+      ouvertureDuParcours(p, laisse, { joue: false, reprise: false }),
+    ).toEqual({ depart: 3, brouillon: { nom: "Nîmes" } });
+    // Déjà joué : du début, à vide — où qu'on l'ait laissé.
+    expect(
+      ouvertureDuParcours(p, laisse, { joue: true, reprise: false }),
+    ).toEqual({ depart: 0, brouillon: null });
+    // On revient de Google, même pour une boîte de plus : on continue.
+    expect(
+      ouvertureDuParcours(p, laisse, { joue: true, reprise: true }),
+    ).toEqual({ depart: 3, brouillon: { nom: "Nîmes" } });
+    expect(
+      ouvertureDuParcours(p, null, { joue: false, reprise: false }),
+    ).toEqual({ depart: 0, brouillon: null });
+    expect(estUneReprise({})).toBe(false);
+    expect(estUneReprise({ retour: "/parcours", activite: "a1" })).toBe(false);
+    expect(estUneReprise({ connected: "1" })).toBe(true);
+    expect(estUneReprise({ erreur: "perimetres" })).toBe(true);
+    expect(estUneReprise({ [REPRISE]: "1" })).toBe(true);
+    expect(estUneReprise({ erreur: "" })).toBe(false);
+    expect(adresseDeReprise("installer")).toBe("/parcours/installer?reprise=1");
+    // La page le décide, une fois, pour tous les parcours.
+    const page = lire("src/app/(shell)/parcours/[cle]/page.tsx");
+    expect(page).toMatch(/await dejaJoue\(db, parcours\.cle, etat\)/);
+    expect(page).toMatch(/<CadreDeParcours joue=\{joue\}>/);
+    expect(page).toMatch(/reprise: estUneReprise\(query\)/);
+  });
+
   it("un parcours quitté reprend où il en était", () => {
     const p = ESSAI[0];
     expect(ecranDeDepart(p, null)).toBe(0);
@@ -237,12 +278,97 @@ describe("l'écran d'un parcours", () => {
     expect(html).toContain("Continuer");
   });
 
-  it("le premier écran se quitte, les suivants reculent", () => {
+  it("la croix quitte, sur tous les écrans — et n'existe que pour un parcours déjà joué", () => {
     expect(rendre({})).toContain('aria-label="Quitter le parcours"');
-    const suivant = rendre({ courant: 2, onRetour: () => undefined });
-    expect(suivant).toContain('aria-label="Écran précédent"');
-    expect(suivant).not.toContain('aria-label="Quitter le parcours"');
-    expect(suivant).toContain('aria-label="Étape 3 sur 6"');
+    // Plus loin : toujours la croix, jamais une flèche à sa place.
+    const plusLoin = rendre({ courant: 2, onRetour: () => undefined });
+    expect(plusLoin).toContain('aria-label="Quitter le parcours"');
+    expect(plusLoin).toContain('aria-label="Étape 3 sur 6"');
+    // L'écran d'avant reste atteignable sans le doigt.
+    expect(plusLoin).toMatch(/class="sr-only"[^>]*>Écran précédent</);
+    // Jamais joué : il se parcourt, rien ne le quitte.
+    const premiereFois = rendre({ onQuitter: undefined });
+    expect(premiereFois).not.toContain("Quitter le parcours");
+    expect(premiereFois).toContain('aria-label="Étape 1 sur 6"');
+  });
+
+  it("on avance au doigt : sans action, une ligne rappelle le geste — jamais un bouton plein", () => {
+    const html = rendre({ action: undefined, onSuivant: () => undefined });
+    expect(html).toContain('data-slot="rappel-du-geste"');
+    expect(html).toContain(MOTS_DU_PARCOURS.glisser);
+    expect(html).not.toContain('data-slot="button"');
+    // Un écran qui agit garde son bouton, et ne se glisse pas.
+    const agit = rendre({});
+    expect(agit).not.toContain('data-slot="rappel-du-geste"');
+    expect(agit).toContain('data-slot="button"');
+    // Le dernier écran d'un parcours déjà lu : rien à faire, rien à rappeler.
+    expect(rendre({ action: undefined })).not.toContain(
+      'data-slot="rappel-du-geste"',
+    );
+  });
+
+  it("le doigt de côté est au parcours, de haut en bas à la page", () => {
+    // Sur le cadre ET sur le corps qui défile : ce que dit un parent ne
+    // traverse pas une zone qui défile.
+    expect(rendre({}).match(/touch-pan-y/g)).toHaveLength(2);
+    const source = lire("src/components/parcours/ecran.tsx");
+    for (const ecoute of ["pointerdown", "pointerup", "pointercancel"]) {
+      expect(source, ecoute).toContain(`addEventListener("${ecoute}"`);
+    }
+    // Un champ de saisie ne tourne pas la page ; un écran de réglages ne se
+    // tourne qu'en glissant.
+    expect(source).toMatch(/closest\(`\$\{SAISIE\}, \[data-sans-glisser\]`\)/);
+    expect(source).toMatch(/querySelector\(`\$\{SAISIE\}, button/);
+  });
+
+  it("un glissé vers la gauche tire l'écran suivant, vers la droite ramène celui d'avant", () => {
+    expect(sensDuGlisse(-GLISSE.seuil, 400)).toBe("suivant");
+    expect(sensDuGlisse(GLISSE.seuil, 400)).toBe("precedent");
+    // Trop court, et lent : le doigt s'est repris.
+    expect(sensDuGlisse(-(GLISSE.seuil - 1), 400)).toBeNull();
+    // Court mais vif : il passe.
+    expect(sensDuGlisse(-GLISSE.court, 40)).toBe("suivant");
+    expect(sensDuGlisse(-(GLISSE.court - 1), 10)).toBeNull();
+    // De côté, ou de haut en bas — et rien tant que le doigt n'a pas bougé.
+    expect(glisseDeCote(3, 2)).toBeNull();
+    expect(glisseDeCote(-30, 6)).toBe(true);
+    expect(glisseDeCote(12, 40)).toBe(false);
+    expect(glisseDeCote(20, 20)).toBe(false);
+  });
+
+  it("un toucher à droite avance, à gauche recule", () => {
+    expect(sensDuToucher(300, 0, 390)).toBe("suivant");
+    expect(sensDuToucher(90, 0, 390)).toBe("precedent");
+    // Le cadre n'est pas toujours au bord de la fenêtre.
+    expect(sensDuToucher(300, 200, 390)).toBe("precedent");
+  });
+
+  it("aucun bouton ne sert à passer à l'écran suivant, et la croix ne vient que de l'état du parcours", () => {
+    for (const fichier of [
+      "decouvrir",
+      "creer-une-activite",
+      "relier-une-boite",
+      "relier-a-nouveau",
+      "relier-whatsapp",
+      "installer-relvo",
+      "ce-qui-change",
+    ]) {
+      const source = lire(`src/components/parcours/${fichier}.tsx`);
+      expect(source, fichier).not.toMatch(
+        /onClick: \(\) => (p\.suivant\(\)|aller\(")/,
+      );
+      expect(source, fichier).not.toContain(
+        'mot: "Continuer", onClick: () => p',
+      );
+      const croix = source.match(/onQuitter[:=]\s*\{?[^,}\n]+/g) ?? [];
+      expect(croix.length, fichier).toBeGreaterThan(0);
+      for (const c of croix) {
+        expect(c, fichier).toMatch(/p\.croix(QuiTermine)?$/);
+      }
+    }
+    expect(lire("src/hooks/use-parcours.ts")).toMatch(
+      /croix: joue \? quitter : undefined/,
+    );
   });
 
   it("un second geste n'engage rien : un lien sous l'action", () => {

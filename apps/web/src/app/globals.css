@@ -788,6 +788,25 @@
     transform: translateX(16px);
   }
 }
+/* Un écran de parcours qu'on ramène : il entre de la gauche, d'où le doigt le
+   tire (`parcours/ecran.tsx`). */
+@keyframes entre-ecran-retour {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+/* Le rappel du geste, en bas d'un écran de parcours : la flèche pousse. */
+@keyframes pousse {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(4px);
+  }
+}
 @keyframes arrive {
   from {
     opacity: 0;
@@ -878,6 +897,18 @@
 }
 .entre-ecran {
   animation: entre-ecran var(--dur-moyen) var(--courbe-sortie) both;
+}
+/* L'écran d'un parcours entre du côté d'où on le tire : de la droite quand on
+   avance, de la gauche quand on recule (`data-parcours-sens`, posé par le
+   geste). */
+.entre-parcours {
+  animation: entre-ecran var(--dur-moyen) var(--courbe-sortie) both;
+}
+:root[data-parcours-sens="precedent"] .entre-parcours {
+  animation-name: entre-ecran-retour;
+}
+.rappel-du-geste {
+  animation: pousse 1600ms var(--courbe-deplacement) infinite;
 }
 .arrive {
   animation: arrive var(--dur-accompagnement) var(--courbe-sortie) both;
@@ -986,12 +1017,15 @@
   .apparait,
   .apparait-liste > :nth-child(n),
   .entre-ecran,
+  .entre-parcours,
+  :root[data-parcours-sens="precedent"] .entre-parcours,
   .arrive {
     animation-name: fondu;
     animation-duration: var(--dur-court);
     animation-delay: 0ms;
   }
-  .souleve {
+  .souleve,
+  .rappel-du-geste {
     animation: none;
   }
   .respire > * {

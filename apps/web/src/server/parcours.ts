@@ -9,13 +9,17 @@ import {
   type TenantDb,
 } from "@relvo/db";
 import {
+  ACTIVITE,
+  BOITE,
   type CompteAuxParcours,
   type EtatDeParcours,
   INSTALLER,
   passageAAnnoncer,
+  WHATSAPP,
 } from "@/lib/parcours";
 import { relvoEstInstalle } from "@/lib/parcours-installer";
 import {
+  dejaFaitsDuCompte,
   type FaitsDuCompte,
   type LigneDeParcours,
   lignesDesParcours,
@@ -46,6 +50,32 @@ export function faitsDe(
     ),
     whatsapp: relie.whatsapp != null,
   };
+}
+
+/**
+ * CE PARCOURS EST-IL DÉJÀ JOUÉ par le compte ? Joué jusqu'au bout, ou le
+ * compte a déjà ce qu'il sert à faire (`dejaFaitsDuCompte`, la règle de la
+ * page Parcours) — une activité, une boîte, WhatsApp, Relvo installé. C'est ce
+ * qui donne sa croix à un parcours, et ce qui le fait repartir de son premier
+ * écran. Ne lit que ce que CE parcours demande.
+ */
+export async function dejaJoue(
+  db: TenantDb,
+  cle: string,
+  etat: EtatDeParcours | null,
+): Promise<boolean> {
+  if (etat?.faitLe) return true;
+  const faits: FaitsDuCompte = { activites: 0, boites: [], whatsapp: false };
+  if (cle === ACTIVITE.cle) {
+    faits.activites = (await listActivities(db)).length;
+  } else if (cle === BOITE.cle || cle === WHATSAPP.cle) {
+    const relie = await messageriesReliees(db);
+    faits.boites = relie.boites.map((b) => b.adresse);
+    faits.whatsapp = relie.whatsapp != null;
+  } else if (cle === INSTALLER.cle) {
+    faits.installee = relvoEstInstalle(etat);
+  }
+  return dejaFaitsDuCompte(faits).includes(cle);
 }
 
 /**

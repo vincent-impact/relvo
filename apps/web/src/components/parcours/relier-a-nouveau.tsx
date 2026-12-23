@@ -99,7 +99,7 @@ export function RelierANouveau({
     parcours: AU_RELAIS,
     courant: p.ecran,
     onRetour: p.precedent,
-    onQuitter: p.quitter,
+    onQuitter: p.croix,
   };
 
   /** Chez Google. La page s'en va : le bouton attend jusque-là. */
@@ -124,6 +124,7 @@ export function RelierANouveau({
     return (
       <EcranDeParcours
         {...commun}
+        cle="echec"
         courant={rangDeLEcranDuRelais("cases")}
         onRetour={() => revoir(rangDeLEcranDuRelais("continuer"))}
         titre={echec.titre}
@@ -152,10 +153,7 @@ export function RelierANouveau({
           {...commun}
           titre={titreDuRelais(boite.nom)}
           texte={MOTS.presentation.texte}
-          action={{
-            mot: MOTS.presentation.action,
-            onClick: () => p.suivant(garde),
-          }}
+          onSuivant={() => p.suivant(garde)}
         >
           <PointsDeParcours
             points={pointsDuRelais(boite).map((phrase, i) => ({
@@ -173,7 +171,7 @@ export function RelierANouveau({
           ecran="adresse"
           titre={MOTS.adresse.titre}
           texte={texteDeLAdresse(boite.adresse)}
-          action={{ mot: "Continuer", onClick: () => p.suivant() }}
+          onSuivant={() => p.suivant()}
         />
       );
 
@@ -183,7 +181,7 @@ export function RelierANouveau({
         <EcranDeCapture
           {...commun}
           ecran={ecran}
-          action={{ mot: "Continuer", onClick: () => p.suivant() }}
+          onSuivant={() => p.suivant()}
         />
       );
 
@@ -213,7 +211,7 @@ export function RelierANouveau({
           {...commun}
           // Reliée : on ne retourne pas chez Google, la croix termine.
           onRetour={undefined}
-          onQuitter={() => p.terminer()}
+          onQuitter={p.croixQuiTermine}
           titre={titreDeLaBoiteAuRelais(boite.nom)}
           suite={
             suivante ? (

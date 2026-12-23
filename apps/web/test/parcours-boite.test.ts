@@ -322,7 +322,7 @@ describe("au retour", () => {
   it("la lecture se regarde, les chiffres montent, et la croix termine", () => {
     const parcours = lire("src/components/parcours/relier-une-boite.tsx");
     expect(parcours).toMatch(/tourne \? <PollRefresh intervalMs=\{5_000\} \/>/);
-    expect(parcours).toMatch(/onQuitter=\{\(\) => p\.terminer\(\)\}/);
+    expect(parcours).toMatch(/onQuitter=\{p\.croixQuiTermine\}/);
     // La carte est celle de l'échange de lecture, les tâches celles de partout.
     const ecrans = lire("src/components/parcours/boite-lecture.tsx");
     expect(ecrans).toMatch(/<LectureVivante /);

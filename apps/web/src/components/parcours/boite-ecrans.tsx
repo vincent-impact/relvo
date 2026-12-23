@@ -104,8 +104,12 @@ export function EcranDeCapture({
   parcours: Pick<Parcours, "nom" | "ecrans">;
   courant: number;
   onRetour?: () => void;
-  onQuitter: () => void;
-  action: GesteDeParcours;
+  /** L'écran d'après ; absent sur la capture d'où l'on part chez Google. */
+  onSuivant?: () => void;
+  onQuitter?: () => void;
+  /** Partir chez Google : le seul bouton des captures. */
+  action?: GesteDeParcours;
+  second?: GesteDeParcours;
 }) {
   return (
     <EcranDeParcours

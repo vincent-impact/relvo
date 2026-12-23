@@ -55,11 +55,14 @@ export function EcranDuNom({
   nom,
   refus,
   onNom,
+  onValider,
 }: {
   nom: string;
   /** Pourquoi le nom est refusé, ou rien. */
   refus: string | null;
   onNom: (nom: string) => void;
+  /** La touche « Suivant » du clavier : l'écran d'après, quand le nom tient. */
+  onValider?: () => void;
 }) {
   return (
     <>
@@ -67,8 +70,13 @@ export function EcranDuNom({
         label={MOTS.nom.champ}
         value={nom}
         onChange={(e) => onNom(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" || !onValider) return;
+          e.preventDefault();
+          onValider();
+        }}
         maxLength={NOM_D_ACTIVITE_MAX}
-        enterKeyHint="done"
+        enterKeyHint="next"
         autoComplete="off"
         erreur={refus}
         className="flex-none"

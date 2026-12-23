@@ -1,8 +1,10 @@
 // LES PARCOURS (M46, 05 §11.11) — ce par quoi Relvo explique, demande et
-// annonce : une suite d'écrans plein écran, sans dock, une idée par écran, une
-// seule action en bas. Ici, ce qui se décide sans écran : la liste des
-// parcours, où l'on y reprend, ce que dit sa barre, lequel Relvo ouvre de
-// lui-même, lequel suit. Pur — un test le tient (`parcours.test.ts`).
+// annonce : une suite d'écrans plein écran, sans dock, une idée par écran. On
+// y avance et on y recule AU DOIGT — en glissant, ou d'un toucher sur le côté ;
+// un bouton, en bas, n'existe que pour ce qui FAIT quelque chose. Ici, ce qui
+// se décide sans écran : la liste des parcours, où l'on y reprend, ce que dit
+// sa barre, ce qu'un geste veut dire, lequel Relvo ouvre de lui-même, lequel
+// suit. Pur — un test le tient (`parcours.test.ts`).
 //
 // ÉCRIRE UN NOUVEAU PARCOURS (M46.10) : une entrée dans `PARCOURS`, ses écrans
 // dans `components/parcours/`, et son nom dans la table de la route
@@ -219,6 +221,102 @@ export function ecranDeDepart(
   const e = etat?.etape ?? 0;
   return Number.isInteger(e) && e > 0 && e < parcours.ecrans ? e : 0;
 }
+
+/**
+ * Ce que l'adresse d'une REPRISE porte : on revient d'un fournisseur
+ * (`?connected=1`, `?erreur=<motif>`), ou l'application installée rouvre le
+ * parcours pour le finir (`?reprise=1`). Tout le reste est quelqu'un qui
+ * l'ouvre.
+ */
+export const REPRISE = "reprise";
+const MARQUES_DE_REPRISE = ["connected", "erreur", REPRISE] as const;
+
+export function estUneReprise(
+  query: Record<string, string | string[] | undefined>,
+): boolean {
+  return MARQUES_DE_REPRISE.some((m) => {
+    const v = query[m];
+    return typeof v === "string" && v !== "";
+  });
+}
+
+/** L'adresse par laquelle l'application installée rouvre un parcours à finir. */
+export function adresseDeReprise(cle: string): string {
+  return `${LES_PARCOURS}/${cle}?${REPRISE}=1`;
+}
+
+/**
+ * COMMENT LE PARCOURS S'OUVRE. Un parcours DÉJÀ JOUÉ qu'on ouvre se REJOUE :
+ * il repart de son premier écran, sans rien de ce qu'il gardait — où qu'on
+ * l'ait laissé la dernière fois. Un parcours jamais joué reprend où il en
+ * était ; et une reprise (`estUneReprise`) continue toujours ce qui est en
+ * route — on ne revient pas de Google pour recommencer.
+ */
+export function ouvertureDuParcours(
+  parcours: Pick<Parcours, "ecrans">,
+  etat: Pick<EtatDeParcours, "etape" | "brouillon"> | null,
+  e: { joue: boolean; reprise: boolean },
+): { depart: number; brouillon: unknown } {
+  if (e.joue && !e.reprise) return { depart: 0, brouillon: null };
+  return {
+    depart: ecranDeDepart(parcours, etat),
+    brouillon: etat?.brouillon ?? null,
+  };
+}
+
+// ── La navigation au doigt ───────────────────────────────────────────────────
+
+/** Où mène un geste : l'écran d'après, ou celui d'avant. */
+export type SensDeParcours = "suivant" | "precedent";
+
+/** Ce que le doigt doit faire pour qu'un glissé compte — en pixels, en px/ms. */
+export const GLISSE = {
+  /** En deçà, le doigt n'a pas encore choisi entre glisser et défiler. */
+  decide: 10,
+  /** Un glissé posé : il passe à cette distance. */
+  seuil: 56,
+  /** Un glissé vif : plus court, s'il est rapide. */
+  court: 24,
+  vif: 0.45,
+} as const;
+
+/**
+ * Le doigt GLISSE-T-IL DE CÔTÉ ? Vrai, faux, ou null tant qu'il n'a pas assez
+ * bougé pour le dire. De haut en bas, c'est la page qui défile.
+ */
+export function glisseDeCote(dx: number, dy: number): boolean | null {
+  if (Math.abs(dx) < GLISSE.decide && Math.abs(dy) < GLISSE.decide) return null;
+  return Math.abs(dx) > Math.abs(dy) * 1.2;
+}
+
+/**
+ * CE QU'UN GLISSÉ DEMANDE, ou null s'il est trop court. Le doigt qui part
+ * vers la GAUCHE tire l'écran suivant ; vers la droite, il ramène celui
+ * d'avant — le geste d'un carrousel, d'une histoire, d'un livre.
+ */
+export function sensDuGlisse(dx: number, ms: number): SensDeParcours | null {
+  const d = Math.abs(dx);
+  const vif = d >= GLISSE.court && d / Math.max(ms, 1) >= GLISSE.vif;
+  if (d < GLISSE.seuil && !vif) return null;
+  return dx < 0 ? "suivant" : "precedent";
+}
+
+/** CE QU'UN TOUCHER DEMANDE : la moitié droite avance, la gauche recule. */
+export function sensDuToucher(
+  x: number,
+  gauche: number,
+  largeur: number,
+): SensDeParcours {
+  return x - gauche < largeur / 2 ? "precedent" : "suivant";
+}
+
+/** Les mots du cadre d'un parcours. */
+export const MOTS_DU_PARCOURS = {
+  glisser: "Glissez pour continuer",
+  precedent: "Écran précédent",
+  quitter: "Quitter le parcours",
+  plusTard: "Plus tard",
+} as const;
 
 /** La barre d'avancement : un trait par écran, pleins jusqu'à celui qu'on regarde. */
 export function barreDAvancement(

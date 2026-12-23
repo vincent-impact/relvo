@@ -79,9 +79,10 @@ export function CeQuiChange({
     parcours,
     courant: p.ecran,
     onRetour: p.precedent,
-    onQuitter: p.quitter,
+    onQuitter: p.croix,
   };
-  const continuer = { mot: MOTS.continuer, onClick: () => p.suivant() };
+  /** L'écran d'après, au doigt : aucun bouton n'y mène. */
+  const suivant = () => p.suivant();
   const ecran = ECRANS_DE_CE_QUI_CHANGE[p.ecran];
 
   const ouvrir = (b: BoitePartagee) => {
@@ -123,8 +124,7 @@ export function CeQuiChange({
           }
           titre={MOTS.change.titre}
           texte={MOTS.change.texte}
-          action={{ ...continuer, mot: MOTS.change.action }}
-          second={{ mot: MOTS.change.plusTard, onClick: p.quitter }}
+          onSuivant={suivant}
         />
       );
     case "principe":
@@ -134,7 +134,7 @@ export function CeQuiChange({
           dessin={dessins.principe}
           titre={MOTS.principe.titre}
           texte={MOTS.principe.texte}
-          action={continuer}
+          onSuivant={suivant}
         />
       );
     case "activite":
@@ -144,7 +144,7 @@ export function CeQuiChange({
           dessin={<ArbreDUneActivite />}
           titre={MOTS.activite.titre}
           texte={MOTS.activite.texte}
-          action={continuer}
+          onSuivant={suivant}
         />
       );
     case "connectee":
@@ -154,7 +154,7 @@ export function CeQuiChange({
           dessin={dessins.connectee}
           titre={MOTS.connectee.titre}
           texte={MOTS.connectee.texte}
-          action={continuer}
+          onSuivant={suivant}
         />
       );
     case "activites": {
@@ -163,11 +163,13 @@ export function CeQuiChange({
         return (
           <EcranDeParcours
             {...cadre}
+            cle={`boite:${boite.id}`}
             onRetour={() => setBoite(null)}
             titre={dire.titre}
             texte={dire.texte}
+            // Ce qu'elle sert s'enregistre : un bouton, pas un glissé.
             action={{
-              mot: MOTS.continuer,
+              mot: MOTS.boite.valider,
               onClick: () => valider(boite),
               enCours: enregistre,
               eteint: cochees.size === 0,
@@ -194,13 +196,15 @@ export function CeQuiChange({
           {...cadre}
           titre={MOTS.activites.titre}
           texte={MOTS.activites.texte}
+          // Une boîte partagée se vérifie avant d'aller plus loin.
+          onSuivant={aVerifier ? undefined : suivant}
           action={
             aVerifier
               ? {
                   mot: motDeLaVerification(aVerifier.nom),
                   onClick: () => ouvrir(aVerifier),
                 }
-              : continuer
+              : undefined
           }
           second={{
             mot: MOTS.activites.corriger,
@@ -223,7 +227,7 @@ export function CeQuiChange({
           dessin={<MiniatureDuBilan aujourdhui={aujourdhui} />}
           titre={MOTS.bilan.titre}
           texte={MOTS.bilan.texte}
-          action={continuer}
+          onSuivant={suivant}
         />
       );
     case "reperes":
@@ -231,7 +235,7 @@ export function CeQuiChange({
         <EcranDeParcours
           {...cadre}
           titre={MOTS.reperes.titre}
-          action={continuer}
+          onSuivant={suivant}
         >
           <ReperesQuiOntBouge />
         </EcranDeParcours>

@@ -327,13 +327,11 @@ describe("ce que ses écrans disent", () => {
     expect(rangDeLEcranDeChange("corrections")).toBe(7);
   });
 
-  it("le premier se remet à plus tard ; le dernier mène aux tâches, ou à « Découvrir Relvo »", () => {
+  it("il se parcourt jusqu'au bout — rien ne le remet à plus tard ; le dernier mène aux tâches, ou à « Découvrir Relvo »", () => {
     expect(MOTS.change.titre).toBe("Relvo a changé.");
-    expect(MOTS.change.plusTard).toBe("Plus tard");
+    expect(MOTS.change).not.toHaveProperty("plusTard");
     const source = lire("src/components/parcours/ce-qui-change.tsx");
-    expect(source).toContain(
-      "second={{ mot: MOTS.change.plusTard, onClick: p.quitter }}",
-    );
+    expect(source).not.toContain("p.quitter");
     expect(source).toContain('onClick: () => p.terminer("/")');
     expect(source).toContain("adresseDuParcours(DECOUVRIR.cle, retour)");
     expect(MOTS.corrections.action).toBe("Voir mes tâches");

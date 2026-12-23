@@ -22,7 +22,6 @@ export const MOTS_DE_WHATSAPP = {
       "Vous donnez votre numéro sur la page suivante : elle vous donne un code à saisir dans WhatsApp.",
     avertissement:
       "Je me relie comme WhatsApp Web, par les appareils connectés. Un usage intensif peut amener WhatsApp à bloquer un numéro : c’est rare, mais à savoir.",
-    action: "Continuer",
   },
   code: {
     titre: "Le code se saisit dans WhatsApp.",
@@ -34,8 +33,6 @@ export const MOTS_DE_WHATSAPP = {
       { ou: "La saisie du code", quoi: "Par numéro, puis le code" },
     ],
     partir: "Recevoir mon code",
-    /** WhatsApp est déjà relié : on relit le parcours, on ne repart pas. */
-    dejaRelie: "Continuer",
   },
   echec: {
     titre: "Ce n’est pas fait.",

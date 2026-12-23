@@ -456,22 +456,30 @@ activité : seul change l'endroit où elles valent.
 Un parcours (`05-ia.md` §11.11) est **plein écran, sans dock**, posé sur le fond de la page.
 Tous ses écrans ont le même cadre (`parcours/ecran.tsx`) :
 
-- **en tête**, un bouton en verre — la croix sur le premier écran, qui quitte ; la flèche
-  ensuite, qui recule d'un écran — et **la barre d'avancement**, un trait par écran, pleins
-  jusqu'à celui qu'on regarde ; dessous, en violet, le signe des parcours et son nom,
-  « Parcours · Découvrir Relvo » ;
+- **en tête**, **la croix**, un bouton en verre qui quitte et ne fait rien d'autre — absente
+  tant que le parcours n'a jamais été joué, sa place gardée —, et **la barre d'avancement**, un
+  trait par écran, pleins jusqu'à celui qu'on regarde ; dessous, en violet, le signe des
+  parcours et son nom, « Parcours · Découvrir Relvo » ;
 - **au milieu, une idée**. Quand l'écran porte un **dessin à main levée**, il prend la place et
   l'idée se lit dessous : un titre en grand, une phrase. Quand il pose une **question**, son
   titre est en tête et ce qu'on y règle dessous, qui défile si l'écran est petit ;
-- **en bas, une action** — le bouton plein, toujours au même endroit — et au plus un second
-  geste qui n'engage rien, en lien : « Plus tard ». Quand ce second geste est un vrai choix, il
-  est un bouton cerné.
+- **en bas, le rappel du geste** — « Glissez pour continuer », une ligne grise et sa flèche
+  violette, qui se touche aussi — **ou une action**, le bouton plein, quand l'écran FAIT quelque
+  chose : partir, créer, enregistrer, finir. Jamais les deux, et jamais un bouton pour passer à
+  l'écran suivant. Dessous, au plus un second geste qui n'engage rien, en lien : « Plus tard ».
+  Quand ce second geste est un vrai choix, il est un bouton cerné.
 
 **Le dernier écran propose le parcours suivant** dans un bloc violet au-dessus de l'action :
 « Ensuite », son nom, sa taille. Ce bloc n'est pas un bouton : l'action y mène.
 
-D'un écran à l'autre, l'idée arrive de la droite ; la barre se remplit. On ne glisse pas : on
-avance par l'action, on recule par la flèche.
+**On navigue au doigt.** Glisser vers la gauche tire l'écran suivant, vers la droite ramène
+celui d'avant ; toucher la moitié droite avance, la gauche recule — sauf sur un écran qui porte
+de quoi régler, où un toucher à côté d'un champ ne tourne pas la page : celui-là ne se tourne
+qu'en glissant. Sous le doigt, l'écran suit ; lâché trop tôt, il revient. L'idée arrive du côté
+d'où on la tire — de la droite quand on avance, de la gauche quand on recule —, et la barre se
+remplit. Un écran qui attend son bouton ne se glisse pas vers l'avant ; un champ de saisie ne
+tourne pas la page, le doigt y déplace le curseur. Les règles du geste sont pures
+(`lib/parcours.ts` : `sensDuGlisse`, `sensDuToucher`).
 
 **La première connexion ouvre « Découvrir Relvo »** : un compte qui ne l'a jamais ouvert ne
 voit pas le cadre de l'application — on ne montre pas une barre d'onglets avant d'avoir dit à

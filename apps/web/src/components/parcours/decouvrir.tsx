@@ -9,8 +9,9 @@ import {
 } from "@/lib/parcours-decouvrir";
 
 // « DÉCOUVRIR RELVO » (M46.3) — six écrans dessinés, à la première connexion.
-// Le premier se remet à plus tard : on y reviendra. Le dernier propose le
-// parcours suivant ; qu'on le suive ou non, celui-ci est joué.
+// Ils se parcourent au doigt, et la première fois jusqu'au bout : rien ne les
+// remet à plus tard. Le dernier propose le parcours suivant ; qu'on le suive
+// ou non, celui-ci est joué.
 //
 // Les dessins arrivent du serveur, déjà rendus (`dessins`) : leurs tracés ne
 // pèsent pas dans ce que le téléphone exécute.
@@ -42,29 +43,33 @@ export function Decouvrir({
       parcours={parcours}
       courant={p.ecran}
       onRetour={p.precedent}
-      onQuitter={p.quitter}
+      onSuivant={dernier ? undefined : () => p.suivant()}
+      onQuitter={p.croix}
       dessin={dessins[p.ecran]}
       titre={ecran.titre(prenom)}
       texte={ecran.texte}
       suite={
         dernier && suivant ? <ParcoursSuivant parcours={suivant} /> : undefined
       }
-      action={{
-        mot: MOTS_DE_DECOUVRIR.continuer,
-        enCours: p.enCours,
-        onClick: dernier
-          ? () =>
-              p.terminer(
-                suivant ? adresseDuParcours(suivant.cle, retour) : undefined,
-              )
-          : () => p.suivant(),
-      }}
+      // Le seul bouton : finir, et suivre — ou non — le parcours d'après.
+      action={
+        dernier
+          ? {
+              mot: suivant
+                ? MOTS_DE_DECOUVRIR.continuer
+                : MOTS_DE_DECOUVRIR.terminer,
+              enCours: p.enCours,
+              onClick: () =>
+                p.terminer(
+                  suivant ? adresseDuParcours(suivant.cle, retour) : undefined,
+                ),
+            }
+          : undefined
+      }
       second={
-        p.ecran === 0
-          ? { ...plusTard, onClick: p.quitter }
-          : dernier && suivant
-            ? { ...plusTard, onClick: () => p.terminer() }
-            : undefined
+        dernier && suivant
+          ? { ...plusTard, onClick: () => p.terminer() }
+          : undefined
       }
     />
   );

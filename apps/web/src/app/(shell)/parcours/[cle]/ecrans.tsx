@@ -26,6 +26,7 @@ import {
   chaineJouee,
   type Parcours,
   parcoursSuivant,
+  REPRISE,
   retourSur,
 } from "@/lib/parcours";
 import {
@@ -41,7 +42,7 @@ import {
 } from "@/lib/parcours-boite";
 import { lireLeBrouillonDeChange } from "@/lib/parcours-change";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
-import { plateformeDe } from "@/lib/parcours-installer";
+import { departDInstaller, plateformeDe } from "@/lib/parcours-installer";
 import { aNePasProposer } from "@/lib/parcours-liste";
 import {
   BOITE_A_RELIER,
@@ -346,13 +347,15 @@ const whatsapp: EcransDeParcours = async ({
 /**
  * « Installer Relvo » (M46.8). Ce que le navigateur dit de lui choisit les
  * écrans — trois gestes sur iPhone, un ailleurs ; qu'on soit dans
- * l'application installée, seul l'écran le sait.
+ * l'application installée, seul l'écran le sait. Rejoué, il repart du début ;
+ * rouvert par l'application pour être fini (`?reprise=1`), de sa fin.
  */
 const installer: EcransDeParcours = async ({
   parcours,
   db,
   depart,
   retour,
+  query,
 }) => {
   const [etats, activites, relie, entetes, attend] = await Promise.all([
     etatsDesParcours(db),
@@ -364,7 +367,8 @@ const installer: EcransDeParcours = async ({
   return (
     <InstallerRelvo
       parcours={parcours}
-      depart={depart}
+      // L'application installée qui le rouvre va droit à sa fin.
+      depart={departDInstaller(depart, dit(query[REPRISE]) != null)}
       retour={retour}
       plateforme={plateformeDe(entetes.get("user-agent"))}
       clePublique={clePubliquePush()}
