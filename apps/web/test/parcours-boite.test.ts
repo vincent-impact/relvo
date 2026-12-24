@@ -473,6 +473,7 @@ describe("au retour", () => {
             raison: null,
             sujets: 2,
             activityId: "a1",
+            lectureId: "l1",
             icone: null,
           },
         ],
@@ -481,7 +482,7 @@ describe("au retour", () => {
     expect(finie).not.toContain("lecture-respire");
     expect(finie).toContain("Ce que j’ai compris de Atelier Lumen");
     expect(finie).toContain("Véhicules");
-    expect(finie).toContain("2 sujets y entreraient");
+    expect(finie).toContain("2 sujets y entreront");
     expect(finie).toContain('aria-label="Créer le dossier Véhicules"');
     expect(finie.indexOf("Véhicules")).toBeLessThan(
       finie.indexOf(MOTS.lecture.sujetsOuverts),

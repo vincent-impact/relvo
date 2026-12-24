@@ -9,14 +9,15 @@ import {
   CONSIGNE_D_ANALYSE,
   matiereEnClair,
   SortieAnalyse,
+  sujetsDesignes,
 } from "../analyse/consignes";
 import { extract } from "../client";
 import { NIVEAU_RETENU } from "../config";
 
 // L'ANALYSE D'UNE LECTURE (M46.5, 05 §9.6) — quand Relvo a fini de lire une
 // boîte, il relit ce qu'il a trouvé et propose d'ajuster l'activité qu'elle
-// sert : des dossiers à ajouter ou à retirer, des mots à ajouter ou à retirer
-// à son métier. UN appel, une fois par lecture, juste avant qu'elle se close —
+// sert : des dossiers à ajouter — avec les sujets qui y entreraient — ou à
+// retirer, des mots à ajouter ou à retirer à son métier. UN appel, une fois par lecture, juste avant qu'elle se close —
 // l'écran qui la regarde voit ainsi la fin et ses propositions ensemble.
 //
 // Le modèle PROPOSE ; le domaine passe ce qu'il rend au crible du compte
@@ -54,7 +55,13 @@ export async function analyserLaLecture(args: {
     await logAiSolicitation(db, mesure);
     await garderLAnalyse(db, lectureId, matiere.activite.id, {
       constat: sortie.constat.slice(0, 400),
-      dossiersAAjouter: propres(sortie.dossiers_a_ajouter),
+      // Chaque dossier à ajouter garde les sujets que le modèle y désigne.
+      dossiersAAjouter: sortie.dossiers_a_ajouter.slice(0, 12).flatMap((p) =>
+        propres([p]).map((propre) => ({
+          ...propre,
+          sujets: sujetsDesignes(p.sujets, matiere.sujets),
+        })),
+      ),
       dossiersARetirer: propres(sortie.dossiers_a_retirer),
       motsAAjouter: propres(sortie.mots_a_ajouter),
       motsARetirer: propres(sortie.mots_a_retirer),

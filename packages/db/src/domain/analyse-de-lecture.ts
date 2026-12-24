@@ -14,6 +14,7 @@ import { iconeDuNom } from "./icone-de-dossier";
 import { lectureEstFinie } from "./lecture-finie";
 import { motsDuMetier } from "./metiers";
 import { dossiersSuggeres, prendreLeDossierSuggere } from "./questions";
+import { updateSubject } from "./subjects";
 
 // CE QUE RELVO A COMPRIS DE L'ACTIVITÉ EN LISANT (M46.5, 05 §9.6). La lecture
 // des deux dernières semaines pose les bases de la définition d'une
@@ -28,6 +29,11 @@ import { dossiersSuggeres, prendreLeDossierSuggere } from "./questions";
 // dirigeant, par la fonction du domaine que l'écran appellerait
 // (`appliquerLaProposition`). Rien ne se crée, ne se retire ni ne se récrit
 // sans lui.
+//
+// UN DOSSIER QU'ON CRÉE SE REMPLIT : Relvo DÉSIGNE, pour chaque dossier à
+// ajouter, les sujets de la lecture qui y entreraient ; le prendre les y
+// range. Un sujet que le dirigeant a rangé depuis ne bouge pas : la
+// proposition retient où chaque sujet était (`sujetsARanger`).
 //
 // La proposition se GARDE sur la ligne de la lecture (`ChannelCatchup.analyse`),
 // une fois ; ce qu'on en MONTRE se relit de l'état du compte à chaque fois
@@ -92,6 +98,7 @@ export type MatiereDAnalyse = {
   messages: number;
   /** Les sujets ouverts pendant la lecture. */
   sujets: {
+    id: string;
     titre: string;
     resume: string | null;
     dossier: string | null;
@@ -141,6 +148,7 @@ export async function matiereDeLAnalyse(
       orderBy: { createdAt: "asc" },
       take: ANALYSE_DE_LECTURE.sujets,
       select: {
+        id: true,
         title: true,
         summary: true,
         proposedFolder: true,
@@ -180,6 +188,7 @@ export async function matiereDeLAnalyse(
     },
     messages: l.messagesImported,
     sujets: sujets.map((s) => ({
+      id: s.id,
       titre: s.title,
       resume: s.summary?.slice(0, 240) ?? null,
       dossier: s.folderId ? (nomDe.get(s.folderId) ?? null) : null,
@@ -193,15 +202,25 @@ export async function matiereDeLAnalyse(
   };
 }
 
+type Propose = { nom: string; raison: string };
+
 /** Ce que le modèle a rendu, avant que le domaine le passe au crible. */
-export type AnalyseBrute = Omit<AnalyseDeLecture, "activityId">;
+export type AnalyseBrute = {
+  constat: string;
+  /** Avec les sujets qu'il désigne pour chacun, par leur identifiant. */
+  dossiersAAjouter: (Propose & { sujets?: string[] })[];
+  dossiersARetirer: Propose[];
+  motsAAjouter: Propose[];
+  motsARetirer: Propose[];
+};
 
 /**
  * GARDE l'analyse sur la ligne de sa lecture, PASSÉE AU CRIBLE de ce que le
  * compte porte : un dossier à ajouter qui existe déjà, un dossier à retirer qui
  * n'existe pas ou qui porte des sujets, un mot déjà là ou jamais là, ne se
- * gardent pas — le modèle propose, l'état du compte dispose. Rend ce qui est
- * gardé.
+ * gardent pas — le modèle propose, l'état du compte dispose. Un sujet désigné
+ * pour un dossier ne se garde que s'il est en cours, dans cette activité, et
+ * pour UN dossier — le premier qui le nomme. Rend ce qui est gardé.
  */
 export async function garderLAnalyse(
   db: TenantDb,
@@ -209,7 +228,7 @@ export async function garderLAnalyse(
   activityId: string,
   brute: AnalyseBrute,
 ): Promise<AnalyseDeLecture> {
-  const [activite, dossiers, portes] = await Promise.all([
+  const [activite, dossiers, portes, designables] = await Promise.all([
     db.activity.findFirst({
       where: { id: activityId },
       select: { metier: true },
@@ -223,8 +242,27 @@ export async function garderLAnalyse(
       where: { activityId, folderId: { not: null } },
       _count: { _all: true },
     }),
+    db.subject.findMany({
+      where: {
+        id: {
+          in: brute.dossiersAAjouter.flatMap((p) => p.sujets ?? []),
+        },
+        activityId,
+        status: { in: ["open", "validated"] },
+      },
+      select: { id: true, folderId: true },
+    }),
   ]);
   assertFound(activite, "Activité");
+  const ouEst = new Map(designables.map((s) => [s.id, s.folderId]));
+  const dejaDesignes = new Set<string>();
+  /** Les sujets d'un dossier à ajouter : ceux du compte, une fois chacun. */
+  const designes = (ids: string[] | undefined) =>
+    (ids ?? []).flatMap((id) => {
+      if (!ouEst.has(id) || dejaDesignes.has(id)) return [];
+      dejaDesignes.add(id);
+      return [{ id, dossier: ouEst.get(id) ?? null }];
+    });
   const existants = new Map(dossiers.map((d) => [d.slug, d]));
   const occupes = new Set(portes.map((p) => p.folderId));
   const mots = new Set(motsDuMetier(activite!.metier).map((m) => slugify(m)));
@@ -244,7 +282,12 @@ export async function garderLAnalyse(
     constat: brute.constat,
     dossiersAAjouter: uniques(brute.dossiersAAjouter)
       .filter((p) => !existants.has(slugify(p.nom)))
-      .slice(0, ANALYSE_DE_LECTURE.dossiersAAjouter),
+      .slice(0, ANALYSE_DE_LECTURE.dossiersAAjouter)
+      .map((p) => ({
+        nom: p.nom,
+        raison: p.raison,
+        sujets: designes(p.sujets),
+      })),
     // Seulement un dossier qui existe et où RIEN n'est rangé — et le nom qu'il
     // porte vraiment, pas celui que le modèle a recopié.
     dossiersARetirer: uniques(brute.dossiersARetirer)
@@ -281,9 +324,11 @@ export type PropositionDeLecture = {
   nom: string;
   /** Pourquoi Relvo la fait ; rien quand ce sont ses sujets qui l'appellent. */
   raison: string | null;
-  /** Les sujets qui entreraient dans le dossier, quand ce sont eux qui l'appellent. */
+  /** Les sujets qui entreraient dans le dossier : ceux qui l'appellent, ceux que Relvo désigne. */
   sujets: number;
   activityId: string;
+  /** La lecture qui la fait : c'est elle qui sait quels sujets ranger. */
+  lectureId: string;
   /** L'icône que le nom d'un dossier appelle, ou rien. */
   icone: string | null;
 };
@@ -295,6 +340,31 @@ export type PropositionsDeLecture = {
   constat: string | null;
   propositions: PropositionDeLecture[];
 };
+
+/**
+ * LES SUJETS QU'UN DOSSIER À AJOUTER PRENDRAIT, parmi ceux que Relvo a
+ * désignés : en cours, encore dans l'activité, et LÀ OÙ ILS ÉTAIENT quand il
+ * les a désignés — un sujet rangé depuis l'a été par le dirigeant, il reste
+ * où il l'a mis.
+ */
+async function sujetsARanger(
+  db: TenantDb,
+  activityId: string,
+  designes: readonly { id: string; dossier: string | null }[],
+) {
+  if (designes.length === 0) return [];
+  const ou = new Map(designes.map((d) => [d.id, d.dossier]));
+  const sujets = await db.subject.findMany({
+    where: {
+      id: { in: [...ou.keys()] },
+      activityId,
+      status: { in: ["open", "validated"] },
+    },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, folderId: true, proposedFolder: true },
+  });
+  return sujets.filter((s) => s.folderId === ou.get(s.id));
+}
 
 const RIEN: PropositionsDeLecture = {
   activite: null,
@@ -355,30 +425,48 @@ export async function propositionsDeLecture(
     dejaDits.add(cle);
     propositions.push(p);
   };
-  // Les dossiers que les sujets appellent passent devant : ils y entreraient.
+  const deLAnalyse =
+    analyse && analyse.activityId === activite.id ? analyse : null;
+  // Les dossiers que les sujets appellent passent devant ; ce que l'analyse
+  // dit du même dossier s'y ajoute — sa raison, les sujets qu'elle désigne.
+  const aAjouter = new Map<string, PropositionDeLecture>();
   for (const d of appeles.filter((d) => d.activityId === activite.id)) {
-    ajouter({
+    aAjouter.set(d.slug, {
       genre: "dossier-a-ajouter",
       nom: d.name,
       raison: null,
       sujets: d.count,
       activityId: activite.id,
+      lectureId,
       icone: d.icone,
     });
   }
-  if (analyse && analyse.activityId === activite.id) {
-    for (const p of analyse.dossiersAAjouter) {
-      if (existants.has(slugify(p.nom))) continue;
-      ajouter({
+  for (const p of deLAnalyse?.dossiersAAjouter ?? []) {
+    const slug = slugify(p.nom);
+    if (existants.has(slug)) continue;
+    const appele = aAjouter.get(slug);
+    const designes = (await sujetsARanger(db, activite.id, p.sujets)).filter(
+      // Un sujet qui appelait déjà ce dossier est compté avec ceux-là.
+      (s) => !(appele && appelle(s, slug)),
+    );
+    if (appele) {
+      appele.raison = p.raison || null;
+      appele.sujets += designes.length;
+    } else {
+      aAjouter.set(slug, {
         genre: "dossier-a-ajouter",
         nom: p.nom,
         raison: p.raison || null,
-        sujets: 0,
+        sujets: designes.length,
         activityId: activite.id,
+        lectureId,
         icone: iconeDuNom(p.nom),
       });
     }
-    for (const p of analyse.dossiersARetirer) {
+  }
+  for (const p of aAjouter.values()) ajouter(p);
+  if (deLAnalyse) {
+    for (const p of deLAnalyse.dossiersARetirer) {
       const id = existants.get(slugify(p.nom));
       // Retiré depuis, ou un sujet y est entré : ce n'est plus à proposer.
       if (!id || occupes.has(id)) continue;
@@ -388,10 +476,11 @@ export async function propositionsDeLecture(
         raison: p.raison || null,
         sujets: 0,
         activityId: activite.id,
+        lectureId,
         icone: iconeDuNom(p.nom),
       });
     }
-    for (const p of analyse.motsAAjouter) {
+    for (const p of deLAnalyse.motsAAjouter) {
       if (mots.has(slugify(p.nom))) continue;
       ajouter({
         genre: "mot-a-ajouter",
@@ -399,10 +488,11 @@ export async function propositionsDeLecture(
         raison: p.raison || null,
         sujets: 0,
         activityId: activite.id,
+        lectureId,
         icone: null,
       });
     }
-    for (const p of analyse.motsARetirer) {
+    for (const p of deLAnalyse.motsARetirer) {
       if (!mots.has(slugify(p.nom))) continue;
       ajouter({
         genre: "mot-a-retirer",
@@ -410,18 +500,28 @@ export async function propositionsDeLecture(
         raison: p.raison || null,
         sujets: 0,
         activityId: activite.id,
+        lectureId,
         icone: null,
       });
     }
   }
   return {
     activite: { id: activite.id, nom: activite.name, couleur: activite.color },
-    constat:
-      analyse && analyse.activityId === activite.id
-        ? analyse.constat || null
-        : null,
+    constat: deLAnalyse?.constat || null,
     propositions,
   };
+}
+
+/** Ce sujet, sans dossier, appelait-il déjà ce dossier ? */
+function appelle(
+  s: { folderId: string | null; proposedFolder: string | null },
+  slug: string,
+): boolean {
+  return (
+    s.folderId === null &&
+    s.proposedFolder != null &&
+    slugify(s.proposedFolder.trim()) === slug
+  );
 }
 
 export const appliquerLaPropositionSchema = z.object({
@@ -433,18 +533,21 @@ export const appliquerLaPropositionSchema = z.object({
   ]),
   activityId: z.uuid(),
   nom: z.string().trim().min(1).max(80),
+  /** La lecture qui propose : sans elle, un dossier naît sans les sujets désignés. */
+  lectureId: z.uuid().optional(),
 });
 
 /**
  * LE DIRIGEANT PREND UNE PROPOSITION : elle se fait par la fonction du domaine
  * que l'écran appellerait — créer le dossier et y ranger les sujets qui
- * l'appelaient, retirer un dossier vide, récrire le métier —, journalisée
- * comme n'importe quel geste de sa main.
+ * l'appelaient et ceux que Relvo a désignés pour lui, retirer un dossier vide,
+ * récrire le métier —, journalisée comme n'importe quel geste de sa main.
+ * Rend ce qui est fait, et combien de sujets y sont entrés.
  */
 export async function appliquerLaProposition(
   db: TenantDb,
   input: z.input<typeof appliquerLaPropositionSchema>,
-): Promise<{ genre: GenreDeProposition; nom: string }> {
+): Promise<{ genre: GenreDeProposition; nom: string; ranges: number }> {
   const data = appliquerLaPropositionSchema.parse(input);
   const activite = assertFound(
     await db.activity.findFirst({
@@ -460,7 +563,33 @@ export async function appliquerLaProposition(
         name: data.nom,
         activityId: activite.id,
       });
-      return { genre: data.genre, nom: r.name };
+      let ranges = r.reclassees;
+      const [dossier, lecture] = await Promise.all([
+        db.folder.findFirst({
+          where: { activityId: activite.id, slug },
+          select: { id: true },
+        }),
+        data.lectureId
+          ? db.channelCatchup.findFirst({
+              where: { id: data.lectureId },
+              select: { analyse: true },
+            })
+          : null,
+      ]);
+      const analyse = lireLAnalyse(lecture?.analyse);
+      const designes =
+        analyse?.activityId === activite.id
+          ? (analyse.dossiersAAjouter.find((p) => slugify(p.nom) === slug)
+              ?.sujets ?? [])
+          : [];
+      if (dossier) {
+        // Ceux qui l'appelaient viennent d'y entrer : ils ne sont plus où ils étaient.
+        for (const s of await sujetsARanger(db, activite.id, designes)) {
+          await updateSubject(db, s.id, { folderId: dossier.id });
+          ranges += 1;
+        }
+      }
+      return { genre: data.genre, nom: r.name, ranges };
     }
     case "dossier-a-retirer": {
       const dossier = assertFound(
@@ -481,7 +610,7 @@ export async function appliquerLaProposition(
         );
       }
       await deleteFolderInActivity(db, dossier.id);
-      return { genre: data.genre, nom: dossier.name };
+      return { genre: data.genre, nom: dossier.name, ranges: 0 };
     }
     case "mot-a-ajouter": {
       const mot = motPropre(data.nom);
@@ -492,7 +621,7 @@ export async function appliquerLaProposition(
           metier: [...mots, mot].join(", "),
         });
       }
-      return { genre: data.genre, nom: mot };
+      return { genre: data.genre, nom: mot, ranges: 0 };
     }
     case "mot-a-retirer": {
       const mots = motsDuMetier(activite.metier);
@@ -502,7 +631,7 @@ export async function appliquerLaProposition(
           metier: reste.length > 0 ? reste.join(", ") : null,
         });
       }
-      return { genre: data.genre, nom: data.nom };
+      return { genre: data.genre, nom: data.nom, ranges: 0 };
     }
   }
 }

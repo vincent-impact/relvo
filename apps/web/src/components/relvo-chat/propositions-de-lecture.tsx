@@ -14,6 +14,7 @@ import {
   type Proposition,
   type PropositionsDeLaLecture,
   propositionsParGenre,
+  sujetsDeLaProposition,
 } from "@/lib/propositions-de-lecture";
 import { cn } from "@/lib/utils";
 
@@ -25,10 +26,15 @@ import { cn } from "@/lib/utils";
 // une boîte e-mail » et pour l'annonce de la fin d'une lecture : les deux
 // disent la même lecture.
 
-/** Prendre une proposition : le geste vient de l'écran, qui tient l'action. */
+/**
+ * Prendre une proposition : le geste vient de l'écran, qui tient l'action — et
+ * rend, pour un dossier créé, combien de sujets y sont entrés.
+ */
 export type PrendreUneProposition = (
   p: Proposition,
-) => Promise<{ ok: true } | { ok: false; message: string }>;
+) => Promise<
+  { ok: true; data?: { ranges?: number } } | { ok: false; message: string }
+>;
 
 export function PropositionsDeLecture({
   propositions: donne,
@@ -60,7 +66,11 @@ export function PropositionsDeLecture({
         toast.error(r.message);
         return;
       }
-      setPrises((avant) => [...avant, p]);
+      // Ce qui est entré dans le dossier, tel que le domaine vient de le faire.
+      setPrises((avant) => [
+        ...avant,
+        { ...p, sujets: r.data?.ranges ?? p.sujets },
+      ]);
     });
   }
 
@@ -86,6 +96,7 @@ export function PropositionsDeLecture({
               const cle = cleDeLaProposition(p);
               const faite = faites.has(cle);
               const detail = detailDeLaProposition(p);
+              const range = sujetsDeLaProposition(p, faite);
               const dossier = genre.startsWith("dossier");
               const retire = genre.endsWith("retirer");
               return (
@@ -120,6 +131,11 @@ export function PropositionsDeLecture({
                     {detail ? (
                       <span className="block text-[12.5px] leading-[17px] text-secondaire">
                         {detail}
+                      </span>
+                    ) : null}
+                    {range ? (
+                      <span className="block text-[12.5px] leading-[17px] font-bold text-relvo-texte">
+                        {range}
                       </span>
                     ) : null}
                   </span>

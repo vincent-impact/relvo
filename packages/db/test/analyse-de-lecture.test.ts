@@ -15,6 +15,7 @@ import {
   requestChannelCatchup,
   setChannelActivities,
   tenantDb,
+  updateSubject,
 } from "../src/index";
 
 // CE QUE RELVO A COMPRIS DE L'ACTIVITÉ EN LISANT (M46.5) : à la fin d'une
@@ -110,6 +111,7 @@ describe("la matière d'une analyse", () => {
     expect(m.messages).toBe(40);
     expect(m.sujets).toEqual([
       {
+        id: expect.any(String),
         titre: "Hausse du poulet",
         resume: null,
         dossier: "Fournisseurs",
@@ -282,6 +284,7 @@ describe("le modèle propose, l'état du compte dispose", () => {
         raison: null,
         sujets: 1,
         activityId: c.comptoir.id,
+        lectureId: c.lecture.id,
         icone: expect.toSatisfy((i) => i === null || typeof i === "string"),
       },
     ]);
@@ -293,5 +296,135 @@ describe("le modèle propose, l'état du compte dispose", () => {
     });
     const range = await c.db.subject.findFirstOrThrow({ where: { id: s.id } });
     expect(range.folderId).not.toBeNull();
+  });
+
+  it("un dossier qu'on crée se remplit : les sujets que Relvo a désignés y entrent — sauf celui que le dirigeant a rangé depuis", async () => {
+    const c = await decor("analyse-g5@test.fr");
+    const sujet = (titre: string, folderId?: string) =>
+      createSubject(c.db, {
+        title: titre,
+        activityId: c.comptoir.id,
+        folderId,
+      });
+    const clim = await sujet("Contrat de climatisation");
+    const hotte = await sujet("Dégraissage de la hotte");
+    // Rangé par la lecture dans un dossier voisin : le nouveau lui va mieux.
+    const friteuse = await sujet("Panne de la friteuse", c.fournisseurs.id);
+    const poulet = await sujet("Hausse du poulet", c.fournisseurs.id);
+    // Il appelait déjà ce dossier ET Relvo le désigne : il ne compte qu'une fois.
+    const four = await sujet("Révision du four");
+    await prisma.subject.update({
+      where: { id: four.id },
+      data: { proposedFolder: "maintenance" },
+    });
+    const autre = await decor("analyse-g5b@test.fr");
+    const ailleurs = await createSubject(autre.db, {
+      title: "D'un autre compte",
+      activityId: autre.comptoir.id,
+    });
+    const gardee = await garderLAnalyse(c.db, c.lecture.id, c.comptoir.id, {
+      ...BRUTE,
+      dossiersAAjouter: [
+        {
+          nom: "Maintenance",
+          raison: "Plusieurs interventions.",
+          // Un sujet d'un autre compte ne se garde pas ; un sujet, une fois.
+          sujets: [
+            clim.id,
+            hotte.id,
+            friteuse.id,
+            four.id,
+            ailleurs.id,
+            clim.id,
+          ],
+        },
+        // Un sujet n'entre que dans UN dossier : le premier qui le nomme.
+        { nom: "Contrats", raison: "…", sujets: [clim.id] },
+      ],
+    });
+    expect(gardee.dossiersAAjouter).toEqual([
+      {
+        nom: "Maintenance",
+        raison: "Plusieurs interventions.",
+        sujets: [
+          { id: clim.id, dossier: null },
+          { id: hotte.id, dossier: null },
+          { id: friteuse.id, dossier: c.fournisseurs.id },
+          { id: four.id, dossier: null },
+        ],
+      },
+      { nom: "Contrats", raison: "…", sujets: [] },
+    ]);
+    await finishCatchup(c.db, c.lecture.id, {
+      status: "done",
+      reason: "courrier-epuise",
+    });
+    const maintenance = async () =>
+      (await propositionsDeLecture(c.db, c.lecture.id)).propositions.find(
+        (p) => p.nom.toLowerCase() === "maintenance",
+      );
+    // Quatre sujets : celui qui l'appelait n'est pas compté deux fois.
+    expect(await maintenance()).toMatchObject({
+      genre: "dossier-a-ajouter",
+      raison: "Plusieurs interventions.",
+      sujets: 4,
+      lectureId: c.lecture.id,
+    });
+
+    // Le dirigeant range lui-même un des sujets désignés : il ne bougera plus.
+    await updateSubject(c.db, hotte.id, { folderId: c.equipe.id });
+    expect((await maintenance())?.sujets).toBe(3);
+
+    const fait = await appliquerLaProposition(c.db, {
+      genre: "dossier-a-ajouter",
+      activityId: c.comptoir.id,
+      nom: (await maintenance())!.nom,
+      lectureId: c.lecture.id,
+    });
+    expect(fait.ranges).toBe(3);
+    const cree = await c.db.folder.findFirstOrThrow({
+      where: { activityId: c.comptoir.id, slug: "maintenance" },
+    });
+    const ou = async (id: string) =>
+      (await c.db.subject.findFirstOrThrow({ where: { id } })).folderId;
+    expect(await ou(clim.id)).toBe(cree.id);
+    expect(await ou(friteuse.id)).toBe(cree.id);
+    expect(await ou(four.id)).toBe(cree.id);
+    // Ce que le dirigeant a rangé, et ce que Relvo n'a pas désigné, ne bouge pas.
+    expect(await ou(hotte.id)).toBe(c.equipe.id);
+    expect(await ou(poulet.id)).toBe(c.fournisseurs.id);
+    expect(await maintenance()).toBeUndefined();
+  });
+
+  it("une analyse gardée avant que Relvo désigne des sujets se relit : son dossier naît vide", async () => {
+    const c = await decor("analyse-g6@test.fr");
+    await prisma.channelCatchup.update({
+      where: { id: c.lecture.id },
+      data: {
+        analyse: {
+          activityId: c.comptoir.id,
+          constat: "Vous tenez un restaurant.",
+          dossiersAAjouter: [{ nom: "Maintenance", raison: "…" }],
+          dossiersARetirer: [],
+          motsAAjouter: [],
+          motsARetirer: [],
+        },
+      },
+    });
+    await finishCatchup(c.db, c.lecture.id, {
+      status: "done",
+      reason: "courrier-epuise",
+    });
+    const p = await propositionsDeLecture(c.db, c.lecture.id);
+    expect(p.propositions.map((x) => [x.nom, x.sujets])).toEqual([
+      ["Maintenance", 0],
+    ]);
+    const fait = await appliquerLaProposition(c.db, {
+      genre: "dossier-a-ajouter",
+      activityId: c.comptoir.id,
+      nom: "Maintenance",
+      lectureId: c.lecture.id,
+    });
+    expect(fait.ranges).toBe(0);
   });
 });

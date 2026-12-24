@@ -15,9 +15,11 @@ export type Proposition = {
   genre: GenreDeProposition;
   nom: string;
   raison: string | null;
-  /** Les sujets qui entreraient dans le dossier, quand ce sont eux qui l'appellent. */
+  /** Les sujets qui entreraient dans le dossier : ceux qui l'appellent, ceux que Relvo désigne. */
   sujets: number;
   activityId: string;
+  /** La lecture qui la fait : c'est elle qui sait quels sujets ranger. */
+  lectureId: string;
   icone: string | null;
 };
 
@@ -70,18 +72,24 @@ export function cleDeLaProposition(p: Proposition): string {
   return `${p.genre}:${p.activityId}:${p.nom.toLowerCase()}`;
 }
 
-/**
- * Ce qu'une ligne dit sous son nom : la raison de Relvo ; pour un dossier que
- * ses sujets appellent, combien y entreraient.
- */
+/** Ce qu'une ligne dit sous son nom : la raison de Relvo, quand il en donne une. */
 export function detailDeLaProposition(p: Proposition): string | null {
-  if (p.raison) return p.raison;
-  if (p.genre === "dossier-a-ajouter" && p.sujets > 0) {
-    return p.sujets > 1
-      ? `${p.sujets} sujets y entreraient`
-      : "1 sujet y entrerait";
+  return p.raison;
+}
+
+/**
+ * Les sujets d'un dossier à ajouter : combien y entreraient, puis — le dossier
+ * créé — combien y sont rangés. Rien pour un dossier qui naît vide.
+ */
+export function sujetsDeLaProposition(
+  p: Proposition,
+  faite: boolean,
+): string | null {
+  if (p.genre !== "dossier-a-ajouter" || p.sujets <= 0) return null;
+  if (faite) {
+    return p.sujets > 1 ? `${p.sujets} sujets rangés` : "1 sujet rangé";
   }
-  return null;
+  return p.sujets > 1 ? `${p.sujets} sujets y entreront` : "1 sujet y entrera";
 }
 
 /** Ce que le bouton d'une ligne dit à qui ne voit pas l'écran. */

@@ -348,6 +348,7 @@ export function RelierUneBoite({
                 genre: p.genre,
                 activityId: p.activityId,
                 nom: p.nom,
+                lectureId: p.lectureId,
               })
             }
           />

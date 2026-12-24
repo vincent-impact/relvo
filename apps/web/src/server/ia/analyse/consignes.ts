@@ -18,11 +18,17 @@ const Proposition = z.object({
   raison: z.string(),
 });
 
+/** Un dossier à ajouter, et les sujets de la liste qui y entreraient. */
+const DossierAAjouter = Proposition.extend({
+  /** Leurs numéros dans la liste des sujets : 1 pour « S1 ». */
+  sujets: z.array(z.number().int()),
+});
+
 /** Ce que le modèle rend : tout y est, vide quand il n'y a rien à dire. */
 export const SortieAnalyse = z.object({
   /** Ce que Relvo a compris de l'activité, en une phrase, dite au dirigeant. */
   constat: z.string(),
-  dossiers_a_ajouter: z.array(Proposition),
+  dossiers_a_ajouter: z.array(DossierAAjouter),
   dossiers_a_retirer: z.array(Proposition),
   mots_a_ajouter: z.array(Proposition),
   mots_a_retirer: z.array(Proposition),
@@ -35,7 +41,7 @@ Dis si l'activité est bien décrite pour ranger ce que tu as lu, et propose de 
 
 constat — UNE phrase, adressée au dirigeant (« vous ») : ce que tu as compris de cette activité d'après son courrier. Concrète : de quoi parlent ses messages, avec qui. Jamais un compliment, jamais une généralité.
 
-dossiers_a_ajouter — un dossier qui manque : plusieurs conversations ou sujets parlent d'une même chose qu'aucun dossier ne couvre. Un nom court, au pluriel quand il range plusieurs choses (« Assurances », « Véhicules », « Banque »). Jamais un dossier pour un seul message isolé ; jamais un dossier qui recouvre un dossier existant ; jamais le nom d'une personne ni d'une entreprise précise. Quatre au plus.
+dossiers_a_ajouter — un dossier qui manque : plusieurs conversations ou sujets parlent d'une même chose qu'aucun dossier ne couvre. Un nom court, au pluriel quand il range plusieurs choses (« Assurances », « Véhicules », « Banque »). Jamais un dossier pour un seul message isolé ; jamais un dossier qui recouvre un dossier existant ; jamais le nom d'une personne ni d'une entreprise précise. Quatre au plus. Pour chacun, sujets : les numéros des sujets de la liste qui y entreraient (1 pour S1) — le dossier créé, ils y seront rangés. D'abord ceux qui sont sans dossier ; un sujet déjà rangé seulement si ce dossier lui convient nettement mieux que le sien. Un sujet n'entre que dans UN dossier. Liste vide si aucun sujet de la liste n'y va.
 
 dossiers_a_retirer — un dossier existant où RIEN n'est rangé (0 sujet) ET dont rien, dans ce que tu as lu, ne parle. Donne son nom exact. Si le courrier lu est trop mince pour le dire, n'en propose aucun. Trois au plus.
 
@@ -48,6 +54,21 @@ Chaque raison : une phrase COURTE — douze mots au plus —, adressée au dirig
 Ce qui est ignoré (publicités, notifications, lettres d'information) ne décrit pas l'activité : n'en tire ni dossier ni mot.
 
 Si l'activité est bien décrite, rends des listes vides : ne propose rien pour proposer. Tu écris en français.`;
+
+/**
+ * Les sujets que le modèle désigne, rendus à leur identifiant : un numéro qui
+ * ne nomme aucun sujet de la liste ne désigne rien.
+ */
+export function sujetsDesignes(
+  numeros: readonly number[],
+  sujets: readonly { id: string }[],
+): string[] {
+  return [
+    ...new Set(
+      numeros.flatMap((n) => (sujets[n - 1] ? [sujets[n - 1]!.id] : [])),
+    ),
+  ];
+}
 
 /** Ce que le modèle lit : l'activité telle qu'elle est, puis ce que la lecture a trouvé. */
 export function matiereEnClair(m: MatiereDAnalyse): string {
@@ -63,13 +84,13 @@ export function matiereEnClair(m: MatiereDAnalyse): string {
   const sujets =
     m.sujets.length > 0
       ? m.sujets
-          .map((s) => {
+          .map((s, i) => {
             const ou = s.dossier
               ? `rangé dans « ${s.dossier} »`
               : s.dossierPropose
                 ? `sans dossier — il lui faudrait « ${s.dossierPropose} »`
                 : "sans dossier";
-            return `- ${s.titre} (${ou})${s.resume ? ` : ${s.resume}` : ""}`;
+            return `- S${i + 1} — ${s.titre} (${ou})${s.resume ? ` : ${s.resume}` : ""}`;
           })
           .join("\n")
       : "(aucun)";

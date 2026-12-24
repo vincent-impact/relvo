@@ -243,7 +243,8 @@ export async function rouvrirLInstallationAction(): Promise<
 /**
  * LE DIRIGEANT PREND UNE PROPOSITION DE LA LECTURE (M46.5) — sur le dernier
  * écran de « Relier une boîte e-mail » ou sur l'annonce de sa fin : un dossier
- * à créer, où entrent les sujets qui l'appelaient ; un dossier vide à retirer ;
+ * à créer, où entrent les sujets qui l'appelaient et ceux que Relvo a désignés
+ * pour lui ; un dossier vide à retirer ;
  * un mot à ajouter ou à retirer à son métier. Par le domaine, journalisé comme
  * un geste de sa main.
  */
@@ -251,10 +252,11 @@ export async function appliquerLaPropositionAction(input: {
   genre: GenreDeProposition;
   activityId: string;
   nom: string;
-}): Promise<ActionResult<{ nom: string }>> {
+  lectureId?: string;
+}): Promise<ActionResult<{ nom: string; ranges: number }>> {
   const r = await domainAction(async (db) => {
     const fait = await appliquerLaProposition(db, input);
-    return { nom: fait.nom };
+    return { nom: fait.nom, ranges: fait.ranges };
   });
   if (r.ok) {
     revalidatePath("/activites", "layout");

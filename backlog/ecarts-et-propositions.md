@@ -3174,6 +3174,36 @@ regardé** : pourquoi sa lecture n'a proposé aucun dossier — ses sujets, en b
 n'ont pas été lus. **Sans banc d'essai** : la consigne de l'analyse n'a été jugée que sur le
 compte de démonstration ; ses cas restent à écrire, à côté de ceux de la lecture.
 
+### Un dossier qu'on crée se remplit : Relvo y range les sujets qu'il a désignés
+
+**`tranché`** par le dirigeant · Le 2026-12-24, après avoir créé en production les dossiers que
+l'analyse de fin de lecture lui proposait : **« Lorsque j'ai créé les dossiers qui étaient
+recommandés par Relvo, je m'attendais à ce qu'il déplace lui-même les sujets dans les bons
+dossiers nouvellement créés et j'ai l'impression que ce n'est pas le cas. »**
+
+C'était le cas : l'analyse rendait un nom de dossier et une raison, sans dire quels sujets y
+allaient. Seul un dossier que des sujets appelaient déjà (leur « dossier proposé ») se
+remplissait ; un dossier proposé par l'analyse naissait vide.
+
+Ce qui est fait : la matière donnée au modèle numérote les sujets de la lecture, et chaque
+dossier à ajouter **désigne ceux qui y entreraient**. Le domaine ne garde que des sujets en
+cours de cette activité, chacun pour un seul dossier, avec le dossier où il était alors ; la
+proposition dit combien y entreront ; la prendre crée le dossier et les y range, puis dit
+combien y sont rangés.
+
+Ce qui a été choisi en l'écrivant, que le dirigeant n'a pas dicté et peut reprendre :
+
+- **un sujet déjà rangé peut être désigné**, si le nouveau dossier lui convient nettement mieux
+  que le sien — c'est la lecture qui l'y avait mis, quelques minutes plus tôt ;
+- **un sujet que le dirigeant a rangé depuis ne bouge pas** : s'il n'est plus là où il était
+  quand Relvo l'a désigné, la proposition le laisse où il est ;
+- **Relvo ne range toujours rien de lui-même** : c'est créer le dossier qui range.
+
+**Non fait** : les dossiers déjà créés ce jour-là ne se rempliront pas d'eux-mêmes — leur
+analyse ne désignait aucun sujet. Les sujets se rangent à la main, ou une lecture neuve les
+désignera pour d'autres dossiers. **Jugé sur un seul cas**, le compte de démonstration : quatre
+sujets d'entretien sortis de leur dossier, « Maintenance » proposé, les quatre désignés.
+
 ### Supprimer une activité efface tout ce qu'elle porte
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en
