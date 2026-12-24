@@ -101,7 +101,7 @@ export function pointsDuRelais(e: {
     "Rien n’est relu, rien ne se perd : vos conversations, vos sujets et vos tâches restent.",
     e.sert
       ? `Elle sert toujours ${e.sert}. Rien ne part sans votre accord.`
-      : MOTS_DE_LA_BOITE.presentation.points[2],
+      : MOTS_DE_LA_BOITE.sansAccord,
   ];
 }
 

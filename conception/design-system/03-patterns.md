@@ -483,6 +483,13 @@ remplit. Un écran qui attend son bouton ne se glisse pas vers l'avant ; un cham
 tourne pas la page, le doigt y déplace le curseur. Les règles du geste sont pures
 (`lib/parcours.ts` : `sensDuGlisse`, `sensDuToucher`).
 
+**Les étapes d'un parcours se disent en vignettes** : quand un écran annonce ce qui va se
+passer, chaque étape a son petit dessin à main levée, son rang en violet et sa phrase — pas une
+liste à pictogrammes. **Relvo qui réfléchit respire** : sur l'écran où l'on regarde une lecture,
+son disque porte deux anneaux qui se dilatent lentement — le geste de l'écoute, sur un souffle
+plus long ; la lecture finie, il laisse sa place à ce qu'elle a donné. Ce qu'il **propose** s'y
+prend d'un toucher — une pilule violette « Créer » sur la ligne, qui devient « Créé ».
+
 **Un écran de formulaire ne se glisse pas** (`formulaire`). Dans un parcours qui demande une
 saisie à chaque écran, le doigt de côté ne tourne rien : **le bouton plein valide** ce qu'on a
 écrit — « Continuer », éteint tant qu'il manque de quoi —, **une flèche en verre, en tête à

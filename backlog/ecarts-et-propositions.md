@@ -3112,6 +3112,58 @@ l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se c
 remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
 pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
 
+### « Relier une boîte e-mail » revu : trois étapes dessinées, un avertissement qui rassure, une lecture qu'on regarde finir
+
+**`tranché`** par le dirigeant · Le 2026-12-24, à la suite des deux premiers parcours. Sur ces
+points, les planches `B-Email-1`, `B-Email-3` et `B-Email-7` ne font plus foi.
+
+- **Le premier écran est dessiné**, comme ceux de « Découvrir Relvo », et dit trois étapes :
+  « Nous allons connecter ensemble votre boîte mail Google à mes services », « Je lis vos deux
+  dernières semaines d'échanges », « J'analyse votre profil, et je prépare votre activité et
+  vos dossiers ». Les trois phrases à pictogramme sont parties.
+- **Un écran de plus, avant les captures** : « Avant de nous lancer dans la connexion, je vais
+  vous expliquer les différentes étapes de connexion requises par Google », avec le dessin d'un
+  tutoriel. Le parcours passe à huit écrans.
+- **« Google vous avertit : c'est normal. »** — « Comme Relvo est encore en bêta-test,
+  l'application est en attente de validation par Google. Touchez le lien « Accéder à Relvo »
+  pour continuer. » C'est l'écran où l'on renonce : il rassure au lieu d'ordonner.
+- **Le dernier écran** : Relvo y **respire** tant qu'il lit — l'animation de l'écoute, plus
+  lente — ; les trois chiffres restent ; **« Vos premières tâches » part, les sujets
+  viennent** (« je ne comprends pas l'intérêt […]. Les sujets n'auraient-ils pas été plus
+  pertinents ? ») ; et **la lecture aboutit à une suggestion de dossiers**, pour compléter ceux
+  que le dirigeant a posés (« c'est là qu'on fait la rencontre des premières marques
+  d'intelligence de Relvo »).
+
+**Ce que le dirigeant a vu, et ce qu'on en a trouvé.** « En 15 min d'attente, je ne l'ai pas vu
+évoluer » : la lecture d'une boîte du relais attendait dix minutes une synchronisation qui
+n'existe que chez l'agrégateur, les chiffres figés sur « la boîte se synchronise »
+(`PITFALLS.md` #94). Corrigé : l'import d'une boîte Gmail se ferme à sa première passe, le
+total est connu aussitôt — la barre avance —, et la lecture se clôt dès que tout est lu. Et
+l'écran **veille** désormais sur la lecture : une tranche morte se relance de là, comme depuis
+la fiche d'une activité. Ce qui s'est passé ce matin-là sur son compte n'a pas été regardé en
+production — la lecture de la base demande son accord.
+
+Ce qui a été choisi en l'écrivant, que le dirigeant n'a pas dicté et peut reprendre :
+
+- **les trois étapes sont des vignettes à côté de leur phrase**, pas un seul grand dessin
+  légendé : à la taille d'un dessin, trois phrases entières ne se liraient pas ;
+- **la phrase du tutoriel est coupée en deux** — « Avant de nous lancer dans la connexion. » en
+  titre, « Je vais vous expliquer les différentes étapes requises par Google. » dessous —, le
+  second « de connexion » en moins ;
+- **les dessins neufs sortent d'un outil** (`scripts/dessins/main-levee.mjs`) qui dessine à la
+  manière des planches, d'une graine fixe : les planches n'avaient pas ces dessins, et il en
+  faudra d'autres ;
+- **un dossier se suggère dès un seul sujet**, sur cet écran seulement : la question posée dans
+  l'échange en demande toujours deux. Une première lecture ouvre peu de sujets ; à deux, elle
+  ne suggérerait presque jamais rien. Six au plus, les plus portés d'abord ;
+- **les suggestions n'arrivent qu'à la fin** de la lecture, et passent alors **devant** les
+  sujets ; le disque qui respire leur laisse la place ;
+- **un sujet s'y lit sans s'ouvrir** : le toucher sortirait du parcours sans le finir ;
+- **« je vous préviens à la fin »** est écrit sur l'écran. C'est vrai quand la lecture laisse
+  de quoi faire : l'annonce porte la pastille du bouton Relvo et la notification du téléphone,
+  s'il les a acceptées (« Installer Relvo »). Une lecture qui ne laisse rien à faire ne dit
+  rien — c'était déjà la règle (M46.6).
+
 ### Un parcours de formulaires se valide ; « Découvrir Relvo » et « Créer une activité » revus
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en reprenant les parcours un à un après leur
@@ -3977,7 +4029,8 @@ production depuis le 2026-12-04, ce que l'étude ne savait pas de M33.
 
 ### Plusieurs WhatsApp par compte
 
-**`proposé` — à trancher par le dirigeant** · Demandé le 2026-12-24, sur l'écran des
+**`proposé` — reporté par le dirigeant** (« Pour le moment tu as raison, on va limiter à un
+seul WhatsApp », le 2026-12-24) · Demandé le même jour, sur l'écran des
 messageries de « Créer une activité » (« Il faut pouvoir ajouter plusieurs boîtes WhatsApp au
 même titre que les boîtes e-mail »). Non construit avec le reste, parce que **ce n'est pas un
 écran : c'est une règle du compte**, tranchée avec le relais Gmail (« dix boîtes e-mail par

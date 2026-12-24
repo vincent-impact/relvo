@@ -6,11 +6,13 @@ import {
   createSubject,
   deleteFolder,
   dismissQuestion,
+  dossiersSuggeres,
   ensureFolderProposalQuestions,
   ETAPE_DOMAINE_PROPOSE,
   listFolderProposals,
   listOpenQuestions,
   nomProposeDe,
+  prendreLeDossierSuggere,
   prisma,
   tenantDb,
 } from "../src/index";
@@ -308,5 +310,122 @@ describe("un dossier proposé appartient à une activité (M36)", () => {
       await db.folder.count({ where: { activityId: null, isDefault: false } }),
     ).toBe(0);
     expect(await ensureFolderProposalQuestions(db)).toBe(0);
+  });
+});
+
+// LES DOSSIERS QU'UNE LECTURE SUGGÈRE (M46.5) : à la fin de la première
+// lecture d'une boîte, ce que ses sujets proposent complète les dossiers que
+// le dirigeant a posés — un seul sujet suffit, et prendre un dossier range.
+describe("les dossiers qu'une lecture suggère", () => {
+  async function compte(email: string) {
+    const account = await prisma.account.create({
+      data: { email, firstName: "Nora", lastName: "Lumen" },
+    });
+    const db = tenantDb(account.id);
+    const atelier = await createActivity(db, {
+      name: "Atelier Lumen",
+      color: "forest",
+    });
+    return { db, atelier };
+  }
+  async function sujet(
+    db: ReturnType<typeof tenantDb>,
+    activityId: string,
+    title: string,
+    proposedFolder: string | null,
+  ) {
+    const s = await createSubject(db, { title, activityId });
+    await prisma.subject.update({
+      where: { id: s.id },
+      data: { proposedFolder },
+    });
+    return s;
+  }
+
+  it("un seul sujet suffit ; les plus portés d'abord ; rien de ce qui précède la lecture, ni de ce qui est tranché", async () => {
+    const { db, atelier } = await compte("suggere@test.fr");
+    await sujet(db, atelier.id, "Avant la lecture", "Archives");
+    const requestedAt = new Date();
+    await sujet(db, atelier.id, "Contrôle URSSAF", "Contrôles");
+    await sujet(db, atelier.id, "LOA Tesla", "Véhicules");
+    await sujet(db, atelier.id, "Assurance flotte", "véhicules");
+    await sujet(db, atelier.id, "Sans proposition", null);
+    // Une question ne naît toujours qu'à partir de deux sujets.
+    expect((await listFolderProposals(db)).map((p) => p.slug)).toEqual([
+      "vehicules",
+    ]);
+    const suggeres = await dossiersSuggeres(db, { requestedAt });
+    expect(suggeres).toEqual([
+      {
+        name: "Véhicules",
+        slug: "vehicules",
+        count: 2,
+        activityId: atelier.id,
+        activite: "Atelier Lumen",
+        couleur: "forest",
+        icone: expect.toSatisfy((i) => i === null || typeof i === "string"),
+      },
+      {
+        name: "Contrôles",
+        slug: "controles",
+        count: 1,
+        activityId: atelier.id,
+        activite: "Atelier Lumen",
+        couleur: "forest",
+        icone: expect.toSatisfy((i) => i === null || typeof i === "string"),
+      },
+    ]);
+    // « Non, pas celui-là » dans l'échange : il ne se suggère plus non plus.
+    await ensureFolderProposalQuestions(db);
+    const [q] = await listOpenQuestions(db);
+    await answerQuestion(db, q!.id, {
+      key: "non",
+      answer: "Non, pas celui-là",
+    });
+    expect(
+      (await dossiersSuggeres(db, { requestedAt })).map((d) => d.slug),
+    ).toEqual(["controles"]);
+  });
+
+  it("pris, le dossier naît dans son activité et ses sujets y entrent ; la question qui le demandait se ferme", async () => {
+    const { db, atelier } = await compte("suggere-pris@test.fr");
+    const requestedAt = new Date();
+    const seul = await sujet(db, atelier.id, "Contrôle URSSAF", "Contrôles");
+    const a = await sujet(db, atelier.id, "LOA Tesla", "Véhicules");
+    const b = await sujet(db, atelier.id, "Assurance flotte", "Véhicules");
+    await ensureFolderProposalQuestions(db);
+    expect(await listOpenQuestions(db)).toHaveLength(1);
+
+    // Porté par un seul sujet : aucune question, le dossier se crée quand même.
+    expect(
+      await prendreLeDossierSuggere(db, {
+        name: "Contrôles",
+        activityId: atelier.id,
+      }),
+    ).toEqual({ name: "Contrôles", reclassees: 1 });
+    const controles = await db.folder.findFirstOrThrow({
+      where: { slug: "controles" },
+    });
+    expect(controles.activityId).toBe(atelier.id);
+    expect(
+      (await db.subject.findFirstOrThrow({ where: { id: seul.id } })).folderId,
+    ).toBe(controles.id);
+
+    // Porté par deux : c'est répondre « oui » à la question, qui se ferme.
+    expect(
+      await prendreLeDossierSuggere(db, {
+        name: "Véhicules",
+        activityId: atelier.id,
+      }),
+    ).toEqual({ name: "Véhicules", reclassees: 2 });
+    expect(await listOpenQuestions(db)).toHaveLength(0);
+    const vehicules = await db.folder.findFirstOrThrow({
+      where: { slug: "vehicules" },
+    });
+    const ranges = await db.subject.findMany({
+      where: { id: { in: [a.id, b.id] } },
+    });
+    expect(ranges.every((s) => s.folderId === vehicules.id)).toBe(true);
+    expect(await dossiersSuggeres(db, { requestedAt })).toEqual([]);
   });
 });

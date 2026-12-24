@@ -5,7 +5,11 @@ import { z } from "zod";
 // chez Google, ce qu'on coche au retour, ce qu'on dit d'un échec. Pur — un
 // test le tient (`parcours-boite.test.ts`).
 //
-// LE DÉTOUR. Le cinquième écran quitte Relvo pour Google ; le navigateur
+// Il s'ouvre sur ses trois étapes, dessinées ; puis annonce qu'il va MONTRER
+// les pages de Google avant d'y aller (`tutoriel`) ; puis les montre, une à
+// une ; part ; et finit sur la lecture, qu'on regarde avancer jusqu'au bout.
+//
+// LE DÉTOUR. L'écran des cases quitte Relvo pour Google ; le navigateur
 // revient sur le parcours par une adresse neuve (`?connected=1`, ou
 // `?erreur=<motif>`). Ce que le parcours doit retrouver — la boîte qu'il
 // reliait, l'activité d'où on l'a lancé, la page où ramène sa croix — est donc
@@ -13,6 +17,7 @@ import { z } from "zod";
 
 export const ECRANS_DE_LA_BOITE = [
   "presentation",
+  "tutoriel",
   "adresse",
   "avertissement",
   "continuer",
@@ -39,7 +44,7 @@ export const CAPTURES_DE_GOOGLE: Record<
   avertissement: {
     image: "/parcours/google-2.png",
     dit: "Capture de Google : « Google n’a pas validé cette appli », le lien « Accéder à Relvo (non sécurisée) » est désigné",
-    titre: "Google vous avertit : continuez.",
+    titre: "Google vous avertit : c’est normal.",
   },
   continuer: {
     image: "/parcours/google-3.png",
@@ -56,12 +61,23 @@ export const CAPTURES_DE_GOOGLE: Record<
 export const MOTS_DE_LA_BOITE = {
   presentation: {
     titre: "Relions votre boîte e-mail.",
-    texte: "Celle où écrivent vos clients et vos fournisseurs.",
-    points: [
-      "Une adresse Gmail, ou votre adresse pro si vous la lisez dans Gmail.",
-      "Je lis les deux dernières semaines.",
-      "Rien ne part sans votre accord.",
+    texte: "Il n’y a que trois étapes.",
+    /** Les trois étapes, une vignette dessinée chacune (`dessins/boite.ts`). */
+    etapes: [
+      "Nous allons connecter ensemble votre boîte mail Google à mes services.",
+      "Je lis vos deux dernières semaines d’échanges.",
+      "J’analyse votre profil, et je prépare votre activité et vos dossiers.",
     ],
+  },
+  /** Ce que Relvo promet d'une boîte qu'il lit — dit aussi quand on la relie à nouveau. */
+  sansAccord: "Rien ne part sans votre accord.",
+  /**
+   * AVANT LES CAPTURES : Relvo dit qu'il va montrer les pages de Google, une à
+   * une, avant qu'on y aille — c'est ce qui fait accepter d'en voir quatre.
+   */
+  tutoriel: {
+    titre: "Avant de nous lancer dans la connexion.",
+    texte: "Je vais vous expliquer les différentes étapes requises par Google.",
   },
   /**
    * LA BOÎTE N'EST PAS CHEZ GOOGLE : Relvo ne la lit pas, et le dit avant
@@ -92,8 +108,16 @@ export const MOTS_DE_LA_BOITE = {
     note: "Avec une seule activité, tout ce qui arrive s’y range. Avec plusieurs, je range chaque message d’après ce qu’il concerne.",
   },
   lecture: {
-    texte: "Les deux dernières semaines. Je continue, même Relvo fermé.",
-    taches: "Vos premières tâches",
+    texte:
+      "Les deux dernières semaines. Vous pouvez fermer Relvo : je continue, et je vous préviens à la fin.",
+    sujets: "Les premiers sujets que j’ouvre",
+    sujetsOuverts: "Les sujets que j’ai ouverts",
+    dossiers: {
+      titre: "Les dossiers que je vous propose",
+      texte: "D’après ce que j’ai lu, pour compléter les vôtres.",
+      creer: "Créer",
+      cree: "Créé",
+    },
     pendant: "Pendant que je lis",
     accueil: "Aller à l’accueil",
   },
@@ -204,6 +228,26 @@ export function titreDeLaBoiteReliee(nom: string): string {
 /** « Je lis contact@exemple.fr. » — ou, la lecture finie avant qu'on parte, « J'ai lu contact@exemple.fr. » */
 export function titreDeLaLecture(nom: string, enCours: boolean): string {
   return enCours ? `Je lis ${nom}.` : `J’ai lu ${nom}.`;
+}
+
+/**
+ * CE QUE LA LECTURE FINIE LAISSE À FAIRE, en une phrase — ou rien à en dire :
+ * sans tâche, la phrase de la lecture suffit (`phraseLecture`).
+ */
+export function resteAFaire(taches: number): string | null {
+  if (taches < 1) return null;
+  return taches > 1
+    ? `${taches} tâches vous attendent sur l’accueil.`
+    : "Une tâche vous attend sur l’accueil.";
+}
+
+/** Ce qu'un dossier proposé rangerait : « 2 sujets », et son activité quand il y en a plusieurs. */
+export function porteeDuDossier(
+  d: { count: number; activite: string },
+  plusieursActivites: boolean,
+): string {
+  const sujets = d.count > 1 ? `${d.count} sujets` : "1 sujet";
+  return plusieursActivites ? `${sujets} · ${d.activite}` : sujets;
 }
 
 export type EchecDeLaBoite = { titre: string; message: string };

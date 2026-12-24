@@ -961,6 +961,20 @@
 .voile-ecoute-anneaux > :nth-child(2) {
   animation-delay: 240ms;
 }
+/* Relvo lit une boîte (M46.5, dernier écran de son parcours) : les anneaux de
+   l'écoute autour de son disque, sur un souffle deux fois plus lent — il
+   réfléchit, on ne l'attend pas. La lecture finie, ils se posent. */
+.lecture-respire > :nth-child(1),
+.lecture-respire > :nth-child(2) {
+  animation: ecoute 3600ms var(--courbe-deplacement) infinite;
+  will-change: transform;
+}
+.lecture-respire > :nth-child(2) {
+  animation-delay: 480ms;
+}
+.lecture-repos > :nth-child(n) {
+  animation: none;
+}
 /* Relâché : Relvo écrit, plus rien ne s'étend — les anneaux se posent. */
 .voile-ecoute-repos > :nth-child(n) {
   animation: none;
@@ -1054,6 +1068,9 @@
   /* L'écoute reste lisible : le violet, le micro, les mots ; les anneaux ne
      respirent plus. */
   .voile-ecoute-anneaux > :nth-child(n) {
+    animation: none;
+  }
+  .lecture-respire > :nth-child(n) {
     animation: none;
   }
   .pressable:active {

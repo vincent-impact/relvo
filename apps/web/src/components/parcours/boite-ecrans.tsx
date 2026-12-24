@@ -1,17 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import {
-  ClockTrait,
-  EnvelopeTrait,
-  ShieldCheckTrait,
-  WarningCircleTrait,
-} from "@/components/shared/picto";
+import { WarningCircleTrait } from "@/components/shared/picto";
 import {
   EcranDeParcours,
   type GesteDeParcours,
 } from "@/components/parcours/ecran";
-import { PointsDeParcours } from "@/components/parcours/points";
 import { Checkbox } from "@/components/ui/checkbox";
 import { couleurActivite } from "@/lib/activites";
 import type { Parcours } from "@/lib/parcours";
@@ -22,22 +16,38 @@ import {
 } from "@/lib/parcours-boite";
 
 // LES ÉCRANS DE « RELIER UNE BOÎTE E-MAIL » (M46.5, planches `B-Email-*`) — ce
-// que chacun montre sous son titre. Aucun ne sait où en est le parcours :
+// que chacun montre sous son titre. Le premier dit ses trois étapes, dessinées. Aucun ne sait où en est le parcours :
 // `relier-une-boite.tsx` les enchaîne et part chez Google ; `relier-a-nouveau.tsx`
 // reprend les captures pour une boîte que le compte a déjà (M45.10). L'écran de la
-// lecture, qui porte de vraies tâches, vit à part (`boite-lecture.tsx`).
+// lecture, qui porte de vrais sujets, vit à part (`boite-lecture.tsx`).
 
-const POINTS = [EnvelopeTrait, ClockTrait, ShieldCheckTrait] as const;
-
-/** Ce que Relvo fera : trois phrases, un pictogramme chacune. */
-export function CeQueRelvoFera() {
+/**
+ * LES TROIS ÉTAPES du parcours, sur son premier écran : une vignette à main
+ * levée chacune — la boîte se connecte, Relvo lit, il prépare —, son rang, et
+ * la phrase. Les vignettes arrivent du serveur, déjà rendues.
+ */
+export function LesTroisEtapes({
+  vignettes,
+}: {
+  /** Une par étape, dans l'ordre (`dessins/boite.ts`). */
+  vignettes: readonly React.ReactNode[];
+}) {
   return (
-    <PointsDeParcours
-      points={MOTS.presentation.points.map((phrase, i) => ({
-        Picto: POINTS[i]!,
-        phrase,
-      }))}
-    />
+    <ol className="flex flex-none flex-col gap-3 px-1 pt-1">
+      {MOTS.presentation.etapes.map((phrase, i) => (
+        <li key={phrase} className="flex items-center gap-3.5">
+          <span aria-hidden className="w-[124px] flex-none">
+            {vignettes[i]}
+          </span>
+          <p className="min-w-0 flex-1 text-base leading-[23px] font-bold">
+            <span className="chiffre mr-1.5 font-extrabold text-relvo-texte">
+              {i + 1}.
+            </span>
+            {phrase}
+          </p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -69,8 +79,9 @@ function TexteDeCapture({ ecran }: { ecran: keyof typeof CAPTURES_DE_GOOGLE }) {
   if (ecran === "avertissement") {
     return (
       <>
-        Il le fait pour toute application qu’il n’a pas encore validée. Touchez{" "}
-        <b>Accéder à Relvo (non sécurisée)</b>.
+        Comme Relvo est encore en bêta-test, l’application est en attente de
+        validation par Google. Touchez le lien <b>« Accéder à Relvo »</b> pour
+        continuer.
       </>
     );
   }

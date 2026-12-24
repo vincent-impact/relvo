@@ -6,14 +6,17 @@ import {
   type ActiviteAServir,
   ActivitesServies,
   CarteDEchec,
-  CeQueRelvoFera,
   EcranDeCapture,
+  LesTroisEtapes,
 } from "@/components/parcours/boite-ecrans";
-import { LectureDeLaBoite } from "@/components/parcours/boite-lecture";
+import {
+  type DossierPropose,
+  LectureDeLaBoite,
+} from "@/components/parcours/boite-lecture";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import { type CarteVivanteData, phraseLecture } from "@/lib/carte-vivante";
 import { PollRefresh } from "@/components/shared/poll-refresh";
-import type { TaskItemData } from "@/components/subject/task-item";
+import type { SubjectRowData } from "@/components/shared/subject-row";
 import { useParcours } from "@/hooks/use-parcours";
 import {
   adresseDuParcours,
@@ -26,20 +29,25 @@ import {
   ECRANS_DE_LA_BOITE,
   MOTS_DE_LA_BOITE as MOTS,
   rangDeLEcranDeBoite,
+  resteAFaire,
   titreDeLaBoiteReliee,
   titreDeLaLecture,
 } from "@/lib/parcours-boite";
 import { servirLesActivitesAction } from "@/server/actions/activites";
-import { partirChezGoogleAction } from "@/server/actions/parcours";
+import {
+  partirChezGoogleAction,
+  prendreLeDossierSuggereAction,
+} from "@/server/actions/parcours";
 
-// « RELIER UNE BOÎTE E-MAIL » (M46.5, planches `B-Email-*`) — ce que Relvo
-// fera, puis les quatre écrans de Google montrés AVANT d'y aller, sur de
-// vraies captures où le geste est désigné : c'est là qu'on se perd. Le
-// cinquième écran part chez Google ; on en revient sur le sixième — quelles
-// activités la boîte sert —, puis on la regarde lire.
+// « RELIER UNE BOÎTE E-MAIL » (M46.5, planches `B-Email-*`) — ses trois
+// étapes, dessinées ; l'annonce qu'il va montrer les pages de Google ; puis
+// ces quatre pages, AVANT d'y aller, sur de vraies captures où le geste est
+// désigné : c'est là qu'on se perd. La dernière part chez Google ; on en
+// revient sur les activités que la boîte sert, puis on la regarde lire —
+// jusqu'au bout : l'écran suit la lecture, et dit ce qu'elle a donné.
 //
-// Revenu sans les deux autorisations, le parcours le dit à la place du
-// cinquième écran : « Il manque une case ».
+// Revenu sans les deux autorisations, le parcours le dit à la place de
+// l'écran d'où l'on est parti : « Il manque une case ».
 
 /** La boîte que ce passage a reliée, vue du serveur. */
 export type BoiteReliee = {
@@ -49,7 +57,14 @@ export type BoiteReliee = {
   /** Les activités cochées au départ. */
   cochees: string[];
   lecture: CarteVivanteData;
-  taches: TaskItemData[];
+  /** Plus rien ne la reprendra : elle a tout lu, ou s'est arrêtée pour de bon. */
+  finie: boolean;
+  /** Les sujets ouverts depuis qu'elle lit, les plus récents d'abord. */
+  sujets: SubjectRowData[];
+  /** Ce qu'elle a relevé et qui reste à faire. */
+  aFaire: number;
+  /** Les dossiers qu'elle suggère, une fois finie. */
+  dossiers: DossierPropose[];
 };
 
 export function RelierUneBoite({
@@ -61,6 +76,7 @@ export function RelierUneBoite({
   echec: echecAuRetour,
   boite,
   activites,
+  dessins,
   suivant,
 }: {
   parcours: Parcours;
@@ -74,6 +90,8 @@ export function RelierUneBoite({
   /** La boîte reliée ; null tant qu'on n'est pas revenu de Google. */
   boite: BoiteReliee | null;
   activites: readonly ActiviteAServir[];
+  /** Les dessins du parcours, rendus par le serveur (`dessins/boite.ts`). */
+  dessins: { etapes: readonly React.ReactNode[]; tutoriel: React.ReactNode };
   suivant: Parcours | null;
 }) {
   const p = useParcours<BrouillonDeBoite>({
@@ -196,8 +214,19 @@ export function RelierUneBoite({
             onClick: () => setAilleurs(true),
           }}
         >
-          <CeQueRelvoFera />
+          <LesTroisEtapes vignettes={dessins.etapes} />
         </EcranDeParcours>
+      );
+
+    case "tutoriel":
+      return (
+        <EcranDeParcours
+          {...commun}
+          dessin={dessins.tutoriel}
+          titre={MOTS.tutoriel.titre}
+          texte={MOTS.tutoriel.texte}
+          onSuivant={() => p.suivant()}
+        />
       );
 
     case "adresse":
@@ -266,9 +295,11 @@ export function RelierUneBoite({
 
     default: {
       if (!boite) return null;
-      const tourne =
-        boite.lecture.status === "pending" ||
-        boite.lecture.status === "running";
+      // Tant que rien ne dit qu'elle a fini, on la regarde : en attente, en
+      // route, ou interrompue le temps qu'une tranche la reprenne.
+      const tourne = !boite.finie;
+      const reste = resteAFaire(boite.aFaire);
+      const fini = phraseLecture({ ...boite.lecture, channelName: null });
       return (
         <EcranDeParcours
           {...commun}
@@ -276,11 +307,7 @@ export function RelierUneBoite({
           onRetour={undefined}
           onQuitter={p.croixQuiTermine}
           titre={titreDeLaLecture(boite.nom, tourne)}
-          texte={
-            tourne
-              ? MOTS.lecture.texte
-              : phraseLecture({ ...boite.lecture, channelName: null })
-          }
+          texte={tourne ? MOTS.lecture.texte : (reste ?? fini)}
           suite={
             suivant ? (
               <ParcoursSuivant
@@ -313,9 +340,22 @@ export function RelierUneBoite({
               : undefined
           }
         >
-          <LectureDeLaBoite lecture={boite.lecture} taches={boite.taches} />
-          {/* Les chiffres montent tant qu'il lit. */}
-          {tourne ? <PollRefresh intervalMs={5_000} /> : null}
+          <LectureDeLaBoite
+            lecture={boite.lecture}
+            finie={boite.finie}
+            sujets={boite.sujets}
+            dossiers={boite.dossiers}
+            plusieursActivites={activites.length > 1}
+            onPrendre={(d) =>
+              prendreLeDossierSuggereAction({
+                name: d.name,
+                activityId: d.activityId,
+              })
+            }
+          />
+          {/* L'ÉCRAN SUIT LA LECTURE jusqu'à sa fin : les chiffres montent,
+              les sujets se posent, et c'est lui qui la voit finir. */}
+          {tourne ? <PollRefresh intervalMs={4_000} /> : null}
         </EcranDeParcours>
       );
     }

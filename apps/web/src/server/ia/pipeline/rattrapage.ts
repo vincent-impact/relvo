@@ -28,6 +28,7 @@ import { inferenceDisponible, RATTRAPAGE } from "../config";
 import {
   estEnPanne,
   fenetreDeRattrapage,
+  historiqueImmediat,
   motifDArret,
   peutClore,
   type EtatRattrapage,
@@ -46,7 +47,10 @@ import { trierConversation } from "./tri";
 //      l'agrégateur ; ceux déjà en base ne sont pas relus ; les autres passent
 //      par l'ingestion ordinaire (idempotente) et leurs pièces jointes sont
 //      stockées. Zéro jeton. Une passe vide ATTEND un peu et réessaie : on ne
-//      sait pas en combien de temps l'agrégateur synchronise l'historique.
+//      sait pas en combien de temps l'agrégateur synchronise l'historique. Le
+//      relais Gmail, lui, lit la boîte elle-même : sa première passe allée au
+//      bout ferme l'import (`historiqueImmediat`), le total se connaît
+//      aussitôt, et la lecture se clôt dès que tout est trié.
 //   2. TRI — les conversations orphelines de la fenêtre, du plus récent au
 //      plus ancien, par le MÊME pipeline qu'au fil de l'eau
 //      (`trierConversation`) : la première seule (elle chauffe le cache,
@@ -115,6 +119,7 @@ export async function executerTranche(
     clos: false,
   };
   const externalAccountId = due.channel.config?.externalAccountId ?? null;
+  const immediat = historiqueImmediat(due.channel.config?.provider);
 
   // Une ligne arrêtée au garde-fou ne se reprend que la nuit, en lot.
   if (due.status === "capped") {
@@ -170,6 +175,20 @@ export async function executerTranche(
           expireTenantData();
         }
         if (!passe.epuise) continue; // le budget a coupé la passe : on reprend
+        if (immediat) {
+          // Le relais a tout rendu : rien à attendre, le total est connu.
+          importDone = true;
+          await recordCatchupProgress(db, due.id, {
+            importDone: true,
+            candidatesTotal:
+              (await countCatchupCandidates(db, {
+                channelId: due.channelId,
+                since: due.since,
+              })) + catchup.messagesTriaged,
+          });
+          expireTenantData();
+          break;
+        }
         if (passe.importes === 0) {
           emptyRounds += 1;
           await recordCatchupProgress(db, due.id, { emptyRounds: "increment" });
@@ -307,9 +326,10 @@ export async function executerTranche(
         channelId: due.channelId,
         since: due.since,
       });
-      const cloturable = externalAccountId
-        ? peutClore({ emptyRounds, requestedAt: due.requestedAt, restants })
-        : restants === 0;
+      const cloturable =
+        externalAccountId && !immediat
+          ? peutClore({ emptyRounds, requestedAt: due.requestedAt, restants })
+          : restants === 0;
       if (importDone && cloturable) {
         await finishCatchup(db, due.id, {
           status: "done",

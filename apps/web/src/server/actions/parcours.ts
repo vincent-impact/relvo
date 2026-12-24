@@ -6,6 +6,7 @@ import {
   etatDuParcours,
   type FonderLActiviteInput,
   fonderLActivite,
+  prendreLeDossierSuggere,
   terminerLeParcours,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
@@ -236,4 +237,23 @@ export async function rouvrirLInstallationAction(): Promise<
     // Constaté à l'instant : les listes qui montrent le parcours le relisent.
     return { rouvrir, constate: aGarder != null && !relvoEstInstalle(etat) };
   });
+}
+
+/**
+ * LE DIRIGEANT PREND UN DOSSIER QUE LA LECTURE SUGGÈRE (M46.5), sur le
+ * dernier écran de « Relier une boîte e-mail » : il naît dans son activité,
+ * et les sujets qui le proposaient y entrent — par le domaine.
+ */
+export async function prendreLeDossierSuggereAction(input: {
+  name: string;
+  activityId: string;
+}): Promise<ActionResult<{ name: string; reclassees: number }>> {
+  const r = await domainAction((db) => prendreLeDossierSuggere(db, input));
+  if (r.ok) {
+    revalidatePath("/activites", "layout");
+    revalidatePath("/fil");
+    revalidatePath("/relvo");
+    revalidateTenantData();
+  }
+  return r;
 }

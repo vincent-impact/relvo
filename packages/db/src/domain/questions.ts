@@ -16,6 +16,8 @@ import {
   listFolderProposals,
   propositionDeLEtape,
 } from "./folders";
+import { slugify } from "./helpers";
+import { iconeDuNom } from "./icone-de-dossier";
 import { createNote } from "./knowledge";
 import { bilanDeLecture } from "./lecture-finie";
 
@@ -539,6 +541,97 @@ export async function ensureFolderProposalQuestions(
     n++;
   }
   return n;
+}
+
+/** Un dossier qu'une lecture suggère, tel que l'écran le montre. */
+export type DossierSuggere = {
+  name: string;
+  slug: string;
+  /** Les sujets qui y entreraient. */
+  count: number;
+  activityId: string;
+  /** L'activité où il naîtrait : son nom, sa couleur. */
+  activite: string;
+  couleur: string;
+  /** L'icône que son nom appelle (`iconeDuNom`), ou rien. */
+  icone: string | null;
+};
+
+/** Ce qu'une lecture suggère au plus : au-delà, ce n'est plus une suggestion, c'est une liste. */
+export const DOSSIERS_SUGGERES_MAX = 6;
+
+/**
+ * LES DOSSIERS QU'UNE LECTURE SUGGÈRE (M46.5) : quand aucun dossier de
+ * l'activité ne convenait à un sujet, la lecture a noté celui qu'il lui
+ * faudrait (`proposedFolder`). À la fin de la première lecture d'une boîte,
+ * Relvo les propose pour COMPLÉTER ceux que le dirigeant a posés — un seul
+ * sujet suffit ici : il vient de créer son activité, et c'est le moment de
+ * l'ajuster. Les plus portés d'abord ; ce qui a déjà été tranché ne revient
+ * pas. Rien pour un compte qui attend son passage : il n'a pas d'activité.
+ */
+export async function dossiersSuggeres(
+  db: TenantDb,
+  lecture: { requestedAt: Date },
+): Promise<DossierSuggere[]> {
+  const propositions = (
+    await listFolderProposals(db, { min: 1, depuis: lecture.requestedAt })
+  ).filter((p) => p.activityId);
+  if (propositions.length === 0) return [];
+  const activites = await db.activity.findMany({
+    where: { id: { in: propositions.map((p) => p.activityId!) } },
+    select: { id: true, name: true, color: true },
+  });
+  return propositions.slice(0, DOSSIERS_SUGGERES_MAX).flatMap((p) => {
+    const a = activites.find((x) => x.id === p.activityId);
+    return a
+      ? [
+          {
+            name: p.name,
+            slug: p.slug,
+            count: p.count,
+            activityId: a.id,
+            activite: a.name,
+            couleur: a.color,
+            icone: iconeDuNom(p.name),
+          },
+        ]
+      : [];
+  });
+}
+
+/**
+ * LE DIRIGEANT PREND UN DOSSIER SUGGÉRÉ : il naît dans son activité, et les
+ * sujets qui le proposaient y entrent. Si Relvo en avait fait une QUESTION —
+ * plusieurs sujets la portaient —, c'est y répondre « oui » : elle se ferme,
+ * elle ne reste pas à attendre une réponse déjà donnée.
+ */
+export async function prendreLeDossierSuggere(
+  db: TenantDb,
+  input: { name: string; activityId: string },
+  origine?: Origine,
+): Promise<{ name: string; reclassees: number }> {
+  const slug = slugify(input.name.trim());
+  if (!slug) throw new DomainError("VALIDATION", "Nom de dossier invalide.");
+  const question = await db.relvoQuestion.findFirst({
+    where: {
+      originStep: etapeDeProposition({ slug, activityId: input.activityId }),
+      status: QuestionStatus.open,
+    },
+    select: { id: true },
+  });
+  if (question) {
+    const { outcome } = await answerQuestion(
+      db,
+      question.id,
+      { key: "oui", answer: "Oui, créez-le" },
+      origine,
+    );
+    if (outcome.kind === "folder-created") {
+      return { name: outcome.name, reclassees: outcome.reclassees };
+    }
+  }
+  const r = await createFolderFromProposal(db, input, origine);
+  return { name: r.name, reclassees: r.reclassees };
 }
 
 /** Ce que l'annonce d'une lecture finie dit, et que la notification porte. */

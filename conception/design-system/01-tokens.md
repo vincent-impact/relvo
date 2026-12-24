@@ -121,8 +121,11 @@ des instructions (`--dessin-papier`) et son crayon (`--dessin-crayon`) ; ce que 
 est en `--dessin-lilas`. Ces teintes ne sortent pas des dessins.
 
 Les tracés sont **repris des planches**, tels quels (`components/parcours/dessins/`) : leur
-tremblé vient d'une graine fixe, on ne les retouche pas à la main. Le logo n'est jamais dans un
-tracé : il se pose par-dessus, depuis son composant.
+tremblé vient d'une graine fixe, on ne les retouche pas à la main. **Un dessin qui s'ajoute se
+dessine à leur manière, par l'outil** (`scripts/dessins/main-levee.mjs`) : on y décrit ses
+formes — un rond, une chemise, une flèche —, il rend le trait tremblé et l'aplat décalé, d'une
+graine fixe ; changer un dessin, c'est changer sa description et le régénérer. Le logo n'est
+jamais dans un tracé : il se pose par-dessus, depuis son composant.
 
 ## Les fichiers — la couleur qu'on leur connaît déjà
 

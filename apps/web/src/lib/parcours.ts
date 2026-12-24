@@ -98,15 +98,15 @@ export const ACTIVITE: Parcours = {
 };
 
 /**
- * « Relier une boîte e-mail » (M46.5) : il se rejoue pour chaque boîte. Sept
- * écrans, six étapes : le dernier regarde Relvo lire, il ne demande rien.
+ * « Relier une boîte e-mail » (M46.5) : il se rejoue pour chaque boîte. Huit
+ * écrans, sept étapes : le dernier regarde Relvo lire, il ne demande rien.
  */
 export const BOITE: Parcours = {
   cle: "boite",
   nom: "Relier une boîte e-mail",
   icone: "boite",
-  ecrans: 7,
-  taille: "6 étapes",
+  ecrans: 8,
+  taille: "7 étapes",
 };
 
 /**

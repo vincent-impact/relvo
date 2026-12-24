@@ -698,13 +698,14 @@ export function propositionDeLEtape(
     : { slug: reste.slice(coupe + 1), activityId: reste.slice(0, coupe) };
 }
 
-/** Les sujets qui portent une proposition de dossier et n'en ont pas. */
-function sujetsAProposer(db: TenantDb) {
+/** Les sujets qui portent une proposition de dossier et n'en ont pas — depuis une date, au besoin. */
+function sujetsAProposer(db: TenantDb, depuis?: Date) {
   return db.subject.findMany({
     where: {
       folderId: null,
       proposedFolder: { not: null },
       status: { in: ["open", "validated"] },
+      ...(depuis ? { createdAt: { gte: depuis } } : {}),
     },
     select: {
       id: true,
@@ -727,12 +728,19 @@ function sujetsAProposer(db: TenantDb) {
  * Une proposition déjà tranchée — question répondue ou écartée — n'est jamais
  * reproposée ; et ce qui a été demandé dans l'ancien arbre vaut pour tout le
  * compte une fois passé : sa question, encore ouverte, se répond toujours.
+ *
+ * `min` est le nombre de sujets qu'il faut pour qu'une proposition compte :
+ * plusieurs pour valoir une QUESTION (`PROPOSITION_MIN_AFFAIRES`) ; un seul
+ * suffit à ce qu'une lecture SUGGÈRE, à sa fin (`dossiersSuggeres`). `depuis`
+ * ne garde que les sujets nés depuis — ceux d'une lecture.
  */
 export async function listFolderProposals(
   db: TenantDb,
+  opts: { min?: number; depuis?: Date } = {},
 ): Promise<FolderProposal[]> {
+  const min = opts.min ?? PROPOSITION_MIN_AFFAIRES;
   const [rows, questions, ancienArbre] = await Promise.all([
-    sujetsAProposer(db),
+    sujetsAProposer(db, opts.depuis),
     db.relvoQuestion.findMany({
       where: { originStep: { startsWith: `${ETAPE_DOMAINE_PROPOSE}/` } },
       select: { originStep: true, status: true },
@@ -788,7 +796,7 @@ export async function listFolderProposals(
     groupes.set(cle, g);
   }
   return [...groupes.values()]
-    .filter((g) => g.subjectIds.length >= PROPOSITION_MIN_AFFAIRES)
+    .filter((g) => g.subjectIds.length >= min)
     .map((g) => ({
       name: [...g.graphies.entries()].sort((a, b) => b[1] - a[1])[0]![0],
       slug: g.slug,

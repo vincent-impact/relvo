@@ -6,8 +6,19 @@ import { describe, expect, it } from "vitest";
 import {
   ActivitesServies,
   CarteDEchec,
-  CeQueRelvoFera,
+  LesTroisEtapes,
 } from "@/components/parcours/boite-ecrans";
+import {
+  LectureDeLaBoite,
+  RelvoQuiLit,
+} from "@/components/parcours/boite-lecture";
+import {
+  BOITE_CONNECTER,
+  BOITE_LIRE,
+  BOITE_PREPARER,
+  BOITE_TUTORIEL,
+} from "@/components/parcours/dessins/boite";
+import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import { ParcoursSuivant } from "@/components/parcours/ecran";
 import { BOITE, PARCOURS, parcoursSuivant } from "@/lib/parcours";
 import {
@@ -20,9 +31,11 @@ import {
   ECRANS_DE_LA_BOITE,
   lireLeBrouillonDeBoite,
   MOTS_DE_LA_BOITE as MOTS,
+  porteeDuDossier,
   rangDeLEcranDeBoite,
   relierLAdresse,
   repriseDeLaBoite,
+  resteAFaire,
   titreDeLaBoiteReliee,
   titreDeLaLecture,
 } from "@/lib/parcours-boite";
@@ -62,9 +75,10 @@ const reprise = (
   });
 
 describe("le parcours et sa place", () => {
-  it("sept écrans, six étapes : le dernier regarde Relvo lire ; il suit « Créer une activité »", () => {
+  it("huit écrans, sept étapes : le dernier regarde Relvo lire ; il suit « Créer une activité »", () => {
     expect(ECRANS_DE_LA_BOITE).toEqual([
       "presentation",
+      "tutoriel",
       "adresse",
       "avertissement",
       "continuer",
@@ -73,7 +87,7 @@ describe("le parcours et sa place", () => {
       "lecture",
     ]);
     expect(BOITE.ecrans).toBe(ECRANS_DE_LA_BOITE.length);
-    expect(BOITE.taille).toBe("6 étapes");
+    expect(BOITE.taille).toBe("7 étapes");
     expect(PARCOURS.map((p) => p.cle).slice(0, 3)).toEqual([
       "decouvrir",
       "activite",
@@ -102,9 +116,62 @@ describe("le parcours et sa place", () => {
       "Accéder à Relvo (non sécurisée)",
     );
     expect(CAPTURES_DE_GOOGLE.cases.dit).toContain("Tout sélectionner");
-    const html = renderToStaticMarkup(createElement(CeQueRelvoFera));
+  });
+
+  it("il s'ouvre sur ses trois étapes, dessinées à main levée", () => {
+    expect(MOTS.presentation.texte).toBe("Il n’y a que trois étapes.");
+    expect(MOTS.presentation.etapes).toEqual([
+      "Nous allons connecter ensemble votre boîte mail Google à mes services.",
+      "Je lis vos deux dernières semaines d’échanges.",
+      "J’analyse votre profil, et je prépare votre activité et vos dossiers.",
+    ]);
+    const vignettes = [BOITE_CONNECTER, BOITE_LIRE, BOITE_PREPARER];
+    const html = renderToStaticMarkup(
+      createElement(LesTroisEtapes, {
+        vignettes: vignettes.map((dessin) =>
+          createElement(DessinALaMain, { key: dessin.dire, dessin }),
+        ),
+      }),
+    );
     expect(html.split("<li")).toHaveLength(4);
-    expect(html).toContain("Rien ne part sans votre accord.");
+    expect(html.split('role="img"')).toHaveLength(4);
+    for (const etape of MOTS.presentation.etapes) {
+      expect(html).toContain(etape);
+    }
+    // À la manière des planches : le trait d'encre, l'aplat décalé, des tokens.
+    for (const d of [...vignettes, BOITE_TUTORIEL]) {
+      expect(d.trace, d.dire).toContain("stroke:var(--encre)");
+      expect(d.trace, d.dire).toMatch(/transform="translate\(/);
+      expect(d.trace, d.dire).not.toMatch(/#[0-9a-f]{3,6}/i);
+    }
+    // Ils sortent de l'outil, d'une graine fixe : on ne les retouche pas à la main.
+    expect(lire("src/components/parcours/dessins/boite.ts")).toContain(
+      "scripts/dessins/boite.mjs",
+    );
+    expect(existsSync(join(ROOT, "scripts/dessins/main-levee.mjs"))).toBe(true);
+  });
+
+  it("avant les captures, il dit qu'il va les montrer ; et l'avertissement de Google rassure", () => {
+    expect(rangDeLEcranDeBoite("tutoriel")).toBe(
+      rangDeLEcranDeBoite("adresse") - 1,
+    );
+    expect(MOTS.tutoriel).toEqual({
+      titre: "Avant de nous lancer dans la connexion.",
+      texte:
+        "Je vais vous expliquer les différentes étapes requises par Google.",
+    });
+    expect(BOITE_TUTORIEL.dire).toContain("quatre étapes");
+    const parcours = lire("src/components/parcours/relier-une-boite.tsx");
+    expect(parcours).toMatch(
+      /case "tutoriel":[\s\S]*?dessin=\{dessins\.tutoriel\}/,
+    );
+    expect(CAPTURES_DE_GOOGLE.avertissement.titre).toBe(
+      "Google vous avertit : c’est normal.",
+    );
+    const ecrans = lire("src/components/parcours/boite-ecrans.tsx");
+    expect(ecrans).toContain("Comme Relvo est encore en bêta-test");
+    expect(ecrans).toContain("en attente de");
+    expect(ecrans).toContain("<b>« Accéder à Relvo »</b>");
   });
 });
 
@@ -319,17 +386,133 @@ describe("au retour", () => {
     );
   });
 
-  it("la lecture se regarde, les chiffres montent, et la croix termine", () => {
+  it("la lecture se regarde jusqu'au bout : l'écran la suit, veille sur elle, et la croix termine", () => {
     const parcours = lire("src/components/parcours/relier-une-boite.tsx");
-    expect(parcours).toMatch(/tourne \? <PollRefresh intervalMs=\{5_000\} \/>/);
+    // Il se relit tant que rien ne dit qu'elle a fini — pas seulement tant
+    // qu'elle « tourne » : interrompue, elle se reprend, et on la regarde.
+    expect(parcours).toMatch(/const tourne = !boite\.finie;/);
+    expect(parcours).toMatch(/tourne \? <PollRefresh intervalMs=\{4_000\} \/>/);
     expect(parcours).toMatch(/onQuitter=\{p\.croixQuiTermine\}/);
-    // La carte est celle de l'échange de lecture, les tâches celles de partout.
-    const ecrans = lire("src/components/parcours/boite-lecture.tsx");
-    expect(ecrans).toMatch(/<LectureVivante /);
-    expect(ecrans).toMatch(/<TaskItem /);
+    // Une tranche morte se relance d'ici, après la réponse.
+    expect(lire("src/app/(shell)/parcours/[cle]/ecrans.tsx")).toMatch(
+      /if \(laBoite && !laBoite\.finie\) after\(\(\) => veillerSurLesLectures\(db\)\);/,
+    );
     // Un canal préparé puis laissé en route n'est pas une boîte (PITFALLS #70).
-    expect(lire("src/server/parcours-boite.ts")).toMatch(
-      /isNeverConnected\(canal\)\) return null/,
+    const serveur = lire("src/server/parcours-boite.ts");
+    expect(serveur).toMatch(/isNeverConnected\(canal\)\) return null/);
+    // Ce qu'elle suggère ne se dit qu'à la fin.
+    expect(serveur).toMatch(
+      /finie \? dossiersSuggeres\(db, rattrapage\) : \[\]/,
+    );
+    expect(MOTS.lecture.texte).toContain("je vous préviens à la fin");
+  });
+
+  it("Relvo respire tant qu'il lit ; il montre ses sujets — pas des tâches —, puis propose des dossiers", () => {
+    const lecture = {
+      status: "running",
+      messagesImported: 71,
+      messagesTriaged: 12,
+      subjectsOpened: 2,
+      conversationsIgnored: 7,
+      candidatesTotal: 38,
+      importDone: true,
+    };
+    const sujet = {
+      id: "s1",
+      reference: "SUB-00001",
+      title: "Financement LOA",
+      folderColor: null,
+      status: "open" as const,
+      openedAt: new Date().toISOString(),
+      urgent: false,
+      isNew: true,
+      moved: false,
+      taskDone: 0,
+      taskTotal: 1,
+      suggestionCount: 0,
+      unreadCount: 0,
+      waitingForReply: false,
+      resolutionSuggested: false,
+    };
+    const rendre = (
+      e: Partial<Parameters<typeof LectureDeLaBoite>[0]>,
+    ): string =>
+      renderToStaticMarkup(
+        createElement(LectureDeLaBoite, {
+          lecture,
+          finie: false,
+          sujets: [sujet],
+          dossiers: [],
+          plusieursActivites: false,
+          onPrendre: async () => ({ ok: true as const }),
+          ...e,
+        }),
+      );
+    const enCours = rendre({});
+    expect(enCours).toContain("lecture-respire");
+    expect(enCours).not.toContain("lecture-repos");
+    expect(enCours).toContain("12 fils lus sur 38");
+    expect(enCours).toContain(MOTS.lecture.sujets);
+    expect(enCours).toContain("Financement LOA");
+    // Un sujet s'y lit, il ne s'y ouvre pas : on ne sort pas du parcours.
+    expect(enCours).not.toContain("<a ");
+    const source = lire("src/components/parcours/boite-lecture.tsx");
+    expect(source).not.toMatch(/TaskItem/);
+    expect(source).toMatch(
+      /<SubjectRow key=\{s\.id\} data=\{s\} linkable=\{false\} \/>/,
+    );
+
+    // Finie : il ne respire plus, et propose les dossiers — devant les sujets.
+    const finie = rendre({
+      lecture: { ...lecture, status: "done" },
+      finie: true,
+      dossiers: [
+        {
+          name: "Véhicules",
+          slug: "vehicules",
+          count: 2,
+          activityId: "a1",
+          activite: "Atelier Lumen",
+          couleur: "forest",
+          icone: null,
+        },
+      ],
+    });
+    expect(finie).not.toContain("lecture-respire");
+    expect(finie).toContain(MOTS.lecture.dossiers.titre);
+    expect(finie).toContain("Véhicules");
+    expect(finie).toContain("2 sujets");
+    expect(finie).toContain('aria-label="Créer le dossier Véhicules"');
+    expect(finie.indexOf(MOTS.lecture.dossiers.titre)).toBeLessThan(
+      finie.indexOf(MOTS.lecture.sujetsOuverts),
+    );
+    expect(porteeDuDossier({ count: 1, activite: "A" }, false)).toBe("1 sujet");
+    expect(porteeDuDossier({ count: 3, activite: "A" }, true)).toBe(
+      "3 sujets · A",
+    );
+    // Le souffle est celui de l'écoute, plus lent ; en mouvement réduit, il se pose.
+    const css = lire("src/app/globals.css");
+    expect(css).toMatch(
+      /\.lecture-respire > :nth-child\(1\),\n\.lecture-respire > :nth-child\(2\) \{\n  animation: ecoute 3600ms/,
+    );
+    expect(css).toMatch(
+      /\.lecture-respire > :nth-child\(n\) \{\n    animation: none;/,
+    );
+    expect(
+      renderToStaticMarkup(createElement(RelvoQuiLit, { tourne: false })),
+    ).toContain("lecture-repos");
+  });
+
+  it("la fin dit ce qui reste à faire, et le dossier pris passe par le domaine", () => {
+    expect(resteAFaire(0)).toBeNull();
+    expect(resteAFaire(1)).toBe("Une tâche vous attend sur l’accueil.");
+    expect(resteAFaire(4)).toBe("4 tâches vous attendent sur l’accueil.");
+    expect(lire("src/server/actions/parcours.ts")).toMatch(
+      /prendreLeDossierSuggere\(db, input\)/,
+    );
+    // L'écran ne tient pas l'action : le parcours la lui donne.
+    expect(lire("src/components/parcours/boite-lecture.tsx")).not.toMatch(
+      /@\/server\//,
     );
   });
 });
@@ -348,7 +531,7 @@ describe("d'où il se lance", () => {
     );
     expect(html).toContain("La suite");
     expect(html).toContain("Relier contact@comptoir-arenes.fr");
-    expect(html).toContain("6 étapes");
+    expect(html).toContain("7 étapes");
     const activite = lire("src/components/parcours/creer-une-activite.tsx");
     expect(activite).toMatch(/const suite = aRelier \? BOITE : suivant;/);
     expect(activite).toMatch(/adresse: aRelier,/);

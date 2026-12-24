@@ -87,6 +87,19 @@ export function peutClore(
 }
 
 /**
+ * LE FOURNISSEUR REND-IL TOUT L'HISTORIQUE TOUT DE SUITE ? L'agrégateur
+ * synchronise la boîte en un temps qu'on ne connaît pas : il faut des passes
+ * vides, et attendre, avant de dire que tout est là. Le relais Gmail lit la
+ * boîte ELLE-MÊME : une passe allée au bout a tout vu, et attendre ne ferait
+ * que laisser le dirigeant devant une lecture qui ne bouge plus.
+ */
+export function historiqueImmediat(
+  provider: string | null | undefined,
+): boolean {
+  return provider === "gmail";
+}
+
+/**
  * Une ligne ouverte est EN PANNE quand aucune tranche ne la tient (verrou
  * absent ou mort) et que sa dernière tranche — ou sa demande, s'il n'y en a
  * jamais eu — date de plus du délai de relance : une page qui la voit, ou le

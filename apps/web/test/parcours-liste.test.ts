@@ -58,7 +58,7 @@ describe("ce qui est fait, ce qui reste", () => {
     expect(dire(lignes([]))).toEqual([
       ["decouvrir", "À faire · 6 écrans", null],
       ["activite", "À faire · 6 étapes", null],
-      ["boite", "À faire · 6 étapes", null],
+      ["boite", "À faire · 7 étapes", null],
       ["whatsapp", "À faire · 2 étapes", null],
       ["installer", "À faire · 3 étapes", null],
     ]);

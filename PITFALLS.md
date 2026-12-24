@@ -1114,3 +1114,22 @@ annule le geste (`pointercancel`) pour un défilement horizontal qui n'existe pa
 **Règle** : **`touch-action` se pose sur chaque zone qui défile, pas seulement sur le cadre**
 (`parcours/ecran.tsx`, tenu par `parcours.test.ts`). Un geste se vérifie sur un écran qui
 défile et sur un qui ne défile pas.
+
+### #94 — Une attente écrite pour un fournisseur, appliquée à un autre : la lecture d'une boîte Gmail ne finissait pas
+
+**Symptôme** : après avoir relié une boîte par le relais Gmail, l'écran de la lecture reste sur
+« 71 messages reçus, la boîte se synchronise » pendant dix minutes et plus. Les chiffres ne
+bougent plus, aucune erreur, et la lecture n'annonce sa fin que bien après avoir tout lu.
+
+**Cause** : le rattrapage ferme son import quand plusieurs passes vides se suivent **et** que
+la demande a dix minutes — parce que l'agrégateur synchronise l'historique en un temps qu'on
+ne connaît pas. Le relais Gmail lit la boîte elle-même : sa première passe a tout. Le relais est
+entré derrière la même frontière (`server/courrier/`) sans que cette attente, qui n'a de sens
+que pour l'agrégateur, soit regardée : elle s'appliquait à tous.
+
+**Règle** : **une attente dit de quel fournisseur elle protège** (`historiqueImmediat`,
+`pipeline/rattrapage-regles.ts`, tenu par `ia-rattrapage.test.ts`). En branchant un fournisseur
+derrière une frontière, relire chaque délai, chaque réessai, chaque « on attend que ça se
+stabilise » : ils décrivent le premier fournisseur, pas le contrat. Et un écran où l'on regarde
+un travail de fond **veille sur lui** (`veillerSurLesLectures`) : sinon, une tranche morte laisse
+devant une lecture que plus rien ne mène.

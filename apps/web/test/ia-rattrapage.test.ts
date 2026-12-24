@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MockLanguageModelV4 } from "ai/test";
 import { z } from "zod";
@@ -6,6 +8,7 @@ import {
   estEnPanne,
   estHistorique,
   fenetreDeRattrapage,
+  historiqueImmediat,
   motifDArret,
   peutClore,
 } from "@/server/ia/pipeline/rattrapage-regles";
@@ -19,6 +22,23 @@ import {
 const T = (iso: string) => new Date(iso);
 
 describe("rattrapage — règles pures", () => {
+  it("le relais Gmail rend tout l'historique d'une passe : son import se ferme sans attendre, et la lecture se clôt dès que tout est trié", () => {
+    expect(historiqueImmediat("gmail")).toBe(true);
+    // L'agrégateur synchronise en un temps qu'on ne connaît pas : on attend.
+    expect(historiqueImmediat("unipile")).toBe(false);
+    expect(historiqueImmediat(null)).toBe(false);
+    const pipeline = readFileSync(
+      join(__dirname, "../src/server/ia/pipeline/rattrapage.ts"),
+      "utf8",
+    );
+    // La passe allée au bout ferme l'import et pose le total — avant toute attente.
+    expect(pipeline).toMatch(
+      /if \(!passe\.epuise\) continue;[^\n]*\n\s+if \(immediat\) \{[\s\S]*?importDone: true,[\s\S]*?break;\s+\}\s+if \(passe\.importes === 0\)/,
+    );
+    // Et la clôture n'attend ni passes vides ni délai de synchronisation.
+    expect(pipeline).toMatch(/externalAccountId && !immediat\s+\? peutClore\(/);
+  });
+
   it("la fenêtre lue commence il y a autant de jours que la configuration", () => {
     const maintenant = T("2026-10-20T10:00:00Z");
     expect(fenetreDeRattrapage(maintenant, 14).toISOString()).toBe(

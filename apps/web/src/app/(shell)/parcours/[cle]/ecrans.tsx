@@ -12,6 +12,7 @@ import {
 } from "@relvo/db";
 import { jourParis } from "@relvo/db/temps";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { CeQuiChange } from "@/components/parcours/ce-qui-change";
 import { CreerUneActivite } from "@/components/parcours/creer-une-activite";
 import { Decouvrir } from "@/components/parcours/decouvrir";
@@ -20,6 +21,12 @@ import { RelierANouveau } from "@/components/parcours/relier-a-nouveau";
 import { RelierUneBoite } from "@/components/parcours/relier-une-boite";
 import { RelierWhatsApp } from "@/components/parcours/relier-whatsapp";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
+import {
+  BOITE_CONNECTER,
+  BOITE_LIRE,
+  BOITE_PREPARER,
+  BOITE_TUTORIEL,
+} from "@/components/parcours/dessins/boite";
 import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
 import { nomsDesActivites } from "@/lib/construction";
 import {
@@ -54,6 +61,7 @@ import {
   lireLeBrouillonDeWhatsApp,
   repriseDeWhatsApp,
 } from "@/lib/parcours-whatsapp";
+import { veillerSurLesLectures } from "@/server/boites";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { faitsDe } from "@/server/parcours";
 import { boiteDuParcours } from "@/server/parcours-boite";
@@ -267,6 +275,10 @@ const boite: EcransDeParcours = async ({
   });
   // Un passage neuf oublie la boîte du précédent.
   const laBoite = reprise.brouillon.channelId ? reliee : null;
+  // L'ÉCRAN DE LA LECTURE VEILLE SUR ELLE : tant qu'elle tourne, une tranche
+  // morte se relance d'ici — après la réponse —, comme depuis la fiche d'une
+  // activité. Sans cela, on regarderait une lecture que plus rien ne mène.
+  if (laBoite && !laBoite.finie) after(() => veillerSurLesLectures(db));
   return (
     <RelierUneBoite
       // Une autre boîte, un autre retour de Google : l'écran repart de ce que
@@ -293,6 +305,12 @@ const boite: EcransDeParcours = async ({
         name: a.name,
         color: a.color,
       }))}
+      dessins={{
+        etapes: [BOITE_CONNECTER, BOITE_LIRE, BOITE_PREPARER].map((d) => (
+          <DessinALaMain key={d.dire} dessin={d} />
+        )),
+        tutoriel: <DessinALaMain dessin={BOITE_TUTORIEL} />,
+      }}
       // WhatsApp déjà relié ne se propose pas « pendant que je lis ».
       suivant={parcoursSuivant(
         parcours.cle,
