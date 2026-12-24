@@ -9,8 +9,14 @@ import { MobileFrame } from "@/components/layout/mobile-frame";
 import { RelvoLogo } from "@/components/layout/relvo-logo";
 import { Chevron } from "@/components/parametres/icones";
 import { CorpsDeLigne, LIGNE_DE_REGLAGES } from "@/components/parametres/ligne";
+import { PropositionsDeLecture } from "@/components/relvo-chat/propositions-de-lecture";
 import { Chiffre } from "@/components/relvo-chat/lecture-vivante";
 import { ClockTrait, EnvelopeTrait } from "@/components/shared/picto";
+import {
+  ListeDeSujets,
+  SubjectRow,
+  type SubjectRowData,
+} from "@/components/shared/subject-row";
 import { BOUTON_D_ENTETE } from "@/components/subject/fiche-entete";
 import {
   ListeDeTaches,
@@ -26,6 +32,8 @@ import {
   relierUneAutreBoite,
 } from "@/lib/fin-de-lecture";
 import { cn } from "@/lib/utils";
+import type { PropositionsDeLaLecture } from "@/lib/propositions-de-lecture";
+import { appliquerLaPropositionAction } from "@/server/actions/parcours";
 import {
   lireDeuxSemainesDePlusAction,
   voirLaFinDeLectureAction,
@@ -33,9 +41,11 @@ import {
 
 // LA FIN D'UNE LECTURE (M46.6, planches `B-Email-Fin`, `B-Email-Vide`) — la
 // lecture finie, son échange n'est plus un fil : Relvo ANNONCE. Ce qu'il y a
-// à faire — trois chiffres, les premières tâches, « Voir mes tâches » —, ou
-// rien, et ce qu'on peut faire d'autre : lire plus loin, relier une autre
-// boîte. Pas de saisie : il ne demande rien.
+// à faire — trois chiffres, les premières tâches —, CE QU'ELLE A DONNÉ — les
+// dossiers qu'elle propose, les sujets qu'elle a ouverts : ce que montre le
+// dernier écran de « Relier une boîte e-mail », les deux disent la même
+// lecture — ; ou rien, et ce qu'on peut faire d'autre : lire plus loin, relier
+// une autre boîte. Pas de saisie : il ne demande rien.
 //
 // L'OUVRIR LA CLÔT : c'est l'écran affiché qui éteint le badge, jamais une
 // adresse préchargée — d'où l'effet, et non le rendu du serveur.
@@ -48,6 +58,8 @@ export function FinDeLecture({
   aVoir,
   chiffres,
   taches,
+  sujets,
+  propositions,
   plusLoin,
 }: {
   lectureId: string;
@@ -60,6 +72,10 @@ export function FinDeLecture({
   chiffres: readonly { n: number; un: string; des: string }[];
   /** Les premières tâches à faire. */
   taches: readonly TaskItemData[];
+  /** Les sujets qu'elle a ouverts, les plus récents d'abord. */
+  sujets: readonly SubjectRowData[];
+  /** Ce qu'elle propose pour l'activité : dossiers, mots de son métier. */
+  propositions: PropositionsDeLaLecture;
   /** « Lire deux semaines de plus » a encore un sens. */
   plusLoin: boolean;
 }) {
@@ -165,6 +181,28 @@ export function FinDeLecture({
                 </ListeDeTaches>
               </section>
             ) : null}
+            <PropositionsDeLecture
+              propositions={propositions}
+              onPrendre={(p) =>
+                appliquerLaPropositionAction({
+                  genre: p.genre,
+                  activityId: p.activityId,
+                  nom: p.nom,
+                })
+              }
+            />
+            {sujets.length > 0 ? (
+              <section aria-label={MOTS.sujets} className="flex flex-col">
+                <h2 className="px-1.5 pb-2 text-[13px] leading-[18px] font-extrabold text-secondaire">
+                  {MOTS.sujets}
+                </h2>
+                <ListeDeSujets>
+                  {sujets.map((s) => (
+                    <SubjectRow key={s.id} data={s} />
+                  ))}
+                </ListeDeSujets>
+              </section>
+            ) : null}
           </>
         )}
       </main>
@@ -189,7 +227,7 @@ export function FinDeLecture({
         ) : (
           <>
             <Link href={ACCUEIL} className={buttonVariants()}>
-              {MOTS.taches}
+              {taches.length > 0 ? MOTS.taches : MOTS.accueil}
             </Link>
             <Link
               href={autreBoite}

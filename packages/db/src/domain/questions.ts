@@ -16,6 +16,7 @@ import {
   listFolderProposals,
   propositionDeLEtape,
 } from "./folders";
+import { analyseDitQuelqueChose } from "./analyse-forme";
 import { slugify } from "./helpers";
 import { iconeDuNom } from "./icone-de-dossier";
 import { createNote } from "./knowledge";
@@ -634,19 +635,34 @@ export async function prendreLeDossierSuggere(
   return { name: r.name, reclassees: r.reclassees };
 }
 
-/** Ce que l'annonce d'une lecture finie dit, et que la notification porte. */
-export function texteDeLAnnonce(l: { nom: string; taches: number }): string {
-  return l.taches > 1
-    ? `C'est lu : ${l.taches} tâches vous attendent sur ${l.nom}.`
-    : `C'est lu : une tâche vous attend sur ${l.nom}.`;
+/**
+ * Ce que l'annonce d'une lecture finie dit, et que la notification porte : ce
+ * qu'il y a à faire d'abord ; sinon ce qu'elle a ouvert ; sinon qu'elle a de
+ * quoi proposer.
+ */
+export function texteDeLAnnonce(l: {
+  nom: string;
+  taches: number;
+  sujets?: number;
+}): string {
+  if (l.taches > 1) {
+    return `C'est lu : ${l.taches} tâches vous attendent sur ${l.nom}.`;
+  }
+  if (l.taches === 1) return `C'est lu : une tâche vous attend sur ${l.nom}.`;
+  const sujets = l.sujets ?? 0;
+  if (sujets > 1) return `C'est lu : ${sujets} sujets ouverts sur ${l.nom}.`;
+  if (sujets === 1) return `C'est lu : un sujet ouvert sur ${l.nom}.`;
+  return `C'est lu : j'ai des propositions pour ${l.nom}.`;
 }
 
 /**
  * LA FIN D'UNE LECTURE S'ANNONCE (M46.6, 05 §11.11) : quand une lecture se
- * clôt et qu'elle a relevé de quoi faire, Relvo le dit — c'est cette annonce
- * qui porte le badge et la notification (invariant 36). Elle ne demande rien :
- * l'ouvrir la clôt (`voirLAnnonceDeLecture`). Une par lecture, jamais reposée ;
- * RIEN pour une lecture qui ne laisse rien à faire — on ne dérange pas pour
+ * clôt et qu'elle a DE QUOI MONTRER — des tâches relevées, des sujets
+ * ouverts, des dossiers à proposer —, Relvo le dit : c'est cette annonce qui
+ * porte le badge et la notification (invariant 36), et c'est elle qui tient la
+ * lecture finie à l'écran — vue, la lecture n'y est plus. Elle ne demande
+ * rien : l'ouvrir la clôt (`voirLAnnonceDeLecture`). Une par lecture, jamais
+ * reposée ; RIEN pour une lecture qui n'a rien donné — on ne dérange pas pour
  * dire qu'il n'y a rien. Rend l'annonce, ou null.
  */
 export async function poserFinDeLecture(db: TenantDb, lectureId: string) {
@@ -654,10 +670,25 @@ export async function poserFinDeLecture(db: TenantDb, lectureId: string) {
   const deja = await db.relvoQuestion.findFirst({ where: { originStep } });
   if (deja) return deja.status === QuestionStatus.open ? deja : null;
   const bilan = await bilanDeLecture(db, lectureId);
-  if (!bilan || bilan.taches < 1) return null;
+  if (!bilan) return null;
+  if (bilan.taches < 1 && bilan.subjectsOpened < 1) {
+    const lecture = await db.channelCatchup.findFirst({
+      where: { id: lectureId },
+      select: { requestedAt: true, analyse: true },
+    });
+    const propose =
+      !!lecture &&
+      (analyseDitQuelqueChose(lecture.analyse) ||
+        (await dossiersSuggeres(db, lecture)).length > 0);
+    if (!propose) return null;
+  }
   return askQuestion(db, {
     scope: QuestionScope.account,
-    text: texteDeLAnnonce(bilan),
+    text: texteDeLAnnonce({
+      nom: bilan.nom,
+      taches: bilan.taches,
+      sujets: bilan.subjectsOpened,
+    }),
     originStep,
   });
 }

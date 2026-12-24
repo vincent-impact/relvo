@@ -112,12 +112,6 @@ export const MOTS_DE_LA_BOITE = {
       "Les deux dernières semaines. Vous pouvez fermer Relvo : je continue, et je vous préviens à la fin.",
     sujets: "Les premiers sujets que j’ouvre",
     sujetsOuverts: "Les sujets que j’ai ouverts",
-    dossiers: {
-      titre: "Les dossiers que je vous propose",
-      texte: "D’après ce que j’ai lu, pour compléter les vôtres.",
-      creer: "Créer",
-      cree: "Créé",
-    },
     pendant: "Pendant que je lis",
     accueil: "Aller à l’accueil",
   },
@@ -239,15 +233,6 @@ export function resteAFaire(taches: number): string | null {
   return taches > 1
     ? `${taches} tâches vous attendent sur l’accueil.`
     : "Une tâche vous attend sur l’accueil.";
-}
-
-/** Ce qu'un dossier proposé rangerait : « 2 sujets », et son activité quand il y en a plusieurs. */
-export function porteeDuDossier(
-  d: { count: number; activite: string },
-  plusieursActivites: boolean,
-): string {
-  const sujets = d.count > 1 ? `${d.count} sujets` : "1 sujet";
-  return plusieursActivites ? `${sujets} · ${d.activite}` : sujets;
 }
 
 export type EchecDeLaBoite = { titre: string; message: string };

@@ -1,4 +1,5 @@
 import {
+  ETAPES,
   echangesTerminesDeRelvo,
   listOpenQuestions,
   regrouperEchangesRelvo,
@@ -23,8 +24,22 @@ import { avancementDeLecture, type LigneDeDemande } from "@/lib/relvo-portail";
 // adresses des boîtes à migrer — et on rend ce que les écrans montrent : la
 // tête de l'échange vide, la page d'un échange, l'historique.
 
-/** Une lecture finie reste un échange pendant ce délai : le temps de sa question. */
-export const LECTURE_FINIE_MS = 2 * 60 * 60 * 1000;
+/**
+ * LES LECTURES QUI SE MONTRENT : celles qui tournent, et celles — finies —
+ * dont l'annonce n'a pas encore été vue. Une lecture finie ne reste pas à
+ * l'écran d'elle-même : ce qui la tient, c'est son annonce, et la voir
+ * l'éteint. On la retrouve ensuite dans l'historique.
+ */
+function lecturesAnnoncees(
+  questions: { status: string; originStep: string | null }[],
+) {
+  const prefixe = `${ETAPES.finDeLecture}/`;
+  return questions.flatMap((q) =>
+    q.status === "open" && q.originStep?.startsWith(prefixe)
+      ? [q.originStep.slice(prefixe.length)]
+      : [],
+  );
+}
 /** Les questions passées d'un échange se montrent sur ce délai. */
 const PASSEES_MS = 30 * 24 * 60 * 60 * 1000;
 /** Une boîte reliée sans lecture encore : l'échange existe déjà, en attente. */
@@ -53,7 +68,7 @@ export async function echangesDeRelvo(
   opts: { now?: Date; connected?: boolean } = {},
 ): Promise<EchangesDeRelvo> {
   const now = opts.now ?? new Date();
-  const [questions, lectures, ouvertes] = await Promise.all([
+  const [questions, ouvertes] = await Promise.all([
     db.relvoQuestion.findMany({
       where: {
         OR: [
@@ -68,18 +83,18 @@ export async function echangesDeRelvo(
       include: { subject: { select: { title: true } } },
       orderBy: { askedAt: "asc" },
     }),
-    db.channelCatchup.findMany({
-      where: {
-        OR: [
-          { status: { in: ["pending", "running"] } },
-          { finishedAt: { gte: new Date(now.getTime() - LECTURE_FINIE_MS) } },
-        ],
-      },
-      orderBy: { requestedAt: "desc" },
-      include: { channel: { select: { name: true } } },
-    }),
     listOpenQuestions(db, { limit: 200 }),
   ]);
+  const lectures = await db.channelCatchup.findMany({
+    where: {
+      OR: [
+        { status: { in: ["pending", "running"] } },
+        { id: { in: lecturesAnnoncees(questions) } },
+      ],
+    },
+    orderBy: { requestedAt: "desc" },
+    include: { channel: { select: { name: true } } },
+  });
 
   const boites = await adressesDesBoites(db, questions);
   const pourEchange = questions.map(pourLeRegroupement);

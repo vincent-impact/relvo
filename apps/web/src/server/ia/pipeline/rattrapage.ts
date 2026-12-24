@@ -34,6 +34,7 @@ import {
   type EtatRattrapage,
 } from "./rattrapage-regles";
 import { type Boite, fournisseurDe, rangerCourrier } from "@/server/courrier";
+import { analyserLaLecture } from "./analyse-de-lecture";
 import { trierConversation } from "./tri";
 
 // LE RATTRAPAGE DU COURRIER RÉCENT (M7.19) : « Relvo lit le courrier récent
@@ -303,6 +304,22 @@ export async function executerTranche(
     // la reprendra) ANNONCE ce qu'il y a à faire, et c'est l'annonce qui
     // rappelle le dirigeant (badge, notification — 05 §11.11, invariant 36).
     // Une lecture qui ne laisse rien à faire ne dit rien (M46.6).
+    // AVANT de la clore, Relvo relit ce qu'il a trouvé et propose d'ajuster
+    // l'activité (M46.5) : la lecture finit AVEC ses propositions — l'écran
+    // qui la regarde ne voit pas l'une sans les autres. Seulement s'il reste
+    // de quoi finir l'appel ; un échec ne retient rien.
+    const analyser = async () => {
+      if (tempsRestant(chrono) < 45_000) return;
+      const a = await analyserLaLecture({
+        db,
+        accountId: due.accountId,
+        lectureId: due.id,
+      });
+      if (a.coutEur > 0) {
+        bilan.coutEur += a.coutEur;
+        await recordCatchupProgress(db, due.id, { costEur: a.coutEur });
+      }
+    };
     const finDeLecture = async () => {
       const q = await poserFinDeLecture(db, due.id);
       if (q) {
@@ -331,6 +348,7 @@ export async function executerTranche(
           ? peutClore({ emptyRounds, requestedAt: due.requestedAt, restants })
           : restants === 0;
       if (importDone && cloturable) {
+        await analyser();
         await finishCatchup(db, due.id, {
           status: "done",
           reason: "courrier-epuise",

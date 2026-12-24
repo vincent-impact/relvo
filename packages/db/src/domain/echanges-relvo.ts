@@ -140,7 +140,7 @@ export function titreDeQuestion(text: string, max = 80): string {
 }
 
 /** Sous le nom d'une lecture finie dont l'annonce n'a pas été vue. */
-export const LECTURE_A_VOIR = "C'est lu : voici ce que vous avez à faire";
+export const LECTURE_A_VOIR = "C'est lu : voici ce qui en est sorti";
 
 function sousTitreLecture(l: LecturePourEchange): string {
   const compteurs = [

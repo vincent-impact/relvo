@@ -330,7 +330,7 @@ fraction), le niveau de service du tri — standard en direct, en lot au passage
 nombre de ces reprises. Une ligne par rattrapage demandé ; la demande naît à la connexion d'un canal,
 l'exécution commence aussitôt, par tranches, et reprend tant que la ligne n'est pas close. C'est
 ce que le premier échange avec Relvo raconte pendant qu'il lit, et ce que la fiche d'une
-activité dit ensuite de la boîte.
+activité dit ensuite de la boîte. Elle garde aussi **ce que Relvo a compris de l'activité en lisant** (`analyse`, `domain/analyse-de-lecture.ts`) : une phrase de constat et ce qu'il propose — des dossiers à ajouter ou à retirer, des mots à ajouter ou à retirer à son métier —, posé une fois, à la fin de la lecture, et nul quand il n'avait rien à en dire. Ce qui s'en montre se relit de l'état du compte : la ligne ne retient pas ce qui a été pris.
 
 ## Conversation
 

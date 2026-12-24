@@ -9,10 +9,7 @@ import {
   EcranDeCapture,
   LesTroisEtapes,
 } from "@/components/parcours/boite-ecrans";
-import {
-  type DossierPropose,
-  LectureDeLaBoite,
-} from "@/components/parcours/boite-lecture";
+import { LectureDeLaBoite } from "@/components/parcours/boite-lecture";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import { type CarteVivanteData, phraseLecture } from "@/lib/carte-vivante";
 import { PollRefresh } from "@/components/shared/poll-refresh";
@@ -33,10 +30,11 @@ import {
   titreDeLaBoiteReliee,
   titreDeLaLecture,
 } from "@/lib/parcours-boite";
+import type { PropositionsDeLaLecture } from "@/lib/propositions-de-lecture";
 import { servirLesActivitesAction } from "@/server/actions/activites";
 import {
+  appliquerLaPropositionAction,
   partirChezGoogleAction,
-  prendreLeDossierSuggereAction,
 } from "@/server/actions/parcours";
 
 // « RELIER UNE BOÎTE E-MAIL » (M46.5, planches `B-Email-*`) — ses trois
@@ -63,8 +61,8 @@ export type BoiteReliee = {
   sujets: SubjectRowData[];
   /** Ce qu'elle a relevé et qui reste à faire. */
   aFaire: number;
-  /** Les dossiers qu'elle suggère, une fois finie. */
-  dossiers: DossierPropose[];
+  /** Ce qu'elle propose pour l'activité, une fois finie. */
+  propositions: PropositionsDeLaLecture;
 };
 
 export function RelierUneBoite({
@@ -344,12 +342,12 @@ export function RelierUneBoite({
             lecture={boite.lecture}
             finie={boite.finie}
             sujets={boite.sujets}
-            dossiers={boite.dossiers}
-            plusieursActivites={activites.length > 1}
-            onPrendre={(d) =>
-              prendreLeDossierSuggereAction({
-                name: d.name,
-                activityId: d.activityId,
+            propositions={boite.propositions}
+            onPrendre={(p) =>
+              appliquerLaPropositionAction({
+                genre: p.genre,
+                activityId: p.activityId,
+                nom: p.nom,
               })
             }
           />

@@ -4,6 +4,7 @@ import {
   ensureFolderProposalQuestions,
   enrichSubjects,
   enrichTasks,
+  natureDeLaCle,
 } from "@relvo/db";
 import { EchangeRelvo } from "@/components/relvo-chat/echange-relvo";
 import { FinDeLecture } from "@/components/relvo-chat/fin-de-lecture";
@@ -25,6 +26,8 @@ import {
 import { chiffresDeLaFin, finDeLaLecture } from "@/lib/fin-de-lecture";
 import { quandLEchange } from "@/lib/relvo-portail";
 import { toTaskItemData } from "@/lib/task-item-data";
+import { AUCUNE_PROPOSITION } from "@/lib/propositions-de-lecture";
+import { ceQueLaLectureADonne } from "@/server/lecture-donnee";
 import { relancerLignesEnPanne } from "@/server/ia/pipeline/rattrapage";
 import { estEnPanne } from "@/server/ia/pipeline/rattrapage-regles";
 
@@ -69,21 +72,41 @@ export default async function EchangeRelvoPage({
     .map((id) => tout.passees.get(id) ?? passe?.passees.get(id))
     .filter((q): q is NonNullable<typeof q> => q != null);
 
-  // La lecture est finie : Relvo annonce ce qu'il y a à faire, ou rien.
-  const bilan =
-    echange?.lectureId && echange.lectureId !== CLE_LECTURE_EN_ATTENTE
-      ? await bilanDeLecture(db, echange.lectureId)
+  // LA LECTURE EST FINIE : Relvo annonce ce qu'il y a à faire, ce qu'elle a
+  // donné, ou rien — que l'annonce attende encore ou qu'elle ait été vue :
+  // rouverte depuis l'historique, elle montre le même écran.
+  const lectureDeLaCle =
+    natureDeLaCle(cle) === "lecture" && cle !== CLE_LECTURE_EN_ATTENTE
+      ? cle.slice("lecture:".length)
       : null;
-  if (echange && bilan?.finie) {
+  const bilan = lectureDeLaCle
+    ? await bilanDeLecture(db, lectureDeLaCle)
+    : null;
+  if (bilan?.finie) {
+    const rattrapage = await db.channelCatchup.findFirst({
+      where: { id: bilan.id },
+      select: { id: true, requestedAt: true },
+    });
+    const donne = rattrapage
+      ? await ceQueLaLectureADonne(db, rattrapage)
+      : { sujets: [], propositions: AUCUNE_PROPOSITION };
     return (
       <FinDeLecture
         lectureId={bilan.id}
         titre={`Lecture de ${bilan.nom}`}
         backHref={backHref}
-        annonce={finDeLaLecture(bilan)}
-        aVoir={echange.ouvertes.length > 0}
+        annonce={finDeLaLecture({
+          ...bilan,
+          autre:
+            donne.sujets.length > 0 ||
+            donne.propositions.propositions.length > 0 ||
+            donne.propositions.constat !== null,
+        })}
+        aVoir={(echange?.ouvertes.length ?? 0) > 0}
         chiffres={chiffresDeLaFin(bilan)}
         taches={(await enrichTasks(db, bilan.premieres)).map(toTaskItemData)}
+        sujets={donne.sujets}
+        propositions={donne.propositions}
         plusLoin={bilan.plusLoin}
       />
     );

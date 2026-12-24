@@ -19,6 +19,7 @@ import {
   BOITE_TUTORIEL,
 } from "@/components/parcours/dessins/boite";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
+import { AUCUNE_PROPOSITION } from "@/lib/propositions-de-lecture";
 import { ParcoursSuivant } from "@/components/parcours/ecran";
 import { BOITE, PARCOURS, parcoursSuivant } from "@/lib/parcours";
 import {
@@ -31,7 +32,6 @@ import {
   ECRANS_DE_LA_BOITE,
   lireLeBrouillonDeBoite,
   MOTS_DE_LA_BOITE as MOTS,
-  porteeDuDossier,
   rangDeLEcranDeBoite,
   relierLAdresse,
   repriseDeLaBoite,
@@ -400,10 +400,8 @@ describe("au retour", () => {
     // Un canal préparé puis laissé en route n'est pas une boîte (PITFALLS #70).
     const serveur = lire("src/server/parcours-boite.ts");
     expect(serveur).toMatch(/isNeverConnected\(canal\)\) return null/);
-    // Ce qu'elle suggère ne se dit qu'à la fin.
-    expect(serveur).toMatch(
-      /finie \? dossiersSuggeres\(db, rattrapage\) : \[\]/,
-    );
+    // Ce qu'elle a donné se lit une fois, pour ce parcours et pour l'annonce.
+    expect(serveur).toMatch(/ceQueLaLectureADonne\(db, rattrapage\)/);
     expect(MOTS.lecture.texte).toContain("je vous préviens à la fin");
   });
 
@@ -442,8 +440,7 @@ describe("au retour", () => {
           lecture,
           finie: false,
           sujets: [sujet],
-          dossiers: [],
-          plusieursActivites: false,
+          propositions: AUCUNE_PROPOSITION,
           onPrendre: async () => ({ ok: true as const }),
           ...e,
         }),
@@ -462,33 +459,32 @@ describe("au retour", () => {
       /<SubjectRow key=\{s\.id\} data=\{s\} linkable=\{false\} \/>/,
     );
 
-    // Finie : il ne respire plus, et propose les dossiers — devant les sujets.
+    // Finie : il ne respire plus, dit ce qu'il a compris et propose — devant les sujets.
     const finie = rendre({
       lecture: { ...lecture, status: "done" },
       finie: true,
-      dossiers: [
-        {
-          name: "Véhicules",
-          slug: "vehicules",
-          count: 2,
-          activityId: "a1",
-          activite: "Atelier Lumen",
-          couleur: "forest",
-          icone: null,
-        },
-      ],
+      propositions: {
+        activite: { id: "a1", nom: "Atelier Lumen", couleur: "forest" },
+        constat: "Vous gérez surtout des véhicules et leur financement.",
+        propositions: [
+          {
+            genre: "dossier-a-ajouter",
+            nom: "Véhicules",
+            raison: null,
+            sujets: 2,
+            activityId: "a1",
+            icone: null,
+          },
+        ],
+      },
     });
     expect(finie).not.toContain("lecture-respire");
-    expect(finie).toContain(MOTS.lecture.dossiers.titre);
+    expect(finie).toContain("Ce que j’ai compris de Atelier Lumen");
     expect(finie).toContain("Véhicules");
-    expect(finie).toContain("2 sujets");
+    expect(finie).toContain("2 sujets y entreraient");
     expect(finie).toContain('aria-label="Créer le dossier Véhicules"');
-    expect(finie.indexOf(MOTS.lecture.dossiers.titre)).toBeLessThan(
+    expect(finie.indexOf("Véhicules")).toBeLessThan(
       finie.indexOf(MOTS.lecture.sujetsOuverts),
-    );
-    expect(porteeDuDossier({ count: 1, activite: "A" }, false)).toBe("1 sujet");
-    expect(porteeDuDossier({ count: 3, activite: "A" }, true)).toBe(
-      "3 sujets · A",
     );
     // Le souffle est celui de l'écoute, plus lent ; en mouvement réduit, il se pose.
     const css = lire("src/app/globals.css");
@@ -508,7 +504,7 @@ describe("au retour", () => {
     expect(resteAFaire(1)).toBe("Une tâche vous attend sur l’accueil.");
     expect(resteAFaire(4)).toBe("4 tâches vous attendent sur l’accueil.");
     expect(lire("src/server/actions/parcours.ts")).toMatch(
-      /prendreLeDossierSuggere\(db, input\)/,
+      /appliquerLaProposition\(db, input\)/,
     );
     // L'écran ne tient pas l'action : le parcours la lui donne.
     expect(lire("src/components/parcours/boite-lecture.tsx")).not.toMatch(

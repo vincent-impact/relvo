@@ -740,6 +740,11 @@ model ChannelCatchup {
   /// Pourquoi le rattrapage s'est arrêté : plafond de messages, plafond d'euros, courrier épuisé, erreur.
   stopReason           String?       @map("stop_reason")
   lastError            String?       @map("last_error")
+  /// CE QUE RELVO A COMPRIS DE L'ACTIVITÉ EN LISANT (`domain/analyse-de-lecture.ts`) :
+  /// une phrase, et ce qu'il propose — des dossiers à ajouter ou à retirer, des
+  /// mots à ajouter ou à retirer à son métier. Posé une fois, à la fin de la
+  /// lecture ; nul tant qu'elle n'a pas fini, ou quand il n'avait rien à en dire.
+  analyse              Json?
   createdAt            DateTime      @default(now()) @map("created_at")
   updatedAt            DateTime      @updatedAt @map("updated_at")
 

@@ -210,12 +210,32 @@ describe("l'annonce", () => {
     );
   });
 
-  it("une lecture qui ne laisse rien à faire ne dit rien : ni annonce, ni badge", async () => {
+  it("sans tâche, elle dit ce qu'elle a ouvert ; sans rien du tout, qu'elle a de quoi proposer", () => {
+    expect(
+      texteDeLAnnonce({ nom: "contact@exemple.fr", taches: 0, sujets: 2 }),
+    ).toBe("C'est lu : 2 sujets ouverts sur contact@exemple.fr.");
+    expect(
+      texteDeLAnnonce({ nom: "contact@exemple.fr", taches: 0, sujets: 1 }),
+    ).toBe("C'est lu : un sujet ouvert sur contact@exemple.fr.");
+    expect(texteDeLAnnonce({ nom: "contact@exemple.fr", taches: 0 })).toBe(
+      "C'est lu : j'ai des propositions pour contact@exemple.fr.",
+    );
+  });
+
+  it("une lecture qui n'a rien donné ne dit rien : ni annonce, ni badge", async () => {
     const c = await compte();
-    await finir(c, { messagesImported: 38, subjectsOpened: 2 });
+    await finir(c, { messagesImported: 38, subjectsOpened: 0 });
     expect(await poserFinDeLecture(c.db, c.lecture.id)).toBeNull();
     expect(await c.db.relvoQuestion.count()).toBe(0);
     expect(await countEchangesEnAttente(c.db)).toBe(0);
+  });
+
+  it("sans tâche mais avec des sujets ouverts, elle s'annonce : c'est l'annonce qui tient la lecture finie à l'écran", async () => {
+    const c = await compte();
+    await finir(c, { messagesImported: 38, subjectsOpened: 2 });
+    const annonce = (await poserFinDeLecture(c.db, c.lecture.id))!;
+    expect(annonce.text).toBe(`C'est lu : 2 sujets ouverts sur ${c.moi}.`);
+    expect(await countEchangesEnAttente(c.db)).toBe(1);
   });
 
   it("se pose une fois par lecture, sans réponse à donner, et porte le badge jusqu'à ce qu'on l'ouvre", async () => {

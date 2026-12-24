@@ -5,8 +5,9 @@ import {
   avancerLeParcours,
   etatDuParcours,
   type FonderLActiviteInput,
+  appliquerLaProposition,
   fonderLActivite,
-  prendreLeDossierSuggere,
+  type GenreDeProposition,
   terminerLeParcours,
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
@@ -240,17 +241,24 @@ export async function rouvrirLInstallationAction(): Promise<
 }
 
 /**
- * LE DIRIGEANT PREND UN DOSSIER QUE LA LECTURE SUGGÈRE (M46.5), sur le
- * dernier écran de « Relier une boîte e-mail » : il naît dans son activité,
- * et les sujets qui le proposaient y entrent — par le domaine.
+ * LE DIRIGEANT PREND UNE PROPOSITION DE LA LECTURE (M46.5) — sur le dernier
+ * écran de « Relier une boîte e-mail » ou sur l'annonce de sa fin : un dossier
+ * à créer, où entrent les sujets qui l'appelaient ; un dossier vide à retirer ;
+ * un mot à ajouter ou à retirer à son métier. Par le domaine, journalisé comme
+ * un geste de sa main.
  */
-export async function prendreLeDossierSuggereAction(input: {
-  name: string;
+export async function appliquerLaPropositionAction(input: {
+  genre: GenreDeProposition;
   activityId: string;
-}): Promise<ActionResult<{ name: string; reclassees: number }>> {
-  const r = await domainAction((db) => prendreLeDossierSuggere(db, input));
+  nom: string;
+}): Promise<ActionResult<{ nom: string }>> {
+  const r = await domainAction(async (db) => {
+    const fait = await appliquerLaProposition(db, input);
+    return { nom: fait.nom };
+  });
   if (r.ok) {
     revalidatePath("/activites", "layout");
+    revalidatePath("/parametres");
     revalidatePath("/fil");
     revalidatePath("/relvo");
     revalidateTenantData();

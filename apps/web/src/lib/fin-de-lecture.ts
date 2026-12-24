@@ -5,12 +5,16 @@ import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 // LA FIN D'UNE LECTURE (M46.6, planches `B-Email-Fin`, `B-Email-Vide`) — ses
 // règles pures, tenues par `test/fin-de-lecture.test.ts`. La lecture finie,
 // son échange n'est plus un fil : c'est UNE annonce — ce qu'il y a à faire,
-// les premières tâches, où aller ; ou rien, et ce qu'on peut faire d'autre.
+// ce qu'elle a ouvert, ce qu'elle propose, où aller ; ou rien, et ce qu'on
+// peut faire d'autre. Elle montre ce que montre le dernier écran de « Relier
+// une boîte e-mail » : les deux disent la même lecture.
 
 export const MOTS_DE_LA_FIN = {
   fermer: "Fermer",
   aFaire: "C’est lu. Voici ce que vous avez à faire.",
+  trouve: "C’est lu. Voici ce que j’en ai tiré.",
   rien: "C’est lu. Rien ne vous attend.",
+  sujets: "Les sujets que j’ai ouverts",
   premieres: "À faire en premier",
   taches: "Voir mes tâches",
   autreBoite: {
@@ -46,6 +50,8 @@ export function finDeLaLecture(b: {
   messagesImported: number;
   semaines: number;
   taches: number;
+  /** Ce qu'elle a donné d'autre que des tâches : des sujets, des propositions. */
+  autre?: boolean;
 }): FinDeLecture {
   const n = b.messagesImported;
   const lus =
@@ -57,6 +63,15 @@ export function finDeLaLecture(b: {
     return {
       vide: false,
       titre: MOTS_DE_LA_FIN.aFaire,
+      texte: `${lus}, ${quand}.`,
+    };
+  }
+  // Rien à faire, mais de quoi montrer : des sujets ouverts, des dossiers à
+  // proposer — l'écran n'est pas vide.
+  if (b.autre) {
+    return {
+      vide: false,
+      titre: MOTS_DE_LA_FIN.trouve,
       texte: `${lus}, ${quand}.`,
     };
   }

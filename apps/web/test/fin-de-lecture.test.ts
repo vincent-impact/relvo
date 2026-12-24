@@ -98,12 +98,15 @@ describe("ce que l'annonce dit", () => {
 describe("ce qui la branche", () => {
   it("la lecture finie, la page de son échange montre l'annonce — pas le fil, pas de saisie", () => {
     const page = lire("src/app/(shell)/relvo/echanges/[cle]/page.tsx");
-    expect(page).toMatch(/await bilanDeLecture\(db, echange\.lectureId\)/);
-    expect(page).toMatch(
-      /if \(echange && bilan\?\.finie\) \{\s+return \(\s+<FinDeLecture/,
-    );
+    // D'après la clé de l'échange, qu'il attende encore ou non : rouverte
+    // depuis l'historique, une lecture finie montre le même écran.
+    expect(page).toMatch(/await bilanDeLecture\(db, lectureDeLaCle\)/);
+    expect(page).toMatch(/if \(bilan\?\.finie\) \{/);
+    expect(page).toMatch(/<FinDeLecture/);
     // L'annonce n'a pas encore été vue : c'est l'écran qui le dira.
-    expect(page).toMatch(/aVoir=\{echange\.ouvertes\.length > 0\}/);
+    expect(page).toMatch(
+      /aVoir=\{\(echange\?\.ouvertes\.length \?\? 0\) > 0\}/,
+    );
     const ecran = lire("src/components/relvo-chat/fin-de-lecture.tsx");
     expect(ecran).not.toMatch(/SaisieRelvo|QuestionsRelvoVue/);
     // Les tâches sont celles de partout, les chiffres ceux de la carte.
@@ -111,6 +114,42 @@ describe("ce qui la branche", () => {
     expect(ecran).toMatch(/<Chiffre key=\{c\.des\} \{\.\.\.c\} \/>/);
     // « Lire deux semaines de plus » ne s'offre que s'il reste du courrier.
     expect(ecran).toMatch(/\{plusLoin \? \(/);
+  });
+
+  it("elle montre ce que montre le dernier écran du parcours : les sujets ouverts et ce que la lecture propose, lus une fois", () => {
+    const page = lire("src/app/(shell)/relvo/echanges/[cle]/page.tsx");
+    const parcours = lire("src/server/parcours-boite.ts");
+    for (const source of [page, parcours]) {
+      expect(source).toMatch(/ceQueLaLectureADonne\(db, rattrapage\)/);
+    }
+    // Ce qu'elle propose se lit du domaine, qui ne rend rien avant la fin.
+    expect(lire("src/server/lecture-donnee.ts")).toMatch(
+      /propositionsDeLecture\(db, lecture\.id\)/,
+    );
+    const ecran = lire("src/components/relvo-chat/fin-de-lecture.tsx");
+    const dernier = lire("src/components/parcours/boite-lecture.tsx");
+    // Le même composant sur les deux écrans.
+    for (const source of [ecran, dernier]) {
+      expect(source).toMatch(/<PropositionsDeLecture/);
+    }
+    expect(ecran).toMatch(/<SubjectRow key=\{s\.id\} data=\{s\} \/>/);
+    expect(MOTS.sujets).toBe("Les sujets que j’ai ouverts");
+    // Sans tâche, mais avec des sujets ou des propositions : elle n'est pas vide.
+    expect(finDeLaLecture({ ...LUE, taches: 0, autre: true })).toEqual({
+      vide: false,
+      titre: "C’est lu. Voici ce que j’en ai tiré.",
+      texte:
+        "212 messages sur contact@exemple.fr, les deux dernières semaines.",
+    });
+  });
+
+  it("UNE LECTURE FINIE NE RESTE PAS À L'ÉCRAN D'ELLE-MÊME : c'est son annonce qui l'y tient, et la voir l'éteint", () => {
+    const echanges = lire("src/server/echanges-relvo.ts");
+    // Plus de délai pendant lequel elle resterait quoi qu'on fasse.
+    expect(echanges).not.toMatch(/LECTURE_FINIE_MS|finishedAt: \{ gte/);
+    expect(echanges).toMatch(
+      /\{ status: \{ in: \["pending", "running"\] \} \},\s+\{ id: \{ in: lecturesAnnoncees\(questions\) \} \},/,
+    );
   });
 
   it("l'afficher la clôt — un effet, jamais le rendu du serveur, qu'une adresse préchargée déclencherait", () => {

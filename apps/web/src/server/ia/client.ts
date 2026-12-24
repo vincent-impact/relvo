@@ -83,6 +83,7 @@ import {
  */
 export type Sollicitation =
   | "lecture" // M31, M34 : un e-mail, une salve ou un groupe, cinq questions en un appel
+  | "analyse-de-lecture" // M46.5 : la lecture d'une boîte finie, ce qu'elle dit de l'activité
   | "etiquette-piece-jointe" // A9
   | "brouillon" // B1
   | "resume-piece-jointe" // B2

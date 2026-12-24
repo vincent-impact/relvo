@@ -490,8 +490,15 @@ tourne pas la page, le doigt y déplace le curseur. Les règles du geste sont pu
 passer, chaque étape a son petit dessin à main levée, son rang en violet et sa phrase — pas une
 liste à pictogrammes. **Relvo qui réfléchit respire** : sur l'écran où l'on regarde une lecture,
 son disque porte deux anneaux qui se dilatent lentement — le geste de l'écoute, sur un souffle
-plus long ; la lecture finie, il laisse sa place à ce qu'elle a donné. Ce qu'il **propose** s'y
-prend d'un toucher — une pilule violette « Créer » sur la ligne, qui devient « Créé ».
+plus long ; la lecture finie, il laisse sa place à ce qu'elle a donné. **Ce qu'une lecture
+propose** se montre de la même façon sur cet écran et sur l'annonce de sa fin
+(`relvo-chat/propositions-de-lecture.tsx`) : d'abord **ce que Relvo a compris**, une phrase
+dans un bloc violet, au nom de l'activité ; puis ses propositions, **rangées par ce qu'elles
+font** — des dossiers à ajouter, des dossiers qui ne servent pas, des mots à ajouter ou à
+retirer à son métier. Une ligne en verre chacune : un carré à la couleur de l'activité — gris
+pour ce qu'on retire —, le nom, la raison de Relvo en une phrase, et **une pilule violette qui
+dit le geste** — « Créer », « Retirer », « Ajouter » — et devient une coche verte, « Créé »,
+une fois pris. Rien ne se coche d'avance : il propose, on prend.
 
 **Un écran de formulaire ne se glisse pas** (`formulaire`). Dans un parcours qui demande une
 saisie à chaque écran, le doigt de côté ne tourne rien : **le bouton plein valide** ce qu'on a

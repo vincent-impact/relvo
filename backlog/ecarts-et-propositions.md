@@ -3112,6 +3112,68 @@ l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se c
 remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
 pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
 
+### La fin d'une lecture pose les bases de l'activité : Relvo dit ce qu'il a compris, et propose
+
+**`tranché`** par le dirigeant · Le 2026-12-24, après avoir rejoué « Créer une activité » et
+« Relier une boîte e-mail » en production. Trois retours :
+
+- **« Je n'ai vu aucune suggestion de création de dossiers en fonction du contenu. »** Ce qui
+  existait ne proposait un dossier que si un sujet de la lecture en appelait un que
+  l'activité n'avait pas : deux sujets ouverts, rien à proposer.
+- **« La notification de Relvo n'affiche pas la même chose que l'écran final pour relier la
+  boîte […]. Et je crois que c'est aussi ici qu'on devrait avoir une suggestion de dossiers (à
+  ajouter ou supprimer) et aussi une remise en question des mots-clés qui qualifient
+  l'activité. Cette étape est importante car c'est cette lecture des 2 dernières semaines qui
+  permet de poser les bases de la définition de l'activité. »**
+- **« J'ai beau lire et relire les notifications, et avoir cliqué sur les CTA de chacune
+  d'entre elles, les notifications sont toujours affichées. […] On ne va pas garder ces
+  notifications indéfiniment dans l'écran principal ? »**
+
+Ce qui est fait :
+
+- **Une analyse de fin de lecture**, par un appel au modèle, juste avant que la lecture se
+  close : une phrase de constat — ce que Relvo a compris de l'activité —, et quatre sortes de
+  propositions : des dossiers à ajouter, des dossiers à retirer, des mots à ajouter ou à
+  retirer à son métier. Gardée sur la ligne de la lecture (`ChannelCatchup.analyse`, une
+  colonne de plus). Les dossiers que les sujets appelaient se proposent toujours, avec elle.
+- **Les deux écrans disent la même lecture** : l'annonce de sa fin montre, comme le dernier
+  écran du parcours, ce que Relvo a compris, ce qu'il propose et les sujets ouverts — en plus
+  des tâches à faire.
+- **Une lecture finie ne reste dans les notifications que tant que son annonce n'a pas été
+  vue.** Elle y restait deux heures après sa fin, quoi qu'on fasse : c'est ce que le dirigeant
+  voyait. Vue, elle passe à l'historique. L'annonce se pose dès que la lecture a de quoi
+  montrer — une tâche, un sujet, une proposition —, plus seulement des tâches.
+
+**La règle des notifications**, telle qu'elle est maintenant : **une annonce** — elle ne
+demande rien — **disparaît dès qu'on l'a ouverte** ; **une question reste tant qu'on n'y a ni
+répondu, ni renoncé** (« écarter », dans son formulaire) ; **une lecture qui tourne** reste
+tant qu'elle tourne. Une boîte à relier à nouveau avec Google est une question : ouvrir son
+parcours ne la ferme pas, c'est le retour de Google qui le fait.
+
+Ce qui a été choisi en l'écrivant, que le dirigeant n'a pas dicté et peut reprendre :
+
+- **Relvo propose, il ne fait rien** : aucune proposition ne s'applique seule, chacune se
+  prend d'un toucher. C'est l'invariant du produit (« Relvo ne crée jamais un dossier ») ;
+- **le modèle propose, l'état du compte dispose** : ce qu'il rend est passé au crible — un
+  dossier à retirer doit exister et être vide, un mot à retirer doit être dans le métier —,
+  et ce qu'on montre se relit du compte à chaque fois : rien ne retient ce qui a été pris ;
+- **quatre dossiers à ajouter, trois à retirer, trois mots à ajouter, deux à retirer, au
+  plus** ; une raison par proposition, en une phrase courte ;
+- **une boîte qui sert plusieurs activités n'est pas analysée** : ce qu'elle reçoit ne dit pas
+  de laquelle on parle ; ni une lecture de moins de cinq messages ;
+- **l'expéditeur se dit au modèle par son enseigne** — l'entreprise de sa fiche, sinon le
+  domaine de son adresse —, jamais par son nom ;
+- **l'appel passe avant la clôture** : l'écran qui regarde la lecture voit sa fin et ses
+  propositions ensemble. Un échec ne retient rien ;
+- **le tier de l'extraction, au niveau de service standard** : le dirigeant regarde. Essayée
+  sur le compte de démonstration, l'analyse a coûté moins d'un dixième de centime.
+
+**Non fait** : l'analyse d'une lecture DÉJÀ finie — celle du dirigeant, ce jour-là, n'en a pas.
+Elle viendra d'une lecture neuve (une boîte reliée, « Lire deux semaines de plus »). **Pas
+regardé** : pourquoi sa lecture n'a proposé aucun dossier — ses sujets, en base de production,
+n'ont pas été lus. **Sans banc d'essai** : la consigne de l'analyse n'a été jugée que sur le
+compte de démonstration ; ses cas restent à écrire, à côté de ceux de la lecture.
+
 ### Supprimer une activité efface tout ce qu'elle porte
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en
