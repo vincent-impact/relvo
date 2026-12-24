@@ -507,8 +507,22 @@ export function EcranDeLaMessagerie({
               onKeyDown={(e) => {
                 if (e.key === "Enter") onAjouter();
               }}
-              className={cn(CHAMP, "h-14 pl-[46px]")}
+              className={cn(CHAMP, "h-14 pr-[60px] pl-[46px]")}
             />
+            {/* CE QU'ON ÉCRIT SE VALIDE LÀ OÙ ON L'ÉCRIT : la touche du clavier,
+                ou ce « + » au bout du champ, qui n'existe que s'il y a de quoi
+                ajouter — pas une ligne plus bas, éteinte, qu'on ne relie pas
+                au champ. */}
+            {saisie.trim() ? (
+              <button
+                type="button"
+                aria-label={MOTS.messagerie.ajouter}
+                onClick={onAjouter}
+                className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-relvo text-white transition-transform duration-(--dur-presse) active:scale-95"
+              >
+                <Plus aria-hidden className="size-5" strokeWidth={2.6} />
+              </button>
+            ) : null}
           </div>
           <p
             role={refus ? "alert" : undefined}
@@ -520,9 +534,6 @@ export function EcranDeLaMessagerie({
             {refus ?? MOTS.messagerie.aide}
           </p>
         </div>
-        <LigneAjouter onClick={onAjouter} disabled={!saisie.trim()}>
-          {MOTS.messagerie.ajouter}
-        </LigneAjouter>
       </section>
 
       <section className="flex flex-none flex-col gap-2">

@@ -486,6 +486,28 @@ describe("ses messageries — on note, on ne relie pas", () => {
       adressesARelier(["coach@vm-coaching.fr", "contact@comptoir.fr"], relie),
     ).toEqual(["coach@vm-coaching.fr"]);
     expect(html).toContain("+33612345678");
+    // Une adresse se valide là où on l'écrit : aucune ligne « Ajouter une
+    // adresse » sous le champ ; un « + » au bout du champ, dès qu'on a écrit.
+    expect(html).not.toContain('data-slot="ligne-ajouter"');
+    expect(html).not.toContain(MOTS.messagerie.ajouter);
+    const ecrit = renderToStaticMarkup(
+      createElement(EcranDeLaMessagerie, {
+        adresses: [],
+        saisie: "contact@comptoir.fr",
+        refus: null,
+        numero: "",
+        whatsapp: true,
+        relie,
+        plusieurs: false,
+        onSaisie: () => {},
+        onAjouter: () => {},
+        onReprendre: () => {},
+        onBrancher: () => {},
+        changer: () => {},
+      }),
+    );
+    expect(ecrit).toMatch(/<button[^>]*aria-label="Ajouter une adresse"/);
+    expect(ecrit).not.toContain('data-slot="ligne-ajouter"');
     // Un numéro relié ne se barre plus : il se branche.
     expect(html).not.toContain("line-through");
     expect(html).toContain(MOTS.messagerie.plusieurs);
