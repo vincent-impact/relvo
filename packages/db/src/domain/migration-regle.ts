@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CouleurActivite } from "./activities";
+import { COULEURS_ACTIVITE, type CouleurActivite } from "./activities";
 import { DomainError } from "./errors";
 import { slugify } from "./helpers";
 import type { InstantaneOrganisation } from "./migration-instantane";
@@ -46,9 +46,17 @@ import type { InstantaneOrganisation } from "./migration-instantane";
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Pour chaque couleur de l'ancien arbre, celles de la palette des activités,
- * de la plus proche à la plus lointaine. Calculé des teintes du rendu, et tenu
- * par un test côté application (`migration-couleurs.test.ts`).
+ * LES COULEURS DU PASSAGE : les huit premières de la palette — celles qu'elle
+ * comptait quand les comptes ont été simulés. La palette s'est élargie depuis,
+ * pour le choix du dirigeant ; le passage, lui, range comme il a été montré.
+ */
+export const COULEURS_DU_PASSAGE: readonly CouleurActivite[] =
+  COULEURS_ACTIVITE.slice(0, 8);
+
+/**
+ * Pour chaque couleur de l'ancien arbre, celles du passage, de la plus proche
+ * à la plus lointaine. Calculé des teintes du rendu, et tenu par un test côté
+ * application (`migration-couleurs.test.ts`).
  */
 export const COULEURS_PROCHES: Record<string, readonly CouleurActivite[]> = {
   blue: ["blue", "slate", "cyan", "pink", "teal", "brown", "olive", "ochre"],

@@ -136,6 +136,8 @@ export const Clock = plein(P.Clock, "Clock");
 export const PencilSimple = plein(P.PencilSimple, "PencilSimple");
 export const FloppyDisk = plein(P.FloppyDisk, "FloppyDisk");
 export const Trash = plein(P.Trash, "Trash");
+/** Ce qui se voit sans se prendre : une couleur qu'une autre activité porte. */
+export const Lock = plein(P.Lock, "Lock");
 export const CheckCircle = plein(P.CheckCircle, "CheckCircle");
 export const EyeSlash = plein(P.EyeSlash, "EyeSlash");
 export const Eye = plein(P.Eye, "Eye");

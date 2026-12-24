@@ -237,8 +237,8 @@ a la sienne derrière une ligne, et sa flèche ramène à Paramètres.
 Personne n'apprend Relvo par des infobulles. La première connexion s'ouvre sur le parcours
 **« Découvrir Relvo »** — six écrans dessinés à main levée, une idée par écran, qui disent ce
 que Relvo fait : du contexte, pas un mode d'emploi. Ce qui se construit ensuite passe par un
-second parcours, **« Créer une activité »** : son nom, sa couleur, son métier, où elle reçoit
-ses messages, ses dossiers. Un troisième, **« Relier une boîte e-mail »**, confie à Relvo la
+second parcours, **« Créer une activité »** : son nom, sa couleur, son métier, ses messageries,
+ses dossiers — des formulaires, qu'on valide un à un. Un troisième, **« Relier une boîte e-mail »**, confie à Relvo la
 boîte où arrive le courrier : il montre les écrans du fournisseur avant d'y envoyer, parce que
 c'est là qu'on se perd. À la connexion, Relvo lit le courrier récent et montre ce qu'il trouve
 à mesure. Rien n'est bloqué pendant qu'il travaille ; la lecture **se voit d'où qu'on

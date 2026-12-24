@@ -1049,8 +1049,9 @@ describe("modifier une activité (M45.12)", () => {
   const saisie = {
     nom: "Tasty Crousty",
     couleur: "pink",
-    metier: null,
-    metierEcrit: "",
+    metiers: [] as string[],
+    mots: [] as string[],
+    sansMetier: false,
   };
 
   it("une seule feuille, depuis le menu : le nom, la palette, les métiers du parcours", () => {
@@ -1076,25 +1077,28 @@ describe("modifier une activité (M45.12)", () => {
         serree: true,
       }),
     );
-    expect(html.split('role="radio"')).toHaveLength(9);
+    expect(html.split('role="radio"')).toHaveLength(17);
     expect(html).toMatch(/aria-checked="true"[^>]*aria-label="Cyan"/);
-    // Serrée : les huit teintes sur une ligne.
+    // Serrée : huit teintes par ligne.
     expect(html).toContain("grid-cols-8");
   });
 
-  it("montre le métier qu'elle a : proposé, écrit — et rien quand rien n'est dit", () => {
+  it("montre le métier qu'elle a : ses métiers proposés, ses mots — et rien quand rien n'est dit", () => {
     expect(metierSaisi("Bâtiment", METIERS)).toEqual({
-      metier: "batiment",
-      metierEcrit: "",
+      metiers: ["batiment"],
+      mots: [],
+      sansMetier: false,
     });
-    expect(metierSaisi("Traiteur", METIERS)).toEqual({
-      metier: "autre",
-      metierEcrit: "Traiteur",
+    expect(metierSaisi("Bâtiment, Traiteur", METIERS)).toEqual({
+      metiers: ["batiment"],
+      mots: ["Traiteur"],
+      sansMetier: false,
     });
     // Ne pas avoir dit son métier n'est pas avoir dit « ce n'est pas un métier ».
     expect(metierSaisi(null, METIERS)).toEqual({
-      metier: null,
-      metierEcrit: "",
+      metiers: [],
+      mots: [],
+      sansMetier: false,
     });
   });
 
@@ -1107,33 +1111,44 @@ describe("modifier une activité (M45.12)", () => {
       activiteModifiee(avant, { ...saisie, couleur: "cyan" }, METIERS),
     ).toEqual({ color: "cyan" });
     expect(
-      activiteModifiee(avant, { ...saisie, metier: "batiment" }, METIERS),
+      activiteModifiee(avant, { ...saisie, metiers: ["batiment"] }, METIERS),
     ).toEqual({ metier: "Bâtiment" });
+    // Plusieurs mots : ses métiers, puis ceux qu'on a ajoutés.
     expect(
       activiteModifiee(
         avant,
-        { ...saisie, metier: "autre", metierEcrit: " Traiteur " },
+        { ...saisie, metiers: ["batiment"], mots: ["Traiteur"] },
         METIERS,
       ),
-    ).toEqual({ metier: "Traiteur" });
+    ).toEqual({ metier: "Bâtiment, Traiteur" });
     // « Ce n'est pas un métier » le retire ; sans métier, il n'y a rien à retirer.
     expect(
-      activiteModifiee(avant, { ...saisie, metier: "aucun" }, METIERS),
+      activiteModifiee(avant, { ...saisie, sansMetier: true }, METIERS),
     ).toBeNull();
+    const batiment = { ...avant, metier: "Bâtiment" };
+    expect(
+      activiteModifiee(batiment, { ...saisie, sansMetier: true }, METIERS),
+    ).toEqual({ metier: null });
+    // Rendre son dernier mot, c'est ne plus avoir de métier.
+    expect(activiteModifiee(batiment, saisie, METIERS)).toEqual({
+      metier: null,
+    });
+    // Ouverte puis enregistrée sans y toucher, elle garde son métier tel quel.
+    const ancien = { ...avant, metier: "bâtiment ,  Traiteur" };
     expect(
       activiteModifiee(
-        { ...avant, metier: "Bâtiment" },
-        { ...saisie, metier: "aucun" },
+        ancien,
+        { ...saisie, ...metierSaisi(ancien.metier, METIERS) },
         METIERS,
       ),
-    ).toEqual({ metier: null });
+    ).toBeNull();
     // La couleur change la tranche des sujets et le point des tâches : tout se relit.
     expect(lire("src/server/actions/activites.ts")).toMatch(
       /if \(change\.color !== undefined\) revalidatePath\("\/", "layout"\)/,
     );
   });
 
-  it("il faut un nom que nulle autre ne porte, et des mots au métier qui s'écrit", () => {
+  it("il faut un nom que nulle autre ne porte ; le métier, lui, peut manquer", () => {
     const autres = ["VM Coaching"];
     expect(activitePrete(saisie, autres)).toBe(true);
     expect(activitePrete({ ...saisie, nom: "  " }, autres)).toBe(false);
@@ -1143,16 +1158,7 @@ describe("modifier une activité (M45.12)", () => {
     expect(activitePrete({ ...saisie, nom: "x".repeat(81) }, autres)).toBe(
       false,
     );
-    expect(
-      activitePrete({ ...saisie, metier: "autre", metierEcrit: " " }, autres),
-    ).toBe(false);
-    expect(
-      activitePrete(
-        { ...saisie, metier: "autre", metierEcrit: "Traiteur" },
-        autres,
-      ),
-    ).toBe(true);
-    expect(activitePrete({ ...saisie, metier: "aucun" }, autres)).toBe(true);
+    expect(activitePrete({ ...saisie, sansMetier: true }, autres)).toBe(true);
   });
 });
 

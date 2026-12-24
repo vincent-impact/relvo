@@ -78,11 +78,16 @@ vient **de l'activité, jamais du dossier**, qui se reconnaît à son icône.
 
 La palette, dans l'ordre où elle se propose : `--activite-sarcelle`, `--activite-bleu`,
 `--activite-ocre`, `--activite-rose`, `--activite-ardoise`, `--activite-brun`,
-`--activite-cyan`, `--activite-olive`. Le domaine stocke la clé de l'activité, le rendu la
+`--activite-cyan`, `--activite-olive`, `--activite-orange`, `--activite-corail`,
+`--activite-rouille`, `--activite-bordeaux`, `--activite-prune`, `--activite-marine`,
+`--activite-sapin`, `--activite-sable`. Le domaine stocke la clé de l'activité, le rendu la
 traduit (`lib/activites.ts`), et un test tient les deux inventaires ensemble. **Une
 couleur d'activité est un aplat, un liseré, un point ou une icône — jamais un texte** : aucune
 ne tient 4,5:1 sur le fond. Une étiquette d'activité est la couleur très éclaircie, et son texte
-est à l'encre. **Aucune activité n'est violette** : le violet se touche.
+est à l'encre. **Aucune activité n'est violette** : le violet se touche. **Deux teintes se
+distinguent d'un coup d'œil, et le blanc se lit sur chacune** — c'est ce qu'une teinte ajoutée
+doit tenir. Là où la couleur se choisit, **celle qu'une autre activité porte reste visible,
+pâlie sous un cadenas, et ne se prend pas** (`activites/choix-de-couleur.tsx`).
 
 ## Les états
 

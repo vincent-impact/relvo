@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { COULEURS_PROCHES } from "@relvo/db/migration-regle";
+import {
+  COULEURS_DU_PASSAGE,
+  COULEURS_PROCHES,
+} from "@relvo/db/migration-regle";
 import { describe, expect, it } from "vitest";
 import { COULEURS_ACTIVITE_CSS } from "@/lib/activites";
 import { FOLDER_COLORS } from "@/lib/folders";
@@ -47,7 +50,12 @@ describe("la couleur d'activité la plus proche d'une couleur de dossier", () =>
     "%s — le classement écrit est celui des teintes",
     (cle) => {
       const depart = teinte(`--domaine-${cle}`);
+      // Parmi les couleurs du passage : la palette s'est élargie depuis, le
+      // passage range comme il a été simulé.
       const recalcule = Object.entries(COULEURS_ACTIVITE_CSS)
+        .filter(([activite]) =>
+          (COULEURS_DU_PASSAGE as readonly string[]).includes(activite),
+        )
         .map(([activite, variable]) => ({
           activite,
           ecart: ecart(depart, teinte(variable.match(/--activite-[a-z]+/)![0])),

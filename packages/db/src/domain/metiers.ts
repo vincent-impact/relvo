@@ -7,10 +7,12 @@ import { slugify } from "./helpers";
 // « Créer une activité » propose ceux-ci, et chacun vient avec ses dossiers :
 // le dirigeant en retire, en ajoute, change une icône avant de créer.
 //
-// Le métier s'écrit sur l'activité EN CLAIR (`Activity.metier`, le nom) : c'est
-// avec ce mot que Relvo lit ses messages. La clé ne sert qu'à retrouver les
-// dossiers proposés. « Un autre métier » s'écrit à la main et ne propose
-// aucun dossier ; « Ce n'est pas un métier » non plus.
+// Le métier s'écrit sur l'activité EN CLAIR (`Activity.metier`) : c'est avec
+// ces mots que Relvo lit ses messages. Il peut en porter PLUSIEURS, séparés
+// d'une virgule — des métiers proposés, des mots que le dirigeant ajoute
+// (« Restauration, Traiteur, Épicerie fine »). La clé ne sert qu'à retrouver
+// les dossiers proposés. Un mot ajouté à la main ne propose aucun dossier ;
+// « Ce n'est pas un métier » non plus.
 //
 // Les icônes sont des clés du jeu de dossiers, que le rendu tient
 // (`FOLDER_ICONS`, côté application) — `metiers.test.ts` le vérifie là-bas.
@@ -163,6 +165,14 @@ export function dossiersTypesDe(
   return METIERS.find((m) => m.cle === cle)?.dossiers ?? [];
 }
 
+/** Les mots du métier d'une activité, tels qu'elle les porte : un par virgule. */
+export function motsDuMetier(metier: string | null | undefined): string[] {
+  return (metier ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+}
+
 /**
  * LES SECTEURS D'UN COMPTE : ceux du métier de ses activités, et ceux que le
  * compte portait avant d'avoir des activités (`Account.sectors`, que plus rien
@@ -178,9 +188,12 @@ export async function secteursDuCompte(
   });
   const secteurs = new Set<Sector>(dAvant);
   for (const a of activites) {
-    const cle = slugify(a.metier ?? "");
-    const secteur = METIERS.find((m) => m.cle === cle)?.secteur;
-    if (secteur) secteurs.add(secteur);
+    // Une activité peut dire plusieurs métiers : chacun compte.
+    for (const mot of motsDuMetier(a.metier)) {
+      const cle = slugify(mot);
+      const secteur = METIERS.find((m) => m.cle === cle)?.secteur;
+      if (secteur) secteurs.add(secteur);
+    }
   }
   return [...secteurs];
 }

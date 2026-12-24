@@ -11,15 +11,17 @@ import {
   EcranDuMetier,
   EcranDuNom,
 } from "@/components/parcours/activite-ecrans";
-import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
+import { EcranDeParcours } from "@/components/parcours/ecran";
 import { useParcours } from "@/hooks/use-parcours";
 import { adresseDuParcours, BOITE, type Parcours } from "@/lib/parcours";
-import { adresseDUneAutreBoite, relierLAdresse } from "@/lib/parcours-boite";
+import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 import {
   activiteACreer,
   bilanDeLActivite,
+  brancherLAdresse,
   type BrouillonDActivite,
   dossiersALEcran,
+  gesteDeLaFin,
   type MessageriesReliees,
   type MetierPropose,
   metierPret,
@@ -37,7 +39,11 @@ import { fonderLActiviteAction } from "@/server/actions/parcours";
 
 // « CRÉER UNE ACTIVITÉ » (M46.4, planches `B-Activite-*`) — une question par
 // écran, et l'activité se crée d'un geste en entrant sur le dernier : elle,
-// ses dossiers, sa messagerie notée (`fonderLActivite`, dans le domaine).
+// ses dossiers, ses messageries notées (`fonderLActivite`, dans le domaine).
+//
+// DES FORMULAIRES : chaque écran se VALIDE, d'un bouton (« Continuer ») — on
+// n'y glisse pas d'un écran à l'autre, et rien ne s'y remet à plus tard. Une
+// flèche, en tête, ramène à l'écran d'avant.
 //
 // Ce qu'on a saisi suit le compte d'écran en écran : quitté, le parcours
 // reprend où il en était. Une fois l'activité créée, il ne reste que l'écran
@@ -51,6 +57,7 @@ export function CreerUneActivite({
   metiers,
   nomsPris,
   couleurProposee,
+  couleursPrises,
   relie,
   apercu,
   suivant,
@@ -64,6 +71,8 @@ export function CreerUneActivite({
   nomsPris: readonly string[];
   /** La couleur déjà prise en arrivant sur son écran : la première libre. */
   couleurProposee: string;
+  /** Les couleurs que portent déjà ses activités : elles ne se prennent pas. */
+  couleursPrises: readonly string[];
   relie: MessageriesReliees;
   apercu: Apercu;
   /** Le parcours que le dernier écran propose, ou null. */
@@ -106,11 +115,12 @@ export function CreerUneActivite({
     courant: p.ecran,
     onRetour: p.precedent,
     onQuitter: p.croix,
+    formulaire: true,
   };
 
   switch (p.ecran) {
     case rangDeLEcran("nom"): {
-      // On n'avance qu'avec un nom qui tient : d'ici là, l'écran ne se glisse pas.
+      // On n'avance qu'avec un nom qui tient : d'ici là, le bouton est éteint.
       const versLaCouleur = nomPret(b.nom, nomsPris)
         ? () =>
             p.suivant({
@@ -124,7 +134,11 @@ export function CreerUneActivite({
           {...commun}
           titre={titreDuNom(nomsPris.length > 0)}
           texte={MOTS.nom.texte}
-          onSuivant={versLaCouleur}
+          action={{
+            mot: MOTS.continuer,
+            eteint: !versLaCouleur,
+            onClick: () => versLaCouleur?.(),
+          }}
         >
           <EcranDuNom
             nom={b.nom}
@@ -142,12 +156,15 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.couleur.titre}
           texte={MOTS.couleur.texte}
-          onSuivant={() =>
-            p.suivant({ ...b, couleur: b.couleur ?? couleurProposee })
-          }
+          action={{
+            mot: MOTS.continuer,
+            onClick: () =>
+              p.suivant({ ...b, couleur: b.couleur ?? couleurProposee }),
+          }}
         >
           <EcranDeLaCouleur
             couleur={b.couleur ?? couleurProposee}
+            dejaPrises={couleursPrises}
             apercu={apercu}
             onCouleur={(couleur) => garder({ couleur })}
           />
@@ -160,24 +177,21 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.metier.titre}
           texte={MOTS.metier.texte}
-          // Un métier choisi, on avance ; sans métier, c'est le lien du bas.
-          onSuivant={
-            metierPret(b) && b.metier !== SANS_METIER
-              ? () => p.suivant(b)
-              : undefined
-          }
+          // Au moins un mot, et on valide ; sans métier, c'est le lien du bas.
+          action={{
+            mot: MOTS.continuer,
+            eteint: !metierPret(b),
+            onClick: () => p.suivant({ ...b, sansMetier: false }),
+          }}
           second={{
             mot: MOTS.metier.sans,
-            onClick: () => p.suivant({ ...b, metier: SANS_METIER }),
+            onClick: () => p.suivant({ ...b, ...SANS_METIER }),
           }}
         >
           <EcranDuMetier
             metiers={metiers}
-            metier={b.metier}
-            metierEcrit={b.metierEcrit}
-            changer={(suite) =>
-              suite.metier === undefined ? changer(suite) : garder(suite)
-            }
+            choix={b}
+            changer={(choix) => garder(choix)}
           />
         </EcranDeParcours>
       );
@@ -203,23 +217,22 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.messagerie.titre}
           texte={MOTS.messagerie.texte}
-          // Avancer note ce qui est écrit — ou dit ce qui ne se tient pas.
-          onSuivant={() => {
-            const adresses = noter();
-            if (!adresses) return;
-            if (b.numero.trim() && !relie.whatsapp && !numeroEcrit(b.numero)) {
-              toast.error(MOTS.messagerie.pasUnNumero);
-              return;
-            }
-            versLesDossiers({ adresses });
-          }}
-          second={{
-            mot: MOTS.messagerie.plusTard,
-            // Rien n'est noté : elle se reliera depuis sa fiche.
+          // Valider note ce qui est écrit — ou dit ce qui ne se tient pas.
+          // Rien ne s'y remet à plus tard : on dit ce qu'elle a, et on valide.
+          action={{
+            mot: MOTS.continuer,
             onClick: () => {
-              setSaisie("");
-              setRefus(null);
-              versLesDossiers({ adresses: [], numero: "", whatsapp: false });
+              const adresses = noter();
+              if (!adresses) return;
+              if (
+                b.numero.trim() &&
+                !relie.whatsapp &&
+                !numeroEcrit(b.numero)
+              ) {
+                toast.error(MOTS.messagerie.pasUnNumero);
+                return;
+              }
+              versLesDossiers({ adresses });
             },
           }}
         >
@@ -249,6 +262,9 @@ export function CreerUneActivite({
               setSaisie(adresse);
               setRefus(null);
             }}
+            onBrancher={(adresse, sert) =>
+              garder({ adresses: brancherLAdresse(b.adresses, adresse, sert) })
+            }
             changer={(suite) =>
               suite.whatsapp === undefined ? changer(suite) : garder(suite)
             }
@@ -263,7 +279,7 @@ export function CreerUneActivite({
           {...commun}
           titre={MOTS.dossiers.titre}
           texte={
-            b.dossiers.length > 0 || b.dossiersDe !== b.metier
+            b.dossiers.length > 0
               ? MOTS.dossiers.texte
               : MOTS.dossiers.texteSans
           }
@@ -314,17 +330,12 @@ export function CreerUneActivite({
           courant={rangDeLEcran("prete")}
           onQuitter={p.croixQuiTermine}
           titre={titreDeLaFin(creee?.nom ?? b.nom)}
-          suite={
-            suite ? (
-              <ParcoursSuivant
-                parcours={suite}
-                annonce="La suite"
-                nom={aRelier ? relierLAdresse(aRelier) : undefined}
-              />
-            ) : undefined
-          }
+          formulaire
+          // Le bouton DIT ce qu'il fait — relier l'adresse notée, ouvrir le
+          // parcours qui suit, terminer : pas de carte au-dessus pour annoncer
+          // une suite qu'un « Passer à la suite » ne ferait que répéter.
           action={{
-            mot: suite ? MOTS.prete.suite : MOTS.prete.terminer,
+            mot: gesteDeLaFin(aRelier, suite),
             enCours: p.enCours,
             onClick: () => fin(versLaSuite),
           }}

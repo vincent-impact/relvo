@@ -2,13 +2,12 @@ import { ACTIVITES } from "@/lib/activites";
 import { quandLeDernierMessage } from "@/lib/contacts";
 import { ACTIVITE, BOITE, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 import {
-  METIER_ECRIT,
+  type ChoixDuMetier,
   type MetierPropose,
   metierEnClair,
-  metierPret,
+  metierRelu,
   NOM_D_ACTIVITE_MAX,
   nomPris,
-  SANS_METIER,
 } from "@/lib/parcours-activite";
 import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 import { adresseDuRelais } from "@/lib/parcours-relais";
@@ -745,48 +744,34 @@ export const MODIFIER_L_ACTIVITE = {
 } as const;
 
 /** Ce qu'on saisit d'une activité : les trois réglages de sa feuille. */
-export type SaisieDActivite = {
+export type SaisieDActivite = ChoixDuMetier & {
   nom: string;
   couleur: string;
-  /** La clé d'un métier proposé, celui qui s'écrit, « aucun » — ou rien de dit. */
-  metier: string | null;
-  metierEcrit: string;
 };
 
 /**
- * Le métier d'une activité, tel que la feuille le montre : un métier proposé
- * est pris, un autre s'écrit ; sans métier, RIEN n'est pris — ne pas avoir dit
- * son métier n'est pas avoir dit « ce n'est pas un métier ».
+ * Le métier d'une activité, tel que la feuille le montre : ses mots, ceux qui
+ * sont des métiers proposés pris comme tels (`metierRelu`) ; sans métier, RIEN
+ * n'est pris — ne pas avoir dit son métier n'est pas avoir dit « ce n'est pas
+ * un métier ».
  */
-export function metierSaisi(
-  metier: string | null,
-  metiers: readonly Pick<MetierPropose, "cle" | "nom">[],
-): Pick<SaisieDActivite, "metier" | "metierEcrit"> {
-  if (!metier) return { metier: null, metierEcrit: "" };
-  const propose = metiers.find((m) => m.nom === metier);
-  return propose
-    ? { metier: propose.cle, metierEcrit: "" }
-    : { metier: METIER_ECRIT, metierEcrit: metier };
-}
+export const metierSaisi = metierRelu;
 
-/**
- * La saisie peut-elle partir ? Un nom, que nulle autre activité ne porte ; et
- * un métier qui s'écrit a ses mots.
- */
+/** La saisie peut-elle partir ? Un nom, que nulle autre activité ne porte. */
 export function activitePrete(
   saisie: SaisieDActivite,
   autres: readonly string[],
 ): boolean {
   const nom = saisie.nom.trim();
-  if (!nom || nom.length > NOM_D_ACTIVITE_MAX || nomPris(nom, autres)) {
-    return false;
-  }
-  return saisie.metier === null || metierPret(saisie);
+  return (
+    nom !== "" && nom.length <= NOM_D_ACTIVITE_MAX && !nomPris(nom, autres)
+  );
 }
 
 /**
  * Ce qui part quand on enregistre une activité modifiée : ce qui a changé, et
- * rien d'autre — `null` quand rien n'a bougé.
+ * rien d'autre — `null` quand rien n'a bougé. Plus aucun mot de pris, ou « ce
+ * n'est pas un métier » : elle n'a plus de métier.
  */
 export function activiteModifiee(
   avant: { name: string; color: string; metier: string | null },
@@ -797,14 +782,11 @@ export function activiteModifiee(
   const nom = saisie.nom.trim();
   if (nom !== avant.name) change.name = nom;
   if (saisie.couleur !== avant.color) change.color = saisie.couleur;
-  // Rien de dit : le métier reste ce qu'il est.
-  const metier =
-    saisie.metier === null
-      ? avant.metier
-      : saisie.metier === SANS_METIER
-        ? null
-        : metierEnClair(saisie, metiers);
-  if (metier !== avant.metier) change.metier = metier;
+  const metier = metierEnClair(saisie, metiers);
+  // Relu puis récrit, un métier garde ses mots : seul un vrai changement part.
+  if (metier !== metierEnClair(metierRelu(avant.metier, metiers), metiers)) {
+    change.metier = metier;
+  }
   return Object.keys(change).length > 0 ? change : null;
 }
 

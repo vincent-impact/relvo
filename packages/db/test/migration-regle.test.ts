@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVITE_PAR_DEFAUT,
   COULEURS_ACTIVITE,
+  COULEURS_DU_PASSAGE,
   COULEURS_PROCHES,
   couleurLaPlusProche,
   rangerLeCompte,
@@ -508,9 +509,10 @@ describe("les ajustements du dirigeant", () => {
 });
 
 describe("la couleur la plus proche", () => {
-  it("chaque couleur de l'ancien arbre range toute la palette des activités", () => {
+  it("chaque couleur de l'ancien arbre range les couleurs du passage — les huit premières de la palette, pas celles qu'elle a gagnées depuis", () => {
+    expect(COULEURS_DU_PASSAGE).toEqual(COULEURS_ACTIVITE.slice(0, 8));
     for (const proches of Object.values(COULEURS_PROCHES)) {
-      expect([...proches].sort()).toEqual([...COULEURS_ACTIVITE].sort());
+      expect([...proches].sort()).toEqual([...COULEURS_DU_PASSAGE].sort());
     }
   });
 
@@ -528,7 +530,7 @@ describe("la couleur la plus proche", () => {
     expect(
       couleurLaPlusProche(
         { couleur: "red", slug: "x" },
-        new Set(COULEURS_ACTIVITE),
+        new Set(COULEURS_DU_PASSAGE),
       ),
     ).toBe("pink");
   });

@@ -118,7 +118,10 @@ activité par son nom ; deux homonymes ne se désigneraient plus.
 
 **La couleur est une clé de la palette des activités**, que le domaine tient
 (`domain/activities.ts`) ; les valeurs vivent avec le rendu. Aucune n'est violette : le violet
-est à Relvo. **Tout ce qui a une activité en porte la couleur** : ce qu'on montre d'un sujet
+est à Relvo. Là où elle se choisit, **une couleur qu'une autre activité du compte porte se
+voit et ne se prend pas** — deux activités ne se confondent pas ; la palette épuisée, plus rien
+n'est retenu. Le passage d'un compte aux activités, lui, ne range que dans les couleurs qu'il
+a montrées (`COULEURS_DU_PASSAGE`). **Tout ce qui a une activité en porte la couleur** : ce qu'on montre d'un sujet
 ou d'une tâche — rangé dans un dossier ou non, avec ou sans sujet — prend la couleur de son
 activité, son chemin se lit « Activité › Dossier », et son icône est celle du dossier. La
 couleur d'un dossier ne sert plus qu'à ce qui n'a pas d'activité. Une seule projection le
@@ -132,11 +135,12 @@ personne n'y a touché. Une icône choisie reste ; retirée, elle reste retirée
 n'en appelle aucune laisse le dossier nu. La clé est stockée, le rendu la dessine, et un test
 garde les deux jeux d'accord.
 
-**Le métier** est un texte court. Nul, il dit que l'activité n'est pas un métier — une
-association, la vie personnelle —, pas qu'on ne le connaît pas. Le domaine tient la liste des
-métiers que Relvo **connaît** (`domain/metiers.ts`) : chacun propose ses **dossiers types** à la
-création de l'activité, et ceux qui relèvent d'un secteur en chargent le socle. Un métier écrit
-par le dirigeant vaut autant qu'un autre : il ne propose rien, et Relvo le lit tel quel.
+**Le métier** tient en quelques mots, séparés d'une virgule (`motsDuMetier`). Nul, il dit que
+l'activité n'est pas un métier — une association, la vie personnelle —, pas qu'on ne le connaît
+pas. Le domaine tient la liste des métiers que Relvo **connaît** (`domain/metiers.ts`) : chacun
+propose ses **dossiers types** à la création de l'activité, et ceux qui relèvent d'un secteur
+en chargent le socle — chaque mot compte, une activité peut en dire plusieurs. Un mot écrit par
+le dirigeant vaut autant qu'un autre : il ne propose rien, et Relvo le lit tel quel.
 
 **Une activité se crée d'un geste, en entier** (`fonderLActivite`) : elle, ses dossiers, les
 boîtes déjà reliées qui la servent, et les messageries qu'elle note. Tout, ou rien.

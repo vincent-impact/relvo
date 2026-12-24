@@ -31,6 +31,14 @@ export const COULEURS_ACTIVITE = [
   "brown",
   "cyan",
   "olive",
+  "orange",
+  "coral",
+  "rust",
+  "wine",
+  "plum",
+  "navy",
+  "forest",
+  "sand",
 ] as const;
 
 export type CouleurActivite = (typeof COULEURS_ACTIVITE)[number];
@@ -39,11 +47,15 @@ const couleur = z.enum(COULEURS_ACTIVITE, {
   error: "Cette couleur n'est pas dans la palette des activités.",
 });
 const nom = z.string().trim().min(1, "Nom requis").max(80);
-/** Le métier : un texte court, ou rien — « ce n'est pas un métier ». */
+/**
+ * Le métier : quelques mots, séparés d'une virgule (« Restauration,
+ * Traiteur ») — ou rien : « ce n'est pas un métier ».
+ */
+export const METIER_MAX = 255;
 const metier = z
   .string()
   .trim()
-  .max(80)
+  .max(METIER_MAX)
   .nullable()
   .transform((m) => (m ? m : null));
 

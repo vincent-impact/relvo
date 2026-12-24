@@ -151,6 +151,7 @@ const activite: EcransDeParcours = async ({
         COULEURS_ACTIVITE,
         activites.map((a) => a.color),
       )}
+      couleursPrises={activites.map((a) => a.color)}
       relie={{
         adresses: relie.boites.map((b) => b.adresse),
         whatsapp: relie.whatsapp?.numero ?? null,

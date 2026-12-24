@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { IconeDeParcours, SigneDeParcours } from "@/components/parcours/icones";
@@ -33,6 +33,11 @@ import { cn } from "@/lib/utils";
 //
 // LA CROIX quitte, et rien d'autre — elle n'apparaît que pour un parcours déjà
 // joué (`onQuitter` absent sinon) : à son premier affichage, il se parcourt.
+//
+// UN ÉCRAN DE FORMULAIRE NE SE GLISSE PAS (`formulaire`) : ce qu'on y saisit se
+// VALIDE, d'un bouton — on ne tourne pas une page qu'on est en train de
+// remplir. Rien n'y répond au doigt de côté ; une flèche, en tête, ramène à
+// l'écran d'avant, et la croix passe à droite pour lui laisser sa place.
 //
 // Deux dispositions, selon ce que l'écran porte :
 //
@@ -74,6 +79,8 @@ function useNavigationAuDoigt(
   racine: React.RefObject<HTMLElement | null>,
   corps: React.RefObject<HTMLElement | null>,
   gestes: Gestes,
+  /** Faux sur un écran de formulaire : rien n'y répond au doigt de côté. */
+  auDoigt: boolean,
 ) {
   const derniers = useRef(gestes);
   useEffect(() => {
@@ -82,7 +89,7 @@ function useNavigationAuDoigt(
 
   useEffect(() => {
     const el = racine.current;
-    if (!el) return;
+    if (!el || !auDoigt) return;
     let doigt: {
       id: number;
       x: number;
@@ -194,7 +201,7 @@ function useNavigationAuDoigt(
       el.removeEventListener("click", clic, true);
       window.removeEventListener("keydown", touche);
     };
-  }, [racine, corps]);
+  }, [racine, corps, auDoigt]);
 }
 
 export function EcranDeParcours({
@@ -212,6 +219,7 @@ export function EcranDeParcours({
   action,
   second,
   cerne = false,
+  formulaire = false,
 }: {
   parcours: Pick<Parcours, "nom" | "ecrans">;
   /** L'écran qu'on regarde, compté de zéro. */
@@ -244,16 +252,36 @@ export function EcranDeParcours({
   second?: GesteDeParcours;
   /** Le second geste est un vrai choix : un bouton cerné, pas un lien. */
   cerne?: boolean;
+  /**
+   * Un écran de FORMULAIRE : il ne se glisse pas, son bouton valide ce qu'on y
+   * a saisi, et une flèche ramène à l'écran d'avant.
+   */
+  formulaire?: boolean;
 }) {
   const barre = barreDAvancement(parcours.ecrans, courant);
   const racine = useRef<HTMLDivElement>(null);
   const corps = useRef<HTMLElement>(null);
-  useNavigationAuDoigt(racine, corps, {
-    suivant: onSuivant,
-    precedent: onRetour,
-  });
+  useNavigationAuDoigt(
+    racine,
+    corps,
+    { suivant: onSuivant, precedent: onRetour },
+    !formulaire,
+  );
   // La clé rejoue l'entrée à chaque écran : on avance, l'idée arrive.
   const ecran = cle ?? String(courant);
+  const croix = onQuitter ? (
+    <button
+      type="button"
+      aria-label={MOTS_DU_PARCOURS.quitter}
+      onClick={onQuitter}
+      className={BOUTON_D_ENTETE}
+    >
+      <X className="size-[22px]" strokeWidth={2.2} />
+    </button>
+  ) : (
+    // Jamais joué : il se parcourt, rien ne le quitte. La barre garde sa place.
+    <span aria-hidden className="size-11 flex-none" />
+  );
 
   return (
     <div
@@ -267,18 +295,21 @@ export function EcranDeParcours({
           paddingTop: "calc(max(env(safe-area-inset-top), 0px) + 14px)",
         }}
       >
-        {onQuitter ? (
-          <button
-            type="button"
-            aria-label={MOTS_DU_PARCOURS.quitter}
-            onClick={onQuitter}
-            className={BOUTON_D_ENTETE}
-          >
-            <X className="size-[22px]" strokeWidth={2.2} />
-          </button>
+        {formulaire ? (
+          onRetour ? (
+            <button
+              type="button"
+              aria-label={MOTS_DU_PARCOURS.precedent}
+              onClick={onRetour}
+              className={BOUTON_D_ENTETE}
+            >
+              <ChevronLeft className="size-[22px]" strokeWidth={2.4} />
+            </button>
+          ) : (
+            <span aria-hidden className="size-11 flex-none" />
+          )
         ) : (
-          // Jamais joué : il se parcourt, rien ne le quitte. La barre garde sa place.
-          <span aria-hidden className="size-11 flex-none" />
+          croix
         )}
         <span
           role="img"
@@ -295,10 +326,15 @@ export function EcranDeParcours({
             />
           ))}
         </span>
-        {/* La barre reste centrée : la place d'un bouton, à droite. */}
-        <span aria-hidden className="size-11 flex-none" />
+        {/* La barre reste centrée : la place d'un bouton, à droite — celle de
+            la croix sur un écran de formulaire, où la flèche tient la gauche. */}
+        {formulaire ? (
+          croix
+        ) : (
+          <span aria-hidden className="size-11 flex-none" />
+        )}
         {/* Sans doigt ni clavier fléché : l'écran d'avant reste atteignable. */}
-        {onRetour ? (
+        {onRetour && !formulaire ? (
           <button type="button" onClick={onRetour} className="sr-only">
             {MOTS_DU_PARCOURS.precedent}
           </button>
@@ -366,7 +402,7 @@ export function EcranDeParcours({
             {/* Une adresse entière peut s'y lire (« Vérifier … ») : elle se coupe, le bouton tient. */}
             <span className="min-w-0 truncate">{action.mot}</span>
           </Button>
-        ) : onSuivant ? (
+        ) : onSuivant && !formulaire ? (
           // Le rappel du geste — pas un bouton : une ligne, qui se touche aussi.
           <button
             type="button"

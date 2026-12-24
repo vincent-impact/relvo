@@ -13,6 +13,7 @@ import {
   messageriesReliees,
   METIERS,
   prisma,
+  motsDuMetier,
   secteursDuCompte,
   tenantDb,
 } from "../src/index";
@@ -94,6 +95,24 @@ describe("les métiers et leurs dossiers types (M36.12)", () => {
     expect((await getLectureAccount(db, account.id)).secteurs).toEqual([
       "food",
     ]);
+  });
+
+  it("un métier en plusieurs mots : chacun compte, et l'activité les garde tous", async () => {
+    const { db } = await makeAccount("metier-mots@test.fr");
+    const activite = await createActivity(db, {
+      name: "Atelier Lumen",
+      color: "forest",
+      metier: " Traiteur, Bâtiment , Épicerie fine ",
+    });
+    expect(activite.metier).toBe("Traiteur, Bâtiment , Épicerie fine");
+    expect(motsDuMetier(activite.metier)).toEqual([
+      "Traiteur",
+      "Bâtiment",
+      "Épicerie fine",
+    ]);
+    // Le bâtiment a son socle, où qu'il soit dans la phrase.
+    expect(await secteursDuCompte(db, [])).toEqual(["construction"]);
+    expect(motsDuMetier(null)).toEqual([]);
   });
 });
 

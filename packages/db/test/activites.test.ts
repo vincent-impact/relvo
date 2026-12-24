@@ -94,9 +94,20 @@ describe("créer une activité", () => {
     expect(await listActivities(db)).toHaveLength(0);
   });
 
-  it("propose huit couleurs, toutes différentes, et aucune n'est le violet de Relvo", () => {
-    expect(COULEURS_ACTIVITE).toHaveLength(8);
-    expect(new Set(COULEURS_ACTIVITE).size).toBe(8);
+  it("propose seize couleurs, toutes différentes, et aucune n'est le violet de Relvo", () => {
+    expect(COULEURS_ACTIVITE).toHaveLength(16);
+    expect(new Set(COULEURS_ACTIVITE).size).toBe(16);
+    // Les huit premières n'ont pas bougé : ce sont celles que les comptes portent.
+    expect(COULEURS_ACTIVITE.slice(0, 8)).toEqual([
+      "teal",
+      "blue",
+      "ochre",
+      "pink",
+      "slate",
+      "brown",
+      "cyan",
+      "olive",
+    ]);
     expect(COULEURS_ACTIVITE).not.toContain("purple");
     expect(COULEURS_ACTIVITE).not.toContain("violet");
   });

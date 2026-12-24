@@ -8,9 +8,12 @@ import {
   EcranDeLaCouleur,
   EcranDeLaFin,
   EcranDeLaMessagerie,
+  EcranDuMetier,
+  EcranDuNom,
 } from "@/components/parcours/activite-ecrans";
 import {
   COULEURS_ACTIVITE_CSS,
+  couleursPrises,
   NOMS_DES_COULEURS_D_ACTIVITE,
 } from "@/lib/activites";
 import { AJOUTER_UNE_ACTIVITE, AUCUNE_ACTIVITE } from "@/lib/construction";
@@ -19,7 +22,11 @@ import { ACTIVITE, DECOUVRIR, PARCOURS, parcoursSuivant } from "@/lib/parcours";
 import {
   activiteACreer,
   adresseEcrite,
+  adressesARelier,
+  ajouterLeMot,
+  basculerLeMetier,
   bilanDeLActivite,
+  brancherLAdresse,
   BROUILLON_VIDE,
   type BrouillonDActivite,
   couleurProposee,
@@ -27,19 +34,26 @@ import {
   dossiersALEcran,
   ECRANS_DE_L_ACTIVITE,
   ecranDeReprise,
+  gesteDeLaFin,
   lireLeBrouillon,
-  METIER_ECRIT,
   metierEnClair,
+  metierPlein,
   metierPret,
   type MetierPropose,
+  metierRelu,
   metiersTrouves,
+  MOT_DU_METIER_MAX,
+  motAAjouter,
   MOTS_DE_L_ACTIVITE as MOTS,
+  MOTS_DU_METIER_MAX,
   nomPret,
   nomPris,
   noterLAdresse,
   numeroEcrit,
   rangDeLEcran,
+  retirerLeMot,
   SANS_METIER,
+  signatureDuMetier,
   titreDeLaFin,
   titreDuNom,
 } from "@/lib/parcours-activite";
@@ -142,6 +156,28 @@ describe("le parcours et sa place", () => {
   });
 });
 
+describe("un parcours de formulaires : chaque écran se valide", () => {
+  const parcours = lire("src/components/parcours/creer-une-activite.tsx");
+
+  it("aucun écran ne se glisse : tous sont des formulaires, et un bouton les valide", () => {
+    // Tous ses écrans, le dernier compris.
+    expect(parcours).toMatch(/const commun = \{[^}]*formulaire: true,/);
+    expect(parcours.split("<EcranDeParcours")).toHaveLength(7);
+    expect(parcours).toMatch(
+      /courant=\{rangDeLEcran\("prete"\)\}[\s\S]*?formulaire\n/,
+    );
+    // On n'y avance que par un bouton : rien ne passe par le glissé.
+    expect(parcours).not.toMatch(/onSuivant/);
+    expect(MOTS.continuer).toBe("Continuer");
+    expect(parcours.split("mot: MOTS.continuer")).toHaveLength(5);
+  });
+
+  it("rien ne s'y remet à plus tard", () => {
+    expect(parcours).not.toMatch(/plusTard|Plus tard/);
+    expect(JSON.stringify(MOTS.messagerie)).not.toContain("Plus tard");
+  });
+});
+
 describe("son nom, sa couleur", () => {
   it("le titre dit si c'est la première ; un nom déjà porté se refuse, sans casse ni accent", () => {
     expect(titreDuNom(false)).toBe("Créons votre première activité.");
@@ -153,6 +189,18 @@ describe("son nom, sa couleur", () => {
     expect(nomPret("VM Coaching", prises)).toBe(true);
     expect(nomPret("LE COMPTOIR DES ARÈNES", prises)).toBe(false);
     expect(nomPret("x".repeat(81), [])).toBe(false);
+  });
+
+  it("des exemples à lire sous le champ — pas des noms tout faits à toucher", () => {
+    expect(MOTS.nom.exemple).toBe(
+      "Exemple : Personnel, Mon association, Mon entreprise.",
+    );
+    const html = renderToStaticMarkup(
+      createElement(EcranDuNom, { nom: "", refus: null, onNom: () => {} }),
+    );
+    expect(html).toContain(MOTS.nom.exemple);
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("toucher");
   });
 
   it("la première couleur libre se propose ; chaque couleur a un nom pour qui ne la voit pas", () => {
@@ -175,6 +223,8 @@ describe("son nom, sa couleur", () => {
     );
     expect(html.split('role="radio"')).toHaveLength(palette.length + 1);
     expect(html).toMatch(/aria-checked="true"[^>]*aria-label="Rose"/);
+    // Seize couleurs au moins.
+    expect(palette.length).toBeGreaterThanOrEqual(16);
     // L'aperçu : une tâche et un sujet à cette couleur, qui ne se touchent pas.
     expect(html).toContain("var(--activite-rose)");
     expect(html).toContain("Ouverture Nîmes");
@@ -182,8 +232,52 @@ describe("son nom, sa couleur", () => {
   });
 });
 
+describe("une couleur déjà prise se voit, et ne se prend pas", () => {
+  const palette = Object.keys(COULEURS_ACTIVITE_CSS);
+
+  it("celles des autres activités sont retenues ; la sienne reste à soi ; la palette épuisée, plus rien ne l'est", () => {
+    expect([...couleursPrises(["teal", "blue"])]).toEqual(["teal", "blue"]);
+    expect([...couleursPrises(["teal", "blue"], "blue")]).toEqual(["teal"]);
+    // Une clé qui n'est pas de la palette ne retient rien.
+    expect([...couleursPrises(["purple"])]).toEqual([]);
+    expect(couleursPrises(palette).size).toBe(0);
+    expect(couleursPrises(palette, "teal").size).toBe(0);
+  });
+
+  it("à l'écran : pâlie, sous un cadenas, et le bouton ne répond pas", () => {
+    const html = renderToStaticMarkup(
+      createElement(EcranDeLaCouleur, {
+        couleur: "ochre",
+        dejaPrises: ["teal", "blue"],
+        apercu: {
+          tache: "Valider le devis",
+          jour: "ven.",
+          sujet: "Ouverture Nîmes",
+          depuis: new Date().toISOString(),
+        },
+        onCouleur: () => {},
+      }),
+    );
+    // Toutes se voient.
+    expect(html.split('role="radio"')).toHaveLength(palette.length + 1);
+    expect(html.split("disabled").length - 1).toBe(2);
+    expect(html).toMatch(/aria-label="Vert d’eau — déjà prise"[^>]*disabled/);
+    expect(html).toMatch(/aria-label="Bleu — déjà prise"[^>]*disabled/);
+    expect(html).toContain("opacity-30");
+    // Le parcours et la feuille « Modifier l'activité » la lui disent.
+    expect(lire("src/app/(shell)/parcours/[cle]/ecrans.tsx")).toContain(
+      "couleursPrises={activites.map((a) => a.color)}",
+    );
+    expect(lire("src/components/activites/menu-d-activite.tsx")).toMatch(
+      /dejaPrises=\{autres\s+\.map\(\(a\) => a\.color\)\s+\.filter\(\(c\) => c !== activite\.color\)\}/,
+    );
+  });
+});
+
 describe("son métier", () => {
-  it("se cherche sans casse ni accent ; un autre s'écrit ; « ce n'est pas un métier » n'en garde aucun", () => {
+  const RIEN = { metiers: [], mots: [], sansMetier: false };
+
+  it("se cherche sans casse ni accent", () => {
     expect(metiersTrouves(METIERS, "")).toHaveLength(3);
     expect(metiersTrouves(METIERS, "bat").map((m) => m.cle)).toEqual([
       "batiment",
@@ -192,25 +286,124 @@ describe("son métier", () => {
       "bien-etre",
     ]);
     expect(metiersTrouves(METIERS, "paysagiste")).toEqual([]);
+  });
 
-    expect(metierPret(b({}))).toBe(false);
-    expect(metierPret(b({ metier: "restauration" }))).toBe(true);
-    expect(metierPret(b({ metier: METIER_ECRIT, metierEcrit: " " }))).toBe(
-      false,
+  it("on en prend PLUSIEURS, on en rend ; il en faut un pour valider", () => {
+    expect(metierPret(RIEN)).toBe(false);
+    const un = basculerLeMetier(RIEN, "restauration");
+    expect(un.metiers).toEqual(["restauration"]);
+    expect(metierPret(un)).toBe(true);
+    const deux = basculerLeMetier(un, "batiment");
+    expect(deux.metiers).toEqual(["restauration", "batiment"]);
+    expect(metierEnClair(deux, METIERS)).toBe("Restauration, Bâtiment");
+    // Le toucher de nouveau le rend.
+    expect(basculerLeMetier(deux, "restauration").metiers).toEqual([
+      "batiment",
+    ]);
+    // En prendre un, c'est dire que c'en est un.
+    expect(basculerLeMetier(SANS_METIER, "batiment").sansMetier).toBe(false);
+  });
+
+  it("on ajoute SES PROPRES MOTS : une fois chacun, sans virgule ; un métier proposé est pris, pas recopié", () => {
+    const avec = ajouterLeMot(RIEN, "  Traiteur ", METIERS);
+    expect(avec.mots).toEqual(["Traiteur"]);
+    expect(metierPret(avec)).toBe(true);
+    expect(ajouterLeMot(avec, "traiteur", METIERS)).toBe(avec);
+    expect(ajouterLeMot(avec, "   ", METIERS)).toBe(avec);
+    // La virgule sépare les mots sur l'activité : un mot n'en porte pas.
+    expect(ajouterLeMot(RIEN, "Épicerie, fine", METIERS).mots).toEqual([
+      "Épicerie fine",
+    ]);
+    expect(ajouterLeMot(RIEN, "x".repeat(80), METIERS).mots[0]).toHaveLength(
+      MOT_DU_METIER_MAX,
     );
-    expect(
-      metierPret(b({ metier: METIER_ECRIT, metierEcrit: "Paysagiste" })),
-    ).toBe(true);
+    const pris = ajouterLeMot(avec, "batiment", METIERS);
+    expect(pris).toMatchObject({ metiers: ["batiment"], mots: ["Traiteur"] });
+    expect(metierEnClair(pris, METIERS)).toBe("Bâtiment, Traiteur");
+    expect(retirerLeMot(pris, "Traiteur").mots).toEqual([]);
+    // Ce qu'on a écrit dans la recherche s'ajoute — si rien ne le porte déjà.
+    expect(motAAjouter(avec, "Paysagiste", METIERS)).toBe("Paysagiste");
+    expect(motAAjouter(avec, "bâtiment", METIERS)).toBeNull();
+    expect(motAAjouter(avec, "TRAITEUR", METIERS)).toBeNull();
+    expect(motAAjouter(avec, "  ", METIERS)).toBeNull();
+  });
 
-    expect(metierEnClair(b({ metier: "batiment" }), METIERS)).toBe("Bâtiment");
+  it("six mots au plus, proposés et ajoutés confondus", () => {
+    expect(MOTS_DU_METIER_MAX).toBe(6);
+    let c = basculerLeMetier(RIEN, "restauration");
+    for (const mot of ["a", "b", "c", "d", "e"]) {
+      c = ajouterLeMot(c, mot, METIERS);
+    }
+    expect(metierPlein(c)).toBe(true);
+    expect(ajouterLeMot(c, "f", METIERS)).toBe(c);
+    expect(basculerLeMetier(c, "batiment")).toBe(c);
+    // Plein, on peut encore en rendre un.
+    expect(basculerLeMetier(c, "restauration").metiers).toEqual([]);
+    // Ce que l'activité portera tient dans ce que le domaine garde.
+    const domaine = readFileSync(
+      join(ROOT, "../../packages/db/src/domain/activities.ts"),
+      "utf8",
+    );
+    const max = Number(domaine.match(/METIER_MAX = (\d+)/)![1]);
+    expect(MOTS_DU_METIER_MAX * (MOT_DU_METIER_MAX + 2)).toBeLessThanOrEqual(
+      max,
+    );
+  });
+
+  it("« ce n'est pas un métier » n'en garde aucun ; rien de pris n'écrit rien", () => {
+    expect(metierEnClair(SANS_METIER, METIERS)).toBeNull();
+    expect(metierEnClair(RIEN, METIERS)).toBeNull();
     expect(
       metierEnClair(
-        b({ metier: METIER_ECRIT, metierEcrit: " Paysagiste " }),
+        { metiers: ["batiment"], mots: [], sansMetier: true },
         METIERS,
       ),
-    ).toBe("Paysagiste");
-    expect(metierEnClair(b({ metier: SANS_METIER }), METIERS)).toBeNull();
-    expect(metierEnClair(b({}), METIERS)).toBeNull();
+    ).toBeNull();
+  });
+
+  it("le métier qu'une activité porte se relit : ses métiers proposés, ses mots — sans rien abréger", () => {
+    expect(metierRelu("Bâtiment", METIERS)).toEqual({
+      metiers: ["batiment"],
+      mots: [],
+      sansMetier: false,
+    });
+    expect(metierRelu("Restauration, Traiteur , bien-être", METIERS)).toEqual({
+      metiers: ["restauration", "bien-etre"],
+      mots: ["Traiteur"],
+      sansMetier: false,
+    });
+    // Ne pas avoir dit son métier n'est pas avoir dit « ce n'est pas un métier ».
+    expect(metierRelu(null, METIERS)).toEqual(RIEN);
+    const long = "Vente et location de matériel de plongée sous-marine";
+    expect(metierRelu(long, METIERS).mots).toEqual([long]);
+    expect(metierEnClair(metierRelu(long, METIERS), METIERS)).toBe(long);
+  });
+
+  it("à l'écran : des puces qu'on prend, ses mots qui se retirent, et de quoi en ajouter", () => {
+    const html = renderToStaticMarkup(
+      createElement(EcranDuMetier, {
+        metiers: METIERS,
+        choix: { metiers: ["batiment"], mots: ["Traiteur"], sansMetier: false },
+        changer: () => {},
+      }),
+    );
+    // Plusieurs se prennent : des puces qu'on enfonce, pas un choix unique.
+    expect(html).not.toContain('role="radio"');
+    expect(html.split('aria-pressed="true"')).toHaveLength(3);
+    expect(html).toContain('aria-label="Retirer Traiteur"');
+    expect(html).toContain(MOTS.metier.ajouter);
+    expect(html).toContain(MOTS.metier.chercher);
+    // Dans la feuille : pas de recherche, et « ce n'est pas un métier » en puce.
+    const feuille = renderToStaticMarkup(
+      createElement(EcranDuMetier, {
+        metiers: METIERS,
+        choix: SANS_METIER,
+        changer: () => {},
+        dansUneFeuille: true,
+      }),
+    );
+    expect(feuille).not.toContain('role="search"');
+    expect(feuille).toMatch(/aria-pressed="true"[^>]*>Ce n’est pas un métier/);
   });
 
   it("les dossiers types du domaine portent des icônes du jeu de dossiers, et rien d'autre", () => {
@@ -223,7 +416,14 @@ describe("son métier", () => {
   });
 });
 
-describe("sa messagerie — on note, on ne relie pas", () => {
+describe("ses messageries — on note, on ne relie pas", () => {
+  it("l'écran dit de TOUTES les renseigner", () => {
+    expect(MOTS.messagerie.titre).toBe("Ses messageries.");
+    expect(MOTS.messagerie.texte).toBe(
+      "Renseignez ici toutes les boîtes de messagerie de votre activité.",
+    );
+  });
+
   it("une adresse se note en minuscules ; mal écrite, elle est refusée ; vide ou déjà notée, rien ne change", () => {
     expect(adresseEcrite(" Contact@Comptoir-Arenes.FR ")).toBe(
       "contact@comptoir-arenes.fr",
@@ -253,7 +453,11 @@ describe("sa messagerie — on note, on ne relie pas", () => {
     expect(numeroEcrit("mon numéro")).toBeNull();
   });
 
-  it("ce qui est déjà relié se voit ; le reste est « À relier » ; aucune connexion ne part de cet écran", () => {
+  it("ce qui est déjà relié se branche d'un interrupteur ; le reste est « À relier » ; aucune connexion ne part de cet écran", () => {
+    const relie = {
+      adresses: ["contact@comptoir.fr", "compta@comptoir.fr"],
+      whatsapp: "+33612345678",
+    };
     const html = renderToStaticMarkup(
       createElement(EcranDeLaMessagerie, {
         adresses: ["coach@vm-coaching.fr", "contact@comptoir.fr"],
@@ -261,20 +465,40 @@ describe("sa messagerie — on note, on ne relie pas", () => {
         refus: null,
         numero: "",
         whatsapp: true,
-        relie: { adresses: ["contact@comptoir.fr"], whatsapp: "+33612345678" },
+        relie,
         plusieurs: true,
         onSaisie: () => {},
         onAjouter: () => {},
         onReprendre: () => {},
+        onBrancher: () => {},
         changer: () => {},
       }),
     );
+    // Les deux boîtes reliées et WhatsApp : trois interrupteurs — la boîte
+    // prise et WhatsApp allumés, l'autre boîte éteinte, mais proposée.
+    expect(html.split('role="switch"')).toHaveLength(4);
+    expect(html.split('aria-checked="true"')).toHaveLength(3);
+    expect(html).toContain("compta@comptoir.fr sert cette activité");
+    expect(html.split("Déjà relié")).toHaveLength(4);
+    // L'adresse qu'aucune boîte ne porte : notée, à relier.
     expect(html.split("À relier")).toHaveLength(2);
-    expect(html.split("Déjà relié")).toHaveLength(3);
+    expect(
+      adressesARelier(["coach@vm-coaching.fr", "contact@comptoir.fr"], relie),
+    ).toEqual(["coach@vm-coaching.fr"]);
     expect(html).toContain("+33612345678");
+    // Un numéro relié ne se barre plus : il se branche.
+    expect(html).not.toContain("line-through");
     expect(html).toContain(MOTS.messagerie.plusieurs);
     // WhatsApp relié : pas de champ où écrire un numéro.
     expect(html).not.toContain('type="tel"');
+    expect(brancherLAdresse(["a@b.fr"], "c@d.fr", true)).toEqual([
+      "a@b.fr",
+      "c@d.fr",
+    ]);
+    expect(brancherLAdresse(["a@b.fr", "c@d.fr"], "a@b.fr", false)).toEqual([
+      "c@d.fr",
+    ]);
+    expect(brancherLAdresse(["a@b.fr"], "a@b.fr", true)).toEqual(["a@b.fr"]);
     const ecrans = lire("src/components/parcours/activite-ecrans.tsx");
     const parcours = lire("src/components/parcours/creer-une-activite.tsx");
     for (const source of [ecrans, parcours]) {
@@ -285,8 +509,8 @@ describe("sa messagerie — on note, on ne relie pas", () => {
 });
 
 describe("ses dossiers", () => {
-  it("ceux du métier se proposent la première fois, et de nouveau si le métier change ; retouchés, ils restent", () => {
-    const arrivee = dossiersALEcran(b({ metier: "restauration" }), METIERS);
+  it("ceux de ses métiers se proposent la première fois, et de nouveau s'ils changent ; retouchés, ils restent", () => {
+    const arrivee = dossiersALEcran(b({ metiers: ["restauration"] }), METIERS);
     expect(arrivee.dossiers.map((d) => d.nom)).toEqual([
       "Clients",
       "Fournisseurs",
@@ -295,23 +519,42 @@ describe("ses dossiers", () => {
     ]);
     expect(arrivee.dossiersDe).toBe("restauration");
     const retouches = b({
-      metier: "restauration",
+      metiers: ["restauration"],
       dossiersDe: "restauration",
       dossiers: [{ nom: "Clients", icone: "users" }],
     });
     expect(dossiersALEcran(retouches, METIERS).dossiers).toEqual([
       { nom: "Clients", icone: "users" },
     ]);
+    // Un mot ajouté ne propose rien, et ne défait pas ce qu'on a retouché.
     expect(
-      dossiersALEcran({ ...retouches, metier: "batiment" }, METIERS).dossiers,
+      dossiersALEcran({ ...retouches, mots: ["Traiteur"] }, METIERS).dossiers,
+    ).toEqual([{ nom: "Clients", icone: "users" }]);
+    expect(
+      dossiersALEcran({ ...retouches, metiers: ["batiment"] }, METIERS)
+        .dossiers,
     ).toEqual([{ nom: "Chantiers", icone: "wrench" }]);
-    // Un métier écrit, ou pas de métier : rien n'est proposé.
+    // Plusieurs métiers : les dossiers de chacun, une fois chacun.
+    const deux = dossiersALEcran(
+      b({ metiers: ["batiment", "restauration"] }),
+      METIERS,
+    );
+    expect(deux.dossiers.map((d) => d.nom)).toEqual([
+      "Chantiers",
+      "Clients",
+      "Fournisseurs",
+      "Équipe",
+      "Administratif",
+    ]);
+    // L'ordre où on les a pris ne les repropose pas.
     expect(
-      dossiersALEcran(b({ metier: METIER_ECRIT }), METIERS).dossiers,
-    ).toEqual([]);
+      signatureDuMetier(b({ metiers: ["batiment", "restauration"] })),
+    ).toBe(signatureDuMetier(b({ metiers: ["restauration", "batiment"] })));
+    // Des mots à soi seulement, ou pas de métier : rien n'est proposé.
     expect(
-      dossiersALEcran(b({ metier: SANS_METIER }), METIERS).dossiers,
+      dossiersALEcran(b({ mots: ["Traiteur"] }), METIERS).dossiers,
     ).toEqual([]);
+    expect(dossiersALEcran(b(SANS_METIER), METIERS).dossiers).toEqual([]);
   });
 
   it("un dossier s'ajoute avec un nom, une fois", () => {
@@ -339,7 +582,8 @@ describe("la création, et la fin", () => {
     const plein = b({
       nom: " Le Comptoir des Arènes ",
       couleur: "teal",
-      metier: "restauration",
+      metiers: ["restauration"],
+      mots: ["Traiteur"],
       adresses: ["contact@comptoir.fr"],
       numero: "06 12 34 56 78",
       dossiers: [{ nom: "Clients", icone: "utensils" }],
@@ -347,7 +591,7 @@ describe("la création, et la fin", () => {
     expect(activiteACreer(plein, METIERS, RIEN_DE_RELIE)).toEqual({
       name: "Le Comptoir des Arènes",
       color: "teal",
-      metier: "Restauration",
+      metier: "Restauration, Traiteur",
       dossiers: [{ name: "Clients", icon: "utensils" }],
       adresses: ["contact@comptoir.fr"],
       whatsapp: "06 12 34 56 78",
@@ -406,6 +650,22 @@ describe("la création, et la fin", () => {
     );
     expect(html.split("<li")).toHaveLength(3);
     expect(html).toContain("Paramètres › Activités");
+  });
+
+  it("le bouton du dernier écran dit ce qu'il fait — pas de « Passer à la suite » sous une carte qui l'annonce", () => {
+    expect(
+      gesteDeLaFin("contact@comptoir.fr", { nom: "Relier WhatsApp" }),
+    ).toBe("Relier contact@comptoir.fr");
+    expect(gesteDeLaFin(null, { nom: "Relier WhatsApp" })).toBe(
+      "Relier WhatsApp",
+    );
+    expect(gesteDeLaFin(null, null)).toBe("Terminer");
+    expect(JSON.stringify(MOTS.prete)).not.toContain("Passer à la suite");
+    const parcours = lire("src/components/parcours/creer-une-activite.tsx");
+    expect(parcours).toContain("mot: gesteDeLaFin(aRelier, suite)");
+    expect(parcours).not.toContain("ParcoursSuivant");
+    // Deux gestes, pas trois : la suite, ou une autre activité.
+    expect(parcours).toMatch(/mot: MOTS\.prete\.autre/);
   });
 
   it("l'activité se crée d'un geste, par le domaine, et le parcours garde la trace ; créée, la flèche n'y ramène plus", () => {

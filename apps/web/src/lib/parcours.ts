@@ -1,7 +1,8 @@
 // LES PARCOURS (M46, 05 §11.11) — ce par quoi Relvo explique, demande et
 // annonce : une suite d'écrans plein écran, sans dock, une idée par écran. On
 // y avance et on y recule AU DOIGT — en glissant, ou d'un toucher sur le côté ;
-// un bouton, en bas, n'existe que pour ce qui FAIT quelque chose. Ici, ce qui
+// un bouton, en bas, n'existe que pour ce qui FAIT quelque chose. Un parcours
+// de FORMULAIRES, lui, ne se glisse pas : chaque écran se valide. Ici, ce qui
 // se décide sans écran : la liste des parcours, où l'on y reprend, ce que dit
 // sa barre, ce qu'un geste veut dire, lequel Relvo ouvre de lui-même, lequel
 // suit. Pur — un test le tient (`parcours.test.ts`).

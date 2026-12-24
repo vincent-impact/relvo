@@ -259,9 +259,9 @@ dossier ; le geste ne se défait pas, il se confirme toujours.
 les fiches : son nom, puis « Modifier l'activité » et, en rouge, « Supprimer l'activité ».
 **Modifier** tient ses trois réglages dans une feuille, avec les pièces du parcours qui la
 crée : son nom dans un champ nommé — refusé, en rouge, si une autre activité le porte —, sa
-couleur dans la palette, serrée sur une ligne, son métier en puces, « Un autre métier… » qui
-s'écrit et « Ce n'est pas un métier » qui le retire ; « Enregistrer » n'envoie que ce qui a
-changé. **Supprimer
+couleur dans la palette, serrée — celles des autres activités pâlies, sous un cadenas —, son
+métier en puces qu'on prend à plusieurs, « Ajouter un mot » qui ouvre un champ et « Ce n'est
+pas un métier » qui le retire ; « Enregistrer » n'envoie que ce qui a changé. **Supprimer
 n'efface rien**, et la feuille le dit avant tout : ce que l'activité porte — ses dossiers, ses
 sujets, ses instructions, comptés — « rejoint une autre activité. Laquelle ? », les autres
 activités en lignes de choix, le bouton rouge, éteint tant que rien n'est choisi, et
@@ -470,7 +470,9 @@ Tous ses écrans ont le même cadre (`parcours/ecran.tsx`) :
   Quand ce second geste est un vrai choix, il est un bouton cerné.
 
 **Le dernier écran propose le parcours suivant** dans un bloc violet au-dessus de l'action :
-« Ensuite », son nom, sa taille. Ce bloc n'est pas un bouton : l'action y mène.
+« Ensuite », son nom, sa taille. Ce bloc n'est pas un bouton : l'action y mène. Quand
+l'action peut dire elle-même ce qui suit — « Relier contact@comptoir-arenes.fr » —, il n'y a
+pas de bloc : un bouton ne répète pas ce qu'une carte vient d'annoncer.
 
 **On navigue au doigt.** Glisser vers la gauche tire l'écran suivant, vers la droite ramène
 celui d'avant ; toucher la moitié droite avance, la gauche recule — sauf sur un écran qui porte
@@ -480,6 +482,14 @@ d'où on la tire — de la droite quand on avance, de la gauche quand on recule 
 remplit. Un écran qui attend son bouton ne se glisse pas vers l'avant ; un champ de saisie ne
 tourne pas la page, le doigt y déplace le curseur. Les règles du geste sont pures
 (`lib/parcours.ts` : `sensDuGlisse`, `sensDuToucher`).
+
+**Un écran de formulaire ne se glisse pas** (`formulaire`). Dans un parcours qui demande une
+saisie à chaque écran, le doigt de côté ne tourne rien : **le bouton plein valide** ce qu'on a
+écrit — « Continuer », éteint tant qu'il manque de quoi —, **une flèche en verre, en tête à
+gauche, ramène à l'écran d'avant**, et la croix passe à droite pour lui laisser sa place. Aucun
+rappel du geste, aucun « Plus tard ». Ce qu'on y choisit suit les formes de l'application : un
+champ nommé avec son exemple dessous, des puces qu'on prend à plusieurs, et **un interrupteur
+pour ce qui est déjà relié** — une boîte, WhatsApp —, le même que sur la fiche d'une activité.
 
 **La première connexion ouvre « Découvrir Relvo »** : un compte qui ne l'a jamais ouvert ne
 voit pas le cadre de l'application — on ne montre pas une barre d'onglets avant d'avoir dit à

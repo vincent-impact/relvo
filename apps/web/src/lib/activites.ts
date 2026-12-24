@@ -23,6 +23,14 @@ export const COULEURS_ACTIVITE_CSS = {
   brown: "var(--activite-brun)",
   cyan: "var(--activite-cyan)",
   olive: "var(--activite-olive)",
+  orange: "var(--activite-orange)",
+  coral: "var(--activite-corail)",
+  rust: "var(--activite-rouille)",
+  wine: "var(--activite-bordeaux)",
+  plum: "var(--activite-prune)",
+  navy: "var(--activite-marine)",
+  forest: "var(--activite-sapin)",
+  sand: "var(--activite-sable)",
 } as const;
 
 export type CleCouleurActivite = keyof typeof COULEURS_ACTIVITE_CSS;
@@ -38,7 +46,32 @@ export const NOMS_DES_COULEURS_D_ACTIVITE: Record<CleCouleurActivite, string> =
     brown: "Brun",
     cyan: "Cyan",
     olive: "Olive",
+    orange: "Orange",
+    coral: "Corail",
+    rust: "Rouille",
+    wine: "Bordeaux",
+    plum: "Prune",
+    navy: "Bleu marine",
+    forest: "Vert sapin",
+    sand: "Sable",
   };
+
+/**
+ * LES COULEURS QUI NE SE PRENNENT PAS : celles que portent les autres
+ * activités du compte — deux activités ne se confondent pas. Celle qu'on a
+ * déjà reste à soi ; et la palette épuisée, plus rien n'est retenu : on ne
+ * laisse pas un compte sans couleur à choisir.
+ */
+export function couleursPrises(
+  autres: readonly string[],
+  laSienne?: string | null,
+): ReadonlySet<string> {
+  const palette = Object.keys(COULEURS_ACTIVITE_CSS);
+  const prises = new Set(autres.filter((c) => palette.includes(c)));
+  if (palette.every((c) => prises.has(c))) return new Set();
+  if (laSienne) prises.delete(laSienne);
+  return prises;
+}
 
 /**
  * Ce qui marque, dans ce que le domaine projette, la clé de couleur d'une

@@ -307,6 +307,37 @@ describe("l'écran d'un parcours", () => {
     );
   });
 
+  it("un écran de formulaire ne se glisse pas : son bouton valide, une flèche ramène à l'écran d'avant, la croix passe à droite", () => {
+    const html = rendre({
+      formulaire: true,
+      courant: 2,
+      onRetour: () => undefined,
+      onSuivant: () => undefined,
+    });
+    // Une flèche visible — pas un bouton caché pour qui n'a pas de doigt.
+    expect(html).toMatch(
+      /<button[^>]*aria-label="Écran précédent"[^>]*>\s*<svg/,
+    );
+    expect(html).not.toContain('class="sr-only"');
+    // La flèche à gauche de la barre, la croix à sa droite.
+    const fleche = html.indexOf('aria-label="Écran précédent"');
+    const barre = html.indexOf('aria-label="Étape 3 sur 6"');
+    const croix = html.indexOf('aria-label="Quitter le parcours"');
+    expect(fleche).toBeLessThan(barre);
+    expect(barre).toBeLessThan(croix);
+    // Aucun rappel du geste : on ne glisse pas un formulaire.
+    const sansAction = rendre({
+      formulaire: true,
+      action: undefined,
+      onSuivant: () => undefined,
+    });
+    expect(sansAction).not.toContain('data-slot="rappel-du-geste"');
+    // Et rien n'y écoute le doigt.
+    const source = lire("src/components/parcours/ecran.tsx");
+    expect(source).toMatch(/if \(!el \|\| !auDoigt\) return;/);
+    expect(source).toContain("!formulaire,");
+  });
+
   it("le doigt de côté est au parcours, de haut en bas à la page", () => {
     // Sur le cadre ET sur le corps qui défile : ce que dit un parent ne
     // traverse pas une zone qui défile.

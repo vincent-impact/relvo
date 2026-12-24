@@ -137,6 +137,10 @@ function Modifier({
           serree
           nom={MOTS_DE_L_ACTIVITE.couleur.groupe}
           couleur={saisie.couleur}
+          // La sienne reste à elle, même si une autre la porte aussi.
+          dejaPrises={autres
+            .map((a) => a.color)
+            .filter((c) => c !== activite.color)}
           onCouleur={(couleur) => changer({ couleur })}
           className="pt-1"
         />
@@ -148,8 +152,7 @@ function Modifier({
         <EcranDuMetier
           dansUneFeuille
           metiers={metiers}
-          metier={saisie.metier}
-          metierEcrit={saisie.metierEcrit}
+          choix={saisie}
           changer={changer}
         />
       </div>

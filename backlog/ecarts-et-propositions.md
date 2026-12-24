@@ -3112,6 +3112,65 @@ l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se c
 remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
 pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
 
+### Un parcours de formulaires se valide ; « Découvrir Relvo » et « Créer une activité » revus
+
+**`tranché`** par le dirigeant · Le 2026-12-24, en reprenant les parcours un à un après leur
+passage au doigt (« ce parcours nécessite des étapes de formulaire à valider, on ne peut pas
+proposer une navigation en "glissant" comme pour des supports visuels. Il faut à chaque fois un
+bouton de validation pour avancer »). Sur ces points, les planches `B-Decouvrir-2`,
+`B-Decouvrir-4` et `B-Activite-*` ne font plus foi, et l'entrée du dessous est amendée : **le
+doigt reste aux parcours qui se regardent, un parcours de formulaires se valide.**
+
+« Découvrir Relvo » :
+
+- **le dessin du deuxième écran ne porte plus de légendes** (« Une conversation », « crée »,
+  « Des tâches », « ouvrent », « Un sujet — il se remplit ») : elles l'alourdissaient. Le
+  carton dit où en sont ses tâches, sous son titre — une barre à main levée, « 6 tâches sur 9 » ;
+- **la seconde instruction du quatrième** devient « Transmettre automatiquement les notes de
+  frais au comptable. » — une instruction qui fait faire, à la place de « Un devis : me
+  demander. ».
+
+« Créer une activité » :
+
+- **chaque écran se valide d'un bouton**, « Continuer » ; plus de « Glissez pour continuer »,
+  plus de « Plus tard » sur l'écran des messageries ;
+- **le nom** : « Exemple : Personnel, Mon association, Mon entreprise. » sous le champ, à la
+  place des noms proposés d'un toucher ;
+- **la couleur** : seize au lieu de huit, et **celles que portent déjà ses activités se voient
+  sans se prendre** ;
+- **le métier** : plusieurs mots se prennent, et le dirigeant ajoute les siens ;
+- **les messageries** : l'écran s'intitule « Ses messageries. », et dit « Renseignez ici toutes
+  les boîtes de messagerie de votre activité. » ;
+- **le dernier écran** : « Passer à la suite », sous une carte qui annonçait déjà la suite, ne
+  voulait rien dire. Il reste deux gestes : le bouton plein **dit ce qu'il fait** — « Relier
+  <adresse> », le nom du parcours qui suit, ou « Terminer » —, et « Créer une autre activité ».
+
+Ce qui a été choisi en l'écrivant, que le dirigeant n'a pas dicté et peut reprendre :
+
+- **sans glissé, il faut un retour visible** : une flèche en verre en tête, à gauche, et la
+  croix passe à droite sur ces écrans-là ;
+- **« Ce n'est pas un métier » reste**, en lien sous le bouton : ce n'est pas remettre à plus
+  tard, c'est une réponse. « Continuer » est éteint tant qu'aucun mot n'est pris ;
+- **six mots au plus**, trente caractères pour un mot ajouté ; l'activité les porte en clair,
+  séparés d'une virgule (aucune migration : le champ est un texte). Les dossiers proposés sont
+  ceux de tous ses métiers, une fois chacun ;
+- **les huit teintes ajoutées** — orange, corail, rouille, bordeaux, prune, bleu marine, vert
+  sapin, sable — sont choisies pour se distinguer des huit premières et entre elles (le même
+  écart perçu, au moins, que la paire la plus proche d'avant) et pour que le blanc s'y lise.
+  **La palette épuisée, plus rien n'est retenu.** **Le passage d'un compte aux activités garde
+  ses huit couleurs** (`COULEURS_DU_PASSAGE`) : l'élargir aurait changé ce que ses simulations
+  ont montré ;
+- **le WhatsApp déjà relié ne se barre plus** — le dirigeant doutait du numéro barré, « à
+  réfléchir » : il porte **un interrupteur**, celui de la fiche d'une activité. Et **les boîtes
+  e-mail déjà reliées sont proposées de la même façon**, éteintes au départ : renseigner
+  « toutes » ses boîtes ne doit pas demander de retaper une adresse que Relvo lit déjà ;
+- **on valide l'écran des messageries même sans rien y mettre** : l'activité naît sans
+  messagerie, et sa fiche le dit (« À relier ») — rien n'est bloqué.
+
+**Non fait, et dit au dirigeant** : « pouvoir ajouter plusieurs boîtes WhatsApp au même titre
+que les boîtes e-mail ». Ce n'est pas cet écran : le compte entier n'en accepte qu'un — voir
+« Plusieurs WhatsApp par compte », dans les propositions.
+
 ### Un parcours se navigue au doigt, et se parcourt la première fois
 
 **`tranché`** par le dirigeant · Le 2026-12-23, à l'essai en production (« Par réflexe, les
@@ -3915,6 +3974,31 @@ production depuis le 2026-12-04, ce que l'étude ne savait pas de M33.
 ---
 
 ## Propositions
+
+### Plusieurs WhatsApp par compte
+
+**`proposé` — à trancher par le dirigeant** · Demandé le 2026-12-24, sur l'écran des
+messageries de « Créer une activité » (« Il faut pouvoir ajouter plusieurs boîtes WhatsApp au
+même titre que les boîtes e-mail »). Non construit avec le reste, parce que **ce n'est pas un
+écran : c'est une règle du compte**, tranchée avec le relais Gmail (« dix boîtes e-mail par
+compte, un seul WhatsApp »). Laisser noter plusieurs numéros dans le parcours sans la lever
+aurait promis ce que la suite refuse : le second numéro ne se relie pas (« WhatsApp est déjà
+relié »), et le premier relié honore toutes les notes, quel que soit leur numéro.
+
+**Ce que lever la règle touche** : le plafond du domaine (`prepareChannelConnection`) ; les
+notes, à honorer par numéro et non plus toutes ensemble (`honorerLesNotes`) ; la fiche d'une
+activité, sa feuille et l'arbre, qui montrent « WhatsApp » comme une ligne unique avec un
+interrupteur par activité (`construction.ts`, `messageries.tsx`, `feuille-whatsapp.tsx`) ; le
+parcours « Relier WhatsApp », qui sort de la chaîne une fois relié et devrait se rejouer par
+numéro, comme celui d'une boîte ; la ligne de Paramètres et « Ce qui change », qui disent
+« WhatsApp » au singulier ; et un contact qui écrit sur deux numéros du dirigeant, qui aurait
+deux conversations. La réception, elle, range déjà par canal.
+
+**Ce qu'il faut trancher avant** : **combien** — chaque numéro relié est un compte de plus
+chez l'agrégateur, facturé à l'unité, quand une boîte e-mail ne coûte plus rien — ; et si un
+numéro appartient à **une** activité ou peut en servir plusieurs, comme une boîte.
+**Recommandé** : oui, sur le modèle des boîtes (une ligne par numéro, un interrupteur par
+activité, un parcours qui se rejoue), avec un plafond bas ; une épique à elle.
 
 ### La refonte : ce qui reste à trancher avant de construire
 

@@ -425,8 +425,8 @@ model Activity {
   /// domain/activities.ts). C'est l'activité qui porte la couleur ; un dossier
   /// porte une icône.
   color     String
-  /// Son métier, s'il y en a un. Nul : « ce n'est pas un métier » (une
-  /// association, la vie personnelle).
+  /// Son métier, s'il y en a un : quelques mots, séparés d'une virgule. Nul :
+  /// « ce n'est pas un métier » (une association, la vie personnelle).
   metier    String?
   /// Son rang parmi les activités du compte, de 0 en montant, sans trou.
   position  Int
