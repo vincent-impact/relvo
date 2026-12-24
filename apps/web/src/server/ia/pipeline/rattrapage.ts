@@ -367,9 +367,18 @@ export async function executerTranche(
   }
   expireTenantData();
   if (enchainer) {
-    await lancerTranche(due.id).catch((e) =>
-      console.error("[ia] tranche suivante non lancée", { id: due.id }, e),
-    );
+    // LA CHAÎNE TIENT À UN APPEL : s'il échoue, plus rien ne mène la ligne
+    // jusqu'à ce qu'une page la voie en panne. Un second essai, un instant
+    // plus tard, avant de s'en remettre au filet.
+    const lancer = () =>
+      lancerTranche(due.id).catch((e) => {
+        console.error("[ia] tranche suivante non lancée", { id: due.id }, e);
+        return false;
+      });
+    if (!(await lancer())) {
+      await dormir(2_000);
+      await lancer();
+    }
   }
   return bilan;
 }

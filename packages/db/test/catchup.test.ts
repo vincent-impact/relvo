@@ -3,6 +3,7 @@ import {
   ChannelType,
   EVENT_TYPES,
   claimCatchupTranche,
+  avancerLecture,
   countCatchupCandidates,
   finishCatchup,
   getLatestChannelCatchup,
@@ -234,6 +235,36 @@ describe("les candidats au tri", () => {
     expect(
       await countCatchupCandidates(db, { channelId: channel.id, since }),
     ).toBe(2);
+    // LUE SANS AVIS DE TRI — une conversation creuse, une notice sans sujet :
+    // la lecture a posé sa marque, elle n'est plus à lire. La compter encore
+    // ferait tourner le rattrapage sans fin (PITFALLS #95).
+    await avancerLecture(db, {
+      conversationId: ancien.message.conversationId,
+      jusqua: new Date(),
+    });
+    expect(
+      await listCatchupCandidates(db, {
+        channelId: channel.id,
+        since,
+        limit: 10,
+      }),
+    ).toEqual([
+      {
+        conversationId: recent.message.conversationId,
+        messageId: recent.message.id,
+      },
+    ]);
+    expect(
+      await countCatchupCandidates(db, { channelId: channel.id, since }),
+    ).toBe(1);
+    // Lue jusqu'à AVANT son dernier message : il reste à lire.
+    await avancerLecture(db, {
+      conversationId: recent.message.conversationId,
+      jusqua: new Date(recent.message.createdAt.getTime() - 1_000),
+    });
+    expect(
+      await countCatchupCandidates(db, { channelId: channel.id, since }),
+    ).toBe(1);
     expect(
       await listKnownExternalIds(db, {
         channelId: channel.id,

@@ -3140,8 +3140,10 @@ n'existe que chez l'agrégateur, les chiffres figés sur « la boîte se synchro
 (`PITFALLS.md` #94). Corrigé : l'import d'une boîte Gmail se ferme à sa première passe, le
 total est connu aussitôt — la barre avance —, et la lecture se clôt dès que tout est lu. Et
 l'écran **veille** désormais sur la lecture : une tranche morte se relance de là, comme depuis
-la fiche d'une activité. Ce qui s'est passé ce matin-là sur son compte n'a pas été regardé en
-production — la lecture de la base demande son accord.
+la fiche d'une activité. **Regardée ensuite en production, avec son accord**, sa lecture avait
+tout lu en une minute et ne pouvait pas se fermer : le rattrapage comptait encore « à lire »
+des conversations que la lecture avait lues sans leur laisser d'avis de tri (`PITFALLS.md`
+#95). Corrigé le même jour ; le détail est au sprint.
 
 Ce qui a été choisi en l'écrivant, que le dirigeant n'a pas dicté et peut reprendre :
 

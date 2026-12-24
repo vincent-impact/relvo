@@ -472,21 +472,24 @@ export function recordCatchupError(db: TenantDb, id: string, error: string) {
   });
 }
 
+/** Au plus, ce qu'une fenêtre porte de conversations à regarder : très au-dessus d'une boîte réelle. */
+const CANDIDATS_MAX = 5_000;
+
 /**
- * Les conversations du canal que le rattrapage doit trier : actives, dernier
- * message ENTRANT, reçu dans la fenêtre, sans sujet, pas encore triées. Les
- * plus RÉCENTES d'abord — le dirigeant regarde, et ce qui vient d'arriver est
- * ce qu'il reconnaît.
+ * LES CONVERSATIONS QUE LE RATTRAPAGE A ENCORE À LIRE : actives, dernier
+ * message ENTRANT, reçu dans la fenêtre, sans sujet, sans avis de tri — ET
+ * PAS ENCORE LUES. Les plus RÉCENTES d'abord — le dirigeant regarde, et ce
+ * qui vient d'arriver est ce qu'il reconnaît.
+ *
+ * ⚠️ « Lue » se dit par la marque que la lecture pose elle-même
+ * (`lectureUntil`, `avancerLecture`) : une conversation creuse, ou une notice
+ * sans sujet, se lit SANS laisser d'avis de tri. La compter encore, c'était
+ * relire les mêmes à chaque tranche, sans jamais voir la fenêtre épuisée — la
+ * lecture ne se fermait plus (`PITFALLS.md` #95).
  */
-export async function listCatchupCandidates(
+async function candidatsDuRattrapage(
   db: TenantDb,
-  args: {
-    channelId: string;
-    since: Date;
-    limit: number;
-    /** Conversations déjà vues cette tranche — un tri qui a échoué ne se rappelle pas en boucle. */
-    exclude?: readonly string[];
-  },
+  args: { channelId: string; since: Date; exclude?: readonly string[] },
 ): Promise<{ conversationId: string; messageId: string }[]> {
   const rows = await db.conversation.findMany({
     where: {
@@ -503,35 +506,42 @@ export async function listCatchupCandidates(
       },
     },
     orderBy: { lastMessageAt: "desc" },
-    take: args.limit,
-    select: { id: true, lastMessageId: true },
+    take: CANDIDATS_MAX,
+    select: {
+      id: true,
+      lastMessageId: true,
+      lectureUntil: true,
+      lastMessage: { select: { createdAt: true } },
+    },
   });
-  return rows
-    .filter((r): r is { id: string; lastMessageId: string } =>
-      Boolean(r.lastMessageId),
-    )
-    .map((r) => ({ conversationId: r.id, messageId: r.lastMessageId }));
+  return rows.flatMap((r) => {
+    if (!r.lastMessageId || !r.lastMessage) return [];
+    // Son dernier message est entré après ce que la lecture a vu : à lire.
+    const lue = r.lectureUntil && r.lastMessage.createdAt <= r.lectureUntil;
+    return lue ? [] : [{ conversationId: r.id, messageId: r.lastMessageId }];
+  });
+}
+
+/** Les prochaines conversations à lire, les plus récentes d'abord. */
+export async function listCatchupCandidates(
+  db: TenantDb,
+  args: {
+    channelId: string;
+    since: Date;
+    limit: number;
+    /** Conversations déjà vues cette tranche — un tri qui a échoué ne se rappelle pas en boucle. */
+    exclude?: readonly string[];
+  },
+): Promise<{ conversationId: string; messageId: string }[]> {
+  return (await candidatsDuRattrapage(db, args)).slice(0, args.limit);
 }
 
 /** Combien de candidats restent — pour savoir si la fenêtre est épuisée, et pour la fraction. */
-export function countCatchupCandidates(
+export async function countCatchupCandidates(
   db: TenantDb,
   args: { channelId: string; since: Date },
 ): Promise<number> {
-  return db.conversation.count({
-    where: {
-      channelId: args.channelId,
-      status: ConversationStatus.active,
-      triagedAt: null,
-      lastMessage: {
-        is: {
-          subjectId: null,
-          direction: MessageDirection.incoming,
-          receivedAt: { gte: args.since },
-        },
-      },
-    },
-  });
+  return (await candidatsDuRattrapage(db, args)).length;
 }
 
 /**

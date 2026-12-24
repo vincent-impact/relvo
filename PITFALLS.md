@@ -1133,3 +1133,22 @@ derrière une frontière, relire chaque délai, chaque réessai, chaque « on at
 stabilise » : ils décrivent le premier fournisseur, pas le contrat. Et un écran où l'on regarde
 un travail de fond **veille sur lui** (`veillerSurLesLectures`) : sinon, une tranche morte laisse
 devant une lecture que plus rien ne mène.
+
+### #95 — Deux marques pour « c'est lu » : le rattrapage relisait les mêmes conversations et ne se fermait plus
+
+**Symptôme** : la lecture d'une boîte ne finit jamais. Tout est lu dès la première tranche —
+les sujets sont ouverts, les chiffres ne bougent plus —, mais la ligne reste « en cours » :
+chaque tranche « trie » les mêmes conversations en un instant, enchaîne la suivante, et ainsi
+jusqu'au coupe-circuit des tranches. Le compteur des fils lus dépasse le nombre de messages.
+
+**Cause** : le rattrapage comptait ce qui lui reste à lire d'après l'**avis de tri**
+(`triagedAt`), et la lecture en cinq questions marque ce qu'elle a lu par **sa propre marque**
+(`lectureUntil`). Une conversation creuse, ou une notice sans sujet, se lit sans laisser d'avis :
+lue pour la lecture, encore à lire pour le rattrapage. La fenêtre ne s'épuisait jamais.
+
+**Règle** : **« c'est lu » n'a qu'une marque, celle que pose celui qui lit**
+(`candidatsDuRattrapage`, `domain/catchup.ts`, tenu par `catchup.test.ts`). Quand un travail
+de fond boucle sur « ce qui reste », vérifier que **chaque issue du traitement retire son
+objet de ce reste** — y compris celles qui ne font rien. Et lire le compteur : un nombre de
+traités qui dépasse le nombre d'objets est une boucle.
+
