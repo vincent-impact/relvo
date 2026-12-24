@@ -11,6 +11,7 @@ import { SegTabs } from "@/components/shared/seg-tabs";
 import { couleurActivite } from "@/lib/activites";
 import {
   ACTIVITES,
+  type CeQuiSEfface,
   ficheDeLActivite,
   MOT_DES_INSTRUCTIONS,
   type OngletDActivite,
@@ -66,7 +67,7 @@ export function FicheDActivite({
   ongletOuvert: OngletDActivite;
   maintenant: Date;
   /** Ce qu'elle porte : ce que sa suppression déplacerait. */
-  contenu: { dossiers: number; sujets: number; instructions: number };
+  contenu: CeQuiSEfface;
   /** Les métiers proposés : ce que « Modifier l'activité » offre. */
   metiers: readonly MetierPropose[];
 }) {

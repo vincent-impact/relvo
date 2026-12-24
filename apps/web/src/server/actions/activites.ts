@@ -3,11 +3,11 @@
 import {
   type ActionResult,
   createFolderInActivity,
-  deleteActivity,
   deleteFolderInActivity,
   moveFolderToActivity,
   serveActivity,
   setChannelActivities,
+  supprimerLActivite,
   updateActivity,
   type UpdateActivityInput,
   updateFolderInActivity,
@@ -16,7 +16,9 @@ import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 import { reconnectChannelAction } from "@/server/actions/channels";
+import { fournisseurDe } from "@/server/courrier";
 import { retourVersLActivite } from "@/server/courrier/retour";
+import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
 
 // Server Actions de l'ESPACE DE CONSTRUCTION (M45) — ce qu'on fait depuis la
 // page Activités et la fiche d'une activité. Les règles sont dans le domaine ;
@@ -173,22 +175,37 @@ export async function modifierLActiviteAction(
 }
 
 /**
- * SUPPRIME UNE ACTIVITÉ (M45.8, M36.9) : rien n'est effacé — ses dossiers, ses
- * sujets, ses instructions, ses boîtes et ses contacts rejoignent l'activité
- * que le dirigeant choisit (`deleteActivity`, journalisé avec son bilan).
+ * SUPPRIME UNE ACTIVITÉ ET EFFACE TOUT CE QU'ELLE PORTE (`supprimerLActivite`,
+ * journalisé avec son bilan) : ses dossiers, ses sujets, leurs tâches, ses
+ * instructions, les conversations qui lui tiennent, ses contacts — et les
+ * messageries qui ne servent qu'elle, déconnectées ICI chez leur fournisseur :
+ * le domaine ne connaît pas le transport. Rien ne se déplace : qui veut garder
+ * quelque chose le déplace avant.
  */
 export async function supprimerLActiviteAction(
   id: string,
-  versActivityId: string,
-): Promise<ActionResult<{ vers: string }>> {
-  const r = await domainAction(async (db) => {
-    const bilan = await deleteActivity(db, { id, versActivityId });
-    return { vers: bilan.vers.name };
-  });
-  if (r.ok) {
-    relireLesDossiers();
-    // Les tâches, les contacts, les conversations portaient sa couleur.
-    revalidatePath("/", "layout");
+): Promise<ActionResult<{ nom: string }>> {
+  const r = await domainAction((db) => supprimerLActivite(db, id));
+  if (!r.ok) return r;
+  // Les fichiers effacés quittent le stockage tout de suite, après la réponse.
+  effacerLesFichiersSupprimes();
+  for (const boite of r.data.retirees) {
+    if (!boite.externalAccountId) continue;
+    // Au mieux, hors transaction : la boîte est déjà retirée de Relvo.
+    try {
+      const fournisseur = await fournisseurDe(boite.provider);
+      await fournisseur.supprimerCompte(
+        boite.externalAccountId,
+        boite.connectionData,
+      );
+    } catch (e) {
+      console.error("[activites] messagerie non déconnectée", boite.id, e);
+    }
   }
-  return r;
+  relireLesDossiers();
+  // Tout ce qui portait sa couleur, ses conversations, ses contacts : tout se relit.
+  revalidatePath("/", "layout");
+  // ⚠️ Ce que le domaine rend des messageries — leurs données de connexion —
+  // ne sort pas d'ici : l'écran n'a besoin que du nom.
+  return { ok: true, data: { nom: r.data.nom } };
 }

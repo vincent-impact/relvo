@@ -148,14 +148,21 @@ boîtes déjà reliées qui la servent, et les messageries qu'elle note. Tout, o
 **Le rang** est l'ordre que l'utilisateur donne à ses activités : de zéro en montant, sans
 trou. Une activité créée se pose à la fin ; un nouvel ordre se donne en entier.
 
-**Supprimer une activité n'efface rien.** Ce qu'elle porte rejoint une autre activité, que le
-dirigeant choisit : ses dossiers, ses sujets — rangés ou non —, leurs tâches et celles qui
-n'ont pas de sujet, ses instructions, ses boîtes, qui servent alors l'activité d'arrivée, et
-ses contacts.
-Il faut donc une autre activité pour recevoir : la dernière d'un compte ne se supprime pas. Un
-dossier qui porte le nom d'un dossier de l'arrivée ne s'y fond pas — il arrive avec, entre
-parenthèses, le nom de l'activité qu'il quitte. Les clés étrangères refusent toute autre voie :
-une activité ne part jamais en emportant un sujet, une tâche, un dossier ou une instruction.
+**Supprimer une activité efface tout ce qu'elle porte** (`supprimerLActivite`), sans
+exception : ses dossiers, ses sujets — rangés ou non, en cours, terminés, à la corbeille —,
+leurs tâches et celles qui n'ont pas de sujet, ses instructions, les conversations qui lui
+tiennent, ses contacts, et les messageries qui ne servent qu'elle. C'est un geste rare, et il
+ne trie pas : **qui veut garder un sujet, un dossier, un contact le déplace avant, à la main.**
+**Ce qu'une autre activité partage lui reste** — c'est la seule limite : une messagerie qui en
+sert une autre reste reliée, et l'on n'y efface que les conversations qui tiennent à l'activité
+supprimée et à aucune autre ; un contact d'une autre activité aussi lui reste. Une messagerie
+qui ne servait qu'elle est retirée comme on retire une boîte — déconnectée chez son
+fournisseur, ses conversations effacées. **La dernière activité d'un compte se supprime** : il
+revient à aucune, comme un compte neuf. Les clés étrangères refusent toute autre voie : une
+activité ne part jamais en emportant un sujet, une tâche, un dossier ou une instruction — le
+domaine les efface avant elle, dans le même geste. Défaire une activité que Relvo vient de
+créer dans l'échange est un autre geste, qui n'efface rien : ce qu'elle porte rejoint une autre
+activité (`verserLActivite`).
 
 Toute écriture — créer, renommer, recolorer, réordonner, supprimer — est une méthode du
 domaine, journalisée.
@@ -169,7 +176,7 @@ un identifiant lisible — unique **par activité** : deux activités peuvent av
 « Clients » — et une **icône**, nullable. Il n'a **pas de couleur** : elle est à l'activité. Il
 n'a **ni père ni fils** — il ne contient que des sujets —, et c'est la base qui le garantit,
 par une vérification et un trigger (dernière section). Une activité ne se supprime pas en
-emportant ses dossiers : la clé le refuse, le domaine les envoie ailleurs avant.
+emportant ses dossiers : la clé le refuse, le domaine les efface avant elle.
 
 **L'ancien arbre vit à côté, le temps que chaque compte passe aux activités.** Un dossier sans
 activité est un dossier de cet arbre : il porte un **père** — seul « Général », la racine,

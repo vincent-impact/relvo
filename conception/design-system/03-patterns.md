@@ -262,11 +262,14 @@ crée : son nom dans un champ nommé — refusé, en rouge, si une autre activit
 couleur dans la palette, serrée — celles des autres activités pâlies, sous un cadenas —, son
 métier en puces qu'on prend à plusieurs, « Ajouter un mot » qui ouvre un champ et « Ce n'est
 pas un métier » qui le retire ; « Enregistrer » n'envoie que ce qui a changé. **Supprimer
-n'efface rien**, et la feuille le dit avant tout : ce que l'activité porte — ses dossiers, ses
-sujets, ses instructions, comptés — « rejoint une autre activité. Laquelle ? », les autres
-activités en lignes de choix, le bouton rouge, éteint tant que rien n'est choisi, et
-« Annuler ». Le geste ne se défait pas ; on revient à l'arborescence. La dernière activité
-d'un compte ne se supprime pas : son menu ne le propose pas.
+efface tout**, et la feuille le dit avant tout, en rouge : « Tout ce qu'elle porte est effacé,
+sans retour possible. » Dessous, **ce qui part, compté, en pastilles rouges** — ses dossiers,
+ses sujets, ses tâches, ses conversations, ses contacts, ses instructions — ; puis les
+messageries qui ne servent qu'elle, nommées, « retirées de Relvo » ; puis le seul moyen d'en
+garder quelque chose : le déplacer d'abord dans une autre activité. Aucune activité d'arrivée
+à choisir : rien ne se déplace. Le bouton rouge dit ce qu'il fait — « Supprimer, et tout
+effacer » —, et « Annuler ». Le geste ne se défait pas ; on revient à l'arborescence. La
+dernière activité d'un compte se supprime comme les autres.
 
 **Une activité que rien ne relie le dit, sans rien bloquer.** Sa bande porte l'étiquette ambre
 « À relier » ; en tête de son onglet Messageries, une carte ambre remplace la phrase —

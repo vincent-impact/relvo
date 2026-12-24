@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { ChoixDeCouleur } from "@/components/activites/choix-de-couleur";
-import { ChoixDActivite } from "@/components/activites/dossiers";
 import { EcranDuMetier } from "@/components/parcours/activite-ecrans";
 import { Champ, NOM_DE_CHAMP } from "@/components/shared/champ";
 import {
@@ -25,6 +24,7 @@ import {
   activiteModifiee,
   activitePrete,
   bandeauDeLaSuppression,
+  type CeQuiSEfface,
   type GesteDActivite,
   gestesDeLActivite,
   metierSaisi,
@@ -53,11 +53,13 @@ import {
 // la crée — la palette (`ChoixDeCouleur`), les métiers en puces
 // (`EcranDuMetier`). Il ne part que ce qui a changé.
 //
-// SUPPRIMER N'EFFACE RIEN (planche `A-Supprimer`, M36.9) : la feuille dit ce
-// que l'activité porte — ses dossiers, ses sujets, ses instructions, comptés —
-// et demande quelle activité les reçoit. Le bouton est rouge parce que le
-// geste ne s'annule pas ; on revient ensuite à l'arborescence. La dernière
-// activité d'un compte ne se supprime pas : le menu ne le propose pas.
+// SUPPRIMER EFFACE TOUT CE QU'ELLE PORTE : la feuille le dit avant, COMPTÉ —
+// ses dossiers, ses sujets, ses tâches, ses conversations, ses contacts, ses
+// instructions, et les messageries qui ne servent qu'elle, retirées avec
+// elle. Rien ne se déplace : qui veut garder quelque chose le déplace avant,
+// à la main, et la feuille le rappelle. Le bouton est rouge parce que le geste
+// ne s'annule pas ; on revient ensuite à l'arborescence. La dernière activité
+// d'un compte se supprime comme les autres.
 
 const LIGNES: Record<GesteDActivite, { mot: string; picto: Picto }> = {
   modifier: { mot: MODIFIER_L_ACTIVITE.geste, picto: PencilSimple },
@@ -176,8 +178,8 @@ export function MenuDActivite({
   activite: Activite & { metier: string | null };
   /** Les AUTRES activités du compte : celles qui peuvent recevoir. */
   autres: readonly Activite[];
-  /** Ce qu'elle porte : ce que la suppression déplace. */
-  contenu: { dossiers: number; sujets: number; instructions: number };
+  /** Ce qu'elle porte : ce que la suppression EFFACE. */
+  contenu: CeQuiSEfface;
   /** Les métiers proposés, tels que le domaine les donne. */
   metiers: readonly MetierPropose[];
 }) {
@@ -185,10 +187,7 @@ export function MenuDActivite({
   const [feuille, setFeuille] = useState<"menu" | "modifier" | null>(null);
   const [modification, setModification] = useState(false);
   const [suppression, setSuppression] = useState(false);
-  const [choisie, setChoisie] = useState<string | null>(null);
   const [enCours, depart] = useTransition();
-  // Une seule autre activité : il n'y a rien à choisir.
-  const arrivee = choisie ?? (autres.length === 1 ? autres[0]!.id : null);
   const mots = suppressionDeLActivite(activite.name, contenu);
 
   function choisir(geste: GesteDActivite) {
@@ -197,19 +196,17 @@ export function MenuDActivite({
       return;
     }
     setFeuille(null);
-    setChoisie(null);
     setSuppression(true);
   }
 
   function supprimer() {
-    if (!arrivee) return;
     depart(async () => {
-      const r = await supprimerLActiviteAction(activite.id, arrivee);
+      const r = await supprimerLActiviteAction(activite.id);
       if (!r.ok) {
         toast.error(r.message);
         return;
       }
-      const bandeau = bandeauDeLaSuppression(activite.name, r.data.vers);
+      const bandeau = bandeauDeLaSuppression(r.data.nom);
       toast(bandeau.mot, { description: bandeau.detail, duration: 8000 });
       // Sa fiche n'existe plus : on revient à l'arborescence.
       router.replace(ACTIVITES);
@@ -247,7 +244,7 @@ export function MenuDActivite({
               <div className="flex flex-col gap-3.5">
                 <TeteDeFeuille titre={activite.name} />
                 <LignesDeMenu
-                  lignes={gestesDeLActivite(autres.length).map((geste) => ({
+                  lignes={gestesDeLActivite().map((geste) => ({
                     cle: geste,
                     ...LIGNES[geste],
                     danger: geste === "supprimer",
@@ -280,18 +277,38 @@ export function MenuDActivite({
         >
           <div className="flex flex-col gap-3.5">
             <TeteDeFeuille titre={mots.question} />
-            <SheetDescription className="text-[13.5px] leading-[19px] text-secondaire">
-              {mots.phrase}
+            <SheetDescription className="text-[15px] leading-[21px] font-bold text-urgent-texte">
+              {mots.avertissement}
             </SheetDescription>
-            <ChoixDActivite
-              nom="L’activité qui reçoit"
-              activites={autres}
-              prise={arrivee}
-              onChoisir={setChoisie}
-            />
+            {mots.efface.length > 0 ? (
+              // Ce qui part, compté : rien n'y est caché.
+              <ul
+                aria-label="Ce qui est effacé"
+                className="flex flex-wrap gap-1.5"
+              >
+                {mots.efface.map((ligne) => (
+                  <li
+                    key={ligne}
+                    className="chiffre flex h-8 items-center rounded-full bg-urgent/8 px-3 text-[13.5px] font-bold text-urgent-texte"
+                  >
+                    {ligne}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {mots.messageries ? (
+              <p className="text-[13.5px] leading-[19px] text-encre-feuille">
+                {mots.messageries}
+              </p>
+            ) : null}
+            {mots.avant ? (
+              <p className="text-[13.5px] leading-[19px] text-secondaire">
+                {mots.avant}
+              </p>
+            ) : null}
             <div className="flex flex-col">
               <Button
-                disabled={enCours || !arrivee}
+                disabled={enCours}
                 onClick={supprimer}
                 className="bg-urgent"
               >

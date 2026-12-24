@@ -3112,6 +3112,41 @@ l'accueil, un ordinateur termine par la feuille. **Dans la feuille, la case se c
 remplace « Répondre » et « Décider », que plus rien n'attend. La règle du domaine ne change
 pas : une tâche faite n'a plus d'action à dire au brief ni à Relvo.
 
+### Supprimer une activité efface tout ce qu'elle porte
+
+**`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en
+recommencer la création (« Quand on supprime une activité, TOUTES les conversations, tâches,
+sujets, documents et contacts liés à l'activité doivent être supprimés. TOUTES sans exception.
+Si la personne souhaite déplacer des sujets, des documents ou des contacts, elle doit le faire
+à la main et en amont. Supprimer une activité sera un geste rare »). **Renverse** « Supprimer
+une activité n'efface rien » (M36.9, M45.8) : la planche `A-Supprimer` ne fait plus foi, il n'y
+a plus d'activité d'arrivée à choisir.
+
+Trois points lui ont été posés, parce qu'ils effacent ce qui ne se retrouve pas, et il a
+répondu :
+
+- **une messagerie qui ne sert que l'activité supprimée est retirée aussi** — déconnectée chez
+  son fournisseur, toutes ses conversations effacées, comme « Retirer cette boîte » ; WhatsApp
+  compris. C'est ce qui permet de recommencer tout le process ;
+- **dans une messagerie partagée avec une autre activité**, qui reste donc reliée, **partent
+  les conversations de ses sujets** : celles qui tiennent à l'activité supprimée — un sujet,
+  une tâche — et à aucune autre. Le reste de la boîte reste à l'autre activité ;
+- **la dernière activité d'un compte se supprime** : il revient à aucune, comme un compte neuf.
+
+Ce qui a été choisi en l'écrivant, qu'il n'a pas dicté et peut reprendre :
+
+- **un contact d'une autre activité aussi lui reste**, détaché de celle qu'on supprime : seul
+  un contact qui n'était qu'à elle est supprimé. « Sans exception » vaut pour ce qui est à
+  elle ; effacer la fiche d'un contact que le Comptoir emploie parce qu'on supprime le Coaching
+  détruirait ce qui n'est pas à elle ;
+- **la feuille dit tout avant**, compté, en rouge : ce qui est effacé, les messageries qui
+  partent, nommées, et le seul moyen d'en garder quelque chose. Un seul bouton rouge,
+  « Supprimer, et tout effacer » — pas de nom à retaper ;
+- **les messageries partent d'abord**, puis le reste d'un seul geste : si quelque chose casse
+  en route, l'activité est toujours là et la suppression se relance ;
+- **défaire une activité que Relvo vient de créer dans l'échange garde l'ancien geste**
+  (`verserLActivite`) : annuler une création ne doit rien détruire.
+
 ### « Relier une boîte e-mail » revu : trois étapes dessinées, un avertissement qui rassure, une lecture qu'on regarde finir
 
 **`tranché`** par le dirigeant · Le 2026-12-24, à la suite des deux premiers parcours. Sur ces

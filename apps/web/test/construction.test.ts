@@ -1165,9 +1165,8 @@ describe("modifier une activité (M45.12)", () => {
 // Supprimer une activité (M45.8, planche `A-Supprimer`) : rien n'est effacé.
 describe("le menu d'une activité, sa suppression (M45.8)", () => {
   it("le menu modifie, et supprime tant qu'il reste une autre activité", () => {
-    expect(gestesDeLActivite(2)).toEqual(["modifier", "supprimer"]);
-    // La dernière activité d'un compte ne se supprime pas.
-    expect(gestesDeLActivite(0)).toEqual(["modifier"]);
+    // La dernière activité d'un compte se supprime comme les autres.
+    expect(gestesDeLActivite()).toEqual(["modifier", "supprimer"]);
     const menu = lire("src/components/activites/menu-d-activite.tsx");
     // La feuille de toutes les fiches, jamais un menu de plus.
     expect(menu).toMatch(/<LignesDeMenu/);
@@ -1175,57 +1174,87 @@ describe("le menu d'une activité, sa suppression (M45.8)", () => {
     expect(menu).not.toMatch(/autoFocus/);
   });
 
-  it("la suppression dit ce que l'activité porte, compté, et demande où cela va", () => {
-    expect(
-      suppressionDeLActivite("VM Coaching", {
-        dossiers: 2,
-        sujets: 5,
-        instructions: 3,
-      }),
-    ).toEqual({
+  it("la suppression dit ce qu'elle EFFACE, compté, les messageries qui partent, et comment garder quelque chose", () => {
+    const plein = {
+      dossiers: 2,
+      sujets: 5,
+      taches: 1,
+      instructions: 3,
+      conversations: 34,
+      contacts: 0,
+      messageries: ["coach@vm-coaching.fr", "WhatsApp"],
+    };
+    expect(suppressionDeLActivite("VM Coaching", plein)).toEqual({
       question: "Supprimer VM Coaching ?",
-      phrase:
-        "Ses 2 dossiers, ses 5 sujets et ses instructions ne sont pas effacés : ils rejoignent une autre activité. Laquelle ?",
-      confirmer: "Supprimer l’activité",
+      avertissement: "Tout ce qu’elle porte est effacé, sans retour possible.",
+      efface: [
+        "2 dossiers",
+        "5 sujets",
+        "1 tâche",
+        "34 conversations",
+        "3 instructions",
+      ],
+      messageries:
+        "coach@vm-coaching.fr et WhatsApp ne servent qu’elle : ces messageries sont retirées de Relvo, avec toutes leurs conversations.",
+      avant:
+        "Pour garder un sujet, un dossier ou un contact, déplacez-le d’abord dans une autre activité.",
+      confirmer: "Supprimer, et tout effacer",
       garder: "Annuler",
     });
-    const dire = (c: {
-      dossiers: number;
-      sujets: number;
-      instructions: number;
-    }) => suppressionDeLActivite("X", c).phrase;
-    // Seule, une chose garde son nombre et son genre.
-    expect(dire({ dossiers: 1, sujets: 0, instructions: 0 })).toBe(
-      "Son dossier n’est pas effacé : il rejoint une autre activité. Laquelle ?",
+    // Une seule messagerie : au singulier. Aucune : la feuille n'en parle pas.
+    expect(
+      suppressionDeLActivite("X", { ...plein, messageries: ["a@b.fr"] })
+        .messageries,
+    ).toBe(
+      "a@b.fr ne sert qu’elle : cette messagerie est retirée de Relvo, avec toutes ses conversations.",
     );
-    expect(dire({ dossiers: 0, sujets: 0, instructions: 1 })).toBe(
-      "Son instruction n’est pas effacée : elle rejoint une autre activité. Laquelle ?",
+    expect(
+      suppressionDeLActivite("X", { ...plein, messageries: [] }).messageries,
+    ).toBeNull();
+    // Vide : rien à effacer, et rien à déplacer avant.
+    const vide = suppressionDeLActivite("X", {
+      dossiers: 0,
+      sujets: 0,
+      taches: 0,
+      instructions: 0,
+      conversations: 0,
+      contacts: 0,
+      messageries: [],
+    });
+    expect(vide.avertissement).toBe(
+      "Elle ne porte rien : il n’y a rien à effacer.",
     );
-    expect(dire({ dossiers: 0, sujets: 0, instructions: 4 })).toBe(
-      "Ses instructions ne sont pas effacées : elles rejoignent une autre activité. Laquelle ?",
-    );
-    expect(dire({ dossiers: 1, sujets: 1, instructions: 0 })).toBe(
-      "Son dossier et son sujet ne sont pas effacés : ils rejoignent une autre activité. Laquelle ?",
-    );
-    // Vide, elle a encore ses messageries et ses contacts à confier.
-    expect(dire({ dossiers: 0, sujets: 0, instructions: 0 })).toBe(
-      "Ses messageries et ses contacts rejoignent une autre activité. Laquelle ?",
-    );
+    expect(vide.efface).toEqual([]);
+    expect(vide.avant).toBeNull();
   });
 
-  it("il faut choisir où cela va ; le bouton est rouge, et l'on revient à l'arborescence", () => {
+  it("rien ne se déplace : pas d'activité d'arrivée ; le bouton est rouge, et l'on revient à l'arborescence", () => {
     const menu = lire("src/components/activites/menu-d-activite.tsx");
-    // Une seule autre activité : il n'y a rien à choisir.
-    expect(menu).toMatch(/autres\.length === 1 \? autres\[0\]!\.id : null/);
-    expect(menu).toMatch(/disabled=\{enCours \|\| !arrivee\}/);
+    expect(menu).not.toMatch(/ChoixDActivite|arrivee|versActivityId/);
+    expect(menu).toMatch(/supprimerLActiviteAction\(activite\.id\)/);
     expect(menu).toMatch(/className="bg-urgent"/);
+    expect(menu).toMatch(/role="alertdialog"/);
     expect(menu).toMatch(/router\.replace\(ACTIVITES\)/);
-    expect(bandeauDeLaSuppression("VM Coaching", "Personnel")).toEqual({
+    expect(bandeauDeLaSuppression("VM Coaching")).toEqual({
       mot: "VM Coaching est supprimée",
-      detail: "Tout a rejoint Personnel",
+      detail: "Tout ce qu’elle portait est effacé",
     });
-    expect(lire("src/server/actions/activites.ts")).toMatch(
-      /deleteActivity\(db, \{ id, versActivityId \}\)/,
+    const action = lire("src/server/actions/activites.ts");
+    expect(action).toMatch(/supprimerLActivite\(db, id\)/);
+    // Les messageries qui ne servaient qu'elle sont déconnectées chez leur
+    // fournisseur ; leurs données de connexion ne sortent pas de l'action.
+    expect(action).toMatch(/fournisseur\.supprimerCompte\(/);
+    expect(action).toMatch(
+      /return \{ ok: true, data: \{ nom: r\.data\.nom \} \};/,
+    );
+    // Défaire une activité que Relvo vient de créer ne détruit rien.
+    expect(
+      readFileSync(
+        join(ROOT, "../../packages/db/src/domain/echange.ts"),
+        "utf8",
+      ),
+    ).toMatch(
+      /verserLActivite\(db, \{ id: g\.id, versActivityId: autre\.id \}, CHAT\)/,
     );
   });
 });

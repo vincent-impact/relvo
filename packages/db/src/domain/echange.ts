@@ -24,7 +24,7 @@ import {
   deleteFolderInActivity,
   moveFolderToActivity,
 } from "./activity-folders";
-import { deleteActivity } from "./activity-suppression";
+import { verserLActivite } from "./activity-suppression";
 import { deleteFolder, moveFolder } from "./folders";
 import { createNote, deleteNote, updateNote } from "./knowledge";
 import {
@@ -1572,7 +1572,7 @@ export async function defaireGeste(
           "Un compte garde au moins une activité.",
         );
       }
-      await deleteActivity(db, { id: g.id, versActivityId: autre.id }, CHAT);
+      await verserLActivite(db, { id: g.id, versActivityId: autre.id }, CHAT);
       return { fait: "Activité retirée." };
     }
     case "activites-ordre":

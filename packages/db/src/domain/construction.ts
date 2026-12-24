@@ -169,8 +169,9 @@ export type ActiviteOuverte = {
   /** Toutes les activités du compte, dans leur ordre — celle-ci comprise. */
   activites: ActiviteCourte[];
   /**
-   * Ce qu'elle porte — ses dossiers, tous ses sujets, ses instructions : ce
-   * qui rejoindrait une autre activité si on la supprimait.
+   * Ce qu'elle porte — ses dossiers, ses sujets, ses tâches, ses
+   * conversations, ses contacts, les messageries qui ne servent qu'elle : ce
+   * que sa suppression effacerait.
    */
   contenu: Awaited<ReturnType<typeof contenuDeLActivite>>;
   /** Il reste une place pour une boîte e-mail (dix par compte). */

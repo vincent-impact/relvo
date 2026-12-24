@@ -5,7 +5,7 @@ import {
   createActivity,
   createChannel,
   createContact,
-  deleteActivity,
+  verserLActivite,
   fondreLesFichesEnDouble,
   ingestInboundEmail,
   listContactsOfActivity,
@@ -336,7 +336,7 @@ describe("ce qui arrive autour", () => {
       activityIds: [c.coaching.id],
     });
 
-    const bilan = await deleteActivity(c.db, {
+    const bilan = await verserLActivite(c.db, {
       id: c.coaching.id,
       versActivityId: c.comptoir.id,
     });
