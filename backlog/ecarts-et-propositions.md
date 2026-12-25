@@ -3250,13 +3250,15 @@ tentatives », vu sur son propre site). La cause du premier refus n'est pas conn
 journal de Relvo, aucun compte créé chez l'agrégateur ce jour-là — et l'appairage par code
 n'avait jamais été essayé de bout en bout depuis sa livraison.
 
-**Ce qu'on a su le même jour** : le refus ne vient pas de l'agrégateur. Sur un second compte
-WhatsApp, personnel lui aussi et sur un autre téléphone, **le site de WhatsApp lui-même refuse
-le code** — et **son QR code, scanné depuis un ordinateur, relie le compte du premier coup**.
-C'est la liaison par code que WhatsApp refuse ; aucun outil ne la fera accepter, celui-ci
-compris. La direction tient pour ses autres raisons, mais ce refus n'en est plus une, et « le
-code d'appairage reste la voie normale », plus bas, est à reprendre : voir « Le QR code de
-WhatsApp sur un autre écran, par un lien ».
+**Ce qu'on a su le même jour** : le refus ne vient pas de l'agrégateur, et **il n'a pas
+duré**. Sur un second compte WhatsApp, personnel lui aussi et sur un autre téléphone, le site
+de WhatsApp lui-même refusait le code dans l'après-midi, alors que son QR code, scanné depuis
+un ordinateur, reliait le compte du premier coup. Puis, en fin d'après-midi, **le code est
+passé par le parcours de Relvo, sans que rien ait changé** — ni chez nous, ni dans le geste du
+dirigeant. La cause reste inconnue : un refus de WhatsApp, quelques heures, que personne ne
+décrit tel quel. La direction tient pour ses autres raisons, mais ce refus n'en est plus une ;
+ce qu'il laisse, c'est qu'**un parcours qui n'a que le code n'a aucun secours le jour où
+WhatsApp le refuse** : voir « Le QR code de WhatsApp sur un autre écran, par un lien ».
 
 Ce qui est retenu :
 
@@ -4240,9 +4242,10 @@ s'y scanne pas, et le code d'appairage est la seule voie de qui n'a que lui. Qua
 refusé, il n'y a aujourd'hui aucun secours. L'idée : depuis le téléphone, Relvo donne **un lien
 à usage unique** qui affiche le QR code sur n'importe quel autre écran — un ordinateur, une
 tablette, le téléphone d'un collègue —, sans s'y connecter ; on le scanne avec le sien.
-**Depuis, c'est la seule voie qui a marché** : le même jour, WhatsApp refusait le code sur son
-propre site et acceptait son QR code. L'idée n'attend donc plus le serveur à nous ; reste à
-voir si la page de l'agrégateur, ouverte sur un autre écran, s'y prête. À dire aussi dans le
+**Le même jour, pendant quelques heures, c'est la seule voie qui a marché** : WhatsApp refusait
+le code sur son propre site et acceptait son QR code, puis le code est repassé. L'idée n'attend
+donc plus le serveur à nous ; reste à voir si la page de l'agrégateur, ouverte sur un autre
+écran, s'y prête. À dire aussi dans le
 parcours : **après deux codes refusés, il dit d'attendre** — en redemander sans fin mène au
 blocage de WhatsApp.
 
