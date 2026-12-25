@@ -7,6 +7,8 @@ import { ChoixDeCouleur } from "@/components/activites/choix-de-couleur";
 import { LigneDeDossier } from "@/components/activites/ligne-de-dossier";
 import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
+  ECHEC_DE_LA_SUPPRESSION,
+  ECHEC_DU_RETRAIT,
   ACTIVITES_EN_CHEMIN,
   ACTIVITES,
   activiteModifiee,
@@ -760,6 +762,63 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
     });
   });
 
+  it("un geste qui efface beaucoup se voit travailler, et un échec se dit — jamais un écran figé ni une page cassée", () => {
+    // Les mots : ce que le bouton dit pendant le geste, et qu'il faut attendre.
+    for (const mots of [
+      RETRAIT_DE_WHATSAPP,
+      retraitDeLaBoite("contact@comptoir-arenes.fr"),
+    ]) {
+      expect(mots.enCours).toBe("Retrait en cours…");
+      expect(mots.attente).toContain("Gardez Relvo ouvert.");
+    }
+    const suppression = suppressionDeLActivite("Le Comptoir", {
+      dossiers: 0,
+      sujets: 0,
+      taches: 0,
+      instructions: 0,
+      conversations: 0,
+      contacts: 0,
+      messageries: [],
+    });
+    expect(suppression.enCours).toBe("Suppression en cours…");
+    expect(suppression.attente).toContain("Gardez Relvo ouvert.");
+    // Un retrait est UNE transaction : en échec, rien n'est effacé — et on le dit.
+    expect(ECHEC_DU_RETRAIT).toContain("rien n’a été effacé");
+    // Une suppression d'activité retire d'abord ses messageries : on ne le promet pas.
+    expect(ECHEC_DE_LA_SUPPRESSION).not.toContain("rien n’a été effacé");
+
+    // La feuille de confirmation : le bouton tourne, dit ce qu'il fait, et la
+    // phrase d'attente prend la place du lien qui renonce.
+    const feuille = lire("src/components/shared/feuille-de-confirmation.tsx");
+    expect(feuille).toMatch(/aria-busy=\{enCours\}/);
+    expect(feuille).toMatch(
+      /\{enCours && enCoursMot \? enCoursMot : confirmer\}/,
+    );
+    expect(feuille).toMatch(/\{enCours && attente \? \(\s+<p\s+role="status"/);
+    for (const ecran of ["feuille-whatsapp", "feuille-de-boite"]) {
+      const source = lire(`src/components/activites/${ecran}.tsx`);
+      expect(source, ecran).toMatch(/enCoursMot=\{/);
+      expect(source, ecran).toMatch(/attente=\{/);
+    }
+    const menu = lire("src/components/activites/menu-d-activite.tsx");
+    expect(menu).toMatch(/\{enCours \? mots\.enCours : mots\.confirmer\}/);
+    expect(menu).toMatch(/\{mots\.attente\}/);
+
+    // Un échec ne casse pas la page : l'action le rend, l'écran le dit.
+    expect(lire("src/server/actions/channels.ts")).toMatch(
+      /return err\("INVALID_STATE", ECHEC_DU_RETRAIT\);/,
+    );
+    expect(lire("src/server/actions/activites.ts")).toMatch(
+      /return err\("INVALID_STATE", ECHEC_DE_LA_SUPPRESSION\);/,
+    );
+    expect(lire("src/components/activites/feuille-de-boite.tsx")).toMatch(
+      /\} catch \{[\s\S]{0,200}toast\.error\(ECHEC_DU_RETRAIT\);/,
+    );
+    expect(menu).toMatch(
+      /\} catch \{[\s\S]{0,200}toast\.error\(ECHEC_DE_LA_SUPPRESSION\);/,
+    );
+  });
+
   it("se retire comme une boîte, confirmé en rouge ; et se relie depuis une fiche, qu'il sert alors", () => {
     expect(RETRAIT_DE_WHATSAPP).toMatchObject({
       question: "Retirer WhatsApp ?",
@@ -1200,6 +1259,9 @@ describe("le menu d'une activité, sa suppression (M45.8)", () => {
         "Pour garder un sujet, un dossier ou un contact, déplacez-le d’abord dans une autre activité.",
       confirmer: "Supprimer, et tout effacer",
       garder: "Annuler",
+      enCours: "Suppression en cours…",
+      attente:
+        "J’efface tout ce qu’elle porte : cela peut prendre une minute. Gardez Relvo ouvert.",
     });
     // Une seule messagerie : au singulier. Aucune : la feuille n'en parle pas.
     expect(

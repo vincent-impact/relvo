@@ -11,6 +11,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { revalidateTenantData } from "@/server/cached";
 import { domainAction } from "@/lib/action-result";
+import { ECHEC_DU_RETRAIT } from "@/lib/construction";
 import { fournisseurDe } from "@/server/courrier";
 import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
@@ -28,7 +29,15 @@ function revalidateChannels() {
 }
 
 export async function deleteChannelAction(id: string) {
-  const result = await domainAction((db) => deleteChannel(db, id));
+  let result: ActionResult<Awaited<ReturnType<typeof deleteChannel>>>;
+  try {
+    result = await domainAction((db) => deleteChannel(db, id));
+  } catch (e) {
+    // Le retrait est UNE transaction : en échec, rien n'est effacé. L'écran le
+    // dit au lieu de se casser (PITFALLS #96).
+    console.error("[messageries] retrait en échec", id, e);
+    return err("INVALID_STATE", ECHEC_DU_RETRAIT);
+  }
   if (result.ok) {
     // Les fichiers du canal quittent le stockage tout de suite, après la
     // réponse — pas au cron du lendemain (le nettoyage, règle de suppression).

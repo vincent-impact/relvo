@@ -50,7 +50,10 @@ des filtres. La poignée et la matière viennent de la primitive ; une feuille n
 contenu. **Une confirmation est une feuille du bas** (`shared/feuille-de-confirmation`) : la
 question nomme ce sur quoi porte le geste, une phrase dit ce qu'il coûte, le bouton principal
 redit le geste — rouge quand il ne s'annule pas —, et dessous un lien garde les choses comme
-elles sont. Le regard se pose sur la question, jamais sur le bouton.
+elles sont. Le regard se pose sur la question, jamais sur le bouton. **Un geste en cours se
+voit** : son bouton tourne, et nomme ce qu'il fait quand le geste est long (« Retrait en
+cours… ») ; une phrase dit alors d'attendre, à la place du lien qui renonce — on ne renonce
+plus à ce qui est parti. Un échec se dit dans le bandeau, jamais par une page d'erreur.
 
 **Le bandeau qui suit un geste** (`ui/sonner`). Tout `toast()` se rend en haut de l'écran, sous
 la barre d'état du téléphone, en aplat d'encre : ce qui vient d'être fait en gras, ce sur quoi le geste a porté dessous, et

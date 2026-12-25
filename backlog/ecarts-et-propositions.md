@@ -3204,6 +3204,38 @@ analyse ne désignait aucun sujet. Les sujets se rangent à la main, ou une lect
 désignera pour d'autres dossiers. **Jugé sur un seul cas**, le compte de démonstration : quatre
 sujets d'entretien sortis de leur dossier, « Maintenance » proposé, les quatre désignés.
 
+### Retirer une messagerie n'aboutissait pas : la cascade sans index, et un écran figé
+
+**`tranché`** par le dirigeant · Le 2026-12-25, en retirant son WhatsApp en production pour
+rejouer le parcours : **« Le processus est si long que j'obtiens une erreur serveur. Il
+faudrait de plus qu'on montre à l'utilisateur qu'un processus est en cours de travail pour ne
+pas le laisser sur une page figée. »**
+
+Au journal de production : la transaction du retrait a mis vingt-sept secondes, elle en avait
+cinq ; tout a été annulé — rien n'a été effacé —, et l'erreur, que rien n'attrapait, a cassé
+la page. La lenteur vient de la base : les colonnes qui pointent un message, une conversation,
+un sujet n'avaient pas d'index à elles, et chaque ligne effacée faisait relire des tables
+entières (`PITFALLS.md` #96).
+
+Ce qui est fait :
+
+- **les index des cascades**, deux migrations additives, tenus par un test qui lit le
+  catalogue de la base ;
+- **le retrait a le temps de finir** : une minute, qu'il n'utilise plus ;
+- **un geste qui efface beaucoup se voit travailler** : le bouton tourne et dit « Retrait en
+  cours… », une phrase dit d'attendre et de garder Relvo ouvert — pour une boîte, pour
+  WhatsApp, et pour la suppression d'une activité ;
+- **un échec se dit** dans le bandeau — « Le retrait n'a pas abouti : rien n'a été effacé. » —
+  au lieu d'une page d'erreur.
+
+Ce qui a été choisi en l'écrivant : **le retrait reste un seul geste, d'un bloc** — tout part
+ou rien ne part. Le découper en tranches, avec une messagerie « en cours de retrait », aurait
+montré une vraie progression, mais demandé un état de plus et de quoi reprendre un retrait
+interrompu ; avec les index, il n'en a plus besoin.
+
+**Mesuré en local seulement**, sur une messagerie fabriquée de trente mille messages : de
+cinquante-quatre secondes à moins d'une. La taille de celle du dirigeant n'a pas été regardée.
+
 ### Supprimer une activité efface tout ce qu'elle porte
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en

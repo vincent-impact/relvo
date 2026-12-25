@@ -1152,3 +1152,26 @@ de fond boucle sur « ce qui reste », vérifier que **chaque issue du traitemen
 objet de ce reste** — y compris celles qui ne font rien. Et lire le compteur : un nombre de
 traités qui dépasse le nombre d'objets est une boucle.
 
+### #96 — Une clé étrangère sans index : la cascade relit la table à chaque ligne effacée
+
+**Symptôme** : « Retirer WhatsApp » tourne une demi-minute puis la page se casse — « This page
+couldn't load ». Rien n'est retiré. Au journal : `P2028`, « A commit cannot be executed on an
+expired transaction. The timeout for this transaction was 5000 ms ».
+
+**Cause** : deux choses, l'une sur l'autre. **La cascade n'avait pas d'index** : effacer une
+ligne fait relire à la base tout ce qui la pointe — pour l'effacer avec elle, ou s'en détacher
+—, et un index composé qui commence par le compte ne sert pas à cette lecture, qui ne connaît
+que la colonne qui pointe. Chaque message effacé relisait donc les tâches, les actions et le
+journal en entier ; chaque conversation, tous les messages. **Et la transaction avait cinq
+secondes**, le délai par défaut : le travail finissait, la validation était refusée, tout
+était annulé. L'action relançait l'erreur, que rien n'attrapait : la page d'erreur.
+
+**Règle** : **toute colonne qui pointe une table dont les lignes partent en nombre a un index
+qui commence par elle** — conversations, messages, pièces, sujets, tâches, actions, contacts
+(`index-des-cascades.test.ts` lit le catalogue de la base : une clé de plus sans index le fait
+échouer). Une transaction qui efface en nombre **dit son délai** (`RETRAIT_D_UNE_MESSAGERIE`,
+`domain/channels.ts`). Et **un geste qui efface beaucoup se voit travailler, et dit son
+échec** : le bouton tourne et nomme ce qu'il fait, l'action rend l'échec au lieu de le lancer
+(`ATTENTE_D_UN_RETRAIT`, `ECHEC_DU_RETRAIT`, `lib/construction.ts`). Une mesure sur une base
+de démonstration ne voit rien de tout cela : la cascade ne coûte qu'avec du volume.
+

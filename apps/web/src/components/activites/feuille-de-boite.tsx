@@ -19,6 +19,7 @@ import {
   motDeLaReconnexion,
   nomsDesActivites,
   relierAvecGoogleDepuis,
+  ECHEC_DU_RETRAIT,
   retraitDeLaBoite,
   titreDuSertA,
 } from "@/lib/construction";
@@ -87,10 +88,17 @@ export function useGestesDeBoite(activityId: string | null) {
     },
     retirer(channelId: string, fait: string, apres: () => void) {
       depart(async () => {
-        const r = await deleteChannelAction(channelId);
-        apres();
-        if (r.ok) toast.success(fait);
-        else toast.error(r.message);
+        try {
+          const r = await deleteChannelAction(channelId);
+          apres();
+          if (r.ok) toast.success(fait);
+          else toast.error(r.message);
+        } catch {
+          // La réponse n'est pas revenue — le réseau, un délai : l'écran ne se
+          // casse pas, il le dit.
+          apres();
+          toast.error(ECHEC_DU_RETRAIT);
+        }
       });
     },
   };
@@ -354,6 +362,8 @@ export function FeuilleDeBoite({
         garder={mots.garder}
         ton="efface"
         enCours={enCours}
+        enCoursMot={mots.enCours}
+        attente={mots.attente}
         onConfirmer={() =>
           retirer(boite.id, mots.fait, () => setRetrait(false))
         }

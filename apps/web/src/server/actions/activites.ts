@@ -4,6 +4,7 @@ import {
   type ActionResult,
   createFolderInActivity,
   deleteFolderInActivity,
+  err,
   moveFolderToActivity,
   serveActivity,
   setChannelActivities,
@@ -14,6 +15,7 @@ import {
 } from "@relvo/db";
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
+import { ECHEC_DE_LA_SUPPRESSION } from "@/lib/construction";
 import { revalidateTenantData } from "@/server/cached";
 import { reconnectChannelAction } from "@/server/actions/channels";
 import { fournisseurDe } from "@/server/courrier";
@@ -185,7 +187,14 @@ export async function modifierLActiviteAction(
 export async function supprimerLActiviteAction(
   id: string,
 ): Promise<ActionResult<{ nom: string }>> {
-  const r = await domainAction((db) => supprimerLActivite(db, id));
+  let r: ActionResult<Awaited<ReturnType<typeof supprimerLActivite>>>;
+  try {
+    r = await domainAction((db) => supprimerLActivite(db, id));
+  } catch (e) {
+    // L'écran le dit au lieu de se casser (PITFALLS #96).
+    console.error("[activites] suppression en échec", id, e);
+    return err("INVALID_STATE", ECHEC_DE_LA_SUPPRESSION);
+  }
   if (!r.ok) return r;
   // Les fichiers effacés quittent le stockage tout de suite, après la réponse.
   effacerLesFichiersSupprimes();

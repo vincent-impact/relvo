@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,6 +17,10 @@ import { cn } from "@/lib/utils";
 // ce qu'il coûte — un nombre, une conséquence —, son bouton principal redit le
 // geste, et dessous un lien garde les choses comme elles sont. Fermer la
 // feuille, c'est garder.
+//
+// UN GESTE EN COURS SE VOIT : son bouton tourne, et dit ce qu'il fait quand on
+// le lui donne (`enCoursMot`) ; un geste long dit d'attendre (`attente`), à la
+// place du lien qui renonce — on ne renonce plus à ce qui est parti.
 
 export function FeuilleDeConfirmation({
   open,
@@ -26,6 +31,8 @@ export function FeuilleDeConfirmation({
   garder,
   ton = "ordinaire",
   enCours = false,
+  enCoursMot,
+  attente,
   onConfirmer,
 }: {
   open: boolean;
@@ -41,6 +48,10 @@ export function FeuilleDeConfirmation({
   /** `efface` : le geste ne s'annule pas — le bouton est rouge. */
   ton?: "ordinaire" | "efface";
   enCours?: boolean;
+  /** Ce que le bouton dit pendant le geste : « Retrait en cours… ». */
+  enCoursMot?: string;
+  /** Pour un geste long : ce qu'on dit pendant qu'il travaille. */
+  attente?: string;
   onConfirmer: () => void;
 }) {
   // Le regard se pose sur la question, pas sur le bouton : un geste qui coûte
@@ -68,18 +79,31 @@ export function FeuilleDeConfirmation({
         <Button
           disabled={enCours}
           onClick={onConfirmer}
+          aria-busy={enCours}
           className={cn(ton === "efface" && "bg-urgent")}
         >
-          {confirmer}
+          {enCours ? (
+            <Loader2Icon aria-hidden className="animate-spin" />
+          ) : null}
+          {enCours && enCoursMot ? enCoursMot : confirmer}
         </Button>
-        <Button
-          variant="link"
-          disabled={enCours}
-          onClick={() => onOpenChange(false)}
-          className="h-12 text-[15px]"
-        >
-          {garder}
-        </Button>
+        {enCours && attente ? (
+          <p
+            role="status"
+            className="flex min-h-12 items-center justify-center px-2 text-center text-[13.5px] leading-[19px] text-secondaire"
+          >
+            {attente}
+          </p>
+        ) : (
+          <Button
+            variant="link"
+            disabled={enCours}
+            onClick={() => onOpenChange(false)}
+            className="h-12 text-[15px]"
+          >
+            {garder}
+          </Button>
+        )}
       </SheetContent>
     </Sheet>
   );

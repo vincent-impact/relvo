@@ -513,6 +513,24 @@ export function aChangeDActivites(
  * Retirer une boîte (planche `A-Boite-Retirer`) : le seul geste de la page qui
  * efface. La feuille dit ce qu'il emporte, et qu'il ne se défait pas.
  */
+/**
+ * UN GESTE QUI EFFACE BEAUCOUP PREND DU TEMPS, ET LE DIT : son bouton tourne
+ * et nomme ce qu'il fait, une phrase dit d'attendre. Jamais un écran figé.
+ */
+export const ATTENTE_D_UN_RETRAIT = {
+  enCours: "Retrait en cours…",
+  attente:
+    "J’efface ses messages : cela peut prendre une minute. Gardez Relvo ouvert.",
+} as const;
+
+/** Un retrait qui n'aboutit pas n'a rien effacé : il se dit, et se réessaie. */
+export const ECHEC_DU_RETRAIT =
+  "Le retrait n’a pas abouti : rien n’a été effacé. Réessayez dans un instant.";
+
+/** Une suppression d'activité qui n'aboutit pas : on ne promet pas que rien n'a bougé. */
+export const ECHEC_DE_LA_SUPPRESSION =
+  "La suppression n’a pas abouti. Réessayez dans un instant.";
+
 export function retraitDeLaBoite(nom: string) {
   return {
     question: `Retirer ${nom} ?`,
@@ -521,6 +539,7 @@ export function retraitDeLaBoite(nom: string) {
     confirmer: "Retirer la boîte",
     garder: "Annuler",
     fait: `${nom} est retirée.`,
+    ...ATTENTE_D_UN_RETRAIT,
   } as const;
 }
 
@@ -583,6 +602,7 @@ export const RETRAIT_DE_WHATSAPP = {
   confirmer: "Retirer WhatsApp",
   garder: "Annuler",
   fait: "WhatsApp est retiré.",
+  ...ATTENTE_D_UN_RETRAIT,
 } as const;
 
 // ── Les dossiers : en créer, les changer d'activité (M45.7, planches `A-Creer-Dossier`, `A-Deplacer`, `A-Glisser`) ──
@@ -846,6 +866,9 @@ export function suppressionDeLActivite(nom: string, contenu: CeQuiSEfface) {
         : "Pour garder un sujet, un dossier ou un contact, déplacez-le d’abord dans une autre activité.",
     confirmer: "Supprimer, et tout effacer",
     garder: "Annuler",
+    enCours: "Suppression en cours…",
+    attente:
+      "J’efface tout ce qu’elle porte : cela peut prendre une minute. Gardez Relvo ouvert.",
   } as const;
 }
 

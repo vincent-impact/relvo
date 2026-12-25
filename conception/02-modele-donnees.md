@@ -54,6 +54,15 @@ porte — renseigné **uniquement** quand `actor = contact`.
 Les colonnes sont en `snake_case` en base, exposées en `camelCase` par le client. Les
 identifiants sont des UUID opaques : aucun identifiant séquentiel ne fuit vers le client.
 
+### Les index des cascades
+
+Effacer une ligne fait relire à la base tout ce qui la pointe, pour l'effacer avec elle ou
+s'en détacher ; un index composé qui commence par le compte ne sert pas à cette lecture.
+**Toute colonne qui pointe une table dont les lignes partent en nombre — conversations,
+messages, pièces, sujets, tâches, actions, contacts — a donc un index qui commence par elle.**
+L'inventaire n'est pas écrit ici : `index-des-cascades.test.ts` le lit du catalogue de la base,
+et une clé de plus sans index le fait échouer (`PITFALLS.md` #96).
+
 ---
 
 ## Account

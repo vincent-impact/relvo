@@ -890,6 +890,8 @@ model Conversation {
   @@index([accountId, status, lastMessageAt])
   @@index([accountId, channelId])
   @@index([actualiteSubjectId])
+  // Les index des cascades (PITFALLS #96, `index-des-cascades.test.ts`).
+  @@index([contactId])
   @@map("conversations")
 }
 
@@ -1120,6 +1122,13 @@ model Message {
   @@index([accountId, externalId])
   @@index([accountId, externalThreadId])
   @@index([searchVector], type: Gin)
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([conversationId])
+  @@index([subjectId])
+  @@index([senderContactId])
+  @@index([recipientContactId])
   @@map("messages")
 }
 
@@ -1173,6 +1182,10 @@ model Attachment {
   @@index([accountId, subjectId])
   @@index([accountId, contentHash])
   @@index([messageId])
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([subjectId])
   @@map("attachments")
 }
 
@@ -1255,6 +1268,12 @@ model Task {
   @@index([accountId, status])
   @@index([accountId, startDate])
   @@index([accountId, conversationId, status])
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([messageId])
+  @@index([conversationId])
+  @@index([subjectId])
   @@map("tasks")
 }
 
@@ -1288,6 +1307,12 @@ model Action {
   @@index([accountId])
   @@index([accountId, subjectId])
   @@index([accountId, status])
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([messageId])
+  @@index([subjectId])
+  @@index([taskId])
   @@map("actions")
 }
 
@@ -1322,6 +1347,14 @@ model EventLog {
   @@index([accountId])
   @@index([accountId, subjectId])
   @@index([accountId, createdAt])
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([messageId])
+  @@index([subjectId])
+  @@index([taskId])
+  @@index([actionId])
+  @@index([contactId])
   @@map("event_logs")
 }
 
@@ -1375,6 +1408,10 @@ model KnowledgeDocument {
   @@index([accountId])
   @@index([accountId, folderId])
   @@index([accountId, activityId])
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([originSubjectId])
   @@map("knowledge_documents")
 }
 
@@ -1456,6 +1493,12 @@ model RelvoQuestion {
   @@index([accountId, contactId])
   @@index([accountId, folderId])
   @@index([accountId, subjectId])
+  // Les index des cascades : chaque colonne qui pointe une ligne effacée en
+  // nombre a le sien — sans lui, la base relit la table à chaque ligne effacée
+  // (PITFALLS #96, tenu par `index-des-cascades.test.ts`).
+  @@index([subjectId])
+  @@index([originSubjectId])
+  @@index([contactId])
   @@map("relvo_questions")
 }
 

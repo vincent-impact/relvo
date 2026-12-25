@@ -287,6 +287,14 @@ export async function completeChannelConnection(
 }
 
 /**
+ * Ce qu'on laisse à un retrait pour finir. Des mois de messagerie partent d'un
+ * geste : le délai par défaut d'une transaction, cinq secondes, ne les laisse
+ * pas finir — et tout serait annulé (PITFALLS #96). Les index des cascades
+ * font que ce délai ne sert pas.
+ */
+const RETRAIT_D_UNE_MESSAGERIE = { timeout: 60_000, maxWait: 10_000 } as const;
+
+/**
  * Supprime un canal (Réglages → Canaux). HARD-DELETE assumé : les messages reçus
  * via ce canal — et leurs pièces jointes (→ trigger R2 → cron) — partent en
  * cascade. Tâches/actions/sujets rattachés survivent (FK en SetNull). Renvoie
@@ -361,7 +369,7 @@ export async function deleteChannel(db: TenantDb, id: string) {
     const { count } = await tx.channel.deleteMany({ where: { id } });
     ensureAffected(count, "Messagerie");
     return { id, externalAccountId, provider, connectionData };
-  });
+  }, RETRAIT_D_UNE_MESSAGERIE);
 }
 
 /**

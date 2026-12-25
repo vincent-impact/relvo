@@ -133,6 +133,8 @@ export function FeuilleWhatsApp({
         garder={RETRAIT_DE_WHATSAPP.garder}
         ton="efface"
         enCours={enCours}
+        enCoursMot={RETRAIT_DE_WHATSAPP.enCours}
+        attente={RETRAIT_DE_WHATSAPP.attente}
         onConfirmer={() =>
           retirer(whatsapp.id, RETRAIT_DE_WHATSAPP.fait, () =>
             setRetrait(false),

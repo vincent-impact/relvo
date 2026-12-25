@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
@@ -24,6 +25,7 @@ import {
   activiteModifiee,
   activitePrete,
   bandeauDeLaSuppression,
+  ECHEC_DE_LA_SUPPRESSION,
   type CeQuiSEfface,
   type GesteDActivite,
   gestesDeLActivite,
@@ -201,7 +203,14 @@ export function MenuDActivite({
 
   function supprimer() {
     depart(async () => {
-      const r = await supprimerLActiviteAction(activite.id);
+      let r: Awaited<ReturnType<typeof supprimerLActiviteAction>>;
+      try {
+        r = await supprimerLActiviteAction(activite.id);
+      } catch {
+        // La réponse n'est pas revenue : l'écran ne se casse pas, il le dit.
+        toast.error(ECHEC_DE_LA_SUPPRESSION);
+        return;
+      }
       if (!r.ok) {
         toast.error(r.message);
         return;
@@ -309,19 +318,32 @@ export function MenuDActivite({
             <div className="flex flex-col">
               <Button
                 disabled={enCours}
+                aria-busy={enCours}
                 onClick={supprimer}
                 className="bg-urgent"
               >
-                {mots.confirmer}
+                {enCours ? (
+                  <Loader2Icon aria-hidden className="animate-spin" />
+                ) : null}
+                {enCours ? mots.enCours : mots.confirmer}
               </Button>
-              <Button
-                variant="link"
-                disabled={enCours}
-                onClick={() => setSuppression(false)}
-                className="h-12 text-[15px]"
-              >
-                {mots.garder}
-              </Button>
+              {enCours ? (
+                // Un geste long dit d'attendre : on ne renonce plus à ce qui est parti.
+                <p
+                  role="status"
+                  className="flex min-h-12 items-center justify-center px-2 text-center text-[13.5px] leading-[19px] text-secondaire"
+                >
+                  {mots.attente}
+                </p>
+              ) : (
+                <Button
+                  variant="link"
+                  onClick={() => setSuppression(false)}
+                  className="h-12 text-[15px]"
+                >
+                  {mots.garder}
+                </Button>
+              )}
             </div>
           </div>
         </SheetContent>
