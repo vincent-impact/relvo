@@ -3236,6 +3236,42 @@ interrompu ; avec les index, il n'en a plus besoin.
 **Mesuré en local seulement**, sur une messagerie fabriquée de trente mille messages : de
 cinquante-quatre secondes à moins d'une. La taille de celle du dirigeant n'a pas été regardée.
 
+### WhatsApp quittera l'agrégateur pour un serveur à nous
+
+**`tranché`** par le dirigeant · Le 2026-12-25 (« Je pense qu'on va essayer de se passer
+d'Unipile de toute façon », puis « nous allons clairement mettre en place la solution de Waha
+sur un serveur en ligne, peut-être Scaleway ou Railway »). **Une direction, rien de construit.**
+
+D'où elle vient : son WhatsApp retiré pour rejouer le parcours, **le code d'appairage de la
+page de l'agrégateur a été refusé par WhatsApp** (« Impossible de connecter l'appareil ») dès
+la première tentative, depuis le téléphone comme depuis un ordinateur ; après une dizaine
+d'essais, WhatsApp a bloqué les nouveaux appareils sur le numéro (« Nombre excessif de
+tentatives », vu sur son propre site). La cause du premier refus n'est pas connue : rien au
+journal de Relvo, aucun compte créé chez l'agrégateur ce jour-là — et l'appairage par code
+n'avait jamais été essayé de bout en bout depuis sa livraison.
+
+Ce qui est retenu :
+
+- **WAHA**, un serveur existant livré en image Docker — une API HTTP et des webhooks —, avec
+  son moteur en Go ; écartés : une bibliothèque en direct (Baileys, whatsmeow : le service
+  permanent serait à écrire), Evolution API (ses instances devront s'activer auprès d'un
+  serveur de licence), l'API officielle de Meta (pas de groupes, et l'application Business) ;
+- **un fournisseur de plus derrière la frontière du courrier**, dans ce dépôt, avec le dossier
+  de son serveur ; rien dans un projet séparé ;
+- **le code d'appairage reste la voie normale** : Relvo et WhatsApp sont sur le même
+  téléphone, un QR code ne s'y scanne pas ;
+- **un hébergeur européen, au nom de l'organisation** — Scaleway ou Railway, à choisir.
+
+Cela **revient sur « Un agrégateur managé pour l'e-mail et la messagerie »** pour la
+messagerie : Relvo aura de nouveau un processus permanent à héberger. Le risque lié aux
+conditions d'utilisation de WhatsApp ne change pas — c'est la même méthode non officielle.
+
+**Ouvert** : l'essai de WAHA en local, à faire quand le numéro du dirigeant sera débloqué — si
+son code est refusé aussi, changer d'outil ne règle rien ; la continuité des conversations
+d'un compte qui passe de l'un à l'autre ; ce que deviennent les pièces qui ne sont pas
+stockées ; si WhatsApp traite autrement une connexion venue d'un centre de données. Une étude
+dans `backlog/etudes/` précède la construction.
+
 ### Supprimer une activité efface tout ce qu'elle porte
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en
@@ -4187,6 +4223,18 @@ production depuis le 2026-12-04, ce que l'étude ne savait pas de M33.
 ---
 
 ## Propositions
+
+### Le QR code de WhatsApp sur un autre écran, par un lien
+
+**`proposé` — gardé par le dirigeant** (« Le lien déporté est intéressant. On garde cette idée
+dans un coin », le 2026-12-25) · Relvo et WhatsApp sont sur le même téléphone : le QR code ne
+s'y scanne pas, et le code d'appairage est la seule voie de qui n'a que lui. Quand le code est
+refusé, il n'y a aujourd'hui aucun secours. L'idée : depuis le téléphone, Relvo donne **un lien
+à usage unique** qui affiche le QR code sur n'importe quel autre écran — un ordinateur, une
+tablette, le téléphone d'un collègue —, sans s'y connecter ; on le scanne avec le sien. À
+construire avec le serveur WhatsApp à nous (« WhatsApp quittera l'agrégateur »), pas avant : la
+page de l'agrégateur ne s'y prête pas. À dire aussi dans le parcours : **après deux codes
+refusés, il dit d'attendre** — en redemander sans fin mène au blocage de WhatsApp.
 
 ### Plusieurs WhatsApp par compte
 
