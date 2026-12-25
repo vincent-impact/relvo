@@ -5,9 +5,9 @@ import { toast } from "sonner";
 import { CarteDEchec } from "@/components/parcours/boite-ecrans";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import {
-  AvantDeRelier,
   CeQueRelvoFaitDeWhatsApp,
-  GestesDansWhatsApp,
+  EcranDeCaptureWhatsApp,
+  LesEtapesDeWhatsApp,
 } from "@/components/parcours/whatsapp-ecrans";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { useParcours } from "@/hooks/use-parcours";
@@ -18,17 +18,19 @@ import {
 } from "@/lib/parcours";
 import {
   type BrouillonDeWhatsApp,
+  DEPART_DE_WHATSAPP,
   ECRANS_DE_WHATSAPP,
   MOTS_DE_WHATSAPP as MOTS,
   rangDeLEcranWhatsApp,
 } from "@/lib/parcours-whatsapp";
 import { partirPourWhatsAppAction } from "@/server/actions/parcours";
 
-// « RELIER WHATSAPP » (M46.7, planches `B-WhatsApp-*`) — par un code à saisir,
-// pas par un QR code. Le parcours dit ce qui va se passer, puis où le code se
-// saisit dans WhatsApp ; le second écran part sur la page de l'agrégateur, où
-// le numéro se donne et le code se reçoit. On en revient sur « WhatsApp est
-// relié ».
+// « RELIER WHATSAPP » (M46.7) — par un code à saisir, pas par un QR code.
+// COPIÉ SUR « RELIER UNE BOÎTE E-MAIL » : ses trois étapes, dessinées ;
+// l'annonce qu'il va montrer les écrans ; puis quatre captures, le geste
+// désigné sur chacune — la page du code, WhatsApp, la saisie, le retour. La
+// dernière part sur la page de l'agrégateur, où le numéro se donne et le code
+// se reçoit. On en revient sur « WhatsApp est relié ».
 //
 // ⚠️ LE COMPTE FAIT FOI, PAS LA PAGE DE L'AGRÉGATEUR (`PITFALLS.md` #97) : elle
 // peut dire « Connection failed » alors que le code est passé, et ne ramener
@@ -43,6 +45,7 @@ export function RelierWhatsApp({
   activite,
   echec: echecAuRetour,
   relie,
+  dessins,
   suivant,
 }: {
   parcours: Parcours;
@@ -55,6 +58,8 @@ export function RelierWhatsApp({
   echec: boolean;
   /** WhatsApp est relié, vu du serveur. */
   relie: boolean;
+  /** Les trois étapes, rendues par le serveur (`dessins/whatsapp.ts`). */
+  dessins: { etapes: readonly React.ReactNode[]; tutoriel: React.ReactNode };
   suivant: Parcours | null;
 }) {
   const p = useParcours<BrouillonDeWhatsApp>({
@@ -95,21 +100,28 @@ export function RelierWhatsApp({
     });
   }
 
+  /** Vers un écran des captures, l'échec oublié. */
+  function revoir(vers: number) {
+    setEchec(false);
+    p.aller(vers);
+  }
+
   if (echec && !relie) {
     return (
       <EcranDeParcours
         {...commun}
         cle="echec"
-        courant={rangDeLEcranWhatsApp("code")}
-        onRetour={() => {
-          setEchec(false);
-          p.aller(rangDeLEcranWhatsApp("code"));
-        }}
+        courant={rangDeLEcranWhatsApp(DEPART_DE_WHATSAPP)}
+        onRetour={() => revoir(rangDeLEcranWhatsApp(DEPART_DE_WHATSAPP))}
         titre={MOTS.echec.titre}
         action={{
           mot: MOTS.echec.reessayer,
           enCours: enRoute,
           onClick: recevoirLeCode,
+        }}
+        second={{
+          mot: MOTS.echec.revoir,
+          onClick: () => revoir(rangDeLEcranWhatsApp("numero")),
         }}
       >
         <CarteDEchec
@@ -130,23 +142,44 @@ export function RelierWhatsApp({
           texte={MOTS.presentation.texte}
           onSuivant={() => p.suivant()}
         >
-          <AvantDeRelier />
+          <LesEtapesDeWhatsApp vignettes={dessins.etapes} />
         </EcranDeParcours>
       );
 
-    case "code":
+    case "tutoriel":
       return (
         <EcranDeParcours
           {...commun}
-          titre={MOTS.code.titre}
-          texte={MOTS.code.texte}
+          dessin={dessins.tutoriel}
+          titre={MOTS.tutoriel.titre}
+          texte={MOTS.tutoriel.texte}
+          onSuivant={() => p.suivant()}
+        />
+      );
+
+    case "numero":
+    case "appareils":
+    case "code":
+      return (
+        <EcranDeCaptureWhatsApp
+          {...commun}
+          ecran={ecran}
+          onSuivant={() => p.suivant()}
+        />
+      );
+
+    case "revenir":
+      return (
+        <EcranDeCaptureWhatsApp
+          {...commun}
+          ecran="revenir"
           // Déjà relié : le parcours se relit, il ne repart pas — on glisse.
           onSuivant={relie ? () => p.suivant() : undefined}
           action={
             relie
               ? undefined
               : {
-                  mot: MOTS.code.partir,
+                  mot: MOTS.partir,
                   enCours: enRoute,
                   onClick: recevoirLeCode,
                 }
@@ -158,9 +191,8 @@ export function RelierWhatsApp({
               : { mot: MOTS_DU_PARCOURS.plusTard, onClick: p.quitter }
           }
         >
-          <GestesDansWhatsApp aRelier={!relie} />
           {veille}
-        </EcranDeParcours>
+        </EcranDeCaptureWhatsApp>
       );
 
     default:

@@ -28,6 +28,11 @@ import {
   BOITE_TUTORIEL,
 } from "@/components/parcours/dessins/boite";
 import * as DESSINS_DE_DECOUVRIR from "@/components/parcours/dessins/decouvrir";
+import {
+  WHATSAPP_CONNECTER,
+  WHATSAPP_RANGER,
+  WHATSAPP_SAISIR,
+} from "@/components/parcours/dessins/whatsapp";
 import { nomsDesActivites } from "@/lib/construction";
 import {
   chaineJouee,
@@ -358,6 +363,13 @@ const whatsapp: EcransDeParcours = async ({
       }
       echec={dit(query.erreur) != null && !connecte && !estRelie}
       relie={estRelie}
+      dessins={{
+        etapes: [WHATSAPP_CONNECTER, WHATSAPP_SAISIR, WHATSAPP_RANGER].map(
+          (d) => <DessinALaMain key={d.dire} dessin={d} />,
+        ),
+        // Le même dessin que la boîte : quatre écrans montrés, là aussi.
+        tutoriel: <DessinALaMain dessin={BOITE_TUTORIEL} />,
+      }}
       suivant={parcoursSuivant(parcours.cle, etats)}
     />
   );

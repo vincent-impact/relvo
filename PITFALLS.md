@@ -1192,5 +1192,6 @@ fournisseur **se relit dès qu'on en est parti**, et conclut de ce que dit le co
 la seule adresse de retour (`relier-whatsapp.tsx` : `parti`, `attendu`, la veille ;
 `repriseDeWhatsApp` : relié et arrêté sur l'écran du départ, c'est le dernier écran). Un écran
 d'échec ne tient pas devant un compte relié. Et l'écran du départ **dit de revenir**, quoi que
-la page affiche (`MOTS_DE_WHATSAPP.code.retour`). Tenu par `parcours-whatsapp.test.ts`.
+la page affiche (`CAPTURES_DE_WHATSAPP.revenir`, sa dernière capture). Tenu par
+`parcours-whatsapp.test.ts`.
 

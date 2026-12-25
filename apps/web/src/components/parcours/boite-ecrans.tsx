@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Capture } from "@/components/parcours/capture";
 import { WarningCircleTrait } from "@/components/shared/picto";
 import {
   EcranDeParcours,
@@ -51,25 +51,16 @@ export function LesTroisEtapes({
   );
 }
 
-/**
- * Un écran de Google, tel qu'il s'affichera : une vraie capture, le geste à
- * faire désigné dessus. Elle tient la place d'un dessin.
- */
+/** Un écran de Google, tel qu'il s'affichera (`parcours/capture.tsx`). */
 function CaptureDeGoogle({
   ecran,
 }: {
   ecran: keyof typeof CAPTURES_DE_GOOGLE;
 }) {
-  const capture = CAPTURES_DE_GOOGLE[ecran];
   return (
-    <Image
-      src={capture.image}
-      alt={capture.dit}
-      width={660}
-      height={953}
-      // La première se voit dès l'écran d'avant : elle arrive sans attendre.
-      priority={ecran === "adresse"}
-      className="h-auto max-h-full w-auto max-w-[286px] rounded-[22px] shadow-souleve ring-1 ring-encre/15"
+    <Capture
+      capture={CAPTURES_DE_GOOGLE[ecran]}
+      premiere={ecran === "adresse"}
     />
   );
 }

@@ -352,7 +352,10 @@ export function EcranDeParcours({
           key={ecran}
           className="entre-parcours flex min-h-0 flex-1 flex-col px-6"
         >
-          <div className="grid min-h-0 flex-1 place-items-center py-2">
+          {/* Une rangée bornée : sans elle, la hauteur d'un dessin ou d'une
+              capture ne se mesure à rien, et il déborde sur le titre dès que
+              l'écran est court. */}
+          <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] place-items-center py-2">
             {dessin}
           </div>
           <div className="flex-none">

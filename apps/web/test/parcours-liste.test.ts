@@ -59,7 +59,7 @@ describe("ce qui est fait, ce qui reste", () => {
       ["decouvrir", "À faire · 6 écrans", null],
       ["activite", "À faire · 6 étapes", null],
       ["boite", "À faire · 7 étapes", null],
-      ["whatsapp", "À faire · 2 étapes", null],
+      ["whatsapp", "À faire · 6 étapes", null],
       ["installer", "À faire · 3 étapes", null],
     ]);
   });
@@ -74,7 +74,7 @@ describe("ce qui est fait, ce qui reste", () => {
       ["decouvrir", "Fait", "Rejouer"],
       ["activite", "Fait · 3 activités", "Une autre"],
       ["boite", "Fait · contact@exemple.fr", "Rejouer"],
-      ["whatsapp", "À faire · 2 étapes", null],
+      ["whatsapp", "À faire · 6 étapes", null],
       ["installer", "À faire · 3 étapes", null],
     ]);
     expect(bilanDesParcours(l)).toMatchObject({
@@ -263,7 +263,7 @@ describe("chez Relvo, une ligne pour le prochain", () => {
     const l = lignes([etat("decouvrir"), etat("activite"), etat("boite")]);
     expect(prochainParcours(l, "/relvo")).toMatchObject({
       href: "/parcours/whatsapp?retour=%2Frelvo",
-      dire: "Parcours · 2 étapes · il vous en reste 2",
+      dire: "Parcours · 6 étapes · il vous en reste 2",
     });
     const dernier = lignes(
       PARCOURS.filter((p) => p.cle !== "installer").map((p) => etat(p.cle)),

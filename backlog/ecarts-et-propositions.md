@@ -3236,6 +3236,42 @@ interrompu ; avec les index, il n'en a plus besoin.
 **Mesuré en local seulement**, sur une messagerie fabriquée de trente mille messages : de
 cinquante-quatre secondes à moins d'une. La taille de celle du dirigeant n'a pas été regardée.
 
+### « Relier WhatsApp » est copié sur le parcours de la boîte e-mail
+
+**`tranché`** par le dirigeant · Le 2026-12-25, après avoir relié à nouveau son WhatsApp et
+fourni ses captures (« Il doit être copié sur le parcours de connexion à l'e-mail : dans un
+premier temps l'illustration qui récapitule la manœuvre, la seconde slide "Avant de nous
+lancer", puis la suite des captures écrans que je te fournis. Tu n'es pas obligé de tous les
+afficher, sois le plus concis possible. Tu peux aussi faire tous les montages et découpages »).
+**Revient sur** « WhatsApp se relie par un code, sur la page de l'agrégateur » pour un point :
+les captures de WhatsApp, qui n'étaient plus à faire, sont faites. Le reste tient — le code
+seul, sur la page de l'agrégateur ; le numéro et le code ne passent pas par Relvo.
+
+Ce qui a été choisi en l'écrivant :
+
+- **Quatre captures, comme pour Google**, et non une par écran traversé : les trois premières
+  portent deux gestes, numérotés — le numéro puis le code à copier ; « Appareils connectés »
+  puis « Connecter un appareil » ; le lien sous le QR code puis le code à coller. La quatrième
+  est la page du code qui affiche son erreur, sa croix désignée : c'est d'elle qu'on part.
+- **Ce qui ne se devine pas est dit sous la capture** : l'indicatif sans le premier zéro, la
+  page en anglais, le lien « Connecter plutôt avec un numéro de téléphone » sous l'appareil
+  photo, et qu'une erreur affichée n'en est pas une.
+- **Les écrans sont ceux d'un iPhone** ; le texte dit où chercher sur Android. Pas de jeu de
+  captures par système.
+- **Rien du dirigeant ne se lit dessus** : son nom et sa photo sont hors des découpes, et son
+  portrait, dans la barre d'onglets de WhatsApp, est remplacé par un disque gris. Les codes
+  montrés ont servi, ou ont expiré.
+- **Le dessin qui annonce les captures est celui de la boîte** : le même geste, quatre étapes
+  là aussi. Les trois vignettes du premier écran sont neuves.
+- **L'avertissement reste sur le premier écran**, sous les trois étapes : il se lit avant de
+  relier.
+- **Les montages ne sont pas rejouables depuis le dépôt** : ils sortent d'un outil resté hors
+  dépôt, avec les écrans d'origine, qui portent le nom et le portrait du dirigeant. Les refaire
+  est M46.12.
+
+Vu en passant, et corrigé : **sur un écran court, une capture débordait sur son titre** — celles
+de Google comme celles-ci (`parcours/ecran.tsx`, la rangée du dessin est bornée).
+
 ### La page du code dit « échec » alors que WhatsApp est relié
 
 **`tranché`** en l'écrivant · Le 2026-12-25, vu par le dirigeant en reliant à nouveau son

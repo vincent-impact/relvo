@@ -22,6 +22,7 @@ import {
 } from "@/lib/parcours";
 import {
   type BrouillonDeWhatsApp,
+  DEPART_DE_WHATSAPP,
   rangDeLEcranWhatsApp,
 } from "@/lib/parcours-whatsapp";
 import {
@@ -207,7 +208,7 @@ export async function partirPourWhatsAppAction(input: {
   const garde = await domainAction(async (db) => {
     await avancerLeParcours(db, {
       cle: WHATSAPP.cle,
-      etape: rangDeLEcranWhatsApp("code"),
+      etape: rangDeLEcranWhatsApp(DEPART_DE_WHATSAPP),
       brouillon,
     });
     return null;

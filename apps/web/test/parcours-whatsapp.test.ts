@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,14 +6,22 @@ import { describe, expect, it } from "vitest";
 import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
 import { CarteDEchec } from "@/components/parcours/boite-ecrans";
 import { ParcoursSuivant } from "@/components/parcours/ecran";
+import { BOITE_TUTORIEL } from "@/components/parcours/dessins/boite";
+import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import {
-  AvantDeRelier,
+  WHATSAPP_CONNECTER,
+  WHATSAPP_RANGER,
+  WHATSAPP_SAISIR,
+} from "@/components/parcours/dessins/whatsapp";
+import {
   CeQueRelvoFaitDeWhatsApp,
-  GestesDansWhatsApp,
+  LesEtapesDeWhatsApp,
 } from "@/components/parcours/whatsapp-ecrans";
 import { BOITE, PARCOURS, parcoursSuivant, WHATSAPP } from "@/lib/parcours";
 import {
   BROUILLON_DE_WHATSAPP_VIDE,
+  CAPTURES_DE_WHATSAPP,
+  DEPART_DE_WHATSAPP,
   ECRANS_DE_WHATSAPP,
   lireLeBrouillonDeWhatsApp,
   MOTS_DE_WHATSAPP as MOTS,
@@ -22,24 +30,35 @@ import {
 } from "@/lib/parcours-whatsapp";
 import { estUnRetour, pageDeRetour } from "@/server/courrier/retour";
 
-// « RELIER WHATSAPP » (M46.7, planches `B-WhatsApp-*`) : par un code à saisir,
-// sur la page de l'agrégateur réglée sur le code seul. Ce que le parcours
-// décide sans écran, ce que ses écrans disent, puis ce qui le branche.
+// « RELIER WHATSAPP » (M46.7) : par un code à saisir, sur la page de
+// l'agrégateur réglée sur le code seul — et copié sur « Relier une boîte
+// e-mail » : trois étapes dessinées, l'annonce, quatre captures. Ce que le
+// parcours décide sans écran, ce que ses écrans disent, puis ce qui le branche.
 
 const ROOT = join(__dirname, "..");
 const lire = (chemin: string) => readFileSync(join(ROOT, chemin), "utf8");
 
-const CODE = rangDeLEcranWhatsApp("code");
+const DEPART = rangDeLEcranWhatsApp(DEPART_DE_WHATSAPP);
 const RELIE = rangDeLEcranWhatsApp("relie");
 
 describe("le parcours et sa place", () => {
-  it("trois écrans, deux étapes ; il suit « Relier une boîte e-mail », et sort de la chaîne une fois WhatsApp relié", () => {
-    expect(ECRANS_DE_WHATSAPP).toEqual(["presentation", "code", "relie"]);
+  it("sept écrans, six étapes ; il suit « Relier une boîte e-mail », et sort de la chaîne une fois WhatsApp relié", () => {
+    expect(ECRANS_DE_WHATSAPP).toEqual([
+      "presentation",
+      "tutoriel",
+      "numero",
+      "appareils",
+      "code",
+      "revenir",
+      "relie",
+    ]);
+    // On part chez l'agrégateur de la dernière capture.
+    expect(DEPART).toBe(RELIE - 1);
     expect(WHATSAPP).toMatchObject({
       cle: "whatsapp",
       nom: "Relier WhatsApp",
       ecrans: ECRANS_DE_WHATSAPP.length,
-      taille: "2 étapes",
+      taille: "6 étapes",
     });
     expect(PARCOURS.map((p) => p.cle).slice(0, 4)).toEqual([
       "decouvrir",
@@ -61,7 +80,7 @@ describe("le parcours et sa place", () => {
     expect(
       dejaFaitsDuCompte({ activites: 0, boites: [], whatsapp: true }),
     ).toEqual([WHATSAPP.cle]);
-    // « Pendant que je lis : Relier WhatsApp · 2 étapes » (planche `B-Email-7`).
+    // « Pendant que je lis : Relier WhatsApp · 6 étapes » (planche `B-Email-7`).
     const html = renderToStaticMarkup(
       createElement(ParcoursSuivant, {
         parcours: WHATSAPP,
@@ -70,31 +89,101 @@ describe("le parcours et sa place", () => {
     );
     expect(html).toContain("Pendant que je lis");
     expect(html).toContain("Relier WhatsApp");
-    expect(html).toContain("2 étapes");
+    expect(html).toContain("6 étapes");
   });
 });
 
 describe("ce que ses écrans disent", () => {
-  it("d'abord ce qui va se passer, et le risque — dit avant de relier", () => {
+  it("d'abord ses trois étapes, dessinées, et le risque — dit avant de relier", () => {
     expect(MOTS.presentation.titre).toBe("Relions WhatsApp.");
-    expect(MOTS.presentation.texte).toContain("un code à saisir dans WhatsApp");
-    const html = renderToStaticMarkup(createElement(AvantDeRelier));
+    expect(MOTS.presentation.texte).toBe("Il n’y a que trois étapes.");
+    const vignettes = [WHATSAPP_CONNECTER, WHATSAPP_SAISIR, WHATSAPP_RANGER];
+    const html = renderToStaticMarkup(
+      createElement(LesEtapesDeWhatsApp, {
+        vignettes: vignettes.map((dessin) =>
+          createElement(DessinALaMain, { dessin, key: dessin.dire }),
+        ),
+      }),
+    );
+    expect(html.split("<li")).toHaveLength(4);
+    expect(html.split('role="img"')).toHaveLength(4);
+    for (const phrase of MOTS.presentation.etapes) {
+      expect(html, phrase).toContain(phrase);
+    }
+    expect(MOTS.presentation.etapes[1]).toContain("un code, à saisir");
     expect(html).toContain("comme WhatsApp Web, par les appareils connectés");
     expect(html).toContain("bloquer un numéro");
+    // À la manière des planches : le trait d'encre, l'aplat décalé, des tokens.
+    for (const d of vignettes) {
+      expect(d.trace, d.dire).toContain("stroke:var(--encre)");
+      expect(d.trace, d.dire).toMatch(/transform="translate\(/);
+      expect(d.trace, d.dire).not.toMatch(/#[0-9a-f]{3,6}/i);
+    }
+    // Ils sortent de l'outil, d'une graine fixe : on ne les retouche pas à la main.
+    expect(lire("src/components/parcours/dessins/whatsapp.ts")).toContain(
+      "scripts/dessins/whatsapp.mjs",
+    );
+    expect(existsSync(join(ROOT, "scripts/dessins/whatsapp.mjs"))).toBe(true);
   });
 
-  it("puis où le code se saisit : trois gestes dans WhatsApp, numérotés — sans capture", () => {
-    const html = renderToStaticMarkup(createElement(GestesDansWhatsApp));
-    expect(html.split("<li")).toHaveLength(4);
-    for (const mot of [
-      "Appareils connectés",
-      "Connecter un appareil",
-      "Par numéro, puis le code",
-    ]) {
-      expect(html, mot).toContain(mot);
+  it("avant les captures, il dit qu'il va les montrer — le dessin de la boîte, quatre étapes là aussi", () => {
+    expect(rangDeLEcranWhatsApp("tutoriel")).toBe(
+      rangDeLEcranWhatsApp("numero") - 1,
+    );
+    expect(MOTS.tutoriel.titre).toBe("Avant de nous lancer dans la connexion.");
+    expect(MOTS.tutoriel.texte).toContain("la page du code, puis WhatsApp");
+    expect(BOITE_TUTORIEL.dire).toContain("quatre étapes");
+    expect(Object.keys(CAPTURES_DE_WHATSAPP)).toHaveLength(4);
+    expect(lire("src/app/(shell)/parcours/[cle]/ecrans.tsx")).toMatch(
+      /WHATSAPP_CONNECTER, WHATSAPP_SAISIR, WHATSAPP_RANGER[\s\S]*?tutoriel: <DessinALaMain dessin=\{BOITE_TUTORIEL\} \/>/,
+    );
+    expect(lire("src/components/parcours/relier-whatsapp.tsx")).toMatch(
+      /case "tutoriel":[\s\S]*?dessin=\{dessins\.tutoriel\}/,
+    );
+  });
+
+  it("puis quatre captures, le geste désigné sur chacune : la page du code, WhatsApp, la saisie, le retour", () => {
+    expect(Object.keys(CAPTURES_DE_WHATSAPP)).toEqual(
+      ECRANS_DE_WHATSAPP.slice(
+        rangDeLEcranWhatsApp("numero"),
+        rangDeLEcranWhatsApp("relie"),
+      ),
+    );
+    for (const [ecran, c] of Object.entries(CAPTURES_DE_WHATSAPP)) {
+      expect(existsSync(join(ROOT, "public", c.image)), ecran).toBe(true);
+      expect(c.dit, ecran).toMatch(/^Capture de /);
+      expect(c.dit, ecran).toContain("désigné");
+      expect(c.titre.length, ecran).toBeLessThanOrEqual(46);
     }
-    expect(html).not.toMatch(/<img|Capture à venir/);
-    expect(MOTS.code.partir).toBe("Recevoir mon code");
+    const { numero, appareils, code, revenir } = CAPTURES_DE_WHATSAPP;
+    // Ce qui ne se devine pas : l'indicatif, le lien sous le QR code, le retour.
+    expect(numero.texte).toContain("+33, sans le premier 0");
+    expect(appareils.texte).toContain("« Connecter un appareil »");
+    expect(code.titre).toBe("Pas le QR code : le lien du bas.");
+    expect(code.texte).toContain(
+      "« Connecter plutôt avec un numéro de téléphone »",
+    );
+    // La page du code peut dire « échec » alors que c'est fait : on revient.
+    expect(revenir.titre).toBe("Puis revenez ici.");
+    expect(revenir.texte).toMatch(
+      /peut afficher une erreur alors que tout s’est bien passé/,
+    );
+    // Une capture s'affiche d'une seule façon, celle des pages de Google.
+    const ecrans = lire("src/components/parcours/whatsapp-ecrans.tsx");
+    expect(ecrans).toMatch(/dessin=\{<Capture capture=\{capture\}/);
+    expect(lire("src/components/parcours/boite-ecrans.tsx")).toMatch(
+      /<Capture\s+capture=\{CAPTURES_DE_GOOGLE\[ecran\]\}/,
+    );
+    expect(ecrans).not.toMatch(/next\/image/);
+    // La dernière part chercher le code : le seul bouton des captures.
+    const parcours = lire("src/components/parcours/relier-whatsapp.tsx");
+    expect(parcours).toMatch(
+      /case "numero":\s+case "appareils":\s+case "code":\s+return \(\s+<EcranDeCaptureWhatsApp/,
+    );
+    expect(parcours).toMatch(
+      /ecran="revenir"[\s\S]*?mot: MOTS\.partir,\s+enCours: enRoute,\s+onClick: recevoirLeCode,/,
+    );
+    expect(MOTS.partir).toBe("Recevoir mon code");
   });
 
   it("relié : ce que Relvo en fait, en trois phrases", () => {
@@ -116,6 +205,7 @@ describe("ce que ses écrans disent", () => {
     expect(html).toContain("WhatsApp n’est pas relié");
     expect(html).not.toContain("La boîte n’est pas reliée");
     expect(MOTS.echec.reessayer).toBe("Recevoir un autre code");
+    expect(MOTS.echec.revoir).toBe("Revoir les captures");
     const parcours = lire("src/components/parcours/relier-whatsapp.tsx");
     expect(parcours).toMatch(/mot: MOTS\.echec\.reessayer/);
     // WhatsApp relié entre-temps, ou revenu connecté : plus d'échec à dire.
@@ -154,7 +244,7 @@ describe("le détour par l'agrégateur", () => {
     expect(action).toMatch(
       /relierWhatsApp\("parcours-whatsapp", input\.activite\)/,
     );
-    expect(action).toMatch(/etape: rangDeLEcranWhatsApp\("code"\)/);
+    expect(action).toMatch(/etape: rangDeLEcranWhatsApp\(DEPART_DE_WHATSAPP\)/);
     expect(estUnRetour("parcours-whatsapp")).toBe(true);
     expect(estUnRetour("ailleurs")).toBe(false);
     expect(estUnRetour("toString")).toBe(false);
@@ -184,21 +274,22 @@ describe("le détour par l'agrégateur", () => {
     const r = (e: Partial<Parameters<typeof repriseDeWhatsApp>[0]>) =>
       repriseDeWhatsApp({ etape: 0, relie: false, connecte: false, ...e });
     expect(r({})).toBe(0);
-    expect(r({ etape: CODE })).toBe(CODE);
+    expect(r({ etape: DEPART })).toBe(DEPART);
     // Parti sans finir, ou revenu en échec : pas plus loin que le départ.
-    expect(r({ etape: RELIE })).toBe(CODE);
-    expect(r({ etape: 99 })).toBe(CODE);
+    expect(r({ etape: RELIE })).toBe(DEPART);
+    expect(r({ etape: 99 })).toBe(DEPART);
     expect(r({ etape: -2 })).toBe(0);
     expect(r({ etape: 1.5 })).toBe(0);
     // L'agrégateur ne ramène connecté qu'après un code accepté.
-    expect(r({ etape: CODE, connecte: true })).toBe(RELIE);
+    expect(r({ etape: DEPART, connecte: true })).toBe(RELIE);
     // Relié, et arrêté sur l'écran d'où l'on part : c'est fait, même si la
     // page de l'agrégateur n'a ramené nulle part ; relié avant, il se relit.
     expect(r({ etape: RELIE, relie: true })).toBe(RELIE);
-    expect(r({ etape: CODE, relie: true })).toBe(RELIE);
+    expect(r({ etape: DEPART, relie: true })).toBe(RELIE);
     expect(r({ etape: 0, relie: true })).toBe(0);
+    expect(r({ etape: DEPART - 1, relie: true })).toBe(DEPART - 1);
     const parcours = lire("src/components/parcours/relier-whatsapp.tsx");
-    // Déjà relié, le second écran ne repart pas chez l'agrégateur.
+    // Déjà relié, la dernière capture ne repart pas chez l'agrégateur.
     expect(parcours).toMatch(
       /onSuivant=\{relie \? \(\) => p\.suivant\(\) : undefined\}/,
     );
@@ -229,11 +320,9 @@ describe("le détour par l'agrégateur", () => {
     expect(parcours).toMatch(/if \(echec && !relie\) \{/);
     expect(parcours.match(/\{veille\}/g)).toHaveLength(2);
     // Et l'écran du départ dit de revenir, quoi que dise la page du code.
-    expect(MOTS.code.retour).toMatch(
-      /revenez ici, même si elle affiche une erreur/,
-    );
-    expect(lire("src/components/parcours/whatsapp-ecrans.tsx")).toMatch(
-      /\{MOTS\.code\.retour\}/,
+    expect(DEPART_DE_WHATSAPP).toBe("revenir");
+    expect(CAPTURES_DE_WHATSAPP.revenir.texte).toContain(
+      "c’est moi qui vous dis quand c’est relié",
     );
   });
 });

@@ -110,15 +110,15 @@ export const BOITE: Parcours = {
 };
 
 /**
- * « Relier WhatsApp » (M46.7) : trois écrans, deux étapes — le dernier dit
+ * « Relier WhatsApp » (M46.7) : sept écrans, six étapes — le dernier dit
  * que c'est relié. Un seul WhatsApp par compte : relié, il sort de la chaîne.
  */
 export const WHATSAPP: Parcours = {
   cle: "whatsapp",
   nom: "Relier WhatsApp",
   icone: "whatsapp",
-  ecrans: 3,
-  taille: "2 étapes",
+  ecrans: 7,
+  taille: "6 étapes",
 };
 
 /**
