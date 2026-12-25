@@ -3236,6 +3236,24 @@ interrompu ; avec les index, il n'en a plus besoin.
 **Mesuré en local seulement**, sur une messagerie fabriquée de trente mille messages : de
 cinquante-quatre secondes à moins d'une. La taille de celle du dirigeant n'a pas été regardée.
 
+### La page du code dit « échec » alors que WhatsApp est relié
+
+**`tranché`** en l'écrivant · Le 2026-12-25, vu par le dirigeant en reliant à nouveau son
+WhatsApp (« Le site Unipile dit que la connexion a échoué pourtant elle a bien fonctionné. Il
+faut quitter l'écran pour s'apercevoir que WhatsApp est connecté »). Le code accepté, la page
+de l'agrégateur affiche « Connection failed, Network Error » et ne ramène nulle part — sans
+doute parce que le téléphone la met en sommeil pendant qu'on saisit le code dans WhatsApp ; je
+ne l'ai pas vérifié. Cette page n'est pas à nous : on ne la corrige pas.
+
+Ce qui a été choisi : **le compte fait foi**. Le parcours, dès qu'on est parti chercher le
+code, se relit et passe de lui-même à « WhatsApp est relié » ; et l'écran du départ **dit de
+revenir, même si la page affiche une erreur**. Écarté pour l'instant : demander le code par
+l'API de l'agrégateur et l'afficher dans Relvo — il n'y aurait plus de page d'en face, mais le
+numéro passerait par Relvo, ce que le parcours promet de ne pas faire.
+
+**Ouvert** : le dire à l'agrégateur ; et, sur sa page, « Get a new code » après un code passé —
+ce qu'il fait d'un compte déjà relié n'a pas été regardé.
+
 ### WhatsApp quittera l'agrégateur pour un serveur à nous
 
 **`tranché`** par le dirigeant · Le 2026-12-25 (« Je pense qu'on va essayer de se passer

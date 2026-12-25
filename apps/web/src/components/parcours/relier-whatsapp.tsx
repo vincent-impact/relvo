@@ -29,6 +29,11 @@ import { partirPourWhatsAppAction } from "@/server/actions/parcours";
 // saisit dans WhatsApp ; le second écran part sur la page de l'agrégateur, où
 // le numéro se donne et le code se reçoit. On en revient sur « WhatsApp est
 // relié ».
+//
+// ⚠️ LE COMPTE FAIT FOI, PAS LA PAGE DE L'AGRÉGATEUR (`PITFALLS.md` #97) : elle
+// peut dire « Connection failed » alors que le code est passé, et ne ramener
+// nulle part. Dès qu'on est parti — ou revenu en échec —, l'écran se relit, et
+// passe de lui-même à « WhatsApp est relié » quand le compte le dit.
 
 export function RelierWhatsApp({
   parcours,
@@ -59,12 +64,20 @@ export function RelierWhatsApp({
     retour,
   });
   const [echec, setEchec] = useState(echecAuRetour);
+  const [parti, setParti] = useState(false);
   const [enRoute, partir] = useTransition();
 
-  const ecran = ECRANS_DE_WHATSAPP[p.ecran] ?? "presentation";
+  // Parti chez l'agrégateur, ou revenu en échec : on attend ce que dit le
+  // compte, et relié, c'est fait — quoi que la page d'en face ait affiché.
+  const attendu = parti || echec;
+  const ecran =
+    attendu && relie
+      ? "relie"
+      : (ECRANS_DE_WHATSAPP[p.ecran] ?? "presentation");
+  const veille = attendu && !relie ? <PollRefresh intervalMs={3_000} /> : null;
   const commun = {
     parcours,
-    courant: p.ecran,
+    courant: rangDeLEcranWhatsApp(ecran),
     onRetour: p.precedent,
     onQuitter: p.croix,
   };
@@ -77,11 +90,12 @@ export function RelierWhatsApp({
         toast.error(r.message);
         return;
       }
+      setParti(true);
       window.location.assign(r.data.url);
     });
   }
 
-  if (echec) {
+  if (echec && !relie) {
     return (
       <EcranDeParcours
         {...commun}
@@ -102,6 +116,7 @@ export function RelierWhatsApp({
           cadre={MOTS.echec.cadre}
           echec={{ message: MOTS.echec.message }}
         />
+        {veille}
       </EcranDeParcours>
     );
   }
@@ -143,7 +158,8 @@ export function RelierWhatsApp({
               : { mot: MOTS_DU_PARCOURS.plusTard, onClick: p.quitter }
           }
         >
-          <GestesDansWhatsApp />
+          <GestesDansWhatsApp aRelier={!relie} />
+          {veille}
         </EcranDeParcours>
       );
 

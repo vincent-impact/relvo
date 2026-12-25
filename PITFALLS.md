@@ -1175,3 +1175,22 @@ qui commence par elle** — conversations, messages, pièces, sujets, tâches, a
 (`ATTENTE_D_UN_RETRAIT`, `ECHEC_DU_RETRAIT`, `lib/construction.ts`). Une mesure sur une base
 de démonstration ne voit rien de tout cela : la cascade ne coûte qu'avec du volume.
 
+### #97 — La page d'un fournisseur dit « échec » alors que c'est fait : l'écran qui l'attendait ne le sait jamais
+
+**Symptôme** : le code d'appairage saisi dans WhatsApp, le téléphone montre l'appareil relié —
+et la page de l'agrégateur affiche « Connection failed, Network Error ». Elle ne ramène nulle
+part. Fermée, le parcours est resté sur l'écran d'où l'on est parti, bouton « Recevoir mon
+code » compris : il faut quitter le parcours pour voir que WhatsApp est relié.
+
+**Cause** : pour saisir le code, on quitte la page du fournisseur ; le téléphone la met en
+sommeil, et ce qu'elle attendait se perd — elle conclut à l'échec. Le compte, lui, est bien
+relié : le webhook l'a dit au serveur. Le parcours ne passait à « WhatsApp est relié » que sur
+l'adresse de retour (`?connected=1`), que cette page-là ne suit jamais.
+
+**Règle** : **le compte fait foi, pas la page d'en face**. Un écran d'où l'on part chez un
+fournisseur **se relit dès qu'on en est parti**, et conclut de ce que dit le compte — jamais de
+la seule adresse de retour (`relier-whatsapp.tsx` : `parti`, `attendu`, la veille ;
+`repriseDeWhatsApp` : relié et arrêté sur l'écran du départ, c'est le dernier écran). Un écran
+d'échec ne tient pas devant un compte relié. Et l'écran du départ **dit de revenir**, quoi que
+la page affiche (`MOTS_DE_WHATSAPP.code.retour`). Tenu par `parcours-whatsapp.test.ts`.
+

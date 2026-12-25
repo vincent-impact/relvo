@@ -33,6 +33,9 @@ export const MOTS_DE_WHATSAPP = {
       { ou: "La saisie du code", quoi: "Par numéro, puis le code" },
     ],
     partir: "Recevoir mon code",
+    /** La page du code ne sait pas toujours dire que c'est fait : on revient. */
+    retour:
+      "Le code saisi, fermez la page du code et revenez ici, même si elle affiche une erreur : c’est moi qui vous dis quand c’est relié.",
   },
   echec: {
     titre: "Ce n’est pas fait.",
@@ -79,8 +82,10 @@ export function lireLeBrouillonDeWhatsApp(brut: unknown): BrouillonDeWhatsApp {
  * OÙ L'ON REPREND. De retour de l'agrégateur, connecté : « WhatsApp est
  * relié » — même si la confirmation de l'agrégateur n'est pas encore arrivée,
  * il ne ramène là qu'après un code accepté. Revenu en échec, ou parti sans
- * finir : l'écran d'où l'on part. Déjà relié et joué jusqu'au bout : le
- * dernier écran ; sinon le parcours se relit depuis où on l'avait laissé.
+ * finir : l'écran d'où l'on part. RELIÉ, et arrêté sur l'écran d'où l'on
+ * part : le dernier écran — la page de l'agrégateur peut dire « échec » alors
+ * que le code est passé, et ne ramener nulle part ; c'est le compte qui fait
+ * foi (`PITFALLS.md` #97). Relié avant d'y arriver, le parcours se relit.
  */
 export function repriseDeWhatsApp(e: {
   etape: number;
@@ -90,7 +95,7 @@ export function repriseDeWhatsApp(e: {
 }): number {
   const fin = rangDeLEcranWhatsApp("relie");
   if (e.connecte) return fin;
-  if (e.relie && e.etape >= fin) return fin;
+  if (e.relie && e.etape >= rangDeLEcranWhatsApp("code")) return fin;
   const etape = Number.isInteger(e.etape) ? e.etape : 0;
   return Math.min(Math.max(etape, 0), rangDeLEcranWhatsApp("code"));
 }

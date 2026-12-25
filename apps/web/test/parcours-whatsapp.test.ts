@@ -192,8 +192,10 @@ describe("le détour par l'agrégateur", () => {
     expect(r({ etape: 1.5 })).toBe(0);
     // L'agrégateur ne ramène connecté qu'après un code accepté.
     expect(r({ etape: CODE, connecte: true })).toBe(RELIE);
-    // Déjà relié : joué jusqu'au bout, son dernier écran ; sinon il se relit.
+    // Relié, et arrêté sur l'écran d'où l'on part : c'est fait, même si la
+    // page de l'agrégateur n'a ramené nulle part ; relié avant, il se relit.
     expect(r({ etape: RELIE, relie: true })).toBe(RELIE);
+    expect(r({ etape: CODE, relie: true })).toBe(RELIE);
     expect(r({ etape: 0, relie: true })).toBe(0);
     const parcours = lire("src/components/parcours/relier-whatsapp.tsx");
     // Déjà relié, le second écran ne repart pas chez l'agrégateur.
@@ -209,5 +211,29 @@ describe("le détour par l'agrégateur", () => {
       /\{relie \? null : <PollRefresh intervalMs=\{5_000\} \/>\}/,
     );
     expect(parcours).toMatch(/onQuitter=\{p\.croixQuiTermine\}/);
+  });
+
+  it("le compte fait foi, pas la page de l'agrégateur : parti ou revenu en échec, l'écran se relit et passe à « WhatsApp est relié »", () => {
+    const parcours = lire("src/components/parcours/relier-whatsapp.tsx");
+    // Partir se retient : c'est ce qui met l'écran en veille.
+    expect(parcours).toMatch(
+      /setParti\(true\);\s+window\.location\.assign\(r\.data\.url\);/,
+    );
+    expect(parcours).toMatch(/const attendu = parti \|\| echec;/);
+    // Relié pendant qu'on attend : le dernier écran, sans retour d'en face.
+    expect(parcours).toMatch(/attendu && relie\s+\? "relie"/);
+    expect(parcours).toMatch(
+      /attendu && !relie \? <PollRefresh intervalMs=\{3_000\} \/> : null/,
+    );
+    // L'écran d'échec ne tient pas devant un compte relié.
+    expect(parcours).toMatch(/if \(echec && !relie\) \{/);
+    expect(parcours.match(/\{veille\}/g)).toHaveLength(2);
+    // Et l'écran du départ dit de revenir, quoi que dise la page du code.
+    expect(MOTS.code.retour).toMatch(
+      /revenez ici, même si elle affiche une erreur/,
+    );
+    expect(lire("src/components/parcours/whatsapp-ecrans.tsx")).toMatch(
+      /\{MOTS\.code\.retour\}/,
+    );
   });
 });

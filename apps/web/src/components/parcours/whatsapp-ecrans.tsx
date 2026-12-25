@@ -23,8 +23,26 @@ export function AvantDeRelier() {
   );
 }
 
-/** Où le code se saisit : trois gestes dans WhatsApp, numérotés. */
-export function GestesDansWhatsApp() {
+/**
+ * Où le code se saisit : trois gestes dans WhatsApp, numérotés — puis ce
+ * qu'on fait ensuite : revenir, quoi que dise la page du code.
+ */
+export function GestesDansWhatsApp({ aRelier }: { aRelier: boolean }) {
+  if (!aRelier) return <ListeDesGestes />;
+  return (
+    <div className="flex flex-col gap-3">
+      <ListeDesGestes />
+      <div className="flex items-start gap-2.5 rounded-(--rayon-ligne) bg-white/70 px-3.5 py-3">
+        <InfoTrait className="mt-0.5 size-5 flex-none text-relvo" />
+        <p className="min-w-0 text-[13.5px] leading-[19px] text-secondaire">
+          {MOTS.code.retour}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ListeDesGestes() {
   return (
     <ol className="flex flex-col gap-1.5">
       {MOTS.code.gestes.map((g, i) => (
