@@ -511,6 +511,14 @@ export function canalDeLEtapeDePassage(step: string | null): string | null {
 }
 
 /**
+ * Les étapes des questions qui visent CE canal : il s'en va, elles n'ont plus
+ * rien à attendre — et le dirigeant ne saurait ni y répondre ni les écarter.
+ */
+export function etapesQuiAttendentLeCanal(channelId: string): string[] {
+  return [etapeDeMigration(channelId), etapeDePassage(channelId)];
+}
+
+/**
  * Le canal qu'une question demande de RELIER À NOUVEAU — une boîte, ou
  * WhatsApp. Une telle question ne se répond ni ne s'écarte : seule la liaison
  * la ferme.

@@ -5,6 +5,7 @@ import {
   boiteAuRelais,
   createActivity,
   createChannel,
+  deleteChannel,
   dismissQuestion,
   estUneBoiteMigree,
   etapeDeMigration,
@@ -340,6 +341,22 @@ describe("une proposition faite à tort se retire", () => {
     });
     expect(await listPendingGmailMigrations(db)).toEqual([boite.id]);
     await retirerLaPropositionDeMigration(db, boite.id);
+    expect(await listPendingGmailMigrations(db)).toEqual([]);
+  });
+});
+
+describe("retirer la boîte", () => {
+  it("emporte la question qui attendait qu'elle soit reliée avec Google — plus rien ne la fermerait", async () => {
+    const { db } = await compte("migration-retrait-de-boite@test.fr");
+    const boite = await boiteDeLAgregateur(
+      db,
+      "retiree@exemple.fr",
+      "acc-retire",
+    );
+    await proposeGmailMigration(db, boite.id);
+    expect(await listOpenQuestions(db)).toHaveLength(1);
+    await deleteChannel(db, boite.id);
+    expect(await listOpenQuestions(db)).toEqual([]);
     expect(await listPendingGmailMigrations(db)).toEqual([]);
   });
 });

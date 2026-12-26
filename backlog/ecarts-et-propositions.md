@@ -3537,7 +3537,9 @@ propose pas si le serveur ne répond pas** : sa question ne se fermerait jamais.
 corrections en passant : noter ou lever un blocage **gardait seul** les données de connexion et
 aurait effacé d'où la messagerie vient ; et **la date qui borne le filet se déplaçait à chaque
 redémarrage d'une session**, lui cachant ce qui était arrivé entre-temps — elle ne bouge plus
-que si le statut change. ⚠️ **Rien de cela n'a été joué avec un téléphone** : les lectures chez
+que si le statut change. **Trouvé en montant la répétition** : retirer une messagerie laissait ouverte la question qui
+attendait qu'on la relie à nouveau — une boîte comme un WhatsApp —, que le dirigeant ne peut ni
+écarter ni fermer ; elle part maintenant avec la messagerie. ⚠️ **Rien de cela n'a été joué avec un téléphone** : les lectures chez
 l'agrégateur ne se répètent pas en local sans toucher au compte de production du dirigeant.
 
 Épique : M51 (M51.3 à M51.11, M51.13, M51.15, M51.18).

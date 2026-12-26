@@ -3,6 +3,7 @@ import {
   answerQuestion,
   blocageDe,
   createChannel,
+  deleteChannel,
   dismissQuestion,
   etapeDePassage,
   EVENT_TYPES,
@@ -204,6 +205,17 @@ describe("proposer le passage", () => {
       where: { channelId },
     });
     expect(config).toMatchObject({ provider: "unipile", status: "connected" });
+  });
+});
+
+describe("retirer la messagerie", () => {
+  it("emporte la question qui attendait qu'elle soit reliée à nouveau — plus rien ne la fermerait", async () => {
+    const { db, channelId } = await compteAvecWhatsApp();
+    await proposerLePassageWhatsApp(db, channelId);
+    expect(await listOpenQuestions(db)).toHaveLength(1);
+    await deleteChannel(db, channelId);
+    expect(await listOpenQuestions(db)).toEqual([]);
+    expect(await whatsappAPasser(db)).toBeNull();
   });
 });
 

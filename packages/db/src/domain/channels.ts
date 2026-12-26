@@ -5,6 +5,7 @@ import type { TenantDb, Tx } from "../tenant";
 import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
+import { etapesQuiAttendentLeCanal } from "./questions";
 
 /**
  * Le nom d'une boîte : « WhatsApp », ou son adresse, écrite EN ENTIER
@@ -328,6 +329,12 @@ export async function deleteChannel(db: TenantDb, id: string) {
       eventType: EVENT_TYPES.channelDeleted,
       title: `Messagerie « ${channel.name} » retirée`,
       actor: "user",
+    });
+    // La question qui attendait que ce canal soit relié à nouveau — une boîte
+    // à passer au relais, un WhatsApp à passer au serveur — part avec lui :
+    // elle ne s'écarte pas, et plus rien ne la fermerait.
+    await tx.relvoQuestion.deleteMany({
+      where: { originStep: { in: etapesQuiAttendentLeCanal(id) } },
     });
     // Une conversation qui TRAVERSE les boîtes (M30.1 : avec une personne,
     // toutes les boîtes du compte sont « vous ») ne part pas avec l'une
