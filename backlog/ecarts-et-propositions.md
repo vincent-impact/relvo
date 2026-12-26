@@ -3539,8 +3539,12 @@ aurait effacé d'où la messagerie vient ; et **la date qui borne le filet se d�
 redémarrage d'une session**, lui cachant ce qui était arrivé entre-temps — elle ne bouge plus
 que si le statut change. **Trouvé en montant la répétition** : retirer une messagerie laissait ouverte la question qui
 attendait qu'on la relie à nouveau — une boîte comme un WhatsApp —, que le dirigeant ne peut ni
-écarter ni fermer ; elle part maintenant avec la messagerie. ⚠️ **Rien de cela n'a été joué avec un téléphone** : les lectures chez
-l'agrégateur ne se répètent pas en local sans toucher au compte de production du dirigeant.
+écarter ni fermer ; elle part maintenant avec la messagerie. **Répété le même jour**, à la demande du dirigeant, avant de toucher à son compte : son
+téléphone relié à un serveur local, et **un faux agrégateur** à la place du vrai — son compte de
+production n'a pas été appelé. La bascule s'est faite seule, du webhook à l'écran ; le groupe et
+la personne de la répétition ont gardé leur conversation, et les messages envoyés ensuite y
+sont retombés, sans doublon ni conversation neuve. **Non vu** : les vraies réponses de
+l'agrégateur, et un message arrivé juste avant la bascule — le serveur n'en connaissait aucun.
 
 Épique : M51 (M51.3 à M51.11, M51.13, M51.15, M51.18).
 
