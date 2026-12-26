@@ -36,6 +36,8 @@ import {
   codesPermis,
   rangParCode,
   repriseParCode,
+  adresseDuPassage,
+  numeroLisible,
 } from "@/lib/parcours-whatsapp";
 import { estUnRetour, pageDeRetour } from "@/server/courrier/retour";
 
@@ -454,5 +456,44 @@ describe("par un code, dans Relvo (M51.11)", () => {
     expect(reconnexion).toMatch(
       /liaison\.mode !== "page"\) \{\s+return ok\(\{ url: parcoursDeReconnexion\(retour\) \}\);/,
     );
+  });
+});
+
+describe("le passage au serveur de l'organisation (M51.15)", () => {
+  it("l'adresse du parcours désigne le WhatsApp à relier à nouveau, et garde où revenir", () => {
+    expect(adresseDuPassage("canal-1")).toBe(
+      "/parcours/whatsapp?passage=canal-1",
+    );
+    const avecRetour = adresseDuPassage("canal-1", "/activites/a1");
+    expect(avecRetour).toContain("retour=");
+    expect(avecRetour.endsWith("&passage=canal-1")).toBe(true);
+  });
+
+  it("un numéro se lit comme on le dit, sans se couper en fin de ligne", () => {
+    expect(numeroLisible("33600000001")).toBe(
+      "+33\u00a06\u00a000\u00a000\u00a000\u00a001",
+    );
+    // Un numéro d'ailleurs : tel quel.
+    expect(numeroLisible("447700900123")).toBe("+447700900123");
+  });
+
+  it("le compte retient qu'un passage est en route, avec ses codes", () => {
+    expect(
+      lireLeBrouillonDeWhatsApp({
+        activite: null,
+        retour: "/relvo",
+        codes: ["2026-12-26T10:00:00.000Z"],
+        passage: "canal-1",
+      }),
+    ).toEqual({
+      activite: null,
+      retour: "/relvo",
+      codes: ["2026-12-26T10:00:00.000Z"],
+      passage: "canal-1",
+    });
+    expect(lireLeBrouillonDeWhatsApp({ passage: 12 })).toEqual({
+      activite: null,
+      retour: null,
+    });
   });
 });

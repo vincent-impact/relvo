@@ -28,6 +28,7 @@ const doubles = vi.hoisted(() => ({
   leverBlocageDeMessagerie: vi.fn(),
   leCanal: vi.fn(),
   retirer: vi.fn(),
+  terminerLePassage: vi.fn(),
 }));
 
 // `after` n'existe que dans une requête : ici, on retient ce qu'il aurait lancé.
@@ -37,6 +38,10 @@ vi.mock("next/server", async (original) => ({
 }));
 vi.mock("@/server/waha/filet", () => ({
   rattraperLaMessagerie: doubles.rattraperLaMessagerie,
+}));
+// Le passage d'un compte charge les pièces, l'agrégateur, le stockage : doublé.
+vi.mock("@/server/waha/passage", () => ({
+  terminerLePassage: doubles.terminerLePassage,
 }));
 
 vi.mock("@relvo/db", () => ({
@@ -468,6 +473,55 @@ describe("le webhook du serveur", () => {
     passage.payload.status = "STARTING";
     await appeler(passage);
     expect(doubles.setChannelConfigStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it("un compte qui passe (M51.15) : sa session reliée lance la bascule après la réponse, et rien ne se range pour lui ici", async () => {
+    const chezLAgregateur = {
+      ...relie,
+      provider: "unipile",
+      externalAccountId: "acc-unipile-1",
+      status: "connected",
+    };
+    doubles.trouverCanal.mockResolvedValue(chezLAgregateur);
+    // La session attend encore sa liaison : rien.
+    expect(
+      await (await appeler(evenement("14-etat-attend-la-liaison.json"))).json(),
+    ).toEqual({ ok: true, ignored: "unknown_session" });
+    // Un message : l'agrégateur lit toujours ce compte, le serveur ne range rien.
+    await appeler(evenement("01-message-direct.json"));
+    expect(doubles.apres).not.toHaveBeenCalled();
+
+    expect(
+      await (await appeler(evenement("15-etat-reliee.json"))).json(),
+    ).toEqual({ ok: true, passage: true });
+    expect(doubles.setChannelConfigStatus).not.toHaveBeenCalled();
+    expect(doubles.completeChannelConnection).not.toHaveBeenCalled();
+    expect(doubles.recevoirMessagerie).not.toHaveBeenCalled();
+    expect(doubles.apres).toHaveBeenCalledTimes(1);
+    doubles.terminerLePassage.mockResolvedValue({ issue: "passe" });
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    await doubles.apres.mock.calls[0][0]();
+    expect(doubles.terminerLePassage).toHaveBeenCalledExactlyOnceWith(CANAL);
+  });
+
+  it("une session qui redémarre sans changer de statut ne déplace pas la date de la liaison : le filet relit ce qui est arrivé entre-temps", async () => {
+    doubles.trouverCanal.mockResolvedValue({ ...relie, status: "connected" });
+    await appeler(evenement("15-etat-reliee.json"));
+    expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
+      base,
+      CANAL,
+      "connected",
+      undefined,
+    );
+    // Revenue d'une panne, la date bouge : rien d'avant ne se relit.
+    doubles.trouverCanal.mockResolvedValue({ ...relie, status: "error" });
+    await appeler(evenement("15-etat-reliee.json"));
+    expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
+      base,
+      CANAL,
+      "connected",
+      expect.any(Date),
+    );
   });
 
   it("WhatsApp a bloqué le numéro : le blocage se note, avec son échéance — ce n'est pas une messagerie à reconnecter (M51.10)", async () => {

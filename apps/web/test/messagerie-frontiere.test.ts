@@ -15,6 +15,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const doubles = vi.hoisted(() => ({
   getChatMessage: vi.fn(),
   sendWhatsAppMessage: vi.fn(),
+  listAccountChats: vi.fn(),
+  listAccountMessages: vi.fn(),
 }));
 
 // Le client réseau de l'agrégateur, doublé en entier : le vrai charge la base.
@@ -28,6 +30,8 @@ vi.mock("@/server/unipile/client", () => ({
   getAccount: vi.fn(),
   getChatIdentity: vi.fn(),
   getChatMessage: doubles.getChatMessage,
+  listAccountChats: doubles.listAccountChats,
+  listAccountMessages: doubles.listAccountMessages,
   listChatAttendees: vi.fn(),
   listChatMessages: vi.fn(),
   sendWhatsAppMessage: doubles.sendWhatsAppMessage,
@@ -283,5 +287,47 @@ describe("un canal désigne son fournisseur", () => {
     });
     expect(ecrire).toHaveBeenCalledTimes(1);
     expect(doubles.sendWhatsAppMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ce qu'un compte emporte en quittant l'agrégateur (M51.15)", () => {
+  it("pour chaque groupe et chaque message récent, l'identifiant de WhatsApp derrière le sien", async () => {
+    doubles.listAccountChats.mockResolvedValue([
+      { id: "fil-groupe", provider_id: "120363000000000001@g.us" },
+      // Une personne : son fil se tire de son numéro, pas d'ici.
+      { id: "fil-direct", provider_id: "33600000002@s.whatsapp.net" },
+      // Un fil que l'agrégateur ne sait plus nommer : il garde le sien.
+      { id: "fil-sans-nom", provider_id: null },
+    ]);
+    doubles.listAccountMessages.mockResolvedValue([
+      { id: "msg-1", provider_id: "3EB0AAAA" },
+      { id: "msg-sans-identifiant", provider_id: null },
+    ]);
+    const depuis = new Date("2026-12-26T10:00:00Z");
+    expect(
+      await messagerieUnipile.identifiantsDeWhatsApp!({
+        externalAccountId: "acc-1",
+        depuis,
+      }),
+    ).toEqual({
+      groupes: [{ ancien: "fil-groupe", neuf: "120363000000000001@g.us" }],
+      messages: [{ ancien: "msg-1", neuf: "3EB0AAAA" }],
+    });
+    expect(doubles.listAccountChats).toHaveBeenCalledWith("acc-1");
+    expect(doubles.listAccountMessages).toHaveBeenCalledWith({
+      accountId: "acc-1",
+      after: depuis,
+    });
+  });
+
+  it("si l'agrégateur ne répond pas, rien n'est rendu : un passage ne se fait pas sur une traduction incomplète", async () => {
+    doubles.listAccountChats.mockRejectedValue(new Error("502"));
+    doubles.listAccountMessages.mockResolvedValue([]);
+    await expect(
+      messagerieUnipile.identifiantsDeWhatsApp!({
+        externalAccountId: "acc-1",
+        depuis: new Date(),
+      }),
+    ).rejects.toThrow("502");
   });
 });

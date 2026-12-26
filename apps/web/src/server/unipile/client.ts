@@ -436,6 +436,65 @@ export async function listChatMessages(input: {
   return { items, cursor };
 }
 
+/** Un identifiant de l'agrégateur, et celui de WhatsApp qu'il rend à côté. */
+export type IdentifiantsWhatsApp = { id: string; provider_id: string | null };
+
+/** Au-delà, on s'arrête : un compte n'a pas autant de fils ni de messages récents. */
+const PAGES_MAX_DE_LISTE = 40;
+
+/**
+ * TOUS les fils d'un compte de messagerie, avec l'identifiant WhatsApp de
+ * chacun (`provider_id` : `…@g.us` pour un groupe) — pour un compte qui passe
+ * au serveur de l'organisation (M51.15). Lève si l'agrégateur ne répond pas :
+ * un passage ne se fait pas sur une liste incomplète.
+ */
+export async function listAccountChats(
+  accountId: string,
+): Promise<IdentifiantsWhatsApp[]> {
+  const ctx = getClient();
+  if (!ctx) throw new Error("[unipile] non configuré — lecture impossible.");
+  const fils: IdentifiantsWhatsApp[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < PAGES_MAX_DE_LISTE; page += 1) {
+    const res = (await ctx.client.messaging.getAllChats({
+      account_id: accountId,
+      limit: 250,
+      ...(cursor ? { cursor } : {}),
+    })) as { items?: IdentifiantsWhatsApp[]; cursor?: string | null };
+    fils.push(...(res.items ?? []));
+    cursor = res.cursor ?? null;
+    if (!cursor) return fils;
+  }
+  throw new Error("[unipile] la liste des fils ne finit pas.");
+}
+
+/**
+ * Les messages d'un compte depuis une date, tous fils confondus, avec
+ * l'identifiant WhatsApp de chacun — pour un compte qui passe (M51.15). Lève
+ * si l'agrégateur ne répond pas.
+ */
+export async function listAccountMessages(input: {
+  accountId: string;
+  after: Date;
+}): Promise<IdentifiantsWhatsApp[]> {
+  const ctx = getClient();
+  if (!ctx) throw new Error("[unipile] non configuré — lecture impossible.");
+  const messages: IdentifiantsWhatsApp[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < PAGES_MAX_DE_LISTE; page += 1) {
+    const res = (await ctx.client.messaging.getAllMessages({
+      account_id: input.accountId,
+      after: input.after.toISOString(),
+      limit: 250,
+      ...(cursor ? { cursor } : {}),
+    })) as { items?: IdentifiantsWhatsApp[]; cursor?: string | null };
+    messages.push(...(res.items ?? []));
+    cursor = res.cursor ?? null;
+    if (!cursor) return messages;
+  }
+  throw new Error("[unipile] la liste des messages ne finit pas.");
+}
+
 /**
  * Les participants d'un fil : pour chacun l'identifiant interne de WhatsApp,
  * son numéro et son nom. C'est ce qui traduit le `sender_id` d'un message relu

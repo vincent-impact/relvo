@@ -228,9 +228,17 @@ describe("ce qui y mène", () => {
       /adresseDuRelais\(\s+question\.migreBoite,\s+`\$\{window\.location\.pathname\}\$\{window\.location\.search\}`,\s+\)/,
     );
     expect(questions).not.toMatch(/migrerBoite/);
-    // Elle se remet à plus tard, elle ne s'écarte pas : elle attend la boîte.
+    // Elle se remet à plus tard, elle ne s'écarte pas : elle attend la boîte
+    // — comme un WhatsApp à relier à nouveau (M51.15), la même règle.
     expect(questions).toMatch(
-      /\.\.\.\(question\.migreBoite\s+\? \[\]\s+: \[\s+\{\s+key: ECARTER,/,
+      /const aRelier = Boolean\(question\?\.migreBoite \|\| question\?\.passeWhatsApp\);/,
+    );
+    expect(questions).toMatch(
+      /\.\.\.\(aRelier\s+\? \[\]\s+: \[\s+\{\s+key: ECARTER,/,
+    );
+    // WhatsApp ouvre son parcours de la même façon.
+    expect(questions).toMatch(
+      /adresseDuPassage\(\s+question\.passeWhatsApp,\s+`\$\{window\.location\.pathname\}\$\{window\.location\.search\}`,\s+\)/,
     );
     expect(lire("src/server/actions/relvo.ts")).not.toMatch(/migrerBoite/);
     expect(lire("src/server/actions/channels.ts")).not.toMatch(/migrerBoite/);

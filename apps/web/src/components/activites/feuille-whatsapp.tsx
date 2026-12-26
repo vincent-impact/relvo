@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import {
   type BoiteMontree,
@@ -16,8 +17,10 @@ import { ChatTrait } from "@/components/shared/picto";
 import {
   etatDeWhatsApp,
   FEUILLE_DE_WHATSAPP,
+  relierWhatsAppANouveauDepuis,
   RETRAIT_DE_WHATSAPP,
 } from "@/lib/construction";
+import { MOTS_DU_PASSAGE } from "@/lib/parcours-whatsapp";
 import { brancherWhatsAppAction } from "@/server/actions/activites";
 
 // WHATSAPP (M45.6, planche `A-WhatsApp`) — un seul par compte, donc montré sur
@@ -99,6 +102,28 @@ export function FeuilleWhatsApp({
                 <ChatTrait className="size-5" />
                 {enCours ? "Ouverture…" : FEUILLE_DE_WHATSAPP.reconnecter}
               </Button>
+            ) : whatsapp.aPasserAuRelais && etat.ton === "ok" ? (
+              // Relvo a proposé de le relier à nouveau (M51.15) : le même
+              // bloc que pour une boîte à relier avec Google.
+              <>
+                <div className="rounded-(--rayon-bloc) border-[1.5px] border-relvo-filet bg-relvo-voile px-3.5 py-3">
+                  <p className="text-[15px] leading-[21px] font-extrabold text-encre-feuille">
+                    {MOTS_DU_PASSAGE.aRelier}
+                  </p>
+                  <p className="mt-0.5 text-[13px] leading-[18px] text-encre-feuille">
+                    {MOTS_DU_PASSAGE.feuille.phrase}
+                  </p>
+                </div>
+                {/* Un lien vers un parcours ne se précharge pas : l'ouvrir le note. */}
+                <Link
+                  href={relierWhatsAppANouveauDepuis(activityId, whatsapp.id)}
+                  prefetch={false}
+                  className={buttonVariants()}
+                >
+                  <ChatTrait className="size-5" />
+                  {MOTS_DU_PASSAGE.feuille.geste}
+                </Link>
+              </>
             ) : null}
             <div className="flex flex-col gap-2">
               <p className="text-[12px] leading-4 font-bold text-secondaire">

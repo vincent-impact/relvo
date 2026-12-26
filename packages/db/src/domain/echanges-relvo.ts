@@ -1,5 +1,6 @@
 import {
   canalDeLEtapeDeMigration,
+  canalDeLEtapeDePassage,
   ETAPE_RELEVE_IGNOREES,
   ETAPES,
 } from "./questions";
@@ -18,6 +19,10 @@ import type { TenantDb } from "../tenant";
 // Le disque ouvre toujours un échange vide ; ce que Relvo attend se lit en
 // tête, une ligne par échange ; le badge compte les échanges qui attendent
 // une réponse ; la notification et l'accueil mènent à l'échange concerné.
+
+/** L'échange du passage de WhatsApp (M51.15) : `whatsapp:<canal>`. */
+export const CLE_ECHANGE_WHATSAPP = "whatsapp:";
+const TITRE_DU_PASSAGE = "Votre WhatsApp";
 
 export type NatureEchangeRelvo =
   | "releve"
@@ -94,6 +99,8 @@ export function cleDeLaQuestion(q: {
       return CLE_ECHANGE_IGNOREES;
     const canal = canalDeLEtapeDeMigration(step);
     if (canal) return `boite:${canal}`;
+    const whatsapp = canalDeLEtapeDePassage(step);
+    if (whatsapp) return `${CLE_ECHANGE_WHATSAPP}${whatsapp}`;
     if (step.startsWith(`${ETAPES.finDeLecture}/`)) {
       return `lecture:${step.slice(ETAPES.finDeLecture.length + 1)}`;
     }
@@ -111,6 +118,7 @@ export function natureDeLaCle(cle: string): NatureEchangeRelvo {
   if (cle === "prise-en-main") return "prise-en-main";
   if (cle === "dossiers") return "dossiers";
   if (cle.startsWith("boite:")) return "migration";
+  if (cle.startsWith(CLE_ECHANGE_WHATSAPP)) return "migration";
   if (cle.startsWith("lecture:")) return "lecture";
   if (cle.startsWith("sujet:")) return "sujet";
   return "question";
@@ -247,6 +255,16 @@ export function regrouperEchangesRelvo(input: {
         break;
       }
       case "migration": {
+        // WhatsApp à passer au serveur de l'organisation (M51.15).
+        if (cle.startsWith(CLE_ECHANGE_WHATSAPP)) {
+          groupes.set(cle, {
+            ...base,
+            channelId: cle.slice(CLE_ECHANGE_WHATSAPP.length),
+            titre: TITRE_DU_PASSAGE,
+            sousTitre: "À relier à nouveau",
+          });
+          break;
+        }
         const canal = cle.slice("boite:".length);
         const adresse = input.boites?.[canal];
         groupes.set(cle, {
@@ -404,6 +422,7 @@ function titreDuTermine(
     case "lecture":
       return "Lecture de votre boîte";
     case "migration": {
+      if (cle.startsWith(CLE_ECHANGE_WHATSAPP)) return TITRE_DU_PASSAGE;
       const adresse = boites?.[cle.slice("boite:".length)];
       return adresse ? `Votre boîte ${adresse}` : "Votre boîte e-mail";
     }

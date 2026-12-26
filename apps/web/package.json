@@ -28,6 +28,7 @@
     "activites:a-passer": "node --env-file=.env.local --import tsx scripts/activites/a-passer.ts",
     "dossiers:icones": "node --env-file=.env.local --import tsx scripts/dossiers/icones.ts",
     "boites:migrer": "node --env-file=.env.local --import tsx scripts/gmail/migrer.ts",
+    "whatsapp:passer": "node --env-file=.env.local --import tsx scripts/whatsapp/passer.ts",
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

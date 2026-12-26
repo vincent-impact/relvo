@@ -614,7 +614,8 @@ describe("relier par un code (M51.11)", () => {
       ["PASSKEY_REQUIRED", "cle-d-acces"],
       ["PASSKEY_CONFIRMATION_REQUIRED", "cle-d-acces"],
       ["FAILED", "echec"],
-      ["WORKING", null],
+      // Reliée, vue du serveur : le passage d'un compte s'en sert (M51.15).
+      ["WORKING", "reliee"],
       ["STOPPED", null],
     ];
     for (const [etat, attendu] of etats) {

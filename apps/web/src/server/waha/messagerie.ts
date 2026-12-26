@@ -99,6 +99,8 @@ export const messagerieWaha: FournisseurMessagerie = {
     try {
       const etat = (await lireSession(channelId))?.status ?? null;
       if (etat === "SCAN_QR_CODE" || etat === "STARTING") return "attente";
+      // Reliée, vue du serveur — son webhook est peut-être encore en chemin.
+      if (etat === "WORKING") return "reliee";
       if (etat?.startsWith("PASSKEY")) return "cle-d-acces";
       if (etat === "FAILED") return "echec";
       return null;

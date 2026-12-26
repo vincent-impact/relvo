@@ -10,6 +10,7 @@ import {
   passageAttendu,
   type TenantDb,
   messagerieBloquee,
+  whatsappAuPassage,
 } from "@relvo/db";
 import { jourParis } from "@relvo/db/temps";
 import { headers } from "next/headers";
@@ -67,8 +68,10 @@ import {
 import {
   codesPermis,
   lireLeBrouillonDeWhatsApp,
+  numeroLisible,
   repriseDeWhatsApp,
   repriseParCode,
+  WHATSAPP_A_PASSER,
 } from "@/lib/parcours-whatsapp";
 import { fournisseurDeMessagerie } from "@/server/messagerie/fournisseur";
 import {
@@ -76,6 +79,7 @@ import {
   whatsappDuCompte,
 } from "@/server/messagerie/relier";
 import { veillerSurLesLectures } from "@/server/boites";
+import { wahaConfigure } from "@/server/waha/client";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { faitsDe } from "@/server/parcours";
 import { boiteDuParcours } from "@/server/parcours-boite";
@@ -363,6 +367,48 @@ const whatsapp: EcransDeParcours = async ({
     // Le même dessin que la boîte : des écrans montrés avant d'y aller, là aussi.
     tutoriel: <DessinALaMain dessin={BOITE_TUTORIEL} />,
   };
+
+  // LE PASSAGE AU SERVEUR DE L'ORGANISATION (M51.15, `?passage=<canal>`) : un
+  // WhatsApp que l'agrégateur lit encore, que Relvo a proposé de relier à
+  // nouveau. Le parcours par code, pour le numéro que le canal porte déjà.
+  // Sans serveur réglé, rien ne s'ouvre ici : le parcours ordinaire suit.
+  const vise = dit(query[WHATSAPP_A_PASSER]);
+  const auPassage =
+    vise && wahaConfigure() ? await whatsappAuPassage(db, vise) : null;
+  if (auPassage) {
+    const passe = auPassage.etat === "relie";
+    const serveur = await fournisseurDeMessagerie("waha");
+    const liaison = passe
+      ? null
+      : ((await serveur.etatDeLaLiaison?.(auPassage.id)) ?? null);
+    // Revenu sur un passage en route : on reprend où il en était ; sinon,
+    // du début — ce que le compte garde vient du parcours ordinaire.
+    const enRoute = garde.passage === auPassage.id;
+    return (
+      <RelierWhatsAppParCode
+        key={`passage:${auPassage.id}:${auPassage.etat}`}
+        parcours={parcours}
+        depart={repriseParCode({
+          etape: enRoute ? depart : 0,
+          relie: passe,
+        })}
+        brouillon={garde}
+        retour={dit(query.retour) ? retour : retourSur(garde.retour)}
+        activite={null}
+        relie={passe}
+        liaison={liaison}
+        bloque={false}
+        codesPermis={codesPermis(garde.codes, new Date()).permis}
+        dessins={dessins}
+        suivant={null}
+        passage={{
+          canal: auPassage.id,
+          numero: numeroLisible(auPassage.numero),
+          enBascule: liaison === "reliee",
+        }}
+      />
+    );
+  }
 
   // PAR UN CODE, DANS RELVO (M51.11) : le fournisseur qui sert ce WhatsApp —
   // ou qui servira un WhatsApp neuf — n'a pas de page à lui.

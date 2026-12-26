@@ -9,6 +9,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { CarteDEchec } from "@/components/parcours/boite-ecrans";
+import { PointsDeParcours } from "@/components/parcours/points";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import {
   CeQueRelvoFaitDeWhatsApp,
@@ -18,6 +19,7 @@ import {
   MotDeRelvo,
 } from "@/components/parcours/whatsapp-ecrans";
 import { Champ } from "@/components/shared/champ";
+import { CheckTrait } from "@/components/shared/picto";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { useParcours } from "@/hooks/use-parcours";
 import {
@@ -31,11 +33,15 @@ import {
   ECRANS_PAR_CODE,
   type EtatDeLaLiaison,
   MOTS_DE_WHATSAPP as MOTS,
+  MOTS_DU_PASSAGE as PASSAGE,
   MOTS_PAR_CODE as CODE,
   rangParCode,
   VIE_D_UN_CODE_MS,
 } from "@/lib/parcours-whatsapp";
-import { demanderLeCodeWhatsAppAction } from "@/server/actions/parcours";
+import {
+  demanderLeCodeDuPassageAction,
+  demanderLeCodeWhatsAppAction,
+} from "@/server/actions/parcours";
 
 // « RELIER WHATSAPP » PAR UN CODE, DANS RELVO (M51.11, planches `B-WhatsApp-1`
 // à `3`) — quand WhatsApp est servi par le serveur de l'organisation. Plus de
@@ -51,6 +57,11 @@ import { demanderLeCodeWhatsAppAction } from "@/server/actions/parcours";
 //
 // ⚠️ LE COMPTE FAIT FOI (`PITFALLS.md` #97) : tant qu'un code attend, l'écran
 // se relit, et conclut de ce que dit le compte.
+//
+// LE PASSAGE D'UN COMPTE (M51.15, `passage`) joue ces mêmes écrans pour un
+// WhatsApp que l'agrégateur lit encore : le numéro ne se saisit pas — Relvo
+// le connaît —, et le dernier écran dit ce qui n'a pas bougé. Entre le code
+// accepté et la bascule, il dit qu'il range.
 
 type CodeRecu = { valeur: string; a: number; dernier: boolean; numero: string };
 
@@ -98,6 +109,7 @@ export function RelierWhatsAppParCode({
   codesPermis,
   dessins,
   suivant,
+  passage = null,
 }: {
   parcours: Parcours;
   depart: number;
@@ -115,6 +127,12 @@ export function RelierWhatsAppParCode({
   codesPermis: boolean;
   dessins: { etapes: readonly React.ReactNode[]; tutoriel: React.ReactNode };
   suivant: Parcours | null;
+  /**
+   * Un WhatsApp que l'agrégateur lit encore, à relier à nouveau (M51.15) :
+   * son canal, son numéro tel qu'on le lit, et si sa session est déjà reliée
+   * — le code a servi, la bascule est en route.
+   */
+  passage?: { canal: string; numero: string; enBascule: boolean } | null;
 }) {
   const p = useParcours<BrouillonDeWhatsApp>({
     parcours,
@@ -157,9 +175,10 @@ export function RelierWhatsAppParCode({
   }, [code]);
 
   // Relié : le code a servi, il s'oublie.
+  const servi = relie || passage?.enBascule === true;
   useEffect(() => {
-    if (relie) retenir(null);
-  }, [relie]);
+    if (servi) retenir(null);
+  }, [servi]);
 
   const expire =
     code != null &&
@@ -183,11 +202,9 @@ export function RelierWhatsAppParCode({
   function recevoirLeCode() {
     setRefus(null);
     demander(async () => {
-      const r = await demanderLeCodeWhatsAppAction({
-        numero,
-        activite,
-        retour,
-      });
+      const r = passage
+        ? await demanderLeCodeDuPassageAction({ canal: passage.canal, retour })
+        : await demanderLeCodeWhatsAppAction({ numero, activite, retour });
       if (!r.ok) {
         // Un numéro illisible se dit sous le champ ; le reste, en bandeau.
         if (r.code === "VALIDATION") setRefus(r.message);
@@ -241,6 +258,24 @@ export function RelierWhatsAppParCode({
     );
   }
 
+  // Le passage : le code est passé, la bascule est en route. L'écran se
+  // relit jusqu'à la voir faite ; on peut le fermer, elle se finit sans lui.
+  if (passage?.enBascule && !relie) {
+    return (
+      <EcranDeParcours
+        {...commun}
+        cle="bascule"
+        courant={rangParCode("saisie")}
+        onRetour={undefined}
+        titre={PASSAGE.bascule.titre}
+        texte={PASSAGE.bascule.texte}
+        second={plusTard}
+      >
+        <PollRefresh intervalMs={3_000} />
+      </EcranDeParcours>
+    );
+  }
+
   // Ce compte demande une clé d'accès : rien ne se fait depuis un téléphone.
   if (liaison === "cle-d-acces" && !relie) {
     return (
@@ -264,8 +299,8 @@ export function RelierWhatsAppParCode({
       return (
         <EcranDeParcours
           {...commun}
-          titre={MOTS.presentation.titre}
-          texte={MOTS.presentation.texte}
+          titre={(passage ? PASSAGE : MOTS).presentation.titre}
+          texte={(passage ? PASSAGE : MOTS).presentation.texte}
           onSuivant={() => p.suivant()}
         >
           <LesEtapesDeWhatsApp vignettes={dessins.etapes} />
@@ -308,6 +343,25 @@ export function RelierWhatsAppParCode({
               cadre={CODE.attendre.cadre}
               echec={{ message: CODE.attendre.message }}
             />
+          </EcranDeParcours>
+        );
+      }
+      // Le passage : le numéro est celui du canal, il ne se saisit pas.
+      if (passage) {
+        return (
+          <EcranDeParcours
+            {...commun}
+            formulaire
+            titre={PASSAGE.numero.titre}
+            texte={`${PASSAGE.numero.texte} ${passage.numero}.`}
+            action={{
+              mot: CODE.numero.recevoir,
+              enCours: enRoute,
+              onClick: recevoirLeCode,
+            }}
+            second={plusTard}
+          >
+            <MotDeRelvo>{PASSAGE.numero.promesse}</MotDeRelvo>
           </EcranDeParcours>
         );
       }
@@ -408,6 +462,29 @@ export function RelierWhatsAppParCode({
     }
 
     default:
+      // Le passage : ce qui n'a pas bougé, et rien à enchaîner.
+      if (passage) {
+        return (
+          <EcranDeParcours
+            {...commun}
+            onRetour={undefined}
+            onQuitter={p.croixQuiTermine}
+            titre={PASSAGE.relie.titre}
+            action={{
+              mot: PASSAGE.relie.revenir,
+              enCours: p.enCours,
+              onClick: () => p.terminer(),
+            }}
+          >
+            <PointsDeParcours
+              points={PASSAGE.relie.faits.map((phrase) => ({
+                Picto: CheckTrait,
+                phrase,
+              }))}
+            />
+          </EcranDeParcours>
+        );
+      }
       return (
         <EcranDeParcours
           {...commun}

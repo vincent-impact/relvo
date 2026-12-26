@@ -22,6 +22,7 @@ import {
   rattraperLesMessageries,
   relancerLesMessageriesDebloquees,
 } from "@/server/waha/filet";
+import { finirLesPassages } from "@/server/waha/passage";
 import { veilleDesCrons } from "@/server/waha/veille";
 import { passerLeNettoyage } from "@/server/nettoyage";
 import { notificationDuMatin } from "@/server/push/brief";
@@ -188,6 +189,12 @@ export async function GET(request: Request) {
   const serveur = await veilleDesCrons();
   if (serveur.regle) {
     console.info("[cron] matin — serveur WhatsApp", serveur);
+  }
+  // Un passage que rien n'a fini se reprend (M51.15) : les pièces portées
+  // viennent d'être complétées, plus haut.
+  const passages = await finirLesPassages();
+  if (passages.enRoute > 0) {
+    console.info("[cron] passages de WhatsApp au serveur", passages);
   }
   const debloquees = await relancerLesMessageriesDebloquees();
   if (debloquees.bloquees > 0) {

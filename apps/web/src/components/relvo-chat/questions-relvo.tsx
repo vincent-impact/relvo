@@ -7,6 +7,7 @@ import type { OpenQuestion, QuestionOutcome } from "@relvo/db";
 import { QuestionAChoix } from "@/components/relvo-chat/question-de-relvo";
 import { BlocDAction, Phrase, TourDeRelvo } from "@/components/relvo-chat/tour";
 import { adresseDuRelais } from "@/lib/parcours-relais";
+import { adresseDuPassage } from "@/lib/parcours-whatsapp";
 import {
   ecarterQuestionAction,
   repondreQuestionAction,
@@ -156,6 +157,19 @@ export function useQuestionsRelvo(
       );
       return;
     }
+    // WhatsApp à passer au serveur de l'organisation (M51.15) : la clé ouvre
+    // le parcours « Relier WhatsApp » sur CE canal, de la même façon — et
+    // c'est la bascule qui fermera la question.
+    if (question.passeWhatsApp && key === "whatsapp") {
+      setBusyKey(key);
+      window.location.assign(
+        adresseDuPassage(
+          question.passeWhatsApp,
+          `${window.location.pathname}${window.location.search}`,
+        ),
+      );
+      return;
+    }
     repondre(key, option?.label ?? key);
   }
 
@@ -167,8 +181,9 @@ export function useQuestionsRelvo(
     return true;
   }
 
-  /** La question en cours accepte une réponse écrite — pas une boîte. */
-  const accepteTexteLibre = question != null && !question.migreBoite;
+  /** La question en cours accepte une réponse écrite — pas une messagerie à relier. */
+  const accepteTexteLibre =
+    question != null && !question.migreBoite && !question.passeWhatsApp;
 
   return {
     question,
@@ -197,6 +212,8 @@ export function QuestionsRelvoVue({
   derniere?: boolean;
 }) {
   const { question, reponduEn, libre, busyKey, error } = q;
+  /** Une messagerie à relier à nouveau — une boîte, ou WhatsApp : seule la liaison répond. */
+  const aRelier = Boolean(question?.migreBoite || question?.passeWhatsApp);
   if (!question && !reponduEn) return null;
 
   return (
@@ -221,8 +238,7 @@ export function QuestionsRelvoVue({
             // Une boîte ne s'écrit pas : pas de réponse libre à cette étape.
             // Et quand une réponse proposée s'écrit déjà (« Un autre
             // métier », « Il en manque »), le lien ferait doublon.
-            ...(question.migreBoite ||
-            question.proposedAnswers.some((p) => p.libre)
+            ...(aRelier || question.proposedAnswers.some((p) => p.libre)
               ? []
               : [
                   {
@@ -236,7 +252,7 @@ export function QuestionsRelvoVue({
             { key: PLUS_TARD, label: "Plus tard", secondary: true },
             // Une boîte à relier à nouveau ne s'écarte pas (M45.10) : sa
             // question attend que la boîte soit reliée.
-            ...(question.migreBoite
+            ...(aRelier
               ? []
               : [
                   {

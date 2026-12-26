@@ -20,6 +20,7 @@ import {
 import { numeroLisible } from "./conversation-fiche";
 import { listActivityInstructions } from "./knowledge";
 import { listPendingGmailMigrations } from "./migration-gmail";
+import { whatsappAPasser } from "./passage-whatsapp";
 
 // L'ESPACE DE CONSTRUCTION (M45) — ce que lit la page Activités : chaque
 // activité avec ce qui la RELIE (ses boîtes e-mail, WhatsApp) et ce qui la
@@ -161,8 +162,9 @@ export type BoiteAConstruire = {
   /** Relvo lit encore son courrier récent. */
   enLecture: boolean;
   /**
-   * Relvo a proposé de la relier à nouveau avec Google, et elle passe encore
-   * par l'agrégateur (M45.10) : sa ligne le dit, sa feuille en porte le geste.
+   * Relvo a proposé de la relier à nouveau — une boîte avec Google (M45.10),
+   * WhatsApp par un code (M51.15) —, et elle passe encore par l'agrégateur :
+   * sa ligne le dit, sa feuille en porte le geste.
    */
   aPasserAuRelais: boolean;
 };
@@ -206,7 +208,7 @@ export const sertLActivite = (
 async function messageriesLues(
   db: TenantDb | Tx,
 ): Promise<(Omit<BoiteAConstruire, "activites"> & { sert: string[] })[]> {
-  const [canaux, derniers, aPasser] = await Promise.all([
+  const [canaux, derniers, aPasser, whatsapp] = await Promise.all([
     db.channel.findMany({
       orderBy: { createdAt: "asc" },
       select: {
@@ -235,6 +237,7 @@ async function messageriesLues(
       _max: { receivedAt: true },
     }),
     listPendingGmailMigrations(db),
+    whatsappAPasser(db),
   ]);
   return canaux
     .filter((c) => !isNeverConnected(c))
@@ -257,7 +260,7 @@ async function messageriesLues(
         enLecture:
           lecture === CatchupStatus.pending ||
           lecture === CatchupStatus.running,
-        aPasserAuRelais: aPasser.includes(c.id),
+        aPasserAuRelais: aPasser.includes(c.id) || c.id === whatsapp,
       };
     });
 }

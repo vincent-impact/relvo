@@ -11,6 +11,7 @@ import {
 } from "@/lib/parcours-activite";
 import { adresseDUneAutreBoite } from "@/lib/parcours-boite";
 import { adresseDuRelais } from "@/lib/parcours-relais";
+import { adresseDuPassage } from "@/lib/parcours-whatsapp";
 import { AUCUN_FILTRE, adresseDesSujets } from "@/lib/sujets";
 
 // L'ESPACE DE CONSTRUCTION (M45, planches `A-*`) — ses règles, pures : où
@@ -339,6 +340,11 @@ export type DireDUneBoite = {
   aReconnecter: boolean;
   avecGoogle: boolean;
   /**
+   * WhatsApp à relier à nouveau (M51.15) : la phrase suit « À relier à
+   * nouveau », en violet — une invitation, comme pour une boîte.
+   */
+  aNouveau?: true;
+  /**
    * La phrase suit « Bloqué par WhatsApp », en ambre, ou « Service
    * interrompu », en gris (M51.10) — ni l'un ni l'autre n'appelle un geste.
    */
@@ -422,6 +428,16 @@ export function direDeWhatsApp(
     return { sert, ...direDeLEmpechement(boite.empechement, now) };
   }
   if (aReconnecter(boite)) return { sert, ...direDeLaPanne(boite, now) };
+  // Relvo a proposé de le relier à nouveau : la ligne le dit, en violet, à la
+  // place de ce qu'il sert — c'est ce qu'il y a à faire.
+  if (boite.aPasserAuRelais) {
+    const quand = quandLeDernierMessage(boite.dernierMessage, now);
+    return {
+      sert,
+      ...ordinaire(quand ? `dernier message ${quand}` : ""),
+      aNouveau: true,
+    };
+  }
   const autres = lesAutres(boite, activityId);
   if (!sert) {
     return autres.length > 0
@@ -491,6 +507,17 @@ export function relierAvecGoogleDepuis(
   channelId: string,
 ): string {
   return adresseDuRelais(channelId, ficheDeLActivite(activityId));
+}
+
+/**
+ * « Relier à nouveau », dans la feuille de WhatsApp (M51.15) : le parcours du
+ * passage, pour CE WhatsApp — il ramène à la fiche.
+ */
+export function relierWhatsAppANouveauDepuis(
+  activityId: string,
+  channelId: string,
+): string {
+  return adresseDuPassage(channelId, ficheDeLActivite(activityId));
 }
 
 /** « Relier WhatsApp », sur la fiche d'une activité : son parcours (M46.7), qui y ramène. */

@@ -85,6 +85,7 @@ export * from "./releve";
 export * from "./bilan";
 export * from "./releve-ignorees";
 export * from "./migration-gmail";
+export * from "./passage-whatsapp";
 export * from "./notifications";
 export * from "./admin";
 export * from "./dictee";

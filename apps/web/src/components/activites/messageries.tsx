@@ -40,6 +40,7 @@ import {
   SANS_MESSAGERIE,
 } from "@/lib/construction";
 import { MOTS_DU_RELAIS } from "@/lib/parcours-relais";
+import { MOTS_DU_PASSAGE } from "@/lib/parcours-whatsapp";
 import { cn } from "@/lib/utils";
 
 // LES MESSAGERIES D'UNE ACTIVITÉ (M45.3, planche `A-Fiche-Messageries`) — ce
@@ -77,7 +78,9 @@ export const LIGNE =
  * tait, de « À relier avec Google » quand Relvo l'a proposé.
  */
 export function DireDeLigne({ d }: { d: DireDUneBoite }) {
-  if (!d.aReconnecter && !d.avecGoogle && !d.empeche) return d.dire;
+  if (!d.aReconnecter && !d.avecGoogle && !d.aNouveau && !d.empeche) {
+    return d.dire;
+  }
   // Bloqué par WhatsApp : en ambre, comme ce qui se tait. Service
   // interrompu : en gris — ce n'est pas au dirigeant d'y faire quelque chose
   // (M51.10).
@@ -88,7 +91,9 @@ export function DireDeLigne({ d }: { d: DireDUneBoite }) {
         ? MOT_INTERROMPU
         : d.aReconnecter
           ? MOT_A_RECONNECTER
-          : MOTS_DU_RELAIS.aRelier;
+          : d.aNouveau
+            ? MOTS_DU_PASSAGE.aRelier
+            : MOTS_DU_RELAIS.aRelier;
   return (
     <>
       <span

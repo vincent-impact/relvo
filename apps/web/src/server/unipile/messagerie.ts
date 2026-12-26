@@ -5,6 +5,7 @@ import type {
   MessageDeMessagerie,
 } from "@/server/messagerie/types";
 import {
+  type IdentifiantsWhatsApp,
   createReconnectHostedAuthLink,
   createWhatsAppHostedAuthLink,
   deleteUnipileAccount,
@@ -13,6 +14,8 @@ import {
   getAccount,
   getChatIdentity,
   getChatMessage,
+  listAccountChats,
+  listAccountMessages,
   listChatAttendees,
   listChatMessages,
   sendWhatsAppMessage,
@@ -129,6 +132,23 @@ export const messagerieUnipile: FournisseurMessagerie = {
 
   // Un tiers : sa disponibilité se lit de l'état de chaque compte.
   joignable: async () => true,
+
+  // Ce qu'un compte emporte en le quittant (M51.15) : pour chaque groupe et
+  // chaque message récent, l'identifiant de WhatsApp derrière le sien.
+  async identifiantsDeWhatsApp({ externalAccountId, depuis }) {
+    const [fils, messages] = await Promise.all([
+      listAccountChats(externalAccountId),
+      listAccountMessages({ accountId: externalAccountId, after: depuis }),
+    ]);
+    const renommer = (liste: IdentifiantsWhatsApp[]) =>
+      liste.flatMap((x) =>
+        x.id && x.provider_id ? [{ ancien: x.id, neuf: x.provider_id }] : [],
+      );
+    return {
+      groupes: renommer(fils).filter((g) => g.neuf.endsWith("@g.us")),
+      messages: renommer(messages),
+    };
+  },
 
   ecrire({ chatId, text }) {
     return sendWhatsAppMessage({ chatId, text });

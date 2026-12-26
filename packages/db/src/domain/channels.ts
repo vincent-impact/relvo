@@ -511,23 +511,35 @@ export function messagerieBloquee(
   return blocage.jusqua && blocage.jusqua <= now ? null : blocage;
 }
 
+/** Les données de connexion, en objet — vide pour tout ce qui n'en est pas un. */
+function donneesDeConnexion(brut: unknown): Record<string, unknown> {
+  return brut && typeof brut === "object" && !Array.isArray(brut)
+    ? { ...(brut as Record<string, unknown>) }
+    : {};
+}
+
 /**
  * NOTE qu'un numéro est bloqué par WhatsApp : plus rien ne se lit (`error`),
- * et la configuration garde jusqu'à quand. Remplace les données de connexion
- * du canal — une messagerie n'en garde pas d'autres.
+ * et la configuration garde jusqu'à quand — À CÔTÉ de ce qu'elle gardait déjà
+ * (d'où la messagerie vient, M51.15).
  */
 export async function noterBlocageDeMessagerie(
   db: TenantDb,
   channelId: string,
   blocage: BlocageDeMessagerie,
 ) {
+  const config = await db.channelConfig.findFirst({
+    where: { channelId },
+    select: { connectionData: true },
+  });
   const { count } = await db.channelConfig.updateMany({
     where: { channelId },
     data: {
       status: ChannelConfigStatus.error,
       connectionData: {
+        ...donneesDeConnexion(config?.connectionData),
         blocage: { jusqua: blocage.jusqua?.toISOString() ?? null },
-      },
+      } as Prisma.InputJsonValue,
     },
   });
   ensureAffected(count, "Configuration de messagerie");
@@ -544,9 +556,18 @@ export async function leverBlocageDeMessagerie(
     select: { connectionData: true },
   });
   if (!blocageDe(config?.connectionData)) return { leve: false };
+  // Seul le blocage s'en va : le reste des données de connexion est gardé.
+  const { blocage: _blocage, ...reste } = donneesDeConnexion(
+    config?.connectionData,
+  );
   await db.channelConfig.updateMany({
     where: { channelId },
-    data: { connectionData: Prisma.DbNull },
+    data: {
+      connectionData:
+        Object.keys(reste).length > 0
+          ? (reste as Prisma.InputJsonValue)
+          : Prisma.DbNull,
+    },
   });
   return { leve: true };
 }

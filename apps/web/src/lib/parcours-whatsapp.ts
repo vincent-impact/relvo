@@ -1,3 +1,5 @@
+import { WHATSAPP, adresseDuParcours } from "@/lib/parcours";
+
 // « RELIER WHATSAPP » (M46.7) — ce que le parcours décide sans écran, tenu par
 // `test/parcours-whatsapp.test.ts`.
 //
@@ -123,6 +125,8 @@ export type BrouillonDeWhatsApp = {
    * ⚠️ Jamais le code lui-même : il s'affiche une fois et ne s'écrit nulle part.
    */
   codes?: readonly string[];
+  /** Le WhatsApp qu'on relie à nouveau (M51.15), quand c'est un passage. */
+  passage?: string | null;
 };
 
 export const BROUILLON_DE_WHATSAPP_VIDE: BrouillonDeWhatsApp = {
@@ -143,6 +147,7 @@ export function lireLeBrouillonDeWhatsApp(brut: unknown): BrouillonDeWhatsApp {
     activite: texte(b.activite),
     retour: texte(b.retour),
     ...(codes.length > 0 ? { codes } : {}),
+    ...(texte(b.passage) ? { passage: texte(b.passage) } : {}),
   };
 }
 
@@ -251,7 +256,7 @@ export function codesApres(
 }
 
 /** Ce que la session dit pendant qu'on relie, vu de l'écran. */
-export type EtatDeLaLiaison = "attente" | "cle-d-acces" | "echec";
+export type EtatDeLaLiaison = "attente" | "reliee" | "cle-d-acces" | "echec";
 
 /** Les deux captures de WhatsApp qui restent, dans l'ordre où on les fait. */
 export const CAPTURES_PAR_CODE = {
@@ -317,5 +322,67 @@ export const MOTS_PAR_CODE = {
     cadre: "WhatsApp n’est pas relié",
     message:
       "Le code n’a pas été saisi à temps, ou WhatsApp l’a refusé. Vous pouvez en demander un autre.",
+  },
+} as const;
+
+// ── LE PASSAGE AU SERVEUR DE L'ORGANISATION (M51.15) ────────────────────────
+// Un WhatsApp relié avant que Relvo ne le lise lui-même passe encore par un
+// intermédiaire, et sa liaison ne se transfère pas : il faut relier le
+// téléphone à nouveau. Le geste n'existe que pour un WhatsApp que Relvo a
+// PROPOSÉ de relier (`domain/passage-whatsapp.ts`). C'est le parcours par
+// code, sans le numéro à saisir — Relvo le connaît, et le code ne vaut que
+// pour lui —, et il finit sur ce qui n'a pas bougé.
+
+/** Ce que l'adresse du parcours dit de plus : le WhatsApp à relier à nouveau. */
+export const WHATSAPP_A_PASSER = "passage";
+
+/** L'adresse du parcours pour CE WhatsApp, et la page où ramène sa croix. */
+export function adresseDuPassage(channelId: string, retour?: string): string {
+  const base = adresseDuParcours(WHATSAPP.cle, retour);
+  return `${base}${base.includes("?") ? "&" : "?"}${WHATSAPP_A_PASSER}=${encodeURIComponent(channelId)}`;
+}
+
+/**
+ * Un numéro en chiffres seuls, tel qu'on le lit : « +33 6 12 34 56 78 » pour
+ * un numéro français, « +<chiffres> » sinon. Les espaces sont insécables : un
+ * numéro ne se coupe pas en fin de ligne.
+ */
+export function numeroLisible(chiffres: string): string {
+  const fr = /^33(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(chiffres);
+  return fr ? `+33\u00a0${fr.slice(1).join("\u00a0")}` : `+${chiffres}`;
+}
+
+export const MOTS_DU_PASSAGE = {
+  /** Sur la ligne de WhatsApp, en tête de son bloc dans sa feuille. */
+  aRelier: "À relier à nouveau",
+  feuille: {
+    phrase:
+      "Je le lis encore par un intermédiaire. Reliez votre téléphone à nouveau : je le lirai moi-même, et rien ne se perd.",
+    geste: "Relier à nouveau",
+  },
+  presentation: {
+    titre: "Relions WhatsApp à nouveau.",
+    texte:
+      "Je le lirai moi-même, sans intermédiaire. Vos conversations restent.",
+  },
+  numero: {
+    titre: "Je demande un code à WhatsApp.",
+    /** Suivi du numéro : c'est pour lui que le code est demandé. */
+    texte: "Pour le",
+    promesse:
+      "Le code s’affiche ici une seule fois : je ne le garde pas. Pendant un instant, WhatsApp montrera deux appareils connectés ; je retire l’ancien moi-même.",
+  },
+  bascule: {
+    titre: "C’est presque fait.",
+    texte:
+      "WhatsApp est relié. Je range vos conversations à leur place : cela prend un instant, vous pouvez fermer cet écran.",
+  },
+  relie: {
+    titre: "WhatsApp est relié à nouveau.",
+    faits: [
+      "Je le lis moi-même, dès maintenant.",
+      "Vos conversations, vos sujets et vos tâches n’ont pas bougé.",
+    ],
+    revenir: "Revenir",
   },
 } as const;

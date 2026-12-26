@@ -114,6 +114,9 @@ export type MessageChezLeFournisseur = {
  * (l'agrégateur), ou demander un CODE à saisir dans WhatsApp, pour la session
  * que le fournisseur vient de préparer (le serveur de l'organisation).
  */
+/** Un identifiant du fournisseur, et celui de WhatsApp qui le remplace. */
+export type Renommage = { ancien: string; neuf: string };
+
 export type Liaison =
   | { mode: "page"; url: string }
   | { mode: "code"; session: string };
@@ -153,7 +156,18 @@ export interface FournisseurMessagerie {
    */
   etatDeLaLiaison?(
     channelId: string,
-  ): Promise<"attente" | "cle-d-acces" | "echec" | null>;
+  ): Promise<"attente" | "reliee" | "cle-d-acces" | "echec" | null>;
+  /**
+   * Les identifiants de WHATSAPP derrière ceux que ce fournisseur donne
+   * (M51.15) — pour un compte qui le QUITTE : ses groupes, et ses messages
+   * depuis une date. Seul un fournisseur qui a ses propres identifiants en
+   * parle. Lève s'il ne répond pas : un passage ne se fait pas sur une
+   * traduction incomplète.
+   */
+  identifiantsDeWhatsApp?(args: {
+    externalAccountId: string;
+    depuis: Date;
+  }): Promise<{ groupes: Renommage[]; messages: Renommage[] }>;
   /** L'état du compte chez le fournisseur ; `null` quand il ne le dit pas (#53). */
   etatDuCompte(externalAccountId: string): Promise<ChannelConfigStatus | null>;
   /**

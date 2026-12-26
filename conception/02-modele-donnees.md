@@ -308,8 +308,12 @@ avec une implémentation par fournisseur. L'identifiant du compte chez le fourni
 **unique**, tous comptes confondus : c'est lui qui résout le compte d'un webhook — l'identifiant
 opaque de l'agrégateur, l'adresse de la boîte pour Gmail, et pour le serveur WhatsApp la
 **session**, qui porte le nom du canal et ne devient son compte qu'à la liaison. Les données de
-connexion d'une messagerie ne gardent qu'une chose : le **blocage** de son numéro par WhatsApp,
-avec son échéance quand elle est connue. Une messagerie bloquée ne lit plus rien, mais **n'est
+connexion d'une messagerie gardent deux choses, l'une à côté de l'autre : **d'où elle vient**,
+quand elle est passée de l'agrégateur à ce serveur — le compte qu'elle y avait, et s'il y a été
+retiré —, et le **blocage** de son numéro par WhatsApp, avec son échéance quand elle est connue.
+**Au passage, le canal garde son identité** — ses conversations, ses sujets, son nom — et ses
+fils prennent les identifiants de WhatsApp : celui d'un groupe, celui d'une personne d'après
+son numéro ; rien ne se relit. Une messagerie bloquée ne lit plus rien, mais **n'est
 pas à reconnecter** — la relier à nouveau ne lève pas le blocage — ; il se lève dès qu'elle
 redevient reliée, ou qu'un message arrive. Le statut d'une messagerie que ce serveur sert suit
 ce qu'il dit de sa session : il prévient, et une veille corrige ce qu'un avis perdu a laissé

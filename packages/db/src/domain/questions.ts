@@ -211,9 +211,11 @@ async function appliquerDestination(
   data: z.infer<typeof answerQuestionSchema>,
   origine?: Origine,
 ): Promise<QuestionOutcome> {
-  if (canalDeLEtapeDeMigration(q.originStep)) {
-    // La migration d'une boîte (M24.9) se fait par le consentement Google, et
-    // c'est la bascule qui ferme la question (`migrateChannelToGmail`).
+  if (canalARelier(q.originStep)) {
+    // La migration d'une boîte (M24.9) se fait par le consentement Google, le
+    // passage de WhatsApp (M51.15) par un code saisi dans WhatsApp : c'est la
+    // bascule qui ferme la question (`migrateChannelToGmail`,
+    // `passerWhatsAppAuServeur`).
     return { kind: "noted" };
   }
   if (q.originStep?.startsWith(`${ETAPE_RELEVE_IGNOREES}/`)) {
@@ -344,10 +346,10 @@ export async function dismissQuestion(
     "Question",
   );
   if (q.status !== QuestionStatus.open) return q;
-  if (canalDeLEtapeDeMigration(q.originStep)) {
+  if (canalARelier(q.originStep)) {
     throw new DomainError(
       "INVALID_STATE",
-      "Cette question attend que la boîte soit reliée : elle ne s'écarte pas.",
+      "Cette question attend que la messagerie soit reliée : elle ne s'écarte pas.",
     );
   }
   const maj = await db.relvoQuestion.update({
@@ -374,6 +376,8 @@ export type OpenQuestion = {
   originStep: string | null;
   /** La boîte à passer au relais Gmail (M24.9) : la réponse ouvre le parcours sur ce canal. */
   migreBoite: string | null;
+  /** Le WhatsApp à passer au serveur de l'organisation (M51.15) : la réponse ouvre le parcours sur ce canal. */
+  passeWhatsApp: string | null;
   /** La fiche concernée, pour la nommer dans l'échange. */
   about: { kind: "subject" | "contact" | "folder"; label: string } | null;
   askedAt: string;
@@ -401,8 +405,7 @@ export async function listOpenQuestions(
   });
   // La migration d'une boîte (M24.9) passe devant tout : elle a été poussée
   // au dirigeant, c'est pour elle qu'il ouvre l'échange.
-  const rang = (step: string | null) =>
-    canalDeLEtapeDeMigration(step) ? -1 : 0;
+  const rang = (step: string | null) => (canalARelier(step) ? -1 : 0);
   rows.sort(
     (a, b) =>
       rang(a.originStep) - rang(b.originStep) ||
@@ -414,9 +417,12 @@ export async function listOpenQuestions(
     text: r.text,
     proposedAnswers: canalDeLEtapeDeMigration(r.originStep)
       ? REPONSES_DE_MIGRATION
-      : readProposedAnswers(r.proposedAnswers),
+      : canalDeLEtapeDePassage(r.originStep)
+        ? REPONSES_DE_PASSAGE
+        : readProposedAnswers(r.proposedAnswers),
     originStep: r.originStep,
     migreBoite: canalDeLEtapeDeMigration(r.originStep),
+    passeWhatsApp: canalDeLEtapeDePassage(r.originStep),
     about: r.subject
       ? { kind: "subject", label: r.subject.title }
       : r.contact
@@ -474,6 +480,43 @@ export function etapeDeMigration(channelId: string): string {
 export function canalDeLEtapeDeMigration(step: string | null): string | null {
   const prefixe = `${ETAPE_MIGRATION_GMAIL}/`;
   return step?.startsWith(prefixe) ? step.slice(prefixe.length) : null;
+}
+
+/**
+ * LE PASSAGE de WhatsApp de l'agrégateur au serveur de l'organisation (M51.15,
+ * `passage-whatsapp.ts`) : une question par canal, dont l'étape porte
+ * l'identifiant du canal ; sa clé ouvre le parcours « Relier WhatsApp » sur CE
+ * canal, et c'est la bascule qui la ferme.
+ */
+export const ETAPE_PASSAGE_WHATSAPP = "passage-whatsapp";
+export const CLE_PASSER_WHATSAPP = "whatsapp";
+
+/** Ce que la question de passage propose — lu ici, comme pour une boîte. */
+export const REPONSES_DE_PASSAGE: ProposedAnswer[] = [
+  {
+    key: CLE_PASSER_WHATSAPP,
+    label: "Relier WhatsApp à nouveau",
+    hint: "Je vous montre d’abord ce qui va se passer",
+  },
+];
+
+export function etapeDePassage(channelId: string): string {
+  return `${ETAPE_PASSAGE_WHATSAPP}/${channelId}`;
+}
+
+/** Le canal que vise une étape de passage ; null pour toute autre étape. */
+export function canalDeLEtapeDePassage(step: string | null): string | null {
+  const prefixe = `${ETAPE_PASSAGE_WHATSAPP}/`;
+  return step?.startsWith(prefixe) ? step.slice(prefixe.length) : null;
+}
+
+/**
+ * Le canal qu'une question demande de RELIER À NOUVEAU — une boîte, ou
+ * WhatsApp. Une telle question ne se répond ni ne s'écarte : seule la liaison
+ * la ferme.
+ */
+export function canalARelier(step: string | null): string | null {
+  return canalDeLEtapeDeMigration(step) ?? canalDeLEtapeDePassage(step);
 }
 
 /**

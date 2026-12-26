@@ -40,6 +40,7 @@ import {
   demanderLeCodeWhatsApp,
   relierWhatsApp,
 } from "@/server/messagerie/relier";
+import { demanderLeCodeDuPassage } from "@/server/waha/passage";
 import {
   type ActiviteACreer,
   BROUILLON_VIDE,
@@ -277,6 +278,52 @@ export async function demanderLeCodeWhatsAppAction(input: {
     ok: true,
     data: {
       code: r.data.code,
+      dernier: !codesPermis(codes, maintenant).permis,
+    },
+  };
+}
+
+/**
+ * LE PASSAGE DE WHATSAPP DEMANDE SON CODE (M51.15) — pour le numéro que le
+ * canal porte déjà : rien ne se saisit. Les mêmes deux codes de suite que le
+ * parcours ordinaire, comptés sur le même compte ; le code n'est jamais gardé.
+ */
+export async function demanderLeCodeDuPassageAction(input: {
+  canal: string;
+  retour: string | null;
+}): Promise<ActionResult<{ code: string; dernier: boolean }>> {
+  const maintenant = new Date();
+  const avant = await domainAction(async (db) =>
+    lireLeBrouillonDeWhatsApp(
+      (await etatDuParcours(db, WHATSAPP.cle))?.brouillon,
+    ),
+  );
+  if (!avant.ok) return avant;
+  if (!codesPermis(avant.data.codes, maintenant).permis) {
+    return err("INVALID_STATE", MOTS_PAR_CODE.attendre.message);
+  }
+  // La demande se compte AVANT de partir, comme pour un WhatsApp neuf.
+  const codes = codesApres(avant.data.codes, maintenant);
+  const brouillon: BrouillonDeWhatsApp = {
+    activite: null,
+    retour: input.retour ? retourSur(input.retour) : null,
+    codes,
+    passage: input.canal,
+  };
+  const r = await domainAction(async (db) => {
+    await avancerLeParcours(db, {
+      cle: WHATSAPP.cle,
+      etape: rangParCode("numero"),
+      brouillon,
+    });
+    return demanderLeCodeDuPassage(db, input.canal);
+  });
+  if (!r.ok) return r;
+  if (!r.data.ok) return r.data;
+  return {
+    ok: true,
+    data: {
+      code: r.data.data.code,
       dernier: !codesPermis(codes, maintenant).permis,
     },
   };

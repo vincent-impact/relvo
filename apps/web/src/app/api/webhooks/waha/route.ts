@@ -32,6 +32,7 @@ import {
   type WahaWebhook,
   estUnWebhookWaha,
 } from "@/server/waha/types";
+import { terminerLePassage } from "@/server/waha/passage";
 import {
   alerteDeVersion,
   prevenirLesAdministrateurs,
@@ -74,6 +75,8 @@ type Canal = {
   channelId: string;
   provider: string;
   externalAccountId: string | null;
+  /** Le statut gardé : la date de la liaison ne bouge que s'il change. */
+  status: string;
 };
 
 export async function POST(request: Request) {
@@ -112,9 +115,25 @@ export async function POST(request: Request) {
           channelId: true,
           provider: true,
           externalAccountId: true,
+          status: true,
         },
       })
     : null;
+  // UN COMPTE QUI PASSE (M51.15) : sa session vient d'être reliée, mais son
+  // canal est encore celui de l'agrégateur. Rien ne se range pour lui ici —
+  // l'agrégateur lit toujours — ; la bascule se fait après la réponse, et
+  // n'a d'effet que si le passage a été proposé.
+  if (
+    canal?.provider === "unipile" &&
+    payload.event === "session.status" &&
+    (payload.payload as WahaSessionStatusPayload | null)?.status === "WORKING"
+  ) {
+    after(async () => {
+      const fin = await terminerLePassage(canal.channelId);
+      console.info("[waha] passage", canal.channelId, fin.issue);
+    });
+    return ok({ ok: true, passage: true });
+  }
   if (!canal || canal.provider !== "waha") {
     return ok({ ok: true, ignored: "unknown_session" });
   }
@@ -205,7 +224,15 @@ async function etatDeLaSession(canal: Canal, evt: WahaWebhook) {
   }
   // Tout autre état durable dit autre chose : un blocage noté ne tient plus.
   await leverBlocageDeMessagerie(db, canal.channelId);
-  await setChannelConfigStatus(db, canal.channelId, statut, new Date());
+  // La date ne bouge que si le statut CHANGE : elle borne ce que la réception
+  // relit, et une session qui redémarre sans avoir rien perdu ne doit pas
+  // cacher au filet ce qui est arrivé pendant qu'elle redémarrait.
+  await setChannelConfigStatus(
+    db,
+    canal.channelId,
+    statut,
+    canal.status === statut ? undefined : new Date(),
+  );
   expireTenantData();
   // La session revient : ce qui est arrivé pendant qu'elle — ou l'application
   // — ne répondait pas se relit, après la réponse (le filet, M51.18).

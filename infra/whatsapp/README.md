@@ -130,6 +130,20 @@ curl -s -o /dev/null -w '%{http_code}\n' https://whatsapp.relvo.net/dashboard   
 Puis, dans le backoffice de Relvo, la carte **« Serveur WhatsApp »** dit « Répond » et sa
 version.
 
+## Y amener un compte
+
+Le serveur en service, un WhatsApp que l'agrégateur lit encore y passe par un geste de son
+dirigeant, que Relvo lui **propose** :
+
+```bash
+pnpm --filter web whatsapp:passer <e-mail du compte>
+```
+
+Il reçoit une question de Relvo, relie son téléphone à nouveau par un code, et son canal
+bascule : ses conversations restent, rien ne se relit, l'ancien compte est retiré chez
+l'agrégateur. Tant qu'il n'a pas fait le geste, rien ne change pour lui. `--retirer` défait une
+proposition faite à tort. Le script refuse si le serveur ne répond pas.
+
 ## Ce que Relvo surveille de lui-même
 
 - **Le backoffice** (`/admin`, « Serveur WhatsApp ») : répond-il, sa version, et combien de

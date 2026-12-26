@@ -3521,7 +3521,26 @@ service qui appelle `/ping` de l'extérieur. ⚠️ **Constaté en écrivant** :
 par l'agrégateur, donc l'essai de deux semaines (M51.14) demande le passage d'un compte
 (M51.15) — à construire **avant** de commander.
 
-Épique : M51 (M51.3 à M51.11, M51.13, M51.18).
+**M51.15, le même jour** — le passage d'un compte, construit avant de commander la machine :
+le WhatsApp du dirigeant est relié par l'agrégateur, et c'est le passage qui l'amènera au
+serveur. Sur le modèle du passage d'une boîte à Google, comme l'étude le prévoyait. **Ce qui a
+été choisi en l'écrivant, au-delà d'elle** : l'étude disait de ne toucher à aucun message ;
+**ceux des trente dernières minutes prennent l'identifiant de WhatsApp**, et la réception du
+serveur reprend dix minutes avant la bascule — les deux fournisseurs voient les mêmes messages,
+et sans cela un message arrivé pendant qu'elle se fait se perdait (reçu d'un côté trop tôt, de
+l'autre trop tard) ou entrait deux fois ; **le numéro ne se saisit pas** — c'est celui du
+canal, et un code ne vaut que pour lui ; **le passage attend** tant que des pièces portées par
+un sujet restent à compléter : passé, le compte ne saurait plus les lire ; **rien ne bascule
+si l'agrégateur se tait**, et les crons reprennent, sans redemander de code ; **l'ancien compte
+qui ne se retire pas se retente** — la messagerie garde s'il l'a été ; **un WhatsApp ne se
+propose pas si le serveur ne répond pas** : sa question ne se fermerait jamais. Deux
+corrections en passant : noter ou lever un blocage **gardait seul** les données de connexion et
+aurait effacé d'où la messagerie vient ; et **la date qui borne le filet se déplaçait à chaque
+redémarrage d'une session**, lui cachant ce qui était arrivé entre-temps — elle ne bouge plus
+que si le statut change. ⚠️ **Rien de cela n'a été joué avec un téléphone** : les lectures chez
+l'agrégateur ne se répètent pas en local sans toucher au compte de production du dirigeant.
+
+Épique : M51 (M51.3 à M51.11, M51.13, M51.15, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 
