@@ -122,8 +122,9 @@ export const messagerieUnipile: FournisseurMessagerie = {
     return (await getAccount(externalAccountId))?.status ?? null;
   },
 
-  retirer(externalAccountId) {
-    return deleteUnipileAccount(externalAccountId);
+  // Un canal jamais relié n'a pas de compte chez l'agrégateur : rien à retirer.
+  async retirer({ externalAccountId }) {
+    return externalAccountId ? deleteUnipileAccount(externalAccountId) : true;
   },
 
   ecrire({ chatId, text }) {

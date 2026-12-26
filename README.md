@@ -69,6 +69,8 @@ pnpm test           # tests d'intégration (base relvo_test, créée au besoin)
 | `RELVO_IA_CACHE_RETENTION` | Rétention du cache de prompt : `24h` (défaut) ou `in_memory`. Le journal de l'inférence se lit avec `pnpm --filter web ia:journal` |
 | `UNIPILE_DSN` · `UNIPILE_API_KEY` | Instance et clé Unipile (ingestion e-mail + WhatsApp) |
 | `UNIPILE_WEBHOOK_SECRET` | Secret du header `Unipile-Auth`, vérifié sur `/api/webhooks/unipile`. `openssl rand -base64 32` |
+| `WAHA_URL` · `WAHA_API_KEY` | Le serveur WhatsApp de l'organisation (M51) : son adresse, et sa clé d'API **en clair** — le serveur n'en garde que le hachage. Sans elles, rien ne l'appelle : WhatsApp reste chez l'agrégateur. En local : `infra/whatsapp/compose.local.yml` |
+| `WHATSAPP_FOURNISSEUR` | Par quel fournisseur une messagerie **neuve** se relie : `unipile` (défaut) ou `waha`. À ne poser qu'en développement tant que le serveur n'est pas en service |
 | `R2_ACCOUNT_ID` | Cloudflare R2 — identifiant de compte |
 | `R2_ACCESS_KEY_ID` · `R2_SECRET_ACCESS_KEY` | Token de **compte** R2, permission « Object Read & Write » **scopée au bucket** |
 | `R2_BUCKET` | Nom du bucket |

@@ -17,7 +17,7 @@ import {
 import { sendAccountActivatedEmail } from "@/lib/email";
 import { requireAdmin } from "@/server/admin";
 import { MESSAGES_REFUS, refusSuppression } from "@/server/admin-regles";
-import { fournisseurDe } from "@/server/courrier";
+import { compteChezLeFournisseur } from "@/server/comptes";
 import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
 import { TAG_BUCKET } from "@/server/stockage-mesure";
 
@@ -116,10 +116,12 @@ export async function adminDeleteAccountAction(
   const deconnectes: string[] = [];
   const echecs: string[] = [];
   for (const canal of compte.channels) {
-    if (!canal.externalAccountId) continue;
-    const fournisseur = await fournisseurDe(canal.provider);
-    const fait = await fournisseur.supprimerCompte(canal.externalAccountId);
-    (fait ? deconnectes : echecs).push(canal.externalAccountId);
+    // Un canal de l'agrégateur ou du relais jamais relié n'a rien chez eux ;
+    // celui du serveur WhatsApp y a sa session dès qu'il est préparé (M51.5).
+    if (!canal.externalAccountId && canal.provider !== "waha") continue;
+    const chezLui = await compteChezLeFournisseur(canal.provider);
+    const fait = await chezLui.retirer(canal);
+    (fait ? deconnectes : echecs).push(canal.externalAccountId ?? canal.id);
   }
 
   let result: ActionResult<{ email: string; channels: number }>;

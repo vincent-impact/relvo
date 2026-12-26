@@ -12,7 +12,8 @@ import type { FournisseurCourrier } from "./types";
 
 type Chargeur = () => Promise<FournisseurCourrier>;
 
-const CHARGEURS: Record<ChannelProvider, Chargeur> = {
+// Tout fournisseur ne porte pas le courrier : le serveur WhatsApp n'est pas ici.
+const CHARGEURS: Partial<Record<ChannelProvider, Chargeur>> = {
   unipile: async () =>
     (await import("@/server/unipile/fournisseur")).fournisseurUnipile,
   // Le relais Gmail (M24.2 à M24.6) arrive tranche par tranche : ce qu'il ne
@@ -24,13 +25,13 @@ const CHARGEURS: Record<ChannelProvider, Chargeur> = {
 const cache = new Map<ChannelProvider, Promise<FournisseurCourrier>>();
 
 export function estUnFournisseur(raw: unknown): raw is ChannelProvider {
-  return typeof raw === "string" && raw in CHARGEURS;
+  return typeof raw === "string" && Object.hasOwn(CHARGEURS, raw);
 }
 
 /**
- * Le fournisseur d'un canal. `raw` est ce que la base garde — tenu par une
- * contrainte de vérification, donc toujours l'un des deux ; un `null` (canal
- * sans configuration, jeu de démonstration) retombe sur l'agrégateur.
+ * Le fournisseur de courrier d'un canal. `raw` est ce que la base garde ; un
+ * `null` (canal sans configuration, jeu de démonstration) retombe sur
+ * l'agrégateur.
  */
 export function fournisseurDe(
   raw: string | null | undefined,
@@ -38,7 +39,7 @@ export function fournisseurDe(
   const nom: ChannelProvider = estUnFournisseur(raw) ? raw : "unipile";
   let p = cache.get(nom);
   if (!p) {
-    p = CHARGEURS[nom]();
+    p = CHARGEURS[nom]!();
     cache.set(nom, p);
   }
   return p;

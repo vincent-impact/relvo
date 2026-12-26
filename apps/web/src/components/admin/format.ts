@@ -67,5 +67,7 @@ export function pluriel(n: number, un: string, des: string): string {
 
 /** Le fournisseur derrière un canal (M24.1), dans les mots du backoffice. */
 export function libelleFournisseur(provider: string): string {
-  return provider === "gmail" ? "relais Gmail" : "agrégateur";
+  if (provider === "gmail") return "relais Gmail";
+  if (provider === "waha") return "serveur WhatsApp";
+  return "agrégateur";
 }

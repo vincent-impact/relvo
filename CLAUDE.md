@@ -84,14 +84,18 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   `CourrierEntrant`. **La messagerie a la sienne** (M51.4) : `server/messagerie/` déclare le
   contrat de WhatsApp (relier, l'état, écrire dans un fil, nommer un fil, ses participants,
   relire un fil, lire une pièce, le message cité, retirer) et choisit l'implémentation de la
-  même façon — l'agrégateur seul aujourd'hui (`server/unipile/messagerie.ts`). Un webhook de
+  même façon — l'agrégateur (`server/unipile/messagerie.ts`), et le serveur WhatsApp de
+  l'organisation (`server/waha/`, M51.5 : son client, une session par messagerie nommée d'après
+  le canal ; il arrive item par item, et dit ce qu'il ne sait pas encore faire). Un webhook de
   fournisseur ne fait que traduire sa matière en `MessageDeMessagerie` ; ce qui suit —
   `recevoirMessagerie` : l'annuaire, la mention, le rangement, la réponse citée, les pièces,
   la lecture — est écrit une fois. **Hors de `server/unipile/` et des deux frontières, plus
   aucun fichier n'appelle l'agrégateur pour la messagerie** — l'inventaire de ceux qui
-  l'importent encore est tenu par `messagerie-frontiere.test.ts`. ⚠️ L'état d'un compte et son
-  retrait se demandent encore par le contrat du courrier, pour une boîte comme pour WhatsApp :
-  chez l'agrégateur c'est le même compte (M51.5,
+  l'importent encore est tenu par `messagerie-frontiere.test.ts`. **L'état d'un compte et son
+  retrait** valent pour une boîte comme pour une messagerie : `server/comptes.ts` choisit la
+  frontière d'après le fournisseur, et personne ne les demande ailleurs. ⚠️ Une messagerie
+  neuve se relie par l'agrégateur tant que le serveur n'est pas en service
+  (`fournisseurDesNouvelles`, réglage `WHATSAPP_FOURNISSEUR` ; M51.16,
   [`backlog/epics/M51-whatsapp-serveur-a-nous.md`](backlog/epics/M51-whatsapp-serveur-a-nous.md)).
 - **Ignorer, c'est ne plus importer** (M25.9) : une conversation ignorée ne reçoit plus rien —
   ni texte, ni pièce, e-mail ou messagerie, ignorée par le dirigeant ou par Relvo. La règle vit
@@ -177,6 +181,7 @@ relvo/
 │   ├── design-system/ · sources/
 ├── backlog/                  # product-backlog · epics/ · definition-of-done
 │   └── ecarts-et-propositions.md · sprints/ · etudes/
+├── infra/whatsapp/           # le serveur WhatsApp (M51) — aujourd'hui, de quoi le lancer en local
 ├── apps/web/                 # SEUL déployable
 │   └── src/{app,components,hooks,lib,server,types}
 │       └── app/{(shell),(public)}  # deux layouts racine — voir Architecture

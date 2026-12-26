@@ -3394,7 +3394,16 @@ Ce qui a été choisi en l'écrivant :
   l'agrégateur, la boîte et WhatsApp sont le même objet. Ils se partagent à M51.5, quand un
   fournisseur ne portera que la messagerie.
 
-Épique : M51 (M51.4).
+**M51.5, le même jour** — le fournisseur `waha` entre dans le domaine et dans la contrainte de
+la base. Ce qui a été choisi en l'écrivant : **la session porte le nom du canal, mais ne
+devient son compte qu'une fois reliée** — un canal préparé et abandonné reste « jamais relié »,
+comme aujourd'hui, et se retire quand même chez le serveur, par son nom ; **`server/comptes.ts`
+choisit la frontière** pour l'état d'un compte et son retrait, que les écrans demandent sans
+savoir ce que le canal porte ; **une messagerie neuve reste chez l'agrégateur**, sauf le réglage
+`WHATSAPP_FOURNISSEUR`, qui sert au développement ; et **un fichier Compose local** est au dépôt
+dès maintenant, celui de la production venant avec la machine (M51.3).
+
+Épique : M51 (M51.4, M51.5).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

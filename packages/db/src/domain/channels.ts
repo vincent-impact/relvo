@@ -31,12 +31,13 @@ export const createChannelSchema = z.object({
 /**
  * Le FOURNISSEUR derrière un canal (M24.1) : qui lit la boîte et qui envoie.
  * `unipile`, l'agrégateur — WhatsApp et les boîtes qui ne sont pas Gmail ;
- * `gmail`, le relais de Relvo, par l'API Google. Un seul contrat de courrier
- * entrant et un seul contrat d'envoi dans l'application, une implémentation
- * par fournisseur ; le domaine ne connaît que ce nom. Tenu en base par une
- * contrainte de vérification (`02-modele-donnees.md`).
+ * `gmail`, le relais de Relvo, par l'API Google ; `waha`, le serveur WhatsApp
+ * que l'organisation héberge (M51.5) — la messagerie seule. Un contrat par
+ * nature de canal dans l'application — le courrier, la messagerie —, une
+ * implémentation par fournisseur ; le domaine ne connaît que ce nom. Tenu en
+ * base par une contrainte de vérification (`02-modele-donnees.md`).
  */
-export const CHANNEL_PROVIDERS = ["unipile", "gmail"] as const;
+export const CHANNEL_PROVIDERS = ["unipile", "gmail", "waha"] as const;
 export type ChannelProvider = (typeof CHANNEL_PROVIDERS)[number];
 
 /** Dix boîtes e-mail par compte (M24) — l'exigence des testeurs ; un seul WhatsApp. */

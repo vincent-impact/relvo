@@ -12,10 +12,10 @@ import { revalidatePath } from "next/cache";
 import { revalidateTenantData } from "@/server/cached";
 import { domainAction } from "@/lib/action-result";
 import { ECHEC_DU_RETRAIT } from "@/lib/construction";
-import { fournisseurDe } from "@/server/courrier";
+import { compteChezLeFournisseur } from "@/server/comptes";
 import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
-import { fournisseurDeMessagerie } from "@/server/messagerie";
+import { type Liaison, fournisseurDeMessagerie } from "@/server/messagerie";
 import { createReconnectHostedAuthLink } from "@/server/unipile";
 import { urlsDeConnexion } from "@/server/unipile/retour";
 import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
@@ -44,15 +44,11 @@ export async function deleteChannelAction(id: string) {
     // réponse — pas au cron du lendemain (le nettoyage, règle de suppression).
     effacerLesFichiersSupprimes();
     // Le canal (et ses messages) ont été supprimés en base ; on déconnecte aussi
-    // le compte chez son fournisseur s'il y en avait un (best-effort, hors
-    // transaction) — l'agrégateur ou le relais Gmail, par le même contrat.
-    if (result.data.externalAccountId) {
-      const fournisseur = await fournisseurDe(result.data.provider);
-      await fournisseur.supprimerCompte(
-        result.data.externalAccountId,
-        result.data.connectionData,
-      );
-    }
+    // ce que son fournisseur tenait pour lui (best-effort, hors transaction)
+    // — l'agrégateur, le relais Gmail ou le serveur WhatsApp, chacun par sa
+    // frontière (M51.5).
+    const compte = await compteChezLeFournisseur(result.data.provider);
+    await compte.retirer(result.data);
     revalidateChannels();
   }
   return result;
@@ -112,16 +108,25 @@ export async function reconnectChannelAction(
     }
     // WhatsApp se reconnecte par le fournisseur de sa messagerie (M51.4) ;
     // une boîte que l'agrégateur lit encore, par sa page à lui.
+    let liaison: Liaison | null = null;
+    if (found.data.messagerie) {
+      const fournisseur = await fournisseurDeMessagerie(found.data.provider);
+      liaison = await fournisseur.reconnecter({
+        channelId,
+        externalAccountId: found.data.externalAccountId,
+        retour,
+      });
+      // Le serveur de l'organisation relie par un code, que le parcours
+      // demande et affiche lui-même : cet écran arrive avec M51.11.
+      if (liaison && liaison.mode !== "page") {
+        return err(
+          "INVALID_STATE",
+          "Reconnecter WhatsApp par ce serveur n'est pas encore possible d'ici.",
+        );
+      }
+    }
     const url = found.data.messagerie
-      ? ((
-          await (
-            await fournisseurDeMessagerie(found.data.provider)
-          ).reconnecter({
-            channelId,
-            externalAccountId: found.data.externalAccountId,
-            retour,
-          })
-        )?.url ?? null)
+      ? (liaison?.url ?? null)
       : await createReconnectHostedAuthLink({
           channelId,
           accountId: found.data.externalAccountId,

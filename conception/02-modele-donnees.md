@@ -1029,7 +1029,7 @@ que le test lit.
 | `tasks_activite_requise` | `tasks` | trigger de contrainte, vérifié à la fin de la transaction : une tâche a une activité dès que son compte en a une |
 | `tasks_releve` | `tasks` | trigger : le relevé quotidien suit chaque tâche — arrivée le jour où elle naît, faite le jour où on la coche ; ouverte, sa disparition la retire ; faite, elle reste comptée |
 | `subjects_releve` | `subjects` | trigger : le relevé quotidien suit chaque sujet — ouvert le jour où il s'ouvre, terminé le jour où on le termine ; à la corbeille ou absorbé, il n'est pas arrivé ; terminé, il le reste |
-| `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur ou le relais Gmail — rien d'autre ne sait lire une boîte |
+| `channel_configs_provider_check` | `channel_configs` | vérification : le fournisseur derrière un canal est l'agrégateur, le relais Gmail ou le serveur WhatsApp de l'organisation — rien d'autre ne sait lire une boîte ni une messagerie |
 | `account_parcours_step_positif` | `account_parcours` | vérification : l'écran où l'on s'est arrêté dans un parcours ne se compte pas en négatif |
 
 ### Comment cette liste reste vraie

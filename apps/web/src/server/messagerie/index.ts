@@ -7,7 +7,7 @@ import "server-only";
 
 export * from "./types";
 export {
-  FOURNISSEUR_DES_NOUVELLES,
+  fournisseurDesNouvelles,
   fournisseurDeMessagerie,
   porteLaMessagerie,
 } from "./fournisseur";

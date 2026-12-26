@@ -1,0 +1,172 @@
+// LE CLIENT DU SERVEUR WHATSAPP (M51.5) — WAHA, hébergé par l'organisation.
+// Une API HTTP gardée par une clé ; aucune bibliothèque tierce : `fetch`, et
+// CHAQUE appel sous une limite de temps. Le serveur peut faire attendre près
+// d'une minute une pièce que WhatsApp ne sert plus : sans limite, c'est
+// l'écran du dirigeant qui attend.
+//
+// Lazy à dessein, comme le client de l'agrégateur : rien n'est lu de
+// l'environnement à l'import. Sans réglage, `wahaConfigure()` dit non et les
+// appels lèvent — l'appelant décide.
+
+/** La limite par défaut d'un appel : l'API répond en moins d'une seconde. */
+export const DELAI_WAHA_MS = 10_000;
+
+/** L'échec d'un appel au serveur, avec ce qu'il a répondu. */
+export class EchecWaha extends Error {
+  constructor(
+    message: string,
+    /** Le statut HTTP ; `null` quand le serveur n'a pas répondu (panne, délai). */
+    readonly status: number | null,
+  ) {
+    super(message);
+    this.name = "EchecWaha";
+  }
+}
+
+type Config = { url: string; cle: string };
+
+function config(): Config | null {
+  const url = process.env.WAHA_URL?.trim().replace(/\/+$/, "");
+  const cle = process.env.WAHA_API_KEY?.trim();
+  return url && cle ? { url, cle } : null;
+}
+
+/** Le serveur est-il réglé ? Faux en développement hors ligne. */
+export function wahaConfigure(): boolean {
+  return config() !== null;
+}
+
+/**
+ * Un appel à l'API. Rend le corps JSON (`null` s'il est vide), lève
+ * `EchecWaha` sur un statut d'erreur, une panne ou le délai dépassé. Le chemin
+ * est donné par morceaux : chacun est encodé — un identifiant de fil porte un
+ * « @ », que le serveur ne lit qu'échappé.
+ */
+export async function appelWaha<T = unknown>(
+  methode: "GET" | "POST" | "PUT" | "DELETE",
+  chemin: readonly string[],
+  opts: {
+    corps?: unknown;
+    requete?: Record<string, string | number | boolean | undefined>;
+    delaiMs?: number;
+  } = {},
+): Promise<T> {
+  const cfg = config();
+  if (!cfg) {
+    throw new EchecWaha(
+      "[waha] non configuré (WAHA_URL / WAHA_API_KEY).",
+      null,
+    );
+  }
+  const requete = new URLSearchParams();
+  for (const [k, v] of Object.entries(opts.requete ?? {})) {
+    if (v !== undefined) requete.set(k, String(v));
+  }
+  const suffixe = requete.size ? `?${requete}` : "";
+  const adresse = `${cfg.url}/${chemin.map(encodeURIComponent).join("/")}${suffixe}`;
+  let res: Response;
+  try {
+    res = await fetch(adresse, {
+      method: methode,
+      headers: {
+        "X-Api-Key": cfg.cle,
+        accept: "application/json",
+        ...(opts.corps === undefined
+          ? {}
+          : { "content-type": "application/json" }),
+      },
+      body: opts.corps === undefined ? undefined : JSON.stringify(opts.corps),
+      signal: AbortSignal.timeout(opts.delaiMs ?? DELAI_WAHA_MS),
+      cache: "no-store",
+    });
+  } catch (cause) {
+    // Jamais l'adresse au journal de l'appelant : elle porte des identifiants.
+    const delai = cause instanceof Error && cause.name === "TimeoutError";
+    throw new EchecWaha(
+      delai
+        ? "[waha] le serveur n'a pas répondu dans le délai."
+        : "[waha] le serveur est injoignable.",
+      null,
+    );
+  }
+  if (!res.ok) {
+    throw new EchecWaha(
+      `[waha] ${methode} a répondu ${res.status}.`,
+      res.status,
+    );
+  }
+  const texte = await res.text();
+  return (texte ? JSON.parse(texte) : null) as T;
+}
+
+// ── Les sessions ─────────────────────────────────────────────────────────────
+// Une session = un WhatsApp relié. Relvo en tient UNE par messagerie, nommée
+// d'après le canal : ce nom revient dans chaque webhook.
+
+/** Ce que le serveur dit d'une session. `me` est nul tant qu'elle n'est pas reliée. */
+export type SessionWaha = {
+  name: string;
+  status: string;
+  me?: {
+    id?: string | null;
+    lid?: string | null;
+    pushName?: string | null;
+  } | null;
+};
+
+/** La session d'un canal ; `null` si le serveur ne la connaît pas. */
+export async function lireSession(nom: string): Promise<SessionWaha | null> {
+  try {
+    return await appelWaha<SessionWaha>("GET", ["api", "sessions", nom]);
+  } catch (err) {
+    if (err instanceof EchecWaha && err.status === 404) return null;
+    throw err;
+  }
+}
+
+/**
+ * Crée la session d'un canal, À L'ARRÊT — elle ne se démarre que pour relier.
+ * Elle écarte ce qui n'est pas une conversation : statuts, diffusions,
+ * chaînes. Aucun nom d'appareil : le code d'appairage échoue sans doute avec
+ * un nom à soi. Sans effet si elle existe déjà.
+ */
+export async function creerSession(nom: string): Promise<SessionWaha> {
+  const existante = await lireSession(nom);
+  if (existante) return existante;
+  return appelWaha<SessionWaha>("POST", ["api", "sessions"], {
+    corps: {
+      name: nom,
+      start: false,
+      config: {
+        ignore: {
+          status: true,
+          channels: true,
+          broadcast: true,
+          groups: false,
+        },
+      },
+    },
+  });
+}
+
+/**
+ * Retire la session d'un canal : la DÉCONNECTE — ce qui retire l'appareil du
+ * compte WhatsApp — puis la SUPPRIME. Déconnectée seulement, elle se remet
+ * d'elle-même à attendre une liaison. `true` si elle n'existe plus à la fin,
+ * y compris quand elle n'existait déjà plus.
+ */
+export async function retirerSession(nom: string): Promise<boolean> {
+  try {
+    await appelWaha("POST", ["api", "sessions", nom, "logout"]);
+  } catch (err) {
+    if (!(err instanceof EchecWaha) || err.status === null) throw err;
+    // Inconnue, ou déjà déconnectée : la suppression dira ce qu'il en est.
+  }
+  try {
+    await appelWaha("DELETE", ["api", "sessions", nom]);
+    return true;
+  } catch (err) {
+    if (err instanceof EchecWaha && err.status === 404) return true;
+    throw err;
+  }
+}

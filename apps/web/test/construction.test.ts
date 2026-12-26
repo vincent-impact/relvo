@@ -1305,7 +1305,9 @@ describe("le menu d'une activité, sa suppression (M45.8)", () => {
     expect(action).toMatch(/supprimerLActivite\(db, id\)/);
     // Les messageries qui ne servaient qu'elle sont déconnectées chez leur
     // fournisseur ; leurs données de connexion ne sortent pas de l'action.
-    expect(action).toMatch(/fournisseur\.supprimerCompte\(/);
+    // (M51.5 : par la frontière de ce que le canal porte, `server/comptes.ts`).
+    expect(action).toMatch(/compteChezLeFournisseur\(boite\.provider\)/);
+    expect(action).toMatch(/compte\.retirer\(boite\)/);
     expect(action).toMatch(
       /return \{ ok: true, data: \{ nom: r\.data\.nom \} \};/,
     );

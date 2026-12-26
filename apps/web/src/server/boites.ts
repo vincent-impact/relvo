@@ -4,7 +4,7 @@ import {
   isNeverConnected,
   setChannelConfigStatus,
 } from "@relvo/db";
-import { fournisseurDe } from "@/server/courrier";
+import { compteChezLeFournisseur } from "@/server/comptes";
 import {
   demanderLecturesManquantes,
   relancerLignesEnPanne,
@@ -37,11 +37,11 @@ export async function statutReconcilie(
   },
 ): Promise<ChannelConfigStatus> {
   if (!ch.externalAccountId || ch.stored === "disabled") return ch.stored;
-  // Le fournisseur derrière le canal dit l'état (M24.1) — l'agrégateur ou le
-  // relais Gmail, par le même contrat.
+  // Le fournisseur derrière le canal dit l'état (M24.1, M51.5) — l'agrégateur,
+  // le relais Gmail ou le serveur WhatsApp, chacun par sa frontière.
   const status = await avecDelai(
-    fournisseurDe(ch.provider).then((f) =>
-      f.etatDuCompte(ch.externalAccountId!),
+    compteChezLeFournisseur(ch.provider).then((c) =>
+      c.etat(ch.externalAccountId!),
     ),
   );
   if (!status || status === ch.stored) return ch.stored;

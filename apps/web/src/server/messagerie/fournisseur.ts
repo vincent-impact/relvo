@@ -16,10 +16,19 @@ type Chargeur = () => Promise<FournisseurMessagerie>;
 const CHARGEURS: Partial<Record<ChannelProvider, Chargeur>> = {
   unipile: async () =>
     (await import("@/server/unipile/messagerie")).messagerieUnipile,
+  waha: async () => (await import("@/server/waha/messagerie")).messagerieWaha,
 };
 
-/** Le fournisseur par lequel une messagerie neuve se relie. */
-export const FOURNISSEUR_DES_NOUVELLES: ChannelProvider = "unipile";
+/**
+ * Le fournisseur par lequel une messagerie NEUVE se relie : l'agrégateur,
+ * tant que le serveur de l'organisation n'est pas en service (M51.16). Le
+ * réglage `WHATSAPP_FOURNISSEUR` le change pour un environnement — c'est ainsi
+ * que le développement se fait contre un serveur local.
+ */
+export function fournisseurDesNouvelles(): ChannelProvider {
+  const voulu = process.env.WHATSAPP_FOURNISSEUR?.trim();
+  return porteLaMessagerie(voulu) ? voulu : "unipile";
+}
 
 const cache = new Map<ChannelProvider, Promise<FournisseurMessagerie>>();
 

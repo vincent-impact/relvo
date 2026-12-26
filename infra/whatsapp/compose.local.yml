@@ -1,0 +1,45 @@
+# WAHA EN LOCAL, pour développer contre lui (M51, deuxième tranche).
+# Le serveur de production a son propre fichier (M51.3) : celui-ci n'écoute
+# que sur ce poste et ne garde rien au-delà de son volume.
+#
+#   1. une clé, une fois :      openssl rand -hex 32
+#   2. dans apps/web/.env.local : WAHA_URL=http://127.0.0.1:3111
+#                                 WAHA_API_KEY=<la clé, en clair>
+#                                 WHATSAPP_FOURNISSEUR=waha
+#   3. démarrer :
+#        WAHA_CLE_HACHEE=$(printf '%s' "<la clé>" | shasum -a 512 | cut -d' ' -f1) \
+#          docker compose -f infra/whatsapp/compose.local.yml up -d
+#   4. tout effacer, sessions et messages compris :
+#        docker compose -f infra/whatsapp/compose.local.yml down -v
+#
+# ⚠️ Une session reliée met de vrais messages dans le volume : le détruire
+# (`down -v`) quand l'essai est fini, et retirer l'appareil de WhatsApp.
+#
+# L'image dépend de la machine : `gows-arm-<version>` sur arm64 (ce fichier),
+# `gows-<version>` sur x86. La version est FIGÉE — une montée est un geste.
+
+services:
+  waha:
+    image: devlikeapro/waha:gows-arm-2026.11.1
+    container_name: relvo-waha-local
+    restart: "no"
+    ports:
+      # Ce poste seulement : jamais d'écoute sur le réseau.
+      - "127.0.0.1:3111:3000"
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: GOWS
+      # Le serveur ne garde que le hachage de la clé.
+      WAHA_API_KEY: "sha512:${WAHA_CLE_HACHEE:?Poser WAHA_CLE_HACHEE — voir l'en-tête de ce fichier}"
+      # Ni tableau de bord, ni documentation interactive.
+      WAHA_DASHBOARD_ENABLED: "false"
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WAHA_PRINT_QR: "False"
+      # Décider avant de télécharger : rien ne se télécharge de lui-même.
+      WAHA_EVENTS_DOWNLOAD_MEDIA: "false"
+      WAHA_API_DOWNLOAD_MEDIA: "false"
+      TZ: Europe/Paris
+    volumes:
+      - sessions:/app/.sessions
+
+volumes:
+  sessions:

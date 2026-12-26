@@ -206,7 +206,26 @@ describe("completeChannelConnection", () => {
 });
 
 describe("le fournisseur derrière un canal", () => {
-  it("n'est que l'agrégateur ou le relais Gmail — la base le tient", async () => {
+  it("le serveur WhatsApp de l'organisation en est un : un canal se prépare chez lui (M51.5)", async () => {
+    const { db } = await compte("waha@test.fr");
+    const c = await prepareChannelConnection(db, {
+      type: "whatsapp",
+      name: "WhatsApp",
+      provider: "waha",
+    });
+    const config = await prisma.channelConfig.findFirst({
+      where: { channelId: c.channel.id },
+      select: { provider: true, status: true, externalAccountId: true },
+    });
+    // Préparé, pas relié : la session n'est pas encore un compte.
+    expect(config).toEqual({
+      provider: "waha",
+      status: "pending",
+      externalAccountId: null,
+    });
+  });
+
+  it("n'est que l'agrégateur, le relais Gmail ou ce serveur — la base le tient", async () => {
     const { db } = await compte("fournisseur@test.fr");
     const c = await prepareChannelConnection(db, {
       type: "email",

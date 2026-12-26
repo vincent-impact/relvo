@@ -12,8 +12,8 @@ import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 import type { RetourConnexion } from "@/server/courrier/retour";
 import {
-  FOURNISSEUR_DES_NOUVELLES,
   fournisseurDeMessagerie,
+  fournisseurDesNouvelles,
 } from "./fournisseur";
 
 /**
@@ -35,10 +35,12 @@ export async function relierWhatsApp(
   retour: RetourConnexion,
   activite: string | null,
 ): Promise<ActionResult<{ url: string; channelId: string }>> {
+  const provider = fournisseurDesNouvelles();
   const created = await domainAction(async (db) => {
     const prepare = await prepareChannelConnection(db, {
       type: "whatsapp",
       name: "WhatsApp",
+      provider,
     });
     const activites = activite
       ? [activite]
@@ -55,14 +57,20 @@ export async function relierWhatsApp(
 
   try {
     const channelId = created.data.channel.id;
-    const fournisseur = await fournisseurDeMessagerie(
-      FOURNISSEUR_DES_NOUVELLES,
-    );
+    const fournisseur = await fournisseurDeMessagerie(provider);
     const liaison = await fournisseur.relier({ channelId, retour });
     if (!liaison) {
       return err(
         "INVALID_STATE",
         "Intégration WhatsApp non configurée (UNIPILE_DSN / UNIPILE_API_KEY).",
+      );
+    }
+    // Le serveur de l'organisation relie par un code, que le parcours demande
+    // et affiche lui-même : cet écran arrive avec M51.11.
+    if (liaison.mode !== "page") {
+      return err(
+        "INVALID_STATE",
+        "Relier WhatsApp par ce serveur n'est pas encore possible depuis le parcours.",
       );
     }
     revalidatePath("/activites", "layout");

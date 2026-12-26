@@ -110,10 +110,13 @@ export type MessageChezLeFournisseur = {
 };
 
 /**
- * Ce qu'il faut faire pour relier : aujourd'hui, partir sur la page du
- * fournisseur. Un fournisseur qui rend un code à saisir ajoutera sa forme.
+ * Ce qu'il faut faire pour relier : partir sur la PAGE du fournisseur
+ * (l'agrégateur), ou demander un CODE à saisir dans WhatsApp, pour la session
+ * que le fournisseur vient de préparer (le serveur de l'organisation).
  */
-export type Liaison = { mode: "page"; url: string };
+export type Liaison =
+  | { mode: "page"; url: string }
+  | { mode: "code"; session: string };
 
 /**
  * Ce qu'un fournisseur sait faire d'une messagerie. Chaque méthode est
@@ -135,8 +138,15 @@ export interface FournisseurMessagerie {
   }): Promise<Liaison | null>;
   /** L'état du compte chez le fournisseur ; `null` quand il ne le dit pas (#53). */
   etatDuCompte(externalAccountId: string): Promise<ChannelConfigStatus | null>;
-  /** Retire le compte chez le fournisseur (suppression d'un canal, d'un compte). */
-  retirer(externalAccountId: string): Promise<boolean>;
+  /**
+   * Retire chez le fournisseur ce qu'il tient pour ce canal (suppression d'un
+   * canal, d'un compte) — y compris ce qu'un canal préparé mais jamais relié
+   * y a laissé. `true` quand il n'y reste rien.
+   */
+  retirer(canal: {
+    channelId: string;
+    externalAccountId: string | null;
+  }): Promise<boolean>;
   /** Écrit dans un fil existant — le port d'envoi du domaine, implémenté. */
   ecrire(message: OutboundWhatsApp): Promise<{ messageId: string | null }>;
   /** Le nom d'un fil et sa nature — le port d'annuaire du domaine, implémenté. */

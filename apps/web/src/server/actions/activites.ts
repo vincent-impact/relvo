@@ -18,7 +18,7 @@ import { domainAction } from "@/lib/action-result";
 import { ECHEC_DE_LA_SUPPRESSION } from "@/lib/construction";
 import { revalidateTenantData } from "@/server/cached";
 import { reconnectChannelAction } from "@/server/actions/channels";
-import { fournisseurDe } from "@/server/courrier";
+import { compteChezLeFournisseur } from "@/server/comptes";
 import { retourVersLActivite } from "@/server/courrier/retour";
 import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
 
@@ -199,14 +199,10 @@ export async function supprimerLActiviteAction(
   // Les fichiers effacés quittent le stockage tout de suite, après la réponse.
   effacerLesFichiersSupprimes();
   for (const boite of r.data.retirees) {
-    if (!boite.externalAccountId) continue;
     // Au mieux, hors transaction : la boîte est déjà retirée de Relvo.
     try {
-      const fournisseur = await fournisseurDe(boite.provider);
-      await fournisseur.supprimerCompte(
-        boite.externalAccountId,
-        boite.connectionData,
-      );
+      const compte = await compteChezLeFournisseur(boite.provider);
+      await compte.retirer(boite);
     } catch (e) {
       console.error("[activites] messagerie non déconnectée", boite.id, e);
     }
