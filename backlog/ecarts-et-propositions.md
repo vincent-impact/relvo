@@ -3435,6 +3435,21 @@ la date de liaison n'est pas relu du tout ; il se lance **au retour d'une sessio
 réponse du webhook, et aux deux crons, sous trente secondes ; et il ne fait rien de plus que la
 réception : même garde, même lecture.
 
+**La vérification avec un téléphone relié, le même jour** — le numéro du dirigeant relié par
+code à un serveur local (du premier coup, de nouveau), un Relvo local lancé sans modèle ni
+stockage, pour que rien ne s'écrive dans le stockage de production. **Les trois points sont
+levés** : une pièce se rouvre par l'identifiant WhatsApp de son message seul ; un message part
+par le numéro d'une personne, et son écho ne double pas ; de vrais messages traversent le
+webhook jusqu'à leur conversation — celle d'une personne sous sa clé par numéro, le groupe avec
+son nom, la mention et la réponse citée reconnues, l'image et le PDF en référence, la photo
+haute définition non comptée. Le filet, lancé par le cron, n'a rien doublé et n'a rien importé
+d'avant la liaison, alors que le serveur gardait quinze messages plus anciens sur la même
+période. **Vu pour la première fois** : l'appareil retiré depuis le téléphone — la session
+passe aussitôt en échec, motif « déconnecté », et le canal devient « à reconnecter » en gardant
+son compte. **Non vu** : le filet rattrapant un message réellement manqué ; un blocage
+temporaire ; une clé d'accès. Tout est effacé : la session, le serveur local, le canal et ses
+messages dans la base locale.
+
 Épique : M51 (M51.4 à M51.9, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude

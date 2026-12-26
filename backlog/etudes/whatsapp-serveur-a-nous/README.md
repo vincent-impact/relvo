@@ -201,10 +201,10 @@ Lu chez l'agrégateur, en lecture seule, sur le compte du dirigeant :
 ### Ce que l'essai n'a pas montré
 
 - Le QR code, et une demande de clé d'accès.
-- Une session déconnectée **depuis le téléphone**, un blocage temporaire : leur forme est lue
-  dans la documentation (`FAILED`, avec son motif), pas vue. À la fin de l'essai, le serveur
-  n'a pas constaté de retrait depuis le téléphone : la session répondait encore, et c'est par
-  l'API qu'elle a été déconnectée.
+- Un blocage temporaire : sa forme est lue dans la documentation (`FAILED`, avec son motif),
+  pas vue. **Une session déconnectée depuis le téléphone a été vue l'après-midi même**, à la
+  vérification de la deuxième tranche : la session passe aussitôt à `FAILED`, motif `LoggedOut`
+  (401), et le webhook d'état part dans la seconde.
 - Un compte WhatsApp Business sur Android.
 - Ce que WhatsApp fait d'une session venue d'un centre de données : le poste est sur une
   connexion ordinaire.
