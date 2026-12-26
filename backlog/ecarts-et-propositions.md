@@ -3572,7 +3572,22 @@ sous lui. La fête est le seul mouvement du produit qui ne sert qu'à faire plai
 joue qu'une fois, et pas pour qui a demandé moins de mouvement. Le parcours qui passe par la
 page de l'agrégateur garde ses sept écrans, et gagne la même fête.
 
-Épique : M51 (M51.3 à M51.11, M51.13 à M51.15, M51.18).
+**L'agrégateur s'arrête le lundi 4 janvier 2027** — décision du dirigeant, le soir même,
+après avoir vu un message arriver par le nouveau serveur : « à partir de maintenant, le
+parcours d'inscription de WhatsApp doit suivre uniquement celui du nouveau serveur ; Unipile ne
+DOIT plus servir aucun canal, que ce soit e-mail ou WhatsApp », puis « il faut les pousser à
+passer le plus rapidement possible ; j'éteindrai Unipile définitivement le lundi 4 janvier ».
+**Il revient sur l'essai de deux semaines** que l'étude plaçait avant les testeurs (M51.14) —
+je le lui ai rappelé, avec ce que le passage a d'un aller simple ; il a tranché. Ce qui en
+découle : **plus rien ne se relie ni ne se reconnecte chez l'agrégateur** ; **tout ce qu'il sert
+encore est « à relier à nouveau »**, sans la proposition compte par compte qui servait de
+permission — elle n'est plus qu'un rappel poussé, qui dit la date ; **après la date, un
+WhatsApp passe quand même**, sans le nom de ses groupes, parce que l'agrégateur ne répondra
+plus. À cette date il servait neuf WhatsApp (dont quatre déconnectés) et cinq boîtes Gmail, tous
+de testeurs ; leurs fils se lisent encore, même déconnectés. ⚠️ Ce qui reste vrai : le serveur
+n'a que quelques heures, sans sauvegarde de chaque nuit ni surveillance extérieure.
+
+Épique : M51 (M51.3 à M51.11, M51.13 à M51.16, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

@@ -15,7 +15,6 @@ import type { RetourConnexion } from "@/server/courrier/retour";
 import {
   fournisseurDeMessagerie,
   fournisseurDesNouvelles,
-  porteLaMessagerie,
 } from "./fournisseur";
 
 // RELIER WHATSAPP (M6, M46.7, M51.11). Deux façons, selon le fournisseur qui
@@ -63,17 +62,6 @@ export async function whatsappDuCompte(
 }
 
 /**
- * Par quel fournisseur ce compte relie WhatsApp : celui de son WhatsApp déjà
- * relié — on le relie à nouveau là où il est —, sinon celui des messageries
- * neuves.
- */
-export function fournisseurDuWhatsApp(existant: WhatsAppDuCompte | null) {
-  return existant?.relie && porteLaMessagerie(existant.provider)
-    ? existant.provider
-    : fournisseurDesNouvelles();
-}
-
-/**
  * PRÉPARE le canal `whatsapp` et sa configuration `pending` — ou REPREND celui
  * qu'un retour en arrière a laissé sans compte (PITFALLS #70), jamais un
  * second. Un WhatsApp déjà relié chez ce fournisseur se relie À NOUVEAU sur le
@@ -90,7 +78,10 @@ async function preparerLeCanal(
 ): Promise<ActionResult<{ channelId: string; provider: string }>> {
   return domainAction(async (db) => {
     const existant = await whatsappDuCompte(db);
-    const provider = fournisseurDuWhatsApp(existant);
+    // Un seul fournisseur relie : le serveur de l'organisation. Un WhatsApp
+    // que l'agrégateur sert encore ne se relie pas ici — il passe
+    // (`server/waha/passage.ts`).
+    const provider = fournisseurDesNouvelles();
     if (existant?.relie && existant.provider === provider) {
       return { channelId: existant.channelId, provider };
     }

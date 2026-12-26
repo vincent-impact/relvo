@@ -74,11 +74,11 @@ import {
   repriseParCode,
   WHATSAPP_A_PASSER,
 } from "@/lib/parcours-whatsapp";
-import { fournisseurDeMessagerie } from "@/server/messagerie/fournisseur";
 import {
-  fournisseurDuWhatsApp,
-  whatsappDuCompte,
-} from "@/server/messagerie/relier";
+  fournisseurDeMessagerie,
+  fournisseurDesNouvelles,
+} from "@/server/messagerie/fournisseur";
+import { whatsappDuCompte } from "@/server/messagerie/relier";
 import { veillerSurLesLectures } from "@/server/boites";
 import { wahaConfigure } from "@/server/waha/client";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
@@ -373,7 +373,14 @@ const whatsapp: EcransDeParcours = async ({
   // WhatsApp que l'agrégateur lit encore, que Relvo a proposé de relier à
   // nouveau. Le parcours par code, pour le numéro que le canal porte déjà.
   // Sans serveur réglé, rien ne s'ouvre ici : le parcours ordinaire suit.
-  const vise = dit(query[WHATSAPP_A_PASSER]);
+  // L'agrégateur ne relie plus rien : un WhatsApp qu'il sert encore ouvre ce
+  // passage, que l'adresse le désigne ou non — « Rejouer », « Reconnecter ».
+  const existant = await whatsappDuCompte(db);
+  const vise =
+    dit(query[WHATSAPP_A_PASSER]) ??
+    (existant?.relie && existant.provider === "unipile"
+      ? existant.channelId
+      : undefined);
   const auPassage =
     vise && wahaConfigure() ? await whatsappAuPassage(db, vise) : null;
   if (auPassage) {
@@ -412,10 +419,7 @@ const whatsapp: EcransDeParcours = async ({
 
   // PAR UN CODE, DANS RELVO (M51.11) : le fournisseur qui sert ce WhatsApp —
   // ou qui servira un WhatsApp neuf — n'a pas de page à lui.
-  const existant = await whatsappDuCompte(db);
-  const fournisseur = await fournisseurDeMessagerie(
-    fournisseurDuWhatsApp(existant),
-  );
+  const fournisseur = await fournisseurDeMessagerie(fournisseurDesNouvelles());
   if (fournisseur.demanderLeCode) {
     // Relié ET lisant : un WhatsApp à reconnecter rejoue le parcours.
     const lit = Boolean(existant?.relie && existant.status === "connected");

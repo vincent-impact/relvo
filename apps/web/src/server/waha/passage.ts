@@ -1,6 +1,7 @@
 import {
   type ActionResult,
   type BilanDuPassageWhatsApp,
+  FIN_DE_L_AGREGATEUR,
   type TenantDb,
   err,
   isDomainError,
@@ -48,6 +49,11 @@ import { messagerieWaha } from "@/server/waha/messagerie";
 // TOUT SE REPREND : si l'agrégateur ou le serveur se tait au milieu, rien
 // n'a bougé, et le passage suivant — un cron, ou l'écran du parcours —
 // recommence. Un code de plus n'est jamais demandé pour cela.
+//
+// APRÈS L'ARRÊT DE L'AGRÉGATEUR (`FIN_DE_L_AGREGATEUR`), il ne répondra plus
+// jamais : on ne l'attend plus. Le compte passe quand même — sans le nom de
+// ses groupes, dont le prochain message ouvrira une conversation neuve ; ses
+// conversations avec une personne, elles, se retrouvent par leur numéro.
 
 /** D'où la réception du serveur reprend : un peu avant la bascule. */
 const RECOUVREMENT_MS = 10 * 60_000;
@@ -106,7 +112,8 @@ export async function terminerLePassage(
     });
     // Il en reste : passé au serveur, ce compte ne saurait plus les lire. Les
     // crons les complètent, puis reprennent le passage.
-    if (pieces.restantes) {
+    const apresLaFin = Date.now() >= FIN_DE_L_AGREGATEUR.getTime();
+    if (pieces.restantes && !apresLaFin) {
       return {
         issue: "a-reprendre",
         pourquoi: "des pièces restent à compléter",
@@ -119,18 +126,30 @@ export async function terminerLePassage(
       return { issue: "a-reprendre", pourquoi: "agrégateur sans traduction" };
     }
     const maintenant = Date.now();
-    const identifiants = await agregateur.identifiantsDeWhatsApp({
-      externalAccountId: config.externalAccountId,
-      depuis: new Date(maintenant - FENETRE_DES_MESSAGES_MS),
-    });
+    let identifiants: Awaited<
+      ReturnType<NonNullable<typeof agregateur.identifiantsDeWhatsApp>>
+    > | null = null;
+    try {
+      identifiants = await agregateur.identifiantsDeWhatsApp({
+        externalAccountId: config.externalAccountId,
+        depuis: new Date(maintenant - FENETRE_DES_MESSAGES_MS),
+      });
+    } catch (e) {
+      // Avant son arrêt, on l'attend : rien ne bascule sur une traduction
+      // incomplète. Après, il ne répondra plus — le compte passe sans elle.
+      if (!apresLaFin) throw e;
+      console.warn("[waha] passage sans l'agrégateur, arrêté", channelId);
+    }
 
     // 4. La bascule.
     const bilan = await passerWhatsAppAuServeur(db, channelId, {
       session: channelId,
       numero,
-      groupes: identifiants.groupes,
-      messages: identifiants.messages,
-      depuis: new Date(maintenant - RECOUVREMENT_MS),
+      groupes: identifiants?.groupes ?? [],
+      messages: identifiants?.messages ?? [],
+      // Sans traduction des messages récents, relire avant la bascule les
+      // ferait entrer deux fois : la réception reprend à la bascule même.
+      depuis: new Date(maintenant - (identifiants ? RECOUVREMENT_MS : 0)),
     });
     console.info("[waha] WhatsApp passé au serveur", {
       channelId,
@@ -195,7 +214,10 @@ async function retirerLAncienCompte(
       channelId,
       externalAccountId: compte,
     });
-    if (retire) await noterLAncienCompteRetire(tenantDb(accountId), channelId);
+    // L'agrégateur arrêté, il n'y a plus rien à retirer chez lui : on ne le
+    // retentera pas à chaque cron pour toujours.
+    const fini = retire || Date.now() >= FIN_DE_L_AGREGATEUR.getTime();
+    if (fini) await noterLAncienCompteRetire(tenantDb(accountId), channelId);
     return retire;
   } catch (e) {
     console.error("[waha] ancien compte non retiré", channelId, e);

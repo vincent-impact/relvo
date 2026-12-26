@@ -46,3 +46,21 @@ export function canalARelier(step: string | null): string | null {
 export function etapesQuiAttendentLeCanal(channelId: string): string[] {
   return [etapeDeMigration(channelId), etapeDePassage(channelId)];
 }
+
+/**
+ * QUAND L'AGRÉGATEUR S'ARRÊTE — décidé par le dirigeant : le lundi 4 janvier
+ * 2027, à l'heure de Paris. Ce qu'il sert encore ce jour-là ne lit plus rien.
+ * Les questions qui proposent de relier à nouveau, et les écrans, le disent.
+ * À retirer avec le code de l'agrégateur (M51.17).
+ */
+export const FIN_DE_L_AGREGATEUR = new Date("2027-01-03T23:00:00.000Z");
+
+/** « le lundi 4 janvier » — la date, telle qu'une phrase la dit. */
+export function jourDeLaFinDeLAgregateur(): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Paris",
+  }).format(FIN_DE_L_AGREGATEUR);
+}

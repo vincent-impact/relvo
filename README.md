@@ -71,7 +71,6 @@ pnpm test           # tests d'intégration (base relvo_test, créée au besoin)
 | `UNIPILE_WEBHOOK_SECRET` | Secret du header `Unipile-Auth`, vérifié sur `/api/webhooks/unipile`. `openssl rand -base64 32` |
 | `WAHA_URL` · `WAHA_API_KEY` | Le serveur WhatsApp de l'organisation (M51) : son adresse, et sa clé d'API **en clair** — le serveur n'en garde que le hachage. Sans elles, rien ne l'appelle : WhatsApp reste chez l'agrégateur. En local : `infra/whatsapp/compose.local.yml` ; en production, c'est l'installation de la machine qui les tire au hasard ([`infra/whatsapp/README.md`](infra/whatsapp/README.md)) |
 | `WAHA_WEBHOOK_HMAC_KEY` | La clé qui signe les webhooks du serveur (`X-Webhook-Hmac`, SHA-512 du corps brut), vérifiée sur `/api/webhooks/waha` avant toute lecture. La même des deux côtés ; sans elle, tout webhook est refusé. `openssl rand -hex 32` |
-| `WHATSAPP_FOURNISSEUR` | Par quel fournisseur une messagerie **neuve** se relie : `unipile` (défaut) ou `waha`. À ne poser qu'en développement tant que le serveur n'est pas en service |
 | `R2_ACCOUNT_ID` | Cloudflare R2 — identifiant de compte |
 | `R2_ACCESS_KEY_ID` · `R2_SECRET_ACCESS_KEY` | Token de **compte** R2, permission « Object Read & Write » **scopée au bucket** |
 | `R2_BUCKET` | Nom du bucket |

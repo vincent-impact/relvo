@@ -465,6 +465,8 @@ export {
   etapeDeMigration,
   etapeDePassage,
   etapesQuiAttendentLeCanal,
+  FIN_DE_L_AGREGATEUR,
+  jourDeLaFinDeLAgregateur,
 } from "./etapes-de-liaison";
 
 /**

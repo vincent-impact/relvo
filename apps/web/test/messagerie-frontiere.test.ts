@@ -74,8 +74,6 @@ const AUTORISES: Record<string, string> = {
     "son webhook : il traduit sa matière et la confie aux deux frontières",
   "server/courrier/fournisseur.ts": "la frontière du courrier le charge",
   "server/messagerie/fournisseur.ts": "la frontière de la messagerie le charge",
-  "server/actions/channels.ts":
-    "reconnecter une boîte E-MAIL que l'agrégateur lit encore",
 };
 
 describe("plus personne n'appelle l'agrégateur pour la messagerie", () => {

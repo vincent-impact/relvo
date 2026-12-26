@@ -9,14 +9,13 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import { nomDeBoite } from "./channels";
+import { jourDeLaFinDeLAgregateur } from "./etapes-de-liaison";
 import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
 import {
   askQuestion,
-  ETAPE_MIGRATION_GMAIL,
   REPONSES_DE_MIGRATION,
-  canalDeLEtapeDeMigration,
   etapeDeMigration,
 } from "./questions";
 
@@ -32,11 +31,14 @@ import {
 // pas ceux de l'agrégateur, une relecture ferait entrer chaque message deux
 // fois (`estUneBoiteMigree` le dit à qui demande les lectures manquantes).
 //
-// LE GESTE (M45.10) n'existe que pour une boîte PROPOSÉE : la question de
-// Relvo, la ligne de la boîte sur la fiche d'une activité et sa feuille mènent
-// toutes au parcours « Relier une boîte e-mail », qui montre ce que Google
-// demandera avant d'y partir. Une boîte de l'agrégateur que personne n'a
-// proposée ne montre rien et ne part pas (`boiteAPasserAuRelais`).
+// LE GESTE (M45.10) : la question de Relvo, la ligne de la boîte sur la fiche
+// d'une activité et sa feuille mènent toutes au parcours « Relier une boîte
+// e-mail », qui montre ce que Google demandera avant d'y partir.
+//
+// L'AGRÉGATEUR S'ARRÊTE (`FIN_DE_L_AGREGATEUR`) : TOUTE boîte qu'il sert
+// encore est à relier avec Google, sans attendre qu'on le lui propose — sa
+// fiche le dit, « Reconnecter » y mène. La question n'est plus une permission :
+// c'est le rappel qu'on pousse, avec la date.
 
 /** Ce que les données de connexion d'une boîte migrée retiennent de son passé. */
 export type MigrationDeBoite = {
@@ -132,7 +134,7 @@ export async function proposeGmailMigration(db: TenantDb, channelId: string) {
   });
   const question = await askQuestion(db, {
     scope: QuestionScope.account,
-    text: `Je lis désormais votre courrier moi-même, sans intermédiaire. Pour continuer avec ${channel.identifier}, reliez-la à nouveau avec Google : vos conversations et vos sujets restent, rien ne se perd.`,
+    text: `Je lis désormais votre courrier moi-même, sans intermédiaire. Reliez ${channel.identifier} à nouveau avec Google avant le ${jourDeLaFinDeLAgregateur()} : après, je ne recevrai plus son courrier. Vos conversations et vos sujets restent, rien ne se perd.`,
     proposedAnswers: REPONSES_DE_MIGRATION,
     originStep: step,
   });
@@ -172,27 +174,15 @@ export async function retirerLaPropositionDeMigration(
 }
 
 /**
- * Les boîtes dont la migration a été PROPOSÉE — question posée, ouverte,
- * remise à plus tard ou écartée — et qui passent encore par l'agrégateur, dans
- * l'ordre où elles ont été reliées : la fiche d'une activité leur montre le
- * geste, pour qui n'ouvre pas l'échange.
+ * Les boîtes que l'agrégateur sert ENCORE, dans l'ordre où elles ont été
+ * reliées : il s'arrête (`FIN_DE_L_AGREGATEUR`), toutes sont à passer au
+ * relais — proposées ou non. La fiche d'une activité leur montre le geste.
  */
 async function boitesAPasser(
   db: TenantDb | Tx,
 ): Promise<{ id: string; identifier: string }[]> {
-  const questions = await db.relvoQuestion.findMany({
-    where: { originStep: { startsWith: `${ETAPE_MIGRATION_GMAIL}/` } },
-    select: { originStep: true },
-  });
-  const vises = new Set(
-    questions
-      .map((q) => canalDeLEtapeDeMigration(q.originStep))
-      .filter((id): id is string => id != null),
-  );
-  if (vises.size === 0) return [];
   return db.channel.findMany({
     where: {
-      id: { in: [...vises] },
       type: ChannelType.email,
       config: { provider: "unipile", externalAccountId: { not: null } },
     },
@@ -208,21 +198,15 @@ export async function listPendingGmailMigrations(
 }
 
 /**
- * LA BOÎTE QUI PART CHEZ GOOGLE pour passer au relais : migrable, et PROPOSÉE
- * — le geste n'existe pour aucune autre. Rend son adresse, en minuscules :
- * c'est elle que Google ouvrira, et la seule que le retour acceptera.
+ * LA BOÎTE QUI PART CHEZ GOOGLE pour passer au relais : toute boîte que
+ * l'agrégateur sert encore. Rend son adresse, en minuscules : c'est elle que
+ * Google ouvrira, et la seule que le retour acceptera.
  */
 export async function boiteAPasserAuRelais(
   db: TenantDb,
   channelId: string,
 ): Promise<{ adresse: string }> {
   const channel = await canalMigrable(db, channelId);
-  if (!(await listPendingGmailMigrations(db)).includes(channel.id)) {
-    throw new DomainError(
-      "INVALID_STATE",
-      `Rien ne demande de relier ${channel.identifier} à nouveau.`,
-    );
-  }
   return { adresse: channel.identifier.trim().toLowerCase() };
 }
 
@@ -236,7 +220,7 @@ export type BoiteAuRelais = {
   /** Les activités qu'elle sert, par leur nom, dans l'ordre des activités. */
   activites: string[];
   /**
-   * `a-relier` : proposée, et encore lue par l'agrégateur. `reliee` : passée
+   * `a-relier` : encore lue par l'agrégateur. `reliee` : passée
    * au relais — ses messages et ses sujets n'ont pas bougé.
    */
   etat: "a-relier" | "reliee";
@@ -246,7 +230,7 @@ export type BoiteAuRelais = {
 
 /**
  * Ce que le parcours lit d'une boîte à passer au relais. `null` : elle
- * n'existe pas, ou rien ne la concerne — ni proposée, ni passée.
+ * n'existe pas, ou rien ne la concerne — ni chez l'agrégateur, ni passée.
  */
 export async function boiteAuRelais(
   db: TenantDb,

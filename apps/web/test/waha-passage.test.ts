@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // LE PASSAGE D'UN COMPTE AU SERVEUR WHATSAPP (M51.15), autour de la bascule
 // du domaine. Ce que ce fichier tient : l'ORDRE — les pièces, les
@@ -35,6 +35,8 @@ const doubles = vi.hoisted(() => ({
 }));
 
 vi.mock("@relvo/db", () => ({
+  // Le jour où l'agrégateur s'arrête — celui du domaine.
+  FIN_DE_L_AGREGATEUR: new Date("2027-01-03T23:00:00.000Z"),
   err: (code: string, message: string) => ({ ok: false, code, message }),
   ok: (data: unknown) => ({ ok: true, data }),
   isDomainError: (e: unknown) =>
@@ -291,6 +293,43 @@ describe("terminerLePassage", () => {
     });
     expect(doubles.noterRetire).not.toHaveBeenCalled();
     expect(doubles.filet).toHaveBeenCalled();
+  });
+});
+
+describe("après l'arrêt de l'agrégateur", () => {
+  const LE_LENDEMAIN = new Date("2027-01-05T09:00:00.000Z");
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(LE_LENDEMAIN);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("il ne répondra plus : le compte passe quand même, sans le nom de ses groupes, et sans relire avant la bascule", async () => {
+    doubles.identifiants.mockRejectedValue(new Error("arrêté"));
+    doubles.retirerChezLAgregateur.mockResolvedValue(false);
+    const fin = await terminerLePassage(CANAL);
+    expect(fin).toMatchObject({ issue: "passe", ancienCompteRetire: false });
+    const bascule = doubles.passer.mock.calls[0]![2];
+    expect(bascule.groupes).toEqual([]);
+    expect(bascule.messages).toEqual([]);
+    // Sans traduction des messages récents, relire avant la bascule les
+    // ferait entrer deux fois.
+    expect(bascule.depuis.getTime()).toBe(LE_LENDEMAIN.getTime());
+    // Plus rien à retirer chez lui : on le note, les crons ne le retentent pas.
+    expect(doubles.noterRetire).toHaveBeenCalledWith(
+      { compte: "compte" },
+      CANAL,
+    );
+  });
+
+  it("des pièces qu'il ne servira plus ne retiennent pas le passage", async () => {
+    doubles.pieces.mockResolvedValue({ completees: 0, restantes: true });
+    expect(await terminerLePassage(CANAL)).toMatchObject({ issue: "passe" });
+  });
+
+  it("s'il répond encore, rien ne change : ses identifiants servent", async () => {
+    await terminerLePassage(CANAL);
+    expect(doubles.passer.mock.calls[0]![2]).toMatchObject(IDENTIFIANTS);
   });
 });
 

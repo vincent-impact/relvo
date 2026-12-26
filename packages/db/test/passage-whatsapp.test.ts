@@ -136,8 +136,12 @@ describe("les règles pures", () => {
 describe("proposer le passage", () => {
   it("pose une question que le dirigeant ne peut ni répondre ni écarter", async () => {
     const { db, channelId } = await compteAvecWhatsApp();
-    expect(await whatsappAPasser(db)).toBeNull();
-    expect(await whatsappAuPassage(db, channelId)).toBeNull();
+    // L'agrégateur s'arrête : ce WhatsApp est à passer avant même qu'on le
+    // lui propose. La question n'est plus une permission, c'est le rappel.
+    expect(await whatsappAPasser(db)).toBe(channelId);
+    expect(await whatsappAuPassage(db, channelId)).toMatchObject({
+      etat: "a-relier",
+    });
 
     const { question, deja, numero } = await proposerLePassageWhatsApp(
       db,
@@ -146,6 +150,8 @@ describe("proposer le passage", () => {
     expect(deja).toBe(false);
     expect(numero).toBe(NUMERO);
     expect(question.originStep).toBe(etapeDePassage(channelId));
+    // Elle dit jusqu'à quand.
+    expect(question.text).toContain("avant le lundi 4 janvier");
 
     const [ouverte] = await listOpenQuestions(db);
     expect(ouverte).toMatchObject({
@@ -190,13 +196,14 @@ describe("proposer le passage", () => {
     expect(isDomainError(refus) && refus.code).toBe("INVALID_STATE");
   });
 
-  it("se retire : la question disparaît, l'agrégateur continue de lire", async () => {
+  it("se retire : la question disparaît, l'agrégateur continue de lire — et le WhatsApp reste à passer", async () => {
     const { db, channelId } = await compteAvecWhatsApp();
     await proposerLePassageWhatsApp(db, channelId);
     expect(await retirerLaPropositionDePassage(db, channelId)).toEqual({
       retiree: true,
     });
-    expect(await whatsappAPasser(db)).toBeNull();
+    // La question s'en va ; le geste reste, l'agrégateur le sert encore.
+    expect(await whatsappAPasser(db)).toBe(channelId);
     expect(await listOpenQuestions(db)).toEqual([]);
     expect(await retirerLaPropositionDePassage(db, channelId)).toEqual({
       retiree: false,
@@ -220,28 +227,26 @@ describe("retirer la messagerie", () => {
 });
 
 describe("la bascule", () => {
-  it("ne se fait pas sans proposition, ni avec un autre numéro", async () => {
+  it("ne se fait pas avec un autre numéro ; avec le même, elle se fait sans attendre une proposition", async () => {
     const { db, channelId } = await compteAvecWhatsApp();
-    const sans = await passerWhatsAppAuServeur(
-      db,
-      channelId,
-      bascule(channelId),
-    ).catch((e) => e);
-    expect(isDomainError(sans) && sans.code).toBe("INVALID_STATE");
-
-    await proposerLePassageWhatsApp(db, channelId);
     const autre = await passerWhatsAppAuServeur(
       db,
       channelId,
       bascule(channelId, { numero: "33699999999" }),
     ).catch((e) => e);
     expect(isDomainError(autre) && autre.code).toBe("CONFLICT");
-
     const config = await prisma.channelConfig.findUnique({
       where: { channelId },
     });
     expect(config).toMatchObject({ provider: "unipile", status: "connected" });
     expect(await whatsappAPasser(db)).toBe(channelId);
+
+    // Personne ne l'a proposé : l'agrégateur s'arrête, cela suffit.
+    await passerWhatsAppAuServeur(db, channelId, bascule(channelId));
+    expect(await whatsappAPasser(db)).toBeNull();
+    expect(await whatsappAuPassage(db, channelId)).toMatchObject({
+      etat: "relie",
+    });
   });
 
   it("garde le canal et ses conversations, renomme leurs fils, et ferme la question", async () => {
@@ -437,9 +442,7 @@ describe("après la bascule", () => {
     const { db, channelId, compte, account } = await compteAvecWhatsApp();
     const lesMiens = async () =>
       (await passagesEnRoute()).filter((p) => p.accountId === account.id);
-    expect(await lesMiens()).toEqual([]);
-
-    await proposerLePassageWhatsApp(db, channelId);
+    // Tout WhatsApp que l'agrégateur sert encore est à basculer, proposé ou non.
     expect(await lesMiens()).toEqual([
       { accountId: account.id, channelId, reste: "a-basculer", compte },
     ]);

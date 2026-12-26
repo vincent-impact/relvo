@@ -1,4 +1,5 @@
 import { ACTIVITES } from "@/lib/activites";
+import { JOUR_DE_LA_FIN_DE_L_AGREGATEUR } from "@/lib/agregateur";
 import { BOITE, type Parcours, adresseDuParcours } from "@/lib/parcours";
 import {
   type BrouillonDeBoite,
@@ -59,8 +60,7 @@ export const MOTS_DU_RELAIS = {
   /** Sur la ligne de la boîte, en tête de son bloc dans sa feuille. */
   aRelier: "À relier avec Google",
   feuille: {
-    phrase:
-      "Je la lis encore par un intermédiaire. Reliez-la à nouveau avec Google : je la lirai moi-même, et rien ne se perd.",
+    phrase: `Je la lis encore par un intermédiaire, qui s’arrête le ${JOUR_DE_LA_FIN_DE_L_AGREGATEUR}. Reliez-la à nouveau avec Google avant\u00a0: je la lirai moi-même, et rien ne se perd.`,
     geste: "Relier avec Google",
   },
   presentation: {

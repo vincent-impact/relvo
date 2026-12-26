@@ -677,7 +677,15 @@ describe("une boîte à reconnecter (M45.5)", () => {
     const action = lire("src/server/actions/channels.ts");
     // Ce qui arrive du navigateur se vérifie.
     expect(action).toMatch(/estUnRetour\(depuis\) \? depuis : "activites"/);
-    expect(action).toMatch(/urlsDeConnexion\(retour\)/);
+    // L'agrégateur ne reconnecte plus rien : ce qu'il sert encore et qui se
+    // tait ouvre le parcours qui le fait PASSER — WhatsApp au serveur, une
+    // boîte au relais Gmail —, et ce parcours ramène à la fiche.
+    expect(action).not.toMatch(
+      /createReconnectHostedAuthLink|@\/server\/unipile/,
+    );
+    expect(action).toMatch(
+      /found\.data\.provider === "unipile"[\s\S]+?const page = activite \? ficheDeLActivite\(activite\) : ACTIVITES;[\s\S]+?adresseDuPassage\(channelId, page\)[\s\S]+?adresseDuRelais\(channelId, page\)/,
+    );
   });
 });
 

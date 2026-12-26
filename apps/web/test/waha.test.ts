@@ -225,13 +225,10 @@ describe("relier chez ce serveur", () => {
     expect(JSON.parse(String(appels[1].init.body)).name).toBe(CANAL);
   });
 
-  it("une messagerie neuve passe par l'agrégateur, sauf réglage contraire", () => {
-    expect(fournisseurDesNouvelles()).toBe("unipile");
-    vi.stubEnv("WHATSAPP_FOURNISSEUR", "waha");
+  it("une messagerie ne se relie plus que par ce serveur : aucun réglage ne rétablit l'agrégateur (M51.16)", () => {
     expect(fournisseurDesNouvelles()).toBe("waha");
-    // Le relais Gmail ne porte pas la messagerie : le réglage est ignoré.
-    vi.stubEnv("WHATSAPP_FOURNISSEUR", "gmail");
-    expect(fournisseurDesNouvelles()).toBe("unipile");
+    vi.stubEnv("WHATSAPP_FOURNISSEUR", "unipile");
+    expect(fournisseurDesNouvelles()).toBe("waha");
   });
 });
 

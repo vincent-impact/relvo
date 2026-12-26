@@ -1,3 +1,4 @@
+import { JOUR_DE_LA_FIN_DE_L_AGREGATEUR } from "@/lib/agregateur";
 import { type Parcours, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 
 // « RELIER WHATSAPP » (M46.7) — ce que le parcours décide sans écran, tenu par
@@ -342,8 +343,8 @@ export const MOTS_PAR_CODE = {
 // ── LE PASSAGE AU SERVEUR DE L'ORGANISATION (M51.15) ────────────────────────
 // Un WhatsApp relié avant que Relvo ne le lise lui-même passe encore par un
 // intermédiaire, et sa liaison ne se transfère pas : il faut relier le
-// téléphone à nouveau. Le geste n'existe que pour un WhatsApp que Relvo a
-// PROPOSÉ de relier (`domain/passage-whatsapp.ts`). C'est le parcours par
+// téléphone à nouveau. L'agrégateur s'arrête : TOUT WhatsApp qu'il sert encore
+// ouvre ce passage (`domain/passage-whatsapp.ts`). C'est le parcours par
 // code, sans le numéro à saisir — Relvo le connaît, et le code ne vaut que
 // pour lui —, et il finit sur ce qui n'a pas bougé.
 
@@ -370,8 +371,7 @@ export const MOTS_DU_PASSAGE = {
   /** Sur la ligne de WhatsApp, en tête de son bloc dans sa feuille. */
   aRelier: "À relier à nouveau",
   feuille: {
-    phrase:
-      "Je le lis encore par un intermédiaire. Reliez votre téléphone à nouveau : je le lirai moi-même, et rien ne se perd.",
+    phrase: `Je le lis encore par un intermédiaire, qui s’arrête le ${JOUR_DE_LA_FIN_DE_L_AGREGATEUR}. Reliez votre téléphone à nouveau avant\u00a0: je le lirai moi-même, et rien ne se perd.`,
     geste: "Relier à nouveau",
   },
   numero: {

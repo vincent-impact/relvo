@@ -13,21 +13,21 @@ import type { TenantDb, Tx } from "../tenant";
 import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
-import {
-  askQuestion,
-  canalDeLEtapeDePassage,
-  ETAPE_PASSAGE_WHATSAPP,
-  etapeDePassage,
-  REPONSES_DE_PASSAGE,
-} from "./questions";
+import { jourDeLaFinDeLAgregateur } from "./etapes-de-liaison";
+import { askQuestion, etapeDePassage, REPONSES_DE_PASSAGE } from "./questions";
 
 // LE PASSAGE DE WHATSAPP AU SERVEUR DE L'ORGANISATION (M51.15). Une messagerie
 // reliée par l'agrégateur y a sa session ; personne ne peut la transférer. Le
-// passage se PROPOSE, il ne bascule pas : Relvo pose une question au dirigeant
-// — relier son téléphone à nouveau, par un code —, et tant qu'il n'a pas fait
-// le geste, l'agrégateur continue de lire, sans coupure. Quand la session du
-// serveur est reliée au MÊME numéro, le canal change de fournisseur en gardant
-// son identité : ses conversations, ses sujets, son nom.
+// passage ne bascule rien tout seul : c'est le dirigeant qui relie son
+// téléphone à nouveau, par un code, et tant qu'il n'a pas fait le geste,
+// l'agrégateur continue de lire. Quand la session du serveur est reliée au
+// MÊME numéro, le canal change de fournisseur en gardant son identité : ses
+// conversations, ses sujets, son nom.
+//
+// L'AGRÉGATEUR S'ARRÊTE (`FIN_DE_L_AGREGATEUR`) : TOUT WhatsApp qu'il sert
+// encore est à passer, sans attendre qu'on le lui propose — sa fiche le dit,
+// « Reconnecter » y mène. La question de Relvo (`proposerLePassageWhatsApp`)
+// n'est plus une permission : c'est le rappel qu'on pousse, avec la date.
 //
 // CE QUI SE RENOMME, en une transaction (`passerWhatsAppAuServeur`) — les
 // identifiants en base sont ceux de l'agrégateur, le serveur parle ceux de
@@ -176,7 +176,7 @@ export async function proposerLePassageWhatsApp(
   });
   const question = await askQuestion(db, {
     scope: QuestionScope.account,
-    text: "Je lis désormais WhatsApp moi-même, sans intermédiaire. Pour continuer, reliez votre téléphone à nouveau, par un code : vos conversations et vos sujets restent, rien ne se perd.",
+    text: `Je lis désormais WhatsApp moi-même, sans intermédiaire. Reliez votre téléphone à nouveau, par un code, avant le ${jourDeLaFinDeLAgregateur()} : après, je ne recevrai plus vos messages WhatsApp. Vos conversations et vos sujets restent, rien ne se perd.`,
     proposedAnswers: REPONSES_DE_PASSAGE,
     originStep: step,
   });
@@ -211,37 +211,19 @@ export async function retirerLaPropositionDePassage(
   });
 }
 
-/** Le passage de ce canal a-t-il été proposé — question posée, quel que soit son état ? */
-async function estPropose(db: TenantDb | Tx, channelId: string) {
-  const q = await db.relvoQuestion.findFirst({
-    where: { originStep: etapeDePassage(channelId) },
-    select: { id: true },
-  });
-  return q != null;
-}
-
 /**
- * Le WhatsApp du compte dont le passage est PROPOSÉ et qui passe encore par
- * l'agrégateur — la fiche d'une activité lui montre le geste, pour qui
- * n'ouvre pas l'échange. `null` : rien à passer.
+ * Le WhatsApp du compte que l'agrégateur sert ENCORE : il est à passer — la
+ * fiche d'une activité lui montre le geste. `null` : rien à passer.
  */
 export async function whatsappAPasser(
   db: TenantDb | Tx,
 ): Promise<string | null> {
-  const questions = await db.relvoQuestion.findMany({
-    where: { originStep: { startsWith: `${ETAPE_PASSAGE_WHATSAPP}/` } },
-    select: { originStep: true },
-  });
-  const vises = questions
-    .map((q) => canalDeLEtapeDePassage(q.originStep))
-    .filter((id): id is string => id != null);
-  if (vises.length === 0) return null;
   const canal = await db.channel.findFirst({
     where: {
-      id: { in: vises },
       type: ChannelType.whatsapp,
       config: { provider: "unipile", externalAccountId: { not: null } },
     },
+    orderBy: { createdAt: "asc" },
     select: { id: true },
   });
   return canal?.id ?? null;
@@ -253,7 +235,7 @@ export type WhatsAppAuPassage = {
   /** Son numéro, en chiffres seuls : c'est à lui que le code est demandé. */
   numero: string;
   /**
-   * `a-relier` : proposé, et encore lu par l'agrégateur. `relie` : passé — ses
+   * `a-relier` : encore servi par l'agrégateur. `relie` : passé — ses
    * conversations et ses sujets n'ont pas bougé.
    */
   etat: "a-relier" | "relie";
@@ -261,7 +243,8 @@ export type WhatsAppAuPassage = {
 
 /**
  * Ce que le parcours lit d'un WhatsApp à passer. `null` : il n'existe pas, ou
- * rien ne le concerne — ni proposé, ni passé.
+ * rien ne le concerne — ni chez l'agrégateur, ni passé —, ou son numéro n'est
+ * pas connu.
  */
 export async function whatsappAuPassage(
   db: TenantDb,
@@ -291,11 +274,7 @@ export async function whatsappAuPassage(
   ) {
     return { id: canal.id, numero, etat: "relie" };
   }
-  if (
-    canal.config.provider === "unipile" &&
-    canal.config.externalAccountId &&
-    (await estPropose(db, canal.id))
-  ) {
+  if (canal.config.provider === "unipile" && canal.config.externalAccountId) {
     return { id: canal.id, numero, etat: "a-relier" };
   }
   return null;
@@ -339,8 +318,8 @@ export type BilanDuPassageWhatsApp = {
  * l'organisation. Le canal garde son identité ; seule sa configuration change
  * — le fournisseur, le compte (la session), la trace de son passé —, et ses
  * fils prennent les identifiants de WhatsApp. Le numéro doit être le même :
- * un autre est refusé, rien ne bouge. Le passage doit avoir été PROPOSÉ. La
- * question encore ouverte se ferme, répondue par la liaison elle-même. Rend
+ * un autre est refusé, rien ne bouge. La question qui le proposait, si elle
+ * est encore ouverte, se ferme, répondue par la liaison elle-même. Rend
  * l'ancien compte, que l'appelant retire chez l'agrégateur.
  */
 export async function passerWhatsAppAuServeur(
@@ -350,12 +329,6 @@ export async function passerWhatsAppAuServeur(
 ): Promise<BilanDuPassageWhatsApp> {
   const data = passerWhatsAppAuServeurSchema.parse(input);
   const canal = await canalAPasser(db, channelId);
-  if (!(await estPropose(db, canal.id))) {
-    throw new DomainError(
-      "INVALID_STATE",
-      "Rien ne demande de relier ce WhatsApp à nouveau.",
-    );
-  }
   if (canal.numero !== data.numero) {
     throw new DomainError(
       "CONFLICT",
@@ -561,7 +534,7 @@ export async function noterLAncienCompteRetire(
   return { note: true };
 }
 
-/** Un passage que les crons reprennent : proposé et pas encore basculé, ou basculé sans que l'ancien compte soit retiré. */
+/** Un passage que les crons reprennent : pas encore basculé, ou basculé sans que l'ancien compte soit retiré. */
 export type PassageEnRoute = {
   accountId: string;
   channelId: string;
@@ -577,10 +550,14 @@ export type PassageEnRoute = {
  * qui n'a pas pu être retiré se retire.
  */
 export async function passagesEnRoute(): Promise<PassageEnRoute[]> {
-  const [questions, passes] = await Promise.all([
-    prisma.relvoQuestion.findMany({
-      where: { originStep: { startsWith: `${ETAPE_PASSAGE_WHATSAPP}/` } },
-      select: { originStep: true },
+  const [aBasculer, passes] = await Promise.all([
+    prisma.channelConfig.findMany({
+      where: {
+        provider: "unipile",
+        externalAccountId: { not: null },
+        channel: { type: ChannelType.whatsapp },
+      },
+      select: { accountId: true, channelId: true, externalAccountId: true },
     }),
     prisma.channelConfig.findMany({
       where: {
@@ -590,21 +567,6 @@ export async function passagesEnRoute(): Promise<PassageEnRoute[]> {
       select: { accountId: true, channelId: true, connectionData: true },
     }),
   ]);
-  const vises = questions
-    .map((q) => canalDeLEtapeDePassage(q.originStep))
-    .filter((id): id is string => id != null);
-  const aBasculer =
-    vises.length > 0
-      ? await prisma.channelConfig.findMany({
-          where: {
-            channelId: { in: vises },
-            provider: "unipile",
-            externalAccountId: { not: null },
-            channel: { type: ChannelType.whatsapp },
-          },
-          select: { accountId: true, channelId: true, externalAccountId: true },
-        })
-      : [];
   return [
     ...aBasculer.map((c) => ({
       accountId: c.accountId,
