@@ -3336,6 +3336,14 @@ d'un compte qui passe de l'un à l'autre ; ce que deviennent les pièces qui ne 
 stockées ; si WhatsApp traite autrement une connexion venue d'un centre de données. Une étude
 dans `backlog/etudes/` précède la construction.
 
+**Enregistrée le 2026-12-26 comme l'épique M51**, à la demande du dirigeant (« Nous allons
+aujourd'hui nous consacrer à la mise en place de la solution WAHA »). Ce qui s'est ajouté en la
+préparant : **WhatsApp ne passe pas par la frontière des fournisseurs** — c'est un contrat
+d'e-mail, et la messagerie appelle l'agrégateur en direct en une dizaine d'endroits ; l'épique
+commence donc par lui donner la sienne (M51.4). Et **un compte protégé par une clé d'accès ne
+se relie pas depuis un téléphone** avec ce serveur : la signature demande une extension de
+navigateur. L'essai en local (M51.1) dira si le compte du dirigeant est concerné. Épique : M51.
+
 ### Supprimer une activité efface tout ce qu'elle porte
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en

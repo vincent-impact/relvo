@@ -81,7 +81,10 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   (le relais, M24 — **toute nouvelle boîte e-mail passe par lui**)
   l'implémentent. Tout ce qui suit la réception — `recevoirCourrier`, `rangerCourrier` — est
   le même code pour les deux ; un webhook de fournisseur ne fait que traduire sa matière en
-  `CourrierEntrant`.
+  `CourrierEntrant`. ⚠️ **Ce contrat est celui de l'e-mail.** De WhatsApp il ne porte que
+  l'état du compte et son retrait : la réception, l'envoi, les pièces, les groupes et la
+  liaison appellent `server/unipile/` en direct — la messagerie n'a pas encore sa frontière
+  (M51.4, [`backlog/epics/M51-whatsapp-serveur-a-nous.md`](backlog/epics/M51-whatsapp-serveur-a-nous.md)).
 - **Ignorer, c'est ne plus importer** (M25.9) : une conversation ignorée ne reçoit plus rien —
   ni texte, ni pièce, e-mail ou messagerie, ignorée par le dirigeant ou par Relvo. La règle vit
   dans le domaine (`domain/reception.ts`, `recevoir…`) : **tout ce qui reçoit un message d'un
