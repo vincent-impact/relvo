@@ -82,7 +82,11 @@ ssh root@<adresse de la machine> shred -u /srv/whatsapp/pour-l-application.env
 WhatsApp** vers ce serveur (M51.16). Sans lui, la production continue comme avant, et le serveur
 attend.
 
-**7. Régler la sauvegarde.**
+**7. Régler la sauvegarde.** ⚠️ **Reportée** par le dirigeant à la mise en service : le
+minuteur est coupé sur la machine (`systemctl is-enabled relvo-whatsapp-sauvegarde.timer` dit
+`disabled`), et seule la sauvegarde hebdomadaire de l'hébergeur tourne. La paire de clés existe
+déjà ; la clé publique est dans `.env`. Pour la mettre en place le jour venu, reprendre à la
+création du bucket, puis `systemctl enable --now relvo-whatsapp-sauvegarde.timer`.
 
 - Sur le poste du dirigeant, tirer la paire de clés, **une fois** :
 

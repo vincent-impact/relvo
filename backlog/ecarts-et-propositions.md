@@ -3546,6 +3546,19 @@ la personne de la répétition ont gardé leur conversation, et les messages env
 sont retombés, sans doublon ni conversation neuve. **Non vu** : les vraies réponses de
 l'agrégateur, et un message arrivé juste avant la bascule — le serveur n'en connaissait aucun.
 
+**La machine est en service, le même jour, et la sauvegarde est reportée.** Commandée par le
+dirigeant chez Hostinger et installée dans la foulée : le script d'installation, jamais joué,
+est passé du premier coup, et tout ce que le proxy doit refuser l'est, vu de l'extérieur. Les
+clés sont passées de la machine à l'application sans s'afficher. **Le dirigeant revient sur le
+choix n° 3** (« sauvegardé chiffré chaque nuit ») au moment de créer le bucket — « on sauvegarde
+déjà les pièces de Relvo, est-ce vraiment utile ? ». Ce que la sauvegarde protège est mince :
+la liaison des téléphones, que chacun refait par un code, et les messages arrivés entre la
+panne et la nouvelle liaison ; rien de ce que Relvo garde. Son utilité n'est pas prouvée — une
+session restaurée peut être refusée par WhatsApp —, et c'est une copie de plus de messages en
+clair. **Reportée** : la sauvegarde hebdomadaire de l'hébergeur reste, le minuteur est coupé,
+la paire de clés est créée et rangée chez le dirigeant. À trancher avant d'amener les
+testeurs, après avoir essayé si une session restaurée lit encore.
+
 Épique : M51 (M51.3 à M51.11, M51.13, M51.15, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
