@@ -1230,3 +1230,23 @@ qui garde l'ordre tel qu'il est écrit. Et **une interdiction se vérifie par un
 `infra/whatsapp/README.md` (étape 9, et celui des réglages, qui doit répondre `404` même avec la
 clé).
 
+### #100 — Un fichier du domaine que les tests de l'application chargent « tel quel » ne doit rien importer de plus : la suite se fige, sans erreur
+
+**Symptôme** : après un correctif d'une ligne dans `domain/channels.ts`, l'intégration continue
+a tourné quinze minutes au lieu de quatre, puis a dû être arrêtée. Aucun test en échec : la
+suite de l'application s'était figée sur deux fichiers (`waha-filet.test.ts`,
+`waha-veille.test.ts`). Le déploiement, lui, était passé.
+
+**Cause** : ces deux tests doublent `@relvo/db` en entier, et prennent du VRAI domaine une
+seule fonction pure, en chargeant son fichier (`await import(".../domain/channels")` dans la
+fabrique du double). Le correctif a fait importer à `channels.ts` un autre module du domaine,
+`questions.ts`, qui en entraîne beaucoup d'autres — jusqu'au paquet lui-même, celui que la
+fabrique est justement en train de doubler : elle s'attend elle-même, pour toujours. Les tests
+du domaine, seuls relancés avant de pousser, ne voient rien.
+
+**Règle** : **ce qu'un test de l'application charge du domaine reste sans dépendance** — une
+fonction pure dont plusieurs modules ont besoin vit dans un fichier qui n'importe rien
+(`domain/etapes-de-liaison.ts`). Et **un changement du domaine se vérifie sur les DEUX suites**
+avant de pousser : `pnpm test`, pas seulement celle du paquet. Les fichiers concernés se
+trouvent en cherchant `packages/db/src/domain` dans `apps/web/test`.
+

@@ -1,3 +1,8 @@
+import {
+  canalARelier,
+  canalDeLEtapeDeMigration,
+  canalDeLEtapeDePassage,
+} from "./etapes-de-liaison";
 import { z } from "zod";
 import { Prisma } from "../generated/prisma/client";
 import {
@@ -449,6 +454,19 @@ export function countOpenQuestions(db: TenantDb): Promise<number> {
 
 export const CLE_AUTRE = "autre";
 
+// Les étapes d'une messagerie à relier à nouveau vivent dans un fichier sans
+// dépendance (`etapes-de-liaison.ts`) : le retrait d'un canal les lit aussi.
+export {
+  canalARelier,
+  canalDeLEtapeDeMigration,
+  canalDeLEtapeDePassage,
+  ETAPE_MIGRATION_GMAIL,
+  ETAPE_PASSAGE_WHATSAPP,
+  etapeDeMigration,
+  etapeDePassage,
+  etapesQuiAttendentLeCanal,
+} from "./etapes-de-liaison";
+
 /**
  * La MIGRATION d'une boîte de l'agrégateur vers le relais Gmail (M24.9,
  * `migration-gmail.ts`) : une question par canal, hors script, dont l'étape
@@ -456,7 +474,6 @@ export const CLE_AUTRE = "autre";
  * e-mail » sur CE canal (M45.10) — il montre ce que Google demandera avant
  * d'y partir, et c'est le retour de Google qui la ferme.
  */
-export const ETAPE_MIGRATION_GMAIL = "migration-gmail";
 export const CLE_MIGRER_BOITE = "gmail";
 
 /**
@@ -472,23 +489,12 @@ export const REPONSES_DE_MIGRATION: ProposedAnswer[] = [
   },
 ];
 
-export function etapeDeMigration(channelId: string): string {
-  return `${ETAPE_MIGRATION_GMAIL}/${channelId}`;
-}
-
-/** Le canal que vise une étape de migration ; null pour toute autre étape. */
-export function canalDeLEtapeDeMigration(step: string | null): string | null {
-  const prefixe = `${ETAPE_MIGRATION_GMAIL}/`;
-  return step?.startsWith(prefixe) ? step.slice(prefixe.length) : null;
-}
-
 /**
  * LE PASSAGE de WhatsApp de l'agrégateur au serveur de l'organisation (M51.15,
  * `passage-whatsapp.ts`) : une question par canal, dont l'étape porte
  * l'identifiant du canal ; sa clé ouvre le parcours « Relier WhatsApp » sur CE
  * canal, et c'est la bascule qui la ferme.
  */
-export const ETAPE_PASSAGE_WHATSAPP = "passage-whatsapp";
 export const CLE_PASSER_WHATSAPP = "whatsapp";
 
 /** Ce que la question de passage propose — lu ici, comme pour une boîte. */
@@ -499,33 +505,6 @@ export const REPONSES_DE_PASSAGE: ProposedAnswer[] = [
     hint: "Je vous montre d’abord ce qui va se passer",
   },
 ];
-
-export function etapeDePassage(channelId: string): string {
-  return `${ETAPE_PASSAGE_WHATSAPP}/${channelId}`;
-}
-
-/** Le canal que vise une étape de passage ; null pour toute autre étape. */
-export function canalDeLEtapeDePassage(step: string | null): string | null {
-  const prefixe = `${ETAPE_PASSAGE_WHATSAPP}/`;
-  return step?.startsWith(prefixe) ? step.slice(prefixe.length) : null;
-}
-
-/**
- * Les étapes des questions qui visent CE canal : il s'en va, elles n'ont plus
- * rien à attendre — et le dirigeant ne saurait ni y répondre ni les écarter.
- */
-export function etapesQuiAttendentLeCanal(channelId: string): string[] {
-  return [etapeDeMigration(channelId), etapeDePassage(channelId)];
-}
-
-/**
- * Le canal qu'une question demande de RELIER À NOUVEAU — une boîte, ou
- * WhatsApp. Une telle question ne se répond ni ne s'écarte : seule la liaison
- * la ferme.
- */
-export function canalARelier(step: string | null): string | null {
-  return canalDeLEtapeDeMigration(step) ?? canalDeLEtapeDePassage(step);
-}
 
 /**
  * Préfixe : le RELEVÉ hebdomadaire de ce que Relvo a ignoré (M25.11) — l'étape

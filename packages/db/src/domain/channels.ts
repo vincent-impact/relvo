@@ -5,7 +5,7 @@ import type { TenantDb, Tx } from "../tenant";
 import { assertFound, DomainError } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected } from "./helpers";
-import { etapesQuiAttendentLeCanal } from "./questions";
+import { etapesQuiAttendentLeCanal } from "./etapes-de-liaison";
 
 /**
  * Le nom d'une boîte : « WhatsApp », ou son adresse, écrite EN ENTIER
