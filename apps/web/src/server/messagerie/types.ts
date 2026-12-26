@@ -136,6 +136,24 @@ export interface FournisseurMessagerie {
     externalAccountId: string;
     retour: RetourConnexion;
   }): Promise<Liaison | null>;
+  /**
+   * RELIER PAR UN CODE (M51.11) — pour un fournisseur qui n'a pas de page à
+   * lui : il rend le code à saisir dans WhatsApp pour ce numéro. Absent chez
+   * un fournisseur qui relie sur sa page. Lève une `DomainError` quand il ne
+   * peut pas le donner.
+   */
+  demanderLeCode?(args: {
+    channelId: string;
+    /** Le numéro, tel que la messagerie l'écrit : « +33612345678 ». */
+    numero: string;
+  }): Promise<{ code: string }>;
+  /**
+   * Où en est une liaison par code, pour l'écran qui l'attend ; `null` quand
+   * rien n'est en route ou que le fournisseur ne répond pas.
+   */
+  etatDeLaLiaison?(
+    channelId: string,
+  ): Promise<"attente" | "cle-d-acces" | "echec" | null>;
   /** L'état du compte chez le fournisseur ; `null` quand il ne le dit pas (#53). */
   etatDuCompte(externalAccountId: string): Promise<ChannelConfigStatus | null>;
   /**

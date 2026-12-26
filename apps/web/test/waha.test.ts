@@ -543,3 +543,85 @@ describe("le serveur répond-il ? (M51.10)", () => {
     );
   });
 });
+
+describe("relier par un code (M51.11)", () => {
+  const demander = () =>
+    messagerieWaha.demanderLeCode!({
+      channelId: CANAL,
+      numero: "+33600000001",
+    });
+  const chemins = () =>
+    appels.map((a) => `${a.methode} ${new URL(a.adresse).pathname}`);
+
+  it("la session est démarrée, attendue, puis le code demandé pour le numéro — en chiffres seuls", async () => {
+    reponses = [
+      json({ name: CANAL, status: "STOPPED" }),
+      json(null),
+      json({ name: CANAL, status: "STARTING" }),
+      json({ name: CANAL, status: "SCAN_QR_CODE" }),
+      json({ code: "ABCD-EFGH" }),
+    ];
+    expect(await demander()).toEqual({ code: "ABCD-EFGH" });
+    expect(chemins()).toEqual([
+      `GET /api/sessions/${CANAL}`,
+      `POST /api/sessions/${CANAL}/start`,
+      `GET /api/sessions/${CANAL}`,
+      `GET /api/sessions/${CANAL}`,
+      `POST /api/${CANAL}/auth/request-code`,
+    ]);
+    expect(JSON.parse(String(appels[4].init.body))).toEqual({
+      phoneNumber: "33600000001",
+    });
+  });
+
+  it("une session en échec — un code refusé ou expiré — est relancée ; une session qui attend déjà ne l'est pas", async () => {
+    reponses = [
+      json({ name: CANAL, status: "FAILED" }),
+      json(null),
+      json({ name: CANAL, status: "SCAN_QR_CODE" }),
+      json({ code: "IJKL-MNOP" }),
+    ];
+    await demander();
+    expect(chemins()[1]).toBe(`POST /api/sessions/${CANAL}/restart`);
+
+    appels = [];
+    reponses = [
+      json({ name: CANAL, status: "SCAN_QR_CODE" }),
+      json({ code: "QRST-UVWX" }),
+    ];
+    await demander();
+    expect(chemins()).toEqual([
+      `GET /api/sessions/${CANAL}`,
+      `POST /api/${CANAL}/auth/request-code`,
+    ]);
+  });
+
+  it("déjà relié, il ne demande rien ; serveur muet, il le dit sans rien révéler — ni le numéro, ni un code, au journal", async () => {
+    reponses = [json({ name: CANAL, status: "WORKING" })];
+    await expect(demander()).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(appels).toHaveLength(1);
+
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    reponses = [new TypeError("fetch failed")];
+    await expect(demander()).rejects.toMatchObject({ code: "INVALID_STATE" });
+    expect(JSON.stringify(journal.mock.calls)).not.toMatch(/33600000001/);
+  });
+
+  it("où en est la liaison, pour l'écran qui l'attend", async () => {
+    const etats: [string | null, string | null][] = [
+      ["SCAN_QR_CODE", "attente"],
+      ["STARTING", "attente"],
+      ["PASSKEY_REQUIRED", "cle-d-acces"],
+      ["PASSKEY_CONFIRMATION_REQUIRED", "cle-d-acces"],
+      ["FAILED", "echec"],
+      ["WORKING", null],
+      ["STOPPED", null],
+    ];
+    for (const [etat, attendu] of etats) {
+      reponses = [json({ name: CANAL, status: etat })];
+      expect(await messagerieWaha.etatDeLaLiaison!(CANAL)).toBe(attendu);
+    }
+    reponses = [new TypeError("fetch failed")];
+    expect(await messagerieWaha.etatDeLaLiaison!(CANAL)).toBeNull();
+  });
+});

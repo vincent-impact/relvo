@@ -27,6 +27,15 @@ import {
   MOTS_DE_WHATSAPP as MOTS,
   rangDeLEcranWhatsApp,
   repriseDeWhatsApp,
+  ATTENTE_APRES_DEUX_CODES_MS,
+  CAPTURES_PAR_CODE,
+  ECRANS_PAR_CODE,
+  MOTS_PAR_CODE,
+  VIE_D_UN_CODE_MS,
+  codesApres,
+  codesPermis,
+  rangParCode,
+  repriseParCode,
 } from "@/lib/parcours-whatsapp";
 import { estUnRetour, pageDeRetour } from "@/server/courrier/retour";
 
@@ -324,6 +333,126 @@ describe("le détour par l'agrégateur", () => {
     expect(DEPART_DE_WHATSAPP).toBe("revenir");
     expect(CAPTURES_DE_WHATSAPP.revenir.texte).toContain(
       "c’est moi qui vous dis quand c’est relié",
+    );
+  });
+});
+
+// PAR UN CODE, DANS RELVO (M51.11) — quand WhatsApp est servi par le serveur
+// de l'organisation : le numéro se saisit ici, le code s'affiche ici, et
+// l'écran passe de lui-même à « WhatsApp est relié ».
+describe("par un code, dans Relvo (M51.11)", () => {
+  const now = new Date("2026-12-26T12:50:00Z");
+  const ilYA = (ms: number) => new Date(now.getTime() - ms).toISOString();
+
+  it("sept écrans : les deux captures de WhatsApp restent, celles de la page de l'agrégateur s'en vont", () => {
+    expect(ECRANS_PAR_CODE).toEqual([
+      "presentation",
+      "tutoriel",
+      "appareils",
+      "code",
+      "numero",
+      "saisie",
+      "relie",
+    ]);
+    expect(ECRANS_PAR_CODE).toHaveLength(WHATSAPP.ecrans);
+    expect(Object.keys(CAPTURES_PAR_CODE)).toEqual(["appareils", "code"]);
+    for (const c of Object.values(CAPTURES_PAR_CODE)) {
+      expect(c.image).toMatch(/^\/parcours\/whatsapp-[23]\.png$/);
+      // Plus aucune page d'en face : rien n'y renvoie.
+      expect(`${c.titre} ${c.texte}`).not.toMatch(/page|anglais/i);
+    }
+  });
+
+  it("deux codes de suite, pas un troisième : après, on attend — et on sait jusqu'à quand", () => {
+    expect(codesPermis(undefined, now)).toEqual({
+      permis: true,
+      reste: 2,
+      reprise: null,
+    });
+    const un = codesApres(undefined, now);
+    expect(un).toEqual([now.toISOString()]);
+    expect(codesPermis(un, now)).toMatchObject({ permis: true, reste: 1 });
+    const deux = [ilYA(40 * 60_000), ilYA(5 * 60_000)];
+    expect(codesPermis(deux, now)).toEqual({
+      permis: false,
+      reste: 0,
+      reprise: new Date(
+        now.getTime() - 40 * 60_000 + ATTENTE_APRES_DEUX_CODES_MS,
+      ),
+    });
+    // Les essais anciens ne comptent plus, et ne se gardent plus.
+    const vieux = [ilYA(ATTENTE_APRES_DEUX_CODES_MS + 1000), ilYA(60_000)];
+    expect(codesPermis(vieux, now)).toMatchObject({ permis: true, reste: 1 });
+    expect(codesApres(vieux, now)).toHaveLength(2);
+  });
+
+  it("le compte garde QUAND un code a été demandé, jamais le code", () => {
+    const garde = lireLeBrouillonDeWhatsApp({
+      activite: "a",
+      retour: "/",
+      codes: [now.toISOString(), 12, null],
+      code: "ABCD-EFGH",
+    });
+    expect(garde).toEqual({
+      activite: "a",
+      retour: "/",
+      codes: [now.toISOString()],
+    });
+    const action = lire("src/server/actions/parcours.ts");
+    // La demande se compte avant de partir ; le brouillon ne reçoit pas le code.
+    expect(action).toMatch(
+      /const codes = codesApres\(avant\.data\.codes, maintenant\);[\s\S]+?avancerLeParcours\([\s\S]+?demanderLeCodeWhatsApp\(/,
+    );
+    expect(action).not.toMatch(/brouillon[^;]*code:/);
+    expect(action).toMatch(
+      /codesPermis\(avant\.data\.codes, maintenant\)\.permis/,
+    );
+    // Le numéro s'écrit comme la messagerie l'écrit, ou il est refusé.
+    expect(action).toMatch(/numeroCanonique\(input\.numero\)/);
+  });
+
+  it("on reprend au plus à l'écran du numéro : celui du code ne se reprend pas", () => {
+    expect(repriseParCode({ etape: 0, relie: false })).toBe(0);
+    expect(repriseParCode({ etape: rangParCode("saisie"), relie: false })).toBe(
+      rangParCode("numero"),
+    );
+    expect(repriseParCode({ etape: 2, relie: true })).toBe(
+      rangParCode("relie"),
+    );
+  });
+
+  it("ce que l'écran dit : la promesse sur le numéro et le code, le nom de l'appareil, et quand il faut attendre", () => {
+    expect(MOTS_PAR_CODE.numero.promesse).toMatch(/je ne le garde pas/);
+    expect(MOTS_PAR_CODE.saisie.appareil).toMatch(/Firefox \(Ubuntu\)/);
+    expect(MOTS_PAR_CODE.attendre.message).toMatch(/pas un troisième/);
+    expect(MOTS_PAR_CODE.cle.message).toMatch(/ordinateur/);
+    expect(VIE_D_UN_CODE_MS).toBeLessThan(160_000);
+  });
+
+  it("l'écran : le code vit dans l'onglet, le compte fait foi, et rien ne propose un troisième code", () => {
+    const ecran = lire("src/components/parcours/relier-whatsapp-par-code.tsx");
+    // Jamais ailleurs que dans la mémoire de l'onglet.
+    expect(ecran).toMatch(/window\.sessionStorage/);
+    expect(ecran).not.toMatch(/localStorage|document\.cookie/);
+    // Tant qu'un code attend, l'écran se relit, et relié c'est fait.
+    expect(ecran).toMatch(/<PollRefresh intervalMs=\{3_000\} \/>/);
+    expect(ecran).toMatch(/const ecran = relie\s+\? "relie"/);
+    // Un autre code seulement si celui-ci n'était pas le dernier.
+    expect(ecran).toMatch(/expire && !code\.dernier/);
+    // Bloqué par WhatsApp, ou clé d'accès : aucun bouton ne demande de code.
+    expect(ecran).toMatch(/if \(bloque && !relie\)/);
+    expect(ecran).toMatch(/liaison === "cle-d-acces" && !relie/);
+  });
+
+  it("la page choisit ce parcours quand le fournisseur relie par un code — et un WhatsApp à reconnecter le rejoue", () => {
+    const page = lire("src/app/(shell)/parcours/[cle]/ecrans.tsx");
+    expect(page).toMatch(/if \(fournisseur\.demanderLeCode\) \{/);
+    expect(page).toMatch(
+      /existant\?\.relie && existant\.status === "connected"/,
+    );
+    const reconnexion = lire("src/server/actions/channels.ts");
+    expect(reconnexion).toMatch(
+      /liaison\.mode !== "page"\) \{\s+return ok\(\{ url: parcoursDeReconnexion\(retour\) \}\);/,
     );
   });
 });

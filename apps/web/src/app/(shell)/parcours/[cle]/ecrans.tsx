@@ -9,6 +9,7 @@ import {
   METIERS,
   passageAttendu,
   type TenantDb,
+  messagerieBloquee,
 } from "@relvo/db";
 import { jourParis } from "@relvo/db/temps";
 import { headers } from "next/headers";
@@ -20,6 +21,7 @@ import { InstallerRelvo } from "@/components/parcours/installer-relvo";
 import { RelierANouveau } from "@/components/parcours/relier-a-nouveau";
 import { RelierUneBoite } from "@/components/parcours/relier-une-boite";
 import { RelierWhatsApp } from "@/components/parcours/relier-whatsapp";
+import { RelierWhatsAppParCode } from "@/components/parcours/relier-whatsapp-par-code";
 import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import {
   BOITE_CONNECTER,
@@ -63,9 +65,16 @@ import {
   repriseDuRelais,
 } from "@/lib/parcours-relais";
 import {
+  codesPermis,
   lireLeBrouillonDeWhatsApp,
   repriseDeWhatsApp,
+  repriseParCode,
 } from "@/lib/parcours-whatsapp";
+import { fournisseurDeMessagerie } from "@/server/messagerie/fournisseur";
+import {
+  fournisseurDuWhatsApp,
+  whatsappDuCompte,
+} from "@/server/messagerie/relier";
 import { veillerSurLesLectures } from "@/server/boites";
 import { MOTIFS_DE_RETOUR, estUnMotifDeRetour } from "@/server/courrier/retour";
 import { faitsDe } from "@/server/parcours";
@@ -347,6 +356,47 @@ const whatsapp: EcransDeParcours = async ({
   ]);
   const garde = lireLeBrouillonDeWhatsApp(brouillon);
   const voulue = dit(query.activite);
+  const dessins = {
+    etapes: [WHATSAPP_CONNECTER, WHATSAPP_SAISIR, WHATSAPP_RANGER].map((d) => (
+      <DessinALaMain key={d.dire} dessin={d} />
+    )),
+    // Le même dessin que la boîte : des écrans montrés avant d'y aller, là aussi.
+    tutoriel: <DessinALaMain dessin={BOITE_TUTORIEL} />,
+  };
+
+  // PAR UN CODE, DANS RELVO (M51.11) : le fournisseur qui sert ce WhatsApp —
+  // ou qui servira un WhatsApp neuf — n'a pas de page à lui.
+  const existant = await whatsappDuCompte(db);
+  const fournisseur = await fournisseurDeMessagerie(
+    fournisseurDuWhatsApp(existant),
+  );
+  if (fournisseur.demanderLeCode) {
+    // Relié ET lisant : un WhatsApp à reconnecter rejoue le parcours.
+    const lit = Boolean(existant?.relie && existant.status === "connected");
+    const bloque = Boolean(existant?.relie && messagerieBloquee(existant));
+    const liaison =
+      !lit && existant
+        ? ((await fournisseur.etatDeLaLiaison?.(existant.channelId)) ?? null)
+        : null;
+    return (
+      <RelierWhatsAppParCode
+        parcours={parcours}
+        depart={repriseParCode({ etape: depart, relie: lit })}
+        brouillon={garde}
+        retour={dit(query.retour) ? retour : retourSur(garde.retour)}
+        activite={
+          activites.some((a) => a.id === voulue) ? voulue : garde.activite
+        }
+        relie={lit}
+        liaison={liaison}
+        bloque={bloque}
+        codesPermis={codesPermis(garde.codes, new Date()).permis}
+        dessins={dessins}
+        suivant={parcoursSuivant(parcours.cle, etats)}
+      />
+    );
+  }
+
   const connecte = dit(query.connected) != null;
   const estRelie = relie.whatsapp != null;
   return (
@@ -363,13 +413,7 @@ const whatsapp: EcransDeParcours = async ({
       }
       echec={dit(query.erreur) != null && !connecte && !estRelie}
       relie={estRelie}
-      dessins={{
-        etapes: [WHATSAPP_CONNECTER, WHATSAPP_SAISIR, WHATSAPP_RANGER].map(
-          (d) => <DessinALaMain key={d.dire} dessin={d} />,
-        ),
-        // Le même dessin que la boîte : quatre écrans montrés, là aussi.
-        tutoriel: <DessinALaMain dessin={BOITE_TUTORIEL} />,
-      }}
+      dessins={dessins}
       suivant={parcoursSuivant(parcours.cle, etats)}
     />
   );

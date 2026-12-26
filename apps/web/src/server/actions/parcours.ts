@@ -3,7 +3,9 @@
 import {
   type ActionResult,
   avancerLeParcours,
+  err,
   etatDuParcours,
+  numeroCanonique,
   type FonderLActiviteInput,
   appliquerLaProposition,
   fonderLActivite,
@@ -23,13 +25,21 @@ import {
 import {
   type BrouillonDeWhatsApp,
   DEPART_DE_WHATSAPP,
+  MOTS_PAR_CODE,
+  codesApres,
+  codesPermis,
+  lireLeBrouillonDeWhatsApp,
   rangDeLEcranWhatsApp,
+  rangParCode,
 } from "@/lib/parcours-whatsapp";
 import {
   ouvertureDansLApplication,
   relvoEstInstalle,
 } from "@/lib/parcours-installer";
-import { relierWhatsApp } from "@/server/messagerie/relier";
+import {
+  demanderLeCodeWhatsApp,
+  relierWhatsApp,
+} from "@/server/messagerie/relier";
 import {
   type ActiviteACreer,
   BROUILLON_VIDE,
@@ -215,6 +225,61 @@ export async function partirPourWhatsAppAction(input: {
   });
   if (!garde.ok) return garde;
   return { ok: true, data: { url: r.data.url } };
+}
+
+/**
+ * LE PARCOURS « RELIER WHATSAPP » DEMANDE UN CODE (M51.11) — quand WhatsApp est
+ * servi par le serveur de l'organisation : le numéro se saisit dans Relvo, et
+ * le code revient ici pour s'y afficher. ⚠️ Il ne s'écrit nulle part : le
+ * compte ne garde que l'heure de la demande, pour n'en donner que DEUX de
+ * suite — WhatsApp bloque un numéro après trop d'essais.
+ */
+export async function demanderLeCodeWhatsAppAction(input: {
+  numero: string;
+  activite: string | null;
+  retour: string | null;
+}): Promise<ActionResult<{ code: string; dernier: boolean }>> {
+  const numero = numeroCanonique(input.numero);
+  if (!numero) return err("VALIDATION", MOTS_PAR_CODE.numero.illisible);
+
+  const maintenant = new Date();
+  const avant = await domainAction(async (db) =>
+    lireLeBrouillonDeWhatsApp(
+      (await etatDuParcours(db, WHATSAPP.cle))?.brouillon,
+    ),
+  );
+  if (!avant.ok) return avant;
+  if (!codesPermis(avant.data.codes, maintenant).permis) {
+    return err("INVALID_STATE", MOTS_PAR_CODE.attendre.message);
+  }
+
+  // La demande se compte AVANT de partir : un code qui se perd en route est
+  // un essai fait, du point de vue de WhatsApp.
+  const codes = codesApres(avant.data.codes, maintenant);
+  const brouillon: BrouillonDeWhatsApp = {
+    activite: input.activite,
+    retour: input.retour ? retourSur(input.retour) : null,
+    codes,
+  };
+  const garde = await domainAction(async (db) => {
+    await avancerLeParcours(db, {
+      cle: WHATSAPP.cle,
+      etape: rangParCode("numero"),
+      brouillon,
+    });
+    return null;
+  });
+  if (!garde.ok) return garde;
+
+  const r = await demanderLeCodeWhatsApp(input.activite, numero);
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    data: {
+      code: r.data.code,
+      dernier: !codesPermis(codes, maintenant).permis,
+    },
+  };
 }
 
 /**

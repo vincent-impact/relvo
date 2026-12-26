@@ -151,6 +151,29 @@ async function etatDeLaSession(canal: Canal, evt: WahaWebhook) {
   }
 
   if (!statut) return ok({ ok: true, ignored: "transitoire", etat });
+  // Relié À NOUVEAU, mais avec un autre numéro : ce n'est pas la même
+  // messagerie. La session est retirée — l'appareil quitte ce WhatsApp-là —
+  // et le canal reste à reconnecter, avec le sien.
+  if (statut === "connected") {
+    const numero = numeroDe(evt.me?.id);
+    const attendu = await db.channel.findFirst({
+      where: { id: canal.channelId },
+      select: { identifier: true },
+    });
+    if (
+      numero &&
+      attendu?.identifier &&
+      attendu.identifier.replace(/\D/g, "") !== numero.replace(/\D/g, "")
+    ) {
+      await messagerieWaha.retirer({
+        channelId: canal.channelId,
+        externalAccountId: canal.externalAccountId,
+      });
+      await setChannelConfigStatus(db, canal.channelId, "error", new Date());
+      expireTenantData();
+      return ok({ ok: true, ignored: "autre_numero" });
+    }
+  }
   // WhatsApp a bloqué le NUMÉRO pour un temps (M51.10) : ce n'est pas la
   // liaison qui a lâché, et la relier à nouveau n'y changerait rien. Le canal
   // garde jusqu'à quand ; les écrans disent d'attendre.

@@ -112,12 +112,17 @@ export const MOTS_DE_WHATSAPP = {
   },
 } as const;
 
-/** Ce que le compte garde avant de partir chez l'agrégateur. */
+/** Ce que le compte garde du parcours, d'un écran à l'autre. */
 export type BrouillonDeWhatsApp = {
   /** L'activité d'où le parcours est lancé. */
   activite: string | null;
   /** Où ramène la croix. */
   retour: string | null;
+  /**
+   * Quand un code a été demandé (M51.11), pour n'en donner que deux de suite.
+   * ⚠️ Jamais le code lui-même : il s'affiche une fois et ne s'écrit nulle part.
+   */
+  codes?: readonly string[];
 };
 
 export const BROUILLON_DE_WHATSAPP_VIDE: BrouillonDeWhatsApp = {
@@ -131,7 +136,14 @@ const texte = (v: unknown) => (typeof v === "string" && v ? v : null);
 export function lireLeBrouillonDeWhatsApp(brut: unknown): BrouillonDeWhatsApp {
   if (!brut || typeof brut !== "object") return BROUILLON_DE_WHATSAPP_VIDE;
   const b = brut as Record<string, unknown>;
-  return { activite: texte(b.activite), retour: texte(b.retour) };
+  const codes = Array.isArray(b.codes)
+    ? b.codes.filter((c): c is string => typeof c === "string")
+    : [];
+  return {
+    activite: texte(b.activite),
+    retour: texte(b.retour),
+    ...(codes.length > 0 ? { codes } : {}),
+  };
 }
 
 /**
@@ -156,3 +168,154 @@ export function repriseDeWhatsApp(e: {
   const etape = Number.isInteger(e.etape) ? e.etape : 0;
   return Math.min(Math.max(etape, 0), depart);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PAR UN CODE, DANS RELVO (M51.11) — quand WhatsApp est servi par le serveur de
+// l'organisation. Il n'y a plus de page d'en face : le numéro se saisit ici, le
+// code s'affiche ici, et l'écran passe de lui-même à « WhatsApp est relié ».
+// Les deux captures de WhatsApp restent ; celles de la page de l'agrégateur
+// n'ont plus lieu d'être. Tant que l'agrégateur relie encore des messageries
+// neuves, les deux parcours vivent côte à côte.
+
+export const ECRANS_PAR_CODE = [
+  "presentation",
+  "tutoriel",
+  "appareils",
+  "code",
+  "numero",
+  "saisie",
+  "relie",
+] as const;
+export type EcranParCode = (typeof ECRANS_PAR_CODE)[number];
+
+export function rangParCode(ecran: EcranParCode): number {
+  return ECRANS_PAR_CODE.indexOf(ecran);
+}
+
+/**
+ * Où l'on reprend. Relié : le dernier écran. Sinon, au plus l'écran du
+ * NUMÉRO : celui du code ne se reprend pas — le code ne s'écrit nulle part, il
+ * faut le redemander.
+ */
+export function repriseParCode(e: { etape: number; relie: boolean }): number {
+  if (e.relie) return rangParCode("relie");
+  const etape = Number.isInteger(e.etape) ? e.etape : 0;
+  return Math.min(Math.max(etape, 0), rangParCode("numero"));
+}
+
+/** Un code vaut ce temps-là : au-delà, la session ne l'attend plus. */
+export const VIE_D_UN_CODE_MS = 150_000;
+/** Deux codes de suite, pas un troisième : WhatsApp bloque un numéro après trop d'essais. */
+export const CODES_DE_SUITE = 2;
+/** Au bout de ce temps, les essais passés ne comptent plus. */
+export const ATTENTE_APRES_DEUX_CODES_MS = 6 * 3_600_000;
+
+/** Les demandes de code qui comptent encore, les plus anciennes d'abord. */
+function demandesRecentes(codes: readonly string[] | undefined, now: Date) {
+  return (codes ?? [])
+    .map((c) => Date.parse(c))
+    .filter(
+      (t) =>
+        Number.isFinite(t) && now.getTime() - t < ATTENTE_APRES_DEUX_CODES_MS,
+    )
+    .sort((a, b) => a - b);
+}
+
+/**
+ * Peut-on demander un code ? Deux de suite au plus ; ensuite il faut attendre
+ * — et on dit jusqu'à quand. `reste` : combien on peut encore en demander.
+ */
+export function codesPermis(
+  codes: readonly string[] | undefined,
+  now: Date,
+): { permis: boolean; reste: number; reprise: Date | null } {
+  const recentes = demandesRecentes(codes, now);
+  const reste = Math.max(0, CODES_DE_SUITE - recentes.length);
+  return {
+    permis: reste > 0,
+    reste,
+    reprise:
+      reste > 0 ? null : new Date(recentes[0]! + ATTENTE_APRES_DEUX_CODES_MS),
+  };
+}
+
+/** Les demandes à garder après une de plus — on oublie celles qui ne comptent plus. */
+export function codesApres(
+  codes: readonly string[] | undefined,
+  now: Date,
+): string[] {
+  return [
+    ...demandesRecentes(codes, now).map((t) => new Date(t).toISOString()),
+    now.toISOString(),
+  ];
+}
+
+/** Ce que la session dit pendant qu'on relie, vu de l'écran. */
+export type EtatDeLaLiaison = "attente" | "cle-d-acces" | "echec";
+
+/** Les deux captures de WhatsApp qui restent, dans l'ordre où on les fait. */
+export const CAPTURES_PAR_CODE = {
+  appareils: CAPTURES_DE_WHATSAPP.appareils,
+  code: {
+    ...CAPTURES_DE_WHATSAPP.code,
+    texte:
+      "WhatsApp ouvre l’appareil photo. Touchez « Connecter plutôt avec un numéro de téléphone » : c’est là que vous collerez le code que je vais vous donner.",
+  },
+} as const;
+
+export const MOTS_PAR_CODE = {
+  tutoriel: {
+    titre: MOTS_DE_WHATSAPP.tutoriel.titre,
+    texte: "Je vais vous montrer les écrans de WhatsApp que vous allez voir.",
+  },
+  numero: {
+    titre: "Donnez-moi votre numéro.",
+    texte: "Je vous donne un code à saisir dans WhatsApp.",
+    champ: "Votre numéro WhatsApp",
+    exemple: "06 12 34 56 78",
+    /** Ce que Relvo fait du numéro et du code — dit avant de les demander. */
+    promesse:
+      "Votre numéro me sert à demander ce code à WhatsApp. Le code s’affiche ici une seule fois : je ne le garde pas.",
+    recevoir: "Recevoir le code",
+    illisible:
+      "Je ne reconnais pas ce numéro. Écrivez-le comme sur votre téléphone : 06 12 34 56 78.",
+  },
+  saisie: {
+    titre: "Saisissez ce code dans WhatsApp.",
+    copier: "Copier le code",
+    copie: "Code copié",
+    attente: "J’attends WhatsApp…",
+    ouvrir: "Ouvrir WhatsApp",
+    /** Sous quel nom Relvo apparaît dans WhatsApp : on ne le choisit pas. */
+    appareil:
+      "Dans vos appareils connectés, je m’appellerai « Firefox (Ubuntu) ».",
+    expire: "Ce code n’est plus valable.",
+    autre: "Recevoir un autre code",
+    /** Le second code est le dernier avant de devoir attendre. */
+    dernier: "C’est le dernier code que je peux demander pour l’instant.",
+  },
+  attendre: {
+    titre: "Attendons un peu.",
+    cadre: "Deux codes n’ont pas abouti",
+    message:
+      "WhatsApp bloque un numéro après trop d’essais : je n’en demande pas un troisième. Réessayez dans quelques heures.",
+  },
+  cle: {
+    titre: "Ce compte demande un ordinateur.",
+    cadre: "WhatsApp demande une clé d’accès",
+    message:
+      "Pour relier un appareil à ce compte, WhatsApp exige une clé d’accès, qui ne se donne que depuis un ordinateur. Je ne peux pas le faire depuis ce téléphone.",
+  },
+  bloque: {
+    titre: "Il faut attendre.",
+    cadre: "Bloqué par WhatsApp",
+    message:
+      "WhatsApp a bloqué ce numéro pour un temps. Le relier à nouveau ne lève pas le blocage : il n’y a rien à faire qu’attendre.",
+  },
+  echec: {
+    titre: "Ce n’est pas fait.",
+    cadre: "WhatsApp n’est pas relié",
+    message:
+      "Le code n’a pas été saisi à temps, ou WhatsApp l’a refusé. Vous pouvez en demander un autre.",
+  },
+} as const;

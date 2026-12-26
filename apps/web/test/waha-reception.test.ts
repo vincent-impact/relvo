@@ -26,6 +26,8 @@ const doubles = vi.hoisted(() => ({
   rattraperLaMessagerie: vi.fn(),
   noterBlocageDeMessagerie: vi.fn(),
   leverBlocageDeMessagerie: vi.fn(),
+  leCanal: vi.fn(),
+  retirer: vi.fn(),
 }));
 
 // `after` n'existe que dans une requête : ici, on retient ce qu'il aurait lancé.
@@ -48,14 +50,18 @@ vi.mock("@relvo/db", () => ({
 vi.mock("@/lib/db", () => ({
   prisma: { channelConfig: { findUnique: doubles.trouverCanal } },
 }));
-vi.mock("@/lib/tenant-db", () => ({ tenantDb: (id: string) => ({ id }) }));
+vi.mock("@/lib/tenant-db", () => ({
+  tenantDb: (id: string) => ({ id, channel: { findFirst: doubles.leCanal } }),
+}));
+/** La base du compte, telle que les doublures du domaine la reçoivent. */
+const base = expect.objectContaining({ id: "compte" });
 vi.mock("@/server/cached", () => ({ expireTenantData: vi.fn() }));
 vi.mock("@/server/messagerie", () => ({
   recevoirMessagerie: doubles.recevoirMessagerie,
   reponseDuWebhook: (bilan: unknown) => ({ ok: true, bilan }),
 }));
 vi.mock("@/server/waha/messagerie", () => ({
-  messagerieWaha: { nom: "waha" },
+  messagerieWaha: { nom: "waha", retirer: doubles.retirer },
 }));
 vi.mock("@/server/waha/client", () => ({
   numeroDuMasque: doubles.numeroDuMasque,
@@ -93,6 +99,8 @@ const signer = (corps: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Le canal relié porte le numéro du dirigeant des exemples.
+  doubles.leCanal.mockResolvedValue({ identifier: "+33600000001" });
   vi.stubEnv("WAHA_WEBHOOK_HMAC_KEY", CLE);
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -368,7 +376,7 @@ describe("le webhook du serveur", () => {
       sens: "recu",
       entrant: { senderRaw: CAMILLE.numero },
     });
-    expect(fournisseur).toEqual({ nom: "waha" });
+    expect(fournisseur).toMatchObject({ nom: "waha" });
     // Le message portait le numéro : rien n'a été demandé au serveur.
     expect(doubles.numeroDuMasque).not.toHaveBeenCalled();
   });
@@ -408,15 +416,13 @@ describe("le webhook du serveur", () => {
     const res = await appeler(evenement("15-etat-reliee.json"));
     expect(await res.json()).toMatchObject({ ok: true, status: "connected" });
     expect(doubles.completeChannelConnection).toHaveBeenCalledWith(
-      { id: "compte" },
+      base,
       CANAL,
       { externalAccountId: CANAL, identifier: DIRIGEANT.numero },
     );
-    expect(doubles.noterIdentites).toHaveBeenCalledWith(
-      { id: "compte" },
-      CANAL,
-      [expect.objectContaining({ internalId: DIRIGEANT.masque, isSelf: true })],
-    );
+    expect(doubles.noterIdentites).toHaveBeenCalledWith(base, CANAL, [
+      expect.objectContaining({ internalId: DIRIGEANT.masque, isSelf: true }),
+    ]);
     expect(doubles.honorerLesNotes).toHaveBeenCalledTimes(1);
   });
 
@@ -433,7 +439,7 @@ describe("le webhook du serveur", () => {
     // Relié, puis la session redemande une liaison : à reconnecter.
     await appeler(evenement("14-etat-attend-la-liaison.json"));
     expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
-      { id: "compte" },
+      base,
       CANAL,
       "error",
       expect.any(Date),
@@ -442,7 +448,7 @@ describe("le webhook du serveur", () => {
     // Elle revient : reliée, sans refaire la liaison.
     await appeler(evenement("15-etat-reliee.json"));
     expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
-      { id: "compte" },
+      base,
       CANAL,
       "connected",
       expect.any(Date),
@@ -493,15 +499,30 @@ describe("le webhook du serveur", () => {
       data: { reason: { event: "LoggedOut", Reason: 401 } },
     };
     await appeler(deconnectee);
-    expect(doubles.leverBlocageDeMessagerie).toHaveBeenCalledWith(
-      { id: "compte" },
-      CANAL,
-    );
+    expect(doubles.leverBlocageDeMessagerie).toHaveBeenCalledWith(base, CANAL);
     expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
-      { id: "compte" },
+      base,
       CANAL,
       "error",
       expect.any(Date),
     );
+  });
+
+  it("relié à nouveau avec un AUTRE numéro : la session est retirée, et le canal reste à reconnecter avec le sien (M51.11)", async () => {
+    doubles.trouverCanal.mockResolvedValue(relie);
+    doubles.leCanal.mockResolvedValue({ identifier: "+33699999999" });
+    const res = await appeler(evenement("15-etat-reliee.json"));
+    expect(await res.json()).toEqual({ ok: true, ignored: "autre_numero" });
+    expect(doubles.retirer).toHaveBeenCalledWith({
+      channelId: CANAL,
+      externalAccountId: CANAL,
+    });
+    expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
+      base,
+      CANAL,
+      "error",
+      expect.any(Date),
+    );
+    expect(doubles.apres).not.toHaveBeenCalled();
   });
 });

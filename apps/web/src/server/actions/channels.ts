@@ -11,9 +11,15 @@ import {
 import { revalidatePath } from "next/cache";
 import { revalidateTenantData } from "@/server/cached";
 import { domainAction } from "@/lib/action-result";
-import { ECHEC_DU_RETRAIT } from "@/lib/construction";
+import { ACTIVITES } from "@/lib/activites";
+import { ECHEC_DU_RETRAIT, relierWhatsAppDepuis } from "@/lib/construction";
+import { WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 import { compteChezLeFournisseur } from "@/server/comptes";
-import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
+import {
+  type RetourConnexion,
+  activiteDuRetour,
+  estUnRetour,
+} from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
 import { type Liaison, fournisseurDeMessagerie } from "@/server/messagerie";
 import { createReconnectHostedAuthLink } from "@/server/unipile";
@@ -22,6 +28,14 @@ import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
 
 // Server Actions Channels (M3.6) — les messageries d'un compte, depuis la fiche
 // d'une activité (M45) et depuis l'échange avec Relvo.
+
+/** Le parcours « Relier WhatsApp », ouvert pour reconnecter, et la page où sa croix ramène. */
+function parcoursDeReconnexion(retour: RetourConnexion): string {
+  const activite = activiteDuRetour(retour);
+  return activite
+    ? relierWhatsAppDepuis(activite)
+    : adresseDuParcours(WHATSAPP.cle, ACTIVITES);
+}
 
 function revalidateChannels() {
   revalidatePath("/activites", "layout");
@@ -117,12 +131,10 @@ export async function reconnectChannelAction(
         retour,
       });
       // Le serveur de l'organisation relie par un code, que le parcours
-      // demande et affiche lui-même : cet écran arrive avec M51.11.
+      // demande et affiche lui-même (M51.11) : c'est lui qu'on ouvre, et il
+      // ramène d'où l'on vient.
       if (liaison && liaison.mode !== "page") {
-        return err(
-          "INVALID_STATE",
-          "Reconnecter WhatsApp par ce serveur n'est pas encore possible d'ici.",
-        );
+        return ok({ url: parcoursDeReconnexion(retour) });
       }
     }
     const url = found.data.messagerie

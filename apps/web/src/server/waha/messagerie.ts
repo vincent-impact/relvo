@@ -7,6 +7,7 @@ import type {
 import {
   EchecWaha,
   creerSession,
+  demanderCodeDAppairage,
   ecrireDansLeFil,
   lirePieceDuMessage,
   lireSession,
@@ -14,6 +15,7 @@ import {
   masqueDuNumero,
   membresDuGroupe,
   nomDuGroupe,
+  ouvrirLaLiaison,
   retirerSession,
   serveurJoignable,
 } from "./client";
@@ -27,8 +29,8 @@ import { statutDepuisWaha } from "./statut";
 import type { WahaMessagePayload } from "./types";
 
 // LE SERVEUR WHATSAPP DE L'ORGANISATION, derrière le contrat de la messagerie
-// (M51.5 à M51.9, M51.18). Seule la liaison par code reste à venir : elle se
-// demande par le parcours (M51.11).
+// (M51.5 à M51.11, M51.18). Il relie par un code, que le parcours demande et
+// affiche lui-même (`demanderLeCode`).
 //
 // Chez lui, le compte d'une messagerie est sa SESSION, nommée d'après le
 // canal : `ChannelConfig.externalAccountId` garde ce nom une fois reliée.
@@ -55,6 +57,54 @@ export const messagerieWaha: FournisseurMessagerie = {
   async reconnecter({ channelId }) {
     await creerSession(channelId);
     return { mode: "code", session: channelId };
+  },
+
+  /**
+   * Le code d'appairage d'un numéro (M51.11). La session est mise en état
+   * d'être reliée, puis le code demandé — une fois : c'est l'appelant qui
+   * compte les demandes, WhatsApp bloquant un numéro après trop d'essais.
+   */
+  async demanderLeCode({ channelId, numero }) {
+    const INDISPONIBLE = new DomainError(
+      "INVALID_STATE",
+      "Je n’arrive pas à demander le code à WhatsApp. Réessayez dans un instant.",
+    );
+    try {
+      let session = await creerSession(channelId);
+      if (session.status === "WORKING") {
+        throw new DomainError("CONFLICT", "WhatsApp est déjà relié.");
+      }
+      await ouvrirLaLiaison(channelId, session.status);
+      // La session met une à deux secondes à attendre une liaison.
+      for (let i = 0; i < 30 && session.status !== "SCAN_QR_CODE"; i += 1) {
+        await new Promise((r) => setTimeout(r, 500));
+        session = (await lireSession(channelId)) ?? session;
+      }
+      if (session.status !== "SCAN_QR_CODE") throw INDISPONIBLE;
+      const code = await demanderCodeDAppairage(channelId, numero);
+      if (!code) throw INDISPONIBLE;
+      return { code };
+    } catch (err) {
+      if (err instanceof DomainError) throw err;
+      // Jamais le numéro ni le code au journal.
+      console.error(
+        "[waha] code d'appairage non obtenu",
+        err instanceof EchecWaha ? err.message : "erreur inattendue",
+      );
+      throw INDISPONIBLE;
+    }
+  },
+
+  async etatDeLaLiaison(channelId) {
+    try {
+      const etat = (await lireSession(channelId))?.status ?? null;
+      if (etat === "SCAN_QR_CODE" || etat === "STARTING") return "attente";
+      if (etat?.startsWith("PASSKEY")) return "cle-d-acces";
+      if (etat === "FAILED") return "echec";
+      return null;
+    } catch {
+      return null;
+    }
   },
 
   async etatDuCompte(session) {

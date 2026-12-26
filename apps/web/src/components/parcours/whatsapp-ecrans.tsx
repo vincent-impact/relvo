@@ -11,10 +11,13 @@ import {
   ShieldCheckTrait,
 } from "@/components/shared/picto";
 import type { Parcours } from "@/lib/parcours";
+import { Button } from "@/components/ui/button";
 import {
   CAPTURES_DE_WHATSAPP,
   MOTS_DE_WHATSAPP as MOTS,
+  MOTS_PAR_CODE,
 } from "@/lib/parcours-whatsapp";
+import { cn } from "@/lib/utils";
 
 // LES ÉCRANS DE « RELIER WHATSAPP » (M46.7) — ce que chacun montre sous son
 // titre, à la manière de « Relier une boîte e-mail » : ses trois étapes,
@@ -66,9 +69,12 @@ export function LesEtapesDeWhatsApp({
  */
 export function EcranDeCaptureWhatsApp({
   ecran,
+  capture: autre,
   ...cadre
 }: {
   ecran: keyof typeof CAPTURES_DE_WHATSAPP;
+  /** La même capture, dite autrement — le parcours par code (M51.11). */
+  capture?: (typeof CAPTURES_DE_WHATSAPP)[keyof typeof CAPTURES_DE_WHATSAPP];
   parcours: Pick<Parcours, "nom" | "ecrans">;
   courant: number;
   onRetour?: () => void;
@@ -80,7 +86,7 @@ export function EcranDeCaptureWhatsApp({
   second?: GesteDeParcours;
   children?: React.ReactNode;
 }) {
-  const capture = CAPTURES_DE_WHATSAPP[ecran];
+  const capture = autre ?? CAPTURES_DE_WHATSAPP[ecran];
   return (
     <EcranDeParcours
       {...cadre}
@@ -102,5 +108,63 @@ export function CeQueRelvoFaitDeWhatsApp() {
         phrase,
       }))}
     />
+  );
+}
+
+/**
+ * LE CODE À SAISIR DANS WHATSAPP (M51.11, planche `B-WhatsApp-2`) : en grand,
+ * avec de quoi le copier, et ce que Relvo attend. Il ne vit que sur cet écran.
+ */
+export function LeCodeASaisir({
+  code,
+  copie,
+  onCopier,
+  expire,
+  children,
+}: {
+  code: string;
+  /** Il vient d'être copié : le bouton le dit. */
+  copie: boolean;
+  onCopier: () => void;
+  /** Il n'est plus valable : il s'éteint, et le bouton s'en va. */
+  expire: boolean;
+  /** Sous le code : ce que Relvo attend, ou ce qui s'est passé. */
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-3 pt-2">
+      <div
+        className={cn(
+          "verre w-full rounded-(--rayon-bloc) px-4 py-6 text-center",
+          expire && "opacity-45",
+        )}
+      >
+        <p
+          // Lu caractère par caractère : c'est un code, pas un mot.
+          aria-label={code.replace(/-/g, " ").split("").join(" ")}
+          className="chiffre text-[34px] leading-[40px] font-extrabold tracking-[0.12em] text-encre select-all"
+        >
+          {code}
+        </p>
+      </div>
+      {expire ? null : (
+        <Button variant="outline" size="sm" onClick={onCopier}>
+          {copie ? MOTS_PAR_CODE.saisie.copie : MOTS_PAR_CODE.saisie.copier}
+        </Button>
+      )}
+      {children}
+    </div>
+  );
+}
+
+/** Une précision de Relvo sous un écran du parcours : comment il fait, ce qu'il garde. */
+export function MotDeRelvo({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-(--rayon-ligne) bg-white/70 px-3.5 py-3">
+      <InfoTrait className="mt-0.5 size-5 flex-none text-relvo" />
+      <p className="min-w-0 text-[13.5px] leading-[19px] text-secondaire">
+        {children}
+      </p>
+    </div>
   );
 }

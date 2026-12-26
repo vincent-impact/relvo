@@ -185,6 +185,42 @@ export async function creerSession(nom: string): Promise<SessionWaha> {
 }
 
 /**
+ * Met une session en état d'être reliée : démarrée si elle est à l'arrêt,
+ * relancée si elle a échoué — un code refusé ou expiré la laisse en échec.
+ * Sans effet si elle attend déjà une liaison.
+ */
+export async function ouvrirLaLiaison(
+  nom: string,
+  etat: string | null | undefined,
+): Promise<void> {
+  if (etat === "SCAN_QR_CODE" || etat === "STARTING") return;
+  await appelWaha("POST", [
+    "api",
+    "sessions",
+    nom,
+    etat === "FAILED" ? "restart" : "start",
+  ]);
+}
+
+/**
+ * Demande le CODE D'APPAIRAGE d'un numéro : huit caractères à saisir dans
+ * WhatsApp, « Connecter un appareil » puis « Connecter plutôt avec un numéro
+ * de téléphone ». La session doit attendre une liaison. ⚠️ Le code ne
+ * s'écrit nulle part — ni au journal, ni en base.
+ */
+export async function demanderCodeDAppairage(
+  nom: string,
+  numero: string,
+): Promise<string | null> {
+  const r = await appelWaha<{ code?: string | null } | null>(
+    "POST",
+    ["api", nom, "auth", "request-code"],
+    { corps: { phoneNumber: numero.replace(/\D/g, "") }, delaiMs: 20_000 },
+  );
+  return r?.code?.trim() || null;
+}
+
+/**
  * Relance une session — après un blocage de WhatsApp dont l'échéance est
  * passée : c'est le compte qui était bloqué, pas la liaison, et la session
  * reprend sans nouveau code.

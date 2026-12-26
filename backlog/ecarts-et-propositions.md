@@ -3480,7 +3480,26 @@ s'il le faut ; dans la feuille, elle est dans la phrase (« WhatsApp a bloqué c
 demain 14 h »), pas dans le titre, qui se coupait. ⚠️ Un blocage n'a jamais été vu en vrai : sa
 forme — le motif, la durée — vient de la documentation du serveur.
 
-Épique : M51 (M51.4 à M51.10, M51.18).
+**M51.11, le même jour** — le parcours « Relier WhatsApp » par un code affiché dans Relvo. Ce
+qui a été choisi en l'écrivant, dit au dirigeant, à corriger s'il le voit autrement : **deux
+codes de suite, pas un troisième**, puis six heures d'attente — WhatsApp bloque un numéro après
+des essais répétés, et la demande est comptée sur le compte **avant** de partir, pour qu'un
+échec ne la rende pas gratuite ; **le code n'est gardé que dans l'onglet**, jamais en base ni
+dans le journal, le temps d'aller dans WhatsApp — une page rechargée n'en coûte pas un second ;
+**l'ordre des écrans** — les captures de WhatsApp d'abord, le numéro ensuite : on sait où l'on
+va avant que le code, qui ne vaut que deux minutes et demie, ne commence à vieillir ; **« Ouvrir
+WhatsApp » copie le code et ouvre l'application** d'un seul toucher ; **« Reconnecter
+WhatsApp » ouvre ce même parcours**, et revenir avec un autre numéro ne passe pas : la session
+est retirée, la messagerie reste « à reconnecter » ; **la promesse « le numéro ne passe pas par
+Relvo » n'y est plus**, et l'écran dit à quoi le numéro sert (choix n° 8) ; l'écran dit **sous
+quel nom l'appareil apparaît**. Joué de bout en bout sur le numéro du dirigeant, relié à un
+serveur local : le code affiché par le parcours est passé du premier coup, et l'écran est passé
+de lui-même à « WhatsApp est relié ». **Non vus** : un code refusé, le second code, l'attente,
+la clé d'accès, la reconnexion, l'autre numéro. **Non fait** : le QR code sur un autre écran,
+qui reste proposé — sans lui, le parcours n'a aucun secours le jour où WhatsApp refuse les
+codes.
+
+Épique : M51 (M51.4 à M51.11, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 
