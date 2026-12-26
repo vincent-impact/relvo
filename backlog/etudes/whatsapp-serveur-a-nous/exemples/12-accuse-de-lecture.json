@@ -1,0 +1,47 @@
+{
+  "_note": "Un accusé : ici « lu », pour plusieurs messages d'un coup (_data.MessageIDs).",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.ack",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "false_100000000000002@lid_AC030000000000000000000000000000",
+      "from": "100000000000002@lid",
+      "to": null,
+      "participant": null,
+      "fromMe": false,
+      "ack": 3,
+      "ackName": "READ",
+      "_data": {
+        "Chat": "100000000000002@lid",
+        "Sender": "100000000000001@lid",
+        "IsFromMe": true,
+        "IsGroup": false,
+        "AddressingMode": "",
+        "SenderAlt": "",
+        "RecipientAlt": "",
+        "MessageIDs": [
+          "<…>",
+          "<…>"
+        ],
+        "Timestamp": "2026-12-26T10:55:44+01:00",
+        "Type": "read",
+        "MessageSender": "100000000000002@lid"
+      }
+    },
+    "engine": "GOWS"
+  }
+}

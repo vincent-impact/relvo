@@ -1,0 +1,69 @@
+{
+  "_note": "Une mention du dirigeant : son identifiant masqué (me.lid) figure dans contextInfo.mentionedJID, et le texte porte « @ » suivi des chiffres de cet identifiant. La charge utile n'a pas de champ « mentions ».",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.any",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "false_100000000000002@lid_AC030000000000000000000000000000",
+      "timestamp": 1798279000,
+      "from": "100000000000002@lid",
+      "fromMe": false,
+      "source": "app",
+      "body": "@100000000000001 pouvez-vous confirmer ?",
+      "to": null,
+      "participant": null,
+      "hasMedia": false,
+      "media": null,
+      "ack": 2,
+      "ackName": "DEVICE",
+      "replyTo": null,
+      "_data": {
+        "Info": {
+          "Chat": "100000000000002@lid",
+          "Sender": "100000000000002@lid",
+          "IsFromMe": false,
+          "IsGroup": false,
+          "AddressingMode": "",
+          "SenderAlt": "33600000002@s.whatsapp.net",
+          "RecipientAlt": "",
+          "ID": "AC030000000000000000000000000000",
+          "Type": "text",
+          "PushName": "Camille Durand",
+          "Timestamp": "2026-12-26T10:55:44+01:00",
+          "Category": "",
+          "MediaType": "",
+          "StanzaTag": ""
+        },
+        "Message": {
+          "extendedTextMessage": {
+            "text": "@100000000000001 pouvez-vous confirmer ?",
+            "previewType": 0,
+            "contextInfo": {
+              "mentionedJID": [
+                "100000000000001@lid"
+              ]
+            },
+            "inviteLinkGroupTypeV2": 0
+          }
+        },
+        "IsViewOnce": false,
+        "IsEdit": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

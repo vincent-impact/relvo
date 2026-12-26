@@ -1,0 +1,55 @@
+{
+  "_note": "Une réponse qui cite un message du dirigeant, telle que l'API la rend (GET …/messages) : replyTo.id est l'identifiant WhatsApp du message cité, replyTo.participant son auteur — ici l'identifiant masqué du dirigeant.",
+  "message": {
+    "id": "false_120363000000000002@g.us_3A110000000000000000_100000000000003@lid",
+    "timestamp": 1798279000,
+    "from": "120363000000000002@g.us",
+    "fromMe": false,
+    "source": "app",
+    "body": "Bonjour, où en est la commande ?",
+    "to": "100000000000003@lid",
+    "participant": "100000000000003@lid",
+    "hasMedia": false,
+    "media": null,
+    "ack": null,
+    "ackName": "UNKNOWN",
+    "replyTo": {
+      "id": "3A120000000000000000",
+      "participant": "100000000000001@lid",
+      "body": "Bonjour, où en est la commande ?",
+      "hasMedia": false,
+      "media": null
+    },
+    "_data": {
+      "Info": {
+        "Chat": "120363000000000002@g.us",
+        "Sender": "100000000000003@lid",
+        "IsFromMe": false,
+        "IsGroup": true,
+        "AddressingMode": "",
+        "SenderAlt": "",
+        "RecipientAlt": "",
+        "ID": "3A110000000000000000",
+        "Type": "",
+        "PushName": "Camille Durand",
+        "Timestamp": "2026-12-26T10:55:44+01:00",
+        "Category": "",
+        "MediaType": "",
+        "StanzaTag": ""
+      },
+      "Message": {
+        "extendedTextMessage": {
+          "text": "Bonjour, où en est la commande ?",
+          "contextInfo": {
+            "stanzaID": "3A120000000000000000",
+            "participant": "100000000000001@lid",
+            "quotedType": 0
+          }
+        }
+      },
+      "IsViewOnce": false,
+      "IsEdit": false,
+      "IsReal": true
+    }
+  }
+}

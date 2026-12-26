@@ -3344,6 +3344,71 @@ commence donc par lui donner la sienne (M51.4). Et **un compte protégé par une
 se relie pas depuis un téléphone** avec ce serveur : la signature demande une extension de
 navigateur. L'essai en local (M51.1) dira si le compte du dirigeant est concerné. Épique : M51.
 
+**L'essai en local, le 2026-12-26 : positif.** WAHA dans Docker sur le poste, moteur GOWS,
+version 2026.11.1, avec le numéro du dirigeant. Relié **par code, du premier coup**, en
+vingt-six secondes, sans demande de clé d'accès. Message direct, groupe, mention, réponse citée,
+image, vocal, document, message écrit depuis le téléphone, réaction : tout arrive, signé, et la
+description d'une pièce arrive avec le message. Un envoi est parti, son écho reconnu. Le
+conteneur arrêté puis relancé, la session est revenue seule. Ce qui était ouvert ci-dessus :
+
+- **la continuité** — l'identifiant de fil que la base garde est celui de l'agrégateur, pas
+  celui de WhatsApp ; l'agrégateur rend la correspondance, vérifiée sur les 63 groupes connus
+  des deux côtés. Les messages, eux, ne se retrouvent pas par leur identifiant en base : rien ne
+  se relira au passage ;
+- **les pièces qui ne sont pas stockées** — chez ce serveur, une pièce se rouvre trois semaines
+  environ, presque jamais après un mois ;
+- **le centre de données** — non mesuré : l'essai s'est fait depuis une connexion ordinaire.
+
+Ce que l'essai a trouvé sans le chercher : **l'historique ne se borne pas** (trois jours
+demandés, 4 930 messages reçus, jusqu'à 2021 — `PITFALLS.md` #98), et **le serveur garde donc
+des années de messages en clair**. Non essayés : le QR code, une clé d'accès, un blocage, la
+restauration d'une sauvegarde, une session déconnectée depuis le téléphone. La session a été
+déconnectée par l'API du serveur — ce qui retire son appareil du compte —, puis supprimée ; le
+conteneur, son volume et les webhooks enregistrés sont détruits ; seuls quinze exemples rendus
+anonymes sont au dépôt. Le compte rendu :
+`backlog/etudes/whatsapp-serveur-a-nous/`.
+
+### WhatsApp sur un serveur à nous : les onze choix de l'étude
+
+**`tranché`** par le dirigeant · Le 2026-12-26, à la fin de l'étude de M51
+(`backlog/etudes/whatsapp-serveur-a-nous/`, § 9, et sa page de schémas). Neuf choix venaient de
+l'épique, deux de l'essai. Les dix premiers lui ont été listés, chacun avec ce que l'essai a
+montré, ce qui était proposé et ce qui était écarté ; il les a pris tels quels (« Oui pour les
+dix »). Le onzième, il l'a tranché à part. **La construction dans l'application attend encore
+son mot.**
+
+1. **La continuité** : au passage d'un compte, renommer ses fils en base avec l'identifiant de
+   WhatsApp, lu chez l'agrégateur avant de le quitter ; les messages ne se relisent pas.
+   Écarté : une table de correspondance, un geste du dirigeant.
+2. **Les références au moment du passage** : compléter ce qu'un sujet porte, dire les autres
+   indisponibles. Écarté : garder le compte de l'agrégateur un mois de plus.
+3. **Les sessions** : sur le disque de la machine, sauvegardé chiffré. Écarté : une base à côté.
+4. **Les pièces du serveur** : son disque, trois minutes, puis le dépôt unique. Écarté : le
+   brancher sur notre stockage.
+5. **Joindre le serveur** : une adresse publique en HTTPS, une clé, un pare-feu ; des webhooks
+   signés. Écarté : un réseau privé, des adresses fixes pour l'application.
+6. **Un proxy** : aucun au départ ; le compte du dirigeant seul sur le vrai serveur le dira.
+7. **« Lu » et « en train d'écrire »** : ni l'un ni l'autre — le premier efface les non-lus du
+   téléphone, le second peut en taire les notifications.
+8. **« Le numéro ne passe pas par Relvo »** : la promesse est retirée, et dite ; le code
+   s'affiche une fois et ne s'écrit nulle part. **Revient sur** « WhatsApp se relie par un
+   code, sur la page de l'agrégateur ».
+9. **Un second moteur** : non ; la réserve, c'est la frontière.
+10. **L'historique à la liaison** : rien pour un compte qui passe ; quatorze jours pour un
+    compte neuf, après la mise en service. Écarté : le lire dès maintenant, ne jamais le lire.
+11. **L'hébergeur** : contre la proposition de l'étude — **Hostinger**, payé d'avance
+    (« Pour l'hébergeur, je vais très certainement passer par Hostinger, quitte à payer 12 ou
+    24 mois. Cela revient moins cher dans tous les cas »). L'étude proposait Scaleway, pour son
+    adresse fixe et son paiement à l'heure. Ce qui en découle : la machine se commande au
+    dernier moment, pour que les deux semaines où le compte du dirigeant y tourne seul (M51.14)
+    tombent dans les trente jours remboursables — c'est la seule chose que l'essai n'a pas pu
+    mesurer. Écarté : Railway, dont l'adresse de sortie est partagée.
+
+Ce qui a été choisi en l'écrivant, sans attendre : la messagerie reçoit **sa** frontière, sur
+le modèle du courrier — chaque fournisseur traduit sa matière, la réception est écrite une
+fois — ; **un item de plus**, le filet de la réception (M51.18), parce qu'un webhook perdu ne
+revient pas ; et M51.12 passe après la mise en service. Épique : M51.
+
 ### Supprimer une activité efface tout ce qu'elle porte
 
 **`tranché`** par le dirigeant · Le 2026-12-24, en voulant supprimer une activité pour en

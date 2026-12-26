@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp sur un serveur à nous</title>
+<meta name="claude:search" content="Page de cadrage d'un chantier : faire passer WhatsApp d'un agrégateur à un serveur WAHA hébergé par l'organisation. Le résultat d'un essai en local, trois schémas — le chemin d'aujourd'hui, le chemin proposé, le passage d'un compte — puis onze choix numérotés à trancher, chacun avec ce que l'essai a montré, ce qui a été tranché et ce qui est écarté. Document de travail en français, une colonne de lecture, violet et orange.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Mise en page : une colonne de lecture étroite ; les deux schémas et la liste des points prennent la largeur. */
+  :root {
+    --bg: #f6f5fa;
+    --surface: #ffffff;
+    --band: #eeecf5;
+    --fg: #1c1a29;
+    --muted: #65627a;
+    --line: #c6c3d6;
+    --ia: #5441c9;
+    --ia-soft: #ebe8fb;
+    --door: #ad4f14;
+    --door-soft: #fbe9db;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+      --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --door: #f0a26c; --door-soft: #3b2a1d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13111c; --surface: #1f1c2c; --band: #191724; --fg: #eceaf4; --muted: #a29fb8;
+    --line: #423e58; --ia: #a798ff; --ia-soft: #2a2552; --door: #f0a26c; --door-soft: #3b2a1d;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--text); font-size: 15px; line-height: 1.55;
+    padding: 40px 16px 72px;
+  }
+  main { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+  .col { max-width: 68ch; }
+  header { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.4vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.3; margin: 0; text-wrap: balance; }
+  p { margin: 0 0 10px; }
+  p:last-child { margin-bottom: 0; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--text); }
+  figcaption { color: var(--muted); font-size: 13.5px; margin-top: 12px; max-width: 78ch; }
+
+  .bx { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+  .bx-ia { fill: var(--ia-soft); stroke: var(--ia); stroke-width: 1.5; }
+  .bx-door { fill: var(--door-soft); stroke: var(--door); stroke-width: 1.5; }
+  .t { fill: var(--fg); font-size: 12.5px; }
+  .tb { fill: var(--fg); font-size: 13px; font-weight: 600; }
+  .th { fill: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; }
+  .tia { fill: var(--ia); font-size: 12.5px; font-weight: 600; }
+  .tdoor { fill: var(--door); font-size: 12.5px; font-weight: 600; }
+  .ln { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+  .ah { fill: var(--muted); }
+
+  .points { display: grid; gap: 14px; }
+  .point { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; grid-template-columns: 34px 1fr; gap: 6px 14px; }
+  .num { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--ia); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .point .body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choix > div { border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  .propose { background: var(--ia-soft); border-left: 3px solid var(--ia); }
+  .autre { background: var(--band); border-left: 3px solid var(--line); }
+  .lab { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .propose .lab { color: var(--ia); }
+  .autre .lab { color: var(--muted); }
+  .ex { color: var(--muted); font-size: 14px; }
+
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .carte { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .carte ul { margin: 8px 0 0; padding-left: 18px; }
+  .carte li { margin-bottom: 6px; }
+  .doute { border-color: var(--door); background: var(--door-soft); }
+
+  @media (max-width: 640px) {
+    .choix, .deux { grid-template-columns: 1fr; }
+    .point { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="col">
+  <span class="eyebrow">Étude · essai et choix du 26 décembre 2026</span>
+  <h1>WhatsApp sur un serveur à nous</h1>
+  <p>Aujourd'hui, WhatsApp se relie, se lit et s'écrit par un agrégateur. L'épique M51 le remplace par un serveur WAHA que l'organisation héberge. Avant de rien construire, il a été essayé sur ce poste, avec votre numéro.</p>
+  <p>Cette page dit ce que l'essai a montré, le chemin proposé, et les onze choix que vous avez tranchés le même jour.</p>
+</header>
+
+<section>
+  <h2 class="col">L'essai est positif</h2>
+  <div class="deux">
+    <div class="carte">
+      <h3>Ce qui a marché</h3>
+      <ul>
+        <li>Votre numéro relié <strong>par code, du premier coup</strong>, en vingt-six secondes, sans demande de clé d'accès.</li>
+        <li>Texte, groupe, mention, image, vocal, document, message écrit depuis le téléphone, réaction : tout arrive, signé.</li>
+        <li>La description d'une pièce arrive <strong>avec le message</strong> : plus de second appel pour décider.</li>
+        <li>Un message est parti, et son écho a été reconnu.</li>
+        <li>Le serveur arrêté puis relancé, la session est revenue seule.</li>
+      </ul>
+    </div>
+    <div class="carte doute">
+      <h3>Ce qui change ce qu'on croyait</h3>
+      <ul>
+        <li><strong>L'historique ne se borne pas</strong> : trois jours demandés, cinq ans reçus. La borne se tient chez nous.</li>
+        <li><strong>Une pièce se rouvre trois semaines</strong>, pas plus.</li>
+        <li><strong>Le serveur garde les messages en clair</strong> : son disque est aussi sensible que la base.</li>
+        <li>Le QR code, la clé d'accès et un blocage n'ont pas été vus.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="col">Aujourd'hui : tout le monde appelle l'agrégateur</h2>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 392" role="img" aria-label="Aujourd'hui, six endroits de l'application — la réception, les pièces, l'annuaire, la relecture d'un fil, l'envoi, la liaison — appellent l'agrégateur en direct."><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs><text x="20" y="22" class="th">QUI A BESOIN DE WHATSAPP</text><text x="700" y="22" class="th">À QUI IL PARLE</text><rect x="20" y="36" width="560" height="46" rx="8" class="bx"/><text x="34" y="54" text-anchor="start" class="tb">La réception d'un message</text><text x="34" y="72" text-anchor="start" class="t">le webhook de l'agrégateur</text><line x1="582" y1="59" x2="694" y2="203" class="ln" marker-end="url(#m1)"/><rect x="20" y="94" width="560" height="46" rx="8" class="bx"/><text x="34" y="112" text-anchor="start" class="tb">Les pièces : décrire, lire</text><text x="34" y="130" text-anchor="start" class="t">server/medias.ts</text><line x1="582" y1="117" x2="694" y2="203" class="ln" marker-end="url(#m1)"/><rect x="20" y="152" width="560" height="46" rx="8" class="bx"/><text x="34" y="170" text-anchor="start" class="tb">Qui parle, qui est cité</text><text x="34" y="188" text-anchor="start" class="t">server/annuaire-messagerie.ts</text><line x1="582" y1="175" x2="694" y2="203" class="ln" marker-end="url(#m1)"/><rect x="20" y="210" width="560" height="46" rx="8" class="bx"/><text x="34" y="228" text-anchor="start" class="tb">Relire un fil, lister un groupe</text><text x="34" y="246" text-anchor="start" class="t">retour-conversation · lecture-groupe</text><line x1="582" y1="233" x2="694" y2="203" class="ln" marker-end="url(#m1)"/><rect x="20" y="268" width="560" height="46" rx="8" class="bx"/><text x="34" y="286" text-anchor="start" class="tb">Écrire dans un fil</text><text x="34" y="304" text-anchor="start" class="t">server/envoi.ts · actions/whatsapp.ts</text><line x1="582" y1="291" x2="694" y2="203" class="ln" marker-end="url(#m1)"/><rect x="20" y="326" width="560" height="46" rx="8" class="bx"/><text x="34" y="344" text-anchor="start" class="tb">Relier, reconnecter</text><text x="34" y="362" text-anchor="start" class="t">le parcours · la feuille de WhatsApp</text><line x1="582" y1="349" x2="694" y2="203" class="ln" marker-end="url(#m1)"/><rect x="700" y="150" width="260" height="106" rx="8" class="bx-door"/><text x="830.0" y="180" text-anchor="middle" class="tb">L'agrégateur</text><text x="830.0" y="198" text-anchor="middle" class="tdoor">appelé en direct, partout</text><text x="830.0" y="216" text-anchor="middle" class="t">sa page pour relier, en anglais</text><text x="830.0" y="234" text-anchor="middle" class="t">ses identifiants à lui</text></svg>
+    </div>
+    <figcaption>Le courrier a une frontière : un contrat, deux fournisseurs. La messagerie n'en a pas. En orange, ce qui ne nous appartient pas : la page où l'on relie, et les identifiants que la base garde.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="col">Retenu : une frontière, deux fournisseurs côte à côte</h2>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 300" role="img" aria-label="Proposé : l'agrégateur et notre serveur WAHA passent derrière une frontière de la messagerie, qui traduit leur matière en une forme commune. La réception, l'envoi et le domaine sont écrits une fois."><defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs><text x="20" y="22" class="th">DEUX FOURNISSEURS, CÔTE À CÔTE</text><text x="372" y="22" class="th">LA FRONTIÈRE</text><text x="700" y="22" class="th">ÉCRIT UNE FOIS</text><rect x="20" y="40" width="300" height="96" rx="8" class="bx"/><text x="170.0" y="74" text-anchor="middle" class="tb">L'agrégateur</text><text x="170.0" y="92" text-anchor="middle" class="t">derrière la frontière,</text><text x="170.0" y="110" text-anchor="middle" class="t">sans rien changer à ce qu'il fait</text><rect x="20" y="160" width="300" height="120" rx="8" class="bx-ia"/><text x="170.0" y="197" text-anchor="middle" class="tb">Notre serveur · WAHA</text><text x="170.0" y="215" text-anchor="middle" class="tia">le code s'affiche dans Relvo</text><text x="170.0" y="233" text-anchor="middle" class="tia">la pièce est décrite avec le message</text><text x="170.0" y="251" text-anchor="middle" class="t">webhooks signés · API gardée par une clé</text><rect x="372" y="70" width="270" height="180" rx="8" class="bx-ia"/><text x="507.0" y="119" text-anchor="middle" class="tb">La frontière de la messagerie</text><text x="507.0" y="137" text-anchor="middle" class="t">chaque fournisseur traduit</text><text x="507.0" y="155" text-anchor="middle" class="t">sa matière en une forme commune</text><text x="507.0" y="173" text-anchor="middle" class="t"></text><text x="507.0" y="191" text-anchor="middle" class="t">choisie d'après le fournisseur</text><text x="507.0" y="209" text-anchor="middle" class="t">du canal</text><line x1="322" y1="88" x2="368" y2="130" class="ln" marker-end="url(#m2)"/><line x1="322" y1="220" x2="368" y2="190" class="ln" marker-end="url(#m2)"/><rect x="700" y="40" width="260" height="70" rx="8" class="bx"/><text x="830.0" y="70" text-anchor="middle" class="tb">La réception</text><text x="830.0" y="88" text-anchor="middle" class="t">l'annuaire, la mention, les pièces</text><rect x="700" y="125" width="260" height="70" rx="8" class="bx"/><text x="830.0" y="155" text-anchor="middle" class="tb">L'envoi, l'état, relier</text><text x="830.0" y="173" text-anchor="middle" class="t">relire un fil, lister un groupe</text><rect x="700" y="210" width="260" height="70" rx="8" class="bx"/><text x="830.0" y="240" text-anchor="middle" class="tb">Le domaine</text><text x="830.0" y="258" text-anchor="middle" class="t">recevoir… — jamais ingest…</text><line x1="644" y1="130" x2="696" y2="80" class="ln" marker-end="url(#m2)"/><line x1="644" y1="160" x2="696" y2="160" class="ln" marker-end="url(#m2)"/><line x1="644" y1="190" x2="696" y2="240" class="ln" marker-end="url(#m2)"/></svg>
+    </div>
+    <figcaption>L'agrégateur passe derrière la frontière sans rien changer à ce qu'il fait, et il y reste jusqu'au dernier compte passé. En violet, ce que le serveur apporte.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="col">Le passage d'un compte</h2>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 980 170" role="img" aria-label="Le passage d'un compte en cinq temps : Relvo le propose, le dirigeant relie par code dans Relvo, les fils sont renommés avec l'identifiant de WhatsApp, les pièces qu'un sujet porte sont complétées, le compte est retiré chez l'agrégateur."><defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs><rect x="10" y="30" width="176" height="110" rx="8" class="bx"/><text x="98.0" y="71" text-anchor="middle" class="tb">1 · Relvo propose</text><text x="98.0" y="89" text-anchor="middle" class="t">une question de Relvo,</text><text x="98.0" y="107" text-anchor="middle" class="t">posée par un script</text><line x1="188" y1="85" x2="203" y2="85" class="ln" marker-end="url(#m3)"/><rect x="206" y="30" width="176" height="110" rx="8" class="bx-ia"/><text x="294.0" y="71" text-anchor="middle" class="tb">2 · Le dirigeant relie</text><text x="294.0" y="89" text-anchor="middle" class="tia">par code, dans Relvo</text><text x="294.0" y="107" text-anchor="middle" class="t">au même numéro</text><line x1="384" y1="85" x2="399" y2="85" class="ln" marker-end="url(#m3)"/><rect x="402" y="30" width="176" height="110" rx="8" class="bx"/><text x="490.0" y="62" text-anchor="middle" class="tb">3 · Les fils sont renommés</text><text x="490.0" y="80" text-anchor="middle" class="t">l'identifiant WhatsApp</text><text x="490.0" y="98" text-anchor="middle" class="t">de chaque groupe est lu</text><text x="490.0" y="116" text-anchor="middle" class="t">chez l'agrégateur</text><line x1="580" y1="85" x2="595" y2="85" class="ln" marker-end="url(#m3)"/><rect x="598" y="30" width="176" height="110" rx="8" class="bx"/><text x="686.0" y="71" text-anchor="middle" class="tb">4 · Les pièces</text><text x="686.0" y="89" text-anchor="middle" class="t">ce qu'un sujet porte</text><text x="686.0" y="107" text-anchor="middle" class="t">est complété</text><line x1="776" y1="85" x2="791" y2="85" class="ln" marker-end="url(#m3)"/><rect x="794" y="30" width="176" height="110" rx="8" class="bx"/><text x="882.0" y="71" text-anchor="middle" class="tb">5 · L'agrégateur</text><text x="882.0" y="89" text-anchor="middle" class="t">son compte y est retiré</text><text x="882.0" y="107" text-anchor="middle" class="t">rien ne s'est relu</text></svg>
+    </div>
+    <figcaption>Le modèle est celui d'une boîte qui passe à Google : Relvo propose, rien ne bascule sans le geste du dirigeant, le canal et ses conversations restent, et rien ne se relit.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="col">Les onze choix</h2>
+  <p class="col ex">Les neuf premiers sont ceux de l'épique. Les deux derniers viennent de l'essai. Pour chacun : ce que l'essai a montré, ce qui est tranché, ce qui est écarté.</p>
+  <div class="points">
+  <article class="point">
+    <span class="num">1</span>
+    <div class="body">
+      <h3>La continuité des conversations d'un compte qui passe</h3>
+      <p class="ex">L'identifiant de fil que la base garde est celui de l'agrégateur, pas celui de WhatsApp. Mais l'agrégateur rend celui de WhatsApp, et les 63 groupes connus des deux côtés se retrouvent tous.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span>Au passage, <strong>renommer les fils en base</strong> avec l'identifiant de WhatsApp, lu chez l'agrégateur avant de le quitter. Les messages ne se relisent pas : relire importerait tout en double.</div>
+        <div class="autre"><span class="lab">Écarté</span>Une table de correspondance gardée pour toujours. Ou un geste du dirigeant pour rapprocher ses groupes un à un.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">2</span>
+    <div class="body">
+      <h3>Les pièces qui ne sont pas stockées, au moment du passage</h3>
+      <p class="ex">Chez WAHA, une pièce se rouvre sans faute jusqu'à trois semaines, presque jamais après un mois.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Compléter ce qu'un sujet porte</strong>, puis dire les autres indisponibles : personne ne les a ouvertes, et le nettoyage les efface à trente jours.</div>
+        <div class="autre"><span class="lab">Écarté</span>Garder le compte de l'agrégateur un mois de plus, pour elles seules.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">3</span>
+    <div class="body">
+      <h3>Où vivent les sessions</h3>
+      <p class="ex">Des fichiers sur le disque du serveur. Le conteneur arrêté puis relancé, la session est revenue seule en huit secondes.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Le disque de la machine</strong>, sauvegardé chiffré chaque nuit.</div>
+        <div class="autre"><span class="lab">Écarté</span>Une base PostgreSQL à côté : un service de plus à tenir, utile seulement à plusieurs serveurs.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">4</span>
+    <div class="body">
+      <h3>Où vont les pièces que le serveur télécharge</h3>
+      <p class="ex">Rien ne se télécharge de lui-même. À la demande, le fichier arrive en une demi-seconde et vit trois minutes, derrière la clé.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Son disque, trois minutes</strong> : l'application prend le fichier et passe par le dépôt unique.</div>
+        <div class="autre"><span class="lab">Écarté</span>Brancher le serveur sur notre stockage : il contournerait le dépôt, la déduplication et le quota.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">5</span>
+    <div class="body">
+      <h3>Comment l'application joint le serveur</h3>
+      <p class="ex">Sans la clé, tout est refusé. Les webhooks signés se vérifient tous.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Une adresse publique en HTTPS</strong>, la clé dans l'en-tête, le pare-feu fermé à tout le reste. Dans l'autre sens, des webhooks signés.</div>
+        <div class="autre"><span class="lab">Écarté</span>Un réseau privé, où les fonctions de l'application n'entrent pas. Ou des adresses fixes pour l'application, une option payante de plus.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">6</span>
+    <div class="body">
+      <h3>Un proxy par où sortir</h3>
+      <p class="ex">Rien : l'essai s'est fait depuis une connexion ordinaire.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Aucun au départ.</strong> Votre compte seul, deux semaines sur le vrai serveur, dira si WhatsApp s'en méfie.</div>
+        <div class="autre"><span class="lab">Écarté</span>En mettre un d'emblée : un tiers de plus sur le chemin, pour un risque que rien ne mesure.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">7</span>
+    <div class="body">
+      <h3>« Lu » et « en train d'écrire » avant un envoi</h3>
+      <p class="ex">Le message d'essai est parti et arrivé sans l'un ni l'autre.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Ni l'un ni l'autre.</strong> « Lu » effacerait les non-lus de votre téléphone et enverrait un accusé à votre place ; « en train d'écrire » vous met « en ligne », ce qui peut taire les notifications du téléphone.</div>
+        <div class="autre"><span class="lab">Écarté</span>Suivre la documentation de WAHA, écrite pour des envois en nombre.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">8</span>
+    <div class="body">
+      <h3>La promesse « le numéro ne passe pas par Relvo »</h3>
+      <p class="ex">Le numéro se donne à l'API du serveur, le code en revient.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Elle est retirée, et dite.</strong> Le numéro est déjà l'identifiant de la messagerie ; le code s'affiche une fois et ne s'écrit nulle part. La politique de confidentialité nomme l'hébergeur à la place de l'agrégateur.</div>
+        <div class="autre"><span class="lab">Écarté</span>Garder une page tierce pour tenir la promesse.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">9</span>
+    <div class="body">
+      <h3>Un second moteur en réserve</h3>
+      <p class="ex">Tout ce qui sert à Relvo vient de la matière propre à ce moteur. En changer demande de relier à nouveau chaque compte.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Non.</strong> La traduction vit dans un seul module, tenu par les exemples de l'essai. La réserve, c'est la frontière.</div>
+        <div class="autre"><span class="lab">Écarté</span>Écrire dès maintenant pour deux moteurs.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">10</span>
+    <div class="body">
+      <h3>Ce que WhatsApp apporte à la liaison</h3>
+      <p class="ex">L'historique arrive entier — 4 930 messages, jusqu'à 2021, malgré trois jours demandés. Il n'arrive pas par webhook : il se lit par l'API.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché</span><strong>Rien pour un compte qui passe. Pour un compte neuf, les quatorze derniers jours</strong>, lus comme le courrier d'une boîte — mais après la mise en service, en dernier.</div>
+        <div class="autre"><span class="lab">Écarté</span>Le lire dès maintenant pour tous. Ou ne jamais le lire.</div>
+      </div>
+    </div>
+  </article>
+  <article class="point">
+    <span class="num">11</span>
+    <div class="body">
+      <h3>L'hébergeur</h3>
+      <p class="ex">Une session au repos : 313 Mo de mémoire.</p>
+      <div class="choix">
+        <div class="propose"><span class="lab">Tranché le 26 décembre</span><strong>Hostinger</strong>, payé d'avance pour douze ou vingt-quatre mois : c'est le moins cher. La machine se commande au dernier moment, pour que les deux semaines d'essai de votre compte tombent dans les trente jours remboursables.</div>
+        <div class="autre"><span class="lab">Écarté</span>Scaleway, que l'étude proposait : plus cher. Railway : son adresse de sortie est partagée avec d'autres clients.</div>
+      </div>
+    </div>
+  </article>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

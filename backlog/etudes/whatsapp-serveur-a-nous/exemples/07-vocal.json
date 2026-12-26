@@ -1,0 +1,74 @@
+{
+  "_note": "Un vocal (ici écrit depuis le téléphone du dirigeant, dans un groupe) : audioMessage, PTT vrai, sa durée en secondes.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.any",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "true_120363000000000001@g.us_3A060000000000000000_100000000000001@lid",
+      "timestamp": 1798279000,
+      "from": "120363000000000001@g.us",
+      "fromMe": true,
+      "source": "app",
+      "to": "100000000000001@lid",
+      "participant": "100000000000001@lid",
+      "hasMedia": true,
+      "media": {
+        "url": null,
+        "mimetype": "audio/ogg; codecs=opus"
+      },
+      "ack": 1,
+      "ackName": "SERVER",
+      "replyTo": null,
+      "_data": {
+        "Info": {
+          "Chat": "120363000000000001@g.us",
+          "Sender": "100000000000001@lid",
+          "IsFromMe": true,
+          "IsGroup": true,
+          "AddressingMode": "lid",
+          "SenderAlt": "33600000001@s.whatsapp.net",
+          "RecipientAlt": "",
+          "ID": "3A060000000000000000",
+          "Type": "media",
+          "PushName": "Camille Durand",
+          "Timestamp": "2026-12-26T10:55:44+01:00",
+          "Category": "",
+          "MediaType": "ptt",
+          "StanzaTag": ""
+        },
+        "Message": {
+          "audioMessage": {
+            "URL": "<adresse chez WhatsApp>",
+            "mimetype": "audio/ogg; codecs=opus",
+            "fileSHA256": "<base64>",
+            "fileLength": 117888,
+            "seconds": 4,
+            "PTT": true,
+            "mediaKey": "<base64>",
+            "fileEncSHA256": "<base64>",
+            "directPath": "<chemin chez WhatsApp>",
+            "streamingSidecar": "<base64>",
+            "waveform": "<base64>"
+          }
+        },
+        "IsViewOnce": false,
+        "IsEdit": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

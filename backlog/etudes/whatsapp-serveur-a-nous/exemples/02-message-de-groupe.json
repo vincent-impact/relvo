@@ -1,0 +1,60 @@
+{
+  "_note": "Un texte reçu dans un groupe : from est le groupe, participant l'auteur (identifiant masqué), son numéro dans _data.Info.SenderAlt, son nom dans _data.Info.PushName.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.any",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "false_120363000000000001@g.us_AC020000000000000000000000000000_100000000000002@lid",
+      "timestamp": 1798279000,
+      "from": "120363000000000001@g.us",
+      "fromMe": false,
+      "source": "app",
+      "body": "Bonjour, où en est la commande ?",
+      "to": "100000000000002@lid",
+      "participant": "100000000000002@lid",
+      "hasMedia": false,
+      "media": null,
+      "ack": 2,
+      "ackName": "DEVICE",
+      "replyTo": null,
+      "_data": {
+        "Info": {
+          "Chat": "120363000000000001@g.us",
+          "Sender": "100000000000002@lid",
+          "IsFromMe": false,
+          "IsGroup": true,
+          "AddressingMode": "lid",
+          "SenderAlt": "33600000002@s.whatsapp.net",
+          "RecipientAlt": "",
+          "ID": "AC020000000000000000000000000000",
+          "Type": "text",
+          "PushName": "Camille Durand",
+          "Timestamp": "2026-12-26T10:55:44+01:00",
+          "Category": "",
+          "MediaType": "",
+          "StanzaTag": ""
+        },
+        "Message": {
+          "conversation": "Bonjour, où en est la commande ?"
+        },
+        "IsViewOnce": false,
+        "IsEdit": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "_note": "Une image : hasMedia vrai, media.url nul tant que rien n'est demandé. Le poids (fileLength), les dimensions et la vignette (JPEGThumbnail) sont dans _data.Message.imageMessage.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.any",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "false_100000000000002@lid_AC040000000000000000000000000000",
+      "timestamp": 1798279000,
+      "from": "100000000000002@lid",
+      "fromMe": false,
+      "source": "app",
+      "body": "Bonjour, où en est la commande ?",
+      "to": null,
+      "participant": null,
+      "hasMedia": true,
+      "media": {
+        "url": null,
+        "mimetype": "image/jpeg"
+      },
+      "ack": 2,
+      "ackName": "DEVICE",
+      "replyTo": null,
+      "_data": {
+        "Info": {
+          "Chat": "100000000000002@lid",
+          "Sender": "100000000000002@lid",
+          "IsFromMe": false,
+          "IsGroup": false,
+          "AddressingMode": "",
+          "SenderAlt": "33600000002@s.whatsapp.net",
+          "RecipientAlt": "",
+          "ID": "AC040000000000000000000000000000",
+          "Type": "media",
+          "PushName": "Camille Durand",
+          "Timestamp": "2026-12-26T10:55:44+01:00",
+          "Category": "",
+          "MediaType": "image",
+          "StanzaTag": ""
+        },
+        "Message": {
+          "imageMessage": {
+            "URL": "<adresse chez WhatsApp>",
+            "mimetype": "image/jpeg",
+            "caption": "Le bon de livraison",
+            "fileSHA256": "<base64>",
+            "fileLength": 117888,
+            "height": 1600,
+            "width": 900,
+            "mediaKey": "<base64>",
+            "fileEncSHA256": "<base64>",
+            "directPath": "<chemin chez WhatsApp>",
+            "JPEGThumbnail": "<base64>",
+            "contextInfo": {
+              "pairedMediaType": 3,
+              "statusSourceType": 0,
+              "mediaDomainInfo": {
+                "mediaKeyDomain": 1,
+                "e2EeMediaKey": "<…>"
+              },
+              "experienceIDs": [
+                11006
+              ]
+            },
+            "scansSidecar": "<base64>",
+            "midQualityFileSHA256": "<base64>"
+          }
+        },
+        "IsViewOnce": false,
+        "IsEdit": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

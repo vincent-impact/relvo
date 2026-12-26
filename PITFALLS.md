@@ -1195,3 +1195,20 @@ d'échec ne tient pas devant un compte relié. Et l'écran du départ **dit de r
 la page affiche (`CAPTURES_DE_WHATSAPP.revenir`, sa dernière capture). Tenu par
 `parcours-whatsapp.test.ts`.
 
+### #98 — Un réglage qui « borne » chez un fournisseur n'est qu'une demande : l'historique de WhatsApp arrive entier
+
+**Symptôme** : le serveur WAHA de l'essai (M51.1) était réglé pour ne synchroniser que trois
+jours d'historique et vingt messages par fil (`WAHA_GOWS_DEVICE_HISTORY_SYNC_*`). À la liaison,
+il a reçu 4 930 messages sur 224 fils, le plus ancien de mars 2021, dont 1 307 dans un seul fil.
+
+**Cause** : ces réglages ne filtrent rien. Ce sont des indications que l'appareil envoie à
+WhatsApp en se reliant ; WhatsApp — ou le téléphone — en fait ce qu'il veut. La documentation
+les dit « expérimentaux » ; on les a lus comme une borne.
+
+**Règle** : **une borne se tient chez nous, là où le message entre**, jamais chez celui qui
+l'envoie. « Un message de plus de trente jours ne s'importe pas » vit dans `recevoir…`
+(`domain/reception.ts`) et vaut quel que soit le fournisseur ; une lecture de l'historique
+borne elle-même sa fenêtre. Et ce que le fournisseur garde malgré nous se compte comme une
+donnée détenue : le disque de ce serveur porte des années de messages en clair, pas seulement
+de quoi se connecter.
+

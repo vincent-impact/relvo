@@ -1,0 +1,65 @@
+{
+  "_note": "Une réaction : un événement à part (message.reaction), jamais un message. reaction.messageId désigne le message visé ; un texte vide retire la réaction.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.reaction",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "true_100000000000002@lid_3A100000000000000000",
+      "timestamp": 1798279000,
+      "from": "100000000000002@lid",
+      "fromMe": true,
+      "source": "app",
+      "to": null,
+      "participant": null,
+      "reaction": {
+        "text": "Bonjour, où en est la commande ?",
+        "messageId": "false_100000000000002@lid_AC030000000000000000000000000000"
+      },
+      "_data": {
+        "Info": {
+          "Chat": "100000000000002@lid",
+          "Sender": "100000000000001@lid",
+          "IsFromMe": true,
+          "IsGroup": false,
+          "AddressingMode": "",
+          "SenderAlt": "33600000001@s.whatsapp.net",
+          "RecipientAlt": "33600000002@s.whatsapp.net",
+          "ID": "3A100000000000000000",
+          "Type": "reaction",
+          "PushName": "Camille Durand",
+          "Timestamp": "2026-12-26T10:55:44+01:00",
+          "Category": "",
+          "MediaType": "",
+          "StanzaTag": ""
+        },
+        "Message": {
+          "reactionMessage": {
+            "key": {
+              "remoteJID": "100000000000002@lid",
+              "fromMe": false,
+              "ID": "AC030000000000000000000000000000"
+            },
+            "text": "Bonjour, où en est la commande ?"
+          }
+        },
+        "IsViewOnce": false,
+        "IsEdit": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

@@ -22,6 +22,10 @@ WAHA »). Trois raisons tiennent :
 heures, puis est repassé sans que rien ait changé ; le site de WhatsApp le refusait aussi. Un
 serveur à nous n'y aurait rien changé (`ecarts`, même entrée, « Ce qu'on a su le même jour »).
 
+**L'étude** : [`backlog/etudes/whatsapp-serveur-a-nous/`](../etudes/whatsapp-serveur-a-nous/README.md)
+— le compte rendu de l'essai, les schémas, les exemples rendus anonymes, et pour chaque choix ce
+que l'essai a montré et ce qui a été tranché.
+
 **Ce qui ne change pas.** Rien ne part sans l'accord du dirigeant. **Le code d'appairage reste
 la voie normale** : Relvo et WhatsApp sont sur le même téléphone, un QR code ne s'y scanne pas.
 Un seul WhatsApp par compte. Tout ce qui reçoit un message appelle `recevoir…`, jamais
@@ -54,13 +58,15 @@ tentatives répétées font bloquer le numéro par WhatsApp.
 
 ## Ce qui est établi avant de construire
 
-### WAHA, lu dans sa documentation le 2026-12-26 — rien n'a été essayé
+### WAHA, lu dans sa documentation le 2026-12-26
 
 - **Un serveur existant**, livré en image Docker (`devlikeapro/waha`) : une API HTTP et des
   webhooks. Version du jour : **2026.11.1**. Gratuit, sans clé de licence ni limite de sessions
   depuis la 2026.6.1.
-- **Son moteur « GOWS »** (`devlikeapro/waha:gows`) parle à WhatsApp sans navigateur, par la
-  bibliothèque whatsmeow ; sa documentation le dit recommandé. Écartés avec lui : une
+- **Son moteur « GOWS »** parle à WhatsApp sans navigateur, par la bibliothèque whatsmeow ; sa
+  documentation le dit recommandé. **L'image dépend de la machine** :
+  `devlikeapro/waha:gows-<version>` sur x86, `devlikeapro/waha:gows-arm-<version>` sur arm64 —
+  la seconde n'est pas dans la documentation, elle est au registre. Écartés avec lui : une
   bibliothèque en direct (Baileys, whatsmeow — le service permanent serait à écrire), Evolution
   API (activation auprès d'un serveur de licence), l'API officielle de Meta (pas de groupes, et
   l'application Business).
@@ -69,8 +75,9 @@ tentatives répétées font bloquer le numéro par WhatsApp.
   l'événement `session.status` : `STARTING`, `SCAN_QR_CODE`, `WORKING`, `FAILED`, `STOPPED`,
   `PASSKEY_REQUIRED`, `PASSKEY_CONFIRMATION_REQUIRED`.
 - **Recevoir** : des webhooks par session, signés (`X-Webhook-Hmac`, SHA-512 sur le corps brut),
-  rejoués selon une règle réglable. Événements utiles : `message`, `message.any` (ce que le
-  dirigeant écrit depuis son téléphone), `session.status`, `group.v2.*`.
+  rejoués selon une règle réglable. Événements utiles : `message.any` (tout message, dont ce que
+  le dirigeant écrit depuis son téléphone — `message` n'en porte qu'une partie, et les écouter
+  tous les deux double chaque message reçu), `session.status`, `group.v2.*`.
 - **Écrire** : `POST /api/sendText`, dans un fil existant. Sa documentation recommande de ne
   jamais ouvrir une conversation, et de marquer « lu » puis « écrit » avant d'envoyer.
 - **Les identifiants** : un message direct arrive le plus souvent d'un identifiant masqué
@@ -80,7 +87,8 @@ tentatives répétées font bloquer le numéro par WhatsApp.
   sur son disque (`WHATSAPP_FILES_LIFETIME`), servies derrière la clé de l'API ; un stockage S3
   est possible.
 - **L'historique** : GOWS synchronise par défaut **tout l'historique disponible, parfois des
-  années** ; des réglages le bornent en jours (`WAHA_GOWS_DEVICE_HISTORY_SYNC_*`).
+  années**. Des réglages demandent à WhatsApp de le borner (`WAHA_GOWS_DEVICE_HISTORY_SYNC_*`) ;
+  la documentation les dit expérimentaux, et **l'essai ne les a pas vus tenus**.
 - **La sécurité** : une clé d'API (`WAHA_API_KEY`, stockable hachée), un tableau de bord et une
   documentation interactive à couper en production, jamais exposé nu sur Internet.
 - **La taille** : au moins 2 CPU et 4 Go ; dix sessions GOWS demandent environ 0,5 CPU et 1 Go,
@@ -89,13 +97,35 @@ tentatives répétées font bloquer le numéro par WhatsApp.
   avec son motif (`LoggedOut`, `TemporaryBan`, `ClientOutdated`…). Pendant un blocage
   temporaire, on ne relie pas à nouveau : on attend.
 
+### Ce que l'essai a montré, le 2026-12-26
+
+Le détail, les mesures et les exemples sont dans l'étude. **L'essai est positif.**
+
+- **Relié par code, du premier coup**, en vingt-six secondes, sans demande de clé d'accès.
+  L'appareil s'affiche « Firefox (Ubuntu) » dans WhatsApp. Le QR code n'a pas été essayé.
+- **Tout ce que Relvo lit de l'agrégateur arrive aussi de ce serveur**, signé : message direct,
+  groupe, mention, réponse citée, image, vocal, document, message écrit depuis le téléphone,
+  réaction. **La description d'une pièce arrive avec le message.**
+- **Le numéro de qui écrit est dans le message**, à côté de son identifiant masqué.
+- **Un envoi part, et son écho se reconnaît** à son identifiant.
+- **Le serveur arrêté puis relancé, la session revient seule.**
+- **L'historique ne se borne pas** : trois jours demandés, 4 930 messages reçus, jusqu'à 2021.
+  Il n'arrive pas par webhook ; il se lit par l'API.
+- **Une pièce se rouvre trois semaines**, presque jamais après un mois.
+- **L'identifiant de fil que la base garde est celui de l'agrégateur**, pas celui de WhatsApp ;
+  l'agrégateur rend la correspondance, vérifiée sur les 63 groupes connus des deux côtés.
+
 ### Les risques connus
+
+- **Le serveur est payé d'avance**, pour douze ou vingt-quatre mois, alors que ce que WhatsApp
+  fait d'une session venue d'un centre de données n'est pas mesuré : d'où la commande au
+  dernier moment (choix n° 11).
 
 - **Un compte protégé par une clé d'accès ne se relie pas depuis un téléphone.** WhatsApp
   déploie par vagues une vérification par clé d'accès à la liaison d'un appareil. WAHA la gère
   (`PASSKEY_REQUIRED`), mais la signature se fait sur l'origine de WhatsApp, **par une extension
-  de navigateur, sur ordinateur**. Le premier essai doit dire si le compte du dirigeant est
-  concerné, et le parcours doit savoir le dire.
+  de navigateur, sur ordinateur**. Le compte du dirigeant ne l'a pas demandée à
+  l'essai ; WhatsApp la déploie par vagues, et le parcours doit savoir le dire.
 - **Les comptes WhatsApp Business sur Android** : un refus à la liaison (« erreur 516 ») est
   signalé depuis novembre 2026 dans les deux bibliothèques, sans correctif lu au 2026-12-21.
 - **Le code d'appairage est moins sûr que le QR code** — la documentation de WAHA le dit, et
@@ -104,8 +134,10 @@ tentatives répétées font bloquer le numéro par WhatsApp.
 - **L'adresse du serveur.** WhatsApp pourrait se méfier d'une adresse de centre de données ;
   rien de mesuré ne le dit. WAHA sait passer par un proxy, par session. À regarder sur le vrai
   serveur, avec un seul compte, avant d'y inviter quiconque (M51.14).
-- **Les sessions valent un accès complet aux comptes** : le disque du serveur et ses
-  sauvegardes sont des données sensibles.
+- **Les sessions valent un accès complet aux comptes, et le serveur garde leurs messages en
+  clair** — des années, puisque l'historique ne se borne pas : son disque et ses sauvegardes se
+  traitent comme la base de production.
+- **Un webhook perdu ne revient pas** : le serveur réessaie quelques fois, puis abandonne.
 - **La maintenance devient la nôtre** : chaque changement de WhatsApp demande une montée de
   version, à la main.
 
@@ -141,59 +173,71 @@ messages changent de fournisseur, une relecture importerait tout en double.
 
 ## Les items
 
-**Première tranche — décider.** Rien ne se construit dans l'application avant M51.2.
+**Première tranche — décider.** Faite le 2026-12-26. **La deuxième tranche attend le mot du
+dirigeant** : rien ne se construit dans l'application avant.
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M51.1  | **L'essai en local.** WAHA dans Docker sur le poste, moteur GOWS, version figée. Relier le numéro du dirigeant **par code, une fois** ; puis par QR code. Relever l'état de la session à chaque pas — dont une demande de clé d'accès. Enregistrer ce que WAHA envoie : message direct, groupe, mention, réponse à un message, image, document, vocal, message écrit depuis le téléphone, réaction ; ce qu'il rend d'un identifiant masqué ; ce que l'historique apporte, borné. Envoyer un message. Rouvrir une pièce plusieurs heures après. ⚠️ Les messages du dirigeant arrivent dans ce conteneur : il est détruit à la fin, et seuls des exemples **rendus anonymes** entrent au dépôt | Un compte rendu écrit, avec les exemples ; le dirigeant dit **oui ou non** | ⬜ |
-| M51.2  | **L'étude**, dans `backlog/etudes/` : la frontière de la messagerie, le serveur, la sécurité, les pièces, les identifiants et la continuité des conversations, la surveillance, le passage des comptes — avec ses schémas, et **la liste des choix à trancher** ci-dessous, chacun avec ce que l'essai en a montré | Le dirigeant a tranché chaque choix ; les items qui suivent sont ajustés | ⬜ |
-| M51.3  | **Le serveur.** L'hébergeur choisi ; la machine au nom de l'organisation (gestes du dirigeant) ; un dossier `infra/whatsapp/` au dépôt : Docker Compose, WAHA à version figée, un proxy pour le HTTPS, le tableau de bord et la documentation coupés, la clé d'API hachée, le disque des sessions, sa sauvegarde chiffrée, la procédure écrite. **Aucun secret au dépôt.** `CLAUDE.md` et `README.md` disent qu'il existe un processus permanent | Le serveur répond à `/ping` à son adresse ; un redémarrage ne perd aucune session ; une sauvegarde a été restaurée une fois | ⬜ |
+| M51.1  | **L'essai en local.** WAHA dans Docker sur le poste, moteur GOWS, version figée. Relier le numéro du dirigeant **par code, une fois** ; puis par QR code. Relever l'état de la session à chaque pas — dont une demande de clé d'accès. Enregistrer ce que WAHA envoie : message direct, groupe, mention, réponse à un message, image, document, vocal, message écrit depuis le téléphone, réaction ; ce qu'il rend d'un identifiant masqué ; ce que l'historique apporte, borné. Envoyer un message. Rouvrir une pièce plusieurs heures après. ⚠️ Les messages du dirigeant arrivent dans ce conteneur : il est détruit à la fin, et seuls des exemples **rendus anonymes** entrent au dépôt | Un compte rendu écrit, avec les exemples ; le dirigeant dit **oui ou non** | ✅ fait le 2026-12-26, **positif** — le compte rendu et quinze exemples anonymes sont dans l'étude ; le QR code n'a pas été essayé ; le dirigeant a tranché sur ce compte rendu |
+| M51.2  | **L'étude**, dans `backlog/etudes/` : la frontière de la messagerie, le serveur, la sécurité, les pièces, les identifiants et la continuité des conversations, la surveillance, le passage des comptes — avec ses schémas, et **la liste des choix à trancher** ci-dessous, chacun avec ce que l'essai en a montré | Le dirigeant a tranché chaque choix ; les items qui suivent sont ajustés | ✅ écrite le 2026-12-26 ; les onze choix sont tranchés le même jour, les items ajustés d'après eux |
+| M51.3  | **Le serveur.** Chez Hostinger (choix n° 11), **commandé juste avant M51.14** — la deuxième tranche se construit contre un WAHA local, comme l'essai ; à vérifier à la commande : un centre de données en France ou dans l'Union, une adresse à la machine seule, les conditions du remboursement ; la machine au nom de l'organisation (gestes du dirigeant) ; un dossier `infra/whatsapp/` au dépôt : Docker Compose, WAHA à version figée — **l'image de l'architecture de la machine**, par son étiquette et son empreinte —, un proxy pour le HTTPS, le pare-feu fermé à tout sauf lui, le tableau de bord et la documentation coupés **et leurs identifiants posés** (sinon le serveur en tire au hasard et les écrit à son journal), la clé d'API hachée, aucune pièce téléchargée d'office, les webhooks posés pour toutes les sessions par l'environnement, un journal gardé peu de temps, le disque des sessions — **qui porte aussi les messages** —, sa sauvegarde chiffrée, la procédure écrite. **Aucun secret au dépôt.** `CLAUDE.md` et `README.md` disent qu'il existe un processus permanent | Le serveur répond à `/ping` à son adresse, et refuse tout le reste sans la clé ; un redémarrage ne perd aucune session ; une sauvegarde a été restaurée une fois, et la session restaurée lit encore | ⬜ |
 
 **Deuxième tranche — construire dans Relvo**, contre le WAHA local. Les comptes existants ne
 bougent pas.
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M51.4  | **La frontière de la messagerie.** Un contrat à elle (`server/messagerie/`), choisi d'après `ChannelConfig.provider` : relier, l'état, écrire dans un fil, lire une pièce, nommer un fil, lister ses participants, relire un fil, retirer le compte. **L'agrégateur passe derrière, sans rien changer à ce qu'il fait.** `CLAUDE.md` dit la frontière telle qu'elle est | Plus aucun fichier hors de `server/unipile/` et de la frontière n'importe l'agrégateur pour la messagerie — tenu par un test ; les tests existants passent sans retouche de comportement | ⬜ |
-| M51.5  | **Le fournisseur `waha`.** La valeur entre dans le domaine et dans la contrainte de la base (migration, `conception/02`) ; un client HTTP à lui, sans bibliothèque tierce ; ses réglages (`.env.example`) ; une session par messagerie, nommée d'après elle | Une messagerie préparée chez `waha` a sa session ; la retirer la supprime | ⬜ |
-| M51.6  | **La réception.** Un webhook à lui, qui **vérifie la signature** avant tout ; il traduit et appelle `recevoirWhatsAppEntrant` et `recevoirWhatsAppSortant` — rien d'autre ne change après. Ce qui n'est pas une conversation (statuts, diffusions, chaînes) ne s'importe pas. La garde de la réception (`reception-garde.test.ts`) le connaît | Les exemples de M51.1 entrent comme ceux de l'agrégateur : même conversation, même salve, même lecture ; un message rejoué n'entre qu'une fois ; un envoi de Relvo qui revient n'entre pas deux fois | ⬜ |
-| M51.7  | **Qui parle.** Un identifiant masqué devient un numéro avant de ranger : la clé d'une conversation directe reste `wa-direct:<numéro>`. L'annuaire des identités, les mentions, « c'est le dirigeant », le nom et les membres d'un groupe | Un interlocuteur déjà connu retombe dans sa conversation ; une mention du dirigeant dans un groupe est vue | ⬜ |
-| M51.8  | **Les pièces.** « Décider avant de télécharger » avec ce serveur : ce qu'il télécharge de lui-même, ce qu'on lui demande à l'ouverture, combien de temps il le garde. Un vocal est toujours stocké | Une image reçue reste une référence et s'ouvre plus tard ; ce qui ne se retrouve plus se dit indisponible | ⬜ |
-| M51.9  | **L'envoi**, dans un fil existant, et son écho reconnu. Un échec qui vient de la session marque la messagerie à reconnecter | Une réponse part, apparaît une fois, et arrive sur le téléphone | ⬜ |
-| M51.10 | **L'état d'une messagerie.** Ce que la session dit devient ce que la fiche montre : reliée, à reconnecter, bloquée pour un temps — et alors on dit d'attendre, on ne relie pas à nouveau | Une session déconnectée depuis le téléphone passe « À reconnecter » ; un blocage temporaire dit sa durée | ⬜ |
-| M51.11 | **« Relier WhatsApp » sans page tierce.** Le numéro se saisit dans Relvo, le code s'y affiche et s'y copie, et l'écran passe de lui-même à « WhatsApp est relié ». Les captures de la page de l'agrégateur s'en vont ; celles de WhatsApp restent. Après deux codes refusés, le parcours dit d'attendre. Un compte qui demande une clé d'accès se l'entend dire. **[proposé]** le QR code sur un autre écran, par un lien | Le parcours se joue de bout en bout sur un téléphone, sans quitter Relvo que pour WhatsApp | ⬜ |
-| M51.12 | **Ce que WhatsApp apporte à l'appairage.** **[ouvert]** — lire les dernières semaines, comme pour une boîte, ou ne rien reprendre. Dans les deux cas l'historique que le serveur reçoit est **borné**, et rien de plus de trente jours n'entre | Tranché ; le serveur ne garde pas des années de messages | ⬜ |
+| M51.4  | **La frontière de la messagerie.** Un contrat à elle (`server/messagerie/`), choisi d'après `ChannelConfig.provider` : relier, l'état, écrire dans un fil, décrire et lire une pièce, nommer un fil, lister ses participants, relire un fil, dire le message cité, retirer le compte. Chaque fournisseur **traduit sa matière en une forme commune**, et ce qui suit la réception est écrit une fois (`recevoirMessagerie`), comme pour le courrier. **L'agrégateur passe derrière, sans rien changer à ce qu'il fait.** `CLAUDE.md` dit la frontière telle qu'elle est | Plus aucun fichier hors de `server/unipile/` et de la frontière n'importe l'agrégateur pour la messagerie — tenu par un test ; les tests existants passent sans retouche de comportement | ⬜ |
+| M51.5  | **Le fournisseur `waha`.** La valeur entre dans le domaine et dans la contrainte de la base (migration, `conception/02`) ; un client HTTP à lui, sans bibliothèque tierce, **chaque appel sous une limite de temps** ; retirer une messagerie déconnecte sa session **puis la supprime** — déconnectée seulement, elle se remet à attendre une liaison ; ses réglages (`.env.example`) ; une session par messagerie, **nommée d'après le canal** — ce nom revient dans chaque webhook, et c'est lui que garde `ChannelConfig.externalAccountId` | Une messagerie préparée chez `waha` a sa session ; la retirer la supprime | ⬜ |
+| M51.6  | **La réception.** Un webhook à lui, qui **vérifie la signature** avant tout ; il n'écoute que `message.any`, traduit, et confie à `recevoirMessagerie` — rien d'autre ne change après. Ce qui n'est pas une conversation (statuts, diffusions, chaînes) ne s'importe pas ; une réaction, un accusé, **la version haute définition d'une photo déjà reçue** non plus. La traduction est un module pur, tenu par les exemples de l'étude. La garde de la réception (`reception-garde.test.ts`) le connaît | Les exemples de M51.1 entrent comme ceux de l'agrégateur : même conversation, même salve, même lecture ; un message rejoué n'entre qu'une fois ; un envoi de Relvo qui revient n'entre pas deux fois | ⬜ |
+| M51.7  | **Qui parle.** Un identifiant masqué devient un numéro avant de ranger — il est dans le message, sinon le serveur le rend — : la clé d'une conversation directe reste `wa-direct:<numéro>`, écrit comme aujourd'hui, et **son fil se nomme par le numéro**, jamais par l'identifiant masqué. L'annuaire des identités, nourri du compte lui-même dès la liaison ; les mentions ; « c'est le dirigeant » ; la réponse à l'un de ses messages ; le nom et les membres d'un groupe | Un interlocuteur déjà connu retombe dans sa conversation ; une mention du dirigeant dans un groupe est vue | ⬜ |
+| M51.8  | **Les pièces.** « Décider avant de télécharger » avec ce serveur : il ne télécharge rien de lui-même ; **le message dit déjà le type, le poids, le nom, la vignette, si c'est un vocal** — plus de second appel pour décider ; le fichier se demande, se prend dans les trois minutes où le serveur le garde, et passe par le dépôt unique. Un vocal est toujours stocké. ⚠️ Une pièce se rouvre trois semaines environ : au-delà elle se dit indisponible, et l'appel ne fait pas attendre l'écran une minute | Une image reçue reste une référence et s'ouvre plus tard ; ce qui ne se retrouve plus se dit indisponible, sans faire attendre | ⬜ |
+| M51.9  | **L'envoi**, dans un fil existant, et son écho reconnu à son identifiant. **Ni « lu » ni « en train d'écrire »** (choix n° 7). Un échec qui vient de la session marque la messagerie à reconnecter | Une réponse part, apparaît une fois, et arrive sur le téléphone | ⬜ |
+| M51.10 | **L'état d'une messagerie.** Ce que la session dit devient ce que la fiche montre : reliée, à reconnecter, bloquée pour un temps — et alors on dit d'attendre, on ne relie pas à nouveau —, et **le service interrompu**, qui n'est pas « à reconnecter » : le dirigeant n'y peut rien. La table est dans l'étude | Une session déconnectée depuis le téléphone passe « À reconnecter » ; un blocage temporaire dit sa durée | ⬜ |
+| M51.11 | **« Relier WhatsApp » sans page tierce.** Le numéro se saisit dans Relvo, le code s'y affiche et s'y copie, et l'écran passe de lui-même à « WhatsApp est relié ». Les captures de la page de l'agrégateur s'en vont ; celles de WhatsApp restent. Un code vaut deux minutes et demie : le parcours en redonne un second, pas un troisième — après deux codes refusés ou perdus, il dit d'attendre. Il dit sous quel nom l'appareil apparaît dans WhatsApp. Un compte qui demande une clé d'accès se l'entend dire. La promesse « le numéro ne passe pas par Relvo » est retirée, et dite (choix n° 8). **[proposé]** le QR code sur un autre écran, par un lien | Le parcours se joue de bout en bout sur un téléphone, sans quitter Relvo que pour WhatsApp | ⬜ |
+
+| M51.18 | **Le filet de la réception.** Ce qui est arrivé pendant que l'application ou le serveur ne répondait pas se relit par l'API, depuis le dernier message connu de chaque messagerie : au retour du serveur, et aux deux crons. Tout passe par `recevoir…` | Un message arrivé pendant une coupure entre une fois, et une seule | ⬜ |
 
 **Troisième tranche — mettre en service.**
 
 | #      | Item | Fait quand | État |
 | ------ | ---- | ---------- | ---- |
-| M51.13 | **Veiller sur le serveur.** Il ne répond plus, une session a échoué : Relvo le sait et le dit — à l'administrateur, et au dirigeant concerné par sa fiche. La montée de version : à la main, jamais d'elle-même, avec ce qu'on vérifie après | Le serveur arrêté une minute se voit ; la procédure a été jouée une fois | ⬜ |
-| M51.14 | **Le compte du dirigeant seul, en production**, une à deux semaines : ses messages, ses groupes, ses pièces, ses envois — et ce que WhatsApp fait d'une session venue de ce serveur | Deux semaines sans déconnexion subie, ou ce qui s'est passé est écrit | ⬜ |
-| M51.15 | **Le passage des comptes**, sur le modèle du passage des boîtes à Google : Relvo le **propose**, le dirigeant relie à nouveau son téléphone par le parcours, la messagerie garde son canal et ses conversations, et note d'où elle vient. Rien ne se relit. Un script le propose à un compte, un autre retire une proposition faite à tort | Un compte passé retrouve ses conversations, sans doublon ; son compte chez l'agrégateur est retiré | ⬜ |
+| M51.13 | **Veiller sur le serveur.** Il ne répond plus, une session a échoué : Relvo le sait et le dit — à l'administrateur, et au dirigeant concerné par sa fiche. Les deux crons le vérifient ; **une surveillance extérieure de `/ping`** dit la panne plus vite qu'eux. La montée de version : à la main, jamais d'elle-même, avec ce qu'on vérifie après | Le serveur arrêté une minute se voit ; la procédure a été jouée une fois | ⬜ |
+| M51.14 | **Le compte du dirigeant seul, en production**, une à deux semaines : ses messages, ses groupes, ses pièces, ses envois — et ce que WhatsApp fait d'une session venue de ce serveur, sans proxy (choix n° 6). À regarder aussi : son téléphone sonne-t-il toujours | Deux semaines sans déconnexion subie, ou ce qui s'est passé est écrit | ⬜ |
+| M51.15 | **Le passage des comptes**, sur le modèle du passage des boîtes à Google : Relvo le **propose**, le dirigeant relie à nouveau son téléphone par le parcours, la messagerie garde son canal et ses conversations, et note d'où elle vient. **Ses fils sont renommés** avec l'identifiant de WhatsApp — celui de chaque groupe lu chez l'agrégateur tant que le compte y existe, celui de chaque personne tiré de son numéro. Rien ne se relit. Ce qu'un sujet porte est complété avant de quitter l'agrégateur ; les autres références se disent indisponibles (choix n° 2). Revenu avec un autre numéro, rien ne passe. Un script le propose à un compte, un autre retire une proposition faite à tort | Un compte passé retrouve ses conversations, sans doublon ; son compte chez l'agrégateur est retiré | ⬜ |
 | M51.16 | **Tout nouveau WhatsApp passe par ce serveur.** | Un compte neuf se relie sans que l'agrégateur soit appelé | ⬜ |
+| M51.12 | **Ce que WhatsApp apporte à la liaison** (choix n° 10). **Tranché** — rien pour un compte qui passe ; pour un compte neuf, les quatorze derniers jours, lus par l'API comme le courrier d'une boîte. ⚠️ Le serveur reçoit **tout** l'historique quoi qu'on lui demande : la borne se tient chez nous, et rien de plus de trente jours n'entre | Un compte neuf retrouve ses deux dernières semaines ; un compte qui passe ne relit rien | ⬜ |
 | M51.17 | **L'agrégateur est retiré pour la messagerie** : son code, ses webhooks, ses réglages, ses tests, et ce que `CLAUDE.md` et `conception/` en disent. Il reste pour les boîtes e-mail d'avant le relais, tant qu'il y en a | Plus aucun compte WhatsApp chez l'agrégateur ; rien dans le dépôt n'y renvoie pour la messagerie | ⬜ |
 
-## Les choix à trancher dans l'étude (M51.2)
+## Les choix tranchés (M51.2)
+
+Ce que l'essai a montré de chacun, et ce qui est écarté, sont dans l'étude (§ 9) et sur sa page
+de schémas. **Tous sont tranchés par le dirigeant le 2026-12-26** : les dix premiers d'un mot
+(« Oui pour les dix »), le onzième à part.
 
 1. **La continuité.** Les fils d'un compte qui passe doivent retomber dans ses conversations.
-   Les directes, par le numéro. Les groupes ont pour clé l'identifiant de fil de l'agrégateur :
-   s'il n'est pas celui de WhatsApp, il faut une correspondance — ou un geste qui les rapproche.
-   **Ce que vaut cet identifiant n'a pas été lu** : à regarder en premier.
-2. **Les pièces qui sont des références chez l'agrégateur** au moment du passage : les compléter
-   avant de le quitter, ou les dire indisponibles.
-3. **Où vivent les sessions** : des fichiers sur le disque du serveur, ou une base PostgreSQL à
-   côté — ce qui change la sauvegarde et la reprise.
-4. **Où vont les pièces que le serveur télécharge** : son disque, pour quelques minutes, ou
-   notre stockage — sans contourner le dépôt unique ni le quota.
-5. **Comment l'application joint le serveur** : une adresse publique en HTTPS, gardée par sa
-   clé ; les fonctions de l'application n'ont pas d'adresse fixe à autoriser.
-6. **Un proxy** par où sortir, si l'adresse du serveur gêne WhatsApp.
-7. **Les gestes « lu » et « en train d'écrire »** avant un envoi, que la documentation de WAHA
-   recommande : Relvo ne marque rien comme lu aujourd'hui.
-8. **Ce que devient la promesse « le numéro ne passe pas par Relvo »**, et ce que le parcours et
-   la politique de confidentialité en disent.
-9. **Un second moteur en réserve** : WAHA en change par un réglage. Le garder possible, ou non.
+   **Tranché** : au passage, renommer les fils en base avec l'identifiant de WhatsApp, lu chez
+   l'agrégateur avant de le quitter ; les messages ne se relisent pas.
+2. **Les pièces qui sont des références chez l'agrégateur** au moment du passage.
+   **Tranché** : compléter ce qu'un sujet porte, dire les autres indisponibles.
+3. **Où vivent les sessions.** **Tranché** : le disque de la machine, sauvegardé chiffré chaque
+   nuit ; pas de base PostgreSQL à côté.
+4. **Où vont les pièces que le serveur télécharge.** **Tranché** : son disque, trois minutes ;
+   l'application prend le fichier et passe par le dépôt unique.
+5. **Comment l'application joint le serveur.** **Tranché** : une adresse publique en HTTPS, la
+   clé dans l'en-tête, le pare-feu fermé au reste ; des webhooks signés dans l'autre sens.
+6. **Un proxy** par où sortir. **Tranché** : aucun au départ ; M51.14 le dira.
+7. **Les gestes « lu » et « en train d'écrire »** avant un envoi. **Tranché** : ni l'un ni
+   l'autre.
+8. **Ce que devient la promesse « le numéro ne passe pas par Relvo ».** **Tranché** : elle est
+   retirée, et dite ; le code s'affiche une fois et ne s'écrit nulle part ; la politique de
+   confidentialité nomme l'hébergeur à la place de l'agrégateur.
+9. **Un second moteur en réserve.** **Tranché** : non ; la réserve, c'est la frontière.
+10. **Ce que WhatsApp apporte à la liaison** (M51.12). **Tranché** : rien pour un compte qui
+    passe ; quatorze jours pour un compte neuf, après la mise en service.
+11. **L'hébergeur** (M51.3). **Tranché** par le dirigeant le 2026-12-26 : Hostinger, payé d'avance
+    (« cela revient moins cher dans tous les cas »). La machine se commande au dernier moment,
+    pour que les deux semaines de M51.14 tombent dans les trente jours remboursables.
 
 ## Ce qui n'est pas dans cette épique
 

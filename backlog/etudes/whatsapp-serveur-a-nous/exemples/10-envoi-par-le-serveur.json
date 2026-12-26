@@ -1,0 +1,62 @@
+{
+  "_note": "L'écho d'un envoi fait par l'API : fromMe vrai, source « api », et le même identifiant que celui rendu par POST /api/sendText.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "message.any",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "id": "true_100000000000002@lid_AC09000000000000000000",
+      "timestamp": 1798279000,
+      "from": "100000000000002@lid",
+      "fromMe": true,
+      "source": "api",
+      "body": "Bonjour, où en est la commande ?",
+      "to": null,
+      "participant": null,
+      "hasMedia": false,
+      "media": null,
+      "ack": 1,
+      "ackName": "SERVER",
+      "replyTo": null,
+      "_data": {
+        "Info": {
+          "Chat": "100000000000002@lid",
+          "Sender": "100000000000001@lid",
+          "IsFromMe": true,
+          "IsGroup": false,
+          "AddressingMode": "",
+          "SenderAlt": "33600000001@s.whatsapp.net",
+          "RecipientAlt": "33600000002@s.whatsapp.net",
+          "ID": "AC09000000000000000000",
+          "Type": "",
+          "PushName": "Camille Durand",
+          "Timestamp": "2026-12-26T10:55:44+01:00",
+          "Category": "",
+          "MediaType": "",
+          "StanzaTag": ""
+        },
+        "Message": {
+          "extendedTextMessage": {
+            "text": "Bonjour, où en est la commande ?"
+          }
+        },
+        "IsViewOnce": false,
+        "IsEdit": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

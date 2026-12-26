@@ -1,0 +1,110 @@
+{
+  "_note": "Le compte entre dans un groupe (ici, il vient de le créer) : son nom et ses participants.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "group.v2.join",
+    "session": "essai",
+    "me": {
+      "id": "33600000001@c.us",
+      "pushName": "Le dirigeant",
+      "lid": "100000000000001@lid",
+      "jid": "33600000001@s.whatsapp.net"
+    },
+    "payload": {
+      "timestamp": 1798279000000,
+      "group": {
+        "id": "120363000000000001@g.us",
+        "subject": "Chantier Dupont",
+        "description": "",
+        "participants": [
+          {
+            "id": "100000000000001@lid",
+            "pn": "33600000001@c.us",
+            "role": "superadmin"
+          },
+          {
+            "id": "100000000000002@lid",
+            "pn": "33600000002@c.us",
+            "role": "participant"
+          }
+        ],
+        "membersCanAddNewMember": true,
+        "membersCanSendMessages": false,
+        "newMembersApprovalRequired": false
+      },
+      "_data": {
+        "Reason": "",
+        "Type": "new",
+        "CreateKey": "<…>",
+        "Sender": "100000000000001@lid",
+        "SenderPN": "33600000001@s.whatsapp.net",
+        "Notify": "<…>",
+        "JID": "120363000000000001@g.us",
+        "OwnerJID": "100000000000001@lid",
+        "OwnerPN": "33600000001@s.whatsapp.net",
+        "Name": "<…>",
+        "NameSetAt": "<…>",
+        "NameSetBy": "100000000000001@lid",
+        "NameSetByPN": "33600000001@s.whatsapp.net",
+        "Topic": "",
+        "TopicID": "",
+        "TopicSetAt": "<…>",
+        "TopicSetBy": "",
+        "TopicSetByPN": "",
+        "TopicDeleted": false,
+        "IsLocked": false,
+        "IsAnnounce": false,
+        "AnnounceVersionID": "<…>",
+        "DisappearingTimer": 0,
+        "IsIncognito": false,
+        "IsParent": false,
+        "DefaultMembershipApprovalMode": "",
+        "LinkedParentJID": "",
+        "IsDefaultSubGroup": false,
+        "IsJoinApprovalRequired": false,
+        "AddressingMode": "lid",
+        "GroupCreated": "<…>",
+        "CreatorCountryCode": "<…>",
+        "ParticipantVersionID": "<…>",
+        "Participants": [
+          {
+            "JID": "100000000000001@lid",
+            "PhoneNumber": "33600000001@s.whatsapp.net",
+            "LID": "100000000000001@lid",
+            "IsAdmin": true,
+            "IsSuperAdmin": true,
+            "DisplayName": "",
+            "Label": "",
+            "LabelTimestamp": "<…>",
+            "Error": 0,
+            "AddRequest": null
+          },
+          {
+            "JID": "100000000000002@lid",
+            "PhoneNumber": "33600000002@s.whatsapp.net",
+            "LID": "100000000000002@lid",
+            "IsAdmin": false,
+            "IsSuperAdmin": false,
+            "DisplayName": "",
+            "Label": "",
+            "LabelTimestamp": "<…>",
+            "Error": 0,
+            "AddRequest": null
+          }
+        ],
+        "ParticipantCount": 2,
+        "MemberAddMode": "<…>",
+        "MemberShareHistoryMode": "<…>",
+        "Suspended": false
+      }
+    },
+    "engine": "GOWS"
+  }
+}

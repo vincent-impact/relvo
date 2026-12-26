@@ -1,0 +1,22 @@
+{
+  "_note": "La session attend la liaison : c'est dans cet état que le code se demande.",
+  "entetes": {
+    "X-Webhook-Hmac-Algorithm": "sha512",
+    "X-Webhook-Hmac": "<HMAC SHA-512 du corps brut, en hexadécimal>",
+    "X-Webhook-Request-Id": "<…>",
+    "X-Webhook-Timestamp": "1798279000000"
+  },
+  "corps": {
+    "id": "evt_01xxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798279000000,
+    "event": "session.status",
+    "session": "essai",
+    "me": null,
+    "payload": {
+      "name": "essai",
+      "status": "SCAN_QR_CODE",
+      "data": null
+    },
+    "engine": "GOWS"
+  }
+}
