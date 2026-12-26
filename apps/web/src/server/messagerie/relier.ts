@@ -11,15 +11,18 @@ import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { revalidateTenantData } from "@/server/cached";
 import type { RetourConnexion } from "@/server/courrier/retour";
-import { createWhatsAppHostedAuthLink } from "./client";
-import { urlsDeConnexion } from "./retour";
+import {
+  FOURNISSEUR_DES_NOUVELLES,
+  fournisseurDeMessagerie,
+} from "./fournisseur";
 
 /**
  * RELIE WHATSAPP (M6, M46.7) : prépare le canal `whatsapp` et sa configuration
  * `pending` — ou REPREND celui qu'un retour en arrière a laissé sans compte
- * (PITFALLS #70), jamais un second —, puis rend l'adresse de la page de
- * l'agrégateur, où le numéro se donne et le code se reçoit. Le navigateur y
- * va ; le webhook `notify` finalise (compte, statut connecté), et la page
+ * (PITFALLS #70), jamais un second —, puis demande au fournisseur des
+ * messageries neuves ce qu'il faut faire pour relier : aujourd'hui, partir sur
+ * sa page, où le numéro se donne et le code se reçoit. Le navigateur y va ; le
+ * fournisseur prévient quand c'est fait (compte, statut connecté), et sa page
  * ramène à `retour`.
  *
  * `activite` : l'activité d'où on le relie — WhatsApp la sert, elle seule.
@@ -52,11 +55,11 @@ export async function relierWhatsApp(
 
   try {
     const channelId = created.data.channel.id;
-    const url = await createWhatsAppHostedAuthLink({
-      channelId,
-      ...urlsDeConnexion(retour),
-    });
-    if (!url) {
+    const fournisseur = await fournisseurDeMessagerie(
+      FOURNISSEUR_DES_NOUVELLES,
+    );
+    const liaison = await fournisseur.relier({ channelId, retour });
+    if (!liaison) {
       return err(
         "INVALID_STATE",
         "Intégration WhatsApp non configurée (UNIPILE_DSN / UNIPILE_API_KEY).",
@@ -64,7 +67,7 @@ export async function relierWhatsApp(
     }
     revalidatePath("/activites", "layout");
     revalidateTenantData();
-    return ok({ url, channelId });
+    return ok({ url: liaison.url, channelId });
   } catch (error) {
     if (isDomainError(error)) return err(error.code, error.message);
     return err("INVALID_STATE", "La connexion WhatsApp a échoué.");

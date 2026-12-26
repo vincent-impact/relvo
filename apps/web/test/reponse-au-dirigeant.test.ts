@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // LA RÉPONSE AU DIRIGEANT (M29.7), côté fournisseur. Ce que ce fichier tient :
-// d'où vient le message cité (le webhook s'il le dit, sinon une relecture chez
-// l'agrégateur — et jamais les deux), et à quoi l'on reconnaît que c'est le
-// dirigeant qu'on cite (un envoi que Relvo a vu partir, ou « c'est moi » dans
-// l'annuaire). Les formes sont celles relues sur de vrais messages de groupe.
+// d'où vient le message cité (le message s'il le dit, sinon une relecture chez
+// le fournisseur du canal — et jamais les deux), et à quoi l'on reconnaît que
+// c'est le dirigeant qu'on cite (un envoi que Relvo a vu partir, ou « c'est
+// moi » dans l'annuaire). Le fournisseur est l'agrégateur, le VRAI, derrière
+// la frontière (M51.4) : seul son client réseau est doublé, et les formes
+// sont celles relues sur de vrais messages de groupe.
 
 const doubles = vi.hoisted(() => ({
   estUnEnvoiDuDirigeant: vi.fn(),
@@ -27,10 +29,21 @@ vi.mock("@relvo/db", async () => {
     noterIdentites: doubles.noterIdentites,
   };
 });
-vi.mock("@/server/unipile", () => ({
+vi.mock("@/server/unipile/client", async (original) => ({
+  ...(await original<typeof import("@/server/unipile/client")>()),
   getChatMessage: doubles.getChatMessage,
   listChatAttendees: doubles.listChatAttendees,
 }));
+// Le canal est servi par l'agrégateur : la base n'est pas lue pour le savoir.
+vi.mock("@/server/messagerie/compte", async () => {
+  const { messagerieUnipile } = await import("@/server/unipile/messagerie");
+  return {
+    messagerieDuCanal: async () => ({
+      compte: { provider: "unipile", externalAccountId: "compte" },
+      fournisseur: messagerieUnipile,
+    }),
+  };
+});
 
 import { reponseAuDirigeant } from "@/server/annuaire-messagerie";
 
@@ -55,15 +68,15 @@ beforeEach(() => {
 });
 
 describe("ce message répond-il au dirigeant ?", () => {
-  it("le webhook dit ce qui est cité : un envoi que Relvo a vu partir suffit, sans relire l'agrégateur", async () => {
+  it("le message dit ce qui est cité : un envoi que Relvo a vu partir suffit, sans relire l'agrégateur", async () => {
     doubles.estUnEnvoiDuDirigeant.mockResolvedValue(true);
     expect(
       await reponseAuDirigeant(db, {
         ...base,
-        quoted: {
-          message_id: "envoi-7",
-          sender_id: `${MOI}@lid`,
-          text: "7 h sur place",
+        cite: {
+          messageExternalId: "envoi-7",
+          auteur: `${MOI}@lid`,
+          texte: "7 h sur place",
         },
       }),
     ).toBe("7 h sur place");
@@ -72,24 +85,22 @@ describe("ce message répond-il au dirigeant ?", () => {
     expect(doubles.annuaireDesMentions).not.toHaveBeenCalled();
   });
 
-  it("le webhook n'en dit rien : le message est relu, et l'auteur cité reconnu par l'annuaire", async () => {
+  it("le message n'en dit rien : il est relu chez l'agrégateur, et l'auteur cité reconnu par l'annuaire", async () => {
     doubles.getChatMessage.mockResolvedValue({
       id: "msg-1",
       quoted: { message_id: "vieux", sender_id: `${MOI}@lid`, text: null },
     });
     doubles.annuaireDesMentions.mockResolvedValue(annuaire(MOI));
     // Le message cité n'avait pas de texte : une réponse quand même, extrait vide.
-    expect(await reponseAuDirigeant(db, { ...base, quoted: undefined })).toBe(
-      "",
-    );
+    expect(await reponseAuDirigeant(db, { ...base, cite: undefined })).toBe("");
     expect(doubles.getChatMessage).toHaveBeenCalledWith("msg-1");
     expect(doubles.annuaireDesMentions).toHaveBeenCalledWith(db, [MOI], {
       channelId: "canal",
     });
   });
 
-  it("le webhook dit qu'il ne cite rien : ni relecture, ni réponse", async () => {
-    expect(await reponseAuDirigeant(db, { ...base, quoted: null })).toBeNull();
+  it("le message dit qu'il ne cite rien : ni relecture, ni réponse", async () => {
+    expect(await reponseAuDirigeant(db, { ...base, cite: null })).toBeNull();
     expect(doubles.getChatMessage).not.toHaveBeenCalled();
   });
 
@@ -100,12 +111,12 @@ describe("ce message répond-il au dirigeant ?", () => {
     expect(
       await reponseAuDirigeant(db, {
         ...base,
-        quoted: { message_id: "x", sender_id: `${EYA}@lid`, text: "Ok" },
+        cite: { messageExternalId: "x", auteur: `${EYA}@lid`, texte: "Ok" },
       }),
     ).toBeNull();
     doubles.getChatMessage.mockResolvedValue({ id: "msg-1" });
     expect(
-      await reponseAuDirigeant(db, { ...base, quoted: undefined }),
+      await reponseAuDirigeant(db, { ...base, cite: undefined }),
     ).toBeNull();
   });
 
@@ -119,7 +130,11 @@ describe("ce message répond-il au dirigeant ?", () => {
     expect(
       await reponseAuDirigeant(db, {
         ...base,
-        quoted: { sender_id: `${MOI}@lid`, text: "Qui passe demain ?" },
+        cite: {
+          messageExternalId: null,
+          auteur: `${MOI}@lid`,
+          texte: "Qui passe demain ?",
+        },
       }),
     ).toBe("Qui passe demain ?");
     expect(doubles.listChatAttendees).toHaveBeenCalledTimes(1);
@@ -129,7 +144,7 @@ describe("ce message répond-il au dirigeant ?", () => {
   it("un agrégateur muet laisse le message sans mention, il ne l'empêche pas d'entrer", async () => {
     doubles.getChatMessage.mockRejectedValue(new Error("503"));
     expect(
-      await reponseAuDirigeant(db, { ...base, quoted: undefined }),
+      await reponseAuDirigeant(db, { ...base, cite: undefined }),
     ).toBeNull();
   });
 });

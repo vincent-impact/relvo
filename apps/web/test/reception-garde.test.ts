@@ -34,7 +34,7 @@ describe("la réception passe par la garde du domaine", () => {
     expect(fautifs).toEqual([]);
   });
 
-  it("les deux points d'entrée appellent bien la garde", () => {
+  it("les deux points d'entrée — le courrier, la messagerie — appellent bien la garde", () => {
     const lire = (f: string) => readFileSync(join(SRC, f), "utf8");
     expect(lire("server/courrier/reception.ts")).toMatch(
       /recevoirEmailEntrant\(/,
@@ -42,10 +42,10 @@ describe("la réception passe par la garde du domaine", () => {
     expect(lire("server/courrier/reception.ts")).toMatch(
       /recevoirEmailSortant\(/,
     );
-    expect(lire("app/api/webhooks/unipile/route.ts")).toMatch(
+    expect(lire("server/messagerie/reception.ts")).toMatch(
       /recevoirWhatsAppEntrant\(/,
     );
-    expect(lire("app/api/webhooks/unipile/route.ts")).toMatch(
+    expect(lire("server/messagerie/reception.ts")).toMatch(
       /recevoirWhatsAppSortant\(/,
     );
   });

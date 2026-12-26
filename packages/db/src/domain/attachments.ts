@@ -175,6 +175,11 @@ export type PieceARelire = {
   unavailableAt: Date | null;
   /** L'identifiant du MESSAGE chez le fournisseur : la pièce se relit par lui. */
   messageExternalId: string | null;
+  /** Le fil du message chez le fournisseur — certains ne retrouvent un message que par lui. */
+  messageExternalThreadId: string | null;
+  /** Le fournisseur du canal, tel que la base le garde, et le compte chez lui (M51.4). */
+  provider: string | null;
+  externalAccountId: string | null;
 };
 
 const PIECE_A_RELIRE_SELECT = {
@@ -186,14 +191,30 @@ const PIECE_A_RELIRE_SELECT = {
   storageKey: true,
   externalId: true,
   unavailableAt: true,
-  message: { select: { externalId: true } },
+  message: {
+    select: {
+      externalId: true,
+      externalThreadId: true,
+      channel: {
+        select: {
+          config: { select: { provider: true, externalAccountId: true } },
+        },
+      },
+    },
+  },
 } as const;
 
 function pieceARelire(
   a: Prisma.AttachmentGetPayload<{ select: typeof PIECE_A_RELIRE_SELECT }>,
 ): PieceARelire {
   const { message, ...reste } = a;
-  return { ...reste, messageExternalId: message.externalId };
+  return {
+    ...reste,
+    messageExternalId: message.externalId,
+    messageExternalThreadId: message.externalThreadId,
+    provider: message.channel.config?.provider ?? null,
+    externalAccountId: message.channel.config?.externalAccountId ?? null,
+  };
 }
 
 /** Une pièce du compte, avec de quoi la relire à la source ; `null` si elle n'existe pas. */

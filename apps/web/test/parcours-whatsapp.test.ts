@@ -257,7 +257,8 @@ describe("le détour par l'agrégateur", () => {
   });
 
   it("WhatsApp sert l'activité d'où on le relie ; lancé seul, toutes celles du compte", () => {
-    const relier = lire("src/server/unipile/relier.ts");
+    // La liaison passe par la frontière de la messagerie (M51.4).
+    const relier = lire("src/server/messagerie/relier.ts");
     expect(relier).toMatch(
       /const activites = activite\s+\? \[activite\]\s+: \(await listActivities\(db\)\)\.map\(\(a\) => a\.id\);/,
     );

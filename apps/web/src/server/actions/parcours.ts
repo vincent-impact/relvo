@@ -29,7 +29,7 @@ import {
   ouvertureDansLApplication,
   relvoEstInstalle,
 } from "@/lib/parcours-installer";
-import { relierWhatsApp } from "@/server/unipile/relier";
+import { relierWhatsApp } from "@/server/messagerie/relier";
 import {
   type ActiviteACreer,
   BROUILLON_VIDE,

@@ -8,18 +8,18 @@ import {
 import { revalidatePath } from "next/cache";
 import { domainAction } from "@/lib/action-result";
 import { relireApresEnvoi } from "@/server/actions/email";
-import { unipileWhatsAppSender } from "@/server/unipile";
+import { messagerieSender } from "@/server/messagerie";
 
 // Server Action M6 — l'envoi sortant dans un fil WhatsApp existant. Calque
 // `actions/email.ts`. WhatsApp se RELIE par son parcours (M46.7,
-// `partirPourWhatsAppAction`, `server/unipile/relier.ts`).
+// `partirPourWhatsAppAction`, `server/messagerie/relier.ts`).
 
 /** Envoie une réponse WhatsApp dans un fil existant (déclenché par l'utilisateur). */
 export async function sendWhatsAppReplyAction(
   input: SendWhatsAppReplyInput,
 ): Promise<ActionResult<{ id: string }>> {
   const result = await domainAction(async (db) => {
-    const message = await sendWhatsAppReply(db, unipileWhatsAppSender, input);
+    const message = await sendWhatsAppReply(db, messagerieSender, input);
     return { id: message.id };
   });
   if (result.ok) {

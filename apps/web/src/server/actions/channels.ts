@@ -15,6 +15,7 @@ import { ECHEC_DU_RETRAIT } from "@/lib/construction";
 import { fournisseurDe } from "@/server/courrier";
 import { type RetourConnexion, estUnRetour } from "@/server/courrier/retour";
 import { demarrerConnexionGmail } from "@/server/gmail/connexion";
+import { fournisseurDeMessagerie } from "@/server/messagerie";
 import { createReconnectHostedAuthLink } from "@/server/unipile";
 import { urlsDeConnexion } from "@/server/unipile/retour";
 import { effacerLesFichiersSupprimes } from "@/server/nettoyage";
@@ -92,7 +93,11 @@ export async function reconnectChannelAction(
         "Cette messagerie n'a jamais été reliée — utilisez « Relier ».",
       );
     }
-    return { externalAccountId, provider: channel.config?.provider ?? null };
+    return {
+      externalAccountId,
+      provider: channel.config?.provider ?? null,
+      messagerie: channel.type === "whatsapp",
+    };
   });
   if (!found.ok) return found;
 
@@ -105,11 +110,23 @@ export async function reconnectChannelAction(
       });
       return ok({ url });
     }
-    const url = await createReconnectHostedAuthLink({
-      channelId,
-      accountId: found.data.externalAccountId,
-      ...urlsDeConnexion(retour),
-    });
+    // WhatsApp se reconnecte par le fournisseur de sa messagerie (M51.4) ;
+    // une boîte que l'agrégateur lit encore, par sa page à lui.
+    const url = found.data.messagerie
+      ? ((
+          await (
+            await fournisseurDeMessagerie(found.data.provider)
+          ).reconnecter({
+            channelId,
+            externalAccountId: found.data.externalAccountId,
+            retour,
+          })
+        )?.url ?? null)
+      : await createReconnectHostedAuthLink({
+          channelId,
+          accountId: found.data.externalAccountId,
+          ...urlsDeConnexion(retour),
+        });
     if (!url) {
       return err(
         "INVALID_STATE",

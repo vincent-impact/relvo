@@ -23,8 +23,7 @@ import {
 import { expireTenantData } from "@/server/cached";
 import { completerLesPiecesPortees } from "@/server/medias";
 import { notifierNouveauSujet } from "@/server/push/sujets";
-import { listChatAttendees } from "../../unipile/client";
-import { identiteDuParticipant } from "../../unipile/map";
+import { messagerieDuCanal } from "../../messagerie/compte";
 import { EchecSollicitation } from "../client";
 import { inferenceDisponible, LECTURE_GROUPES, MESSAGERIE } from "../config";
 import {
@@ -135,7 +134,7 @@ const raisonDe = (l: ALire) =>
   });
 
 /**
- * Combien de membres compte le groupe, d'après l'agrégateur — donné à sa
+ * Combien de membres compte le groupe, d'après son fournisseur — donné à sa
  * première lecture, pour dire sa nature. Au passage, ses participants
  * nourrissent l'annuaire des identifiants. Null si le fournisseur ne répond
  * pas : le groupe se lit sans.
@@ -150,12 +149,12 @@ async function membresDuGroupe(
   });
   if (!fil?.externalThreadId) return null;
   try {
-    const participants = await listChatAttendees(fil.externalThreadId);
-    await noterIdentites(
-      db,
-      fil.channelId,
-      participants.map(identiteDuParticipant),
+    const { compte, fournisseur } = await messagerieDuCanal(db, fil.channelId);
+    const participants = await fournisseur.participants(
+      compte,
+      fil.externalThreadId,
     );
+    await noterIdentites(db, fil.channelId, participants);
     return participants.length || null;
   } catch (err) {
     console.warn("[ia] participants du groupe illisibles", err);

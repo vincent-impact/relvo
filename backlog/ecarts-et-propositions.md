@@ -3368,6 +3368,34 @@ conteneur, son volume et les webhooks enregistrés sont détruits ; seuls quinze
 anonymes sont au dépôt. Le compte rendu :
 `backlog/etudes/whatsapp-serveur-a-nous/`.
 
+### La messagerie a sa frontière de fournisseur
+
+**`tranché`** en l'écrivant · Le 2026-12-26, en construisant M51.4, la deuxième tranche lancée
+par le dirigeant (« commite et lance la deuxième tranche »). `server/messagerie/` est le pendant
+de `server/courrier/` : un contrat, un fournisseur choisi d'après `ChannelConfig.provider`, et
+ce qui suit la réception écrit une fois (`recevoirMessagerie`). L'agrégateur est passé derrière
+sans rien changer à ce qu'il fait : les tests existants passent, trois ont changé de forme — un
+chemin lu, un module doublé —, aucun de comportement.
+
+Ce qui a été choisi en l'écrivant :
+
+- **Le port d'envoi du domaine dit par quel fournisseur et depuis quel compte le message
+  part**, comme celui de l'e-mail : c'est l'application qui choisit l'implémentation, le
+  domaine continue d'ignorer jusqu'au nom des fournisseurs.
+- **Les pièces d'un message se demandent au message**, pas à part : l'agrégateur doit relire le
+  message pour les décrire, un fournisseur qui les décrit d'emblée n'aura rien à relire.
+- **Une pièce à relire dit le fournisseur de son canal**, son compte et son fil : l'ouverture
+  d'une référence va la chercher chez celui qui la sert.
+- **Le webhook de l'agrégateur reste le sien** : il traduit, pour le courrier comme pour la
+  messagerie, et confie aux deux frontières.
+- **WhatsApp se reconnecte par sa frontière** ; une boîte e-mail que l'agrégateur lit encore,
+  par la page de l'agrégateur — c'est le seul appel direct qui reste, et il est d'e-mail.
+- **L'état d'un compte et son retrait restent au contrat du courrier** pour l'instant : chez
+  l'agrégateur, la boîte et WhatsApp sont le même objet. Ils se partagent à M51.5, quand un
+  fournisseur ne portera que la messagerie.
+
+Épique : M51 (M51.4).
+
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 
 **`tranché`** par le dirigeant · Le 2026-12-26, à la fin de l'étude de M51

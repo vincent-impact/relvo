@@ -12,6 +12,11 @@ import {
 import { after } from "next/server";
 import { tenantDb } from "@/lib/tenant-db";
 import { type Boite, fournisseurDe, rangerCourrier } from "@/server/courrier";
+import {
+  type FilARelire,
+  type MessageRelu,
+  messagerieDuCanal,
+} from "@/server/messagerie";
 import { trierConversation } from "@/server/ia/pipeline/tri";
 
 // LE RETOUR D'UNE CONVERSATION IGNORÉE (M25.10) — « ce qu'on ne lit plus se
@@ -58,20 +63,21 @@ async function relireMessagerie(
 ): Promise<Relu> {
   const chatId = trou.externalThreadId;
   if (!chatId) return { retrouves: 0, complet: true, dernierEntrant: null };
-  const { listChatAttendees, listChatMessages } =
-    await import("@/server/unipile/client");
-  const { annuaireDuFil, messageRelu } = await import("@/server/unipile/map");
-  const groupe = trou.type === ConversationType.whatsapp_group;
-  const annuaire = annuaireDuFil(groupe ? await listChatAttendees(chatId) : []);
+  const { compte, fournisseur } = await messagerieDuCanal(db, trou.channelId);
+  const fil: FilARelire = {
+    channelId: trou.channelId,
+    chatId,
+    groupe: trou.type === ConversationType.whatsapp_group,
+    interlocuteur: trou.interlocutorRaw,
+  };
 
-  // L'agrégateur liste du plus récent au plus ancien : on ramasse, puis on
+  // Le fournisseur liste du plus récent au plus ancien : on ramasse, puis on
   // range dans l'ordre du temps, pour que le dernier rangé soit le dernier dit.
-  const items = [];
+  const items: MessageRelu[] = [];
   let cursor: string | null = null;
   let complet = false;
   for (let page = 0; page < PAGES_MAX && Date.now() < fin; page += 1) {
-    const lu = await listChatMessages({
-      chatId,
+    const lu = await fournisseur.relireLeFil(compte, fil, {
       after: new Date(trou.since.getTime() - 1000),
       cursor,
     });
@@ -86,15 +92,8 @@ async function relireMessagerie(
 
   let retrouves = 0;
   let dernierEntrant: Relu["dernierEntrant"] = null;
-  for (const item of items) {
+  for (const relu of items) {
     if (Date.now() >= fin) return { retrouves, complet: false, dernierEntrant };
-    const relu = messageRelu(item, {
-      channelId: trou.channelId,
-      chatId,
-      groupe,
-      interlocuteur: trou.interlocutorRaw,
-      annuaire,
-    });
     if (relu.sens === "laisse") continue;
     if (relu.sens === "envoye") {
       const r = await recevoirWhatsAppSortant(db, relu.sortant);

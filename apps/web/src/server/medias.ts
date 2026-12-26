@@ -14,32 +14,30 @@ import { MEDIAS, deciderDeLaPiece, type PieceDeMessagerie } from "@/lib/medias";
 import { tenantDb } from "@/lib/tenant-db";
 import { expireTenantData } from "@/server/cached";
 import { type Depot, deposerUnePiece, espaceDuCompte } from "@/server/depot";
-import {
-  estIntrouvable,
-  fetchMessageAttachment,
-  getChatMessage,
-} from "@/server/unipile/client";
-import { piecesDuMessage } from "@/server/unipile/map";
-import type { UnipileMessagingAttachmentRef } from "@/server/unipile/types";
+import { fournisseurDeMessagerie } from "@/server/messagerie/fournisseur";
 
 // LES MÉDIAS DE LA MESSAGERIE, CÔTÉ APPLICATION (M25.3, M25.5) — « décider
 // avant de télécharger ». La règle est dans `lib/medias.ts`, l'état d'une
 // pièce dans le domaine (`domain/attachments.ts`) ; ce module fait les trois
 // gestes qui touchent le fournisseur et le stockage :
 //
-//   · À LA RÉCEPTION (`recevoirLesPieces`) : relire ce que l'agrégateur DIT
+//   · À LA RÉCEPTION (`recevoirLesPieces`) : sur ce que le fournisseur DIT
 //     des pièces du message, décider pour chacune, et ne télécharger que ce
 //     qui se stocke — le reste entre comme référence ou comme trace.
 //   · À L'OUVERTURE (`completerPiece`) : la référence qu'on touche est relue
-//     chez l'agrégateur, stockée, et devient une pièce comme une autre.
+//     chez le fournisseur de son canal, stockée, et devient une pièce comme
+//     une autre.
 //   · QUAND UN SUJET PREND LE MESSAGE (`completerLesPiecesPortees`) : ses
 //     références se complètent d'elles-mêmes — le plein format pour ce qu'un
 //     sujet porte. Lancé après le tri, après les gestes de rattachement, et
 //     par les deux crons, qui rattrapent tout le reste.
 //
 // Seule la MESSAGERIE passe ici : l'e-mail stocke ses pièces à la réception
-// (`server/courrier/pieces-jointes.ts`). Un seul fournisseur la porte,
-// l'agrégateur.
+// (`server/courrier/pieces-jointes.ts`). Ce module ne connaît aucun
+// fournisseur : il lit par la frontière (`server/messagerie/`, M51.4).
+
+/** Les octets d'une pièce, lus chez le fournisseur de son canal. */
+type Lecture = () => Promise<{ bytes: Uint8Array; contentType: string | null }>;
 
 /** Au-delà, Relvo ne stocke pas une pièce — ni d'elle-même, ni à la demande. */
 const POIDS_MAX = MAX_FILE_SIZE_BYTES.attachments;
@@ -74,9 +72,10 @@ export async function recevoirLesPieces(
     /** Le message chez nous, et le sujet qui l'a capté au rangement. */
     messageId: string;
     subjectId: string | null;
-    /** Le message chez l'agrégateur, et ce que son webhook disait des pièces. */
-    externalMessageId: string;
-    webhook: readonly UnipileMessagingAttachmentRef[];
+    /** Ses pièces, telles que le fournisseur les décrit — rien n'est encore lu. */
+    pieces: readonly PieceDeMessagerie[];
+    /** Lire l'une d'elles chez le fournisseur, par son identifiant. */
+    lire: (pieceId: string) => ReturnType<Lecture>;
   },
 ): Promise<BilanDesPieces> {
   const bilan: BilanDesPieces = {
@@ -85,16 +84,7 @@ export async function recevoirLesPieces(
     traces: 0,
     auQuota: false,
   };
-  let pieces: PieceDeMessagerie[];
-  try {
-    pieces = piecesDuMessage(
-      await getChatMessage(args.externalMessageId),
-      args.webhook,
-    );
-  } catch (err) {
-    console.error("[medias] message non relu, pièces du webhook", err);
-    pieces = piecesDuMessage(null, args.webhook);
-  }
+  const { pieces } = args;
 
   // Le quota ne se mesure que si une pièce allait se stocker : la plupart des
   // messages n'en ont pas, et une requête de moins compte à chaque webhook.
@@ -129,8 +119,7 @@ export async function recevoirLesPieces(
       const stocke =
         decision === "stocker"
           ? await telecharger(db, args.accountId, {
-              externalMessageId: args.externalMessageId,
-              externalId: piece.id,
+              lire: () => args.lire(piece.id),
               plafond: MEDIAS.plafonds[piece.famille],
             }).catch((err) => {
               console.error("[medias] pièce non téléchargée", piece.id, err);
@@ -158,19 +147,16 @@ export async function recevoirLesPieces(
 }
 
 /**
- * Lit une pièce chez l'agrégateur et la pose dans le stockage. `null` quand
+ * Lit une pièce chez son fournisseur et la pose dans le stockage. `null` quand
  * elle dépasse le plafond donné : elle ne se stocke pas, l'appelant en fait
  * une référence. Lève sur tout autre échec.
  */
 async function telecharger(
   db: TenantDb,
   accountId: string,
-  piece: { externalMessageId: string; externalId: string; plafond: number },
+  piece: { lire: Lecture; plafond: number },
 ): Promise<(Depot & { mime: string | null }) | null> {
-  const { bytes, contentType } = await fetchMessageAttachment({
-    messageId: piece.externalMessageId,
-    attachmentId: piece.externalId,
-  });
+  const { bytes, contentType } = await piece.lire();
   if (bytes.byteLength > Math.min(piece.plafond, POIDS_MAX)) return null;
   // Le dépôt dédoublonne (M25.8) : un fichier que le compte a déjà n'est pas
   // posé une seconde fois, la pièce partage sa clé.
@@ -197,7 +183,7 @@ export type Completion =
 const enCours = new Map<string, Promise<Completion>>();
 
 /**
- * Fait d'une référence un fichier : la relit chez l'agrégateur, la stocke, et
+ * Fait d'une référence un fichier : la relit chez son fournisseur, la stocke, et
  * le note au domaine. Sans effet sur une pièce déjà stockée. `insister` :
  * c'est le dirigeant qui l'ouvre — on redemande même une pièce déjà notée
  * indisponible, et le plafond est celui du stockage, pas celui de sa famille.
@@ -243,15 +229,28 @@ async function completerLaPiece(
   if (piece.fileSize != null && piece.fileSize > POIDS_MAX) {
     return { ok: false, raison: "trop_lourde" };
   }
+  const { externalId, messageExternalId } = piece;
+  // Le fournisseur du canal de la pièce (M51.4) : c'est lui qui la sert encore.
+  const fournisseur = await fournisseurDeMessagerie(piece.provider);
   let fichier: Awaited<ReturnType<typeof telecharger>>;
   try {
     fichier = await telecharger(db, piece.accountId, {
-      externalMessageId: piece.messageExternalId,
-      externalId: piece.externalId,
+      lire: () =>
+        fournisseur.lireUnePiece(
+          {
+            provider: piece.provider,
+            externalAccountId: piece.externalAccountId,
+          },
+          {
+            externalMessageId: messageExternalId,
+            externalThreadId: piece.messageExternalThreadId,
+            pieceId: externalId,
+          },
+        ),
       plafond: POIDS_MAX,
     });
   } catch (err) {
-    if (estIntrouvable(err)) {
+    if (fournisseur.estIntrouvable(err)) {
       await noterPieceIndisponible(db, piece.id);
       return { ok: false, raison: "indisponible" };
     }

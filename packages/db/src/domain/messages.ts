@@ -1047,6 +1047,8 @@ export async function sendWhatsAppReply(
   let messageId: string | null;
   try {
     ({ messageId } = await sender.sendMessage({
+      provider: providerOf(channel.config.provider),
+      externalAccountId: channel.config.externalAccountId,
       chatId: data.chatId,
       text: data.body,
     }));

@@ -9,7 +9,7 @@ import {
 import { courrierEmailSender } from "@/server/courrier";
 import type { ResultatEnvoi } from "@/server/ia/echange/outils";
 import { trierConversation } from "@/server/ia/pipeline/tri";
-import { unipileWhatsAppSender } from "@/server/unipile";
+import { messagerieSender } from "@/server/messagerie";
 
 // L'ENVOI DEMANDÉ À RELVO (05 §7.4, §11.6). Quand le dirigeant dit « envoie »,
 // Relvo envoie : dans une conversation qui existe, par les fonctions du
@@ -55,7 +55,7 @@ export async function envoyerDansConversation(args: {
         };
       }
       messageId = (
-        await sendWhatsAppReply(db, unipileWhatsAppSender, {
+        await sendWhatsAppReply(db, messagerieSender, {
           channelId: cible.channelId,
           chatId: cible.chatId,
           conversationId: cible.id,

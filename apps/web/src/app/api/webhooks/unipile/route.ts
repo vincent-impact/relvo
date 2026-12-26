@@ -1,26 +1,17 @@
-import {
-  honorerLesNotes,
-  recevoirWhatsAppEntrant,
-  recevoirWhatsAppSortant,
-  requestChannelCatchup,
-} from "@relvo/db";
-import { after, NextResponse } from "next/server";
+import { honorerLesNotes, requestChannelCatchup } from "@relvo/db";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { tenantDb } from "@/lib/tenant-db";
-import { expireTenantData } from "@/server/cached";
 import { type Boite, recevoirCourrier } from "@/server/courrier";
-import { completerLesPiecesPortees, recevoirLesPieces } from "@/server/medias";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 import { fenetreDeRattrapage } from "@/server/ia/pipeline/rattrapage-regles";
-import { trierConversation } from "@/server/ia/pipeline/tri";
+import { recevoirMessagerie } from "@/server/messagerie";
 import { courrierDepuisUnipile } from "@/server/unipile/courrier";
 import { fournisseurUnipile } from "@/server/unipile/fournisseur";
-import { identiteDuWebhook, toInboundWhatsApp } from "@/server/unipile/map";
 import {
-  mentionDuDirigeant,
-  reponseAuDirigeant,
-} from "@/server/annuaire-messagerie";
-import { noterIdentites, noterReponseAuDirigeant } from "@relvo/db";
+  messageDepuisUnipile,
+  messagerieUnipile,
+} from "@/server/unipile/messagerie";
 import {
   UNIPILE_AUTH_HEADER,
   verifyWebhookAuth,
@@ -35,7 +26,6 @@ import {
   isMailWebhook,
   isMessagingWebhook,
   statutDepuisUnipile,
-  unipileChatDirectory,
 } from "@/server/unipile";
 import { setChannelConfigStatus } from "@relvo/db";
 
@@ -47,8 +37,8 @@ import { setChannelConfigStatus } from "@relvo/db";
 // même schéma que le cron M4.6.
 
 export const dynamic = "force-dynamic";
-// Le tri d'un fil WhatsApp direct attend la fin de la salve après la réponse
-// (M7 tranche 11), puis trie et structure : le budget de la fonction le couvre
+// La lecture d'un fil WhatsApp direct attend la fin de la salve après la réponse
+// (M7 tranche 11, `recevoirMessagerie`) : le budget de la fonction le couvre
 // — l'attente de la salve (`MESSAGERIE.attenteSalveMs`) plus la même marge
 // qu'avant son allongement.
 export const maxDuration = 150;
@@ -60,8 +50,9 @@ const NO_STORE = {
   "Vercel-CDN-Cache-Control": "no-store",
 } as const;
 
-/** Ce que le webhook répond d'un message que le domaine n'a pas importé. */
+/** Ce que le webhook répond d'un message qui n'est pas entré. */
 const IGNORE = {
+  "deja-la": "own_message",
   ignoree: "conversation_ignored",
   "trop-ancien": "too_old",
 } as const;
@@ -267,165 +258,54 @@ async function handleMail(mail: UnipileMailWebhook) {
 }
 
 async function handleMessageReceived(evt: UnipileMessagingWebhook) {
-  // Données minimales requises pour l'ingestion idempotente + le rattachement.
-  if (!evt.account_id || !evt.message_id) {
+  // Données minimales requises pour le rangement idempotent.
+  const { account_id, message_id } = evt;
+  if (!account_id || !message_id) {
     return ok({ ok: true, ignored: "incomplete_message" });
   }
 
   // Résolution du tenant depuis le compte Unipile.
   const config = await prisma.channelConfig.findUnique({
-    where: { externalAccountId: evt.account_id },
-    select: { accountId: true, channelId: true },
+    where: { externalAccountId: account_id },
+    select: { accountId: true, channelId: true, provider: true },
   });
   if (!config) return ok({ ok: true, ignored: "unknown_account" });
 
-  const db = tenantDb(config.accountId);
-
-  // Un message ENVOYÉ par le compte connecté revient en `message_received`
-  // avec `is_sender: true` : l'écho d'un envoi fait depuis Relvo — déjà en
-  // base sous le même identifiant, l'idempotence l'arrête —, ou une RÉPONSE
-  // ÉCRITE DEPUIS LE TÉLÉPHONE du dirigeant (M7 tranche 11), qui entre comme
-  // un envoi, dans la même conversation, sans sujet, et SE LIT : ce qu'il
-  // écrit est la moitié de l'échange, et peut l'engager sur une tâche.
-  if (evt.is_sender) {
-    // L'auteur d'un message envoyé par le compte, c'est le dirigeant : c'est
-    // ainsi que l'annuaire apprend son identifiant (M29.1).
-    await noterIdentites(
-      db,
-      config.channelId,
-      identiteDuWebhook(evt.sender, { isSelf: true }),
-    );
-    if (!evt.chat_id) return ok({ ok: true, ignored: "own_message" });
-    const envoi = await recevoirWhatsAppSortant(db, {
-      channelId: config.channelId,
-      externalId: evt.message_id,
-      externalThreadId: evt.chat_id,
-      content: evt.message?.trim() ? evt.message.trim() : null,
-      sentAt: evt.timestamp != null ? new Date(evt.timestamp) : null,
-    });
-    if (envoi.ecartee) return ok({ ok: true, ignored: IGNORE[envoi.motif] });
-    const { message, created } = envoi;
-    if (!created || !message) {
-      return ok({ ok: true, ignored: "own_message", created: false });
-    }
-    expireTenantData();
-    // Ce que le dirigeant envoie se lit comme ce qu'il reçoit (M34.5, M34.6) :
-    // avec une personne, à la fin de la salve ; dans un groupe, à la fin de la
-    // salve s'il porte un sujet en cours ou une tâche ouverte, sinon le matin
-    // ou à la mi-journée.
-    const { accountId } = config;
-    after(async () => {
-      const resultat = await trierConversation({
-        accountId,
-        messageId: message.id,
-      });
-      console.info("[ia] lecture d'un envoi", {
-        accountId,
-        messageId: message.id,
-        ...resultat,
-      });
-      await completerLesPiecesPortees({ accountId, budgetMs: 30_000 });
-    });
-    return ok({ ok: true, messageId: message.id, created, own: true });
-  }
-
-  // Ingestion idempotente → Message rangé dans sa conversation (M6bis, clé
-  // `chat_id` en groupe), sans sujet : la lecture dira où il va.
-  // Anti-loop : nos envois ont déjà posé un Message
-  // sortant avec `externalId = message_id` → l'écho d'un message que NOUS avons
-  // envoyé retombe sur l'idempotence (findFirst → created:false), aucun doublon.
-  // 3e argument (M6bis.7) : l'annuaire de fils. Il sert à nommer un groupe et à
-  // trancher son type d'après `Chat.type` (autoritaire) plutôt que d'après le
-  // `is_group` du webhook. Le domaine ne l'interroge qu'à la découverte d'un fil,
-  // ou tant qu'un groupe s'appelle encore « Groupe WhatsApp » — jamais à chaque
-  // message.
-  // L'annuaire des identifiants (M29.1) se nourrit de chaque expéditeur ; et
-  // le message sait, sans modèle, s'il mentionne le dirigeant (M29.2).
-  const entrant = toInboundWhatsApp(evt, config.channelId);
-  await noterIdentites(db, config.channelId, identiteDuWebhook(evt.sender));
-  let mentionsSelf = await mentionDuDirigeant(db, {
+  // L'agrégateur ne fait que TRADUIRE sa matière (`messageDepuisUnipile`) ;
+  // ce qui suit la réception — l'annuaire, la mention, `recevoirWhatsAppEntrant`
+  // et `recevoirWhatsAppSortant`, la réponse citée, les pièces, la lecture —
+  // est le même code pour tout fournisseur (`recevoirMessagerie`, M51.4).
+  const canal = {
+    accountId: config.accountId,
     channelId: config.channelId,
-    chatId: entrant.externalThreadId ?? null,
-    content: entrant.content ?? null,
-  });
-  const recu = await recevoirWhatsAppEntrant(
-    db,
-    { ...entrant, mentionsSelf },
-    unipileChatDirectory,
+    provider: config.provider,
+    externalAccountId: account_id,
+  };
+  const bilan = await recevoirMessagerie(
+    canal,
+    messageDepuisUnipile({ ...evt, message_id }, canal),
+    messagerieUnipile,
   );
-  // Conversation ignorée (M25.9) : rien n'est importé — ni le texte, ni les
-  // médias, que le webhook n'ira donc pas chercher. Le domaine a compté.
-  if (recu.ecartee) return ok({ ok: true, ignored: IGNORE[recu.motif] });
-  const { message, created } = recu;
-
-  // Une RÉPONSE à un message du dirigeant vaut mention (M29.7) : dans un
-  // groupe, citer son message c'est s'adresser à lui. Jugé après la réception
-  // — un groupe ignoré n'est pas relu chez l'agrégateur —, et avant la
-  // lecture, qui le lit.
-  if (created && message.isGroup && !mentionsSelf) {
-    const cite = await reponseAuDirigeant(db, {
-      channelId: config.channelId,
-      chatId: entrant.externalThreadId ?? null,
-      messageExternalId: evt.message_id,
-      quoted: evt.quoted,
-    });
-    if (cite !== null) {
-      mentionsSelf = await noterReponseAuDirigeant(db, message.id, cite);
-    }
-  }
-
-  // Médias (M25.3) : DÉCIDER AVANT DE TÉLÉCHARGER — seulement au premier
-  // passage. Ce qu'un sujet porte se stocke ; le reste entre comme référence
-  // (relue chez l'agrégateur quand on l'ouvre, ou quand un sujet prend le
-  // message), un autocollant ou un GIF comme simple trace.
-  const pieces =
-    created && evt.attachments?.length
-      ? await recevoirLesPieces(db, {
-          accountId: config.accountId,
-          messageId: message.id,
-          subjectId: message.subjectId,
-          externalMessageId: evt.message_id,
-          webhook: evt.attachments,
-        })
-      : null;
-
-  if (created) expireTenantData();
-
-  // LA LECTURE (M31.10, M34.4) : APRÈS la réponse HTTP, une fois par message
-  // (`created`) — un message entre sans sujet, d'une personne comme d'un
-  // groupe. Le pipeline décide seul du reste : un message daté d'avant la
-  // connexion du numéro est de l'historique, la salve se laisse arriver et
-  // seul son dernier message porte la lecture ; un groupe ne se lit aussitôt
-  // que sur une mention, ou s'il porte un sujet en cours ou une tâche ouverte
-  // — sinon il attend le matin ou la mi-journée. Rien n'échoue vers
-  // l'appelant : un échec laisse les messages sans sujet, journalisé. La
-  // réception des e-mails garde son chemin, rien ici ne la touche.
-  if (created) {
-    after(async () => {
-      const resultat = await trierConversation({
-        accountId: config.accountId,
-        messageId: message.id,
-      });
-      console.info("[ia] lecture", {
-        accountId: config.accountId,
-        messageId: message.id,
-        ...resultat,
-      });
-      // La lecture a pu donner un sujet à des messages gardés en référence : ce
-      // qu'un sujet porte se complète (M25.5). Sans rien à compléter, une
-      // requête et c'est tout.
-      await completerLesPiecesPortees({
-        accountId: config.accountId,
-        budgetMs: 30_000,
-      });
+  if (bilan.issue === "laisse") {
+    return ok({
+      ok: true,
+      ignored: IGNORE[bilan.motif],
+      ...(bilan.created === false ? { created: false } : {}),
     });
   }
-
+  if (bilan.issue === "envoye") {
+    return ok({
+      ok: true,
+      messageId: bilan.messageId,
+      created: true,
+      own: true,
+    });
+  }
   return ok({
     ok: true,
-    messageId: message.id,
-    created,
-    attachments: pieces?.stockees ?? 0,
-    references: pieces?.references || undefined,
+    messageId: bilan.messageId,
+    created: bilan.created,
+    attachments: bilan.stockees,
+    references: bilan.references || undefined,
   });
 }

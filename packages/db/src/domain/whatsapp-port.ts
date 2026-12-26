@@ -1,15 +1,22 @@
+import type { ChannelProvider } from "./channels";
+
 // Port d'envoi WhatsApp vu par le domaine (M6.5).
 //
-// Même principe que `email-port.ts` : le domaine ne dépend PAS du fournisseur
-// (Unipile) ; il déclare le contrat minimal dont il a besoin, et le typage
-// structurel fait qu'un adaptateur concret le satisfait sans rien importer.
+// Même principe que `email-port.ts` : le domaine ne dépend PAS du fournisseur ;
+// il déclare le contrat minimal dont il a besoin, et le typage structurel fait
+// qu'un adaptateur concret le satisfait sans rien importer.
 //
 // Différence avec l'email : WhatsApp répond DANS un fil existant, désigné par le
-// `chatId` (le `chat_id` Unipile, stocké dans `Message.externalThreadId` à la
-// réception). Le compte est implicite au chat côté Unipile — pas d'account_id à
-// passer, contrairement à l'email (`sendMessage({ chat_id, text })`).
+// `chatId` — l'identifiant du fil tel que le fournisseur du canal le nomme,
+// gardé en `externalThreadId` à la réception. Comme pour l'e-mail, le domaine
+// dit PAR QUEL fournisseur et depuis quel compte le message part (M51.4) :
+// l'adaptateur de l'application choisit l'implémentation.
 
 export type OutboundWhatsApp = {
+  /** Le fournisseur derrière le canal : c'est lui qui écrit. */
+  provider: ChannelProvider;
+  /** Le compte chez ce fournisseur (`ChannelConfig.externalAccountId`). */
+  externalAccountId: string;
   chatId: string;
   text: string;
 };
@@ -32,9 +39,9 @@ export type WhatsAppChatIdentity = {
 
 /**
  * Port de CONSULTATION d'un fil, pendant lecture du port d'envoi. Le domaine
- * déclare le contrat, l'adaptateur (`apps/web/src/server/unipile`) le satisfait
- * par typage structurel — `packages/db` continue d'ignorer jusqu'au nom
- * d'Unipile.
+ * déclare le contrat, la frontière de la messagerie de l'application
+ * (`apps/web/src/server/messagerie`) le fournit pour le canal du message —
+ * `packages/db` ignore jusqu'au nom des fournisseurs.
  *
  * Contrat BEST-EFFORT, et c'est structurel : `null` (ou une exception) signifie
  * seulement « je n'ai pas su lire ce fil ». L'ingestion doit se poursuivre.

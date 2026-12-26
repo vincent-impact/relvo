@@ -3,7 +3,6 @@ import type {
   IngestInboundEmailInput,
   IngestInboundWhatsAppInput,
   IngestOutboundEmailInput,
-  IngestOutboundWhatsAppInput,
 } from "@relvo/db";
 import {
   VIGNETTE_MAX_CARACTERES,
@@ -12,6 +11,7 @@ import {
   type PieceDeMessagerie,
 } from "@/lib/medias";
 import { htmlFidele, texteLisible } from "@/server/courrier/corps";
+import type { MessageRelu } from "@/server/messagerie/types";
 import type {
   UnipileChatAttendeeApi,
   UnipileChatMessageApi,
@@ -341,10 +341,7 @@ export function annuaireDuFil(
   return annuaire;
 }
 
-export type MessageRelu =
-  | { sens: "recu"; entrant: IngestInboundWhatsAppInput }
-  | { sens: "envoye"; sortant: IngestOutboundWhatsAppInput }
-  | { sens: "laisse"; motif: "evenement" | "sans-texte" | "sans-expediteur" };
+export type { MessageRelu };
 
 /**
  * Un message RELU dans la liste d'un fil (M25.10) → l'entrée du domaine. Le
