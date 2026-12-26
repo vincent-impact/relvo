@@ -1,7 +1,13 @@
+import { blocageDe } from "@relvo/db";
 import { prisma } from "@/lib/db";
 import { recevoirMessagerie } from "@/server/messagerie/reception";
 import type { CanalDeMessagerie } from "@/server/messagerie/types";
-import { EchecWaha, listerMessages, numeroDuMasque } from "./client";
+import {
+  EchecWaha,
+  listerMessages,
+  numeroDuMasque,
+  relancerSession,
+} from "./client";
 import { messageDepuisWaha, numeroDe, numeroManquant } from "./map";
 import { messagerieWaha } from "./messagerie";
 import type { WahaMessagePayload } from "./types";
@@ -153,4 +159,40 @@ export async function rattraperLesMessageries(opts: {
     if (!bilan.complet) total.incompletes += 1;
   }
   return total;
+}
+
+/**
+ * RELANCE les sessions dont le blocage par WhatsApp est échu (M51.10) : c'est
+ * le compte qui était bloqué, pas la liaison — la session reprend sans nouveau
+ * code, et c'est son webhook d'état qui dira « reliée » et lèvera le blocage.
+ * Un blocage dont WhatsApp n'a pas dit la durée se retente à chaque passage.
+ * Ne lève pas : un serveur muet laisse la relance pour le passage suivant.
+ */
+export async function relancerLesMessageriesDebloquees(
+  maintenant: Date = new Date(),
+): Promise<{ bloquees: number; relancees: number }> {
+  const canaux = await prisma.channelConfig.findMany({
+    where: {
+      provider: "waha",
+      status: "error",
+      externalAccountId: { not: null },
+    },
+    select: { externalAccountId: true, connectionData: true },
+  });
+  const bilan = { bloquees: 0, relancees: 0 };
+  for (const canal of canaux) {
+    const blocage = blocageDe(canal.connectionData);
+    if (!blocage || !canal.externalAccountId) continue;
+    bilan.bloquees += 1;
+    if (blocage.jusqua && blocage.jusqua > maintenant) continue;
+    try {
+      await relancerSession(canal.externalAccountId);
+      bilan.relancees += 1;
+    } catch (err) {
+      if (!(err instanceof EchecWaha)) {
+        console.error("[waha] session non relancée", err);
+      }
+    }
+  }
+  return bilan;
 }

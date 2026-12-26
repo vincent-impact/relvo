@@ -116,6 +116,24 @@ export async function numeroDuMasque(
   return r?.pn ?? null;
 }
 
+/**
+ * Le serveur répond-il ? `/ping` ne demande pas de clé et répond aussitôt :
+ * au-delà de trois secondes, il est tenu pour muet. Ne lève jamais.
+ */
+export async function serveurJoignable(): Promise<boolean> {
+  const cfg = config();
+  if (!cfg) return false;
+  try {
+    const res = await fetch(`${cfg.url}/ping`, {
+      signal: AbortSignal.timeout(3000),
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 // ── Les sessions ─────────────────────────────────────────────────────────────
 // Une session = un WhatsApp relié. Relvo en tient UNE par messagerie, nommée
 // d'après le canal : ce nom revient dans chaque webhook.
@@ -164,6 +182,15 @@ export async function creerSession(nom: string): Promise<SessionWaha> {
       },
     },
   });
+}
+
+/**
+ * Relance une session — après un blocage de WhatsApp dont l'échéance est
+ * passée : c'est le compte qui était bloqué, pas la liaison, et la session
+ * reprend sans nouveau code.
+ */
+export async function relancerSession(nom: string): Promise<void> {
+  await appelWaha("POST", ["api", "sessions", nom, "restart"]);
 }
 
 /**

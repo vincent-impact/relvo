@@ -4,6 +4,7 @@ import {
   isNeverConnected,
   setChannelConfigStatus,
 } from "@relvo/db";
+import type { Empechement } from "@/lib/construction";
 import { compteChezLeFournisseur } from "@/server/comptes";
 import {
   demanderLecturesManquantes,
@@ -68,22 +69,48 @@ export async function avecLeurEtat<
     provider: string | null;
     statut: ChannelConfigStatus | null;
     externalAccountId: string | null;
+    blocage?: { jusqua: Date | null } | null;
   },
->(db: TenantDb, boites: readonly B[]): Promise<B[]> {
+>(
+  db: TenantDb,
+  boites: readonly B[],
+): Promise<(B & { empechement: Empechement | null })[]> {
+  /** Un service joint une fois par lecture, quel que soit le nombre de boîtes. */
+  const joints = new Map<string | null, Promise<boolean>>();
+  const joignable = (provider: string | null) => {
+    let p = joints.get(provider);
+    if (!p) {
+      p = avecDelai(
+        compteChezLeFournisseur(provider).then((c) => c.joignable()),
+      ).then((r) => r ?? false);
+      joints.set(provider, p);
+    }
+    return p;
+  };
   return Promise.all(
-    boites.map(async (b) =>
-      b.statut === null
-        ? b
-        : {
-            ...b,
-            statut: await statutReconcilie(db, {
-              channelId: b.id,
-              provider: b.provider,
-              stored: b.statut,
-              externalAccountId: b.externalAccountId,
-            }),
-          },
-    ),
+    boites.map(async (b) => {
+      if (b.statut === null) return { ...b, empechement: null };
+      // Le service ne répond pas (M51.10) : on ne lui demande rien, et la
+      // messagerie n'est pas « à reconnecter » — le dirigeant n'y peut rien.
+      if (!(await joignable(b.provider))) {
+        return { ...b, empechement: { nature: "interrompu" } as const };
+      }
+      const statut = await statutReconcilie(db, {
+        channelId: b.id,
+        provider: b.provider,
+        stored: b.statut,
+        externalAccountId: b.externalAccountId,
+      });
+      // Bloqué par WhatsApp : seulement tant que rien ne s'y lit.
+      const bloque = statut === "error" ? (b.blocage ?? null) : null;
+      return {
+        ...b,
+        statut,
+        empechement: bloque
+          ? ({ nature: "bloque", jusqua: bloque.jusqua } as const)
+          : null,
+      };
+    }),
   );
 }
 

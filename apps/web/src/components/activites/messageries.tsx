@@ -29,6 +29,8 @@ import {
   direDeWhatsApp,
   FEUILLE_DE_WHATSAPP,
   MOT_A_RECONNECTER,
+  MOT_BLOQUE,
+  MOT_INTERROMPU,
   motDeLInterrupteur,
   MOT_DES_MESSAGERIES,
   PLUS_DE_PLACE,
@@ -75,16 +77,31 @@ export const LIGNE =
  * tait, de « À relier avec Google » quand Relvo l'a proposé.
  */
 export function DireDeLigne({ d }: { d: DireDUneBoite }) {
-  if (!d.aReconnecter && !d.avecGoogle) return d.dire;
+  if (!d.aReconnecter && !d.avecGoogle && !d.empeche) return d.dire;
+  // Bloqué par WhatsApp : en ambre, comme ce qui se tait. Service
+  // interrompu : en gris — ce n'est pas au dirigeant d'y faire quelque chose
+  // (M51.10).
+  const mot =
+    d.empeche === "bloque"
+      ? MOT_BLOQUE
+      : d.empeche === "interrompu"
+        ? MOT_INTERROMPU
+        : d.aReconnecter
+          ? MOT_A_RECONNECTER
+          : MOTS_DU_RELAIS.aRelier;
   return (
     <>
       <span
         className={cn(
           "font-extrabold",
-          d.aReconnecter ? "text-attente-texte" : "text-relvo-texte",
+          d.empeche === "interrompu"
+            ? "text-secondaire"
+            : d.empeche === "bloque" || d.aReconnecter
+              ? "text-attente-texte"
+              : "text-relvo-texte",
         )}
       >
-        {d.aReconnecter ? MOT_A_RECONNECTER : MOTS_DU_RELAIS.aRelier}
+        {mot}
       </span>
       {d.dire ? ` · ${d.dire}` : null}
     </>
@@ -213,6 +230,9 @@ export function Messageries({
                 label="WhatsApp"
                 dire={<DireDeLigne d={dW} />}
                 alerte={dW.alerte}
+                // « Bloqué par WhatsApp · jusqu’à demain 14 h » ne tient pas
+                // à côté de l'interrupteur : l'échéance se lit en entier.
+                entiere={dW.empeche === "bloque"}
               />
             </button>
             <Switch

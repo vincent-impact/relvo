@@ -15,6 +15,7 @@ import {
   membresDuGroupe,
   nomDuGroupe,
   retirerSession,
+  serveurJoignable,
 } from "./client";
 import {
   identiteDuCompte,
@@ -78,6 +79,8 @@ export const messagerieWaha: FournisseurMessagerie = {
       return false;
     }
   },
+
+  joignable: () => serveurJoignable(),
 
   /**
    * Écrit dans un fil existant (M51.9). Un refus qui vient de la SESSION —

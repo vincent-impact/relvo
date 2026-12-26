@@ -517,3 +517,29 @@ describe("relire un fil (M25.10, M51.18)", () => {
     ).toEqual({ items: [], cursor: null });
   });
 });
+
+describe("le serveur répond-il ? (M51.10)", () => {
+  it("« /ping », sans clé ; muet ou non réglé, il ne répond pas — et rien ne lève", async () => {
+    reponses = [json({ message: "pong" })];
+    expect(await messagerieWaha.joignable()).toBe(true);
+    expect(appels[0].adresse).toBe("https://wa.exemple/ping");
+    expect(appels[0].init.headers).toBeUndefined();
+
+    reponses = [new TypeError("fetch failed")];
+    expect(await messagerieWaha.joignable()).toBe(false);
+    reponses = [json({}, 502)];
+    expect(await messagerieWaha.joignable()).toBe(false);
+    vi.stubEnv("WAHA_URL", "");
+    expect(await messagerieWaha.joignable()).toBe(false);
+  });
+
+  it("un fournisseur tiers est tenu pour joignable ; ce serveur, on le lui demande", async () => {
+    expect(await (await compteChezLeFournisseur("unipile")).joignable()).toBe(
+      true,
+    );
+    reponses = [new TypeError("fetch failed")];
+    expect(await (await compteChezLeFournisseur("waha")).joignable()).toBe(
+      false,
+    );
+  });
+});

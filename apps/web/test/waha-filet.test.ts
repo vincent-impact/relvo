@@ -13,7 +13,14 @@ const doubles = vi.hoisted(() => ({
   listerMessages: vi.fn(),
   numeroDuMasque: vi.fn(),
   recevoirMessagerie: vi.fn(),
+  relancerSession: vi.fn(),
 }));
+
+// Du domaine, la lecture PURE d'un blocage — la vraie ; le module entier charge la base.
+vi.mock("@relvo/db", async () => {
+  const reel = await import("../../../packages/db/src/domain/channels");
+  return { blocageDe: reel.blocageDe };
+});
 
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -34,12 +41,14 @@ vi.mock("@/server/waha/client", () => ({
   EchecWaha: class EchecWaha extends Error {},
   listerMessages: doubles.listerMessages,
   numeroDuMasque: doubles.numeroDuMasque,
+  relancerSession: doubles.relancerSession,
 }));
 
 import { EchecWaha } from "@/server/waha/client";
 import {
   rattraperLaMessagerie,
   rattraperLesMessageries,
+  relancerLesMessageriesDebloquees,
 } from "@/server/waha/filet";
 
 const CANAL = "0b0f6a0e-5a53-4e3e-9c1b-2f6f6c1d7a10";
@@ -231,6 +240,48 @@ describe("le filet de toutes les messageries, aux deux crons", () => {
       provider: "waha",
       externalAccountId: { not: null },
       status: "connected",
+    });
+  });
+});
+
+describe("un numéro bloqué par WhatsApp se relance à l'échéance (M51.10)", () => {
+  const maintenant = new Date("2026-12-26T12:50:00Z");
+  const ligne = (session: string, connectionData: unknown) => ({
+    externalAccountId: session,
+    connectionData,
+  });
+
+  it("échu, ou sans échéance connue : la session est relancée ; encore bloqué, on attend ; une simple déconnexion n'est pas relancée", async () => {
+    doubles.canaux.mockResolvedValue([
+      ligne("echu", { blocage: { jusqua: "2026-12-26T10:00:00Z" } }),
+      ligne("encore", { blocage: { jusqua: "2026-12-27T10:00:00Z" } }),
+      ligne("inconnu", { blocage: { jusqua: null } }),
+      ligne("deconnectee", null),
+    ]);
+    doubles.relancerSession.mockResolvedValue(undefined);
+    expect(await relancerLesMessageriesDebloquees(maintenant)).toEqual({
+      bloquees: 3,
+      relancees: 2,
+    });
+    expect(doubles.relancerSession.mock.calls.map((c) => c[0])).toEqual([
+      "echu",
+      "inconnu",
+    ]);
+    expect(doubles.canaux.mock.calls[0][0].where).toEqual({
+      provider: "waha",
+      status: "error",
+      externalAccountId: { not: null },
+    });
+  });
+
+  it("un serveur muet laisse la relance pour le passage suivant", async () => {
+    doubles.canaux.mockResolvedValue([
+      ligne("echu", { blocage: { jusqua: "2026-12-26T10:00:00Z" } }),
+    ]);
+    doubles.relancerSession.mockRejectedValue(new EchecWaha("muet", null));
+    expect(await relancerLesMessageriesDebloquees(maintenant)).toEqual({
+      bloquees: 1,
+      relancees: 0,
     });
   });
 });

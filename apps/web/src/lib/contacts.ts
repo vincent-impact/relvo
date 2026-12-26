@@ -197,8 +197,9 @@ export type LigneDeGroupe = {
   points: PointDActivite[];
 };
 
-const PARIS = "Europe/Paris";
-const jourDeParis = (d: Date) =>
+export const PARIS = "Europe/Paris";
+/** Le jour d'une date, à Paris : « 2026-12-26 ». */
+export const jourDeParis = (d: Date) =>
   new Intl.DateTimeFormat("fr-CA", { timeZone: PARIS }).format(d);
 
 /**

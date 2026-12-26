@@ -127,6 +127,9 @@ export const messagerieUnipile: FournisseurMessagerie = {
     return externalAccountId ? deleteUnipileAccount(externalAccountId) : true;
   },
 
+  // Un tiers : sa disponibilité se lit de l'état de chaque compte.
+  joignable: async () => true,
+
   ecrire({ chatId, text }) {
     return sendWhatsAppMessage({ chatId, text });
   },

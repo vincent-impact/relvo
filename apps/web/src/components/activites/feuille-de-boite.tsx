@@ -129,7 +129,11 @@ export function CarteDEtat({ etat }: { etat: EtatDeBoite }) {
         aria-hidden
         className={cn(
           "size-3 flex-none rounded-full",
-          etat.ton === "ok" ? "bg-fait" : "bg-attente",
+          etat.ton === "ok"
+            ? "bg-fait"
+            : etat.ton === "neutre"
+              ? "bg-secondaire"
+              : "bg-attente",
         )}
       />
       <span className="min-w-0">
@@ -253,7 +257,7 @@ export function FeuilleDeBoite({
               </SheetDescription>
               <TeteDeFeuille titre={boite.nom} entier />
               <CarteDEtat etat={etat} />
-              {etat.ton === "alerte" ? (
+              {etat.aReconnecter ? (
                 <Button
                   disabled={enCours}
                   onClick={() => reconnecter(boite.id)}

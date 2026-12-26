@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  arbreDesActivites,
+  blocageDe,
+  chiffresDeParametres,
   confirmChannelConnected,
+  createActivity,
   ingestInboundEmail,
   ingestInboundWhatsApp,
+  leverBlocageDeMessagerie,
+  messagerieAReconnecter,
+  messagerieBloquee,
+  noterBlocageDeMessagerie,
   prisma,
+  setChannelActivities,
+  setChannelConfigStatus,
   tenantDb,
 } from "../src/index";
 
@@ -125,5 +135,85 @@ describe("le statut d'un canal se répare par les faits", () => {
     const { created } = await ingestInboundEmail(db, input);
     expect(created).toBe(false);
     expect((await confirmChannelConnected(db, channel.id)).healed).toBe(false);
+  });
+});
+
+// UN NUMÉRO BLOQUÉ PAR WHATSAPP (M51.10) : rien ne s'y lit, donc `error` — mais
+// ce n'est PAS une messagerie à reconnecter : le relier à nouveau ne lève pas
+// le blocage. La configuration garde jusqu'à quand, et tout ce qui compte les
+// messageries « à reconnecter » le sait.
+describe("un numéro bloqué par WhatsApp n'est pas à reconnecter", () => {
+  const configDe = (channelId: string) =>
+    prisma.channelConfig.findUniqueOrThrow({
+      where: { channelId },
+      select: { status: true, externalAccountId: true, connectionData: true },
+    });
+
+  it("le blocage se note avec son échéance, et la messagerie n'est plus comptée « à reconnecter »", async () => {
+    const { channel, db } = await makeChannel(
+      "bloque@test.fr",
+      "whatsapp",
+      "connected",
+    );
+    const jusqua = new Date(Date.now() + 3600_000);
+    await noterBlocageDeMessagerie(db, channel.id, { jusqua });
+    const config = await configDe(channel.id);
+    expect(config.status).toBe("error");
+    expect(blocageDe(config.connectionData)).toEqual({ jusqua });
+    expect(messagerieBloquee(config)).toEqual({ jusqua });
+    expect(messagerieAReconnecter({ config })).toBe(false);
+    // La page Paramètres ne crie pas « à reconnecter ».
+    expect((await chiffresDeParametres(db)).boitesAReconnecter).toBe(0);
+    // Ni l'arbre des activités, pour l'activité qu'elle sert.
+    const activite = await createActivity(db, {
+      name: "Le Comptoir",
+      color: "teal",
+    });
+    await setChannelActivities(db, {
+      channelId: channel.id,
+      activityIds: [activite.id],
+    });
+    const arbre = await arbreDesActivites(db);
+    expect(arbre.find((a) => a.id === activite.id)?.aReconnecter).toBe(false);
+  });
+
+  it("l'échéance passée, c'est une messagerie à reconnecter comme une autre ; sans échéance connue, elle reste bloquée", async () => {
+    const { channel, db } = await makeChannel(
+      "echu@test.fr",
+      "whatsapp",
+      "connected",
+    );
+    await noterBlocageDeMessagerie(db, channel.id, {
+      jusqua: new Date(Date.now() - 60_000),
+    });
+    let config = await configDe(channel.id);
+    expect(messagerieBloquee(config)).toBeNull();
+    expect(messagerieAReconnecter({ config })).toBe(true);
+
+    await noterBlocageDeMessagerie(db, channel.id, { jusqua: null });
+    config = await configDe(channel.id);
+    expect(messagerieBloquee(config)).toEqual({ jusqua: null });
+    expect(messagerieAReconnecter({ config })).toBe(false);
+  });
+
+  it("reliée de nouveau — par son fournisseur, ou parce qu'un message arrive —, le blocage est levé", async () => {
+    const { channel, db } = await makeChannel(
+      "leve@test.fr",
+      "whatsapp",
+      "connected",
+    );
+    await noterBlocageDeMessagerie(db, channel.id, { jusqua: null });
+    await setChannelConfigStatus(db, channel.id, "connected", new Date());
+    expect(blocageDe((await configDe(channel.id)).connectionData)).toBeNull();
+
+    await noterBlocageDeMessagerie(db, channel.id, { jusqua: null });
+    await confirmChannelConnected(db, channel.id, new Date());
+    const config = await configDe(channel.id);
+    expect(config.status).toBe("connected");
+    expect(blocageDe(config.connectionData)).toBeNull();
+    // Lever ce qui n'est pas noté ne fait rien.
+    expect(await leverBlocageDeMessagerie(db, channel.id)).toEqual({
+      leve: false,
+    });
   });
 });

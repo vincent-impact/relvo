@@ -104,11 +104,18 @@ export function isNeverConnected(ch: {
  * des activités : une seule, pour que les deux écrans disent la même chose.
  */
 export function messagerieAReconnecter(ch: {
-  config: { externalAccountId: string | null; status: string } | null;
+  config: {
+    externalAccountId: string | null;
+    status: string;
+    connectionData?: unknown;
+  } | null;
 }): boolean {
   return (
     !!ch.config?.externalAccountId &&
-    ch.config.status === ChannelConfigStatus.error
+    ch.config.status === ChannelConfigStatus.error &&
+    // Un numéro que WhatsApp a bloqué pour un temps n'est PAS à reconnecter :
+    // le relier à nouveau ne lève pas le blocage (M51.10).
+    !messagerieBloquee(ch.config)
   );
 }
 
@@ -462,7 +469,86 @@ export async function confirmChannelConnected(
     },
     data: { status: ChannelConfigStatus.connected, lastSyncAt: at },
   });
+  // Un message reçu prouve aussi qu'un blocage est fini (M51.10).
+  if (count > 0) await leverBlocageDeMessagerie(db, channelId);
   return { healed: count > 0 };
+}
+
+// ── Un numéro bloqué par WhatsApp, pour un temps (M51.10) ───────────────────
+// WhatsApp bloque parfois un numéro quelques heures ou quelques jours. Ce
+// n'est pas la liaison qui a lâché : relier à nouveau n'y change rien, il faut
+// attendre. La configuration du canal garde donc le blocage À CÔTÉ de son
+// statut — `error`, puisque rien ne se lit —, et c'est lui qui dit aux écrans
+// « bloqué » plutôt que « à reconnecter ».
+
+/** Jusqu'à quand un numéro est bloqué ; `jusqua` nul quand WhatsApp ne l'a pas dit. */
+export type BlocageDeMessagerie = { jusqua: Date | null };
+
+/** Le blocage que des données de connexion gardent, s'il y en a un — fonction PURE. */
+export function blocageDe(connectionData: unknown): BlocageDeMessagerie | null {
+  const brut = (connectionData as { blocage?: unknown } | null | undefined)
+    ?.blocage;
+  if (!brut || typeof brut !== "object") return null;
+  const jusqua = (brut as { jusqua?: unknown }).jusqua;
+  if (jusqua == null) return { jusqua: null };
+  const date = new Date(String(jusqua));
+  return Number.isNaN(date.getTime()) ? { jusqua: null } : { jusqua: date };
+}
+
+/**
+ * Cette messagerie est-elle BLOQUÉE par WhatsApp, à l'instant ? Seulement
+ * tant que rien ne s'y lit (`error`) et que l'échéance, si elle est connue,
+ * n'est pas passée : après elle, c'est une messagerie à reconnecter comme une
+ * autre. Fonction PURE.
+ */
+export function messagerieBloquee(
+  config: { status: string; connectionData?: unknown } | null | undefined,
+  now: Date = new Date(),
+): BlocageDeMessagerie | null {
+  if (!config || config.status !== ChannelConfigStatus.error) return null;
+  const blocage = blocageDe(config.connectionData);
+  if (!blocage) return null;
+  return blocage.jusqua && blocage.jusqua <= now ? null : blocage;
+}
+
+/**
+ * NOTE qu'un numéro est bloqué par WhatsApp : plus rien ne se lit (`error`),
+ * et la configuration garde jusqu'à quand. Remplace les données de connexion
+ * du canal — une messagerie n'en garde pas d'autres.
+ */
+export async function noterBlocageDeMessagerie(
+  db: TenantDb,
+  channelId: string,
+  blocage: BlocageDeMessagerie,
+) {
+  const { count } = await db.channelConfig.updateMany({
+    where: { channelId },
+    data: {
+      status: ChannelConfigStatus.error,
+      connectionData: {
+        blocage: { jusqua: blocage.jusqua?.toISOString() ?? null },
+      },
+    },
+  });
+  ensureAffected(count, "Configuration de messagerie");
+  return { channelId, status: ChannelConfigStatus.error };
+}
+
+/** LÈVE le blocage noté : la session a dit autre chose. Sans effet s'il n'y en avait pas. */
+export async function leverBlocageDeMessagerie(
+  db: TenantDb,
+  channelId: string,
+): Promise<{ leve: boolean }> {
+  const config = await db.channelConfig.findFirst({
+    where: { channelId },
+    select: { connectionData: true },
+  });
+  if (!blocageDe(config?.connectionData)) return { leve: false };
+  await db.channelConfig.updateMany({
+    where: { channelId },
+    data: { connectionData: Prisma.DbNull },
+  });
+  return { leve: true };
 }
 
 /** Met à jour le statut de connexion d'un canal (last_sync_at, erreurs). */
@@ -477,5 +563,9 @@ export async function setChannelConfigStatus(
     data: { status, ...(lastSyncAt ? { lastSyncAt } : {}) },
   });
   ensureAffected(count, "Configuration de messagerie");
+  // Reliée : un blocage noté ne tient plus (M51.10).
+  if (status === ChannelConfigStatus.connected) {
+    await leverBlocageDeMessagerie(db, channelId);
+  }
   return { channelId, status };
 }

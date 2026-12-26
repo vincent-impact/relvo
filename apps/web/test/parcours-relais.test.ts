@@ -246,12 +246,12 @@ describe("ce qui y mène", () => {
     );
     // Une boîte à reconnecter garde son geste : ce qui presse passe devant.
     expect(feuille).toMatch(
-      /etat\.ton === "alerte" \? \([\s\S]+?\) : boite\.aPasserAuRelais \? \(/,
+      /etat\.aReconnecter \? \([\s\S]+?\) : boite\.aPasserAuRelais \? \(/,
     );
     // Sur la ligne, le mot est violet — une invitation, pas une alerte.
     const liste = lire("src/components/activites/messageries.tsx");
     expect(liste).toMatch(
-      /d\.aReconnecter \? "text-attente-texte" : "text-relvo-texte"/,
+      /d\.empeche === "bloque" \|\| d\.aReconnecter\s+\? "text-attente-texte"\s+: "text-relvo-texte"/,
     );
   });
 

@@ -3468,7 +3468,19 @@ son compte. **Non vu** : le filet rattrapant un message réellement manqué ; un
 temporaire ; une clé d'accès. Tout est effacé : la session, le serveur local, le canal et ses
 messages dans la base locale.
 
-Épique : M51 (M51.4 à M51.9, M51.18).
+**M51.10, le même jour** — les mots des deux états validés par le dirigeant (« Oui pour les
+deux »). Ce qui a été choisi en l'écrivant : **le blocage se garde à côté du statut**, dans les
+données de connexion du canal — rien ne se lit, donc « erreur », mais la messagerie n'est plus
+comptée « à reconnecter », ni sur la fiche, ni dans l'arbre, ni sur la page Paramètres ; **il se
+lève tout seul** dès que la messagerie redevient reliée ou qu'un message arrive ; **à
+l'échéance, les crons relancent la session**, sans nouveau code ; **le service interrompu ne
+s'écrit nulle part** — il se lit du serveur à chaque affichage, et le statut gardé ne bouge
+pas. Le rendu a corrigé deux choses : sur la ligne, l'échéance se lit en entier, sur deux lignes
+s'il le faut ; dans la feuille, elle est dans la phrase (« WhatsApp a bloqué ce numéro jusqu'à
+demain 14 h »), pas dans le titre, qui se coupait. ⚠️ Un blocage n'a jamais été vu en vrai : sa
+forme — le motif, la durée — vient de la documentation du serveur.
+
+Épique : M51 (M51.4 à M51.10, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

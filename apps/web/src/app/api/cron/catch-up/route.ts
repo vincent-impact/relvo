@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
 import { rattraperLesCanauxDus } from "@/server/ia/pipeline/rattrapage";
 import { completerLesPiecesPortees } from "@/server/medias";
-import { rattraperLesMessageries } from "@/server/waha/filet";
+import {
+  rattraperLesMessageries,
+  relancerLesMessageriesDebloquees,
+} from "@/server/waha/filet";
 
 // Le cron DE LA MI-JOURNÉE — `0 11 * * *` UTC (midi en hiver, 13 h en été,
 // heure de Paris), déclenché par Vercel Cron (cf. vercel.json). Deux crons au
@@ -58,6 +61,12 @@ export async function GET(request: Request) {
 
   // Le filet de la réception (M51.18) : ce qu'un webhook perdu a laissé chez
   // le serveur WhatsApp se relit. Sans messagerie chez lui, une requête.
+  // Un numéro que WhatsApp avait bloqué, et dont l'échéance est passée, se
+  // relance (M51.10) — avant le filet, qui relira ce qu'il a manqué.
+  const debloquees = await relancerLesMessageriesDebloquees();
+  if (debloquees.bloquees > 0) {
+    console.info("[cron] messageries bloquées par WhatsApp", debloquees);
+  }
   const filet = await rattraperLesMessageries({ budgetMs: BUDGET_FILET_MS });
   console.info("[cron] mi-journée — filet de la messagerie", filet);
 

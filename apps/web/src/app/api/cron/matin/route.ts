@@ -18,7 +18,10 @@ import { jugerLesSemainesFinies } from "@/server/bilan";
 import { passerLaDeduplication } from "@/server/deduplication";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
 import { completerLesPiecesPortees } from "@/server/medias";
-import { rattraperLesMessageries } from "@/server/waha/filet";
+import {
+  rattraperLesMessageries,
+  relancerLesMessageriesDebloquees,
+} from "@/server/waha/filet";
 import { passerLeNettoyage } from "@/server/nettoyage";
 import { notificationDuMatin } from "@/server/push/brief";
 import { envoyerNotification } from "@/server/push/envoyer";
@@ -176,6 +179,12 @@ export async function GET(request: Request) {
 
   // Le filet de la réception (M51.18) : ce qu'un webhook perdu a laissé chez
   // le serveur WhatsApp se relit. Sans messagerie chez lui, une requête.
+  // Un numéro que WhatsApp avait bloqué, et dont l'échéance est passée, se
+  // relance (M51.10) — avant le filet, qui relira ce qu'il a manqué.
+  const debloquees = await relancerLesMessageriesDebloquees();
+  if (debloquees.bloquees > 0) {
+    console.info("[cron] messageries bloquées par WhatsApp", debloquees);
+  }
   const filet = await rattraperLesMessageries({ budgetMs: 30_000 });
   console.info("[cron] matin — filet de la messagerie", filet);
 

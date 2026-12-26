@@ -24,6 +24,8 @@ const doubles = vi.hoisted(() => ({
   numeroDuMasque: vi.fn(),
   apres: vi.fn(),
   rattraperLaMessagerie: vi.fn(),
+  noterBlocageDeMessagerie: vi.fn(),
+  leverBlocageDeMessagerie: vi.fn(),
 }));
 
 // `after` n'existe que dans une requête : ici, on retient ce qu'il aurait lancé.
@@ -40,6 +42,8 @@ vi.mock("@relvo/db", () => ({
   setChannelConfigStatus: doubles.setChannelConfigStatus,
   noterIdentites: doubles.noterIdentites,
   honorerLesNotes: doubles.honorerLesNotes,
+  noterBlocageDeMessagerie: doubles.noterBlocageDeMessagerie,
+  leverBlocageDeMessagerie: doubles.leverBlocageDeMessagerie,
 }));
 vi.mock("@/lib/db", () => ({
   prisma: { channelConfig: { findUnique: doubles.trouverCanal } },
@@ -458,5 +462,46 @@ describe("le webhook du serveur", () => {
     passage.payload.status = "STARTING";
     await appeler(passage);
     expect(doubles.setChannelConfigStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it("WhatsApp a bloqué le numéro : le blocage se note, avec son échéance — ce n'est pas une messagerie à reconnecter (M51.10)", async () => {
+    doubles.trouverCanal.mockResolvedValue(relie);
+    const bloque = evenement("15-etat-reliee.json");
+    bloque.payload = {
+      status: "FAILED",
+      data: { reason: { event: "TemporaryBan", Code: 101, Expire: 3600e9 } },
+    };
+    const avant = Date.now();
+    const res = await appeler(bloque);
+    expect(await res.json()).toEqual({
+      ok: true,
+      status: "error",
+      bloque: true,
+    });
+    const [, canalNote, blocage] =
+      doubles.noterBlocageDeMessagerie.mock.calls[0];
+    expect(canalNote).toBe(CANAL);
+    expect(blocage.jusqua.getTime() - avant).toBeGreaterThanOrEqual(3600e3);
+    expect(blocage.jusqua.getTime() - avant).toBeLessThan(3600e3 + 5000);
+    // Le statut ne passe pas par le chemin ordinaire : c'est le blocage qui le pose.
+    expect(doubles.setChannelConfigStatus).not.toHaveBeenCalled();
+
+    // Déconnectée pour de bon, ou revenue : le blocage noté ne tient plus.
+    const deconnectee = evenement("15-etat-reliee.json");
+    deconnectee.payload = {
+      status: "FAILED",
+      data: { reason: { event: "LoggedOut", Reason: 401 } },
+    };
+    await appeler(deconnectee);
+    expect(doubles.leverBlocageDeMessagerie).toHaveBeenCalledWith(
+      { id: "compte" },
+      CANAL,
+    );
+    expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
+      { id: "compte" },
+      CANAL,
+      "error",
+      expect.any(Date),
+    );
   });
 });

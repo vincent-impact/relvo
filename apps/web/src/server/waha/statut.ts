@@ -37,3 +37,26 @@ export function statutDepuisWaha(
       return null;
   }
 }
+
+/**
+ * Un échec de session est-il un BLOCAGE du numéro par WhatsApp ? Le serveur
+ * le dit par son motif (`data.reason.event: "TemporaryBan"`) et sa durée
+ * (`Expire`, en nanosecondes ; zéro quand WhatsApp ne la donne pas). Rend
+ * jusqu'à quand, ou `null` si ce n'est pas un blocage. Fonction PURE — lue
+ * dans la documentation du serveur, jamais vue en vrai.
+ */
+export function blocageDepuisWaha(
+  data: unknown,
+  maintenant: Date,
+): { jusqua: Date | null } | null {
+  const motif = (data as { reason?: unknown } | null | undefined)?.reason;
+  if (!motif || typeof motif !== "object") return null;
+  if ((motif as { event?: unknown }).event !== "TemporaryBan") return null;
+  const duree = Number((motif as { Expire?: unknown }).Expire);
+  return {
+    jusqua:
+      Number.isFinite(duree) && duree > 0
+        ? new Date(maintenant.getTime() + duree / 1_000_000)
+        : null,
+  };
+}

@@ -1,6 +1,8 @@
 import {
   completeChannelConnection,
   honorerLesNotes,
+  leverBlocageDeMessagerie,
+  noterBlocageDeMessagerie,
   noterIdentites,
   setChannelConfigStatus,
 } from "@relvo/db";
@@ -19,7 +21,7 @@ import {
 } from "@/server/waha/map";
 import { messagerieWaha } from "@/server/waha/messagerie";
 import { WAHA_HMAC_HEADER, signatureValide } from "@/server/waha/signature";
-import { statutDepuisWaha } from "@/server/waha/statut";
+import { blocageDepuisWaha, statutDepuisWaha } from "@/server/waha/statut";
 import {
   type WahaMessagePayload,
   type WahaSessionStatusPayload,
@@ -149,6 +151,20 @@ async function etatDeLaSession(canal: Canal, evt: WahaWebhook) {
   }
 
   if (!statut) return ok({ ok: true, ignored: "transitoire", etat });
+  // WhatsApp a bloqué le NUMÉRO pour un temps (M51.10) : ce n'est pas la
+  // liaison qui a lâché, et la relier à nouveau n'y changerait rien. Le canal
+  // garde jusqu'à quand ; les écrans disent d'attendre.
+  const blocage = blocageDepuisWaha(
+    (evt.payload as WahaSessionStatusPayload | null)?.data,
+    new Date(),
+  );
+  if (statut === "error" && blocage) {
+    await noterBlocageDeMessagerie(db, canal.channelId, blocage);
+    expireTenantData();
+    return ok({ ok: true, status: "error", bloque: true });
+  }
+  // Tout autre état durable dit autre chose : un blocage noté ne tient plus.
+  await leverBlocageDeMessagerie(db, canal.channelId);
   await setChannelConfigStatus(db, canal.channelId, statut, new Date());
   expireTenantData();
   // La session revient : ce qui est arrivé pendant qu'elle — ou l'application

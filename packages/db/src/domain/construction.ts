@@ -14,6 +14,8 @@ import {
   isNeverConnected,
   MAX_EMAIL_CHANNELS,
   messagerieAReconnecter,
+  messagerieBloquee,
+  type BlocageDeMessagerie,
 } from "./channels";
 import { numeroLisible } from "./conversation-fiche";
 import { listActivityInstructions } from "./knowledge";
@@ -83,7 +85,13 @@ export async function arbreDesActivites(
         id: true,
         type: true,
         identifier: true,
-        config: { select: { externalAccountId: true, status: true } },
+        config: {
+          select: {
+            externalAccountId: true,
+            status: true,
+            connectionData: true,
+          },
+        },
         activities: { select: { activityId: true } },
       },
     }),
@@ -141,6 +149,11 @@ export type BoiteAConstruire = {
   statut: ChannelConfigStatus | null;
   /** Son compte chez le fournisseur : ce par quoi on lui demande son état. */
   externalAccountId: string | null;
+  /**
+   * Le numéro est bloqué par WhatsApp pour un temps (M51.10) — jusqu'à quand,
+   * s'il l'a dit. Ce n'est pas une messagerie à reconnecter : il faut attendre.
+   */
+  blocage: BlocageDeMessagerie | null;
   /** TOUTES les activités qu'elle sert, dans l'ordre des activités. */
   activites: ActiviteCourte[];
   /** Quand elle a reçu son dernier message. */
@@ -201,7 +214,12 @@ async function messageriesLues(
         type: true,
         identifier: true,
         config: {
-          select: { provider: true, status: true, externalAccountId: true },
+          select: {
+            provider: true,
+            status: true,
+            externalAccountId: true,
+            connectionData: true,
+          },
         },
         activities: { select: { activityId: true } },
         catchups: {
@@ -232,6 +250,7 @@ async function messageriesLues(
         provider: c.config?.provider ?? null,
         statut: c.config?.status ?? null,
         externalAccountId: c.config?.externalAccountId ?? null,
+        blocage: messagerieBloquee(c.config),
         sert: c.activities.map((l) => l.activityId),
         dernierMessage:
           derniers.find((d) => d.channelId === c.id)?._max.receivedAt ?? null,

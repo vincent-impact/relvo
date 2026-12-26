@@ -27,6 +27,13 @@ export type CompteChezLeFournisseur = {
   etat(externalAccountId: string): Promise<ChannelConfigStatus | null>;
   /** Retire chez le fournisseur ce qu'il tient pour ce canal ; `true` quand il n'y reste rien. */
   retirer(canal: CanalARetirer): Promise<boolean>;
+  /**
+   * Le fournisseur répond-il ? Ne se demande qu'à un service que
+   * l'organisation héberge (M51.10) : quand il se tait, ce n'est pas la
+   * messagerie du dirigeant qui est à reconnecter, c'est le service qui est
+   * interrompu. Les autres sont tenus pour joignables.
+   */
+  joignable(): Promise<boolean>;
 };
 
 /** Ce fournisseur ne porte-t-il QUE la messagerie ? */
@@ -46,6 +53,7 @@ export async function compteChezLeFournisseur(
           channelId: canal.id,
           externalAccountId: canal.externalAccountId,
         }),
+      joignable: () => f.joignable(),
     };
   }
   const f = await fournisseurDe(provider);
@@ -56,5 +64,6 @@ export async function compteChezLeFournisseur(
       canal.externalAccountId
         ? f.supprimerCompte(canal.externalAccountId, canal.connectionData)
         : true,
+    joignable: async () => true,
   };
 }

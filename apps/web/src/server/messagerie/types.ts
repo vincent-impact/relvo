@@ -147,6 +147,12 @@ export interface FournisseurMessagerie {
     channelId: string;
     externalAccountId: string | null;
   }): Promise<boolean>;
+  /**
+   * Le service répond-il ? Pour un serveur que l'organisation héberge, qui
+   * peut se taire sans que la messagerie du dirigeant y soit pour rien
+   * (M51.10) ; un fournisseur tiers répond `true`.
+   */
+  joignable(): Promise<boolean>;
   /** Écrit dans un fil existant — le port d'envoi du domaine, implémenté. */
   ecrire(message: OutboundWhatsApp): Promise<{ messageId: string | null }>;
   /** Le nom d'un fil et sa nature — le port d'annuaire du domaine, implémenté. */

@@ -29,7 +29,13 @@ export async function chiffresDeParametres(
     db.channel.findMany({
       select: {
         type: true,
-        config: { select: { externalAccountId: true, status: true } },
+        config: {
+          select: {
+            externalAccountId: true,
+            status: true,
+            connectionData: true,
+          },
+        },
       },
     }),
     db.contact.count(),

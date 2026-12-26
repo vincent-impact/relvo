@@ -299,13 +299,19 @@ données de connexion opaques, statut de connexion, date de dernière synchronis
 l'identifiant du compte chez le fournisseur. Elle est séparée pour ne pas alourdir `Channel` de
 secrets et d'état de connexion.
 
-**Le fournisseur** est l'un de deux : l'**agrégateur** (`unipile`) — WhatsApp, et les boîtes
-e-mail reliées avant le relais — ou le **relais Gmail** de Relvo (`gmail`), qui lit et envoie par
-l'API Google ; **toute nouvelle boîte e-mail est une boîte Gmail**, reliée par le relais. Le
-domaine ne connaît que ce nom ; l'application tient un seul contrat de courrier entrant et un
-seul contrat d'envoi, avec une implémentation par fournisseur. L'identifiant du compte chez le
-fournisseur est **unique**, tous comptes confondus : c'est lui qui résout le compte d'un
-webhook — l'identifiant opaque de l'agrégateur, l'adresse de la boîte pour Gmail. Pour une boîte
+**Le fournisseur** est l'**agrégateur** (`unipile`) — WhatsApp, et les boîtes e-mail reliées
+avant le relais —, le **relais Gmail** de Relvo (`gmail`), qui lit et envoie par l'API Google,
+ou le **serveur WhatsApp** que l'organisation héberge (`waha`), qui ne porte que la messagerie ;
+**toute nouvelle boîte e-mail est une boîte Gmail**, reliée par le relais. Le domaine ne connaît
+que ce nom ; l'application tient un contrat par nature de canal — le courrier, la messagerie —,
+avec une implémentation par fournisseur. L'identifiant du compte chez le fournisseur est
+**unique**, tous comptes confondus : c'est lui qui résout le compte d'un webhook — l'identifiant
+opaque de l'agrégateur, l'adresse de la boîte pour Gmail, et pour le serveur WhatsApp la
+**session**, qui porte le nom du canal et ne devient son compte qu'à la liaison. Les données de
+connexion d'une messagerie ne gardent qu'une chose : le **blocage** de son numéro par WhatsApp,
+avec son échéance quand elle est connue. Une messagerie bloquée ne lit plus rien, mais **n'est
+pas à reconnecter** — la relier à nouveau ne lève pas le blocage — ; il se lève dès qu'elle
+redevient reliée, ou qu'un message arrive. Pour une boîte
 Gmail, les données de connexion portent les **jetons OAuth chiffrés** (AES-256-GCM, la clé hors
 de la base), l'échéance du jeton d'accès et les périmètres accordés — jamais un jeton en clair,
 jamais dans le journal —, puis ce que la réception par notification retient : le **dernier numéro

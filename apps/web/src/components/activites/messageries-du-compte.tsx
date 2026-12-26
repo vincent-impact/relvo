@@ -119,7 +119,7 @@ export function MessageriesDuCompte({
                 entier
               />
               <CarteDEtat etat={etat} />
-              {etat.ton === "alerte" ? (
+              {etat.aReconnecter ? (
                 <Button disabled={enCours} onClick={() => reconnecter(vue.id)}>
                   {estWhatsApp(vue) ? (
                     <ChatTrait className="size-5" />

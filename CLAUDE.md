@@ -100,7 +100,13 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   aucun fichier n'appelle l'agrégateur pour la messagerie** — l'inventaire de ceux qui
   l'importent encore est tenu par `messagerie-frontiere.test.ts`. **L'état d'un compte et son
   retrait** valent pour une boîte comme pour une messagerie : `server/comptes.ts` choisit la
-  frontière d'après le fournisseur, et personne ne les demande ailleurs. ⚠️ Une messagerie
+  frontière d'après le fournisseur, et personne ne les demande ailleurs. **Deux états ne sont
+  pas « à reconnecter »** (M51.10), parce que le dirigeant n'y peut rien : **bloqué par
+  WhatsApp** — le domaine garde le blocage et son échéance à côté du statut
+  (`messagerieBloquee`, `domain/channels.ts`), et `messagerieAReconnecter` l'exclut — et
+  **service interrompu** — le serveur ne répond plus (`joignable`) ; la fiche les apprend de
+  `avecLeurEtat`, les dit en ambre et en gris, sans aucun geste (`Empechement`,
+  `lib/construction.ts`) ; à l'échéance, le cron relance la session. ⚠️ Une messagerie
   neuve se relie par l'agrégateur tant que le serveur n'est pas en service
   (`fournisseurDesNouvelles`, réglage `WHATSAPP_FOURNISSEUR` ; M51.16,
   [`backlog/epics/M51-whatsapp-serveur-a-nous.md`](backlog/epics/M51-whatsapp-serveur-a-nous.md)).

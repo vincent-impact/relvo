@@ -296,6 +296,7 @@ describe("la fiche d'une activité (M45.3)", () => {
       alerte: false,
       aReconnecter: false,
       avecGoogle: true,
+      empeche: null,
     });
     expect(
       direDeLaBoite(aRelier({ activites: [comptoir, coaching] }), "c", now)
@@ -467,6 +468,7 @@ describe("la feuille d'une boîte (M45.4)", () => {
       ton: "ok",
       titre: "Connectée",
       phrase: "Dernier message à 8 h 12",
+      aReconnecter: false,
     });
     expect(
       etatDeLaBoite(
@@ -497,6 +499,7 @@ describe("la feuille d'une boîte (M45.4)", () => {
       ton: "ok",
       titre: "Connectée",
       phrase: "Aucun message reçu pour l’instant.",
+      aReconnecter: false,
     });
   });
 
@@ -572,6 +575,7 @@ describe("les messageries d'un compte qui attend ses activités (M37)", () => {
       alerte: false,
       aReconnecter: false,
       avecGoogle: false,
+      empeche: null,
     });
     expect(direDeLaMessagerie(seule({ enLecture: true }), now).dire).toBe(
       "Lecture en cours",
@@ -589,6 +593,7 @@ describe("les messageries d'un compte qui attend ses activités (M37)", () => {
       alerte: false,
       aReconnecter: true,
       avecGoogle: false,
+      empeche: null,
     });
     const liste = lire("src/components/activites/messageries-du-compte.tsx");
     expect(liste).toContain("d.aReconnecter ?");
@@ -628,6 +633,7 @@ describe("une boîte à reconnecter (M45.5)", () => {
       alerte: false,
       aReconnecter: true,
       avecGoogle: false,
+      empeche: null,
     });
     // Même partagée, même sans activité : c'est la panne qui se dit.
     expect(
@@ -651,6 +657,7 @@ describe("une boîte à reconnecter (M45.5)", () => {
       titre: "À reconnecter",
       phrase:
         "Google ne me laisse plus lire cette boîte. Je n’ai rien reçu d’elle depuis hier.",
+      aReconnecter: true,
     });
     expect(motDeLaReconnexion(enPanne())).toBe("Reconnecter avec Google");
     // Une boîte que l'agrégateur lit encore ne nomme pas Google.
@@ -717,6 +724,7 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
       ton: "ok",
       titre: "Connecté",
       phrase: "+33 6 12 34 56 78 · dernier message à 9 h 12",
+      aReconnecter: false,
     });
     expect(
       etatDeWhatsApp(
@@ -739,6 +747,7 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
       titre: "À reconnecter",
       phrase:
         "Je ne peux plus lire vos messages WhatsApp. Je n’ai rien reçu depuis hier.",
+      aReconnecter: true,
     });
     expect(
       direDeWhatsApp(
@@ -759,6 +768,7 @@ describe("WhatsApp, un interrupteur par activité (M45.6)", () => {
       alerte: false,
       aReconnecter: true,
       avecGoogle: false,
+      empeche: null,
     });
   });
 

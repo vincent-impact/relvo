@@ -89,7 +89,9 @@ export function FeuilleWhatsApp({
           <div className="flex flex-col gap-3.5">
             <TeteDeFeuille titre={FEUILLE_DE_WHATSAPP.titre} />
             <CarteDEtat etat={etat} />
-            {etat.ton === "alerte" ? (
+            {/* Bloqué par WhatsApp, ou service interrompu : aucun geste ne le
+                rétablit, la carte dit d'attendre (M51.10). */}
+            {etat.aReconnecter ? (
               <Button
                 disabled={enCours}
                 onClick={() => reconnecter(whatsapp.id)}

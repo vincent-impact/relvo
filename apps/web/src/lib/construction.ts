@@ -1,5 +1,5 @@
 import { ACTIVITES } from "@/lib/activites";
-import { quandLeDernierMessage } from "@/lib/contacts";
+import { jourDeParis, PARIS, quandLeDernierMessage } from "@/lib/contacts";
 import { ACTIVITE, BOITE, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 import {
   type ChoixDuMetier,
@@ -198,7 +198,69 @@ export type BoiteDeFiche = {
    * par un intermédiaire (M45.10).
    */
   aPasserAuRelais?: boolean;
+  /** Ce qui l'empêche de lire sans qu'elle soit à reconnecter (M51.10). */
+  empechement?: Empechement | null;
 };
+
+/**
+ * Ce qui empêche une messagerie de lire SANS que le dirigeant ait à la
+ * reconnecter (M51.10) : WhatsApp a bloqué son numéro pour un temps — il faut
+ * attendre, la relier à nouveau n'y change rien — ; ou le serveur de Relvo ne
+ * répond plus — ce n'est pas de son fait.
+ */
+export type Empechement =
+  | { nature: "bloque"; jusqua: Date | string | null }
+  | { nature: "interrompu" };
+
+/** Les mots de ces deux états, sur la ligne et en tête de la feuille. */
+export const MOT_BLOQUE = "Bloqué par WhatsApp";
+export const MOT_INTERROMPU = "Service interrompu";
+/** L'échéance, quand WhatsApp l'a dite, prend la place de « pour un temps ». */
+const phraseDuBlocage = (quand: string | null) =>
+  `WhatsApp a bloqué ce numéro ${quand ?? "pour un temps"}. Il n’y a rien à faire qu’attendre : le relier à nouveau ne lève pas le blocage.`;
+const PHRASE_DE_L_INTERRUPTION =
+  "Relvo ne joint plus son serveur WhatsApp. Ce n’est pas de votre fait : vos messages reviendront dès qu’il répond.";
+
+/**
+ * Jusqu'à quand, à l'échelle où cela se lit : « jusqu’à 18 h 30 » aujourd'hui,
+ * « jusqu’à demain 14 h », « jusqu’à lundi » dans la semaine, puis « jusqu’au
+ * 28 déc. ». Rien quand WhatsApp ne l'a pas dit, ou que c'est passé.
+ */
+export function jusquA(
+  date: Date | string | null | undefined,
+  now: Date,
+): string | null {
+  if (!date) return null;
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime()) || d <= now) return null;
+  const jours = Math.round(
+    (Date.parse(jourDeParis(d)) - Date.parse(jourDeParis(now))) / 86_400_000,
+  );
+  const [h, m] = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: PARIS,
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(d)
+    .split(":");
+  // Insécable : « 14 h » ne se coupe pas en fin de ligne.
+  const heure =
+    m === "00" ? `${Number(h)}\u00a0h` : `${Number(h)}\u00a0h\u00a0${m}`;
+  if (jours <= 0) return `jusqu’à ${heure}`;
+  if (jours === 1) return `jusqu’à demain ${heure}`;
+  if (jours < 7) {
+    return `jusqu’à ${new Intl.DateTimeFormat("fr-FR", {
+      timeZone: PARIS,
+      weekday: "long",
+    }).format(d)}`;
+  }
+  return `jusqu’au ${new Intl.DateTimeFormat("fr-FR", {
+    timeZone: PARIS,
+    day: "numeric",
+    month: "short",
+  }).format(d)}`;
+}
 
 /**
  * Une boîte que Relvo ne peut plus lire (M45.5) : son fournisseur dit autre
@@ -276,6 +338,11 @@ export type DireDUneBoite = {
   alerte: boolean;
   aReconnecter: boolean;
   avecGoogle: boolean;
+  /**
+   * La phrase suit « Bloqué par WhatsApp », en ambre, ou « Service
+   * interrompu », en gris (M51.10) — ni l'un ni l'autre n'appelle un geste.
+   */
+  empeche: Empechement["nature"] | null;
 };
 
 const ordinaire = (dire: string): DireDUneBoite => ({
@@ -283,7 +350,16 @@ const ordinaire = (dire: string): DireDUneBoite => ({
   alerte: false,
   aReconnecter: false,
   avecGoogle: false,
+  empeche: null,
 });
+
+/** Une messagerie empêchée : « Bloqué par WhatsApp · jusqu’à demain 14 h », « Service interrompu ». */
+function direDeLEmpechement(e: Empechement, now: Date): DireDUneBoite {
+  return {
+    ...ordinaire(e.nature === "bloque" ? (jusquA(e.jusqua, now) ?? "") : ""),
+    empeche: e.nature,
+  };
+}
 const enAlerte = (dire: string): DireDUneBoite => ({
   ...ordinaire(dire),
   alerte: true,
@@ -340,6 +416,11 @@ export function direDeWhatsApp(
   now: Date,
 ): DireDUneBoite & { sert: boolean } {
   const sert = boite.activites.some((a) => a.id === activityId);
+  // Ce qui ne dépend pas du dirigeant se dit d'abord, et à la place de « À
+  // reconnecter » : il n'a rien à reconnecter.
+  if (boite.empechement) {
+    return { sert, ...direDeLEmpechement(boite.empechement, now) };
+  }
   if (aReconnecter(boite)) return { sert, ...direDeLaPanne(boite, now) };
   const autres = lesAutres(boite, activityId);
   if (!sert) {
@@ -375,6 +456,7 @@ export function direDeLaMessagerie(
   boite: BoiteDeFiche,
   now: Date,
 ): DireDUneBoite {
+  if (boite.empechement) return direDeLEmpechement(boite.empechement, now);
   if (aReconnecter(boite)) return direDeLaPanne(boite, now);
   const quand = quandLeDernierMessage(boite.dernierMessage, now);
   return ordinaire(
@@ -424,9 +506,12 @@ export const PLUS_DE_PLACE =
 
 /** Ce que la feuille dit de l'accès à une boîte : un point, un mot, une phrase. */
 export type EtatDeBoite = {
-  ton: "ok" | "alerte";
+  /** `neutre` : rien ne se lit, et le dirigeant n'y peut rien (M51.10). */
+  ton: "ok" | "alerte" | "neutre";
   titre: string;
   phrase: string | null;
+  /** Faux : aucun geste ne la rétablit — ni « Reconnecter », ni rien. */
+  aReconnecter: boolean;
 };
 
 /** Le relais Google lit cette boîte : c'est chez lui qu'on la reconnecte. */
@@ -458,6 +543,7 @@ export function etatDeLaBoite(
       phrase: depuis
         ? `${cause} Je n’ai rien reçu d’elle depuis ${depuis}.`
         : cause,
+      aReconnecter: true,
     };
   }
   const quand = quandLeDernierMessage(boite.dernierMessage, now);
@@ -469,6 +555,7 @@ export function etatDeLaBoite(
       : quand
         ? `Dernier message ${quand}`
         : "Aucun message reçu pour l’instant.",
+    aReconnecter: false,
   };
 }
 
@@ -567,11 +654,29 @@ export const motDeLInterrupteur = (activite: string) =>
  * quand il a reçu son dernier message ; à reconnecter, depuis quand il se tait.
  */
 export function etatDeWhatsApp(
-  boite: Pick<BoiteDeFiche, "dernierMessage" | "statut"> & {
+  boite: Pick<BoiteDeFiche, "dernierMessage" | "statut" | "empechement"> & {
     numero: string | null;
   },
   now: Date,
 ): EtatDeBoite {
+  // Le serveur de Relvo ne répond plus : en gris, ce n'est pas une alerte.
+  if (boite.empechement?.nature === "interrompu") {
+    return {
+      ton: "neutre",
+      titre: MOT_INTERROMPU,
+      phrase: PHRASE_DE_L_INTERRUPTION,
+      aReconnecter: false,
+    };
+  }
+  // WhatsApp a bloqué le numéro : on dit d'attendre, on ne relie pas à nouveau.
+  if (boite.empechement?.nature === "bloque") {
+    return {
+      ton: "alerte",
+      titre: MOT_BLOQUE,
+      phrase: phraseDuBlocage(jusquA(boite.empechement.jusqua, now)),
+      aReconnecter: false,
+    };
+  }
   if (aReconnecter(boite)) {
     const depuis = depuisLeDernierMessage(boite.dernierMessage, now);
     const cause = "Je ne peux plus lire vos messages WhatsApp.";
@@ -579,6 +684,7 @@ export function etatDeWhatsApp(
       ton: "alerte",
       titre: MOT_A_RECONNECTER,
       phrase: depuis ? `${cause} Je n’ai rien reçu depuis ${depuis}.` : cause,
+      aReconnecter: true,
     };
   }
   const quand = quandLeDernierMessage(boite.dernierMessage, now);
@@ -591,6 +697,7 @@ export function etatDeWhatsApp(
     phrase: morceaux
       ? morceaux.charAt(0).toUpperCase() + morceaux.slice(1)
       : null,
+    aReconnecter: false,
   };
 }
 
