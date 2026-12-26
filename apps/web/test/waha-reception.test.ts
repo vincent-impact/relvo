@@ -22,6 +22,17 @@ const doubles = vi.hoisted(() => ({
   noterIdentites: vi.fn(),
   honorerLesNotes: vi.fn(),
   numeroDuMasque: vi.fn(),
+  apres: vi.fn(),
+  rattraperLaMessagerie: vi.fn(),
+}));
+
+// `after` n'existe que dans une requête : ici, on retient ce qu'il aurait lancé.
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: doubles.apres,
+}));
+vi.mock("@/server/waha/filet", () => ({
+  rattraperLaMessagerie: doubles.rattraperLaMessagerie,
 }));
 
 vi.mock("@relvo/db", () => ({
@@ -423,6 +434,7 @@ describe("le webhook du serveur", () => {
       "error",
       expect.any(Date),
     );
+    expect(doubles.apres).not.toHaveBeenCalled();
     // Elle revient : reliée, sans refaire la liaison.
     await appeler(evenement("15-etat-reliee.json"));
     expect(doubles.setChannelConfigStatus).toHaveBeenLastCalledWith(
@@ -432,6 +444,15 @@ describe("le webhook du serveur", () => {
       expect.any(Date),
     );
     expect(doubles.completeChannelConnection).not.toHaveBeenCalled();
+    // Et ce qui est arrivé pendant son absence se relit, après la réponse
+    // (le filet, M51.18).
+    expect(doubles.apres).toHaveBeenCalledTimes(1);
+    doubles.rattraperLaMessagerie.mockResolvedValue({ entres: 0 });
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    await doubles.apres.mock.calls[0][0]();
+    expect(doubles.rattraperLaMessagerie).toHaveBeenCalledWith(relie, {
+      budgetMs: 60_000,
+    });
     // Un passage — le serveur redémarre — ne dit rien.
     const passage = evenement("15-etat-reliee.json");
     passage.payload.status = "STARTING";

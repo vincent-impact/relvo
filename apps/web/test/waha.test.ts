@@ -441,3 +441,79 @@ describe("la pièce d'un message, à la demande (M51.8)", () => {
     expect(messagerieWaha.estIntrouvable(lente)).toBe(false);
   });
 });
+
+describe("relire un fil (M25.10, M51.18)", () => {
+  const compte = { provider: "waha", externalAccountId: CANAL };
+  const fil = {
+    channelId: CANAL,
+    chatId: "33600000002@c.us",
+    groupe: false,
+    interlocuteur: "+33600000002",
+  };
+  const ligne = (
+    id: string,
+    quand: number,
+    body: string | null,
+    fromMe = false,
+  ) => ({
+    id: `${fromMe}_100000000000002@lid_${id}`,
+    timestamp: quand,
+    from: "100000000000002@lid",
+    fromMe,
+    body,
+    _data: {
+      Info: {
+        Chat: "100000000000002@lid",
+        Sender: "100000000000002@lid",
+        ID: id,
+      },
+      Message: body ? { conversation: body } : { imageMessage: {} },
+    },
+  });
+
+  it("le serveur range une personne sous son identifiant masqué : on le demande, puis on relit — le texte seul, du plus récent au plus ancien", async () => {
+    reponses = [
+      json({ lid: "100000000000002@lid", pn: "33600000002@c.us" }),
+      json([
+        ligne("AC01", 100, "Premier"),
+        ligne("AC03", 300, "Je passe demain", true),
+        ligne("AC02", 200, null),
+      ]),
+    ];
+    const lu = await messagerieWaha.relireLeFil(compte, fil, {
+      after: new Date("2026-12-20T08:00:00Z"),
+      cursor: null,
+    });
+    expect(new URL(appels[0].adresse).pathname).toBe(
+      `/api/${CANAL}/lids/pn/33600000002`,
+    );
+    expect(new URL(appels[1].adresse).pathname).toBe(
+      `/api/${CANAL}/chats/${encodeURIComponent("100000000000002@lid")}/messages`,
+    );
+    expect(lu.cursor).toBeNull();
+    expect(lu.items).toMatchObject([
+      {
+        sens: "envoye",
+        sortant: { externalId: "AC03", content: "Je passe demain" },
+      },
+      // Une photo sans texte n'est pas rapatriée.
+      { sens: "laisse", motif: "sans-texte" },
+      {
+        sens: "recu",
+        entrant: {
+          externalId: "AC01",
+          // Le numéro est celui du fil : la conversation est la même.
+          externalThreadId: "33600000002@c.us",
+          senderRaw: "+33600000002",
+        },
+      },
+    ]);
+    // Tout tient en une page : il n'y a pas de suite.
+    expect(
+      await messagerieWaha.relireLeFil(compte, fil, {
+        after: new Date(),
+        cursor: "suite",
+      }),
+    ).toEqual({ items: [], cursor: null });
+  });
+});

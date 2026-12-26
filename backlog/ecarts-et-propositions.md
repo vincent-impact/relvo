@@ -3428,7 +3428,14 @@ son numéro plutôt que par son identifiant masqué ; et un vrai message travers
 jusqu'à sa conversation. Elles se vérifient d'un coup, en reliant le numéro du dirigeant à un
 serveur local.
 
-Épique : M51 (M51.4 à M51.9).
+**M51.18, le même jour** — le filet de la réception. Ce qui a été choisi en l'écrivant : il
+reprend **dix minutes avant le dernier message connu, et jamais avant la liaison** — le serveur
+garde des années d'historique, ce n'est pas au filet de l'importer, et un canal dont on ignore
+la date de liaison n'est pas relu du tout ; il se lance **au retour d'une session**, après la
+réponse du webhook, et aux deux crons, sous trente secondes ; et il ne fait rien de plus que la
+réception : même garde, même lecture.
+
+Épique : M51 (M51.4 à M51.9, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

@@ -86,8 +86,10 @@ serverless ; il n'y a **aucun processus permanent** à héberger.
   relire un fil, lire une pièce, le message cité, retirer) et choisit l'implémentation de la
   même façon — l'agrégateur (`server/unipile/messagerie.ts`), et le serveur WhatsApp de
   l'organisation (`server/waha/`, M51.5 : son client, une session par messagerie nommée d'après
-  le canal ; il sait recevoir, nommer un fil, lire une pièce et écrire — pas encore relier
-  par un code ni relire un fil, et il le dit ; **son webhook**,
+  le canal ; il sait recevoir, nommer un fil, lire une pièce, écrire et relire — pas encore
+  relier par un code ; ⚠️ **un webhook perdu ne revient pas** : `server/waha/filet.ts` relit ce
+  qui est arrivé depuis le dernier message connu, jamais avant la liaison, au retour d'une
+  session et aux deux crons, M51.18 ; **son webhook**,
   `/api/webhooks/waha`, vérifie la signature avant de lire quoi que ce soit, n'écoute que
   `message.any` et `session.status`, et trouve le canal par le nom de la session — M51.6 ; sa
   traduction est pure, `server/waha/map.ts`, tenue par les exemples de l'essai : **une personne

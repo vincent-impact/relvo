@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
 import { rattraperLesCanauxDus } from "@/server/ia/pipeline/rattrapage";
 import { completerLesPiecesPortees } from "@/server/medias";
+import { rattraperLesMessageries } from "@/server/waha/filet";
 
 // Le cron DE LA MI-JOURNÉE — `0 11 * * *` UTC (midi en hiver, 13 h en été,
 // heure de Paris), déclenché par Vercel Cron (cf. vercel.json). Deux crons au
@@ -30,7 +31,10 @@ export const maxDuration = 300;
 /** Ce que le filet des pièces peut prendre, avant le rattrapage. */
 const BUDGET_PIECES_MS = 30_000;
 /** Marge sous la durée maximale de la fonction : le dernier appel au modèle doit finir. */
-const BUDGET_MS = (maxDuration - 40) * 1000 - BUDGET_PIECES_MS;
+/** Ce que le filet de la messagerie peut prendre, avant le rattrapage. */
+const BUDGET_FILET_MS = 30_000;
+const BUDGET_MS =
+  (maxDuration - 40) * 1000 - BUDGET_PIECES_MS - BUDGET_FILET_MS;
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -52,9 +56,14 @@ export async function GET(request: Request) {
   });
   console.info("[cron] mi-journée — pièces complétées", pieces);
 
+  // Le filet de la réception (M51.18) : ce qu'un webhook perdu a laissé chez
+  // le serveur WhatsApp se relit. Sans messagerie chez lui, une requête.
+  const filet = await rattraperLesMessageries({ budgetMs: BUDGET_FILET_MS });
+  console.info("[cron] mi-journée — filet de la messagerie", filet);
+
   const bilans = await rattraperLesCanauxDus(BUDGET_MS);
   // La sonde : un rattrapage qui finit en « erreur » plusieurs nuits de suite
   // ne se clôt jamais seul — c'est ce qu'il faut regarder ici.
   console.info("[cron] catch-up", bilans);
-  return NextResponse.json({ groupes, pieces, rattrapages: bilans });
+  return NextResponse.json({ groupes, pieces, filet, rattrapages: bilans });
 }

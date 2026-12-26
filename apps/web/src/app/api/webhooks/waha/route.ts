@@ -4,12 +4,13 @@ import {
   noterIdentites,
   setChannelConfigStatus,
 } from "@relvo/db";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/db";
 import { tenantDb } from "@/lib/tenant-db";
 import { expireTenantData } from "@/server/cached";
 import { recevoirMessagerie, reponseDuWebhook } from "@/server/messagerie";
 import { numeroDuMasque } from "@/server/waha/client";
+import { rattraperLaMessagerie } from "@/server/waha/filet";
 import {
   identiteDuCompte,
   messageDepuisWaha,
@@ -150,6 +151,14 @@ async function etatDeLaSession(canal: Canal, evt: WahaWebhook) {
   if (!statut) return ok({ ok: true, ignored: "transitoire", etat });
   await setChannelConfigStatus(db, canal.channelId, statut, new Date());
   expireTenantData();
+  // La session revient : ce qui est arrivé pendant qu'elle — ou l'application
+  // — ne répondait pas se relit, après la réponse (le filet, M51.18).
+  if (statut === "connected") {
+    after(async () => {
+      const bilan = await rattraperLaMessagerie(canal, { budgetMs: 60_000 });
+      console.info("[waha] filet au retour de la session", bilan);
+    });
+  }
   return ok({ ok: true, status: statut });
 }
 

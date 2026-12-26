@@ -297,3 +297,46 @@ export async function lirePieceDuMessage(
       message?.media?.mimetype ?? res.headers.get("content-type") ?? null,
   };
 }
+
+// ── Relire ───────────────────────────────────────────────────────────────────
+
+/**
+ * Les messages que le serveur garde depuis une date — d'un fil, ou de tous
+ * (`chat` absent). Ils ont la forme d'un message de webhook. Le serveur les
+ * rend sans promettre d'ordre : l'appelant les range. Aucune pièce n'est
+ * téléchargée.
+ */
+export async function listerMessages<M = unknown>(
+  session: string,
+  args: { depuis: Date; chat?: string | null; limit: number; offset: number },
+): Promise<M[]> {
+  const liste = await appelWaha<unknown>(
+    "GET",
+    ["api", session, "chats", args.chat ?? "all", "messages"],
+    {
+      requete: {
+        limit: args.limit,
+        offset: args.offset,
+        downloadMedia: false,
+        "filter.timestamp.gte": Math.floor(args.depuis.getTime() / 1000),
+      },
+      delaiMs: 20_000,
+    },
+  );
+  return Array.isArray(liste) ? (liste as M[]) : [];
+}
+
+/** L'identifiant masqué derrière un numéro, si le serveur le connaît (`<chiffres>@lid`). */
+export async function masqueDuNumero(
+  session: string,
+  numero: string,
+): Promise<string | null> {
+  const r = await appelWaha<{ lid?: string | null } | null>("GET", [
+    "api",
+    session,
+    "lids",
+    "pn",
+    numero.replace(/\D/g, ""),
+  ]);
+  return r?.lid ?? null;
+}
