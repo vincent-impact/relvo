@@ -60,3 +60,19 @@ export function blocageDepuisWaha(
         : null,
   };
 }
+
+/**
+ * Un échec de session dit-il que WhatsApp REFUSE LA VERSION du serveur
+ * (`data.reason.event: "ClientOutdated"`) ? Toutes les sessions tombent alors
+ * à la fois, et aucun dirigeant n'y peut rien : c'est à l'administrateur de
+ * monter la version (M51.13). Fonction PURE — lue dans la documentation du
+ * serveur, jamais vue en vrai.
+ */
+export function versionRefusee(data: unknown): boolean {
+  const motif = (data as { reason?: unknown } | null | undefined)?.reason;
+  return (
+    !!motif &&
+    typeof motif === "object" &&
+    (motif as { event?: unknown }).event === "ClientOutdated"
+  );
+}

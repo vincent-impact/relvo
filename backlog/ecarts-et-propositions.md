@@ -3499,7 +3499,29 @@ la clé d'accès, la reconnexion, l'autre numéro. **Non fait** : le QR code sur
 qui reste proposé — sans lui, le parcours n'a aucun secours le jour où WhatsApp refuse les
 codes.
 
-Épique : M51 (M51.4 à M51.11, M51.18).
+**M51.3 et M51.13, le même jour** — les fichiers de la machine et la surveillance, écrits avant
+de commander pour que les trente jours remboursables ne s'usent pas à construire. Ce qui a été
+choisi en l'écrivant : **la formule à deux processeurs et 8 Go** — la documentation du serveur
+demande deux processeurs, une session mesurée tient en 313 Mo ; **l'adresse
+`whatsapp.relvo.net`** ; **Caddy pour le proxy**, qui tient le certificat tout seul, prouvé par
+le port 443 — le 80 reste fermé ; **le proxy ne laisse passer que `/ping` et l'API**, et refuse
+même avec la clé les réglages du serveur (ils portent la clé des webhooks) et son arrêt ; **il
+n'écrit aucune requête**, une adresse portant un identifiant de fil ; **les secrets se tirent
+sur la machine**, sans jamais s'afficher, et la clé en clair la quitte dès qu'elle est dans les
+réglages de l'application ; **la sauvegarde est chiffrée par une clé publique** — la machine ne
+sait pas déchiffrer, la clé privée reste chez le dirigeant —, déposée dans **un bucket à part
+du stockage de l'organisation**, gardée quatorze jours ; elle ne passe pas par le paquet de
+stockage, qui est celui de l'application. Pour la surveillance : **la veille corrige** ce qu'un
+webhook perdu a laissé faux, et **le backoffice ne fait que lire** ; **l'administrateur est
+prévenu par e-mail**, une fois par jour par alerte — le push est celui du dirigeant, pas le
+sien ; **un serveur muet ne change aucun statut**. Le rendu a trouvé une faute : le proxy
+laissait passer l'arrêt du serveur, sa règle d'interdiction s'exécutant après celle de l'API
+(`PITFALLS.md` #99). **Deux choses restent au dirigeant** : commander la machine, et choisir le
+service qui appelle `/ping` de l'extérieur. ⚠️ **Constaté en écrivant** : son compte est relié
+par l'agrégateur, donc l'essai de deux semaines (M51.14) demande le passage d'un compte
+(M51.15) — à construire **avant** de commander.
+
+Épique : M51 (M51.3 à M51.11, M51.13, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

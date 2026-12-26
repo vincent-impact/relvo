@@ -69,7 +69,7 @@ pnpm test           # tests d'intégration (base relvo_test, créée au besoin)
 | `RELVO_IA_CACHE_RETENTION` | Rétention du cache de prompt : `24h` (défaut) ou `in_memory`. Le journal de l'inférence se lit avec `pnpm --filter web ia:journal` |
 | `UNIPILE_DSN` · `UNIPILE_API_KEY` | Instance et clé Unipile (ingestion e-mail + WhatsApp) |
 | `UNIPILE_WEBHOOK_SECRET` | Secret du header `Unipile-Auth`, vérifié sur `/api/webhooks/unipile`. `openssl rand -base64 32` |
-| `WAHA_URL` · `WAHA_API_KEY` | Le serveur WhatsApp de l'organisation (M51) : son adresse, et sa clé d'API **en clair** — le serveur n'en garde que le hachage. Sans elles, rien ne l'appelle : WhatsApp reste chez l'agrégateur. En local : `infra/whatsapp/compose.local.yml` |
+| `WAHA_URL` · `WAHA_API_KEY` | Le serveur WhatsApp de l'organisation (M51) : son adresse, et sa clé d'API **en clair** — le serveur n'en garde que le hachage. Sans elles, rien ne l'appelle : WhatsApp reste chez l'agrégateur. En local : `infra/whatsapp/compose.local.yml` ; en production, c'est l'installation de la machine qui les tire au hasard ([`infra/whatsapp/README.md`](infra/whatsapp/README.md)) |
 | `WAHA_WEBHOOK_HMAC_KEY` | La clé qui signe les webhooks du serveur (`X-Webhook-Hmac`, SHA-512 du corps brut), vérifiée sur `/api/webhooks/waha` avant toute lecture. La même des deux côtés ; sans elle, tout webhook est refusé. `openssl rand -hex 32` |
 | `WHATSAPP_FOURNISSEUR` | Par quel fournisseur une messagerie **neuve** se relie : `unipile` (défaut) ou `waha`. À ne poser qu'en développement tant que le serveur n'est pas en service |
 | `R2_ACCOUNT_ID` | Cloudflare R2 — identifiant de compte |
@@ -112,7 +112,10 @@ pnpm --filter @relvo/storage smoke
 ## Déploiement
 
 - **`apps/web` → Vercel**, *Root Directory = `apps/web`*. **Déployable unique** : e-mail et
-  WhatsApp arrivent par webhooks serverless, il n'y a aucun process permanent à héberger.
+  WhatsApp arrivent par webhooks serverless, l'application n'a aucun process permanent.
+- **Le serveur WhatsApp → une machine à part** (M51.3), au nom de l'organisation : le seul
+  processus permanent du projet. Son lancement, son proxy, sa sauvegarde et sa procédure sont
+  dans [`infra/whatsapp/`](infra/whatsapp/README.md). Pas encore en service.
 - **Deux hôtes, un déployable** (M24.10) : `relvo.net` sert le **site** — la présentation et les
   pages légales, que Google lit pour vérifier l'application — et `app.relvo.net` sert
   **l'application** et ses webhooks ; `www.relvo.net` et l'ancienne adresse `relvo-app.vercel.app`

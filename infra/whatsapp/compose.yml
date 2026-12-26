@@ -1,0 +1,81 @@
+# LE SERVEUR WHATSAPP DE PRODUCTION (M51.3) — WAHA, moteur GOWS, derrière un
+# proxy HTTPS. Une machine, ce fichier, rien d'autre. La marche à suivre est
+# dans README.md ; les secrets sont dans `.env`, À CÔTÉ de ce fichier sur la
+# machine, jamais au dépôt (`env.exemple` en donne la forme).
+#
+# ⚠️ Les deux images sont FIGÉES, par leur étiquette ET leur empreinte : une
+# montée de version est un geste (README.md, « Monter la version »), jamais
+# un `pull` qui passe. L'empreinte de WAHA est celle de l'image x86 : c'est
+# l'architecture de la machine. (`WAHA_IMAGE` ne sert qu'à l'essayer ailleurs.)
+
+services:
+  waha:
+    image: ${WAHA_IMAGE:-devlikeapro/waha:gows-2026.11.1@sha256:21fe3a3be3f500764ab7705609ad045e147845726423e896a90f7ba4ca179b76}
+    container_name: relvo-waha
+    restart: unless-stopped
+    # AUCUN port publié : seul le proxy lui parle, par le réseau interne.
+    expose:
+      - "3000"
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: GOWS
+      # Le serveur ne garde que le hachage de la clé ; l'application a la clé.
+      WAHA_API_KEY: "sha512:${WAHA_CLE_HACHEE:?Poser WAHA_CLE_HACHEE dans .env}"
+      # Ni tableau de bord, ni documentation interactive — et leurs
+      # identifiants POSÉS quand même : sans eux, le serveur en tire au hasard
+      # et les écrit à son journal.
+      WAHA_DASHBOARD_ENABLED: "false"
+      WAHA_DASHBOARD_USERNAME: "${WAHA_TABLEAU_UTILISATEUR:?Poser WAHA_TABLEAU_UTILISATEUR dans .env}"
+      WAHA_DASHBOARD_PASSWORD: "${WAHA_TABLEAU_MOT_DE_PASSE:?Poser WAHA_TABLEAU_MOT_DE_PASSE dans .env}"
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WHATSAPP_SWAGGER_USERNAME: "${WAHA_TABLEAU_UTILISATEUR}"
+      WHATSAPP_SWAGGER_PASSWORD: "${WAHA_TABLEAU_MOT_DE_PASSE}"
+      WAHA_PRINT_QR: "False"
+      # Décider avant de télécharger : rien ne se télécharge de lui-même. Un
+      # fichier demandé vit trois minutes sur le disque du conteneur.
+      WAHA_EVENTS_DOWNLOAD_MEDIA: "false"
+      WAHA_API_DOWNLOAD_MEDIA: "false"
+      WHATSAPP_FILES_LIFETIME: "180"
+      # L'adresse que le serveur écrit dans celle d'un fichier.
+      WAHA_BASE_URL: "https://${WAHA_DOMAINE:?Poser WAHA_DOMAINE dans .env}"
+      # Les webhooks, pour TOUTES les sessions, signés : seulement les deux
+      # événements que Relvo écoute. `message` doublerait chaque message reçu.
+      WHATSAPP_HOOK_URL: "${RELVO_WEBHOOK_URL:-https://app.relvo.net/api/webhooks/waha}"
+      WHATSAPP_HOOK_EVENTS: "message.any,session.status"
+      WHATSAPP_HOOK_HMAC_KEY: "${WAHA_WEBHOOK_HMAC_KEY:?Poser WAHA_WEBHOOK_HMAC_KEY dans .env}"
+      WAHA_LOG_FORMAT: JSON
+      WAHA_LOG_LEVEL: info
+      TZ: Europe/Paris
+    volumes:
+      # Les sessions : les clés de chaque WhatsApp relié ET ses messages. Un
+      # dossier de la machine, pour que la sauvegarde le lise.
+      - ${WAHA_SESSIONS:-/srv/whatsapp/sessions}:/app/.sessions
+    # Le journal porte des identifiants de fils : gardé peu, jamais envoyé.
+    logging: &journal
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  proxy:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    container_name: relvo-waha-proxy
+    restart: unless-stopped
+    depends_on:
+      - waha
+    ports:
+      # Le SEUL port ouvert de la machine, avec celui de SSH.
+      - "${PROXY_PORT:-443}:443"
+    environment:
+      WAHA_DOMAINE: "${WAHA_DOMAINE}"
+      CONTACT_CERTIFICAT: "${CONTACT_CERTIFICAT:?Poser CONTACT_CERTIFICAT dans .env}"
+    volumes:
+      - ${PROXY_CONFIG:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      # Le certificat et sa clé : à garder, sinon il se redemande à chaque
+      # redémarrage et l'autorité finit par refuser.
+      - proxy_donnees:/data
+      - proxy_reglages:/config
+    logging: *journal
+
+volumes:
+  proxy_donnees:
+  proxy_reglages:

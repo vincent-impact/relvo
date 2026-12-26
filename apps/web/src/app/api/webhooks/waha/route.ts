@@ -21,13 +21,21 @@ import {
 } from "@/server/waha/map";
 import { messagerieWaha } from "@/server/waha/messagerie";
 import { WAHA_HMAC_HEADER, signatureValide } from "@/server/waha/signature";
-import { blocageDepuisWaha, statutDepuisWaha } from "@/server/waha/statut";
+import {
+  blocageDepuisWaha,
+  statutDepuisWaha,
+  versionRefusee,
+} from "@/server/waha/statut";
 import {
   type WahaMessagePayload,
   type WahaSessionStatusPayload,
   type WahaWebhook,
   estUnWebhookWaha,
 } from "@/server/waha/types";
+import {
+  alerteDeVersion,
+  prevenirLesAdministrateurs,
+} from "@/server/waha/veille";
 
 // Le webhook du SERVEUR WHATSAPP de l'organisation (M51.6).
 //
@@ -185,6 +193,15 @@ async function etatDeLaSession(canal: Canal, evt: WahaWebhook) {
     await noterBlocageDeMessagerie(db, canal.channelId, blocage);
     expireTenantData();
     return ok({ ok: true, status: "error", bloque: true });
+  }
+  // WhatsApp refuse la VERSION du serveur (M51.13) : la messagerie est bien à
+  // reconnecter, mais c'est l'administrateur qui peut y faire quelque chose.
+  // Prévenu une fois par jour, quel que soit le nombre de sessions qui tombent.
+  if (
+    statut === "error" &&
+    versionRefusee((evt.payload as WahaSessionStatusPayload | null)?.data)
+  ) {
+    after(() => prevenirLesAdministrateurs(alerteDeVersion(new Date())));
   }
   // Tout autre état durable dit autre chose : un blocage noté ne tient plus.
   await leverBlocageDeMessagerie(db, canal.channelId);

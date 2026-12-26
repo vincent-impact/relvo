@@ -1212,3 +1212,21 @@ borne elle-même sa fenêtre. Et ce que le fournisseur garde malgré nous se com
 donnée détenue : le disque de ce serveur porte des années de messages en clair, pas seulement
 de quoi se connecter.
 
+### #99 — Dans un Caddyfile, l'ordre d'écriture n'est pas l'ordre d'exécution : une interdiction écrite en premier passait après
+
+**Symptôme** : le proxy du serveur WhatsApp (M51.3) devait refuser deux chemins de l'API — les
+réglages du serveur, qui portent la clé des webhooks, et son arrêt — et laisser passer le
+reste. La règle d'interdiction était écrite **au-dessus** de celle qui laisse passer l'API. À
+l'essai, avec la clé : les réglages répondaient `200`, et l'arrêt `201` — le serveur s'est
+arrêté.
+
+**Cause** : hors d'un bloc `route`, Caddy **range lui-même** ses directives, dans un ordre à
+lui : `handle` passe avant `respond`, où qu'ils soient écrits. La validation du fichier ne dit
+rien — il est valide.
+
+**Règle** : dès qu'une règle doit passer avant une autre, **les écrire dans un bloc `route`**,
+qui garde l'ordre tel qu'il est écrit. Et **une interdiction se vérifie par un appel**, jamais
+à la lecture du fichier : après toute retouche du `Caddyfile`, repasser les appels de
+`infra/whatsapp/README.md` (étape 9, et celui des réglages, qui doit répondre `404` même avec la
+clé).
+

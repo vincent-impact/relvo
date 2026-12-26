@@ -5,6 +5,7 @@ import { getAdminOverview, listAccountsForAdmin } from "@relvo/db";
 import { AccountRow } from "@/components/admin/account-row";
 import { eur } from "@/components/admin/format";
 import { Overview } from "@/components/admin/overview";
+import { ServeurWhatsAppEnDirect } from "@/components/admin/serveur-whatsapp";
 import {
   CarteStockageEnDirect,
   StockageEnLecture,
@@ -68,6 +69,10 @@ export default async function AdminPage() {
             <CarteStockageEnDirect now={now} />
           </Suspense>
         </section>
+        {/* Le serveur WhatsApp (M51.13) : absent tant qu'aucun n'est réglé. */}
+        <Suspense fallback={null}>
+          <ServeurWhatsAppEnDirect />
+        </Suspense>
         {enAttente.length ? (
           <section>
             <ZoneHeading

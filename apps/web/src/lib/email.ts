@@ -24,6 +24,8 @@ async function send(
   subject: string,
   html: string,
   devLink?: string,
+  /** Une même clé, dans la journée, n'envoie qu'une fois. */
+  idempotencyKey?: string,
 ) {
   if (!resend) {
     console.warn(
@@ -32,7 +34,10 @@ async function send(
     if (devLink) console.warn(`[email] Lien (dev) : ${devLink}`);
     return;
   }
-  await resend.emails.send({ from: FROM, to, subject, html });
+  await resend.emails.send(
+    { from: FROM, to, subject, html },
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 }
 
 // Gabarit minimal V1, aligné sur la palette navy/blue.
@@ -93,5 +98,24 @@ export async function sendAccountActivatedEmail(email: string) {
       { label: "Se connecter", url },
     ),
     url,
+  );
+}
+
+/**
+ * Une alerte à un administrateur (M51.13) : quelque chose que lui seul peut
+ * réparer. `cle` nomme l'alerte ET son jour : la même, redite dans la
+ * journée par un cron ou par dix webhooks, n'arrive qu'une fois.
+ */
+export async function sendAdminAlertEmail(
+  email: string,
+  alerte: { titre: string; corps: string; cle: string },
+) {
+  const url = `${baseUrl()}/admin`;
+  await send(
+    email,
+    `${alerte.titre} — Relvo`,
+    layout(alerte.titre, alerte.corps, { label: "Ouvrir le backoffice", url }),
+    undefined,
+    `${alerte.cle}/${email}`,
   );
 }

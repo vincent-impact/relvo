@@ -1,0 +1,41 @@
+# LE PROXY HTTPS DU SERVEUR WHATSAPP (M51.3). Il fait trois choses : le
+# certificat, tout seul ; ne laisser passer que ce que l'application appelle ;
+# et n'écrire aucune requête à son journal — une adresse porte un identifiant
+# de fil, et l'en-tête porte la clé.
+{
+	email {$CONTACT_CERTIFICAT}
+	# Le port 80 est fermé : pas de redirection à y servir.
+	auto_https disable_redirects
+}
+
+{$WAHA_DOMAINE} {
+	# Le certificat se prouve sur le port 443 lui-même (TLS-ALPN) : l'épreuve
+	# par HTTP demanderait le port 80.
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+		-X-Powered-By
+	}
+
+	# L'ORDRE COMPTE, et `route` le garde tel qu'il est écrit — hors de lui,
+	# le proxy range ses règles à sa façon et ferait passer l'API d'abord.
+	route {
+		# Ce que le serveur sait dire de lui-même et qu'on ne demande jamais :
+		# ses réglages (ils portent la clé des webhooks), son arrêt.
+		@interdit path /api/server/environment* /api/server/stop* /api/server/debug*
+		respond @interdit 404
+
+		# Ce que l'application appelle : `/ping` (sans clé) et l'API (avec).
+		@permis path /ping /api/*
+		reverse_proxy @permis waha:3000
+
+		# Le reste — tableau de bord, documentation, mesures — n'existe pas d'ici.
+		respond 404
+	}
+}

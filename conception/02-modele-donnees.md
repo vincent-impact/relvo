@@ -311,7 +311,10 @@ opaque de l'agrégateur, l'adresse de la boîte pour Gmail, et pour le serveur W
 connexion d'une messagerie ne gardent qu'une chose : le **blocage** de son numéro par WhatsApp,
 avec son échéance quand elle est connue. Une messagerie bloquée ne lit plus rien, mais **n'est
 pas à reconnecter** — la relier à nouveau ne lève pas le blocage — ; il se lève dès qu'elle
-redevient reliée, ou qu'un message arrive. Pour une boîte
+redevient reliée, ou qu'un message arrive. Le statut d'une messagerie que ce serveur sert suit
+ce qu'il dit de sa session : il prévient, et une veille corrige ce qu'un avis perdu a laissé
+faux ; **un serveur qui se tait ne change aucun statut** — le service est interrompu, la
+messagerie n'est pas à reconnecter. Pour une boîte
 Gmail, les données de connexion portent les **jetons OAuth chiffrés** (AES-256-GCM, la clé hors
 de la base), l'échéance du jeton d'accès et les périmètres accordés — jamais un jeton en clair,
 jamais dans le journal —, puis ce que la réception par notification retient : le **dernier numéro

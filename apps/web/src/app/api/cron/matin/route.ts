@@ -22,6 +22,7 @@ import {
   rattraperLesMessageries,
   relancerLesMessageriesDebloquees,
 } from "@/server/waha/filet";
+import { veilleDesCrons } from "@/server/waha/veille";
 import { passerLeNettoyage } from "@/server/nettoyage";
 import { notificationDuMatin } from "@/server/push/brief";
 import { envoyerNotification } from "@/server/push/envoyer";
@@ -181,6 +182,13 @@ export async function GET(request: Request) {
   // le serveur WhatsApp se relit. Sans messagerie chez lui, une requête.
   // Un numéro que WhatsApp avait bloqué, et dont l'échéance est passée, se
   // relance (M51.10) — avant le filet, qui relira ce qu'il a manqué.
+  // La veille du serveur (M51.13) passe d'abord : un statut qu'un webhook
+  // perdu a laissé faux est corrigé avant la relance et le filet, et un
+  // serveur qui se tait est dit à l'administrateur.
+  const serveur = await veilleDesCrons();
+  if (serveur.regle) {
+    console.info("[cron] matin — serveur WhatsApp", serveur);
+  }
   const debloquees = await relancerLesMessageriesDebloquees();
   if (debloquees.bloquees > 0) {
     console.info("[cron] messageries bloquées par WhatsApp", debloquees);
@@ -208,6 +216,7 @@ export async function GET(request: Request) {
     releves,
     groupes,
     pieces,
+    serveur,
     aPasser,
   });
 }

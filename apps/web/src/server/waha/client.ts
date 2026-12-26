@@ -160,6 +160,31 @@ export async function lireSession(nom: string): Promise<SessionWaha | null> {
 }
 
 /**
+ * TOUTES les sessions du serveur, arrêtées comprises — pour la veille
+ * (M51.13) : une lecture pour toutes les messageries.
+ */
+export async function listerSessions(): Promise<SessionWaha[]> {
+  const r = await appelWaha<SessionWaha[]>("GET", ["api", "sessions"], {
+    requete: { all: true },
+  });
+  return Array.isArray(r) ? r : [];
+}
+
+/** La version que le serveur dit de lui-même ; `null` s'il ne la dit pas. */
+export async function versionDuServeur(): Promise<string | null> {
+  try {
+    const r = await appelWaha<{ version?: string | null }>("GET", [
+      "api",
+      "server",
+      "version",
+    ]);
+    return r?.version?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Crée la session d'un canal, À L'ARRÊT — elle ne se démarre que pour relier.
  * Elle écarte ce qui n'est pas une conversation : statuts, diffusions,
  * chaînes. Aucun nom d'appareil : le code d'appairage échoue sans doute avec
