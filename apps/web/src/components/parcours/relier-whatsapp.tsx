@@ -8,6 +8,7 @@ import {
   CeQueRelvoFaitDeWhatsApp,
   EcranDeCaptureWhatsApp,
   LesEtapesDeWhatsApp,
+  WhatsAppEstRelie,
 } from "@/components/parcours/whatsapp-ecrans";
 import { PollRefresh } from "@/components/shared/poll-refresh";
 import { useParcours } from "@/hooks/use-parcours";
@@ -202,6 +203,8 @@ export function RelierWhatsApp({
           // Relié : on ne retourne pas chez l'agrégateur, la croix termine.
           onRetour={undefined}
           onQuitter={p.croixQuiTermine}
+          // La fête du dernier écran, la même que par un code (M51.11).
+          dessin={<WhatsAppEstRelie />}
           titre={MOTS.relie.titre}
           suite={suivant ? <ParcoursSuivant parcours={suivant} /> : undefined}
           action={
@@ -228,7 +231,9 @@ export function RelierWhatsApp({
               : undefined
           }
         >
-          <CeQueRelvoFaitDeWhatsApp />
+          <div className="pt-3">
+            <CeQueRelvoFaitDeWhatsApp />
+          </div>
           {/* La confirmation de l'agrégateur arrive après la page : on l'attend. */}
           {relie ? null : <PollRefresh intervalMs={5_000} />}
         </EcranDeParcours>

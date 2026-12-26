@@ -1,4 +1,4 @@
-import { WHATSAPP, adresseDuParcours } from "@/lib/parcours";
+import { type Parcours, WHATSAPP, adresseDuParcours } from "@/lib/parcours";
 
 // « RELIER WHATSAPP » (M46.7) — ce que le parcours décide sans écran, tenu par
 // `test/parcours-whatsapp.test.ts`.
@@ -178,20 +178,24 @@ export function repriseDeWhatsApp(e: {
 // PAR UN CODE, DANS RELVO (M51.11) — quand WhatsApp est servi par le serveur de
 // l'organisation. Il n'y a plus de page d'en face : le numéro se saisit ici, le
 // code s'affiche ici, et l'écran passe de lui-même à « WhatsApp est relié ».
-// Les deux captures de WhatsApp restent ; celles de la page de l'agrégateur
-// n'ont plus lieu d'être. Tant que l'agrégateur relie encore des messageries
-// neuves, les deux parcours vivent côte à côte.
+// AU PLUS COURT, à la demande du dirigeant après l'avoir joué sur son compte :
+// TROIS écrans. On demande le code d'abord ; où le saisir se dit SOUS le code,
+// avec une petite capture ; puis la fête. Plus d'écran qui annonce, plus de
+// capture à part. Tant que l'agrégateur relie encore des messageries neuves,
+// les deux parcours vivent côte à côte.
 
-export const ECRANS_PAR_CODE = [
-  "presentation",
-  "tutoriel",
-  "appareils",
-  "code",
-  "numero",
-  "saisie",
-  "relie",
-] as const;
+export const ECRANS_PAR_CODE = ["numero", "saisie", "relie"] as const;
 export type EcranParCode = (typeof ECRANS_PAR_CODE)[number];
+
+/**
+ * Le parcours, à la taille de cette façon de relier : trois écrans, deux
+ * gestes — demander le code, le saisir. Le dernier dit que c'est fait.
+ */
+export const PAR_CODE: Parcours = {
+  ...WHATSAPP,
+  ecrans: ECRANS_PAR_CODE.length,
+  taille: "2 étapes",
+};
 
 export function rangParCode(ecran: EcranParCode): number {
   return ECRANS_PAR_CODE.indexOf(ecran);
@@ -259,23 +263,23 @@ export function codesApres(
 export type EtatDeLaLiaison = "attente" | "reliee" | "cle-d-acces" | "echec";
 
 /** Les deux captures de WhatsApp qui restent, dans l'ordre où on les fait. */
-export const CAPTURES_PAR_CODE = {
-  appareils: CAPTURES_DE_WHATSAPP.appareils,
-  code: {
-    ...CAPTURES_DE_WHATSAPP.code,
-    texte:
-      "WhatsApp ouvre l’appareil photo. Touchez « Connecter plutôt avec un numéro de téléphone » : c’est là que vous collerez le code que je vais vous donner.",
-  },
+/**
+ * La seule capture de cette façon de relier : l'écran de WhatsApp où l'on se
+ * trompe — le lien qui évite le QR code, puis les cases du code. Montrée en
+ * petit, SOUS le code, à côté des gestes.
+ */
+export const CAPTURE_DU_CODE = {
+  image: CAPTURES_DE_WHATSAPP.code.image,
+  dit: CAPTURES_DE_WHATSAPP.code.dit,
 } as const;
 
 export const MOTS_PAR_CODE = {
-  tutoriel: {
-    titre: MOTS_DE_WHATSAPP.tutoriel.titre,
-    texte: "Je vais vous montrer les écrans de WhatsApp que vous allez voir.",
-  },
   numero: {
-    titre: "Donnez-moi votre numéro.",
-    texte: "Je vous donne un code à saisir dans WhatsApp.",
+    titre: MOTS_DE_WHATSAPP.presentation.titre,
+    texte:
+      "Donnez-moi votre numéro : je vous donne un code à saisir dans WhatsApp.",
+    /** Ce qu'il faut savoir avant de relier : comment Relvo se relie, et le risque. */
+    avertissement: MOTS_DE_WHATSAPP.presentation.avertissement,
     champ: "Votre numéro WhatsApp",
     exemple: "06 12 34 56 78",
     /** Ce que Relvo fait du numéro et du code — dit avant de les demander. */
@@ -291,9 +295,19 @@ export const MOTS_PAR_CODE = {
     copie: "Code copié",
     attente: "J’attends WhatsApp…",
     ouvrir: "Ouvrir WhatsApp",
+    /** Sous le code : où le saisir, en trois gestes, à côté de la capture. */
+    ou: {
+      titre: "Où le saisir",
+      gestes: [
+        // Les guillemets tiennent à leur mot : une ligne ne finit pas sur « seul.
+        "Dans WhatsApp, ouvrez «\u00a0Appareils connectés\u00a0», puis «\u00a0Connecter un appareil\u00a0».",
+        "Touchez le lien sous l’appareil photo, pas le QR code.",
+        "Collez le code.",
+      ],
+    },
     /** Sous quel nom Relvo apparaît dans WhatsApp : on ne le choisit pas. */
     appareil:
-      "Dans vos appareils connectés, je m’appellerai « Firefox (Ubuntu) ».",
+      "Dans vos appareils connectés, je m’appellerai «\u00a0Firefox (Ubuntu)\u00a0».",
     expire: "Ce code n’est plus valable.",
     autre: "Recevoir un autre code",
     /** Le second code est le dernier avant de devoir attendre. */
@@ -360,15 +374,11 @@ export const MOTS_DU_PASSAGE = {
       "Je le lis encore par un intermédiaire. Reliez votre téléphone à nouveau : je le lirai moi-même, et rien ne se perd.",
     geste: "Relier à nouveau",
   },
-  presentation: {
-    titre: "Relions WhatsApp à nouveau.",
-    texte:
-      "Je le lirai moi-même, sans intermédiaire. Vos conversations restent.",
-  },
   numero: {
-    titre: "Je demande un code à WhatsApp.",
+    titre: "Relions WhatsApp à nouveau.",
     /** Suivi du numéro : c'est pour lui que le code est demandé. */
-    texte: "Pour le",
+    texte:
+      "Je le lirai moi-même, sans intermédiaire : vos conversations restent. Je demande un code à WhatsApp pour le",
     promesse:
       "Le code s’affiche ici une seule fois : je ne le garde pas. Pendant un instant, WhatsApp montrera deux appareils connectés ; je retire l’ancien moi-même.",
   },

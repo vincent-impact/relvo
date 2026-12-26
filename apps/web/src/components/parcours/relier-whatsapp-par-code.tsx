@@ -13,10 +13,10 @@ import { PointsDeParcours } from "@/components/parcours/points";
 import { EcranDeParcours, ParcoursSuivant } from "@/components/parcours/ecran";
 import {
   CeQueRelvoFaitDeWhatsApp,
-  EcranDeCaptureWhatsApp,
   LeCodeASaisir,
-  LesEtapesDeWhatsApp,
   MotDeRelvo,
+  OuSaisirLeCode,
+  WhatsAppEstRelie,
 } from "@/components/parcours/whatsapp-ecrans";
 import { Champ } from "@/components/shared/champ";
 import { CheckTrait } from "@/components/shared/picto";
@@ -29,7 +29,6 @@ import {
 } from "@/lib/parcours";
 import {
   type BrouillonDeWhatsApp,
-  CAPTURES_PAR_CODE,
   ECRANS_PAR_CODE,
   type EtatDeLaLiaison,
   MOTS_DE_WHATSAPP as MOTS,
@@ -43,12 +42,11 @@ import {
   demanderLeCodeWhatsAppAction,
 } from "@/server/actions/parcours";
 
-// « RELIER WHATSAPP » PAR UN CODE, DANS RELVO (M51.11, planches `B-WhatsApp-1`
-// à `3`) — quand WhatsApp est servi par le serveur de l'organisation. Plus de
-// page d'en face : le numéro se saisit ici, le code s'affiche ici, et l'écran
-// passe de lui-même à « WhatsApp est relié ». Avant, les deux écrans de
-// WhatsApp qu'on va voir, en captures — on sait où coller le code avant que
-// son temps ne coure.
+// « RELIER WHATSAPP » PAR UN CODE, DANS RELVO (M51.11) — quand WhatsApp est
+// servi par le serveur de l'organisation. Plus de page d'en face, et TROIS
+// écrans : le numéro et « Recevoir le code » ; le code, avec DESSOUS où le
+// saisir et une petite capture ; puis la fête, quand l'écran passe de lui-même
+// à « WhatsApp est relié ».
 //
 // ⚠️ LE CODE NE S'ÉCRIT NULLE PART. Il vit sur cet écran, et dans la mémoire
 // de l'onglet le temps qu'on aille le saisir dans WhatsApp — un téléphone qui
@@ -107,7 +105,6 @@ export function RelierWhatsAppParCode({
   liaison,
   bloque,
   codesPermis,
-  dessins,
   suivant,
   passage = null,
 }: {
@@ -125,7 +122,6 @@ export function RelierWhatsAppParCode({
   bloque: boolean;
   /** Un code peut encore être demandé : deux de suite au plus. */
   codesPermis: boolean;
-  dessins: { etapes: readonly React.ReactNode[]; tutoriel: React.ReactNode };
   suivant: Parcours | null;
   /**
    * Un WhatsApp que l'agrégateur lit encore, à relier à nouveau (M51.15) :
@@ -187,7 +183,7 @@ export function RelierWhatsAppParCode({
     ? "relie"
     : code
       ? "saisie"
-      : (ECRANS_PAR_CODE[p.ecran] ?? "presentation");
+      : (ECRANS_PAR_CODE[p.ecran] ?? "numero");
   const commun = {
     parcours,
     courant: rangParCode(ecran),
@@ -295,40 +291,6 @@ export function RelierWhatsAppParCode({
   }
 
   switch (ecran) {
-    case "presentation":
-      return (
-        <EcranDeParcours
-          {...commun}
-          titre={(passage ? PASSAGE : MOTS).presentation.titre}
-          texte={(passage ? PASSAGE : MOTS).presentation.texte}
-          onSuivant={() => p.suivant()}
-        >
-          <LesEtapesDeWhatsApp vignettes={dessins.etapes} />
-        </EcranDeParcours>
-      );
-
-    case "tutoriel":
-      return (
-        <EcranDeParcours
-          {...commun}
-          dessin={dessins.tutoriel}
-          titre={CODE.tutoriel.titre}
-          texte={CODE.tutoriel.texte}
-          onSuivant={() => p.suivant()}
-        />
-      );
-
-    case "appareils":
-    case "code":
-      return (
-        <EcranDeCaptureWhatsApp
-          {...commun}
-          ecran={ecran}
-          capture={CAPTURES_PAR_CODE[ecran]}
-          onSuivant={() => p.suivant()}
-        />
-      );
-
     case "numero":
       // Deux codes n'ont pas abouti : on n'en demande pas un troisième.
       if (!codesPermis) {
@@ -352,6 +314,7 @@ export function RelierWhatsAppParCode({
           <EcranDeParcours
             {...commun}
             formulaire
+            onRetour={undefined}
             titre={PASSAGE.numero.titre}
             texte={`${PASSAGE.numero.texte} ${passage.numero}.`}
             action={{
@@ -369,6 +332,7 @@ export function RelierWhatsAppParCode({
         <EcranDeParcours
           {...commun}
           formulaire
+          onRetour={undefined}
           titre={CODE.numero.titre}
           texte={CODE.numero.texte}
           action={{
@@ -397,6 +361,7 @@ export function RelierWhatsAppParCode({
             }}
           />
           <MotDeRelvo>{CODE.numero.promesse}</MotDeRelvo>
+          <MotDeRelvo>{CODE.numero.avertissement}</MotDeRelvo>
         </EcranDeParcours>
       );
 
@@ -450,10 +415,13 @@ export function RelierWhatsAppParCode({
               }}
             />
           ) : (
-            <MotDeRelvo>
-              {CODE.saisie.appareil}
-              {code.dernier ? ` ${CODE.saisie.dernier}` : null}
-            </MotDeRelvo>
+            <>
+              <OuSaisirLeCode />
+              <MotDeRelvo>
+                {CODE.saisie.appareil}
+                {code.dernier ? ` ${CODE.saisie.dernier}` : null}
+              </MotDeRelvo>
+            </>
           )}
           {/* Le compte fait foi : l'écran se relit jusqu'à le voir relié. */}
           <PollRefresh intervalMs={3_000} />
@@ -469,6 +437,7 @@ export function RelierWhatsAppParCode({
             {...commun}
             onRetour={undefined}
             onQuitter={p.croixQuiTermine}
+            dessin={<WhatsAppEstRelie />}
             titre={PASSAGE.relie.titre}
             action={{
               mot: PASSAGE.relie.revenir,
@@ -476,12 +445,15 @@ export function RelierWhatsAppParCode({
               onClick: () => p.terminer(),
             }}
           >
-            <PointsDeParcours
-              points={PASSAGE.relie.faits.map((phrase) => ({
-                Picto: CheckTrait,
-                phrase,
-              }))}
-            />
+            {/* Sous un dessin, le titre et ce qui suit se touchent : un peu d'air. */}
+            <div className="pt-3">
+              <PointsDeParcours
+                points={PASSAGE.relie.faits.map((phrase) => ({
+                  Picto: CheckTrait,
+                  phrase,
+                }))}
+              />
+            </div>
           </EcranDeParcours>
         );
       }
@@ -491,6 +463,7 @@ export function RelierWhatsAppParCode({
           // Relié : on ne redemande pas de code, la croix termine.
           onRetour={undefined}
           onQuitter={p.croixQuiTermine}
+          dessin={<WhatsAppEstRelie />}
           titre={MOTS.relie.titre}
           suite={suivant ? <ParcoursSuivant parcours={suivant} /> : undefined}
           action={
@@ -517,7 +490,9 @@ export function RelierWhatsAppParCode({
               : undefined
           }
         >
-          <CeQueRelvoFaitDeWhatsApp />
+          <div className="pt-3">
+            <CeQueRelvoFaitDeWhatsApp />
+          </div>
         </EcranDeParcours>
       );
   }

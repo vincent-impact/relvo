@@ -1,9 +1,12 @@
 import { Capture } from "@/components/parcours/capture";
+import { DessinALaMain } from "@/components/parcours/dessins/dessin";
+import { WHATSAPP_RELIE } from "@/components/parcours/dessins/whatsapp";
 import {
   EcranDeParcours,
   type GesteDeParcours,
 } from "@/components/parcours/ecran";
 import { PointsDeParcours } from "@/components/parcours/points";
+import { Cotillons } from "@/components/shared/cotillons";
 import {
   ChatTrait,
   FolderTrait,
@@ -13,6 +16,7 @@ import {
 import type { Parcours } from "@/lib/parcours";
 import { Button } from "@/components/ui/button";
 import {
+  CAPTURE_DU_CODE,
   CAPTURES_DE_WHATSAPP,
   MOTS_DE_WHATSAPP as MOTS,
   MOTS_PAR_CODE,
@@ -108,6 +112,50 @@ export function CeQueRelvoFaitDeWhatsApp() {
         phrase,
       }))}
     />
+  );
+}
+
+/**
+ * LA FÊTE DU DERNIER ÉCRAN : le dessin de WhatsApp relié, et ses cotillons —
+ * une fois, à l'arrivée. Les cotillons débordent du dessin, jamais de l'écran.
+ */
+export function WhatsAppEstRelie() {
+  return (
+    <div className="relative w-full max-w-[236px]">
+      <DessinALaMain dessin={WHATSAPP_RELIE} />
+      <Cotillons />
+    </div>
+  );
+}
+
+/**
+ * OÙ SAISIR LE CODE (M51.11) — sous le code, une fois qu'il est là : trois
+ * gestes dans WhatsApp, et la capture de l'écran où l'on se trompe, celui du
+ * QR code. Petite : on la reconnaît, on ne la lit pas.
+ */
+export function OuSaisirLeCode() {
+  const ou = MOTS_PAR_CODE.saisie.ou;
+  return (
+    <section className="verre flex flex-col gap-3 rounded-(--rayon-bloc) px-4 py-3.5">
+      <h2 className="text-[15px] leading-5 font-extrabold text-encre">
+        {ou.titre}
+      </h2>
+      <div className="flex items-start gap-3.5">
+        <ol className="flex min-w-0 flex-1 flex-col gap-2.5">
+          {ou.gestes.map((geste, i) => (
+            <li key={geste} className="flex items-start gap-2.5">
+              <span className="chiffre mt-px flex size-5 flex-none items-center justify-center rounded-full bg-relvo text-[11.5px] font-extrabold text-white">
+                {i + 1}
+              </span>
+              <span className="min-w-0 text-[13.5px] leading-[19px] text-encre">
+                {geste}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <Capture capture={CAPTURE_DU_CODE} petite />
+      </div>
+    </section>
   );
 }
 

@@ -69,6 +69,7 @@ import {
   codesPermis,
   lireLeBrouillonDeWhatsApp,
   numeroLisible,
+  PAR_CODE,
   repriseDeWhatsApp,
   repriseParCode,
   WHATSAPP_A_PASSER,
@@ -387,7 +388,7 @@ const whatsapp: EcransDeParcours = async ({
     return (
       <RelierWhatsAppParCode
         key={`passage:${auPassage.id}:${auPassage.etat}`}
-        parcours={parcours}
+        parcours={PAR_CODE}
         depart={repriseParCode({
           etape: enRoute ? depart : 0,
           relie: passe,
@@ -399,7 +400,6 @@ const whatsapp: EcransDeParcours = async ({
         liaison={liaison}
         bloque={false}
         codesPermis={codesPermis(garde.codes, new Date()).permis}
-        dessins={dessins}
         suivant={null}
         passage={{
           canal: auPassage.id,
@@ -426,7 +426,7 @@ const whatsapp: EcransDeParcours = async ({
         : null;
     return (
       <RelierWhatsAppParCode
-        parcours={parcours}
+        parcours={PAR_CODE}
         depart={repriseParCode({ etape: depart, relie: lit })}
         brouillon={garde}
         retour={dit(query.retour) ? retour : retourSur(garde.retour)}
@@ -437,7 +437,6 @@ const whatsapp: EcransDeParcours = async ({
         liaison={liaison}
         bloque={bloque}
         codesPermis={codesPermis(garde.codes, new Date()).permis}
-        dessins={dessins}
         suivant={parcoursSuivant(parcours.cle, etats)}
       />
     );

@@ -11,6 +11,7 @@ import { DessinALaMain } from "@/components/parcours/dessins/dessin";
 import {
   WHATSAPP_CONNECTER,
   WHATSAPP_RANGER,
+  WHATSAPP_RELIE,
   WHATSAPP_SAISIR,
 } from "@/components/parcours/dessins/whatsapp";
 import {
@@ -28,9 +29,10 @@ import {
   rangDeLEcranWhatsApp,
   repriseDeWhatsApp,
   ATTENTE_APRES_DEUX_CODES_MS,
-  CAPTURES_PAR_CODE,
+  CAPTURE_DU_CODE,
   ECRANS_PAR_CODE,
   MOTS_PAR_CODE,
+  PAR_CODE,
   VIE_D_UN_CODE_MS,
   codesApres,
   codesPermis,
@@ -346,23 +348,65 @@ describe("par un code, dans Relvo (M51.11)", () => {
   const now = new Date("2026-12-26T12:50:00Z");
   const ilYA = (ms: number) => new Date(now.getTime() - ms).toISOString();
 
-  it("sept écrans : les deux captures de WhatsApp restent, celles de la page de l'agrégateur s'en vont", () => {
-    expect(ECRANS_PAR_CODE).toEqual([
-      "presentation",
-      "tutoriel",
-      "appareils",
-      "code",
-      "numero",
-      "saisie",
-      "relie",
-    ]);
-    expect(ECRANS_PAR_CODE).toHaveLength(WHATSAPP.ecrans);
-    expect(Object.keys(CAPTURES_PAR_CODE)).toEqual(["appareils", "code"]);
-    for (const c of Object.values(CAPTURES_PAR_CODE)) {
-      expect(c.image).toMatch(/^\/parcours\/whatsapp-[23]\.png$/);
-      // Plus aucune page d'en face : rien n'y renvoie.
-      expect(`${c.titre} ${c.texte}`).not.toMatch(/page|anglais/i);
-    }
+  it("trois écrans, au plus court : demander le code, le saisir, la fête", () => {
+    expect(ECRANS_PAR_CODE).toEqual(["numero", "saisie", "relie"]);
+    // Le parcours est à sa taille : la barre compte trois écrans, pas sept.
+    expect(PAR_CODE).toMatchObject({
+      cle: WHATSAPP.cle,
+      nom: WHATSAPP.nom,
+      ecrans: 3,
+    });
+    expect(lire("src/app/(shell)/parcours/[cle]/ecrans.tsx")).not.toMatch(
+      /<RelierWhatsAppParCode[\s\S]{0,80}parcours=\{parcours\}/,
+    );
+    // Le premier écran demande le code — rien ne l'annonce avant.
+    const ecran = lire("src/components/parcours/relier-whatsapp-par-code.tsx");
+    expect(ecran).not.toMatch(/case "(presentation|tutoriel|appareils|code)"/);
+    expect(ecran).toMatch(/ECRANS_PAR_CODE\[p\.ecran\] \?\? "numero"/);
+    // Ce qu'il faut savoir du risque se dit toujours avant de relier.
+    expect(MOTS_PAR_CODE.numero.avertissement).toMatch(/bloquer un numéro/);
+    expect(ecran).toMatch(/CODE\.numero\.avertissement/);
+  });
+
+  it("où saisir le code se dit SOUS le code, en trois gestes, à côté d'une petite capture de WhatsApp", () => {
+    expect(MOTS_PAR_CODE.saisie.ou.gestes).toHaveLength(3);
+    expect(MOTS_PAR_CODE.saisie.ou.gestes.join(" ")).toMatch(
+      /Appareils connectés[\s\S]+pas le QR code[\s\S]+Collez le code/,
+    );
+    // Une vraie capture de WhatsApp — plus aucune page d'en face.
+    expect(CAPTURE_DU_CODE.image).toBe("/parcours/whatsapp-3.png");
+    expect(existsSync(join(ROOT, "public", CAPTURE_DU_CODE.image))).toBe(true);
+    expect(CAPTURE_DU_CODE.dit).not.toMatch(/page du code|anglais/i);
+    const ecran = lire("src/components/parcours/relier-whatsapp-par-code.tsx");
+    // Dessous, et seulement tant que le code vaut.
+    expect(ecran).toMatch(
+      /<LeCodeASaisir[\s\S]+?<\/LeCodeASaisir>[\s\S]+?<OuSaisirLeCode \/>/,
+    );
+    const blocs = lire("src/components/parcours/whatsapp-ecrans.tsx");
+    expect(blocs).toMatch(/export function OuSaisirLeCode/);
+    // Par le seul composant qui affiche une capture, en petit.
+    expect(blocs).toMatch(/<Capture capture=\{CAPTURE_DU_CODE\} petite \/>/);
+  });
+
+  it("le dernier écran fête : un dessin à main levée, et des cotillons qui ne se jouent pas pour qui a demandé moins de mouvement", () => {
+    const ecran = lire("src/components/parcours/relier-whatsapp-par-code.tsx");
+    // Les deux fins — un WhatsApp neuf, un WhatsApp relié à nouveau.
+    expect(ecran.match(/dessin=\{<WhatsAppEstRelie \/>\}/g)).toHaveLength(2);
+    const blocs = lire("src/components/parcours/whatsapp-ecrans.tsx");
+    expect(blocs).toMatch(
+      /<DessinALaMain dessin=\{WHATSAPP_RELIE\} \/>\s+<Cotillons \/>/,
+    );
+    expect(WHATSAPP_RELIE.dire).toMatch(/relié/);
+    // Décoratifs : rien à lire, rien à toucher, et aucun hasard au rendu.
+    const cotillons = lire("src/components/shared/cotillons.tsx");
+    expect(cotillons).toMatch(/aria-hidden/);
+    expect(cotillons).toMatch(/pointer-events-none/);
+    expect(cotillons).not.toMatch(/Math\.random/);
+    const css = lire("src/app/globals.css");
+    expect(css).toMatch(/@keyframes cotillon \{/);
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce[\s\S]+?\.cotillons > :nth-child\(n\) \{\s+animation: none;\s+opacity: 0;/,
+    );
   });
 
   it("deux codes de suite, pas un troisième : après, on attend — et on sait jusqu'à quand", () => {

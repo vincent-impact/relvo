@@ -3559,7 +3559,20 @@ clair. **Reportée** : la sauvegarde hebdomadaire de l'hébergeur reste, le minu
 la paire de clés est créée et rangée chez le dirigeant. À trancher avant d'amener les
 testeurs, après avoir essayé si une session restaurée lit encore.
 
-Épique : M51 (M51.3 à M51.11, M51.13, M51.15, M51.18).
+**Le compte du dirigeant est passé, le même soir** (M51.14 commence), et il reprend le
+parcours après l'avoir joué. La bascule s'est faite seule en production : son compte n'existe
+plus chez l'agrégateur. Il a écarté, pour l'essai, la surveillance extérieure (« pas utile pour
+le moment »). **Ce qu'il a dit du parcours** : « il faut d'abord proposer de recevoir le code,
+puis expliquer comment le récupérer juste en dessous, avec une petite capture d'écran » ;
+« supprimer un maximum de slides pour être le plus simple possible » ; et, sur la page de
+succès, « une petite illustration avec une petite animation de cotillons ». **Fait** : trois
+écrans au lieu de sept — j'avais mis les captures avant le code pour que son temps ne coure pas
+pendant qu'on les lit ; il préfère le code d'abord, et l'explication tient en trois gestes
+sous lui. La fête est le seul mouvement du produit qui ne sert qu'à faire plaisir : elle ne se
+joue qu'une fois, et pas pour qui a demandé moins de mouvement. Le parcours qui passe par la
+page de l'agrégateur garde ses sept écrans, et gagne la même fête.
+
+Épique : M51 (M51.3 à M51.11, M51.13 à M51.15, M51.18).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

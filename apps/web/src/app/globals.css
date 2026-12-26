@@ -829,6 +829,38 @@
     transform: translateY(-4px);
   }
 }
+/* LES COTILLONS d'un parcours abouti (`shared/cotillons.tsx`) : chacun part du
+   milieu du dessin, s'écarte, puis retombe en s'effaçant. Une fois, à
+   l'arrivée de l'écran — la seule fête que l'application se permet. Sa
+   trajectoire est posée sur lui (`--cx`, `--cy`, `--cr`), son départ aussi
+   (`--cd`) : rien ne se calcule sur le parent. */
+@keyframes cotillon {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  10% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy)))
+      rotate(var(--cr));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--cx) * 1.12),
+        calc(-50% + var(--cy) + 56px)
+      )
+      rotate(calc(var(--cr) * 2));
+  }
+}
+.cotillons > * {
+  opacity: 0;
+  animation: cotillon calc(var(--dur-accompagnement) * 3) var(--courbe-sortie)
+    var(--cd, 0ms) both;
+}
 @keyframes fondu {
   from {
     opacity: 0;
@@ -1057,6 +1089,11 @@
   .souleve,
   .rappel-du-geste {
     animation: none;
+  }
+  /* La fête reste : le dessin. Ce qui vole ne vole plus. */
+  .cotillons > :nth-child(n) {
+    animation: none;
+    opacity: 0;
   }
   .respire > * {
     animation: none;

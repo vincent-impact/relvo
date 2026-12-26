@@ -267,6 +267,10 @@ propriétés qui ne redessinent pas la page :
   impact violet y pulse au tempo des étoiles et des ondes en partent, qui s'étalent jusqu'en haut
   de l'écran et s'éteignent en s'éloignant, comme dans l'eau. Ce sont les seules boucles du
   produit.
+- **Une réussite se fête, une fois** (`.cotillons`) : au dernier écran d'un parcours abouti, des
+  cotillons partent du dessin, s'écartent et retombent en s'effaçant. C'est le seul mouvement
+  qui ne sert qu'à faire plaisir, et il ne revient pas : une fête, pas une boucle. Aux couleurs
+  des dessins ; rien à lire ni à toucher. Avec moins de mouvement, il ne reste que le dessin.
 
 Le mouvement **réduit** du téléphone est respecté : moins et plus doux, pas zéro — ce qui aide
 à comprendre (un fondu) reste, ce qui se déplace ne se déplace plus.

@@ -1,5 +1,6 @@
 // Les dessins de « Relier WhatsApp » (M46.7) : les trois étapes de son premier
-// écran, une vignette chacune. À la manière des planches (`main-levee.mjs`).
+// écran, une vignette chacune, et la fête de son dernier (M51.11). À la manière
+// des planches (`main-levee.mjs`).
 // Le dessin qui annonce les captures est celui de la boîte e-mail
 // (`BOITE_TUTORIEL`) : le même geste, quatre étapes aussi.
 //
@@ -93,8 +94,29 @@ function ranger() {
   };
 }
 
+/** 4 — c'est relié : une bulle, sa coche dans un disque violet, des étoiles. */
+function relie() {
+  const m = main(4714);
+  return {
+    nom: "WHATSAPP_RELIE",
+    quoi: "WhatsApp est relié : la fête du dernier écran.",
+    dire: "Une bulle de messagerie cochée, entourée d'étoiles : c'est relié.",
+    cadre: "0 0 160 116",
+    trace: [
+      bulle(m, 30, 20, 100, 62, MENTHE),
+      // Le disque porte son aplat SOUS le trait : la coche se lit en blanc.
+      m.rond(60, 31, 40, 40, 20, { fond: "var(--relvo)", decale: 0 }),
+      m.coche(70.5, 51.5, 2.3, { trait: 4.4 }),
+      m.etoile(142, 26, 9),
+      m.etoile(18, 70, 5.5),
+      m.etoile(134, 88, 4.5),
+      m.etoile(24, 22, 3.5),
+    ],
+  };
+}
+
 const entete = `// Les dessins de « Relier WhatsApp » (M46.7) : les trois étapes de son premier
-// écran. DESSINÉS À LA MANIÈRE DES PLANCHES par \`scripts/dessins/whatsapp.mjs\`,
+// écran, et la fête de son dernier. DESSINÉS À LA MANIÈRE DES PLANCHES par \`scripts/dessins/whatsapp.mjs\`,
 // d'une graine fixe. Ne pas retoucher à la main : changer leur description, et
 // régénérer.`;
 
@@ -105,5 +127,8 @@ writeFileSync(
       import.meta.url,
     ),
   ),
-  fichierDeDessins({ entete, dessins: [connecter(), saisir(), ranger()] }),
+  fichierDeDessins({
+    entete,
+    dessins: [connecter(), saisir(), ranger(), relie()],
+  }),
 );
