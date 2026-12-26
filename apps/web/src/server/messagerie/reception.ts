@@ -192,3 +192,36 @@ export async function recevoirMessagerie(
     references: pieces?.references ?? 0,
   };
 }
+
+/** Ce qu'un webhook répond d'un message qui n'est pas entré. */
+const REFUS = {
+  "deja-la": "own_message",
+  ignoree: "conversation_ignored",
+  "trop-ancien": "too_old",
+} as const;
+
+/**
+ * Le corps de la réponse d'un webhook de messagerie, d'après ce que la
+ * réception a fait du message — le même pour tout fournisseur.
+ */
+export function reponseDuWebhook(
+  bilan: BilanDeMessagerie,
+): Record<string, unknown> {
+  if (bilan.issue === "laisse") {
+    return {
+      ok: true,
+      ignored: REFUS[bilan.motif],
+      ...(bilan.created === false ? { created: false } : {}),
+    };
+  }
+  if (bilan.issue === "envoye") {
+    return { ok: true, messageId: bilan.messageId, created: true, own: true };
+  }
+  return {
+    ok: true,
+    messageId: bilan.messageId,
+    created: bilan.created,
+    attachments: bilan.stockees,
+    references: bilan.references || undefined,
+  };
+}

@@ -3403,7 +3403,18 @@ savoir ce que le canal porte ; **une messagerie neuve reste chez l'agrégateur**
 `WHATSAPP_FOURNISSEUR`, qui sert au développement ; et **un fichier Compose local** est au dépôt
 dès maintenant, celui de la production venant avec la machine (M51.3).
 
-Épique : M51 (M51.4, M51.5).
+**M51.6, le même jour** — la réception par le serveur. Ce qui a été choisi en l'écrivant :
+**un message se nomme par son identifiant WhatsApp**, pas par l'identifiant composé du serveur
+— c'est celui qu'une réponse cite, et celui que l'agrégateur rend aussi ; **le fil d'une
+personne se nomme par son numéro**, et un identifiant masqué que le message ne traduit pas se
+demande au serveur avant de ranger — sans réponse, le message entre quand même, sous cet
+identifiant ; **un message modifié est laissé**, son premier état étant déjà entré ; **la
+signature ne se relâche jamais**, pas même en développement : sans clé réglée, tout webhook est
+refusé ; et **le canal se trouve par le nom de la session**, la session ne devenant son compte
+qu'à la liaison. Non vu, faute de numéro relié : un vrai message traverser jusqu'à sa
+conversation.
+
+Épique : M51 (M51.4, M51.5, M51.6).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

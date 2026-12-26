@@ -7,6 +7,7 @@ import type {
 import {
   VIGNETTE_MAX_CARACTERES,
   familleDeMedia,
+  nomDePiece,
   type FamilleDeMedia,
   type PieceDeMessagerie,
 } from "@/lib/medias";
@@ -444,29 +445,6 @@ const PAR_TYPE: Record<string, { famille: FamilleDeMedia; mime: string }> = {
   audio: { famille: "audio", mime: "audio/ogg" },
   voice: { famille: "audio", mime: "audio/ogg" },
 };
-
-function nomDePiece(p: {
-  famille: FamilleDeMedia;
-  autocollant: boolean;
-  gif: boolean;
-  vocal: boolean;
-  fichier?: string | null;
-}): string {
-  if (p.autocollant) return "autocollant";
-  if (p.gif) return "GIF";
-  const fichier = p.fichier?.trim();
-  if (fichier) return fichier.slice(0, 500);
-  switch (p.famille) {
-    case "image":
-      return "photo";
-    case "video":
-      return "vidéo";
-    case "audio":
-      return p.vocal ? "message vocal" : "audio";
-    default:
-      return "piece-jointe";
-  }
-}
 
 /**
  * La vignette que le réseau joint à un message — un JPEG de quelques

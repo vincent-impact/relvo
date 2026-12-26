@@ -91,6 +91,33 @@ export type PieceDeMessagerie = {
   vignette: string | null;
 };
 
+/**
+ * Le nom qu'on montre d'une pièce de messagerie : celui de son fichier s'il en
+ * a un, sinon dit par ce qu'elle est. Le même pour tout fournisseur.
+ */
+export function nomDePiece(p: {
+  famille: FamilleDeMedia;
+  autocollant: boolean;
+  gif: boolean;
+  vocal: boolean;
+  fichier?: string | null;
+}): string {
+  if (p.autocollant) return "autocollant";
+  if (p.gif) return "GIF";
+  const fichier = p.fichier?.trim();
+  if (fichier) return fichier.slice(0, 500);
+  switch (p.famille) {
+    case "image":
+      return "photo";
+    case "video":
+      return "vidéo";
+    case "audio":
+      return p.vocal ? "message vocal" : "audio";
+    default:
+      return "piece-jointe";
+  }
+}
+
 export type DecisionDePiece = "stocker" | "reference" | "trace";
 
 /**

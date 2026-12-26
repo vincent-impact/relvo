@@ -3,14 +3,19 @@
 # que sur ce poste et ne garde rien au-delà de son volume.
 #
 #   1. une clé, une fois :      openssl rand -hex 32
+#      et une seconde, pour signer les webhooks : openssl rand -hex 32
 #   2. dans apps/web/.env.local : WAHA_URL=http://127.0.0.1:3111
 #                                 WAHA_API_KEY=<la clé, en clair>
+#                                 WAHA_WEBHOOK_HMAC_KEY=<la seconde clé>
 #                                 WHATSAPP_FOURNISSEUR=waha
-#   3. démarrer :
+#   3. démarrer (Relvo tourne en local sur le port 3100) :
 #        WAHA_CLE_HACHEE=$(printf '%s' "<la clé>" | shasum -a 512 | cut -d' ' -f1) \
+#        WAHA_WEBHOOK_HMAC_KEY=<la seconde clé> \
 #          docker compose -f infra/whatsapp/compose.local.yml up -d
-#   4. tout effacer, sessions et messages compris :
-#        docker compose -f infra/whatsapp/compose.local.yml down -v
+#   4. tout effacer, sessions et messages compris (les deux variables sont
+#      exigées pour lire le fichier, leur valeur n'importe plus) :
+#        WAHA_CLE_HACHEE=x WAHA_WEBHOOK_HMAC_KEY=x \
+#          docker compose -f infra/whatsapp/compose.local.yml down -v
 #
 # ⚠️ Une session reliée met de vrais messages dans le volume : le détruire
 # (`down -v`) quand l'essai est fini, et retirer l'appareil de WhatsApp.
@@ -37,6 +42,11 @@ services:
       # Décider avant de télécharger : rien ne se télécharge de lui-même.
       WAHA_EVENTS_DOWNLOAD_MEDIA: "false"
       WAHA_API_DOWNLOAD_MEDIA: "false"
+      # Les webhooks, pour TOUTES les sessions, signés : seulement les deux
+      # événements que Relvo écoute. `message` doublerait chaque message reçu.
+      WHATSAPP_HOOK_URL: "${RELVO_WEBHOOK_URL:-http://host.docker.internal:3100/api/webhooks/waha}"
+      WHATSAPP_HOOK_EVENTS: "message.any,session.status"
+      WHATSAPP_HOOK_HMAC_KEY: "${WAHA_WEBHOOK_HMAC_KEY:?Poser WAHA_WEBHOOK_HMAC_KEY — voir l'en-tête de ce fichier}"
       TZ: Europe/Paris
     volumes:
       - sessions:/app/.sessions

@@ -5,7 +5,7 @@ import { tenantDb } from "@/lib/tenant-db";
 import { type Boite, recevoirCourrier } from "@/server/courrier";
 import { lancerTranche } from "@/server/ia/pipeline/rattrapage";
 import { fenetreDeRattrapage } from "@/server/ia/pipeline/rattrapage-regles";
-import { recevoirMessagerie } from "@/server/messagerie";
+import { recevoirMessagerie, reponseDuWebhook } from "@/server/messagerie";
 import { courrierDepuisUnipile } from "@/server/unipile/courrier";
 import { fournisseurUnipile } from "@/server/unipile/fournisseur";
 import {
@@ -48,13 +48,6 @@ export const maxDuration = 150;
 const NO_STORE = {
   "Cache-Control": "private, no-store",
   "Vercel-CDN-Cache-Control": "no-store",
-} as const;
-
-/** Ce que le webhook répond d'un message qui n'est pas entré. */
-const IGNORE = {
-  "deja-la": "own_message",
-  ignoree: "conversation_ignored",
-  "trop-ancien": "too_old",
 } as const;
 
 function ok(body: Record<string, unknown> = { ok: true }) {
@@ -286,26 +279,5 @@ async function handleMessageReceived(evt: UnipileMessagingWebhook) {
     messageDepuisUnipile({ ...evt, message_id }, canal),
     messagerieUnipile,
   );
-  if (bilan.issue === "laisse") {
-    return ok({
-      ok: true,
-      ignored: IGNORE[bilan.motif],
-      ...(bilan.created === false ? { created: false } : {}),
-    });
-  }
-  if (bilan.issue === "envoye") {
-    return ok({
-      ok: true,
-      messageId: bilan.messageId,
-      created: true,
-      own: true,
-    });
-  }
-  return ok({
-    ok: true,
-    messageId: bilan.messageId,
-    created: bilan.created,
-    attachments: bilan.stockees,
-    references: bilan.references || undefined,
-  });
+  return ok(reponseDuWebhook(bilan));
 }

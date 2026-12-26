@@ -99,6 +99,23 @@ export async function appelWaha<T = unknown>(
   return (texte ? JSON.parse(texte) : null) as T;
 }
 
+/**
+ * Le numéro derrière un identifiant masqué, si le serveur le connaît — rendu
+ * tel quel (`<chiffres>@c.us`). `null` : inconnu de lui.
+ */
+export async function numeroDuMasque(
+  session: string,
+  lid: string,
+): Promise<string | null> {
+  const r = await appelWaha<{ pn?: string | null }>("GET", [
+    "api",
+    session,
+    "lids",
+    lid,
+  ]);
+  return r?.pn ?? null;
+}
+
 // ── Les sessions ─────────────────────────────────────────────────────────────
 // Une session = un WhatsApp relié. Relvo en tient UNE par messagerie, nommée
 // d'après le canal : ce nom revient dans chaque webhook.

@@ -19,6 +19,7 @@ export {
 export { messagerieSender } from "./envoi";
 export {
   recevoirMessagerie,
+  reponseDuWebhook,
   type BilanDeMessagerie,
   type MotifDeRefus,
 } from "./reception";
