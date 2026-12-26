@@ -31,6 +31,13 @@ est au nom de l'organisation. Aucune écriture en base hors du domaine. **Le ris
 conditions d'utilisation de WhatsApp est le même** : c'est la même méthode non officielle que
 celle de l'agrégateur.
 
+**Les deux fournisseurs tournent côte à côte jusqu'au bout.** L'agrégateur n'est débranché
+pour personne tant que ce serveur n'a pas fait ses preuves : les comptes reliés y restent, et
+continuent d'être lus et d'écrire comme aujourd'hui. Le serveur s'essaie d'abord en local, puis
+en production avec le seul compte du dirigeant (M51.14). **Ensuite seulement** les testeurs sont
+invités, un par un, à relier à nouveau leur WhatsApp (M51.15) — rien ne bascule sans leur geste —,
+et l'agrégateur n'est retiré pour la messagerie qu'une fois le dernier passé (M51.17).
+
 **Ce qu'elle renverse.**
 
 - **« Aucun processus permanent à héberger »** (`CLAUDE.md`, « Architecture » ; `ecarts`, « Un
