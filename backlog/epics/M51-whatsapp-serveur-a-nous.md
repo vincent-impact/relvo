@@ -206,7 +206,7 @@ bougent pas.
 | M51.14 | **Le compte du dirigeant seul, en production**, une à deux semaines : ses messages, ses groupes, ses pièces, ses envois — et ce que WhatsApp fait d'une session venue de ce serveur, sans proxy (choix n° 6). À regarder aussi : son téléphone sonne-t-il toujours | Deux semaines sans déconnexion subie, ou ce qui s'est passé est écrit | ⬜ |
 | M51.15 | **Le passage des comptes**, sur le modèle du passage des boîtes à Google : Relvo le **propose**, le dirigeant relie à nouveau son téléphone par le parcours, la messagerie garde son canal et ses conversations, et note d'où elle vient. **Ses fils sont renommés** avec l'identifiant de WhatsApp — celui de chaque groupe lu chez l'agrégateur tant que le compte y existe, celui de chaque personne tiré de son numéro. Rien ne se relit. Ce qu'un sujet porte est complété avant de quitter l'agrégateur ; les autres références se disent indisponibles (choix n° 2). Revenu avec un autre numéro, rien ne passe. Un script le propose à un compte, un autre retire une proposition faite à tort | Un compte passé retrouve ses conversations, sans doublon ; son compte chez l'agrégateur est retiré | ⬜ |
 | M51.16 | **Tout nouveau WhatsApp passe par ce serveur.** | Un compte neuf se relie sans que l'agrégateur soit appelé | ⬜ |
-| M51.12 | **Ce que WhatsApp apporte à la liaison** (choix n° 10). **Tranché** — rien pour un compte qui passe ; pour un compte neuf, les quatorze derniers jours, lus par l'API comme le courrier d'une boîte. ⚠️ Le serveur reçoit **tout** l'historique quoi qu'on lui demande : la borne se tient chez nous, et rien de plus de trente jours n'entre | Un compte neuf retrouve ses deux dernières semaines ; un compte qui passe ne relit rien | ⬜ |
+| M51.12 | **Ce que WhatsApp apporte à la liaison** (choix n° 10). ⏸ **Bloqué par le dirigeant le 2026-12-26** : rien ne se lit de l'historique, pour personne — ni pour un compte qui passe, ni pour un compte neuf —, tant qu'on ne sait pas **borner ou évaluer ce que cette lecture coûterait** en appels au modèle. Avant de le rouvrir : mesurer, sur le banc d'essai et sans rien écrire, ce que coûtent quatorze jours de WhatsApp d'un compte réel. ⚠️ Le serveur reçoit **tout** l'historique quoi qu'on lui demande : rien n'en entre, la réception comme le filet ne remontant jamais avant la liaison | Le coût est mesuré et borné, et le dirigeant a tranché de nouveau | ⏸ |
 | M51.17 | **L'agrégateur est retiré pour la messagerie** : son code, ses webhooks, ses réglages, ses tests, et ce que `CLAUDE.md` et `conception/` en disent. Il reste pour les boîtes e-mail d'avant le relais, tant qu'il y en a | Plus aucun compte WhatsApp chez l'agrégateur ; rien dans le dépôt n'y renvoie pour la messagerie | ⬜ |
 
 ## Les choix tranchés (M51.2)
@@ -234,7 +234,9 @@ de schémas. **Tous sont tranchés par le dirigeant le 2026-12-26** : les dix pr
    confidentialité nomme l'hébergeur à la place de l'agrégateur.
 9. **Un second moteur en réserve.** **Tranché** : non ; la réserve, c'est la frontière.
 10. **Ce que WhatsApp apporte à la liaison** (M51.12). **Tranché** : rien pour un compte qui
-    passe ; quatorze jours pour un compte neuf, après la mise en service.
+    passe ; quatorze jours pour un compte neuf, après la mise en service. **Puis bloqué le même
+    jour** par le dirigeant : aucune lecture de l'historique, pour personne, tant que son coût
+    en appels au modèle n'est ni borné ni évalué.
 11. **L'hébergeur** (M51.3). **Tranché** par le dirigeant le 2026-12-26 : Hostinger, payé d'avance
     (« cela revient moins cher dans tous les cas »). La machine se commande au dernier moment,
     pour que les deux semaines de M51.14 tombent dans les trente jours remboursables.

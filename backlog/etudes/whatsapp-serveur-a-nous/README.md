@@ -517,7 +517,7 @@ tels qu'ils étaient proposés** (« Oui pour les dix ») ; il a tranché le onz
 | 7 | **« Lu » et « en train d'écrire »** avant un envoi | L'envoi est passé sans l'un ni l'autre | **Ni l'un ni l'autre.** « Lu » effacerait les non-lus du téléphone du dirigeant et enverrait un accusé à sa place ; « en train d'écrire » met le compte « en ligne », ce qui peut taire les notifications du téléphone. Relvo n'écrit que dans un fil existant, un message que le dirigeant a voulu | Suivre la documentation de WAHA, écrite pour des envois en nombre |
 | 8 | **La promesse « le numéro ne passe pas par Relvo »** | Le numéro est demandé par l'API, le code en revient | **Elle est retirée, et dite** : le numéro est déjà l'identifiant de la messagerie ; le code s'affiche une fois et ne s'écrit nulle part. La politique de confidentialité nomme l'hébergeur à la place de l'agrégateur, quand le premier compte y passe | Garder une page tierce pour tenir la promesse |
 | 9 | **Un second moteur en réserve** | Tout ce qui sert à Relvo vient de la matière propre à ce moteur ; en changer demande de relier à nouveau chaque compte | **Non.** La traduction vit dans un seul module, tenu par les exemples ; la réserve, c'est la frontière — l'agrégateur reste derrière elle jusqu'au bout | Écrire dès maintenant pour deux moteurs |
-| 10 | **Ce que WhatsApp apporte à la liaison** (M51.12) | L'historique arrive entier, ne se borne pas, n'arrive pas par webhook et se lit par l'API | **Rien pour un compte qui passe. Pour un compte neuf, les quatorze derniers jours**, lus comme le courrier d'une boîte — mais **après la mise en service**, en dernier | Le lire dès maintenant pour tous ; ne jamais le lire |
+| 10 | **Ce que WhatsApp apporte à la liaison** (M51.12) | L'historique arrive entier, ne se borne pas, n'arrive pas par webhook et se lit par l'API | **Rien, pour personne, pour l'instant.** Le dirigeant avait d'abord pris la proposition — quatorze jours pour un compte neuf, après la mise en service —, puis l'a **bloquée le même jour** : lire deux semaines de WhatsApp pourrait saturer les appels au modèle, et rien ne dit encore ce que cela coûterait | Le lire dès maintenant pour tous ; le lire pour un compte neuf sans l'avoir mesuré |
 | 11 | **L'hébergeur** (M51.3) | — | **Tranché par le dirigeant : Hostinger**, payé d'avance — la machine se commande au dernier moment, pour que les deux semaines de M51.14 tombent dans les trente jours remboursables | Scaleway, proposé par l'étude : plus cher ; Railway : son adresse de sortie est partagée |
 
 ---
@@ -537,6 +537,7 @@ tels qu'ils étaient proposés** (« Oui pour les dix ») ; il a tranché le onz
 - **M51.8** — la description arrive avec le message ; trois semaines pour rouvrir ; une limite
   de temps sur l'appel.
 - **M51.11** — la durée de vie d'un code, le nom de l'appareil.
-- **M51.12** — tranché par le choix n° 10, et déplacé après la mise en service.
+- **M51.12** — bloqué par le dirigeant : aucune lecture de l'historique tant que son coût n'est
+  ni borné ni évalué.
 - **M51.15** — la traduction des fils, tant que le compte existe chez l'agrégateur.
 - **Un item de plus, M51.18** — le filet de la réception.

@@ -3368,6 +3368,24 @@ conteneur, son volume et les webhooks enregistrés sont détruits ; seuls quinze
 anonymes sont au dépôt. Le compte rendu :
 `backlog/etudes/whatsapp-serveur-a-nous/`.
 
+### L'historique de WhatsApp ne se lit pas, tant que son coût n'est pas mesuré
+
+**`tranché`** par le dirigeant · Le 2026-12-26, quelques heures après avoir dit oui aux dix
+choix de l'étude de M51 (« J'ai peur qu'en lisant les 14 derniers jours de l'activité de
+WhatsApp on sature les appels API vers Luna, Terra et Sol. Pour le moment, je propose de
+bloquer cette analyse le temps qu'on soit capable de limiter ou d'évaluer ce que cela pourrait
+coûter »). **Revient sur le choix n° 10** de « WhatsApp sur un serveur à nous : les onze choix
+de l'étude » : il prévoyait quatorze jours lus pour un compte neuf, après la mise en service.
+Désormais **rien ne se lit de l'historique, pour personne** ; M51.12 est bloqué.
+
+Ce que cela ne change pas : le serveur reçoit quand même tout l'historique — on ne le borne pas
+(`PITFALLS.md` #98) —, et rien n'en entre : la réception ne porte que ce qui arrive après la
+liaison, et le filet ne remonte jamais avant elle. La vérification du même jour l'a montré.
+
+**Avant de le rouvrir** : mesurer sur le banc d'essai, sans rien écrire, ce que coûtent quatorze
+jours de WhatsApp d'un compte réel — le sien d'abord —, et dire comment le borner. Épique : M51
+(M51.12).
+
 ### La messagerie a sa frontière de fournisseur
 
 **`tranché`** en l'écrivant · Le 2026-12-26, en construisant M51.4, la deuxième tranche lancée
