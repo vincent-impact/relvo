@@ -187,3 +187,113 @@ export async function retirerSession(nom: string): Promise<boolean> {
     throw err;
   }
 }
+
+// ── Les fils ─────────────────────────────────────────────────────────────────
+
+/** Le nom d'un groupe, tel que WhatsApp le donne ; `null` si le serveur ne le connaît pas. */
+export async function nomDuGroupe(
+  session: string,
+  groupe: string,
+): Promise<string | null> {
+  const g = await appelWaha<{ Name?: string | null } | null>("GET", [
+    "api",
+    session,
+    "groups",
+    groupe,
+  ]);
+  return g?.Name?.trim() || null;
+}
+
+/** Les membres d'un groupe : l'identifiant masqué de chacun, et son numéro quand il est connu. */
+export async function membresDuGroupe(
+  session: string,
+  groupe: string,
+): Promise<{ id?: string | null; pn?: string | null }[]> {
+  const liste = await appelWaha<unknown>("GET", [
+    "api",
+    session,
+    "groups",
+    groupe,
+    "participants",
+    "v2",
+  ]);
+  return Array.isArray(liste) ? liste : [];
+}
+
+// ── Écrire ───────────────────────────────────────────────────────────────────
+
+/**
+ * Écrit un texte dans un fil. Rend l'identifiant WHATSAPP du message — celui
+ * que portera son écho, et que Relvo garde. ⚠️ Rien d'autre que le texte : ni
+ * « lu », ni « en train d'écrire » (étude, choix n° 7).
+ */
+export async function ecrireDansLeFil(args: {
+  session: string;
+  chatId: string;
+  text: string;
+}): Promise<string | null> {
+  const r = await appelWaha<{
+    id?: string | null;
+    _data?: { Info?: { ID?: string | null } | null } | null;
+  } | null>("POST", ["api", "sendText"], {
+    corps: { session: args.session, chatId: args.chatId, text: args.text },
+    delaiMs: 20_000,
+  });
+  return r?._data?.Info?.ID ?? r?.id?.split("_")[2] ?? null;
+}
+
+// ── Les pièces ───────────────────────────────────────────────────────────────
+
+/** Une pièce demandée au serveur met le temps que WhatsApp met à la servir. */
+export const DELAI_PIECE_MS = 25_000;
+
+/**
+ * Les octets de la pièce d'un message, À LA DEMANDE (M51.8) : le serveur la
+ * télécharge chez WhatsApp, la garde quelques minutes derrière sa clé, et on
+ * la prend aussitôt. Le message se retrouve par son seul identifiant, quel
+ * que soit son fil. Lève `EchecWaha` 404 quand WhatsApp ne la sert plus —
+ * passé trois semaines, c'est fréquent — et `EchecWaha` sans statut quand le
+ * délai est dépassé : une pièce perdue fait attendre le serveur près d'une
+ * minute, l'écran n'attend pas avec lui.
+ */
+export async function lirePieceDuMessage(
+  session: string,
+  messageId: string,
+): Promise<{ bytes: Uint8Array; contentType: string | null }> {
+  const message = await appelWaha<{
+    media?: { url?: string | null; mimetype?: string | null } | null;
+  } | null>("GET", ["api", session, "chats", "all", "messages", messageId], {
+    requete: { downloadMedia: true },
+    delaiMs: DELAI_PIECE_MS,
+  });
+  const adresse = message?.media?.url;
+  if (!adresse) {
+    throw new EchecWaha("[waha] la pièce n'est plus servie.", 404);
+  }
+  // Le serveur donne l'adresse telle qu'il se voit lui-même : on ne garde que
+  // son chemin, et on le demande à l'adresse où NOUS le joignons.
+  const chemin = new URL(adresse, "http://serveur").pathname;
+  const cfg = config();
+  if (!cfg) throw new EchecWaha("[waha] non configuré.", null);
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.url}${chemin}`, {
+      headers: { "X-Api-Key": cfg.cle },
+      signal: AbortSignal.timeout(DELAI_PIECE_MS),
+      cache: "no-store",
+    });
+  } catch {
+    throw new EchecWaha("[waha] le fichier n'a pas été servi à temps.", null);
+  }
+  if (!res.ok) {
+    throw new EchecWaha(
+      `[waha] le fichier a répondu ${res.status}.`,
+      res.status,
+    );
+  }
+  return {
+    bytes: new Uint8Array(await res.arrayBuffer()),
+    contentType:
+      message?.media?.mimetype ?? res.headers.get("content-type") ?? null,
+  };
+}

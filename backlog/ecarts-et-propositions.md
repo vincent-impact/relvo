@@ -3414,7 +3414,21 @@ refusé ; et **le canal se trouve par le nom de la session**, la session ne deve
 qu'à la liaison. Non vu, faute de numéro relié : un vrai message traverser jusqu'à sa
 conversation.
 
-Épique : M51 (M51.4, M51.5, M51.6).
+**M51.7, M51.8 et M51.9, le même jour, en un seul commit** — ce sont trois gestes du même
+contrat, dans le même fichier : nommer un fil et ses membres, lire une pièce, écrire. Ce qui a
+été choisi en l'écrivant : **une pièce se retrouve par l'identifiant de son message seul**,
+sans son fil — le fil qu'on garde pour une personne est son numéro, pas celui du serveur ;
+**le fichier se prend à l'adresse où l'application joint le serveur**, jamais à celle que le
+serveur se donne ; **un envoi refusé ne marque la messagerie à reconnecter que si la session le
+confirme** ; et **le message cité ne se redemande jamais**, il est dans le message.
+
+⚠️ **Trois choses restent à voir avec un téléphone relié**, que l'essai n'a pas faites sous
+cette forme : retrouver un message par son identifiant WhatsApp seul ; écrire à une personne par
+son numéro plutôt que par son identifiant masqué ; et un vrai message traverser le webhook
+jusqu'à sa conversation. Elles se vérifient d'un coup, en reliant le numéro du dirigeant à un
+serveur local.
+
+Épique : M51 (M51.4 à M51.9).
 
 ### WhatsApp sur un serveur à nous : les onze choix de l'étude
 

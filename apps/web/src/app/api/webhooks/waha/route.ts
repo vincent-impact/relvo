@@ -174,7 +174,13 @@ async function messageRecu(canal: Canal, payload: WahaMessagePayload | null) {
   if (message.sens === "laisse") {
     return ok({ ok: true, ignored: message.motif });
   }
+  // La session porte le nom du canal dès sa création : un message arrivé
+  // avant que la liaison soit notée la trouve quand même.
+  const compte = {
+    ...canal,
+    externalAccountId: canal.externalAccountId ?? canal.channelId,
+  };
   return ok(
-    reponseDuWebhook(await recevoirMessagerie(canal, message, messagerieWaha)),
+    reponseDuWebhook(await recevoirMessagerie(compte, message, messagerieWaha)),
   );
 }

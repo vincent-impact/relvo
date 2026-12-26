@@ -11,6 +11,18 @@ const doubles = vi.hoisted(() => ({
   retirerUnipile: vi.fn(),
 }));
 
+// Du domaine, seule l'erreur qu'il sait lire : le vrai module charge la base.
+vi.mock("@relvo/db", () => ({
+  DomainError: class DomainError extends Error {
+    constructor(
+      readonly code: string,
+      message: string,
+      readonly options?: { details?: Record<string, unknown> },
+    ) {
+      super(message);
+    }
+  },
+}));
 // Le courrier et l'agrégateur chargent la base : seuls leurs contrats comptent ici.
 vi.mock("@/server/courrier/fournisseur", () => ({
   fournisseurDe: async () => ({
@@ -259,5 +271,173 @@ describe("l'état et le retrait d'un compte passent par la frontière de ce que 
       expect(await compte.etat("compte-1")).toBe("connected");
     }
     expect(appels).toEqual([]);
+  });
+});
+
+describe("écrire, par ce serveur (M51.9)", () => {
+  const envoi = {
+    provider: "waha" as const,
+    externalAccountId: CANAL,
+    chatId: "33600000002@c.us",
+    text: "Je passe demain",
+  };
+
+  it("le texte part dans le fil, seul — ni « lu », ni « en train d'écrire » — et l'identifiant rendu est celui de WhatsApp", async () => {
+    reponses = [
+      json({
+        id: "true_100000000000002@lid_3A100000000000000000",
+        _data: { Info: { ID: "3A100000000000000000" } },
+      }),
+    ];
+    expect(await messagerieWaha.ecrire(envoi)).toEqual({
+      messageId: "3A100000000000000000",
+    });
+    expect(appels).toHaveLength(1);
+    expect(new URL(appels[0].adresse).pathname).toBe("/api/sendText");
+    expect(JSON.parse(String(appels[0].init.body))).toEqual({
+      session: CANAL,
+      chatId: "33600000002@c.us",
+      text: "Je passe demain",
+    });
+  });
+
+  it("refusé parce que la session n'est plus reliée : la messagerie est à reconnecter ; sinon l'échec est passager", async () => {
+    reponses = [json({}, 422), json({ name: CANAL, status: "FAILED" })];
+    await expect(messagerieWaha.ecrire(envoi)).rejects.toMatchObject({
+      code: "INVALID_STATE",
+      options: { details: { channelUnhealthy: true } },
+    });
+    reponses = [json({}, 500), json({ name: CANAL, status: "WORKING" })];
+    const passager = await messagerieWaha
+      .ecrire(envoi)
+      .catch((e: unknown) => e);
+    expect(passager).toMatchObject({ code: "INVALID_STATE" });
+    expect((passager as { options?: unknown }).options).toBeUndefined();
+    // Le serveur ne répond plus du tout : on ne conclut rien sur la session.
+    reponses = [new TypeError("fetch failed"), new TypeError("fetch failed")];
+    const panne = await messagerieWaha.ecrire(envoi).catch((e: unknown) => e);
+    expect((panne as { options?: unknown }).options).toBeUndefined();
+  });
+});
+
+describe("un fil et ses membres (M51.7)", () => {
+  const compte = { provider: "waha", externalAccountId: CANAL };
+  const GROUPE = "120363000000000001@g.us";
+
+  it("un groupe se reconnaît à son identifiant, et son nom se demande ; une personne ne demande rien", async () => {
+    reponses = [json({ JID: GROUPE, Name: " Chantier Dupont " })];
+    expect(await messagerieWaha.decrireLeFil(compte, GROUPE)).toEqual({
+      name: "Chantier Dupont",
+      isGroup: true,
+    });
+    expect(new URL(appels[0].adresse).pathname).toBe(
+      `/api/${CANAL}/groups/${encodeURIComponent(GROUPE)}`,
+    );
+    expect(
+      await messagerieWaha.decrireLeFil(compte, "33600000002@c.us"),
+    ).toEqual({ name: null, isGroup: false });
+    expect(appels).toHaveLength(1);
+  });
+
+  it("ses membres, tels que l'annuaire les note — le compte relié y est « c'est moi »", async () => {
+    reponses = [
+      json([
+        {
+          id: "100000000000001@lid",
+          pn: "33600000001@c.us",
+          role: "superadmin",
+        },
+        {
+          id: "100000000000002@lid",
+          pn: "33600000002@c.us",
+          role: "participant",
+        },
+        { id: "100000000000003@lid", pn: null, role: "participant" },
+      ]),
+      json({
+        name: CANAL,
+        status: "WORKING",
+        me: { id: "33600000001@c.us", lid: "100000000000001:7@lid" },
+      }),
+    ];
+    expect(await messagerieWaha.participants(compte, GROUPE)).toEqual([
+      {
+        internalId: "100000000000001@lid",
+        phone: "+33600000001",
+        isSelf: true,
+      },
+      {
+        internalId: "100000000000002@lid",
+        phone: "+33600000002",
+        isSelf: false,
+      },
+      { internalId: "100000000000003@lid", phone: null, isSelf: false },
+    ]);
+    expect(
+      await messagerieWaha.participants(compte, "33600000002@c.us"),
+    ).toEqual([]);
+  });
+
+  it("une messagerie qui n'est pas reliée n'a pas de session : on ne demande rien au hasard", async () => {
+    await expect(
+      messagerieWaha.decrireLeFil(
+        { provider: "waha", externalAccountId: null },
+        GROUPE,
+      ),
+    ).rejects.toThrow(/pas reliée/);
+    expect(appels).toEqual([]);
+  });
+});
+
+describe("la pièce d'un message, à la demande (M51.8)", () => {
+  const compte = { provider: "waha", externalAccountId: CANAL };
+  const piece = {
+    externalMessageId: "AC010000000000000000000000000000",
+    externalThreadId: "33600000002@c.us",
+    pieceId: "AC010000000000000000000000000000",
+  };
+
+  it("le serveur la télécharge, on la prend aussitôt à l'adresse où NOUS le joignons, derrière la clé", async () => {
+    reponses = [
+      json({
+        media: {
+          url: "http://localhost:3000/api/files/session/abc.jpeg",
+          mimetype: "image/jpeg",
+        },
+      }),
+      new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), { status: 200 }),
+    ];
+    const lue = await messagerieWaha.lireUnePiece(compte, piece);
+    expect(Array.from(lue.bytes)).toEqual([0xff, 0xd8, 0xff, 0xe0]);
+    expect(lue.contentType).toBe("image/jpeg");
+    // Le message se retrouve par son seul identifiant, quel que soit son fil.
+    expect(appels[0].adresse).toBe(
+      `https://wa.exemple/api/${CANAL}/chats/all/messages/${piece.externalMessageId}?downloadMedia=true`,
+    );
+    // Jamais l'adresse que le serveur se donne à lui-même.
+    expect(appels[1].adresse).toBe(
+      "https://wa.exemple/api/files/session/abc.jpeg",
+    );
+    expect(appels[1].init.headers).toMatchObject({
+      "X-Api-Key": "cle-en-clair",
+    });
+  });
+
+  it("WhatsApp ne la sert plus : elle est introuvable, et se dira indisponible ; un délai dépassé, lui, se retentera", async () => {
+    reponses = [json({ media: { url: null, error: { code: 5 } } })];
+    const perdue = await messagerieWaha
+      .lireUnePiece(compte, piece)
+      .catch((e: unknown) => e);
+    expect(messagerieWaha.estIntrouvable(perdue)).toBe(true);
+
+    const delai = Object.assign(new Error("trop long"), {
+      name: "TimeoutError",
+    });
+    reponses = [delai];
+    const lente = await messagerieWaha
+      .lireUnePiece(compte, piece)
+      .catch((e: unknown) => e);
+    expect(lente).toBeInstanceOf(EchecWaha);
+    expect(messagerieWaha.estIntrouvable(lente)).toBe(false);
   });
 });
