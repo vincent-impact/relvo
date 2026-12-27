@@ -69,7 +69,7 @@ ses planches (`maquettes/`) font foi sur le rendu et ne se buildent pas.
 échange avec Relvo, et **webhooks d'ingestion**. E-mail et messagerie arrivent par webhooks
 serverless ; l'application n'a **aucun processus permanent**. **Le seul du projet est le serveur
 WhatsApp de l'organisation** (M51.3), une machine à part : de quoi le lancer, le sauvegarder et
-le réparer est dans [`infra/whatsapp/`](infra/whatsapp/README.md) — ⚠️ pas encore en service.
+le réparer est dans [`infra/whatsapp/`](infra/whatsapp/README.md).
 
 **Les frontières, à tenir :**
 
