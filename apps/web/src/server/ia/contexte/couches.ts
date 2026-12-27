@@ -132,7 +132,7 @@ export function enteteCompte(
 /**
  * Les ACTIVITÉS d'un compte qui en a (M36.10), à la place de ses dossiers :
  * dans leur ordre — celui du dirigeant —, chacune avec ses dossiers. Le bloc
- * dit aussi la règle du rangement, que le socle écrit encore pour l'arbre.
+ * redit la règle du rangement, que le socle pose : un seul niveau de dossiers.
  */
 function blocActivites(activites: NonNullable<CompteContexte["activites"]>) {
   return [

@@ -3094,12 +3094,19 @@ lui dit qu'il lui faut d'abord une activité et propose son parcours, et une ins
 dicte vaut partout. La liste des dossiers à choisir (ouvrir un sujet depuis une conversation)
 n'était pas la même pour un compte passé et pour un compte né depuis : elle l'est.
 
-**Ce qui reste, hors de ce retrait.** Les consignes de l'IA — le socle, et celles de la
-lecture pour un compte sans activité — écrivent encore le rangement « un dossier dans un
-dossier, par son chemin » ; le bloc des activités, qui les suit, dit la règle vraie. Les
-récrire change ce que le modèle lit : à faire avec une passe du banc d'essai, pas sans. Le jeu
-de démonstration naît avec une activité et ses dossiers, les jeux d'essai suivent ; **aucun
-n'a été rejoué contre le modèle**. Le banc qui rejoue le courrier d'un compte montre toutes
+**Les consignes de l'IA suivent, le même jour, à la demande du dirigeant.** Le socle et les
+consignes de la lecture écrivaient encore le rangement « un dossier dans un dossier, par son
+chemin » ; le bloc des activités, qui les suit, disait la règle vraie. Ils disent maintenant
+la même chose que lui : des sujets rangés par activité, puis dans les dossiers de l'activité,
+un dossier désigné par son nom, des instructions qui sont celles d'une activité. Les bancs
+d'essai ont été joués avant et après, sur le jeu de démonstration recréé entre les deux : la
+lecture, dix-sept cas justes sur dix-neuf puis dix-huit ; l'échange, vingt-sept sur trente puis
+vingt-neuf, et huit sur neuf puis neuf pour les activités. Une passe de chaque côté ne prouve
+pas un progrès — elle montre qu'il n'y a pas de recul. Deux cas échouent des deux côtés, sans
+rapport avec les dossiers : une mutuelle que la lecture ouvre en sujet, et « quelles affaires
+attendent une réponse », que l'échange cherche parmi les tâches.
+
+**Ce qui reste, hors de ce retrait.** Le banc qui rejoue le courrier d'un compte montre toutes
 ses activités, quand la vraie lecture ne montre que celles de la boîte du message. Dans le
 rendu, la palette des dossiers d'avant et son repli par nom de dossier (`lib/folders.ts`)
 restent : ils ne servent plus qu'au neutre d'un compte sans activité.

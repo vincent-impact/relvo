@@ -31,7 +31,7 @@ export function estimerJetons(texte: string): number {
 // Le socle a grossi d'un bloc délibéré : la nature de l'avis, le cadre du
 // message reçu (l'expéditeur est un tiers) et la règle du rattachement — ce
 // qui a corrigé les premiers avis réels. Puis du mot du dirigeant (M23.6) :
-// « dossier », et le rangement par chemin. Puis d'une cinquième nature,
+// « dossier », et le rangement — par activité, puis par dossier. Puis d'une cinquième nature,
 // l'indésirable, et de sa garde : un doute n'est pas une fraude. Chaque jeton du
 // socle est payé par tous les comptes : on ne relève ce budget qu'avec un
 // motif de cette taille.

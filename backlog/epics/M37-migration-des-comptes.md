@@ -46,9 +46,9 @@ le passage est une méthode du domaine, journalisée.
   le schéma les garde, ignorées du client. Ce qui n'était pas prévu : un compte né avec les
   activités recevait encore « Général », et l'échange lui laissait créer des dossiers dans
   l'arbre tant qu'il n'avait pas d'activité ; la migration retire donc aussi ces restes.
-  **Ce que l'item ne couvre pas** : les consignes de l'IA qui écrivent encore le rangement par
-  chemin, à récrire avec une passe du banc d'essai ; la palette des dossiers d'avant dans le
-  rendu (`lib/folders.ts`).
+  Les consignes de l'IA, qui écrivaient encore le rangement par chemin, ont suivi le même jour,
+  bancs d'essai joués avant et après. **Ce que l'item ne couvre pas** : la palette des dossiers
+  d'avant dans le rendu (`lib/folders.ts`).
 
 - **Ce que le premier temps du retrait emporte, et ce qu'il laisse** (M37.8). **Parti** : la
   fiche d'un dossier (`/memoire/[id]`, `/memoire/nouveau`) et ses douze composants, la page
