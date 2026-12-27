@@ -23,7 +23,7 @@ export type FolderNode = {
   name: string;
   slug: string;
   /** L'activité du dossier (M36.2). */
-  activityId: string | null;
+  activityId: string;
   isActive: boolean;
   icon: string | null;
 };
@@ -47,10 +47,6 @@ export type FolderTree = Map<string, FolderNode> & {
 export async function loadFolderTree(db: TenantDb | Tx): Promise<FolderTree> {
   const [rows, activites] = await Promise.all([
     db.folder.findMany({
-      // Un dossier est celui d'une activité. Ce filtre écarte ce qui reste de
-      // l'arbre d'avant tant que sa migration de retrait n'est pas passée
-      // (M37.10) : le « Général » des comptes nés avant elle.
-      where: { activityId: { not: null } },
       select: {
         id: true,
         name: true,

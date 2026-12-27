@@ -12,7 +12,7 @@ import {
   tenantDb,
   updateSubjectStatus,
 } from "../src/index";
-import { generalDAvant, rangementDEssai } from "./gestes";
+import { rangementDEssai } from "./gestes";
 
 // LE COMPTE TEL QUE LA LECTURE LE LIT (M31.2) — la partie fixe de l'appel :
 // le dirigeant, ses boîtes actives, son secteur, ses instructions.
@@ -57,21 +57,17 @@ describe("getLectureAccount", () => {
     expect(await getLectureAccount(db, account.id)).toEqual(compte);
   });
 
-  it("rend les instructions écrites pour tout le compte : celles qui n'ont aucun domicile — et celles du « Général » d'avant les activités, tant qu'il reste (M37.10) —, par nom", async () => {
+  it("rend les instructions écrites pour tout le compte : celles qui n'ont aucun domicile, par nom", async () => {
     const { account, db } = await makeAccount("lecture-regles@relvo.test");
-    const general = await generalDAvant(account.id);
     const { activite } = await rangementDEssai(db, ["Fournisseurs"]);
-    // Celles d'avant : écrites dans « Général », elles y sont restées.
-    for (const [name, content] of [
-      ["Urgences", "Une panne de froid est toujours urgente."],
-      ["Franchises", "Toute demande d'un franchisé mérite un sujet."],
-    ] as const) {
-      const note = await createNote(db, { name, content });
-      await prisma.knowledgeDocument.update({
-        where: { id: note.id },
-        data: { folderId: general },
-      });
-    }
+    await createNote(db, {
+      name: "Urgences",
+      content: "Une panne de froid est toujours urgente.",
+    });
+    await createNote(db, {
+      name: "Franchises",
+      content: "Toute demande d'un franchisé mérite un sujet.",
+    });
     // Sans dossier ni activité, elle vaut partout (M43.7).
     await createNote(db, {
       name: "Signature",

@@ -13,7 +13,6 @@ import {
   updateSubject,
   updateSubjectStatus,
 } from "../src/index";
-import { generalDAvant } from "./gestes";
 
 // LE SUJET PORTE SON ACTIVITÉ (M36.3). Dès que son compte a une activité, un
 // sujet en a une ; son dossier reste facultatif, et il est de la même activité.
@@ -134,15 +133,6 @@ describe("créer un sujet", () => {
         activityId: autre.coaching.id,
       }),
     ).rejects.toThrow(/Activité/);
-  });
-
-  it("refuse le dossier sans activité qui reste d'avant elles (M37.10)", async () => {
-    const c = await makeAccount("creer-s7@relvo.test");
-    const general = await generalDAvant(c.account.id);
-
-    await expect(
-      createSubject(c.db, { title: "Séance du jeudi", folderId: general }),
-    ).rejects.toThrow(/dossier d'une activité/);
   });
 });
 

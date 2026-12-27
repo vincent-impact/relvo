@@ -8,7 +8,6 @@ import {
   createFolderInActivity,
   createSubject,
   getSubject,
-  prisma,
   splitFullName,
 } from "../src/index";
 
@@ -209,18 +208,4 @@ export async function rangementDEssai(
       return d;
     },
   };
-}
-
-/**
- * CE QUI RESTE D'AVANT LES ACTIVITÉS, tant que sa migration de retrait n'est
- * pas passée (M37.10) : le dossier « Général » d'un compte né avant elle —
- * sans activité, que le schéma ne sait plus décrire. Posé à la main, comme la
- * base le garde ; rien ne doit plus le lire comme un dossier.
- */
-export async function generalDAvant(accountId: string): Promise<string> {
-  const [ligne] = await prisma.$queryRaw<{ id: string }[]>`
-    INSERT INTO "folders" ("id", "account_id", "name", "slug", "is_default", "updated_at")
-    VALUES (gen_random_uuid(), ${accountId}::uuid, 'Général', 'general', true, now())
-    RETURNING "id"`;
-  return ligne!.id;
 }

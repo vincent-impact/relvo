@@ -288,8 +288,6 @@ describe("un dossier proposé appartient à une activité (M36)", () => {
     expect(sujets.every((s) => s.folder?.activityId === s.activityId)).toBe(
       true,
     );
-    // Aucun dossier hors d'une activité.
-    expect(await db.folder.count({ where: { activityId: null } })).toBe(0);
     expect(await ensureFolderProposalQuestions(db)).toBe(0);
   });
 });

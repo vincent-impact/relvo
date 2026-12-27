@@ -12,7 +12,6 @@ import {
   prisma,
   tenantDb,
 } from "../src/index";
-import { generalDAvant } from "./gestes";
 
 // LES COULEURS SUIVENT L'ACTIVITÉ (M36.11). Ce qu'on montre d'un sujet ou
 // d'une tâche prend la couleur de SON ACTIVITÉ — rangé dans un dossier ou non,
@@ -84,20 +83,17 @@ describe("ce qu'on montre d'un rangement", () => {
     ).toMatchObject({ path: "Coaching", color: "activite:ochre", icon: null });
   });
 
-  it("sans activité, rien ne se présente : ni dossier, ni couleur — et ce qui reste d'avant ne se lit plus (M37.10)", async () => {
+  it("sans activité, rien ne se présente : ni dossier, ni couleur", async () => {
     const c = await makeAccount("couleur-a4@relvo.test");
-    const general = await generalDAvant(c.account.id);
     const tree = await loadFolderTree(c.db);
 
     expect(tree.size).toBe(0);
-    expect(presentationDe(tree, general)).toBeNull();
     expect(presentationDe(tree, null)).toBeNull();
     expect(await listFolderOptions(c.db)).toEqual([]);
   });
 
   it("les dossiers à choisir : tous ceux du compte, par nom, chacun avec son activité", async () => {
     const c = await decor("couleur-a5@relvo.test");
-    await generalDAvant(c.account.id);
 
     expect((await listFolderOptions(c.db)).map((o) => o.path)).toEqual([
       "Le Comptoir des Arènes › Fournisseurs",

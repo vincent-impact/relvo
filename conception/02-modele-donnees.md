@@ -174,8 +174,8 @@ Un **dossier** : ce qui regroupe des sujets à l'intérieur d'une activité.
 **Un dossier appartient à une activité, à un seul niveau.** Il porte son **activité**, un nom,
 un identifiant lisible — unique **par activité** : deux activités peuvent avoir chacune leur
 « Clients » — et une **icône**, nullable. Il n'a **pas de couleur** : elle est à l'activité. Il
-n'a **ni père ni fils** — il ne contient que des sujets —, et c'est la base qui le garantit,
-par une vérification et un trigger (dernière section). Une activité ne se supprime pas en
+n'a **ni père ni fils** — il ne contient que des sujets : la base ne sait pas décrire un
+dossier dans un autre, et son activité y est obligatoire. Une activité ne se supprime pas en
 emportant ses dossiers : la clé le refuse, le domaine les efface avant elle.
 
 **Un dossier n'existe que dans une activité.** Un compte qui n'en a pas encore — il n'a pas
@@ -183,14 +183,6 @@ créé la première — n'a aucun dossier, et ses sujets restent « sans dossier
 les adopte. Quand Relvo ne sait pas ranger un sujet, `folder_id` reste **nul** dans son
 activité : le sujet apparaît « sans dossier », jamais dans un dossier fourre-tout. Le
 comportement de la suppression fait foi dans `04 §10`.
-
-**Ce qui reste en base de l'arbre d'avant.** Avant les activités, les dossiers formaient un
-arbre : un père, une couleur et une description par dossier, une racine « Général », un dossier
-habituel par contact, des dossiers cités par une boîte, une marque sur le compte qui attendait
-son passage. Plus rien ne les lit ni ne les écrit — le client de base les ignore —, et tous les
-comptes sont passés. Ces colonnes, leurs contraintes et le « Général » des comptes nés avant
-sont retirés par une migration à part, jouée une fois cette version en service : d'ici là, un
-dossier sans activité est ce reste, et le code l'écarte.
 
 ## Contact
 
@@ -1011,15 +1003,11 @@ que le test lit.
 | --- | --- | --- |
 | `attachments_enqueue_file_deletion` | `attachments` | trigger : toute suppression, cascade comprise, enfile la clé d'objet dans l'outbox de suppression de fichiers |
 | `knowledge_documents_enqueue_file_deletion` | `knowledge_documents` | trigger : même garantie pour les documents de connaissance |
-| `subjects_search_vector` | `subjects` | trigger : le vecteur plein texte d'un sujet, tenu à chaque écriture — plus aucune requête ne l'interroge, il part avec les colonnes de situation que plus rien ne lit |
 | `messages_search_vector` | `messages` | trigger : le vecteur plein texte d'un message (objet, nom de l'expéditeur, texte brut borné ; dictionnaire français, chaque texte indexé tel quel **et** sans accents) est tenu à chaque écriture — le code ne l'écrit jamais ; c'est lui que lit la recherche de l'échange |
 | `messages_rattachement` | `messages` | trigger : la preuve d'un rattachement (chemin, lien cité ou chose commune) suit le sujet du message — toute écriture qui change ce sujet sans la récrire l'efface, y compris l'effacement du sujet |
 | `relvo_questions_scope_target_check` | `relvo_questions` | vérification : une question a exactement une cible, celle de sa portée |
 | `knowledge_documents_un_domicile` | `knowledge_documents` | vérification : un dossier, une activité, ou aucun — jamais les deux |
 | `knowledge_documents_partout_instruction` | `knowledge_documents` | vérification : sans dossier ni activité, c'est une instruction — une connaissance déposée a toujours un domicile |
-| `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — dans une activité ; reste de l'arbre d'avant, qui admet encore sa racine, et part avec lui |
-| `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père — reste de l'arbre d'avant, part avec lui |
-| `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — reste de l'arbre d'avant, part avec lui |
 | `folders_sujets_suivent_l_activite` | `folders` | trigger : un dossier qui change d'activité emmène ses sujets |
 | `subjects_dossier_de_l_activite` | `subjects` | trigger : le dossier d'un sujet appartient à l'activité du sujet |
 | `subjects_activite_requise` | `subjects` | trigger de contrainte, vérifié à la fin de la transaction : un sujet a une activité dès que son compte en a une |

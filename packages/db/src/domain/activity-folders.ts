@@ -73,19 +73,9 @@ async function assertNomLibre(
   }
 }
 
-/** Le dossier, s'il est bien celui d'une activité. */
+/** Le dossier — celui d'une activité, toujours. */
 async function dossierDActivite(tx: Tx, id: string) {
-  const dossier = assertFound(
-    await tx.folder.findFirst({ where: { id } }),
-    "Dossier",
-  );
-  if (!dossier.activityId) {
-    throw new DomainError(
-      "INVALID_STATE",
-      "Ce dossier n'appartient pas à une activité.",
-    );
-  }
-  return { ...dossier, activityId: dossier.activityId };
+  return assertFound(await tx.folder.findFirst({ where: { id } }), "Dossier");
 }
 
 /**
@@ -97,7 +87,6 @@ export async function listActivityTree(db: TenantDb | Tx) {
   const [activites, dossiers, parRangement] = await Promise.all([
     listActivities(db),
     db.folder.findMany({
-      where: { activityId: { not: null } },
       orderBy: { name: "asc" },
       select: {
         id: true,
@@ -184,7 +173,7 @@ export async function donnerLeursIcones(
 ) {
   return db.$transaction(async (tx) => {
     const nus = await tx.folder.findMany({
-      where: { activityId: { not: null }, icon: null },
+      where: { icon: null },
       select: { id: true, name: true },
       orderBy: { name: "asc" },
     });

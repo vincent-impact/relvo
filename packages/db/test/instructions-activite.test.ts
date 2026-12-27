@@ -13,20 +13,16 @@ import {
   tenantDb,
   updateNote,
 } from "../src/index";
-import { generalDAvant } from "./gestes";
 
 // LES INSTRUCTIONS SUR L'ACTIVITÉ (M36.8), ET CELLES QUI VALENT PARTOUT (M43.7).
 // Une instruction est portée par une activité ; celles qui valent partout n'ont
-// ni dossier ni activité — et, tant que le « Général » d'avant les activités
-// reste en base (M37.10), celles qu'il porte valent partout aussi. Relvo lit celles de l'activité
+// ni dossier ni activité. Relvo lit celles de l'activité
 // concernée et celles qui valent partout — jamais celles d'une autre activité.
 
 async function decor(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Vincent", lastName: "Morin" },
   });
-  // Ce qui reste d'avant les activités : rien ne le lit plus comme un dossier.
-  const general = await generalDAvant(account.id);
   const db = tenantDb(account.id);
   const comptoir = await createActivity(db, {
     name: "Le Comptoir des Arènes",
@@ -36,21 +32,7 @@ async function decor(email: string) {
     name: "Coaching",
     color: "pink",
   });
-  return { account, general, db, comptoir, coaching };
-}
-
-/** Une instruction d'avant les activités : écrite dans « Général », elle y est restée. */
-async function dansGeneral(
-  c: Awaited<ReturnType<typeof decor>>,
-  name: string,
-  content?: string,
-) {
-  const note = await createNote(c.db, { name, content });
-  await prisma.knowledgeDocument.update({
-    where: { id: note.id },
-    data: { folderId: c.general },
-  });
-  return note;
+  return { account, db, comptoir, coaching };
 }
 
 describe("écrire une instruction sur une activité", () => {
@@ -143,6 +125,10 @@ describe("ce que la base refuse", () => {
 
   it("une instruction dans un dossier ET une activité, et une connaissance sans domicile", async () => {
     const c = await decor("instr-b1@relvo.test");
+    const dossier = await createFolderInActivity(c.db, {
+      activityId: c.comptoir.id,
+      name: "Fournisseurs",
+    });
 
     // Sans domicile, c'est une instruction qui vaut partout — et elle seule.
     const partout = await prisma.knowledgeDocument.create({
@@ -158,7 +144,7 @@ describe("ce que la base refuse", () => {
       prisma.knowledgeDocument.create({
         data: {
           ...ligne(c.account.id),
-          folderId: c.general,
+          folderId: dossier.id,
           activityId: c.comptoir.id,
         },
       }),
@@ -190,9 +176,9 @@ describe("ce que la base refuse", () => {
 });
 
 describe("les instructions qui valent partout", () => {
-  it("se listent sans domicile — et depuis le « Général » d'avant, tant qu'il reste —, jamais depuis une activité, dans l'ordre où elles ont été écrites", async () => {
+  it("se listent sans domicile, jamais depuis une activité, dans l'ordre où elles ont été écrites", async () => {
     const c = await decor("instr-p1@relvo.test");
-    await dansGeneral(c, "Ton");
+    await createNote(c.db, { name: "Ton" });
     await createNote(c.db, { name: "Signature" });
     await createNote(c.db, { activityId: c.comptoir.id, name: "Fournisseurs" });
     const eteinte = await createNote(c.db, { name: "Horaires" });
@@ -223,7 +209,7 @@ describe("les instructions qui valent partout", () => {
 describe("ce que Relvo lit pour un sujet", () => {
   async function avecInstructions(email: string) {
     const c = await decor(email);
-    await dansGeneral(c, "Ton", "Toujours vouvoyer.");
+    await createNote(c.db, { name: "Ton", content: "Toujours vouvoyer." });
     await createNote(c.db, {
       name: "Signature",
       content: "Signer de mon prénom.",
@@ -262,7 +248,7 @@ describe("ce que Relvo lit pour un sujet", () => {
       ],
       documents: [],
     });
-    // Celles qui valent partout : sans domicile, et celles du « Général » d'avant.
+    // Celles qui valent partout : sans domicile.
     expect(fiche.compte.instructionsGenerales).toEqual([
       { titre: "Signature", contenu: "Signer de mon prénom." },
       { titre: "Ton", contenu: "Toujours vouvoyer." },

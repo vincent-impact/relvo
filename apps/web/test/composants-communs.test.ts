@@ -611,8 +611,8 @@ describe("la feuille du bas", () => {
   });
 
   it("l'arbre des dossiers n'a plus d'écran, et ses adresses mènent ailleurs (M37.8)", () => {
-    // ni fiche d'un dossier, ni composants à elle, ni actions de l'arbre : ce
-    // qui reste de lui vit dans le domaine, pour le passage (M37.10)
+    // ni fiche d'un dossier, ni composants à elle, ni actions de l'arbre —
+    // et plus rien de lui dans le domaine ni dans la base (M37.10)
     for (const parti of [
       "src/app/(shell)/(app)/memoire",
       "src/app/(shell)/(app)/sujets/nouveau",

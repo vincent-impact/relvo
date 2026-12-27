@@ -34,15 +34,11 @@ export const createNoteSchema = z.object({
  * LES INSTRUCTIONS QUI VALENT PARTOUT (invariant 42) : celles qui n'ont ni
  * dossier ni activité. Un seul filtre pour tout ce qui les lit : la page de
  * Relvo, la lecture, la fiche d'un sujet, la prise en main.
- *
- * ⚠️ Tant que la migration de retrait de l'ancien arbre n'est pas passée
- * (M37.10), un compte né avant elle garde un dossier sans activité —
- * « Général » — où ses instructions s'écrivaient : elles valent partout aussi.
  */
 export const INSTRUCTIONS_PARTOUT = {
   kind: KnowledgeKind.note,
   activityId: null,
-  OR: [{ folderId: null }, { folder: { is: { activityId: null } } }],
+  folderId: null,
 } satisfies Prisma.KnowledgeDocumentWhereInput;
 
 /** Les instructions qui valent partout, dans l'ordre où elles ont été écrites. */

@@ -236,15 +236,14 @@ export async function chargerComptes(
   });
   const ids = comptes.map((c) => c.id);
   const [notes, activites] = await Promise.all([
-    // Celles qui valent partout : ni dossier ni activité — et, tant qu'il en
-    // reste, celles d'un dossier d'avant les activités (`INSTRUCTIONS_PARTOUT`).
+    // Celles qui valent partout : ni dossier ni activité (`INSTRUCTIONS_PARTOUT`).
     db.knowledgeDocument.findMany({
       where: {
         accountId: { in: ids },
         kind: "note",
         absorptionStatus: "read",
         activityId: null,
-        OR: [{ folderId: null }, { folder: { is: { activityId: null } } }],
+        folderId: null,
       },
       select: { accountId: true, name: true, content: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],

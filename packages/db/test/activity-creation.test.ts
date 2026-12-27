@@ -204,9 +204,7 @@ describe("créer une activité entière", () => {
     expect((await listActivityTree(db)).map((a) => a.name)).toEqual([
       "Le Comptoir des Arènes",
     ]);
-    expect(
-      await db.folder.count({ where: { activityId: { not: null } } }),
-    ).toBe(0);
+    expect(await db.folder.count()).toBe(0);
     expect(await messageriesNotees(db)).toEqual([]);
   });
 

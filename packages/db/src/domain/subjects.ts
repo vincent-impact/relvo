@@ -201,22 +201,12 @@ export const updateSubjectSchema = z.object({
 export type CreateSubjectInput = z.input<typeof createSubjectSchema>;
 export type UpdateSubjectInput = z.infer<typeof updateSubjectSchema>;
 
-/**
- * Le dossier où l'on range : il existe, et c'est celui d'une activité — le
- * « Général » d'avant les activités, tant qu'il reste en base (M37.10), ne
- * reçoit aucun sujet.
- */
+/** Le dossier où l'on range : il existe — et il est celui d'une activité, toujours. */
 async function assertFolderAssignable(db: Tx, folderId: string) {
   const folder = assertFound(
     await db.folder.findFirst({ where: { id: folderId } }),
     "Dossier",
   );
-  if (!folder.activityId) {
-    throw new DomainError(
-      "VALIDATION",
-      "Un sujet se range dans le dossier d'une activité.",
-    );
-  }
   return folder;
 }
 

@@ -1321,16 +1321,13 @@ export async function searchKnowledge(
       aiLabel: true,
       absorptionStatus: true,
       folderId: true,
-      folder: { select: { name: true, activityId: true } },
+      folder: { select: { name: true } },
       activityId: true,
       activity: { select: { name: true } },
     },
   });
   return rows.flatMap((k): ConnaissanceTrouvee[] => {
-    // Un dossier sans activité est ce qui reste d'avant elles (M37.10) : ce
-    // qu'il porte vaut partout (`INSTRUCTIONS_PARTOUT`).
-    const dossier = k.folder?.activityId ? k.folder : null;
-    const domicile = dossier?.name ?? k.activity?.name ?? PARTOUT;
+    const domicile = k.folder?.name ?? k.activity?.name ?? PARTOUT;
     const note = k.kind === KnowledgeKind.note;
     const texte = (note ? k.content : k.aiSummary)?.replace(/\s+/g, " ").trim();
     return [
@@ -1339,7 +1336,7 @@ export async function searchKnowledge(
         genre: note ? "instruction" : "document",
         titre: k.name,
         domaine: domicile,
-        folderId: dossier ? k.folderId : null,
+        folderId: k.folderId,
         activityId: k.activityId,
         active: k.absorptionStatus === AbsorptionStatus.read,
         contenu: texte

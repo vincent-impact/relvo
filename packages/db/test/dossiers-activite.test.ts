@@ -13,7 +13,6 @@ import {
   tenantDb,
   updateFolderInActivity,
 } from "../src/index";
-import { generalDAvant } from "./gestes";
 
 // LE DOSSIER À UN NIVEAU (M36.2) : Activité › Dossier › Sujet. Un dossier
 // appartient à une activité, porte un nom et une icône, pas de couleur, et ne
@@ -194,24 +193,6 @@ describe("renommer, changer d'icône, changer d'activité", () => {
     await expect(
       moveFolderToActivity(db, clients.id, coaching.id),
     ).rejects.toMatchObject({ code: "CONFLICT" });
-  });
-
-  it("ne touche pas ce qui reste d'avant les activités (M37.10)", async () => {
-    const { account, db, comptoir } = await deuxActivites(
-      "ancien-d@relvo.test",
-    );
-    const ancien = await generalDAvant(account.id);
-
-    for (const geste of [
-      () => updateFolderInActivity(db, ancien, { name: "Autre" }),
-      () => moveFolderToActivity(db, ancien, comptoir.id),
-      () => deleteFolderInActivity(db, ancien),
-    ]) {
-      await expect(geste()).rejects.toMatchObject({
-        code: "INVALID_STATE",
-        message: "Ce dossier n'appartient pas à une activité.",
-      });
-    }
   });
 });
 

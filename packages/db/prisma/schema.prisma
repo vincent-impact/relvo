@@ -358,12 +358,6 @@ model Account {
   /// dernières nouvelles (05 §11.12). Avance quand l'accueil est vu ; une visite
   /// n'est pas une décision, elle n'est pas journalisée.
   homeSeenAt            DateTime?   @map("home_seen_at")
-  /// ⚠️ PLUS LUE, ET IGNORÉE DU CLIENT (M46.3, M49.8) : la trace des
-  /// diapositives de première connexion, que l'état des parcours a reprise
-  /// (`AccountParcours`, « decouvrir »). La colonne est encore en base ; la
-  /// migration qui la retire part APRÈS cette version — celle d'avant la
-  /// nomme dans chaque lecture d'un compte, le temps du déploiement.
-  welcomeSeenAt         DateTime?   @map("welcome_seen_at") @ignore
   /// L'accès a été ouvert par un administrateur (M21.6). Null = compte créé par
   /// l'inscription, en attente de validation : il ne se connecte pas, il voit
   /// la page d'attente. Posée par la méthode du domaine qui active le compte,
@@ -372,10 +366,6 @@ model Account {
   /// Compte de test, marqué depuis le backoffice (M21.4) pour le distinguer des
   /// vrais dans les listes et les coûts. Journalisé.
   isTest                Boolean     @default(false) @map("is_test")
-  /// ⚠️ PLUS LUE, ET IGNORÉE DU CLIENT (M37.10) : la marque d'un compte qui
-  /// attendait son passage aux activités — tous y sont. Encore en base ; la
-  /// migration qui la retire part APRÈS cette version.
-  passagePending        Boolean     @default(false) @map("passage_pending") @ignore
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
@@ -452,50 +442,31 @@ model Activity {
 /// UN DOSSIER appartient à UNE ACTIVITÉ, à un seul niveau (M36.2) : il ne
 /// contient que des sujets. Un nom et une icône, pas de couleur — la couleur
 /// est celle de son activité.
-///
-/// ⚠️ CE QUI RESTE DE L'ARBRE D'AVANT (M37.10) — `description`, `color`,
-/// `isDefault`, `parentId` et leurs relations sont IGNORÉS DU CLIENT : plus
-/// rien ne les lit ni ne les écrit. Les colonnes, leurs contraintes et le
-/// dossier « Général » des comptes nés avant sont encore en base ; la
-/// migration qui les retire part APRÈS cette version — celle d'avant les nomme
-/// dans chaque lecture d'un dossier, le temps du déploiement. D'ici là, un
-/// dossier SANS activité est ce reste : le code l'écarte.
 model Folder {
-  id          String   @id @default(uuid()) @db.Uuid
-  accountId   String   @map("account_id") @db.Uuid
-  name        String
-  slug        String
-  description String?  @ignore
-  color       String?  @ignore
+  id         String   @id @default(uuid()) @db.Uuid
+  accountId  String   @map("account_id") @db.Uuid
+  name       String
+  slug       String
   /// Clé du jeu d'icônes (`apps/web/src/lib/folders.ts`) ; nulle, le dossier
   /// prend celle que son titre appelle (`iconeDuNom`).
-  icon        String?
-  isDefault   Boolean  @default(false) @map("is_default") @ignore
-  isActive    Boolean  @default(true) @map("is_active")
-  parentId    String?  @map("parent_id") @ignore @db.Uuid
+  icon       String?
+  isActive   Boolean  @default(true) @map("is_active")
   /// L'ACTIVITÉ du dossier (M36.2). Une activité ne se supprime jamais avec
-  /// ses dossiers : le domaine les supprime avant (Restrict). Nullable tant
-  /// que le reste de l'arbre d'avant est en base.
-  activityId  String?  @map("activity_id") @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  /// ses dossiers : le domaine les supprime avant (Restrict).
+  activityId String   @map("activity_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   account            Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  activity           Activity?           @relation(fields: [activityId], references: [id], onDelete: Restrict)
-  parent             Folder?             @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict) @ignore
-  children           Folder[]            @relation("FolderTree") @ignore
+  activity           Activity            @relation(fields: [activityId], references: [id], onDelete: Restrict)
   subjects           Subject[]
   knowledgeDocuments KnowledgeDocument[]
-  defaultForContacts Contact[]           @relation("ContactDefaultFolder") @ignore
   relvoQuestions     RelvoQuestion[]
 
-  // Reste de l'arbre d'avant : le slug unique par père. Part avec `parentId`.
-  @@unique([accountId, parentId, slug])
   // Un nom par ACTIVITÉ (M36.2) : deux activités peuvent avoir chacune leur
   // dossier « Clients ».
   @@unique([activityId, slug])
   @@index([accountId])
-  @@index([parentId])
   @@map("folders")
 }
 
@@ -517,9 +488,6 @@ model Contact {
   additionalPhones      String[]      @default([]) @map("additional_phones")
   company               String?
   jobTitle              String?       @map("job_title")
-  /// ⚠️ PLUS LU, IGNORÉ DU CLIENT (M37.10) : le dossier habituel d'un contact,
-  /// dans l'arbre d'avant. Encore en base ; sa migration de retrait suit.
-  defaultFolderId       String?       @map("default_folder_id") @ignore @db.Uuid
   /// Le dirigeant a CORRIGÉ les activités de ce contact (M36.7) : Relvo n'y
   /// touche plus, sa version l'emporte sur toutes les réceptions suivantes.
   activitiesCorrectedAt DateTime?     @map("activities_corrected_at")
@@ -535,7 +503,6 @@ model Contact {
   updatedAt             DateTime      @updatedAt @map("updated_at")
 
   account          Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  defaultFolder    Folder?           @relation("ContactDefaultFolder", fields: [defaultFolderId], references: [id], onDelete: SetNull) @ignore
   activities       ContactActivity[]
   sentMessages     Message[]         @relation("MessageSenderContact")
   receivedMessages Message[]         @relation("MessageRecipientContact")
@@ -558,9 +525,6 @@ model Channel {
   name       String
   type       ChannelType
   identifier String
-  /// ⚠️ PLUS LU, IGNORÉ DU CLIENT (M37.10) : les dossiers qu'une boîte citait,
-  /// dans l'arbre d'avant. Encore en base ; sa migration de retrait suit.
-  folderIds  String[]    @map("folder_ids") @ignore @db.Uuid
   isActive   Boolean     @default(true) @map("is_active")
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
@@ -935,63 +899,52 @@ model SubjectConversation {
 // ─────────────────────────────────────────────────────────────
 
 model Subject {
-  id                    String                   @id @default(uuid()) @db.Uuid
-  accountId             String                   @map("account_id") @db.Uuid
+  id                    String        @id @default(uuid()) @db.Uuid
+  accountId             String        @map("account_id") @db.Uuid
   reference             String
   title                 String
-  summary               String?                  @db.Text
+  summary               String?       @db.Text
   /// Descriptif rédigé par l'UTILISATEUR (onglet Informations) — aide l'IA à
   /// rattacher un domaine et à chercher dans les bonnes conversations. Distinct
   /// de `summary`, qui héberge le futur rapport d'activité généré par Relvo.
-  description           String?                  @db.Text
-  folderId              String?                  @map("folder_id") @db.Uuid
-  contactIds            String[]                 @default([]) @map("contact_ids") @db.Uuid
-  status                SubjectStatus            @default(open)
+  description           String?       @db.Text
+  folderId              String?       @map("folder_id") @db.Uuid
+  contactIds            String[]      @default([]) @map("contact_ids") @db.Uuid
+  status                SubjectStatus @default(open)
   /// Date de validation OU de fermeture — une simple date. Elle ne gouverne
   /// pas l'appartenance : `Message.subjectId` dit quels messages sont dans le
   /// sujet. Null tant que le sujet est ouvert.
-  closedAt              DateTime?                @map("closed_at")
-  priority              Priority                 @default(normal)
+  closedAt              DateTime?     @map("closed_at")
+  priority              Priority      @default(normal)
   // Marqueur « En attente » (cumulable, distinct du statut) — posé par Relvo
   // quand un sujet attend une réponse externe. Cf. invariant produit n°7.
-  waitingForReply       Boolean                  @default(false) @map("waiting_for_reply")
-  sourceChannelId       String?                  @map("source_channel_id") @db.Uuid
-  openedAt              DateTime                 @default(now()) @map("opened_at")
-  resolvedAt            DateTime?                @map("resolved_at")
-  lastActivityAt        DateTime?                @map("last_activity_at")
-  lastOpenedAt          DateTime?                @map("last_opened_at")
-  resolutionSuggestedAt DateTime?                @map("resolution_suggested_at")
+  waitingForReply       Boolean       @default(false) @map("waiting_for_reply")
+  sourceChannelId       String?       @map("source_channel_id") @db.Uuid
+  openedAt              DateTime      @default(now()) @map("opened_at")
+  resolvedAt            DateTime?     @map("resolved_at")
+  lastActivityAt        DateTime?     @map("last_activity_at")
+  lastOpenedAt          DateTime?     @map("last_opened_at")
+  resolutionSuggestedAt DateTime?     @map("resolution_suggested_at")
   /// CE QU'ON ATTEND, ET DE QUI — posé par la lecture avec l'attente du sujet,
   /// levé avec elle (`waitingForReply`).
-  situationWaitingFor   String?                  @map("situation_waiting_for")
-  /// ⚠️ PLUS LUES, IGNORÉES DU CLIENT (M49.8) : le reste de la situation en
-  /// quatre champs, que le texte du sujet a reprise (M40.2). Encore en base ;
-  /// la migration qui les retire part APRÈS cette version.
-  situationWhere        String?                  @map("situation_where") @ignore
-  situationNextStep     String?                  @map("situation_next_step") @ignore
-  situationDeadline     DateTime?                @map("situation_deadline") @ignore @db.Date
-  situationUpdatedAt    DateTime?                @map("situation_updated_at") @ignore
+  situationWaitingFor   String?       @map("situation_waiting_for")
   /// L'ACTIVITÉ du sujet (M36.3). Dès que son compte a une activité, un sujet
   /// en a une (trigger `subjects_activite_requise`) ; son dossier, s'il en a
   /// un, est de la même (trigger `subjects_dossier_de_l_activite`). Nulle
   /// seulement tant que le compte n'a aucune activité. Une activité ne se
   /// supprime jamais avec ses sujets : le domaine les envoie ailleurs avant
   /// (Restrict).
-  activityId            String?                  @map("activity_id") @db.Uuid
+  activityId            String?       @map("activity_id") @db.Uuid
   /// Nom libre posé quand aucun domaine existant ne convient ; c'est de
   /// l'accumulation de ces propositions que naît un domaine (04 §10).
-  proposedFolder        String?                  @map("proposed_folder")
+  proposedFolder        String?       @map("proposed_folder")
   /// « PROCHE DE » (M31.9) — le sujet dont celui-ci est voisin : à son
   /// ouverture, la lecture a trouvé un lien faible, qui ne rattache pas. Relvo
   /// ne fusionne jamais seul ; le dirigeant fusionne, ou retire la ligne.
-  procheDeId            String?                  @map("proche_de_id") @db.Uuid
-  /// ⚠️ PLUS INTERROGÉ (M49.8) : le vecteur plein texte du sujet, tenu par un
-  /// TRIGGER (`subjects_search_vector`) — aucune requête ne le lit. Il part
-  /// avec son déclencheur dans la migration de retrait.
-  searchVector          Unsupported("tsvector")? @map("search_vector")
-  createdByActor        Actor                    @map("created_by_actor")
-  createdAt             DateTime                 @default(now()) @map("created_at")
-  updatedAt             DateTime                 @updatedAt @map("updated_at")
+  procheDeId            String?       @map("proche_de_id") @db.Uuid
+  createdByActor        Actor         @map("created_by_actor")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
 
   account              Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
   folder               Folder?               @relation(fields: [folderId], references: [id], onDelete: SetNull)
@@ -1017,7 +970,6 @@ model Subject {
   @@index([accountId, folderId])
   @@index([accountId, activityId])
   @@index([procheDeId])
-  @@index([searchVector], type: Gin)
   @@map("subjects")
 }
 
@@ -1375,10 +1327,9 @@ model KnowledgeDocument {
   accountId        String           @map("account_id") @db.Uuid
   /// LE DOMICILE (M36.8, M43.7) : un dossier, une activité, ou AUCUN — jamais
   /// les deux (vérification `knowledge_documents_un_domicile`). Sans domicile,
-  /// c'est une instruction qui VAUT PARTOUT (`…_partout_instruction`) — et,
-  /// tant que le « Général » d'avant reste en base (M37.10), celles qu'il
-  /// porte aussi. Dans le modèle des activités, instructions et
-  /// connaissances sont sur l'activité, jamais sur un de ses dossiers (M36.13).
+  /// c'est une instruction qui VAUT PARTOUT (`…_partout_instruction`).
+  /// Instructions et connaissances sont sur l'activité, jamais sur un de ses
+  /// dossiers (M36.13).
   folderId         String?          @map("folder_id") @db.Uuid
   activityId       String?          @map("activity_id") @db.Uuid
   kind             KnowledgeKind

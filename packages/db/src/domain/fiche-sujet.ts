@@ -290,7 +290,7 @@ export async function loadAccountProjection(
       // Le dossier du sujet : un dossier est celui d'une activité.
       folderId
         ? db.folder.findFirst({
-            where: { id: folderId, activityId: { not: null } },
+            where: { id: folderId },
             select: { id: true, name: true },
           })
         : null,
