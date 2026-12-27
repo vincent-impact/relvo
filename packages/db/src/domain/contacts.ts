@@ -145,7 +145,6 @@ export const createContactSchema = z.object({
   additionalPhones,
   company: z.string().trim().max(120).optional().nullable(),
   jobTitle: z.string().trim().max(120).optional().nullable(),
-  defaultFolderId: z.uuid().optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
   role: z.enum(ContactRole).optional().nullable(),
   /** `ai` = auto-créé par Relvo, `user` = créé manuellement. */
@@ -162,7 +161,6 @@ export const updateContactSchema = z.object({
   additionalPhones,
   company: z.string().trim().max(120).optional().nullable(),
   jobTitle: z.string().trim().max(120).optional().nullable(),
-  defaultFolderId: z.uuid().optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
   /**
    * Le rôle, CORRIGÉ par le dirigeant. Sa correction l'emporte : Relvo ne récrit
@@ -196,7 +194,6 @@ export async function createContact(db: TenantDb, input: CreateContactInput) {
         additionalPhones: data.additionalPhones ?? [],
         company: data.company ?? null,
         jobTitle: data.jobTitle ?? null,
-        defaultFolderId: data.defaultFolderId ?? null,
         notes: data.notes ?? null,
         role: data.role ?? null,
         sourceActor: data.sourceActor,
@@ -237,9 +234,6 @@ export async function updateContact(
           : {}),
         ...(data.company !== undefined ? { company: data.company } : {}),
         ...(data.jobTitle !== undefined ? { jobTitle: data.jobTitle } : {}),
-        ...(data.defaultFolderId !== undefined
-          ? { defaultFolderId: data.defaultFolderId }
-          : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
         ...(data.role !== undefined ? { role: data.role } : {}),
       },
@@ -288,9 +282,6 @@ export async function completeContact(
           : {}),
         ...(data.company !== undefined ? { company: data.company } : {}),
         ...(data.jobTitle !== undefined ? { jobTitle: data.jobTitle } : {}),
-        ...(data.defaultFolderId !== undefined
-          ? { defaultFolderId: data.defaultFolderId }
-          : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
         ...(data.role !== undefined ? { role: data.role } : {}),
       },

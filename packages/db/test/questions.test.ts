@@ -28,15 +28,7 @@ async function makeAccount(
   const account = await prisma.account.create({
     data: { email, firstName: "Mam's", lastName: "Crousty", sectors },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
-  return { account, general, db: tenantDb(account.id) };
+  return { account, db: tenantDb(account.id) };
 }
 
 describe("poser une question", () => {
@@ -129,8 +121,8 @@ describe("répondre, écarter", () => {
     ).rejects.toThrow();
   });
 
-  it("une réponse libre devient une instruction du domaine de la portée, sinon de « Général »", async () => {
-    const { general, db } = await makeAccount("q-instruction@test.fr");
+  it("une réponse libre devient une instruction ; sans activité, elle vaut partout", async () => {
+    const { db } = await makeAccount("q-instruction@test.fr");
     const q = await askQuestion(db, {
       scope: "account",
       text: "Y a-t-il une règle que je dois toujours suivre ? Par exemple « … ».",
@@ -141,10 +133,10 @@ describe("répondre, écarter", () => {
       answer: "Les devis au-dessus de 5 000 € passent par moi.",
     });
     expect(outcome.kind).toBe("instruction");
-    const notes = await db.knowledgeDocument.findMany({
-      where: { folderId: general.id },
-    });
+    expect(outcome).toMatchObject({ portee: "partout" });
+    const notes = await db.knowledgeDocument.findMany();
     expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ folderId: null, activityId: null });
     expect(notes[0]!.name).toBe(
       "Y a-t-il une règle que je dois toujours suivre",
     );
@@ -156,7 +148,7 @@ describe("répondre, écarter", () => {
     );
   });
 
-  it("sans « Général » — le compte est passé aux activités —, elle vaut partout ; née d'un sujet, elle est celle de son activité (M43.7)", async () => {
+  it("dans un compte qui a des activités, elle vaut partout ; née d'un sujet, elle est celle de son activité (M43.7)", async () => {
     const account = await prisma.account.create({
       data: { email: "q-partout@test.fr", firstName: "Mam's", lastName: "C" },
     });

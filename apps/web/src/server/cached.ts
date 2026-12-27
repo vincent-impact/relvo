@@ -10,7 +10,6 @@ import {
   getOverdueTasks,
   getUntriagedTasks,
   tenantDb,
-  listFolderOptions,
   messageriesReliees,
 } from "@relvo/db";
 import {
@@ -250,38 +249,5 @@ export const cachedFilFeed = unstable_cache(
 export const cachedChannelCount = unstable_cache(
   (accountId: string): Promise<number> => tenantDb(accountId).channel.count(),
   ["channel-count", CACHE_V],
-  CACHE,
-);
-
-export type FolderChip = {
-  id: string;
-  /** Les clés de logo du premier niveau (M23.4). */
-  slug: string;
-  name: string;
-  path: string;
-  color: string | null;
-  icon: string | null;
-  parentId: string | null;
-  depth: number;
-};
-
-// Les dossiers pour la barre de filtres des Sujets et les listes de choix,
-// en ordre d'arbre. Exclut « Général » (documentaire : il ne porte jamais de
-// sujet, cf. invariant n°17).
-export const cachedFolders = unstable_cache(
-  async (accountId: string): Promise<FolderChip[]> => {
-    const options = await listFolderOptions(tenantDb(accountId));
-    return options.map((o) => ({
-      id: o.id,
-      slug: o.slug,
-      name: o.name,
-      path: o.path,
-      color: o.color,
-      icon: o.icon,
-      parentId: o.parentId,
-      depth: o.depth,
-    }));
-  },
-  ["folders-chips", CACHE_V],
   CACHE,
 );

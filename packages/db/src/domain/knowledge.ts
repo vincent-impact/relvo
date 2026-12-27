@@ -7,7 +7,7 @@ import {
 } from "../generated/prisma/enums";
 import type { TenantDb, Tx } from "../tenant";
 import { assertActivite } from "./activities";
-import { DomainError, assertFound } from "./errors";
+import { assertFound } from "./errors";
 import { avecOrigine, EVENT_TYPES, logEvent, type Origine } from "./events";
 import { ensureAffected } from "./helpers";
 
@@ -21,32 +21,28 @@ import { ensureAffected } from "./helpers";
 // ce code — cf. `deleteDocument`.
 
 /**
- * Le domicile d'une instruction dit OÙ ELLE VAUT : un dossier, une ACTIVITÉ
- * (M36.8) — jamais les deux —, ou AUCUN : elle vaut alors PARTOUT (M43.7).
+ * Le domicile d'une instruction dit OÙ ELLE VAUT : une ACTIVITÉ (M36.8), ou
+ * AUCUN — elle vaut alors PARTOUT (M43.7). Un dossier n'en porte pas (M36.13).
  */
-export const createNoteSchema = z
-  .object({
-    folderId: z.uuid().optional().nullable(),
-    activityId: z.uuid().optional().nullable(),
-    name: z.string().trim().min(1, "Titre requis").max(120),
-    content: z.string().trim().max(20_000).optional().nullable(),
-  })
-  .refine((d) => !(d.folderId && d.activityId), {
-    message:
-      "Une instruction se range dans un dossier ou dans une activité, pas les deux.",
-    path: ["activityId"],
-  });
+export const createNoteSchema = z.object({
+  activityId: z.uuid().optional().nullable(),
+  name: z.string().trim().min(1, "Titre requis").max(120),
+  content: z.string().trim().max(20_000).optional().nullable(),
+});
 
 /**
  * LES INSTRUCTIONS QUI VALENT PARTOUT (invariant 42) : celles qui n'ont ni
- * dossier ni activité — et, tant qu'un compte a encore l'arbre de ses dossiers,
- * celles de « Général », qui les portait. Un seul filtre pour tout ce qui les
- * lit : la page de Relvo, la lecture, la fiche d'un sujet, la prise en main.
+ * dossier ni activité. Un seul filtre pour tout ce qui les lit : la page de
+ * Relvo, la lecture, la fiche d'un sujet, la prise en main.
+ *
+ * ⚠️ Tant que la migration de retrait de l'ancien arbre n'est pas passée
+ * (M37.10), un compte né avant elle garde un dossier sans activité —
+ * « Général » — où ses instructions s'écrivaient : elles valent partout aussi.
  */
 export const INSTRUCTIONS_PARTOUT = {
   kind: KnowledgeKind.note,
   activityId: null,
-  OR: [{ folderId: null }, { folder: { is: { isDefault: true } } }],
+  OR: [{ folderId: null }, { folder: { is: { activityId: null } } }],
 } satisfies Prisma.KnowledgeDocumentWhereInput;
 
 /** Les instructions qui valent partout, dans l'ordre où elles ont été écrites. */
@@ -119,22 +115,8 @@ export async function createNote(
   const data = createNoteSchema.parse(input);
   return db.$transaction(async (tx) => {
     if (data.activityId) await assertActivite(tx as Tx, data.activityId);
-    // Dans le modèle des activités, un dossier ne porte rien (M36.13).
-    if (data.folderId) {
-      const dossier = await tx.folder.findFirst({
-        where: { id: data.folderId },
-        select: { activityId: true },
-      });
-      if (dossier?.activityId) {
-        throw new DomainError(
-          "VALIDATION",
-          "Dans une activité, une instruction s'écrit sur l'activité, pas sur un dossier.",
-        );
-      }
-    }
     const note = await tx.knowledgeDocument.create({
       data: {
-        folderId: data.folderId ?? null,
         activityId: data.activityId ?? null,
         kind: KnowledgeKind.note,
         name: data.name,

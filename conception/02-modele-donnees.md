@@ -86,14 +86,6 @@ Il porte une **marque « test »**, posée par un administrateur pour distinguer
 d'essai des vrais dans les listes et les coûts. Elle ne change rien au comportement du produit.
 Journalisée.
 
-Il porte une **marque « attend son passage »** : vraie pour un compte construit dans l'arbre
-des dossiers qui n'est pas encore passé aux activités (cf. `04`, « Le passage d'un compte aux
-activités »). Elle se pose une fois, quand les activités arrivent en base, sur **tous** les comptes
-qui existent alors, vides ou non ; **seul le passage la lève**. C'est elle qui dit les comptes
-qui restent à passer. Tant
-qu'elle tient, le compte ne crée pas d'activité lui-même. Un compte né avec les activités ne la
-porte jamais, et elle part avec l'ancien arbre.
-
 **Un compte = un humain en V1.** Le partage d'un compte entre plusieurs personnes est reporté et
 impliquera une entité `User` distincte.
 
@@ -129,17 +121,16 @@ activité par son nom ; deux homonymes ne se désigneraient plus.
 (`domain/activities.ts`) ; les valeurs vivent avec le rendu. Aucune n'est violette : le violet
 est à Relvo. Là où elle se choisit, **une couleur qu'une autre activité du compte porte se
 voit et ne se prend pas** — deux activités ne se confondent pas ; la palette épuisée, plus rien
-n'est retenu. Le passage d'un compte aux activités, lui, ne range que dans les couleurs qu'il
-a montrées (`COULEURS_DU_PASSAGE`). **Tout ce qui a une activité en porte la couleur** : ce qu'on montre d'un sujet
+n'est retenu. **Tout ce qui a une activité en porte la couleur** : ce qu'on montre d'un sujet
 ou d'une tâche — rangé dans un dossier ou non, avec ou sans sujet — prend la couleur de son
-activité, son chemin se lit « Activité › Dossier », et son icône est celle du dossier. La
-couleur d'un dossier ne sert plus qu'à ce qui n'a pas d'activité. Une seule projection le
-porte (`presentationDe`), et les listes la lisent toutes.
+activité, son chemin se lit « Activité › Dossier », et son icône est celle du dossier. Un
+dossier n'a pas de couleur à lui, et ce qui n'a pas d'activité n'en montre aucune. Une seule
+projection le porte (`presentationDe`), et les listes la lisent toutes.
 
 **L'icône d'un dossier se lit de son titre** tant qu'on ne lui en a pas choisi une : la règle
 est pure, écrite une fois dans le domaine (`iconeDuNom`, `domain/icone-de-dossier.ts`) — le
 premier mot reconnu décide. Elle est posée à la naissance du dossier, d'où qu'il naisse (le
-dirigeant, Relvo, le passage d'un compte aux activités), et suit un nouveau nom tant que
+dirigeant ou Relvo), et suit un nouveau nom tant que
 personne n'y a touché. Une icône choisie reste ; retirée, elle reste retirée ; un titre qui
 n'en appelle aucune laisse le dossier nu. La clé est stockée, le rendu la dessine, et un test
 garde les deux jeux d'accord.
@@ -187,22 +178,19 @@ n'a **ni père ni fils** — il ne contient que des sujets —, et c'est la base
 par une vérification et un trigger (dernière section). Une activité ne se supprime pas en
 emportant ses dossiers : la clé le refuse, le domaine les efface avant elle.
 
-**L'ancien arbre vit à côté, le temps que chaque compte passe aux activités.** Un dossier sans
-activité est un dossier de cet arbre : il porte un **père** — seul « Général », la racine,
-n'en a pas —, une description, une couleur et une icône nullables, et son identifiant lisible
-est unique **par père**. La profondeur de l'arbre est bornée par un test du domaine. La
-**chaîne** d'un dossier — de la racine à lui — est ce que lit la couche Domaine du contexte
-(`05 §10.1`) ; son **premier niveau** sous Général est ce que lisent les couleurs d'une tâche et
-d'une ligne. La **portée** d'un dossier est lui et ses fils, jamais un frère. Un dossier est
-donc **soit dans l'arbre, soit dans une activité**, jamais les deux, et rien ne se range d'un
-monde dans l'autre. Le comportement de la suppression fait foi dans `04 §10`.
+**Un dossier n'existe que dans une activité.** Un compte qui n'en a pas encore — il n'a pas
+créé la première — n'a aucun dossier, et ses sujets restent « sans dossier » jusqu'à ce qu'elle
+les adopte. Quand Relvo ne sait pas ranger un sujet, `folder_id` reste **nul** dans son
+activité : le sujet apparaît « sans dossier », jamais dans un dossier fourre-tout. Le
+comportement de la suppression fait foi dans `04 §10`.
 
-`is_default` marque le dossier **« Général »**, auto-créé à la création du compte.
-
-**Invariant structurel :** aucun `Subject.folder_id` ne pointe vers le dossier « Général ».
-Quand Relvo ne sait pas classer un sujet, `folder_id` reste **nul** — le sujet apparaît « sans
-dossier » plutôt que d'atterrir dans Général. Cela préserve le rôle de mémoire transversale de
-celui-ci au lieu d'en faire un dépotoir. Le comportement associé fait foi dans `04`.
+**Ce qui reste en base de l'arbre d'avant.** Avant les activités, les dossiers formaient un
+arbre : un père, une couleur et une description par dossier, une racine « Général », un dossier
+habituel par contact, des dossiers cités par une boîte, une marque sur le compte qui attendait
+son passage. Plus rien ne les lit ni ne les écrit — le client de base les ignore —, et tous les
+comptes sont passés. Ces colonnes, leurs contraintes et le « Général » des comptes nés avant
+sont retirés par une migration à part, jouée une fois cette version en service : d'ici là, un
+dossier sans activité est ce reste, et le code l'écarte.
 
 ## Contact
 
@@ -827,12 +815,10 @@ Document de référence chargé par l'utilisateur pour enrichir le contexte de R
 **Son domicile dit où il vaut : un dossier, une activité — jamais les deux —, ou aucun.**
 **Sans domicile, c'est une instruction qui vaut partout** : elle est chargée pour **tous** les
 sujets ; seule une instruction peut n'en avoir aucun, une connaissance déposée garde le sien.
-Tant qu'un compte a l'arbre de ses dossiers, ce que porte son dossier « Général » vaut partout
-aussi. Sur une **activité**, il est chargé pour les sujets de cette activité, rangés ou non dans un
-dossier, et jamais pour ceux d'une autre. **Dans une activité, un dossier ne porte rien** :
-instructions et connaissances sont sur l'activité, et ce qu'un dossier porterait encore la
-rejoint quand il est supprimé. Sur un dossier de l'ancien arbre, il vaut pour les sujets de ce
-dossier et de ses fils, tant que ces sujets n'ont pas d'activité. Une activité ne se supprime
+Sur une **activité**, il est chargé pour les sujets de cette activité, rangés ou non dans un
+dossier, et jamais pour ceux d'une autre. **Un dossier ne porte rien** : une instruction
+s'écrit pour une activité ou pour tout le compte, et ce qu'un dossier porterait encore rejoint
+son activité quand il est supprimé. Une activité ne se supprime
 pas en emportant ce qu'elle porte : la clé le refuse. La base tient le domicile par deux
 vérifications (dernière section).
 
@@ -970,19 +956,19 @@ deux liens de réinitialisation coexistent et le plus ancien reste exploitable.
 
 ## OrganisationSnapshot
 
-**L'instantané de l'organisation d'un compte**, pris avant son passage aux activités : l'arbre
-de ses dossiers — nom, couleur, père, description —, les instructions et les connaissances que
-chacun porte, ses boîtes, et le rattachement de chaque sujet, de chaque tâche sans sujet et de
-chaque contact. **Aucun message** : des dossiers, ce que le dirigeant a écrit pour eux, et des
-identifiants.
+**L'instantané de l'organisation d'un compte**, pris au moment de son passage de l'arbre des
+dossiers aux activités : ses dossiers d'alors, les instructions et les connaissances que
+chacun portait, ses boîtes, et le rattachement de chaque sujet, de chaque tâche sans sujet et
+de chaque contact. **Aucun message** : des dossiers, ce que le dirigeant avait écrit pour eux,
+et des identifiants. La ligne garde aussi les **ajustements** décidés pour ce compte et le
+**bilan** de son passage.
 
-Il existe pour trois raisons. **Rejouer le rangement** : la règle qui range un compte dans ses
-activités est pure et ne lit que lui, si bien que la simulation et le passage calculent le même
-plan. **Garder ce qui ne passe pas** : les descriptions des dossiers et ce qu'on avait déposé
-dans « Général » disparaissent avec l'arbre, et se relisent ici. **Dire d'où l'on vient**, si un
-rangement est contesté. La ligne garde aussi les **ajustements** décidés par le dirigeant pour
-ce compte, et le **bilan** du passage une fois appliqué. Une ligne par prise, jamais récrite ;
-elle part avec le compte.
+Tous les comptes sont passés, et le passage lui-même a quitté le dépôt. La ligne reste pour
+deux raisons. **Elle date le passage** : c'est d'elle que le parcours « Ce qui change » sait
+qu'il a une mise à jour à annoncer à ce compte, une fois (`passageDuCompte`). **Elle dit d'où
+l'on vient**, si un rangement est contesté : ce qui n'a pas passé — une description de dossier,
+ce qu'on avait déposé dans la racine — ne se relit plus que là. Jamais récrite ; elle part
+avec le compte.
 
 ## PendingFileDeletion
 
@@ -1025,17 +1011,17 @@ que le test lit.
 | --- | --- | --- |
 | `attachments_enqueue_file_deletion` | `attachments` | trigger : toute suppression, cascade comprise, enfile la clé d'objet dans l'outbox de suppression de fichiers |
 | `knowledge_documents_enqueue_file_deletion` | `knowledge_documents` | trigger : même garantie pour les documents de connaissance |
-| `subjects_search_vector` | `subjects` | trigger : le vecteur plein texte (titre pondéré A, situation structurée pondérée B, dictionnaire français) est tenu à chaque écriture — le code ne l'écrit jamais |
+| `subjects_search_vector` | `subjects` | trigger : le vecteur plein texte d'un sujet, tenu à chaque écriture — plus aucune requête ne l'interroge, il part avec les colonnes de situation que plus rien ne lit |
 | `messages_search_vector` | `messages` | trigger : le vecteur plein texte d'un message (objet, nom de l'expéditeur, texte brut borné ; dictionnaire français, chaque texte indexé tel quel **et** sans accents) est tenu à chaque écriture — le code ne l'écrit jamais ; c'est lui que lit la recherche de l'échange |
 | `messages_rattachement` | `messages` | trigger : la preuve d'un rattachement (chemin, lien cité ou chose commune) suit le sujet du message — toute écriture qui change ce sujet sans la récrire l'efface, y compris l'effacement du sujet |
 | `relvo_questions_scope_target_check` | `relvo_questions` | vérification : une question a exactement une cible, celle de sa portée |
 | `knowledge_documents_un_domicile` | `knowledge_documents` | vérification : un dossier, une activité, ou aucun — jamais les deux |
 | `knowledge_documents_partout_instruction` | `knowledge_documents` | vérification : sans dossier ni activité, c'est une instruction — une connaissance déposée a toujours un domicile |
-| `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — il a un père, ou une activité ; seul « Général » n'a ni l'un ni l'autre |
-| `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père, et n'est pas « Général » |
-| `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — on ne range rien sous lui, et un dossier qui a des fils n'entre pas dans une activité |
+| `folders_parent_requis` | `folders` | vérification : un dossier est rangé quelque part — dans une activité ; reste de l'arbre d'avant, qui admet encore sa racine, et part avec lui |
+| `folders_un_niveau` | `folders` | vérification : un dossier d'une activité n'a pas de père — reste de l'arbre d'avant, part avec lui |
+| `folders_un_niveau_dans_l_arbre` | `folders` | trigger : un dossier d'une activité n'a pas de fils — reste de l'arbre d'avant, part avec lui |
 | `folders_sujets_suivent_l_activite` | `folders` | trigger : un dossier qui change d'activité emmène ses sujets |
-| `subjects_dossier_de_l_activite` | `subjects` | trigger : le dossier d'un sujet appartient à l'activité du sujet — un sujet sans activité ne se range que dans l'ancien arbre |
+| `subjects_dossier_de_l_activite` | `subjects` | trigger : le dossier d'un sujet appartient à l'activité du sujet |
 | `subjects_activite_requise` | `subjects` | trigger de contrainte, vérifié à la fin de la transaction : un sujet a une activité dès que son compte en a une |
 | `subjects_taches_suivent_l_activite` | `subjects` | trigger : un sujet qui change d'activité emmène ses tâches |
 | `tasks_activite_du_sujet` | `tasks` | trigger : la tâche d'un sujet a l'activité de ce sujet — la base la pose, quoi qu'on écrive |

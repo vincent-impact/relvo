@@ -35,13 +35,10 @@ import {
 // Relvo.
 
 /**
- * Où une instruction se range : là où elle vaut — une activité, un dossier de
- * l'ancien arbre, ou NULLE PART : elle vaut alors partout (M43.7).
+ * Où une instruction se range : là où elle vaut — une activité, ou NULLE
+ * PART : elle vaut alors partout (M43.7).
  */
-export type DomicileDInstruction =
-  | { folderId: string }
-  | { activityId: string }
-  | "partout";
+export type DomicileDInstruction = { activityId: string } | "partout";
 
 export function Instructions({
   domicile,

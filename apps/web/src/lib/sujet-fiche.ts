@@ -19,7 +19,7 @@ import {
 export type RangementDeFiche = {
   /** Le nom de l'activité — absent pour un compte qui n'a pas d'activité. */
   activite: string | null;
-  /** Le nom du dossier ; son chemin pour un dossier de l'ancien arbre. */
+  /** Le nom du dossier. */
   dossier: string;
   /** La clé d'icône du dossier. */
   icone: string | null;
@@ -32,15 +32,11 @@ export type RangementDeFiche = {
 export function rangementDeFiche(sujet: {
   activite: { name: string } | null;
   dossier: { name: string; icon: string | null } | null;
-  /** Le chemin du dossier dans l'ancien arbre (« Clients › Franchises »). */
-  chemin?: string | null;
 }): RangementDeFiche | null {
   if (!sujet.dossier) return null;
   return {
     activite: sujet.activite?.name ?? null,
-    dossier: sujet.activite
-      ? sujet.dossier.name
-      : (sujet.chemin ?? sujet.dossier.name),
+    dossier: sujet.dossier.name,
     icone: sujet.dossier.icon,
   };
 }

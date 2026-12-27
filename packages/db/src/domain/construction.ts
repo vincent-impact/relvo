@@ -266,25 +266,6 @@ async function messageriesLues(
 }
 
 /**
- * LES MESSAGERIES D'UN COMPTE SANS ACTIVITÉ — celui qui attend son passage
- * (M37, `passageAttendu`) : ses boîtes e-mail et son WhatsApp se montrent et
- * se reconnectent dans la fiche d'une activité, et il n'en a pas encore. La
- * page Activités les lui montre d'ici, sans rien dire de ce qu'elles servent.
- */
-export async function messageriesDuCompte(db: TenantDb | Tx): Promise<{
-  boites: BoiteAConstruire[];
-  whatsapp: BoiteAConstruire | null;
-}> {
-  const toutes: BoiteAConstruire[] = (await messageriesLues(db)).map(
-    ({ sert: _sert, ...b }) => ({ ...b, activites: [] }),
-  );
-  return {
-    boites: toutes.filter((b) => b.type === ChannelType.email),
-    whatsapp: toutes.find((b) => b.type === ChannelType.whatsapp) ?? null,
-  };
-}
-
-/**
  * Tout ce que la fiche d'une activité montre, en une lecture : ses
  * messageries, ses dossiers, ses instructions. Une boîte jamais connectée n'y
  * est pas — elle se reprend au prochain « Relier ». `null` : cette activité

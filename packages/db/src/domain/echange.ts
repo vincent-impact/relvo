@@ -25,7 +25,6 @@ import {
   moveFolderToActivity,
 } from "./activity-folders";
 import { verserLActivite } from "./activity-suppression";
-import { deleteFolder, moveFolder } from "./folders";
 import { createNote, deleteNote, updateNote } from "./knowledge";
 import {
   LISTE_DE_TACHES_MAX,
@@ -1322,13 +1321,16 @@ export async function searchKnowledge(
       aiLabel: true,
       absorptionStatus: true,
       folderId: true,
-      folder: { select: { name: true } },
+      folder: { select: { name: true, activityId: true } },
       activityId: true,
       activity: { select: { name: true } },
     },
   });
   return rows.flatMap((k): ConnaissanceTrouvee[] => {
-    const domicile = k.folder?.name ?? k.activity?.name ?? PARTOUT;
+    // Un dossier sans activité est ce qui reste d'avant elles (M37.10) : ce
+    // qu'il porte vaut partout (`INSTRUCTIONS_PARTOUT`).
+    const dossier = k.folder?.activityId ? k.folder : null;
+    const domicile = dossier?.name ?? k.activity?.name ?? PARTOUT;
     const note = k.kind === KnowledgeKind.note;
     const texte = (note ? k.content : k.aiSummary)?.replace(/\s+/g, " ").trim();
     return [
@@ -1337,7 +1339,7 @@ export async function searchKnowledge(
         genre: note ? "instruction" : "document",
         titre: k.name,
         domaine: domicile,
-        folderId: k.folderId,
+        folderId: dossier ? k.folderId : null,
         activityId: k.activityId,
         active: k.absorptionStatus === AbsorptionStatus.read,
         contenu: texte
@@ -1423,15 +1425,9 @@ export const annulationSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("brouillon"), actionId: z.uuid(), a: horodatage }),
   z.object({ type: z.literal("note"), id: z.uuid(), a: horodatage }),
-  // Les dossiers (M23.7) : un dossier créé se retire, un dossier déplacé
-  // revient sous son père, un sujet rangé retrouve son dossier.
+  // Les dossiers (M23.7) : un dossier créé se retire, un sujet rangé
+  // retrouve son dossier.
   z.object({ type: z.literal("dossier"), id: z.uuid(), a: horodatage }),
-  z.object({
-    type: z.literal("dossier-deplace"),
-    id: z.uuid(),
-    precedent: z.uuid().nullable(),
-    a: horodatage,
-  }),
   z.object({
     type: z.literal("affaire-rangee"),
     id: z.uuid(),
@@ -1463,8 +1459,7 @@ export const annulationSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("note-supprimee"),
     precedent: z.object({
-      /** Son domicile : un dossier, ou une activité (M36.10). */
-      folderId: z.uuid().nullable().optional(),
+      /** Son domicile : une activité (M36.10) — sans elle, elle valait partout. */
       activityId: z.uuid().nullable().optional(),
       name: z.string(),
       content: z.string().nullable(),
@@ -1554,15 +1549,9 @@ export async function defaireGeste(
     case "note":
       await deleteNote(db, g.id, CHAT);
       return { fait: "Instruction retirée." };
-    case "dossier": {
-      const dossier = await db.folder.findFirst({
-        where: { id: g.id },
-        select: { activityId: true },
-      });
-      if (dossier?.activityId) await deleteFolderInActivity(db, g.id);
-      else await deleteFolder(db, g.id);
+    case "dossier":
+      await deleteFolderInActivity(db, g.id);
       return { fait: "Dossier retiré." };
-    }
     case "activite": {
       // Une activité se retire VERS une autre : la première qui n'est pas elle.
       const autre = (await listActivities(db)).find((x) => x.id !== g.id);
@@ -1581,9 +1570,6 @@ export async function defaireGeste(
     case "dossier-change-d-activite":
       await moveFolderToActivity(db, g.id, g.precedent, CHAT);
       return { fait: "Dossier remis dans son activité." };
-    case "dossier-deplace":
-      await moveFolder(db, g.id, g.precedent, CHAT);
-      return { fait: "Dossier remis à sa place." };
     case "affaire-rangee":
       await updateSubject(
         db,
@@ -1608,7 +1594,6 @@ export async function defaireGeste(
       await createNote(
         db,
         {
-          folderId: g.precedent.folderId ?? null,
           activityId: g.precedent.activityId ?? null,
           name: g.precedent.name,
           content: g.precedent.content,

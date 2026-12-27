@@ -2,40 +2,31 @@ import { describe, expect, it } from "vitest";
 import {
   DomainError,
   SubjectStatus,
-  createFolder,
   createMessage,
   createSubject,
-  deleteFolder,
   getSubject,
   prisma,
   tenantDb,
   updateSubjectStatus,
 } from "../src/index";
+import { rangementDEssai } from "./gestes";
 
-// Tests d'invariants critiques (M3.14) : isolation tenant, Folder « Général »
-// documentaire, transitions de statut.
+// Tests d'invariants critiques (M3.14) : isolation tenant, transitions de
+// statut.
 
-/** Crée un compte + son Folder « Général » et renvoie un client tenant scellé. */
+/** Crée un compte et renvoie un client tenant scellé. */
 async function makeAccount(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Test", lastName: "User" },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
-  return { account, db: tenantDb(account.id), generalId: general.id };
+  return { account, db: tenantDb(account.id) };
 }
 
 describe("Isolation tenant", () => {
   it("un compte ne lit pas les sujets d'un autre compte", async () => {
     const a = await makeAccount("a@test.fr");
     const b = await makeAccount("b@test.fr");
-    const folderA = await createFolder(a.db, { name: "RH" });
+    const folderA = (await rangementDEssai(a.db, ["RH"])).dossier("RH");
     const subject = await createSubject(a.db, {
       title: "Sujet de A",
       folderId: folderA.id,
@@ -65,22 +56,6 @@ describe("Isolation tenant", () => {
     expect((await getSubject(a.db, subject.id)).status).toBe(
       SubjectStatus.open,
     );
-  });
-});
-
-describe("Folder « Général » documentaire", () => {
-  it("aucun sujet ne peut être rangé dans le Folder Général", async () => {
-    const a = await makeAccount("c@test.fr");
-    await expect(
-      createSubject(a.db, { title: "Interdit", folderId: a.generalId }),
-    ).rejects.toMatchObject({ code: "FORBIDDEN_GENERAL_FOLDER" });
-  });
-
-  it("le Folder Général ne peut pas être supprimé", async () => {
-    const a = await makeAccount("d@test.fr");
-    await expect(deleteFolder(a.db, a.generalId)).rejects.toMatchObject({
-      code: "FORBIDDEN_GENERAL_FOLDER",
-    });
   });
 });
 

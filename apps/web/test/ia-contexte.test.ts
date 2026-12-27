@@ -49,10 +49,12 @@ const compte: CompteContexte = {
   entreprise: "Tasty Crousty",
   messageries: ["contact@tastycrousty.fr"],
   secteurs: ["food", "construction"],
-  domaines: [
-    { nom: "RH", description: "Personnel, plannings, recrutement" },
-    { nom: "Général", description: "documentaire" },
-    { nom: "Fournisseurs", description: "Achats et livraisons" },
+  activites: [
+    {
+      nom: "Tasty Crousty",
+      metier: "restauration rapide",
+      dossiers: ["Fournisseurs", "RH"],
+    },
   ],
   instructionsGenerales: Array.from({ length: 5 }, (_, i) => ({
     titre: `Instruction ${i}`,
@@ -71,8 +73,10 @@ const sujetsDuContact = Array.from({ length: 15 }, (_, i) => ({
 }));
 
 const domaine: DomaineContexte = {
+  activite: "Tasty Crousty",
   nom: "Fournisseurs",
-  description: "Achats et livraisons",
+  chemin: ["Tasty Crousty", "Fournisseurs"],
+  description: null,
   instructions: Array.from({ length: 8 }, (_, i) => ({
     titre: `Consigne fournisseurs ${i}`,
     contenu:
@@ -98,7 +102,6 @@ const sujet: SujetContexte = {
   ouvertLe: "2026-09-01T08:00:00Z",
   situation: {
     attente: "Réponse du dirigeant.",
-    echeance: "2026-09-18",
   },
   resume:
     "Rupture annoncée, remplacement proposé, décision attendue avant jeudi.",
@@ -276,49 +279,6 @@ describe("profils et budgets", () => {
     expect(contextes.brouillon.prompt).not.toContain("a DÉCIDÉ");
   });
 
-  it("la couche Domaine est la chaîne des dossiers : le chemin en tête, l'ordre du plus général au plus précis gardé, ce qui vient d'un père marqué de son nom", () => {
-    const couche = coucheDomaine({
-      nom: "Narbonne",
-      chemin: ["Clients", "Franchises", "Narbonne"],
-      description: "La franchise de Narbonne.",
-      instructions: [
-        {
-          titre: "Relances",
-          contenu: "Relancer après 7 jours.",
-          dossier: "Clients",
-        },
-        { titre: "Redevance", contenu: "5 %.", dossier: "Franchises" },
-        { titre: "Loyer", contenu: "Le 5 du mois.", dossier: "Narbonne" },
-      ],
-      documents: [
-        {
-          nom: "Contrat type.pdf",
-          etiquette: "contrat",
-          resume: null,
-          dossier: "Clients",
-        },
-        { nom: "Bail.pdf", etiquette: null, resume: null, dossier: "Narbonne" },
-      ],
-    });
-    expect(couche).toContain("# Dossier : Clients › Franchises › Narbonne");
-    expect(couche).toContain(
-      "s'appliquent aussi, du plus général au plus précis",
-    );
-    expect(couche.indexOf("### Relances (dossier Clients)")).toBeLessThan(
-      couche.indexOf("### Redevance (dossier Franchises)"),
-    );
-    expect(couche.indexOf("### Redevance (dossier Franchises)")).toBeLessThan(
-      couche.indexOf("### Loyer\n"),
-    );
-    expect(couche).toContain("- Contrat type.pdf (contrat) (dossier Clients)");
-    expect(couche).toMatch(/- Bail\.pdf$/);
-    // Un domaine de premier niveau n'hérite de rien : pas de phrase, pas de marque.
-    const seul = coucheDomaine(domaine);
-    expect(seul).toContain("# Dossier : Fournisseurs");
-    expect(seul).not.toContain("s'appliquent aussi");
-    expect(seul).not.toContain("(dossier ");
-  });
-
   it("la couche Domaine d'un sujet d'une activité porte les instructions de cette activité, et rien d'un dossier (M36.8)", () => {
     const instructions = [
       {
@@ -355,15 +315,27 @@ describe("profils et budgets", () => {
     expect(sansDossier).not.toContain("Dossier : ");
   });
 
-  it("la couche Compte porte les instructions générales, exclut « Général » des dossiers, et ne liste aucun sujet", () => {
+  it("la couche Compte porte les activités et les instructions générales, et ne liste aucun sujet", () => {
     const c = contextes.brouillon.couches.compte;
-    expect(c).toContain("## Dossiers du compte");
+    expect(c).toContain("## Activités du compte");
     expect(c).toContain("## Instructions générales");
-    expect(c).not.toContain("- Général");
     expect(c).not.toContain("## Sujets ouverts");
+    // Sans activité, le compte n'a aucun dossier : la couche le dit.
+    const sans = contexteBrouillon({
+      compte: { ...compte, activites: undefined },
+      domaine: null,
+      sujet,
+      contact,
+      tache: sujet.taches[1],
+      instant,
+    }).couches.compte;
+    expect(sans).toContain(
+      "## Dossiers du compte\nCe compte n'a encore aucun dossier.",
+    );
+    expect(sans).not.toContain("Activités du compte");
   });
 
-  it("un compte passé aux activités se décrit par elles, dans l'ordre du dirigeant, et plus par un arbre de dossiers (M36.10)", () => {
+  it("un compte se décrit par ses activités, dans l'ordre du dirigeant (M36.10)", () => {
     const c = contexteBrouillon({
       compte: {
         ...compte,
@@ -392,16 +364,13 @@ describe("profils et budgets", () => {
     // L'ordre est celui que le dirigeant a donné, jamais l'alphabet.
     expect(c.indexOf("- Tasty Crousty")).toBeLessThan(c.indexOf("- Coaching"));
     expect(c).toContain("« Activité › Dossier »");
-    // Un compte qui n'en a pas garde son préfixe au caractère près (#49).
-    expect(contextes.brouillon.couches.compte).not.toContain("Activités");
   });
 
-  it("est déterministe : dossiers par nom, messages par date", () => {
+  it("est déterministe : les messages par date, quel que soit l'ordre reçu", () => {
     const p = contextes.brouillon.prompt;
-    expect(p.indexOf("- Fournisseurs")).toBeLessThan(p.indexOf("- RH"));
     expect(p.indexOf("Message 17.")).toBeLessThan(p.indexOf("Message 19."));
     const melange = contexteBrouillon({
-      compte: { ...compte, domaines: [...compte.domaines].reverse() },
+      compte,
       domaine,
       sujet: { ...sujet, messages: [...sujet.messages].reverse() },
       contact,
@@ -434,8 +403,8 @@ describe("profils et budgets", () => {
     expect(p.startsWith(`${c.couches.compte}\n\n${c.couches.domaine}`)).toBe(
       true,
     );
-    expect(p.indexOf("# Le compte")).toBeLessThan(p.indexOf("# Dossier"));
-    expect(p.indexOf("# Dossier")).toBeLessThan(p.indexOf("# Aujourd'hui"));
+    expect(p.indexOf("# Le compte")).toBeLessThan(p.indexOf("# Activité :"));
+    expect(p.indexOf("# Activité :")).toBeLessThan(p.indexOf("# Aujourd'hui"));
     expect(p.indexOf("# Aujourd'hui")).toBeLessThan(
       p.indexOf("# Sujet SUB-0142"),
     );
@@ -508,7 +477,7 @@ describe("fiches", () => {
     // un sujet qui n'attend personne n'a pas de bloc vide
     const sans = ficheSujet({
       ...sujet,
-      situation: { attente: null, echeance: null },
+      situation: { attente: null },
     });
     expect(sans).not.toContain("## Situation");
     expect(sans).not.toContain("situation structurée");

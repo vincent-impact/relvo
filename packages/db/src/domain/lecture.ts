@@ -2,7 +2,6 @@ import {
   AbsorptionStatus,
   ChannelType,
   ConversationType,
-  KnowledgeKind,
   MessageStatus,
   SubjectStatus,
   TaskStatus,
@@ -17,8 +16,8 @@ import {
 import { normalizeSubjectLine } from "./conversations";
 import { assertFound } from "./errors";
 import { EVENT_TYPES } from "./events";
-import { arbreOrdonne } from "./folders";
 import { fournisseurDonneLeFil, genreDeLaCle } from "./identite-email";
+import { INSTRUCTIONS_PARTOUT } from "./knowledge";
 import { secteursDuCompte } from "./metiers";
 
 // LA LECTURE EN CINQ QUESTIONS (M31) — ce que le domaine en donne à lire.
@@ -54,50 +53,23 @@ export type LectureAccountProjection = {
   messageries: string[];
   secteurs: ("food" | "construction" | "other")[];
   /**
-   * Les dossiers actifs de l'ancien arbre par leur CHEMIN, en ordre d'arbre,
-   * « Général » exclu. Vide pour un compte qui a des activités : ses dossiers
-   * se lisent avec elles (`indicesDActivite`, M36.6).
-   */
-  domaines: { nom: string; description: string | null }[];
-  /**
    * Les instructions que le dirigeant a écrites pour tout son compte — les
-   * notes LUES qui valent partout (sans domicile, ou de « Général »), par nom.
-   * Elles précisent ce qui mérite d'être suivi (M31.6).
+   * notes LUES qui valent partout, par nom. Elles précisent ce qui mérite
+   * d'être suivi (M31.6). Les dossiers et les instructions d'une activité se
+   * lisent avec elle (`indicesDActivite`, M36.6).
    */
   instructionsGenerales: { titre: string; contenu: string }[];
-  /**
-   * Les instructions écrites pour UN dossier — les notes LUES des dossiers
-   * actifs, par chemin de dossier puis par nom. Elles valent pour ce qui s'y
-   * range (M31.12).
-   */
-  instructionsDossiers: { dossier: string; titre: string; contenu: string }[];
 };
 
-/** Le compte tel que la lecture le lit — cinq lectures, aucune écriture. */
+/** Le compte tel que la lecture le lit — trois lectures, aucune écriture. */
 export async function getLectureAccount(
   db: TenantDb,
   accountId: string,
 ): Promise<LectureAccountProjection> {
-  const [account, folders, channels, instructions] = await Promise.all([
+  const [account, channels, instructions] = await Promise.all([
     db.account.findUnique({
       where: { id: accountId },
       select: { firstName: true, lastName: true, sectors: true },
-    }),
-    db.folder.findMany({
-      // Les dossiers d'une activité se lisent avec elle (`indicesDActivite`).
-      where: { isActive: true, activityId: null },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        isDefault: true,
-        isActive: true,
-        parentId: true,
-        color: true,
-        icon: true,
-      },
-      orderBy: { name: "asc" },
     }),
     db.channel.findMany({
       where: {
@@ -109,49 +81,23 @@ export async function getLectureAccount(
     }),
     db.knowledgeDocument.findMany({
       where: {
-        kind: KnowledgeKind.note,
+        ...INSTRUCTIONS_PARTOUT,
         absorptionStatus: AbsorptionStatus.read,
-        activityId: null,
-        // Celles d'un dossier de l'ancien arbre, et celles qui n'ont aucun
-        // domicile : elles valent partout (M43.7).
-        OR: [
-          { folderId: null },
-          { folder: { is: { isActive: true, activityId: null } } },
-        ],
       },
-      select: {
-        name: true,
-        content: true,
-        folderId: true,
-        folder: { select: { isDefault: true } },
-      },
+      select: { name: true, content: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
   ]);
   const compte = assertFound(account, "Compte");
-  const description = new Map(folders.map((f) => [f.id, f.description]));
-  const arbre = arbreOrdonne(new Map(folders.map((f) => [f.id, f])));
   return {
     dirigeant: `${compte.firstName} ${compte.lastName}`.trim(),
     entreprise: null,
     messageries: channels.map((c) => c.identifier),
     secteurs: await secteursDuCompte(db, compte.sectors),
-    domaines: arbre.map((f) => ({
-      nom: f.path,
-      description: description.get(f.id) ?? null,
+    instructionsGenerales: instructions.map((i) => ({
+      titre: i.name,
+      contenu: i.content ?? "",
     })),
-    instructionsGenerales: instructions
-      .filter((i) => i.folderId === null || i.folder?.isDefault)
-      .map((i) => ({ titre: i.name, contenu: i.content ?? "" })),
-    instructionsDossiers: arbre.flatMap((f) =>
-      instructions
-        .filter((i) => i.folderId === f.id && !i.folder?.isDefault)
-        .map((i) => ({
-          dossier: f.path,
-          titre: i.name,
-          contenu: i.content ?? "",
-        })),
-    ),
   };
 }
 

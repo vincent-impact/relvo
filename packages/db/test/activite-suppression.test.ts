@@ -36,14 +36,6 @@ async function decor(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Vincent", lastName: "Morin" },
   });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
   const db = tenantDb(account.id);
   const comptoir = await createActivity(db, {
     name: "Le Comptoir des Arènes",

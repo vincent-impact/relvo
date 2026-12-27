@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   createActivity,
-  createFolder,
   createFolderInActivity,
   createNote,
   createSubject,
@@ -14,25 +13,20 @@ import {
   tenantDb,
   updateNote,
 } from "../src/index";
+import { generalDAvant } from "./gestes";
 
 // LES INSTRUCTIONS SUR L'ACTIVITÉ (M36.8), ET CELLES QUI VALENT PARTOUT (M43.7).
 // Une instruction est portée par une activité ; celles qui valent partout n'ont
-// ni dossier ni activité — et, tant qu'un compte a l'arbre de ses dossiers,
-// celles de « Général » valent partout aussi. Relvo lit celles de l'activité
+// ni dossier ni activité — et, tant que le « Général » d'avant les activités
+// reste en base (M37.10), celles qu'il porte valent partout aussi. Relvo lit celles de l'activité
 // concernée et celles qui valent partout — jamais celles d'une autre activité.
 
 async function decor(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Vincent", lastName: "Morin" },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
+  // Ce qui reste d'avant les activités : rien ne le lit plus comme un dossier.
+  const general = await generalDAvant(account.id);
   const db = tenantDb(account.id);
   const comptoir = await createActivity(db, {
     name: "Le Comptoir des Arènes",
@@ -43,6 +37,20 @@ async function decor(email: string) {
     color: "pink",
   });
   return { account, general, db, comptoir, coaching };
+}
+
+/** Une instruction d'avant les activités : écrite dans « Général », elle y est restée. */
+async function dansGeneral(
+  c: Awaited<ReturnType<typeof decor>>,
+  name: string,
+  content?: string,
+) {
+  const note = await createNote(c.db, { name, content });
+  await prisma.knowledgeDocument.update({
+    where: { id: note.id },
+    data: { folderId: c.general },
+  });
+  return note;
 }
 
 describe("écrire une instruction sur une activité", () => {
@@ -67,7 +75,7 @@ describe("écrire une instruction sur une activité", () => {
     expect(entree?.title).toBe("Instruction « Fournisseurs » créée");
   });
 
-  it("sans dossier ni activité, elle vaut partout ; avec les deux, elle est refusée", async () => {
+  it("sans activité, elle vaut partout — elle n'a pas de dossier", async () => {
     const c = await decor("instr-a2@relvo.test");
 
     const partout = await createNote(c.db, {
@@ -79,13 +87,6 @@ describe("écrire une instruction sur une activité", () => {
       activityId: null,
       kind: "note",
     });
-    await expect(
-      createNote(c.db, {
-        folderId: c.general.id,
-        activityId: c.comptoir.id,
-        name: "Fournisseurs",
-      }),
-    ).rejects.toThrow(/dossier ou dans une activité/);
   });
 
   it("refuse l'activité d'un autre compte", async () => {
@@ -157,7 +158,7 @@ describe("ce que la base refuse", () => {
       prisma.knowledgeDocument.create({
         data: {
           ...ligne(c.account.id),
-          folderId: c.general.id,
+          folderId: c.general,
           activityId: c.comptoir.id,
         },
       }),
@@ -189,9 +190,9 @@ describe("ce que la base refuse", () => {
 });
 
 describe("les instructions qui valent partout", () => {
-  it("se listent sans domicile et depuis « Général », jamais depuis une activité — dans l'ordre où elles ont été écrites", async () => {
+  it("se listent sans domicile — et depuis le « Général » d'avant, tant qu'il reste —, jamais depuis une activité, dans l'ordre où elles ont été écrites", async () => {
     const c = await decor("instr-p1@relvo.test");
-    await createNote(c.db, { folderId: c.general.id, name: "Ton" });
+    await dansGeneral(c, "Ton");
     await createNote(c.db, { name: "Signature" });
     await createNote(c.db, { activityId: c.comptoir.id, name: "Fournisseurs" });
     const eteinte = await createNote(c.db, { name: "Horaires" });
@@ -222,11 +223,7 @@ describe("les instructions qui valent partout", () => {
 describe("ce que Relvo lit pour un sujet", () => {
   async function avecInstructions(email: string) {
     const c = await decor(email);
-    await createNote(c.db, {
-      folderId: c.general.id,
-      name: "Ton",
-      content: "Toujours vouvoyer.",
-    });
+    await dansGeneral(c, "Ton", "Toujours vouvoyer.");
     await createNote(c.db, {
       name: "Signature",
       content: "Signer de mon prénom.",
@@ -265,7 +262,7 @@ describe("ce que Relvo lit pour un sujet", () => {
       ],
       documents: [],
     });
-    // Celles qui valent partout : sans domicile, et celles de « Général ».
+    // Celles qui valent partout : sans domicile, et celles du « Général » d'avant.
     expect(fiche.compte.instructionsGenerales).toEqual([
       { titre: "Signature", contenu: "Signer de mon prénom." },
       { titre: "Ton", contenu: "Toujours vouvoyer." },
@@ -330,7 +327,7 @@ describe("ce que Relvo lit pour un sujet", () => {
 });
 
 describe("un compte sans activité", () => {
-  it("lit toujours la chaîne de ses dossiers", async () => {
+  it("ne lit que ce qui vaut partout : son sujet n'est rangé nulle part", async () => {
     const account = await prisma.account.create({
       data: {
         email: "instr-d1@relvo.test",
@@ -338,35 +335,19 @@ describe("un compte sans activité", () => {
         lastName: "Morin",
       },
     });
-    await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
-    });
     const db = tenantDb(account.id);
-    const clients = await createFolder(db, { name: "Clients" });
     await createNote(db, {
-      folderId: clients.id,
       name: "Relances",
       content: "Relancer après sept jours.",
     });
-    const sujet = await createSubject(db, {
-      title: "Devis de la terrasse",
-      folderId: clients.id,
-    });
+    const sujet = await createSubject(db, { title: "Devis de la terrasse" });
 
     const fiche = await loadSubjectSheet(db, sujet.id);
 
-    expect(fiche.domaine?.activite).toBeUndefined();
-    expect(fiche.domaine?.instructions).toEqual([
-      {
-        titre: "Relances",
-        contenu: "Relancer après sept jours.",
-        dossier: "Clients",
-      },
+    expect(fiche.domaine).toBeNull();
+    expect(fiche.compte.activites).toBeUndefined();
+    expect(fiche.compte.instructionsGenerales).toEqual([
+      { titre: "Relances", contenu: "Relancer après sept jours." },
     ]);
   });
 });

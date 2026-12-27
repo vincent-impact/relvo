@@ -3,7 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 // Un ENSEMBLE D'IDENTIFIANTS retenu sur l'appareil (localStorage) — les
-// branches repliées de l'arbre des dossiers, les branches dépliées de la page
+// branches repliées de l'arbre des activités, les branches dépliées de la page
 // Sujets. C'est un confort de lecture, pas une donnée : il appartient à
 // l'appareil, jamais au compte.
 //

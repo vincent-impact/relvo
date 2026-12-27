@@ -120,9 +120,6 @@ export const jeuSchema = z.object({
     entreprise: z.string().nullable(),
     messageries: z.array(z.string()),
     secteurs: z.array(z.enum(["food", "construction", "other"])),
-    dossiers: z.array(
-      z.object({ nom: z.string(), description: z.string().nullable() }),
-    ),
     instructions: z
       .array(z.object({ titre: z.string(), contenu: z.string() }))
       .default([]),
@@ -148,8 +145,8 @@ type TacheDuCas = Cas["taches"][number] & { at: number };
 
 /** Le compte du jeu, tel que la lecture lit celui d'un vrai compte. */
 export function compteDuJeu(jeu: Jeu): CompteLecture {
-  const { dossiers, instructions, ...compte } = jeu.compte;
-  return { ...compte, domaines: dossiers, instructionsGenerales: instructions };
+  const { instructions, ...compte } = jeu.compte;
+  return { ...compte, instructionsGenerales: instructions };
 }
 
 /** Le contexte de l'appel pour un cas — le même que celui d'une vraie conversation. */

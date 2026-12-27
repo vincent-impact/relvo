@@ -4,26 +4,11 @@
     "entreprise": null,
     "messageries": ["epinay@tastycrousty.fr", "+33600000000"],
     "secteurs": ["food"],
-    "dossiers": [
+    "activites": [
       {
-        "nom": "Fournisseurs",
-        "description": "achats, livraisons, litiges avec les fournisseurs"
-      },
-      {
-        "nom": "Fournisseurs › Sauces du Sud",
-        "description": null
-      },
-      {
-        "nom": "Clients",
-        "description": "commandes et réclamations des clients"
-      },
-      {
-        "nom": "Administratif",
-        "description": "banque, assurance, comptabilité, obligations légales"
-      },
-      {
-        "nom": "Équipe",
-        "description": "recrutement, planning, paie"
+        "nom": "Tasty Crousty",
+        "dossiers": ["Administratif", "Clients", "Équipe", "Fournisseurs"],
+        "instructions": []
       }
     ]
   },

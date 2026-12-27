@@ -375,7 +375,7 @@ export async function getSubjectsAwaitingUser(
     since: t.createdAt,
     contactName: nameOf.get(t.subject!.contactIds[0] ?? "") ?? null,
     contactCompany: companyOf.get(t.subject!.contactIds[0] ?? "") ?? null,
-    // Le chemin du dossier et la couleur de son premier niveau (M23.4).
+    // Le chemin du rangement et la couleur de son activité (M36.11).
     folderName: rangementDe(t.subject!)?.path ?? null,
     folderSlug: rangementDe(t.subject!)?.slug ?? null,
     folderColor: rangementDe(t.subject!)?.color ?? null,

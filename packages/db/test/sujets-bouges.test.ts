@@ -22,14 +22,6 @@ async function makeAccount(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Mam's", lastName: "Crousty", sectors: ["food"] },
   });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
   return { account, db: tenantDb(account.id) };
 }
 

@@ -232,10 +232,6 @@ export async function supprimerLActivite(db: TenantDb, id: string) {
       const { count: instructions } = await tx.knowledgeDocument.deleteMany({
         where: { activityId: activite.id },
       });
-      // Un dossier ne part pas avant ceux qu'il contient.
-      const { count: sousDossiers } = await tx.folder.deleteMany({
-        where: { activityId: activite.id, parentId: { not: null } },
-      });
       const { count: dossiers } = await tx.folder.deleteMany({
         where: { activityId: activite.id },
       });
@@ -267,7 +263,7 @@ export async function supprimerLActivite(db: TenantDb, id: string) {
         }
       }
       const efface = {
-        dossiers: dossiers + sousDossiers,
+        dossiers,
         sujets,
         tachesSansSujet,
         instructions,

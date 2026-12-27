@@ -46,7 +46,6 @@ type Fiche = Nom & {
   additionalPhones: string[];
   company: string | null;
   jobTitle: string | null;
-  defaultFolderId: string | null;
   notes: string | null;
   role: ContactRole | null;
   relvoNote: string | null;
@@ -209,7 +208,6 @@ function fondue(
     additionalEmails,
     company: premier("company"),
     jobTitle: premier("jobTitle"),
-    defaultFolderId: premier("defaultFolderId"),
     role: premier("role"),
     relvoNote: premier("relvoNote"),
     notes: notes || null,
@@ -239,7 +237,6 @@ async function grouper(db: TenantDb): Promise<{
       additionalPhones: true,
       company: true,
       jobTitle: true,
-      defaultFolderId: true,
       notes: true,
       role: true,
       relvoNote: true,

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   instructionAEcrire,
-  introDesInstructions,
+  INTRO_DES_INSTRUCTIONS,
   nomDInstruction,
   texteDInstruction,
 } from "@/lib/instructions";
@@ -93,10 +93,9 @@ describe("ce qu'on enregistre de ce qui est saisi", () => {
 
 describe("la phrase qui dit ce qu'elles sont", () => {
   it("dit qu'elles valent partout, et où sont les autres", () => {
-    expect(introDesInstructions(true)).toBe(
+    expect(INTRO_DES_INSTRUCTIONS).toBe(
       "Ce que Relvo doit savoir ou faire partout. Une activité peut avoir les siennes en plus.",
     );
-    expect(introDesInstructions(false)).toContain("Un dossier peut avoir");
   });
 });
 

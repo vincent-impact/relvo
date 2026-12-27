@@ -17,7 +17,6 @@ import {
   createFolderFromProposal,
   ETAPE_DOMAINE_PROPOSE,
   etapeDeProposition,
-  getDefaultFolder,
   listFolderProposals,
   propositionDeLEtape,
 } from "./folders";
@@ -152,7 +151,7 @@ export type QuestionOutcome =
  * RÉPOND à une question : la ferme, et applique sa destination (05 §11.11,
  * §11.12) — par la fonction du domaine que l'écran appellerait. Les étapes de
  * script connues ont leur destination ; toute autre réponse libre devient une
- * instruction du domaine de la portée, sinon de « Général ».
+ * instruction de l'activité de la portée, sinon une instruction qui vaut partout.
  */
 export async function answerQuestion(
   db: TenantDb,
@@ -236,8 +235,8 @@ async function appliquerDestination(
   }
   if (q.originStep?.startsWith(`${ETAPE_DOMAINE_PROPOSE}/`)) {
     if (data.key !== "oui") return { kind: "noted" };
-    // Dans l'activité que la question nomme ; une question de l'ancien arbre
-    // n'en nomme pas, et le dossier va où sont ses sujets.
+    // Dans l'activité que la question nomme ; une question d'avant les
+    // activités n'en nomme pas, et le dossier va où sont ses sujets.
     const r = await createFolderFromProposal(
       db,
       {
@@ -264,9 +263,8 @@ async function appliquerDestination(
 
 /**
  * Une réponse libre devient une INSTRUCTION (05 §11.11), là où elle vaut :
- * l'activité de la portée ou du sujet ; dans l'ancien arbre, le dossier de la
- * portée, celui du sujet, sinon « Général » ; et sans rien de tout cela, nulle
- * part — elle vaut alors partout (M43.7).
+ * l'activité de la portée ou du sujet ; sans activité, nulle part — elle vaut
+ * alors partout (M43.7).
  */
 async function instruireDepuisReponse(
   db: TenantDb,
@@ -305,17 +303,12 @@ async function instruireDepuisReponse(
       portee: "activite",
     };
   }
-  const ou = dossier ?? (await getDefaultFolder(db));
-  const note = await createNote(
-    db,
-    { ...(ou ? { folderId: ou.id } : {}), name, content },
-    origine,
-  );
+  const note = await createNote(db, { name, content }, origine);
   return {
     kind: "instruction",
     noteId: note.id,
-    folderName: ou?.name ?? "",
-    ...(ou ? {} : { portee: "partout" as const }),
+    folderName: "",
+    portee: "partout",
   };
 }
 
@@ -600,7 +593,7 @@ export const DOSSIERS_SUGGERES_MAX = 6;
  * Relvo les propose pour COMPLÉTER ceux que le dirigeant a posés — un seul
  * sujet suffit ici : il vient de créer son activité, et c'est le moment de
  * l'ajuster. Les plus portés d'abord ; ce qui a déjà été tranché ne revient
- * pas. Rien pour un compte qui attend son passage : il n'a pas d'activité.
+ * pas. Rien pour un compte sans activité : un dossier n'y aurait pas de place.
  */
 export async function dossiersSuggeres(
   db: TenantDb,

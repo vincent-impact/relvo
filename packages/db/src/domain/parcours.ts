@@ -89,6 +89,22 @@ export async function etatsDesParcours(db: Tx): Promise<EtatDeParcours[]> {
   return rows.map(lu);
 }
 
+/**
+ * QUAND LE COMPTE EST PASSÉ AUX ACTIVITÉS, ou null : il est né avec elles.
+ * C'est ce qui ouvre le parcours « Ce qui change » (M37.7, M46.9) — une fois,
+ * à la première connexion qui suit. Le passage lui-même a quitté le dépôt
+ * (M37.10) ; il a laissé au compte l'instantané de ce qu'il était avant, et
+ * c'est sa date qu'on lit.
+ */
+export async function passageDuCompte(db: Tx): Promise<Date | null> {
+  const ligne = await db.organisationSnapshot.findFirst({
+    where: { appliedAt: { not: null } },
+    orderBy: { appliedAt: "desc" },
+    select: { appliedAt: true },
+  });
+  return ligne?.appliedAt ?? null;
+}
+
 /** Un parcours du compte, ou null s'il ne l'a jamais ouvert. */
 export async function etatDuParcours(
   db: Tx,

@@ -4,7 +4,6 @@ import type { TenantDb, Tx } from "../tenant";
 import { DomainError, assertFound } from "./errors";
 import { EVENT_TYPES, logEvent } from "./events";
 import { ensureAffected, slugify } from "./helpers";
-import { PASSAGE_ATTENDU, passageAttendu } from "./passage-attendu";
 
 // Domaine Activités (M36.1). Une ACTIVITÉ est ce que le dirigeant mène : une
 // entreprise, un magasin, une association, « Personnel ». C'est le rang
@@ -119,11 +118,6 @@ export async function creerLActiviteDans(
   tx: Tx,
   data: z.output<typeof createActivitySchema>,
 ) {
-  // Un compte qui attend son passage ne crée pas d'activité lui-même : le
-  // passage les pose, avec tout ce qu'il porte (`passage-attendu.ts`).
-  if (await passageAttendu(tx)) {
-    throw new DomainError("INVALID_STATE", PASSAGE_ATTENDU);
-  }
   const slug = slugDe(data.name);
   await assertNomLibre(tx, slug);
   const position = await tx.activity.count();
@@ -159,11 +153,10 @@ export async function creerLActiviteDans(
 /**
  * Ce que le compte porte SANS ACTIVITÉ rejoint celle-ci : ses sujets — leurs
  * tâches les suivent, c'est la base qui le tient — et ses tâches sans sujet.
- * Un sujet sans activité ne pouvait être rangé que dans l'ancien arbre : il en
- * sort, un dossier de l'arbre n'appartenant à aucune activité.
+ * Un sujet sans activité n'a pas de dossier : un dossier est celui d'une
+ * activité.
  *
- * Deux appelants, une règle : la première activité qu'un compte crée, et le
- * filet du passage d'un compte aux activités.
+ * Appelé par la première activité qu'un compte crée.
  */
 export async function adopterCeQuiEstSansActivite(
   tx: Tx,

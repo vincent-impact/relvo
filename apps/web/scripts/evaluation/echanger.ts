@@ -11,9 +11,11 @@
 // Usage :
 //   pnpm --filter web eval:echange [--compte demo@tastycrousty.fr] [--cas E1,E5] [--jeu jeu/echange/cas.jsonl] [--reponses]
 //
-// Deux jeux : `jeu/echange/cas.jsonl`, écrit pour l'arbre des dossiers, et
-// `jeu/echange/activites.jsonl` pour un compte passé aux activités (M36.10) —
-// ses cas s'enchaînent : le deuxième crée l'activité dont les suivants parlent.
+// Deux jeux : `jeu/echange/cas.jsonl`, le tout-venant d'un échange, et
+// `jeu/echange/activites.jsonl`, ce qui se dit des activités et de leurs
+// dossiers (M36.10) — ses cas s'enchaînent : le deuxième crée l'activité dont
+// les suivants parlent. Les deux tournent sur le jeu de démonstration, qui
+// naît avec une activité et ses dossiers.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

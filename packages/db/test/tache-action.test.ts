@@ -78,14 +78,6 @@ describe("la tâche enrichie porte son action", () => {
         lastName: "Diallo",
       },
     });
-    await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
-    });
     const db = tenantDb(account.id);
     const tache = await createTask(db, { title: "Rappeler le plombier" });
 

@@ -28,7 +28,7 @@ import { slugify } from "./helpers";
 //     dirigeant. Un message n'est jamais laissé sans activité, et le journal
 //     de la lecture dit quelle preuve a tranché.
 //
-// Un compte SANS activité n'est pas concerné : l'ancien arbre range.
+// Un compte SANS activité n'est pas concerné : rien ne s'y range encore.
 //
 // La règle est PURE (`trancherActivite`) ; ses indices se lisent de la base
 // (`indicesDActivite`), une fois pour le contexte de l'appel, une fois à

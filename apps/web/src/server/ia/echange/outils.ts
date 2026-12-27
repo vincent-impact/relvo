@@ -22,7 +22,6 @@ import {
   horodatageParis,
   isDomainError,
   listConversationItems,
-  listFolders,
   listTasks,
   loadSubjectSheet,
   resolveSubject,
@@ -51,13 +50,6 @@ import {
   type TacheSnapshot,
   type Task,
   type TenantDb,
-  cheminDe,
-  createFolder,
-  type FolderNode,
-  listFolderOptions,
-  loadFolderTree,
-  moveFolder,
-  resoudreDossier,
   COULEURS_ACTIVITE,
   cheminDuRangement,
   createActivity,
@@ -68,8 +60,6 @@ import {
   resoudreRangement,
   type RangementDit,
   ACTIONS_DE_TACHE,
-  PASSAGE_ATTENDU,
-  passageAttendu,
 } from "@relvo/db";
 import { motDeLaCase } from "@/lib/accueil";
 import { type IconeDeParcours, tailleDuParcours } from "@/lib/parcours";
@@ -279,7 +269,7 @@ export type SortieOutil =
       partout?: true;
       annulation: Annulation;
     }
-  /** Les dossiers du compte, en ordre d'arbre, avec leur chemin (M23.7). */
+  /** Les activités du compte, chacune suivie de ses dossiers, avec leur chemin (M36.10). */
   | { type: "dossiers"; dossiers: DossierLigne[] }
   /** Un dossier créé ou déplacé, un sujet rangé. */
   | {
@@ -288,7 +278,7 @@ export type SortieOutil =
       nom: string;
       chemin: string;
       folderId: string;
-      /** Son activité : « Voir » ouvre ses sujets. Absente dans l'arbre d'avant, qui n'a plus d'écran. */
+      /** Son activité : « Voir » ouvre ses sujets. Absente d'un échange d'avant les activités. */
       activityId?: string;
       annulation: Annulation;
     }
@@ -337,7 +327,7 @@ export type DossierLigne = {
   affairesOuvertes: number;
   /** La ligne est une ACTIVITÉ : ses dossiers la suivent. */
   activite?: boolean;
-  /** L'activité du dossier : sa ligne ouvre ses sujets. Absente dans l'arbre d'avant. */
+  /** L'activité du dossier : sa ligne ouvre ses sujets. Absente d'un échange d'avant les activités. */
   activityId?: string;
 };
 
@@ -362,8 +352,9 @@ export type ContexteOutils = {
   /** La page d'origine : le sujet ouvert, par défaut de toute désignation. */
   subjectId: string | null;
   /**
-   * Le compte est passé aux ACTIVITÉS (M36.10) : les outils parlent et
-   * rangent en « Activité › Dossier ». Sinon, l'arbre des dossiers.
+   * Le compte A DES ACTIVITÉS (M36.10) : les outils rangent en « Activité ›
+   * Dossier ». Sans aucune, il n'a ni dossier où ranger ni activité à nommer —
+   * la première se crée par son parcours.
    */
   activites: boolean;
   /**
@@ -440,11 +431,12 @@ function ditPartout(domaine: string | null): boolean {
 }
 
 /**
- * Ce que Relvo lit quand on lui demande un parcours qu'un compte en attente de
- * son passage aux activités n'a pas (M37) : la phrase du domaine est écrite
- * pour un écran — ici il faut lui dire qu'il n'y a RIEN à annoncer.
+ * Ce que Relvo lit quand on lui parle d'un dossier ou d'une activité sur un
+ * compte qui n'en a pas encore : il n'y a rien à chercher, et la première
+ * activité se crée par son parcours.
  */
-const PAS_DE_PARCOURS_AVANT_LE_PASSAGE = `Refusé : aucun parcours ne se propose et aucune carte ne s'affiche. Ce compte ne crée pas encore d'activité — ses activités arrivent toutes faites, avec ses sujets rangés dedans ; il pourra en ajouter ensuite. Dis-le au dirigeant en une phrase, sans annoncer de parcours. Ce qui s'écrit pour lui à l'écran : « ${PASSAGE_ATTENDU} »`;
+const SANS_ACTIVITE =
+  "Ce compte n'a pas encore d'activité, donc aucun dossier : un dossier appartient à une activité. Le dire, et proposer le parcours qui en crée une (propose_parcours, `activite`).";
 
 function introuvable(message: string): SortieOutil {
   return { type: "introuvable", message };
@@ -486,14 +478,9 @@ export function snapshotTache(t: Task): TacheSnapshot {
 export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
   const a = () => ctx.now.toISOString();
   const ecrit = () => ctx.onEcriture?.();
-  /** Ce qu'un outil dit de lui au modèle, selon le monde du compte : l'arbre des dossiers, ou les activités. */
-  const selon = (arbre: string, activites: string) =>
-    ctx.activites ? activites : arbre;
   /** Ce que désigne l'argument `domaine` d'une lecture. */
-  const domaineLu = selon(
-    "le chemin ou le nom d'un dossier du compte",
-    "une activité, ou un de ses dossiers (« Activité › Dossier », ou le nom du dossier s'il est seul à le porter)",
-  );
+  const domaineLu =
+    "une activité, ou un de ses dossiers (« Activité › Dossier », ou le nom du dossier s'il est seul à le porter)";
 
   // ── Les activités (M36.10) ─────────────────────────────────────────────
 
@@ -580,10 +567,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     { folderId: string | null; activityId: string | null } | { message: string }
   > {
     if (!nom?.trim()) return { folderId: null, activityId: null };
-    if (!ctx.activites) {
-      const r = await dossierDit(nom);
-      return "dossier" in r ? { folderId: r.dossier.id, activityId: null } : r;
-    }
+    if (!ctx.activites) return { message: SANS_ACTIVITE };
     const r = await rangementDit(nom);
     if (!("rangement" in r)) return r;
     return r.rangement.dossier
@@ -703,74 +687,6 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     );
   }
 
-  /** Le dossier nommé, sinon « Général » — pour y ÉCRIRE une instruction. */
-  async function domaine(nom: string | null) {
-    return (
-      (await domaineNomme(nom)) ??
-      (await listFolders(db)).find((f) => f.isDefault) ??
-      null
-    );
-  }
-
-  /**
-   * Le dossier que le dirigeant dit — un chemin, ou un nom quand il est seul à
-   * le porter —, ou null : un repli silencieux fausserait la réponse, et un nom
-   * porté par plusieurs dossiers se demande (PITFALLS #68, `dossierDit`).
-   */
-  async function domaineNomme(nom: string | null) {
-    const q = nom?.trim();
-    if (!q) return null;
-    if (q.toLowerCase() === "général" || q.toLowerCase() === "general") {
-      return (await listFolders(db)).find((f) => f.isDefault) ?? null;
-    }
-    return resoudreDossier(await loadFolderTree(db), q).dossier;
-  }
-
-  /** Le dossier dit, ou le message qui demande lequel : introuvable, ou plusieurs. */
-  async function dossierDit(
-    nom: string,
-  ): Promise<{ dossier: FolderNode } | { message: string }> {
-    const tree = await loadFolderTree(db);
-    const r = resoudreDossier(tree, nom);
-    if (r.dossier) return { dossier: r.dossier };
-    if (r.candidats.length > 1) {
-      return {
-        message: `Plusieurs dossiers s'appellent « ${nom.trim()} » : ${r.candidats
-          .map((c) => cheminDe(tree, c.id))
-          .join(" ; ")}. Demander lequel.`,
-      };
-    }
-    return {
-      message: `Aucun dossier « ${nom.trim()} ». Les dossiers : ${await nomsDesDomaines()}.`,
-    };
-  }
-
-  async function nomsDesDomaines(): Promise<string> {
-    return (await listFolderOptions(db)).map((f) => f.path).join(", ");
-  }
-
-  async function lignesDossiers(): Promise<DossierLigne[]> {
-    const [options, ouverts] = await Promise.all([
-      listFolderOptions(db),
-      db.subject.groupBy({
-        by: ["folderId"],
-        where: { status: "open" },
-        _count: { _all: true },
-      }),
-    ]);
-    const parDossier = new Map(ouverts.map((g) => [g.folderId, g._count._all]));
-    return options.map((o) => ({
-      id: o.id,
-      nom: o.name,
-      chemin: o.path,
-      profondeur: o.depth,
-      // Les sujets du dossier et de ses fils : sa portée.
-      affairesOuvertes: options
-        .filter((x) => x.id === o.id || x.chainIds.includes(o.id))
-        .reduce((n, x) => n + (parDossier.get(x.id) ?? 0), 0),
-    }));
-  }
-
   /**
    * Les contacts qu'une désignation peut viser : chaque mot du nom dans le
    * prénom, le nom ou l'entreprise (« Karim Benali » trouve Karim Benali,
@@ -871,10 +787,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
    */
   async function note(titre: string) {
     const q = titre.trim();
-    const include = {
-      folder: { select: { id: true, name: true } },
-      activity: { select: { id: true, name: true } },
-    };
+    const include = { activity: { select: { id: true, name: true } } };
     const instruction = { kind: "note" } as const;
     const n =
       (await db.knowledgeDocument.findFirst({
@@ -890,15 +803,14 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
         orderBy: { updatedAt: "desc" },
       }));
     if (!n) return null;
-    // Sans dossier ni activité, elle vaut partout (M43.7).
-    const domicile = n.folder ?? n.activity;
+    // Une instruction est celle d'une activité ; sans elle, elle vaut partout
+    // (M43.7).
     return {
       ...n,
       domicile: {
-        nom: domicile?.name ?? PARTOUT,
-        folderId: n.folder?.id ?? null,
-        activityId: n.folder ? null : (n.activity?.id ?? null),
-        partout: !domicile,
+        nom: n.activity?.name ?? PARTOUT,
+        activityId: n.activity?.id ?? null,
+        partout: !n.activity,
       },
     };
   }
@@ -1330,10 +1242,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     search_knowledge: tool({
       description:
         "Cherche dans la mémoire de Relvo : les instructions du dirigeant (ses règles) et les documents qu'il a déposés. `recherche` : des mots. `domaine` : " +
-        selon(
-          "le chemin ou le nom d'un dossier du compte",
-          "une activité — ses instructions sont les siennes, pas celles d'une autre",
-        ) +
+        "une activité — ses instructions sont les siennes, pas celles d'une autre" +
         ". `genre` : instructions ou documents. Sans critère : toute la Mémoire, la plus récente d'abord. Pour « qu'est-ce que je t'ai dit sur… », « quelles sont mes règles », « le document sur… ». Une instruction désactivée est rendue avec `active: false` : elle existe mais ne s'applique pas.",
       inputSchema: z.object({
         recherche: z.string().nullable(),
@@ -1348,23 +1257,18 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
         limite,
       }): Promise<SortieOutil> => {
         try {
-          let folderId: string | null = null;
           let activityId: string | null = null;
-          if (nomDomaine && ctx.activites) {
-            // Dans une activité, ce qui se sait est à l'activité, pas à un dossier.
+          if (nomDomaine) {
+            if (!ctx.activites) return introuvable(SANS_ACTIVITE);
+            // Ce qui se sait est à l'activité, pas à un dossier.
             const r = await activiteDite(nomDomaine, "chercher");
             if (!("activite" in r)) return introuvable(r.message);
             activityId = r.activite.id;
-          } else if (nomDomaine) {
-            const r = await dossierDit(nomDomaine);
-            if (!("dossier" in r)) return introuvable(r.message);
-            folderId = r.dossier.id;
           }
           return {
             type: "memoire",
             connaissances: await searchKnowledge(db, {
               recherche,
-              folderId,
               activityId,
               genre,
               limite: limite ?? 10,
@@ -1453,14 +1357,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             RETOUR_DE_L_ECHANGE,
           );
           const ligne = lignes.find((l) => l.parcours.cle === parcours);
-          if (!ligne) {
-            // « Créer une activité » ne se propose pas à un compte qui attend
-            // son passage (M37) : Relvo dit pourquoi — un refus, dit pour lui,
-            // sans quoi il annonce un parcours qu'aucune carte ne montre.
-            return (await passageAttendu(db))
-              ? { type: "erreur", message: PAS_DE_PARCOURS_AVANT_LE_PASSAGE }
-              : introuvable("Ce parcours n'existe pas.");
-          }
+          if (!ligne) return introuvable("Ce parcours n'existe pas.");
           return {
             type: "parcours-propose",
             cle: ligne.parcours.cle,
@@ -1535,7 +1432,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             }
             subjectId = s.id;
           }
-          // Sans sujet, dans un compte passé aux activités : la tâche en a une.
+          // Sans sujet, dès que le compte a des activités : la tâche en a une.
           let activityId: string | null = null;
           if (!subjectId && ctx.activites) {
             const r = await activiteDite(nomActivite, "poser cette tâche");
@@ -1676,18 +1573,14 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
 
     // ── Dossiers (M23.7) et activités (M36.10) — par les fonctions de l'interface ──
     list_folders: tool({
-      description: selon(
-        "Liste les dossiers du dirigeant, en arbre, avec leur chemin (« Clients › Franchises ») et le nombre de sujets ouverts qu'ils contiennent. Pour « quels dossiers j'ai ? », « où est rangé… ». Inutile avant de créer, déplacer ou ranger : ces outils disent eux-mêmes quand un dossier manque ou qu'un nom en désigne plusieurs.",
+      description:
         "Liste les ACTIVITÉS du dirigeant, dans leur ordre, chacune suivie de ses dossiers (« Activité › Dossier »), avec le nombre de sujets en cours. Pour « quelles activités j'ai ? », « quels dossiers j'ai ? », « où est rangé… ». Inutile avant de créer, déplacer ou ranger : ces outils disent eux-mêmes quand un nom ne désigne rien, ou plusieurs choses.",
-      ),
       inputSchema: z.object({}),
       execute: async (): Promise<SortieOutil> => {
         try {
           return {
             type: "dossiers",
-            dossiers: ctx.activites
-              ? await lignesActivites()
-              : await lignesDossiers(),
+            dossiers: await lignesActivites(),
           };
         } catch (e) {
           return erreur(e);
@@ -1696,49 +1589,29 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     }),
 
     create_folder: tool({
-      description: selon(
-        "Crée un dossier à la demande EXPLICITE du dirigeant (« crée un dossier Franchises dans Clients ») — jamais de ta propre initiative. `dans` : le chemin ou le nom du dossier père, ou null pour un dossier de premier niveau. Trois niveaux au plus.",
+      description:
         "Crée un dossier dans une activité, à la demande EXPLICITE du dirigeant (« crée un dossier Fournisseurs dans Le Comptoir ») — jamais de ta propre initiative. `dans` : le nom de l'activité ; null si le compte n'en a qu'une. Un dossier ne contient pas d'autre dossier.",
-      ),
       inputSchema: z.object({
         nom: z.string(),
         dans: z.string().nullable(),
       }),
       execute: async (args): Promise<SortieOutil> => {
         try {
-          if (ctx.activites) {
-            const r = await activiteDite(args.dans, "créer ce dossier");
-            if (!("activite" in r)) return introuvable(r.message);
-            const f = await createFolderInActivity(db, {
-              activityId: r.activite.id,
-              name: args.nom.trim(),
-            });
-            ecrit();
-            return {
-              type: "dossier",
-              geste: "créé",
-              nom: f.name,
-              chemin: `${r.activite.name} › ${f.name}`,
-              folderId: f.id,
-              activityId: r.activite.id,
-              annulation: { type: "dossier", id: f.id, a: a() },
-            };
-          }
-          let parentId: string | null = null;
-          if (args.dans) {
-            const r = await dossierDit(args.dans);
-            if (!("dossier" in r)) return introuvable(r.message);
-            parentId = r.dossier.id;
-          }
-          const f = await createFolder(db, { name: args.nom.trim(), parentId });
+          if (!ctx.activites) return introuvable(SANS_ACTIVITE);
+          const r = await activiteDite(args.dans, "créer ce dossier");
+          if (!("activite" in r)) return introuvable(r.message);
+          const f = await createFolderInActivity(db, {
+            activityId: r.activite.id,
+            name: args.nom.trim(),
+          });
           ecrit();
-          const tree = await loadFolderTree(db);
           return {
             type: "dossier",
             geste: "créé",
             nom: f.name,
-            chemin: cheminDe(tree, f.id),
+            chemin: `${r.activite.name} › ${f.name}`,
             folderId: f.id,
+            activityId: r.activite.id,
             annulation: { type: "dossier", id: f.id, a: a() },
           };
         } catch (e) {
@@ -1748,76 +1621,48 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     }),
 
     move_folder: tool({
-      description: selon(
-        "Range un dossier dans un autre, avec tout ce qu'il contient (« mets Narbonne dans Franchises »). `dossier` : le chemin ou le nom du dossier à déplacer. `dans` : le chemin ou le nom du père, ou null pour le remonter au premier niveau.",
+      description:
         "Change un dossier d'activité, avec les sujets qu'il contient (« mets le dossier Traiteur dans Coaching »). `dossier` : « Activité › Dossier », ou son nom s'il est seul à le porter. `dans` : le nom de l'activité d'arrivée — jamais null, jamais un dossier : un dossier ne se range pas dans un autre.",
-      ),
       inputSchema: z.object({
         dossier: z.string(),
         dans: z.string().nullable(),
       }),
       execute: async (args): Promise<SortieOutil> => {
         try {
-          if (ctx.activites) {
-            const dit = await rangementDit(args.dossier);
-            if (!("rangement" in dit)) return introuvable(dit.message);
-            const { dossier, activite: depart } = dit.rangement;
-            if (!dossier) {
-              return introuvable(
-                `« ${depart.name} » est une activité, pas un dossier : pour changer l'ordre des activités, move_activity.`,
-              );
-            }
-            if (!args.dans?.trim()) {
-              return introuvable(
-                "Dans quelle activité ranger ce dossier ? Le demander.",
-              );
-            }
-            const arrivee = await activiteDite(args.dans, "ranger ce dossier");
-            if (!("activite" in arrivee)) return introuvable(arrivee.message);
-            const f = await moveFolderToActivity(
-              db,
-              dossier.id,
-              arrivee.activite.id,
-              CHAT,
+          if (!ctx.activites) return introuvable(SANS_ACTIVITE);
+          const dit = await rangementDit(args.dossier);
+          if (!("rangement" in dit)) return introuvable(dit.message);
+          const { dossier, activite: depart } = dit.rangement;
+          if (!dossier) {
+            return introuvable(
+              `« ${depart.name} » est une activité, pas un dossier : pour changer l'ordre des activités, move_activity.`,
             );
-            ecrit();
-            return {
-              type: "dossier",
-              geste: "déplacé",
-              nom: f.name,
-              chemin: `${arrivee.activite.name} › ${f.name}`,
-              folderId: f.id,
-              activityId: arrivee.activite.id,
-              annulation: {
-                type: "dossier-change-d-activite",
-                id: f.id,
-                precedent: depart.id,
-                a: a(),
-              },
-            };
           }
-          const cible = await dossierDit(args.dossier);
-          if (!("dossier" in cible)) return introuvable(cible.message);
-          let parentId: string | null = null;
-          if (args.dans) {
-            const r = await dossierDit(args.dans);
-            if (!("dossier" in r)) return introuvable(r.message);
-            parentId = r.dossier.id;
+          if (!args.dans?.trim()) {
+            return introuvable(
+              "Dans quelle activité ranger ce dossier ? Le demander.",
+            );
           }
-          const precedent = cible.dossier.parentId;
-          const f = await moveFolder(db, cible.dossier.id, parentId, CHAT);
+          const arrivee = await activiteDite(args.dans, "ranger ce dossier");
+          if (!("activite" in arrivee)) return introuvable(arrivee.message);
+          const f = await moveFolderToActivity(
+            db,
+            dossier.id,
+            arrivee.activite.id,
+            CHAT,
+          );
           ecrit();
-          const tree = await loadFolderTree(db);
           return {
             type: "dossier",
             geste: "déplacé",
             nom: f.name,
-            chemin: cheminDe(tree, f.id),
+            chemin: `${arrivee.activite.name} › ${f.name}`,
             folderId: f.id,
+            activityId: arrivee.activite.id,
             annulation: {
-              type: "dossier-deplace",
+              type: "dossier-change-d-activite",
               id: f.id,
-              precedent,
+              precedent: depart.id,
               a: a(),
             },
           };
@@ -1902,10 +1747,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     }),
 
     move_subject: tool({
-      description: selon(
-        "Range un sujet dans un dossier (« mets le sujet Narbonne dans Franchises », « classe ça dans Fournisseurs »). `domaine` : le chemin ou le nom du dossier, ou null pour la sortir de tout dossier.",
+      description:
         "Range un sujet : dans une autre activité (« passe ce sujet dans Coaching » — il y arrive sans dossier), ou dans un dossier (« classe ça dans Fournisseurs » — il prend l'activité du dossier). `domaine` : le nom de l'activité, « Activité › Dossier », ou le nom d'un dossier s'il est seul à le porter ; null pour le sortir de son dossier — il reste dans son activité.",
-      ),
       inputSchema: z.object({
         ...designation,
         domaine: z.string().nullable(),
@@ -1914,66 +1757,39 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
         try {
           const cible = await sujetDesigne(args);
           if (!("id" in cible)) return introuvable(cible.message);
-          if (ctx.activites) {
-            let vers: RangementDit | null = null;
-            if (args.domaine?.trim()) {
-              const r = await rangementDit(args.domaine);
-              if (!("rangement" in r)) return introuvable(r.message);
-              vers = r.rangement;
-            }
-            const avant = await db.subject.findFirst({
-              where: { id: cible.id },
-              select: { folderId: true, activityId: true },
-            });
-            const s = await updateSubject(
-              db,
-              cible.id,
-              vers?.dossier
-                ? { folderId: vers.dossier.id }
-                : vers
-                  ? { activityId: vers.activite.id, folderId: null }
-                  : { folderId: null },
-              CHAT,
-            );
-            ecrit();
-            return {
-              type: "affaire-modifiee",
-              geste: vers
-                ? `est rangé dans ${cheminDuRangement(vers)}`
-                : "est sorti de son dossier",
-              sujet: (await lignesAffaires([s.id]))[0]!,
-              annulation: {
-                type: "affaire-rangee",
-                id: s.id,
-                precedent: avant?.folderId ?? null,
-                ...(avant?.activityId ? { activite: avant.activityId } : {}),
-                a: a(),
-              },
-            };
-          }
-          let folderId: string | null = null;
-          if (args.domaine) {
-            const r = await dossierDit(args.domaine);
-            if (!("dossier" in r)) return introuvable(r.message);
-            folderId = r.dossier.id;
+          if (!ctx.activites) return introuvable(SANS_ACTIVITE);
+          let vers: RangementDit | null = null;
+          if (args.domaine?.trim()) {
+            const r = await rangementDit(args.domaine);
+            if (!("rangement" in r)) return introuvable(r.message);
+            vers = r.rangement;
           }
           const avant = await db.subject.findFirst({
             where: { id: cible.id },
-            select: { folderId: true },
+            select: { folderId: true, activityId: true },
           });
-          const s = await updateSubject(db, cible.id, { folderId }, CHAT);
+          const s = await updateSubject(
+            db,
+            cible.id,
+            vers?.dossier
+              ? { folderId: vers.dossier.id }
+              : vers
+                ? { activityId: vers.activite.id, folderId: null }
+                : { folderId: null },
+            CHAT,
+          );
           ecrit();
-          const tree = await loadFolderTree(db);
           return {
             type: "affaire-modifiee",
-            geste: folderId
-              ? `est rangé dans ${cheminDe(tree, folderId)}`
+            geste: vers
+              ? `est rangé dans ${cheminDuRangement(vers)}`
               : "est sorti de son dossier",
             sujet: (await lignesAffaires([s.id]))[0]!,
             annulation: {
               type: "affaire-rangee",
               id: s.id,
               precedent: avant?.folderId ?? null,
+              ...(avant?.activityId ? { activite: avant.activityId } : {}),
               a: a(),
             },
           };
@@ -1985,20 +1801,15 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
 
     // ── Sujets ─────────────────────────────────────────────────────────
     create_subject: tool({
-      description: selon(
-        "Ouvre un sujet à la demande du dirigeant : un titre court orienté métier, un dossier du compte s'il convient, un contact connu s'il est nommé, un résumé d'une phrase.",
+      description:
         "Ouvre un sujet à la demande du dirigeant : un titre court orienté métier, son activité — et un de ses dossiers s'il convient —, un contact connu s'il est nommé, un résumé d'une phrase. Un sujet a toujours une activité : si le compte en a plusieurs et que rien ne dit laquelle, demande-la.",
-      ),
       inputSchema: z.object({
         titre: z.string(),
         domaine: z
           .string()
           .nullable()
           .describe(
-            selon(
-              "Le chemin ou le nom d'un dossier du compte, ou null.",
-              "L'activité, « Activité › Dossier », ou le nom d'un dossier s'il est seul à le porter ; null si le compte n'a qu'une activité.",
-            ),
+            "L'activité, « Activité › Dossier », ou le nom d'un dossier s'il est seul à le porter ; null si le compte n'a qu'une activité.",
           ),
         contact: z
           .string()
@@ -2008,7 +1819,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
       }),
       execute: async (args): Promise<SortieOutil> => {
         try {
-          // Dans un compte passé aux activités, un sujet naît dans la sienne.
+          // Un sujet naît dans son activité ; sans aucune, il attend la première.
           let ou: { activityId: string; folderId: string | null } | null = null;
           if (ctx.activites) {
             if (args.domaine?.trim()) {
@@ -2024,8 +1835,6 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               ou = { activityId: r.activite.id, folderId: null };
             }
           }
-          const f =
-            !ctx.activites && args.domaine ? await domaine(args.domaine) : null;
           let c: Contact | null = null;
           if (args.contact) {
             const r = await contactUnique({ nom: args.contact });
@@ -2039,8 +1848,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             {
               title: args.titre.trim(),
               summary: args.resume?.trim() || null,
-              // « Général » ne contient jamais de sujet (invariant 42).
-              folderId: ou ? ou.folderId : f && !f.isDefault ? f.id : null,
+              folderId: ou?.folderId ?? null,
               ...(ou ? { activityId: ou.activityId } : {}),
               contactIds: c ? [c.id] : [],
             },
@@ -2365,10 +2173,8 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
 
     // ── Mémoire ──────────────────────────────────────────────────────────
     create_knowledge_note: tool({
-      description: selon(
-        "Écrit une instruction dans un dossier (la mémoire de Relvo), à la demande du dirigeant : une règle qu'il veut que tu appliques (« les devis au-dessus de 5 000 € passent par moi »). Dans un dossier du compte (son chemin ou son nom), sinon dans « Général » — une instruction donnée à un dossier vaut pour tout ce qu'il contient.",
+      description:
         "Écrit une instruction (la mémoire de Relvo), à la demande du dirigeant : une règle qu'il veut que tu appliques (« les devis au-dessus de 5 000 € passent par moi »). Pour une ACTIVITÉ, elle vaut pour tout ce qui s'y range, et pour elle seule : `domaine` est le nom de l'activité. S'il dit qu'elle vaut partout, pour tout, toujours : `domaine` est « partout ». Null si le compte n'a qu'une activité — à plusieurs, et s'il n'a dit ni l'une ni « partout », demande.",
-      ),
       inputSchema: z.object({
         titre: z.string(),
         contenu: z.string(),
@@ -2376,8 +2182,9 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
       }),
       execute: async (args): Promise<SortieOutil> => {
         try {
-          if (ctx.activites && ditPartout(args.domaine)) {
-            // Sans dossier ni activité : elle vaut partout (M43.7).
+          if (!ctx.activites || ditPartout(args.domaine)) {
+            // Sans dossier ni activité : elle vaut partout (M43.7) — c'est
+            // aussi le cas de toute instruction d'un compte sans activité.
             const n = await createNote(
               db,
               { name: args.titre.trim(), content: args.contenu.trim() },
@@ -2394,42 +2201,15 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
               annulation: { type: "note", id: n.id, a: a() },
             };
           }
-          if (ctx.activites) {
-            const r = await activiteDite(
-              args.domaine,
-              "écrire cette instruction",
-            );
-            if (!("activite" in r)) return introuvable(r.message);
-            const n = await createNote(
-              db,
-              {
-                activityId: r.activite.id,
-                name: args.titre.trim(),
-                content: args.contenu.trim(),
-              },
-              CHAT,
-            );
-            ecrit();
-            return {
-              type: "note",
-              geste: "créée",
-              titre: n.name,
-              domaine: r.activite.name,
-              folderId: null,
-              activityId: r.activite.id,
-              annulation: { type: "note", id: n.id, a: a() },
-            };
-          }
-          const f = await domaine(args.domaine);
-          if (!f)
-            return {
-              type: "erreur",
-              message: "Aucun dossier pour accueillir l'instruction.",
-            };
+          const r = await activiteDite(
+            args.domaine,
+            "écrire cette instruction",
+          );
+          if (!("activite" in r)) return introuvable(r.message);
           const n = await createNote(
             db,
             {
-              folderId: f.id,
+              activityId: r.activite.id,
               name: args.titre.trim(),
               content: args.contenu.trim(),
             },
@@ -2440,8 +2220,9 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             type: "note",
             geste: "créée",
             titre: n.name,
-            domaine: f.name,
-            folderId: f.id,
+            domaine: r.activite.name,
+            folderId: null,
+            activityId: r.activite.id,
             annulation: { type: "note", id: n.id, a: a() },
           };
         } catch (e) {
@@ -2483,7 +2264,7 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             geste: "modifiée",
             titre: apres.name,
             domaine: n.domicile.nom,
-            folderId: n.domicile.folderId,
+            folderId: null,
             ...(n.domicile.activityId
               ? { activityId: n.domicile.activityId }
               : {}),
@@ -2511,14 +2292,13 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
             geste: "supprimée",
             titre: n.name,
             domaine: n.domicile.nom,
-            folderId: n.domicile.folderId,
+            folderId: null,
             ...(n.domicile.activityId
               ? { activityId: n.domicile.activityId }
               : {}),
             annulation: {
               type: "note-supprimee",
               precedent: {
-                folderId: n.domicile.folderId,
                 activityId: n.domicile.activityId,
                 name: n.name,
                 content: n.content,
@@ -2533,9 +2313,10 @@ export function outilsRelvo(db: TenantDb, ctx: ContexteOutils) {
     }),
   } satisfies ToolSet;
 
-  // Un compte encore dans l'arbre des dossiers n'a pas d'activité à créer ni
-  // à ordonner : ces outils ne lui sont pas montrés. Le type reste le même —
-  // c'est celui des messages du fil, qui ne dépend pas du compte.
+  // Un compte sans activité n'en a aucune à ordonner, et sa première naît de
+  // son parcours, qui lui donne aussi ses dossiers et ses messageries : ces
+  // outils ne lui sont pas montrés. Le type reste le même — c'est celui des
+  // messages du fil, qui ne dépend pas du compte.
   if (!ctx.activites) {
     const sans: Partial<typeof outils> = outils;
     delete sans.create_activity;

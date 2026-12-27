@@ -947,68 +947,61 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
       secteurs: ["construction", "food"].filter((x) =>
         compte.secteurs.includes(x as never),
       ) as typeof compte.secteurs,
-      domaines: [
-        ...compte.domaines,
-        { nom: "Général", description: "La racine" },
-      ].reverse(),
+      activites: compte.activites?.map((a) => ({
+        ...a,
+        dossiers: [...a.dossiers].reverse(),
+      })),
     });
     expect(melange).toBe(bloc);
     expect(bloc).toContain("Dirigeant : Mam's Diallo");
     expect(bloc).toContain("Secteur : restauration et métiers de bouche.");
+    expect(bloc).toContain("## L'activité de cette boîte");
     expect(bloc).toContain(
-      "- Fournisseurs — achats, livraisons, litiges avec les fournisseurs",
+      "- Administratif\n- Clients\n- Équipe\n- Fournisseurs",
     );
-    expect(bloc).toContain("- Fournisseurs › Sauces du Sud");
-    expect(bloc).not.toContain("Général");
     // Ni sujet, ni date : ce qui change avec le courrier n'y est pas.
     expect(bloc).not.toMatch(/SUB-\d+|20\d\d-\d\d-\d\d/);
-    expect(
-      blocCompteLecture({ ...compte, secteurs: ["other"], domaines: [] }),
-    ).toContain("Ce compte n'a encore aucun dossier");
+    // Sans activité, aucun dossier : le bloc le dit, et rien ne s'y range.
+    const sans = blocCompteLecture({
+      ...compte,
+      secteurs: ["other"],
+      activites: [],
+    });
+    expect(sans).toContain("Ce compte n'a encore aucun dossier");
+    expect(sans).not.toContain("- Fournisseurs");
   });
 
   it("la partie fixe tient dans son budget", () => {
     expect(estimerJetons(CONSIGNES_LECTURE)).toBeLessThanOrEqual(
       BUDGET_LECTURE.consignes,
     );
-    // Dix boîtes, trente dossiers décrits, et un dirigeant qui écrit beaucoup
+    // Dix boîtes, trente dossiers, et un dirigeant qui écrit beaucoup
     // d'instructions : un compte bien rangé, et bavard.
     const gros = blocCompteLecture({
       ...compte,
       messageries: Array.from({ length: 10 }, (_, i) => `boite${i}@x.fr`),
-      domaines: Array.from({ length: 30 }, (_, i) => ({
-        nom: `Clients › Franchise numéro ${i}`,
-        description: "Commandes, réclamations et suivi du point de vente",
-      })),
       instructionsGenerales: Array.from({ length: 12 }, (_, i) => ({
         titre: `Règle ${i}`,
         contenu:
           "Toujours ouvrir un sujet pour une demande de franchise. ".repeat(40),
       })),
-      instructionsDossiers: Array.from({ length: 12 }, (_, i) => ({
-        dossier: `Clients › Franchise numéro ${i}`,
-        titre: `Règle ${i}`,
-        contenu: "Une réclamation de ce point de vente se suit. ".repeat(40),
-      })),
-    });
-    expect(estimerJetons(gros)).toBeLessThanOrEqual(BUDGET_LECTURE.compte);
-  });
-
-  it("les instructions des dossiers entrent dans la partie fixe", () => {
-    const bloc = blocCompteLecture({
-      ...compte,
-      instructionsDossiers: [
+      activites: [
         {
-          dossier: "Fournisseurs › Sauces du Sud",
-          titre: "Livraisons",
-          contenu: "Toute livraison en retard est un litige.",
+          nom: "Tasty Crousty",
+          dossiers: Array.from(
+            { length: 30 },
+            (_, i) => `Franchise numéro ${i} — commandes et réclamations`,
+          ),
+          instructions: Array.from({ length: 12 }, (_, i) => ({
+            titre: `Règle ${i}`,
+            contenu: "Une réclamation de ce point de vente se suit. ".repeat(
+              40,
+            ),
+          })),
         },
       ],
     });
-    expect(bloc).toContain("## Instructions des dossiers");
-    expect(bloc).toContain("### Fournisseurs › Sauces du Sud — Livraisons");
-    // Rien quand le compte n'en a pas : le bloc ne change pas.
-    expect(blocCompteLecture(compte)).not.toMatch(/Instructions des dossiers/);
+    expect(estimerJetons(gros)).toBeLessThanOrEqual(BUDGET_LECTURE.compte);
     expect(CONSIGNES_LECTURE).toContain("etat_sujet");
   });
 
@@ -1039,7 +1032,7 @@ describe("une lecture, un appel : la partie fixe en tête, la variable à la fin
     );
     expect(bloc).toMatch(/\(\d autres? non montrées?\.\)/);
     expect(bloc.indexOf("## Instructions du dirigeant")).toBeGreaterThan(
-      bloc.indexOf("## Dossiers du compte"),
+      bloc.indexOf("## L'activité de cette boîte"),
     );
   });
 

@@ -1,41 +1,30 @@
 import { describe, expect, it } from "vitest";
 import {
   createActivity,
-  createContact,
-  createFolder,
   createFolderInActivity,
-  createNote,
   createSubject,
   deleteFolderInActivity,
   donnerLeursIcones,
   iconeDuNom,
   ICONES_DE_LA_REGLE,
   listActivityTree,
-  moveFolder,
   moveFolderToActivity,
   prisma,
   tenantDb,
   updateFolderInActivity,
 } from "../src/index";
+import { generalDAvant } from "./gestes";
 
 // LE DOSSIER À UN NIVEAU (M36.2) : Activité › Dossier › Sujet. Un dossier
 // appartient à une activité, porte un nom et une icône, pas de couleur, et ne
-// contient que des sujets — ni père, ni fils : c'est la BASE qui le refuse, le
-// domaine le dit en clair. L'ancien arbre vit à côté, sans mélange.
+// contient que des sujets — ni père, ni fils. Un dossier n'existe que dans une
+// activité.
 
 async function makeAccount(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Vincent", lastName: "Morin" },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
-  return { account, general, db: tenantDb(account.id) };
+  return { account, db: tenantDb(account.id) };
 }
 
 async function deuxActivites(email: string) {
@@ -59,7 +48,7 @@ const journal = (accountId: string, eventType: string) =>
   });
 
 describe("créer un dossier dans une activité", () => {
-  it("lui donne un nom et une icône — ni couleur, ni père", async () => {
+  it("lui donne un nom et une icône, dans son activité", async () => {
     const { account, db, comptoir } = await deuxActivites("creer-d@relvo.test");
 
     const clients = await createFolderInActivity(db, {
@@ -72,10 +61,7 @@ describe("créer un dossier dans une activité", () => {
       name: "Clients",
       slug: "clients",
       icon: "users",
-      color: null,
-      parentId: null,
       activityId: comptoir.id,
-      isDefault: false,
     });
     expect(await journal(account.id, "folder_created")).toMatchObject([
       {
@@ -135,66 +121,15 @@ describe("créer un dossier dans une activité", () => {
   });
 });
 
-describe("un dossier dans un dossier est impossible", () => {
-  it("le domaine refuse de ranger un dossier sous un dossier d'activité", async () => {
-    const { db, comptoir } = await deuxActivites("niveau-1@relvo.test");
-    const clients = await createFolderInActivity(db, {
-      activityId: comptoir.id,
-      name: "Clients",
-    });
-    const ancien = await createFolder(db, { name: "Franchises" });
+describe("un dossier n'existe que dans une activité", () => {
+  it("la base refuse un dossier qui n'en a pas, quoi qu'écrive le code", async () => {
+    const { account } = await deuxActivites("niveau-2@relvo.test");
 
-    await expect(
-      createFolder(db, { name: "Dedans", parentId: clients.id }),
-    ).rejects.toMatchObject({
-      code: "VALIDATION",
-      message: "Un dossier d'une activité ne contient que des sujets.",
-    });
-    await expect(moveFolder(db, ancien.id, clients.id)).rejects.toMatchObject({
-      code: "VALIDATION",
-    });
-  });
-
-  it("la base le refuse aussi, quoi qu'écrive le code", async () => {
-    const { account, general, db, comptoir } = await deuxActivites(
-      "niveau-2@relvo.test",
-    );
-    const clients = await createFolderInActivity(db, {
-      activityId: comptoir.id,
-      name: "Clients",
-    });
-    const base = { accountId: account.id, name: "X", slug: "x" };
-
-    // un dossier SOUS un dossier d'activité
-    await expect(
-      prisma.folder.create({ data: { ...base, parentId: clients.id } }),
-    ).rejects.toThrow(/folders_un_niveau_dans_l_arbre/);
-    // un dossier d'activité AVEC un père
     await expect(
       prisma.folder.create({
-        data: { ...base, parentId: general.id, activityId: comptoir.id },
+        data: { accountId: account.id, name: "X", slug: "x" } as never,
       }),
-    ).rejects.toThrow(/folders_un_niveau/);
-    // un dossier qui a des fils n'entre pas dans une activité
-    const pere = await createFolder(db, { name: "Père" });
-    await createFolder(db, { name: "Fils", parentId: pere.id });
-    await expect(
-      prisma.folder.update({
-        where: { id: pere.id },
-        data: { parentId: null, activityId: comptoir.id },
-      }),
-    ).rejects.toThrow(/folders_un_niveau_dans_l_arbre/);
-    // « Général » n'appartient à aucune activité
-    await expect(
-      prisma.folder.update({
-        where: { id: general.id },
-        data: { activityId: comptoir.id },
-      }),
-    ).rejects.toThrow(/folders_un_niveau/);
-    // un dossier est rangé quelque part : ni père ni activité, c'est non
-    await expect(prisma.folder.create({ data: base })).rejects.toThrow(
-      /folders_parent_requis/,
-    );
+    ).rejects.toThrow();
   });
 });
 
@@ -216,7 +151,6 @@ describe("renommer, changer d'icône, changer d'activité", () => {
       name: "Comptabilité",
       slug: "comptabilite",
       icon: null,
-      color: null,
       activityId: comptoir.id,
     });
     expect((await journal(account.id, "folder_updated")).at(-1)).toMatchObject({
@@ -262,14 +196,16 @@ describe("renommer, changer d'icône, changer d'activité", () => {
     ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
-  it("ne touche pas un dossier de l'ancien arbre", async () => {
-    const { db, comptoir } = await deuxActivites("ancien-d@relvo.test");
-    const ancien = await createFolder(db, { name: "Fournisseurs" });
+  it("ne touche pas ce qui reste d'avant les activités (M37.10)", async () => {
+    const { account, db, comptoir } = await deuxActivites(
+      "ancien-d@relvo.test",
+    );
+    const ancien = await generalDAvant(account.id);
 
     for (const geste of [
-      () => updateFolderInActivity(db, ancien.id, { name: "Autre" }),
-      () => moveFolderToActivity(db, ancien.id, comptoir.id),
-      () => deleteFolderInActivity(db, ancien.id),
+      () => updateFolderInActivity(db, ancien, { name: "Autre" }),
+      () => moveFolderToActivity(db, ancien, comptoir.id),
+      () => deleteFolderInActivity(db, ancien),
     ]) {
       await expect(geste()).rejects.toMatchObject({
         code: "INVALID_STATE",
@@ -280,7 +216,7 @@ describe("renommer, changer d'icône, changer d'activité", () => {
 });
 
 describe("supprimer un dossier d'activité", () => {
-  it("laisse ses sujets en place, « sans dossier », et se retire des contacts", async () => {
+  it("laisse ses sujets en place, « sans dossier »", async () => {
     const { account, db, comptoir } = await deuxActivites("suppr-d@relvo.test");
     const clients = await createFolderInActivity(db, {
       activityId: comptoir.id,
@@ -290,20 +226,12 @@ describe("supprimer un dossier d'activité", () => {
       title: "Ouverture Nîmes",
       folderId: clients.id,
     });
-    const contact = await createContact(db, {
-      firstName: "Julie",
-      lastName: "Roche",
-      defaultFolderId: clients.id,
-    });
 
     await deleteFolderInActivity(db, clients.id);
 
     expect(
       await prisma.subject.findUnique({ where: { id: sujet.id } }),
     ).toMatchObject({ folderId: null, title: "Ouverture Nîmes" });
-    expect(
-      await prisma.contact.findUnique({ where: { id: contact.id } }),
-    ).toMatchObject({ defaultFolderId: null });
     expect(
       await prisma.folder.findUnique({ where: { id: clients.id } }),
     ).toBeNull();
@@ -312,7 +240,7 @@ describe("supprimer un dossier d'activité", () => {
         title: "Dossier « Clients » supprimé",
         metadata: {
           activityId: comptoir.id,
-          sansDossier: { sujets: 1, contacts: 1, canaux: 0 },
+          sansDossier: { sujets: 1 },
         },
       },
     ]);
@@ -324,7 +252,7 @@ describe("supprimer un dossier d'activité", () => {
       activityId: comptoir.id,
       name: "RH",
     });
-    // Une instruction restée sur le dossier — ce que l'ancien arbre laisse.
+    // Une instruction restée sur le dossier — ce qu'il portait avant les activités.
     const instruction = await prisma.knowledgeDocument.create({
       data: {
         accountId: account.id,
@@ -344,18 +272,6 @@ describe("supprimer un dossier d'activité", () => {
         select: { folderId: true, activityId: true },
       }),
     ).toEqual({ folderId: null, activityId: comptoir.id });
-  });
-
-  it("une instruction ne s'écrit pas sur un dossier d'une activité", async () => {
-    const { db, comptoir } = await deuxActivites("porte-e@relvo.test");
-    const rh = await createFolderInActivity(db, {
-      activityId: comptoir.id,
-      name: "RH",
-    });
-
-    await expect(
-      createNote(db, { folderId: rh.id, name: "Congés" }),
-    ).rejects.toThrow(/sur l'activité/);
   });
 });
 

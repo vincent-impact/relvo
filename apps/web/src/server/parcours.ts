@@ -4,7 +4,6 @@ import {
   etatsDesParcours,
   listActivities,
   messageriesReliees,
-  passageAttendu,
   passageDuCompte,
   type TenantDb,
 } from "@relvo/db";
@@ -36,13 +35,10 @@ type Reliees = Awaited<ReturnType<typeof messageriesReliees>>;
 export function faitsDe(
   activites: readonly unknown[],
   relie: Reliees,
-  /** Le compte attend son passage aux activités (`passageAttendu`). */
-  attendSonPassage: boolean,
   /** Où il en est de ses parcours : l'application installée y laisse sa trace. */
   etats: readonly EtatDeParcours[],
 ): FaitsDuCompte {
   return {
-    attendSonPassage,
     installee: relvoEstInstalle(etats.find((e) => e.cle === INSTALLER.cle)),
     activites: activites.length,
     boites: relie.boites.map((b) =>
@@ -104,17 +100,16 @@ export async function parcoursDuCompte(
   retour?: string,
 ): Promise<LigneDeParcours[]> {
   const lecture = etatsDesParcours(db);
-  const [qui, etats, activites, relie, attend] = await Promise.all([
+  const [qui, etats, activites, relie] = await Promise.all([
     compteAuxParcours(db, account, lecture),
     lecture,
     listActivities(db),
     messageriesReliees(db),
-    passageAttendu(db),
   ]);
   return lignesDesParcours(
     qui,
     etats,
-    faitsDe(activites, relie, attend, etats),
+    faitsDe(activites, relie, etats),
     undefined,
     retour,
   );

@@ -9,7 +9,6 @@ import { CorpsDeLigne } from "@/components/parametres/ligne";
 import {
   ECHEC_DE_LA_SUPPRESSION,
   ECHEC_DU_RETRAIT,
-  ACTIVITES_EN_CHEMIN,
   ACTIVITES,
   activiteModifiee,
   activitePrete,
@@ -26,7 +25,6 @@ import {
   type BoiteDeFiche,
   direDeLActivite,
   direDeLaBoite,
-  direDeLaMessagerie,
   direDeWhatsApp,
   dossierModifie,
   estDepliee,
@@ -44,7 +42,6 @@ import {
   MENU_DE_DOSSIER,
   metierSaisi,
   MODIFIER_L_ACTIVITE,
-  MESSAGERIES_EN_ATTENTE,
   MOT_A_RELIER,
   MOT_DU_MAINTIEN,
   motDeLaPoignee,
@@ -162,8 +159,8 @@ describe("l'arborescence activités › dossiers (M45.1)", () => {
       /EnteteDEcran\s+retour=\{PARAMETRES\}\s+titre="Activités"/,
     );
     // « Ajouter une activité » est le « + » de l'en-tête, jamais une ligne de
-    // la liste — et un compte qui attend son passage ne l'a pas.
-    expect(page).toMatch(/attend \? null : \(\s+<BoutonAjouter/);
+    // la liste.
+    expect(page).toMatch(/action=\{\s+<BoutonAjouter/);
     expect(page).not.toContain("ligne-ajouter");
     expect(page).toMatch(/arbreDesActivites\(db\)/);
     // Sans cases chiffrées : c'est l'espace de construction, pas celui de travail.
@@ -556,64 +553,6 @@ describe("la feuille d'une boîte (M45.4)", () => {
 
 // Une boîte à reconnecter (M45.5, planches `A-Boite-Alerte`,
 // `A-Boite-Reconnecter`).
-describe("les messageries d'un compte qui attend ses activités (M37)", () => {
-  const now = new Date("2026-12-19T10:00:00+01:00");
-  const hier = new Date("2026-12-18T18:00:00+01:00");
-  const seule = (b: Partial<BoiteDeFiche> = {}): BoiteDeFiche => ({
-    nom: "rh@exemple.fr",
-    activites: [],
-    dernierMessage: hier,
-    enLecture: false,
-    statut: "connected",
-    provider: "unipile",
-    ...b,
-  });
-
-  it("disent ce que Relvo en sait, jamais ce qu'elles servent : rien n'est encore à servir", () => {
-    expect(direDeLaMessagerie(seule(), now)).toEqual({
-      dire: "Dernier message hier",
-      alerte: false,
-      aReconnecter: false,
-      avecGoogle: false,
-      empeche: null,
-    });
-    expect(direDeLaMessagerie(seule({ enLecture: true }), now).dire).toBe(
-      "Lecture en cours",
-    );
-    expect(direDeLaMessagerie(seule({ dernierMessage: null }), now).dire).toBe(
-      "Aucun message reçu",
-    );
-    // Sur une fiche, la même boîte alerterait : « Ne sert aucune activité ».
-    expect(direDeLaBoite(seule(), "c", now).alerte).toBe(true);
-  });
-
-  it("celle qui se tait le dit — « À reconnecter · plus rien depuis hier » —, s'ouvre, et se reconnecte chez son fournisseur ; le retour ramène à la page Activités", () => {
-    expect(direDeLaMessagerie(seule({ statut: "error" }), now)).toEqual({
-      dire: "plus rien depuis hier",
-      alerte: false,
-      aReconnecter: true,
-      avecGoogle: false,
-      empeche: null,
-    });
-    const liste = lire("src/components/activites/messageries-du-compte.tsx");
-    expect(liste).toContain("d.aReconnecter ?");
-    expect(liste).toContain("useGestesDeBoite(null)");
-    expect(liste).toContain("motDeLaReconnexion(vue)");
-    // Rien d'autre ne s'y règle : ni ce qu'elle sert, ni son retrait.
-    expect(liste).not.toContain("deleteChannelAction");
-    expect(liste).not.toContain("servirLesActivitesAction");
-    expect(lire("src/server/actions/activites.ts")).toContain(
-      'activityId ? retourVersLActivite(activityId) : "activites"',
-    );
-    // La page ne les montre qu'au compte qui attend son passage.
-    const page = lire("src/app/(shell)/(app)/activites/page.tsx");
-    expect(page).toContain(
-      "const messageries = attend ? await messageriesEnAttente(db) : null;",
-    );
-    expect(MESSAGERIES_EN_ATTENTE.titre).toBe("Vos messageries");
-  });
-});
-
 describe("une boîte à reconnecter (M45.5)", () => {
   const now = new Date("2026-12-19T10:00:00+01:00");
   const hier = new Date("2026-12-18T18:00:00+01:00");
@@ -669,8 +608,7 @@ describe("une boîte à reconnecter (M45.5)", () => {
   });
 
   it("la reconnexion ramène à la fiche d'où l'on est parti, sans rien supprimer", () => {
-    // La fiche d'où l'on part — ou la page Activités, pour un compte qui
-    // attend les siennes.
+    // La fiche d'où l'on part — sinon la page Activités.
     expect(lire("src/server/actions/activites.ts")).toContain(
       'activityId ? retourVersLActivite(activityId) : "activites"',
     );
@@ -1383,24 +1321,14 @@ describe("ce que la page des messageries faisait en passant", () => {
   });
 });
 
-describe("un compte qui attend son passage aux activités (M37)", () => {
-  it("lit que ses activités arrivent, sans geste pour en créer", () => {
-    expect(ACTIVITES_EN_CHEMIN.titre).toBe("Vos activités arrivent");
-    expect(ACTIVITES_EN_CHEMIN).not.toHaveProperty("lien");
-    // La page le demande au domaine, et ce cas passe avant l'état vide.
+describe("un compte sans activité", () => {
+  it("lit qu'il n'en a aucune, et comment créer la première — plus aucun compte n'attend les siennes (M37.10)", () => {
     const page = lire("src/app/(shell)/(app)/activites/page.tsx");
-    expect(page).toContain("passageAttendu(db)");
-    expect(page.indexOf("attend ? (")).toBeLessThan(
-      page.indexOf("activites.length === 0 ? ("),
+    expect(page).toContain("activites.length === 0 ? (");
+    expect(page).toContain("AUCUNE_ACTIVITE.lien.href");
+    expect(page).not.toContain("passageAttendu");
+    expect(lire("src/app/(shell)/parcours/[cle]/page.tsx")).not.toContain(
+      "passageAttendu",
     );
-    expect(page.indexOf("attend ? (")).toBeGreaterThan(-1);
-  });
-
-  it("n'ouvre pas le parcours « Créer une activité », même par son adresse", () => {
-    const ouverture = lire("src/app/(shell)/parcours/[cle]/page.tsx");
-    expect(ouverture).toContain(
-      "parcours.cle === ACTIVITE.cle && (await passageAttendu(db))",
-    );
-    expect(ouverture).toContain("redirect(ACTIVITES)");
   });
 });

@@ -7,7 +7,6 @@ import {
   appliquerLecture,
   attacherMessages,
   closeSubject,
-  createFolder,
   createSubject,
   createTask,
   delierConversation,
@@ -21,6 +20,7 @@ import {
   tenantDb,
   validateSubject,
 } from "../src/index";
+import { rangementDEssai } from "./gestes";
 
 // M30.5 — DÉLIER ET ATTACHER DÉPLACENT DES MESSAGES. Ce que ce fichier tient :
 //   · délier sort d'un sujet les messages d'une conversation, pièces et tâches
@@ -166,10 +166,9 @@ describe("délier", () => {
 
   it("crée un sujet quand une tâche est encore ouverte : dans le dossier de l'ancien, et la tâche le suit", async () => {
     const c = await compte();
-    await c.db.folder.create({
-      data: { name: "Général", slug: "general", isDefault: true } as never,
-    });
-    const dossier = await createFolder(c.db, { name: "Logistique" });
+    const dossier = (await rangementDEssai(c.db, ["Logistique"])).dossier(
+      "Logistique",
+    );
     const m1 = await mail(c, "Palette bloquée", 60);
     const sujet = await createSubject(c.db, {
       title: "Mauvais sujet",

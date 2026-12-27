@@ -23,8 +23,6 @@ const FIN = "MESSAGE>>>";
  */
 export const PLAFOND_INSTRUCTION = 2_500;
 export const PLAFOND_BLOC_INSTRUCTIONS = 8_000;
-/** Résumé d'un document, en caractères : une ligne, pas une page. */
-export const PLAFOND_RESUME_DOCUMENT = 300;
 
 /**
  * Le bloc des instructions d'une couche, borné : chaque contenu plafonné, le
@@ -58,9 +56,6 @@ export function blocInstructions(
     .join("\n\n");
 }
 
-export function trierParNom<T extends { nom: string }>(xs: readonly T[]): T[] {
-  return [...xs].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-}
 export function trierParReference<T extends { reference: string }>(
   xs: readonly T[],
 ): T[] {
@@ -155,13 +150,10 @@ function blocActivites(activites: NonNullable<CompteContexte["activites"]>) {
 }
 
 /**
- * Couche Compte (brouillon, échange) : identité, préférences, dossiers par
- * leur chemin — ou activités —, instructions générales.
+ * Couche Compte (brouillon, échange) : identité, préférences, activités et
+ * leurs dossiers, instructions générales.
  */
 export function coucheCompteComplete(compte: CompteContexte): string {
-  const domaines = trierParNom(compte.domaines)
-    .filter((d) => d.nom !== "Général")
-    .map((d) => `- ${d.nom}${d.description ? ` — ${d.description}` : ""}`);
   return [
     `# Le compte`,
     ...enteteCompte(compte),
@@ -175,13 +167,7 @@ export function coucheCompteComplete(compte: CompteContexte): string {
     ``,
     ...(compte.activites?.length
       ? blocActivites(compte.activites)
-      : [
-          `## Dossiers du compte`,
-          domaines.length
-            ? `Les dossiers du dirigeant, par leur chemin (un dossier rangé dans un autre s'écrit « Père › Fils »).`
-            : `Ce compte n'a encore aucun dossier.`,
-          ...domaines,
-        ]),
+      : [`## Dossiers du compte`, `Ce compte n'a encore aucun dossier.`]),
     ``,
     `## Instructions générales`,
     blocInstructions(compte.instructionsGenerales),
@@ -208,42 +194,12 @@ function coucheActivite(domaine: DomaineContexte, activite: string): string {
 }
 
 /**
- * Couche Domaine : instructions et documents de la CHAÎNE des dossiers du
- * sujet (M23.2). L'ordre est celui de la chaîne — du plus général au plus
- * précis, le plus précis en dernier —, puis celui reçu dans un même dossier ;
- * ce qui vient d'un père est marqué de son nom. Les documents gardent l'ordre
- * de la chaîne aussi : un tri par nom mêlerait les niveaux.
+ * Couche Domaine : l'activité du sujet, son dossier, les instructions de
+ * l'activité. Un sujet sans activité — son compte n'en a pas encore — n'est
+ * rangé nulle part.
  */
 export function coucheDomaine(domaine: DomaineContexte | null): string {
   if (!domaine)
     return `# Dossier\nAucun dossier : ce sujet n'est pas encore rangé.`;
-  if (domaine.activite) return coucheActivite(domaine, domaine.activite);
-  const chemin = domaine.chemin?.length ? domaine.chemin : [domaine.nom];
-  const herite = chemin.length > 1;
-  const provenance = (dossier: string | undefined) =>
-    herite && dossier && dossier !== domaine.nom ? ` (dossier ${dossier})` : "";
-  const documents = domaine.documents.map(
-    (d) =>
-      `- ${d.nom}${d.etiquette ? ` (${d.etiquette})` : ""}${d.resume ? ` — ${d.resume.slice(0, PLAFOND_RESUME_DOCUMENT)}` : ""}${provenance(d.dossier)}`,
-  );
-  return [
-    `# Dossier : ${chemin.join(" › ")}`,
-    domaine.description ?? "",
-    herite
-      ? `Ce dossier est rangé dans d'autres : leurs instructions et documents s'appliquent aussi, du plus général au plus précis ; le plus précis précise les autres sans les effacer.`
-      : "",
-    ``,
-    `## Instructions du dossier`,
-    blocInstructions(
-      domaine.instructions.map((i) => ({
-        titre: `${i.titre}${provenance(i.dossier)}`,
-        contenu: i.contenu,
-      })),
-    ),
-    ``,
-    `## Documents du dossier`,
-    documents.length ? documents.join("\n") : `Aucun.`,
-  ]
-    .filter((l, i, a) => !(l === "" && a[i - 1] === ""))
-    .join("\n");
+  return coucheActivite(domaine, domaine.activite);
 }

@@ -13,12 +13,22 @@ async function makeAccount(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "T", lastName: "Est" },
   });
+  // Un dossier, dans son activité : c'est là qu'une connaissance se dépose.
+  const activite = await prisma.activity.create({
+    data: {
+      accountId: account.id,
+      name: "Atelier",
+      slug: "atelier",
+      color: "teal",
+      position: 0,
+    },
+  });
   const folder = await prisma.folder.create({
     data: {
       accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
+      activityId: activite.id,
+      name: "Documents",
+      slug: "documents",
     },
   });
   return { account, folder };

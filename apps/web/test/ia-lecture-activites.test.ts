@@ -62,7 +62,6 @@ const COACHING = {
 };
 const compte = (activites: CompteLecture["activites"]): CompteLecture => ({
   ...compteDuJeu(ancien),
-  domaines: [],
   instructionsGenerales: [
     { titre: "Urgences", contenu: "Le froid presse toujours." },
   ],
@@ -141,12 +140,16 @@ describe("le compte montré à la lecture, quand il a des activités", () => {
     );
   });
 
-  it("un compte sans activité garde le bloc d'avant, au caractère près", () => {
-    const sans = compteDuJeu(ancien);
-    expect(blocCompteLecture({ ...sans, activites: [] })).toBe(
-      blocCompteLecture(sans),
+  it("un compte sans activité n'a aucun dossier, et le bloc le dit", () => {
+    const sans = blocCompteLecture(compte(undefined));
+    expect(blocCompteLecture(compte([]))).toBe(sans);
+    expect(sans).toContain("## Dossiers du compte");
+    expect(sans).toContain(
+      "Ce compte n'a encore aucun dossier : laisse « dossier » à null.",
     );
-    expect(blocCompteLecture(sans)).toContain("## Dossiers du compte");
+    expect(sans).not.toContain("activité");
+    // Ses instructions, elles, valent partout : elles y sont.
+    expect(sans).toContain("Le froid presse toujours.");
   });
 
   it("les activités tiennent dans le budget du compte, même bavardes", () => {

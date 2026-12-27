@@ -35,9 +35,6 @@ async function makeAccount(email: string) {
     data: { email, firstName: "Mam's", lastName: "Crousty" },
   });
   const db = tenantDb(account.id);
-  await db.folder.create({
-    data: { name: "Général", slug: "general", isDefault: true },
-  });
   const channel = await prisma.channel.create({
     data: {
       accountId: account.id,

@@ -12,6 +12,7 @@ import {
   suggestResolution,
   tenantDb,
 } from "../src/index";
+import { rangementDEssai } from "./gestes";
 
 // La suggestion de clôture est retirée par DEUX mains, et le journal doit dire
 // laquelle : Relvo quand la situation évolue (05 §8.5), l'utilisateur quand il
@@ -26,12 +27,9 @@ async function makeAccount(email: string) {
   });
   const db = tenantDb(account.id);
   // Un domaine ordinaire : « Général » est documentaire et refuse tout sujet.
-  const general = await db.folder.create({
-    data: { name: "Général", slug: "general", isDefault: true },
-  });
-  const folder = await db.folder.create({
-    data: { name: "Fournisseurs", slug: "fournisseurs", parentId: general.id },
-  });
+  const folder = (await rangementDEssai(db, ["Fournisseurs"])).dossier(
+    "Fournisseurs",
+  );
   return { db, folderId: folder.id };
 }
 

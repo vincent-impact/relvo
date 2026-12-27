@@ -9,7 +9,6 @@ import {
   listChannels,
   listSubjectConversationRows,
   enrichTasks,
-  listFolderOptions,
   texteDuSujet,
 } from "@relvo/db";
 import { ListeVide } from "@/components/shared/liste-vide";
@@ -64,43 +63,33 @@ export default async function SujetPage({
   const backHref =
     from && from.startsWith("/") && !from.startsWith("//") ? from : "/fil";
   const db = await getTenantDb();
-  // folders + allContacts ne dépendent pas du sujet → on les charge dans la même
+  // Les activités et les contacts ne dépendent pas du sujet → on les charge dans la même
   // vague que getSubjectDetail (une seule attente DB au lieu de deux successives).
-  const [
-    detail,
-    proche,
-    folders,
-    activites,
-    allContacts,
-    conversationRows,
-    channels,
-  ] = await Promise.all([
-    getSubjectDetail(db, id),
-    // Le sujet dont celui-ci est marqué « proche » (M32.13), s'il y en a un.
-    getProcheDe(db, id).catch(() => null),
-    // Les dossiers en ordre d'arbre, avec leur chemin et la bande de leur
-    // premier niveau (M23.4) ; Général n'en est pas (invariant 42).
-    listFolderOptions(db),
-    // Les activités et leurs dossiers : un sujet se range dans la sienne (M40.7).
-    listActivityTree(db),
-    db.contact.findMany({
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        company: true,
-        email: true,
-        phone: true,
-      },
-    }),
-    // Conversations du sujet, projetées en lignes de liste (objet, aperçu,
-    // non-lus, canal). La fiche ne rend plus le fil : elle liste et renvoie vers
-    // l'écran conversation.
-    listSubjectConversationRows(db, id),
-    // Canaux connectés → dialog « Ajouter une conversation ».
-    listChannels(db),
-  ]);
+  const [detail, proche, activites, allContacts, conversationRows, channels] =
+    await Promise.all([
+      getSubjectDetail(db, id),
+      // Le sujet dont celui-ci est marqué « proche » (M32.13), s'il y en a un.
+      getProcheDe(db, id).catch(() => null),
+      // Les activités et leurs dossiers : un sujet se range dans la sienne (M40.7).
+      listActivityTree(db),
+      db.contact.findMany({
+        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          company: true,
+          email: true,
+          phone: true,
+        },
+      }),
+      // Conversations du sujet, projetées en lignes de liste (objet, aperçu,
+      // non-lus, canal). La fiche ne rend plus le fil : elle liste et renvoie vers
+      // l'écran conversation.
+      listSubjectConversationRows(db, id),
+      // Canaux connectés → dialog « Ajouter une conversation ».
+      listChannels(db),
+    ]);
   if (!detail) notFound();
 
   // Canaux CONNECTÉS uniquement (on ne propose pas d'écrire par un canal en
@@ -156,17 +145,13 @@ export default async function SujetPage({
   const rows = conversationRows.map(toConversationRowData);
 
   // L'en-tête : où le sujet est rangé, avec qui, par quelles boîtes, ses états.
-  const dossier = folders.find((f) => f.id === subject.folderId) ?? null;
   const rangement = rangementDeFiche({
     activite: subject.activity,
     dossier: subject.folder,
-    chemin: dossier?.path ?? null,
   });
+  // La couleur est celle de l'activité ; sans activité, le neutre.
   const couleur =
-    couleurActivite(subject.activity?.color) ??
-    folderVisual(
-      dossier ? { slug: dossier.slug, color: dossier.color } : "general",
-    ).color;
+    couleurActivite(subject.activity?.color) ?? folderVisual().color;
 
   // Sa fin, s'il en a une : la date d'effacement est celle que le nettoyage
   // tient — jamais un calcul de l'écran —, et rien n'est promis s'il ne passe pas.

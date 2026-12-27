@@ -275,7 +275,7 @@ export type EnrichedTask = {
   /** Urgence héritée du sujet (le drapeau vit sur le Subject, pas la Task). */
   urgent: boolean;
   folderSlug: string | null;
-  /** La couleur choisie pour le premier niveau du dossier, ou null. */
+  /** La clé de couleur de son activité (`PREFIXE_COULEUR_ACTIVITE`), ou null. */
   folderColor: string | null;
   /**
    * Où elle se range, en clair : « Le Comptoir », « Le Comptoir › Clients » —
@@ -551,7 +551,7 @@ export async function enrichTasks(
       subjectTitle: s?.title ?? "",
       subjectReference: s?.reference ?? "",
       urgent: s?.priority === Priority.urgent,
-      // Le rail d'une tâche : la couleur du premier niveau du dossier (M23.4).
+      // Le rail d'une tâche : la couleur de son activité (M36.11).
       folderSlug: dossier?.slug ?? null,
       folderColor: dossier?.color ?? null,
       rangement: dossier?.path ?? null,
@@ -609,17 +609,17 @@ export type EnrichedSubject = {
   taskTotal: number;
   /** Tâches terminées — numérateur de la progress bar. */
   taskDone: number;
-  /** Slug du PREMIER NIVEAU du dossier (rail coloré / icône, M23.4), ou null. */
+  /** Slug de l'activité du sujet, ou null. */
   folderSlug: string | null;
   /** Nom du dossier de rattachement, ou null. */
   folderName: string | null;
-  /** Chemin lisible du dossier (« Clients › Narbonne »), ou null. */
+  /** Chemin lisible du rangement (« Le Comptoir › Fournisseurs »), ou null. */
   folderPath: string | null;
-  /** Clé de couleur STOCKÉE sur le premier niveau (logo personnalisé), ou null. */
+  /** Clé de couleur de l'activité (`PREFIXE_COULEUR_ACTIVITE`), ou null. */
   folderColor: string | null;
-  /** Clé d'icône STOCKÉE sur le premier niveau, ou null. */
+  /** Clé d'icône du dossier, ou null. */
   folderIcon: string | null;
-  /** La chaîne du dossier, Général exclu — ce qui fait répondre au filtre d'un père. */
+  /** Le dossier du sujet, s'il en a un — ce qui fait répondre à son filtre. */
   folderChainIds: string[];
   /**
    * Par où il est arrivé (M39.4) : « WhatsApp », ou l'adresse de la boîte e-mail
@@ -662,8 +662,8 @@ export async function enrichSubjects(
       : Promise.resolve(
           [] as { id: string; firstName: string | null; lastName: string }[],
         ),
-    // L'arbre entier, d'un coup : la présentation d'un dossier remonte à
-    // son premier niveau (M23.4).
+    // Tous les dossiers et les activités, d'un coup : la présentation d'un
+    // rangement lit la couleur de son activité (M36.11).
     loadFolderTree(db),
     db.task.findMany({
       where: { subjectId: { in: ids }, status: { not: TaskStatus.deleted } },

@@ -47,7 +47,7 @@ export function FicheRangement({
   activiteId: string | null;
   /** Ce que la pastille montre — rien pour un sujet sans dossier. */
   rangement: RangementDeFiche | null;
-  /** La couleur de l'activité (du premier niveau, dans l'ancien arbre). */
+  /** La couleur de l'activité. */
   couleur: string;
 }) {
   const router = useRouter();

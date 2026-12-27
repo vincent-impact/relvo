@@ -3,8 +3,9 @@ import {
   answerQuestion,
   createActivity,
   createFolderFromProposal,
+  createFolderInActivity,
   createSubject,
-  deleteFolder,
+  deleteFolderInActivity,
   dismissQuestion,
   dossiersSuggeres,
   ensureFolderProposalQuestions,
@@ -27,25 +28,13 @@ async function makeAccount(
   email: string,
   sectors: ("food" | "construction")[] = [],
 ) {
-  // Un compte de l'ANCIEN ARBRE : il attend son passage aux activités (M37).
   const account = await prisma.account.create({
-    data: {
-      email,
-      firstName: "Mam's",
-      lastName: "Crousty",
-      sectors,
-      passagePending: true,
-    },
+    data: { email, firstName: "Mam's", lastName: "Crousty", sectors },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
-  return { account, general, db: tenantDb(account.id) };
+  const db = tenantDb(account.id);
+  // Une seule activité : ses sujets y naissent, et la question ne la nomme pas.
+  const atelier = await createActivity(db, { name: "Atelier", color: "blue" });
+  return { account, atelier, db };
 }
 
 describe("les domaines proposés par le courrier", () => {
@@ -63,7 +52,7 @@ describe("les domaines proposés par le courrier", () => {
   }
 
   it("se groupent par nom dès deux sujets sans domaine, la casse et les accents confondus, et ne reviennent pas une fois tranchés", async () => {
-    const { db, general } = await makeAccount("dom-prop@test.fr", ["food"]);
+    const { db, atelier } = await makeAccount("dom-prop@test.fr", ["food"]);
     const a1 = await sujet(db, "Multirisque", "Assurances");
     const a2 = await sujet(db, "Auto flotte", "assurances");
     await sujet(db, "Seul", "Banque");
@@ -75,15 +64,17 @@ describe("les domaines proposés par le courrier", () => {
         slug: "assurances",
         count: 2,
         subjectIds: [a1.id, a2.id],
-        activityId: null,
-        activite: null,
+        activityId: atelier.id,
+        activite: "Atelier",
       },
     ]);
     // Une question par proposition, idempotente.
     expect(await ensureFolderProposalQuestions(db)).toBe(1);
     expect(await ensureFolderProposalQuestions(db)).toBe(0);
     const [q] = await listOpenQuestions(db);
-    expect(q?.originStep).toBe(`${ETAPE_DOMAINE_PROPOSE}/assurances`);
+    expect(q?.originStep).toBe(
+      `${ETAPE_DOMAINE_PROPOSE}/${atelier.id}/assurances`,
+    );
     expect(q?.text).toBe(
       "Plusieurs sujets parlent de « Assurances » (2). J'en fais un dossier et je les y range ?",
     );
@@ -108,7 +99,7 @@ describe("les domaines proposés par le courrier", () => {
   });
 
   it("« Oui, créez-le » crée le domaine et y range les sujets ; supprimer le domaine fait réapparaître la proposition", async () => {
-    const { db, general } = await makeAccount("dom-oui@test.fr", ["food"]);
+    const { db, atelier } = await makeAccount("dom-oui@test.fr", ["food"]);
     const a1 = await sujet(db, "Multirisque", "Assurances");
     const a2 = await sujet(db, "Auto flotte", "Assurances");
     await ensureFolderProposalQuestions(db);
@@ -137,14 +128,15 @@ describe("les domaines proposés par le courrier", () => {
     // Supprimer le domaine : les sujets reperdent leur domaine, la
     // proposition redevient visible — mais la question, répondue, ne revient
     // pas : « jamais reproposé » vaut pour le geste, pas pour la Mémoire.
-    await deleteFolder(db, folder.id);
+    await deleteFolderInActivity(db, folder.id);
     const apres = await db.subject.findMany({
       where: { id: { in: [a1.id, a2.id] } },
     });
     expect(apres.every((s) => s.folderId === null)).toBe(true);
     // Reprendre un domaine qui existe déjà : pas de doublon, sujets rangés.
-    await db.folder.create({
-      data: { name: "Assurances", slug: "assurances", parentId: general.id },
+    await createFolderInActivity(db, {
+      activityId: atelier.id,
+      name: "Assurances",
     });
     const r = await createFolderFromProposal(db, { name: "assurances" });
     expect(r.reclassees).toBe(2);
@@ -153,18 +145,9 @@ describe("les domaines proposés par le courrier", () => {
 });
 
 describe("un dossier proposé appartient à une activité (M36)", () => {
-  /** Un compte né avec les activités, ou passé : il n'attend rien. */
   async function compte(email: string) {
     const account = await prisma.account.create({
       data: { email, firstName: "Mam's", lastName: "Crousty" },
-    });
-    await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
     });
     return tenantDb(account.id);
   }
@@ -257,7 +240,7 @@ describe("un dossier proposé appartient à une activité (M36)", () => {
     );
   });
 
-  it("une question posée dans l'ancien arbre se répond après le passage : le dossier naît dans chaque activité de ses sujets, et n'est pas redemandé", async () => {
+  it("une question posée avant les activités, qui n'en nomme aucune, se répond toujours : le dossier naît dans chaque activité de ses sujets, et n'est pas redemandé", async () => {
     const db = await compte("dom-passe@test.fr");
     const atelier = await createActivity(db, {
       name: "Atelier",
@@ -305,10 +288,8 @@ describe("un dossier proposé appartient à une activité (M36)", () => {
     expect(sujets.every((s) => s.folder?.activityId === s.activityId)).toBe(
       true,
     );
-    // Aucun dossier hors d'une activité, à part « Général ».
-    expect(
-      await db.folder.count({ where: { activityId: null, isDefault: false } }),
-    ).toBe(0);
+    // Aucun dossier hors d'une activité.
+    expect(await db.folder.count({ where: { activityId: null } })).toBe(0);
     expect(await ensureFolderProposalQuestions(db)).toBe(0);
   });
 });

@@ -64,12 +64,7 @@ export function ficheSujet(
       (c) =>
         `- ${c.nom}${c.entreprise ? ` (${c.entreprise})` : ""}${c.role ? ` — ${c.role}` : ""}`,
     );
-  const situation = [
-    ligne("On attend", s.situation.attente),
-    ligne("Échéance qui compte", s.situation.echeance),
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const situation = ligne("On attend", s.situation.attente) ?? "";
   const messages = trierParDate(s.messages);
   const derniers = messages.slice(-n);
   const omis = messages.length - derniers.length;

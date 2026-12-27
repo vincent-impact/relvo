@@ -25,7 +25,6 @@ export const createChannelSchema = z.object({
   name: z.string().trim().min(1, "Nom requis").max(120),
   type: z.enum(ChannelType),
   identifier: z.string().trim().min(1, "Identifiant requis").max(255),
-  folderIds: z.array(z.uuid()).optional().default([]),
   isActive: z.boolean().optional(),
 });
 
@@ -69,7 +68,6 @@ export async function createChannel(db: TenantDb, input: CreateChannelInput) {
         name: data.name,
         type: data.type,
         identifier: data.identifier,
-        folderIds: data.folderIds,
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
       } as Prisma.ChannelUncheckedCreateInput,
     });

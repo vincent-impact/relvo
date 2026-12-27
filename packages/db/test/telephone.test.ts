@@ -31,14 +31,6 @@ async function compte(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Mamadou", lastName: "Diallo" },
   });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
   const whatsapp = await prisma.channel.create({
     data: {
       accountId: account.id,

@@ -155,17 +155,6 @@ export const AUCUNE_ACTIVITE = {
   lien: { href: AJOUTER_UNE_ACTIVITE.href, mot: "Créer ma première activité" },
 } as const;
 
-/**
- * Un compte qui ATTEND SON PASSAGE aux activités (M37, `passageAttendu`) : il
- * n'en a pas encore, et n'en crée pas — elles arrivent avec ses sujets rangés.
- * La page le dit, sans geste.
- */
-export const ACTIVITES_EN_CHEMIN = {
-  titre: "Vos activités arrivent",
-  detail:
-    "Relvo range vos sujets dans vos activités : elles arrivent ici. D’ici là, rien ne change — vos sujets, vos tâches et vos messages sont à leur place.",
-} as const;
-
 // ── La fiche d'une activité (M45.3, planches `A-Fiche-*`) ────────────────────
 
 /** Ce que chaque onglet dit de lui, sous la rangée. */
@@ -454,34 +443,6 @@ export function direDeWhatsApp(
       quand ? `Dernier message ${quand}` : "Ne sert que cette activité",
     ),
   };
-}
-
-/**
- * LES MESSAGERIES D'UN COMPTE QUI ATTEND SES ACTIVITÉS (M37) : la page
- * Activités les lui montre, faute de fiche où les trouver — pour qu'il voie que
- * Relvo les lit, et qu'il reconnecte celle qui se tait.
- */
-export const MESSAGERIES_EN_ATTENTE = { titre: "Vos messageries" } as const;
-
-/**
- * La ligne d'une messagerie HORS D'UNE FICHE : à reconnecter, sinon ce qu'on
- * sait d'elle de plus récent. Rien n'y dit ce qu'elle sert — le compte n'a pas
- * encore d'activité à lui faire servir.
- */
-export function direDeLaMessagerie(
-  boite: BoiteDeFiche,
-  now: Date,
-): DireDUneBoite {
-  if (boite.empechement) return direDeLEmpechement(boite.empechement, now);
-  if (aReconnecter(boite)) return direDeLaPanne(boite, now);
-  const quand = quandLeDernierMessage(boite.dernierMessage, now);
-  return ordinaire(
-    boite.enLecture
-      ? "Lecture en cours"
-      : quand
-        ? `Dernier message ${quand}`
-        : "Aucun message reçu",
-  );
 }
 
 /**

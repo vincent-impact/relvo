@@ -3,7 +3,6 @@ import {
   EVENT_TYPES,
   createAttachment,
   createDocument,
-  createFolder,
   dedoublonnerLeCompte,
   drainFileDeletions,
   estUneEmpreinte,
@@ -16,7 +15,7 @@ import {
   tenantDb,
   trouverCleDeMemeContenu,
 } from "../src/index";
-import { ouvrirSujetSurMessage } from "./gestes";
+import { ouvrirSujetSurMessage, rangementDEssai } from "./gestes";
 
 // LA DÉDUPLICATION (M25.8). Ce que ce fichier tient : un même contenu n'a
 // qu'UN fichier par compte — jamais d'un compte à l'autre ; le filet du matin
@@ -367,15 +366,9 @@ describe("un fichier partagé ne pèse qu'une fois", () => {
     const autre = await compte();
     await piece(c, (await message(c)).id, "a", { taille: 2_000 });
     await piece(autre, (await message(autre)).id, "b", { taille: 50_000 });
-    await prisma.folder.create({
-      data: {
-        accountId: c.accountId,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
-    });
-    const dossier = await createFolder(c.db, { name: "Fournisseurs" });
+    const dossier = (await rangementDEssai(c.db, ["Fournisseurs"])).dossier(
+      "Fournisseurs",
+    );
     await createDocument(c.db, {
       folderId: dossier.id,
       name: "Carte",

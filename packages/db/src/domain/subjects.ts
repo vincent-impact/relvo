@@ -11,7 +11,7 @@ import { nextSubjectReference } from "./reference";
 
 // Domaine Subjects (M3.7) — entité centrale. CRUD + transitions de statut
 // validées (Ouvert / Validé / Fermé) + acquittement implicite. Invariant :
-// folder_id ne pointe jamais le Folder « Général » (documentaire transversal).
+// le dossier d'un sujet est un dossier de SON activité.
 
 // Cycle de vie : un Sujet est une FENÊTRE DE TRAVAIL temporaire, à trois états.
 // `open` = fenêtre ouverte (défaut à la création) ; `validated` = le travail est
@@ -201,16 +201,20 @@ export const updateSubjectSchema = z.object({
 export type CreateSubjectInput = z.input<typeof createSubjectSchema>;
 export type UpdateSubjectInput = z.infer<typeof updateSubjectSchema>;
 
-/** Lève FORBIDDEN_GENERAL_FOLDER si le folder cible est le « Général ». */
+/**
+ * Le dossier où l'on range : il existe, et c'est celui d'une activité — le
+ * « Général » d'avant les activités, tant qu'il reste en base (M37.10), ne
+ * reçoit aucun sujet.
+ */
 async function assertFolderAssignable(db: Tx, folderId: string) {
   const folder = assertFound(
     await db.folder.findFirst({ where: { id: folderId } }),
     "Dossier",
   );
-  if (folder.isDefault) {
+  if (!folder.activityId) {
     throw new DomainError(
-      "FORBIDDEN_GENERAL_FOLDER",
-      "Le dossier « Général » est documentaire : aucun sujet ne peut y être rangée.",
+      "VALIDATION",
+      "Un sujet se range dans le dossier d'une activité.",
     );
   }
   return folder;
@@ -227,8 +231,8 @@ async function assertFolderAssignable(db: Tx, folderId: string) {
 //   • un dossier d'activité donne son activité au sujet ;
 //   • sinon l'activité nommée ;
 //   • sinon la seule du compte — et s'il en a plusieurs, il faut le dire.
-// Un compte sans aucune activité (pas encore passé aux activités) garde des
-// sujets sans activité, rangés dans l'ancien arbre.
+// Un compte sans aucune activité — il n'a pas encore créé la première — garde
+// des sujets sans activité, donc sans dossier : elle les adoptera.
 
 /** L'activité d'un sujet qu'on crée. */
 async function activiteALaCreation(
@@ -245,25 +249,8 @@ async function activiteALaCreation(
     }
     return dossier.activityId;
   }
-  if (nommee) {
-    if (dossier) {
-      throw new DomainError(
-        "VALIDATION",
-        "Ce dossier n'appartient pas à cette activité.",
-      );
-    }
-    return assertActivite(tx, nommee);
-  }
-  if (dossier) {
-    // Un dossier de l'ancien arbre : il ne vaut que pour un compte sans activité.
-    if (await tx.activity.findFirst({ select: { id: true } })) {
-      throw new DomainError(
-        "VALIDATION",
-        "Ce dossier n'appartient à aucune activité.",
-      );
-    }
-    return null;
-  }
+  // Sans dossier — un dossier a toujours une activité (`assertFolderAssignable`).
+  if (nommee) return assertActivite(tx, nommee);
   return seuleActivite(tx);
 }
 

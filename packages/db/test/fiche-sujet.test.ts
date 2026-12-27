@@ -6,6 +6,7 @@ import {
   completeContactByRelvo,
   isPlaceholderName,
   nomProlonge,
+  createActivity,
   createNote,
   ingestInboundEmail,
   loadSubjectSheet,
@@ -15,12 +16,12 @@ import {
   texteDuSujet,
   updateSubject,
 } from "../src/index";
-import { ouvrirSujetSurMessage } from "./gestes";
+import { ouvrirSujetSurMessage, rangementDEssai } from "./gestes";
 
 // LA FICHE D'UN SUJET, telle que Relvo la relit avant de rédiger un brouillon
 // ou de répondre dans l'échange — et ce qu'il a le droit d'écrire sur la fiche
-// d'un contact. On verrouille : la projection charge les connaissances LUES du
-// compte et du dossier, rien des autres dossiers ; un contact vérifié n'est
+// d'un contact. On verrouille : la projection charge les instructions LUES qui
+// valent partout et celles de l'activité du sujet, rien d'une autre ; un contact vérifié n'est
 // jamais réécrit ; un nom provisoire se complète quel que soit le statut.
 
 async function makeAccount(email: string) {
@@ -28,20 +29,8 @@ async function makeAccount(email: string) {
     data: { email, firstName: "Mam's", lastName: "Crousty", sectors: ["food"] },
   });
   const db = tenantDb(account.id);
-  const general = await db.folder.create({
-    data: { name: "Général", slug: "general", isDefault: true },
-  });
-  const fournisseurs = await db.folder.create({
-    data: {
-      name: "Fournisseurs",
-      slug: "fournisseurs",
-      description: "Achats et livraisons",
-      parentId: general.id,
-    },
-  });
-  const rh = await db.folder.create({
-    data: { name: "RH", slug: "rh", parentId: general.id },
-  });
+  const { activite, dossier } = await rangementDEssai(db, ["Fournisseurs"]);
+  const fournisseurs = dossier("Fournisseurs");
   const channel = await prisma.channel.create({
     data: {
       accountId: account.id,
@@ -50,7 +39,7 @@ async function makeAccount(email: string) {
       identifier: email,
     },
   });
-  return { account, db, general, fournisseurs, rh, channel };
+  return { account, db, activite, fournisseurs, channel };
 }
 
 function mail(
@@ -102,39 +91,35 @@ async function sujetOuvert(
 }
 
 describe("la fiche d'un sujet", () => {
-  it("charge les connaissances lues du compte et du dossier, le sujet, son fil et son contact", async () => {
-    const { db, general, fournisseurs, rh, channel } =
+  it("charge les instructions lues du compte et de l'activité, le sujet, son fil et son contact", async () => {
+    const { db, activite, fournisseurs, channel } =
       await makeAccount("a@test.fr");
+    const coaching = await createActivity(db, {
+      name: "Coaching",
+      color: "pink",
+    });
 
-    // Connaissances : une instruction générale lue, une écartée ; une
-    // instruction et un document dans le dossier ; une instruction ailleurs.
+    // Connaissances : une instruction qui vaut partout, lue, une écartée ;
+    // une instruction de l'activité du sujet ; une instruction d'une autre.
     await createNote(db, {
-      folderId: general.id,
       name: "Ton des réponses",
       content: "Tutoyer les fournisseurs habituels.",
     });
     const ecartee = await createNote(db, {
-      folderId: general.id,
       name: "Ancienne consigne",
       content: "Périmée.",
     });
     await setNoteActive(db, ecartee.id, false);
     await createNote(db, {
-      folderId: fournisseurs.id,
+      activityId: activite.id,
       name: "Remplacements",
       content: "Toujours demander le bon de livraison prévisionnel.",
     });
-    await db.knowledgeDocument.create({
-      data: {
-        folderId: fournisseurs.id,
-        kind: "file",
-        name: "Contrat SoGood.pdf",
-        aiLabel: "contrat",
-        aiSummary: "Contrat cadre, délais de livraison 48 h.",
-        createdByActor: Actor.user,
-      },
+    await createNote(db, {
+      activityId: coaching.id,
+      name: "Plannings",
+      content: "…",
     });
-    await createNote(db, { folderId: rh.id, name: "Plannings", content: "…" });
 
     const { subjectId, reference } = await sujetOuvert(
       db,
@@ -152,36 +137,34 @@ describe("la fiche d'un sujet", () => {
       },
     ]);
 
-    // Le dossier : ses instructions et ses documents, rien des autres dossiers.
-    expect(p.domaine).toMatchObject({
+    // Où il est rangé : son activité, son dossier — et les instructions de
+    // cette activité, rien d'une autre.
+    expect(p.domaine).toEqual({
+      id: fournisseurs.id,
+      activite: "Tasty Crousty",
       nom: "Fournisseurs",
-      description: "Achats et livraisons",
+      chemin: ["Tasty Crousty", "Fournisseurs"],
+      description: null,
       instructions: [
         {
           titre: "Remplacements",
           contenu: "Toujours demander le bon de livraison prévisionnel.",
+          dossier: "Tasty Crousty",
         },
       ],
-      documents: [
-        {
-          nom: "Contrat SoGood.pdf",
-          etiquette: "contrat",
-          resume: "Contrat cadre, délais de livraison 48 h.",
-        },
-      ],
+      documents: [],
     });
 
     // Le sujet, son fil, le contact reconnu.
     expect(p.sujet).toMatchObject({
       reference,
       titre: "Rupture sauce blanche — remplacement proposé",
-      domaine: "Fournisseurs",
+      domaine: "Tasty Crousty › Fournisseurs",
       statut: "ouvert",
       priorite: "normal",
       enAttente: false,
       situation: {
         attente: null,
-        echeance: null,
       },
       resume: null,
       taches: [],
@@ -221,11 +204,34 @@ describe("la fiche d'un sujet", () => {
     expect(texteDuSujet({ description: "  ", summary: null })).toBeNull();
   });
 
-  it("sans dossier, pas de couche de dossier ; sans contact, pas de fiche contact", async () => {
+  it("sans dossier, la couche situe le sujet dans son activité ; sans activité, il n'y a pas de couche ; sans contact, pas de fiche contact", async () => {
     const { db, channel } = await makeAccount("b@test.fr");
     const { subjectId } = await sujetOuvert(db, channel.id, null);
     const p = await loadSubjectSheet(db, subjectId);
-    expect(p.domaine).toBeNull();
+    expect(p.domaine).toMatchObject({
+      activite: "Tasty Crousty",
+      nom: "Tasty Crousty",
+      chemin: ["Tasty Crousty"],
+      instructions: [],
+    });
+    expect(p.sujet.domaine).toBe("Tasty Crousty");
+    // Un compte qui n'a pas encore d'activité : rien ne range son sujet.
+    const neuf = await prisma.account.create({
+      data: { email: "b-neuf@test.fr", firstName: "A", lastName: "B" },
+    });
+    const dbNeuf = tenantDb(neuf.id);
+    const boite = await prisma.channel.create({
+      data: {
+        accountId: neuf.id,
+        name: "Boîte",
+        type: ChannelType.email,
+        identifier: "b-neuf@test.fr",
+      },
+    });
+    const libre = await sujetOuvert(dbNeuf, boite.id, null);
+    const sans = await loadSubjectSheet(dbNeuf, libre.subjectId);
+    expect(sans.domaine).toBeNull();
+    expect(sans.compte.activites).toBeUndefined();
 
     await db.subject.updateMany({
       where: { id: subjectId },

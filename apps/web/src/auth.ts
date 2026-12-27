@@ -87,7 +87,7 @@ const config: NextAuthConfig = {
         return true;
       }
 
-      // Pas de compte → création (Folder Général + EventLog inclus).
+      // Pas de compte → création (EventLog inclus).
       const [firstName, ...rest] = (profile?.name ?? user.name ?? email)
         .trim()
         .split(" ");

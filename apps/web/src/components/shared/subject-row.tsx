@@ -39,7 +39,7 @@ export type SubjectRowData = {
   folderPath?: string | null;
   folderColor?: string | null;
   folderIcon?: string | null;
-  /** La chaîne du dossier, Général exclu : la ligne répond au filtre d'un père. */
+  /** Le dossier du sujet, s'il en a un : la ligne répond à son filtre. */
   folderChainIds?: string[];
   /** Son activité — ce que la pastille d'activité de la page Sujets filtre (M39.2). */
   activityId?: string | null;

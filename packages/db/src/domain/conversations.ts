@@ -915,7 +915,7 @@ async function avecMentionsLisibles(
 
 /**
  * Ce qu'une ligne montre en plus (M32.1, M32.2) : la couleur de chaque sujet
- * en cours — celle du premier niveau de son dossier —, et, pour un fil à
+ * en cours — celle de son activité —, et, pour un fil à
  * plusieurs, ses participants par leur nom. Deux requêtes au plus pour la
  * page, aucune quand rien ne le demande.
  */
@@ -1000,7 +1000,7 @@ function toConversationListItem(c: ConversationItemRow): ConversationListItem {
     unreadCount: c._count.messages,
     mentioned: c.messages.length > 0,
     lastMessageSorted: c.lastMessage?.subjectId != null,
-    // La couleur vient de l'arbre des dossiers : posée par `avecSujetsEtNoms`.
+    // La couleur vient de l'activité du sujet : posée par `avecSujetsEtNoms`.
     sujets: c.subjects
       .filter((s) => s.subject.status === SubjectStatus.open)
       .map((s) => ({
@@ -1750,7 +1750,7 @@ export async function getConversationThread(
       : (conversation.interlocutorRaw ?? null);
 
   const tree = await loadFolderTree(db);
-  // Le chemin du dossier et la couleur de son premier niveau (M23.4).
+  // Le chemin du rangement et la couleur de son activité (M36.11).
   // … ou la couleur de l'activité du sujet, dossier ou non (M36.11).
   const dossierDe = (
     f: { id: string } | null,

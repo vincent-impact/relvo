@@ -84,14 +84,6 @@ describe("les métiers et leurs dossiers types (M36.12)", () => {
       "construction",
       "food",
     ]);
-    await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
-    });
     expect((await getLectureAccount(db, account.id)).secteurs).toEqual([
       "food",
     ]);

@@ -17,20 +17,16 @@ export type CompteContexte = {
   /** Adresses des messageries connectées : ce sur quoi un fil a été REÇU. */
   messageries: readonly string[];
   secteurs: readonly Secteur[];
-  /** Les dossiers du compte par leur chemin, en ordre d'arbre, Général exclu (M23.5). */
-  domaines: readonly DomaineResume[];
   /**
    * Les ACTIVITÉS du compte, dans leur ordre, chacune avec ses dossiers par
-   * nom (M36.10). Présent quand le compte en a : il se décrit alors par elles.
+   * nom (M36.10). Absent tant qu'il n'en a pas : il n'a alors aucun dossier.
    */
   activites?: readonly ActiviteResume[];
-  /** Instructions de « Général » — transversales, chargées pour tous les sujets. */
+  /** Les instructions qui valent partout — chargées pour tous les sujets. */
   instructionsGenerales: readonly InstructionContexte[];
   /** Préférences observées, recalculées depuis le journal (`02`, Account). */
   preferencesObservees: string | null;
 };
-
-export type DomaineResume = { nom: string; description: string | null };
 
 export type ActiviteResume = {
   nom: string;
@@ -49,13 +45,13 @@ export type SujetResume = {
 export type InstructionContexte = {
   titre: string;
   contenu: string;
-  /** Le dossier de la chaîne qui la porte (M23.2) — absent pour une instruction de « Général ». */
+  /** L'activité qui la porte — absent pour une instruction qui vaut partout. */
   dossier?: string;
 };
 
 export type DocumentContexte = {
   nom: string;
-  /** Le dossier de la chaîne qui le porte (M23.2). */
+  /** L'activité qui le porte. */
   dossier?: string;
   /** Étiquette posée par Relvo à la réception, si le nom n'est pas parlant. */
   etiquette: string | null;
@@ -64,19 +60,15 @@ export type DocumentContexte = {
 };
 
 /**
- * Couche Domaine : la CHAÎNE des dossiers du sujet (M23.2), du premier niveau
- * sous Général au dossier du sujet. Les instructions et documents sont ceux de
- * toute la chaîne, du plus général au plus précis, le plus précis en dernier.
+ * Couche Domaine : où le sujet est rangé — son activité, et son dossier s'il
+ * en a un. Les instructions sont celles de l'activité, et d'elle seule.
  */
 export type DomaineContexte = {
-  /**
-   * L'activité du sujet, quand il en a une (M36.8) : les instructions sont les
-   * siennes, et `chemin` se lit « Activité › Dossier ».
-   */
-  activite?: string;
-  /** Le dossier du sujet, le plus précis. */
+  /** L'activité du sujet (M36.8) : `chemin` se lit « Activité › Dossier ». */
+  activite: string;
+  /** Le dossier du sujet ; sans dossier, le nom de l'activité. */
   nom: string;
-  /** Les noms de la chaîne, sans Général ; absent ou vide → le seul `nom`. */
+  /** L'activité, puis le dossier s'il y en a un ; absent ou vide → le seul `nom`. */
   chemin?: readonly string[];
   description: string | null;
   instructions: readonly InstructionContexte[];
@@ -127,8 +119,6 @@ export type SujetContexte = {
   ouvertLe: string;
   situation: {
     attente: string | null;
-    /** AAAA-MM-JJ. */
-    echeance: string | null;
   };
   resume: string | null;
   taches: readonly TacheContexte[];

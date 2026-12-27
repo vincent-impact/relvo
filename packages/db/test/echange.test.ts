@@ -38,8 +38,8 @@ import {
   updateSubjectPriority,
   updateSubjectStatus,
   updateTask,
-  getDefaultFolder,
 } from "../src/index";
+import { rangementDEssai } from "./gestes";
 
 // Ce que l'échange avec Relvo LIT en base (M10) : le compte et le brief depuis
 // n'importe quelle page, la fiche du sujet ou du contact ouvert, et la
@@ -55,15 +55,7 @@ async function makeAccount(email: string) {
       sectors: ["food"],
     },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
-  return { account, general, db: tenantDb(account.id) };
+  return { account, db: tenantDb(account.id) };
 }
 
 describe("projection de l'échange", () => {
@@ -168,10 +160,9 @@ describe("la provenance d'un geste demandé dans l'échange (M10.13)", () => {
     await reopenTask(db, tache.id, chat);
     await deleteTask(db, tache.id, chat);
     await updateSubjectStatus(db, sujet.id, "validated", "user", chat);
-    const general = (await getDefaultFolder(db))!;
     const note = await createNote(
       db,
-      { folderId: general.id, name: "Délais fournisseurs", content: "48 h." },
+      { name: "Délais fournisseurs", content: "48 h." },
       chat,
     );
     await updateNote(db, note.id, { content: "72 h." }, chat);
@@ -866,17 +857,8 @@ describe("les tâches de l'échange, par critères", () => {
 
 describe("les sujets de l'échange, par critères", () => {
   it("par état, urgence, attente, domaine, contact, mots et jours de dernière activité", async () => {
-    const { account, db, general } = await makeAccount(
-      "echange-sujets@test.fr",
-    );
-    const cuisine = await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Cuisine",
-        slug: "cuisine",
-        parentId: general.id,
-      },
-    });
+    const { db } = await makeAccount("echange-sujets@test.fr");
+    const cuisine = (await rangementDEssai(db, ["Cuisine"])).dossier("Cuisine");
     const karim = await createContact(db, {
       firstName: "Karim",
       lastName: "Benali",
@@ -928,24 +910,17 @@ describe("les sujets de l'échange, par critères", () => {
 
 describe("la Mémoire de l'échange, par critères", () => {
   it("instructions et documents, par mots et par domaine ; une instruction désactivée est rendue avec son état", async () => {
-    const { account, db, general } = await makeAccount(
-      "echange-memoire@test.fr",
-    );
-    const cuisine = await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Cuisine",
-        slug: "cuisine",
-        parentId: general.id,
-      },
-    });
+    const { account, db } = await makeAccount("echange-memoire@test.fr");
+    const { activite, dossier } = await rangementDEssai(db, ["Cuisine"]);
+    const cuisine = dossier("Cuisine");
+    // Une instruction qui vaut partout, une de l'activité ; un document déposé
+    // dans un dossier.
     const livraisons = await createNote(db, {
-      folderId: general.id,
       name: "Livraisons du lundi",
       content: "Les livraisons du lundi se font avant 9h.",
     });
     await createNote(db, {
-      folderId: cuisine.id,
+      activityId: activite.id,
       name: "Ton avec les fournisseurs",
       content: "Toujours vouvoyer.",
     });
@@ -973,8 +948,11 @@ describe("la Mémoire de l'échange, par critères", () => {
       "Fiche technique sauce blanche.pdf",
     ]);
     expect(
-      await titres({ folderId: cuisine.id, genre: "instructions" }),
+      await titres({ activityId: activite.id, genre: "instructions" }),
     ).toEqual(["Ton avec les fournisseurs"]);
+    expect(await titres({ folderId: cuisine.id })).toEqual([
+      "Fiche technique sauce blanche.pdf",
+    ]);
     expect(await titres({ genre: "documents" })).toHaveLength(1);
     const [doc] = await searchKnowledge(db, { genre: "documents" });
     expect(doc).toMatchObject({
@@ -1086,19 +1064,14 @@ describe("défaire un geste de l'échange (M10.10)", () => {
     ]);
 
     // Une instruction créée → retirée ; supprimée → recréée.
-    const general = (await getDefaultFolder(db))!;
-    const n = await createNote(db, {
-      folderId: general.id,
-      name: "Règle",
-      content: "A",
-    });
+    const n = await createNote(db, { name: "Règle", content: "A" });
     await defaireGeste(db, { type: "note", id: n.id, a });
     expect(
       await db.knowledgeDocument.findFirst({ where: { id: n.id } }),
     ).toBeNull();
     await defaireGeste(db, {
       type: "note-supprimee",
-      precedent: { folderId: general.id, name: "Règle", content: "A" },
+      precedent: { name: "Règle", content: "A" },
       a,
     });
     expect(await db.knowledgeDocument.count({ where: { name: "Règle" } })).toBe(

@@ -16,8 +16,8 @@ import { contactDisplayName } from "./contacts";
 import { texteDuSujet } from "./sujet-texte";
 import { avecLaCitation, mentionsLisibles } from "./annuaire-messagerie";
 import { assertFound } from "./errors";
-import { arbreOrdonne, chaineDe } from "./folders";
 import { EVENT_TYPES, logEvent } from "./events";
+import { INSTRUCTIONS_PARTOUT } from "./knowledge";
 import { secteursDuCompte } from "./metiers";
 import { readTaskDecisions } from "./tasks";
 import { getSenderProfile } from "./triage";
@@ -48,11 +48,10 @@ export type SheetAccountProjection = {
   /** Adresses des boîtes et numéros des messageries actifs : ce sur quoi le fil a été REÇU. */
   messageries: string[];
   secteurs: ("food" | "construction" | "other")[];
-  domaines: { nom: string; description: string | null }[];
   /**
    * Les ACTIVITÉS du compte, dans leur ordre, chacune avec ses dossiers par
-   * nom (M36.10). Présent quand le compte en a : c'est alors par elles qu'il
-   * se décrit, et `domaines` porte les mêmes dossiers en « Activité › Dossier ».
+   * nom (M36.10). Présent quand le compte en a : c'est par elles qu'il se
+   * décrit.
    */
   activites?: { nom: string; metier: string | null; dossiers: string[] }[];
   instructionsGenerales: { titre: string; contenu: string }[];
@@ -97,7 +96,6 @@ export type SheetSubjectProjection = {
   ouvertLe: string;
   situation: {
     attente: string | null;
-    echeance: string | null;
   };
   /** Le texte du sujet : celui de l'utilisateur s'il a écrit le sien (M40.2). */
   resume: string | null;
@@ -127,21 +125,19 @@ export type SheetContactProjection = {
 };
 
 /**
- * Miroir structurel de `DomaineContexte` (application). Depuis M23.2, la couche
- * Domaine est la CHAÎNE des dossiers du sujet, racine exclue (Général vit dans
- * la couche Compte) : `chemin` la nomme, et chaque instruction ou document dit
- * de quel dossier de la chaîne il vient — du plus général au plus précis.
+ * Miroir structurel de `DomaineContexte` (application) : où le sujet est
+ * rangé — son activité, son dossier s'il en a un — et les instructions de
+ * cette activité.
  */
 export type SheetDomainProjection = {
   id: string;
   /**
-   * L'ACTIVITÉ du sujet, quand il en a une (M36.8) : les instructions sont
-   * alors les siennes — jamais celles d'une autre —, et `chemin` se lit
-   * « Activité › Dossier ».
+   * L'ACTIVITÉ du sujet (M36.8) : les instructions sont les siennes — jamais
+   * celles d'une autre —, et `chemin` se lit « Activité › Dossier ».
    */
-  activite?: string;
+  activite: string;
   nom: string;
-  /** Les noms de la chaîne, sans Général, du premier niveau au dossier du sujet. */
+  /** L'activité, puis le dossier du sujet s'il en a un. */
   chemin: string[];
   description: string | null;
   instructions: { titre: string; contenu: string; dossier: string }[];
@@ -260,9 +256,9 @@ export function projectSheetMessage(
  */
 /**
  * Le COMPTE tel que les sollicitations le relisent — miroir de
- * `CompteContexte` —, et le DOMAINE demandé avec ses connaissances lues
- * (05 §10.2 : « Général » toujours, puis la CHAÎNE des dossiers du sujet quand
- * il en a un — une instruction donnée à un père s'applique à ses fils, M23.2).
+ * `CompteContexte` —, avec les instructions qui valent partout, et le DOMAINE
+ * demandé : l'activité du sujet, son dossier s'il en a un, et les
+ * instructions de cette activité, d'elle seule (05 §10.2, invariant n° 42).
  * Partagé par la fiche d'un sujet et par l'échange avec Relvo (M10), qui
  * parle au dirigeant depuis n'importe quelle page.
  */
@@ -289,113 +285,74 @@ export async function loadAccountProjection(
     "Compte",
   );
 
-  const folders = await db.folder.findMany({
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      description: true,
-      isDefault: true,
-      isActive: true,
-      parentId: true,
-      color: true,
-      icon: true,
-    },
-    orderBy: { name: "asc" },
-  });
-  const tree = new Map(folders.map((f) => [f.id, f]));
-  // La chaîne du sujet, racine en premier ; Général seul quand il n'est pas classé.
-  // Un sujet d'une activité ne lit de l'ancien arbre que « Général ».
-  const chaine =
-    folderId && !activityId
-      ? chaineDe(tree, folderId)
-      : folders.filter((f) => f.isDefault);
-  const folder = folderId ? (tree.get(folderId) ?? null) : null;
-  const niveaux = chaine.filter((f) => !f.isDefault);
-  const nomParDossier = new Map(chaine.map((f) => [f.id, f.name]));
-
-  const [knowledge, mailboxes, activite, activites] = await Promise.all([
-    // Les connaissances LUES de « Général » et de la chaîne du sujet (05 §10.2).
-    db.knowledgeDocument.findMany({
-      where: {
-        absorptionStatus: AbsorptionStatus.read,
-        // La chaîne du sujet, « Général » compris — et ce qui n'a aucun
-        // domicile : les instructions qui valent partout (M43.7).
-        OR: [
-          { folderId: { in: chaine.map((f) => f.id) } },
-          { folderId: null, activityId: null, kind: KnowledgeKind.note },
-        ],
-      },
-      select: {
-        folderId: true,
-        kind: true,
-        name: true,
-        content: true,
-        aiLabel: true,
-        aiSummary: true,
-        folder: { select: { isDefault: true } },
-      },
-      orderBy: { name: "asc" },
-    }),
-    db.channel.findMany({
-      where: { type: ChannelType.email, isActive: true },
-      select: { identifier: true },
-      orderBy: { identifier: "asc" },
-    }),
-    // Les instructions ACTIVES de l'activité du sujet, par titre — un ordre
-    // déterministe, le cache en dépend.
-    activityId
-      ? db.activity.findFirst({
-          where: { id: activityId },
-          select: {
-            id: true,
-            name: true,
-            instructions: {
-              where: {
-                kind: KnowledgeKind.note,
-                absorptionStatus: AbsorptionStatus.read,
-              },
-              orderBy: [{ name: "asc" }, { id: "asc" }],
-              select: { name: true, content: true },
-            },
-          },
-        })
-      : null,
-    // Les activités du compte, dans leur ordre, avec leurs dossiers par nom —
-    // un ordre déterministe, le cache en dépend.
-    db.activity.findMany({
-      orderBy: [{ position: "asc" }, { id: "asc" }],
-      select: {
-        name: true,
-        metier: true,
-        folders: {
-          where: { isActive: true },
-          orderBy: [{ name: "asc" }, { id: "asc" }],
-          select: { name: true },
+  const [folder, knowledge, mailboxes, activite, activites] = await Promise.all(
+    [
+      // Le dossier du sujet : un dossier est celui d'une activité.
+      folderId
+        ? db.folder.findFirst({
+            where: { id: folderId, activityId: { not: null } },
+            select: { id: true, name: true },
+          })
+        : null,
+      // Les instructions LUES qui valent partout (M43.7, 05 §10.2).
+      db.knowledgeDocument.findMany({
+        where: {
+          ...INSTRUCTIONS_PARTOUT,
+          absorptionStatus: AbsorptionStatus.read,
         },
-      },
-    }),
-  ]);
+        select: { name: true, content: true },
+        orderBy: { name: "asc" },
+      }),
+      db.channel.findMany({
+        where: { type: ChannelType.email, isActive: true },
+        select: { identifier: true },
+        orderBy: { identifier: "asc" },
+      }),
+      // Les instructions ACTIVES de l'activité du sujet, par titre — un ordre
+      // déterministe, le cache en dépend.
+      activityId
+        ? db.activity.findFirst({
+            where: { id: activityId },
+            select: {
+              id: true,
+              name: true,
+              instructions: {
+                where: {
+                  kind: KnowledgeKind.note,
+                  absorptionStatus: AbsorptionStatus.read,
+                },
+                orderBy: [{ name: "asc" }, { id: "asc" }],
+                select: { name: true, content: true },
+              },
+            },
+          })
+        : null,
+      // Les activités du compte, dans leur ordre, avec leurs dossiers par nom —
+      // un ordre déterministe, le cache en dépend.
+      db.activity.findMany({
+        orderBy: [{ position: "asc" }, { id: "asc" }],
+        select: {
+          name: true,
+          metier: true,
+          folders: {
+            where: { isActive: true },
+            orderBy: [{ name: "asc" }, { id: "asc" }],
+            select: { name: true },
+          },
+        },
+      }),
+    ],
+  );
   // Les dossiers d'une activité par nom, à la française : le tri de la base
   // range les accents après le reste, et le cache veut un ordre stable.
   for (const a of activites) {
     a.folders.sort((x, y) => x.name.localeCompare(y.name, "fr"));
   }
 
-  const instructionsGenerales = knowledge
-    .filter(
-      (k) =>
-        (k.folderId === null || k.folder?.isDefault) &&
-        k.kind === KnowledgeKind.note,
-    )
-    .map((k) => ({ titre: k.name, contenu: k.content ?? "" }));
-  // Du plus général au plus précis, le plus précis en dernier ; par nom dans
-  // un même dossier — un ordre déterministe, le cache en dépend.
-  const duDomaine = niveaux.flatMap((n) =>
-    knowledge
-      .filter((k) => k.folderId === n.id)
-      .map((k) => ({ ...k, dossier: nomParDossier.get(n.id)! })),
-  );
+  const instructionsGenerales = knowledge.map((k) => ({
+    titre: k.name,
+    contenu: k.content ?? "",
+  }));
 
   return {
     compte: {
@@ -403,21 +360,6 @@ export async function loadAccountProjection(
       entreprise: null,
       messageries: mailboxes.map((c) => c.identifier),
       secteurs: await secteursDuCompte(db, account.sectors),
-      // Les dossiers du compte par leur CHEMIN, en ordre d'arbre (M23.5) —
-      // « Activité › Dossier » dès que le compte a des activités.
-      domaines: activites.length
-        ? activites.flatMap((a) =>
-            a.folders.map((d) => ({
-              nom: `${a.name} › ${d.name}`,
-              description: null,
-            })),
-          )
-        : arbreOrdonne(tree)
-            .filter((f) => tree.get(f.id)?.isActive)
-            .map((f) => ({
-              nom: f.path,
-              description: tree.get(f.id)?.description ?? null,
-            })),
       ...(activites.length
         ? {
             activites: activites.map((a) => ({
@@ -444,29 +386,7 @@ export async function loadAccountProjection(
           })),
           documents: [],
         }
-      : folder
-        ? {
-            id: folder.id,
-            nom: folder.name,
-            chemin: niveaux.map((n) => n.name),
-            description: folder.description,
-            instructions: duDomaine
-              .filter((k) => k.kind === KnowledgeKind.note)
-              .map((k) => ({
-                titre: k.name,
-                contenu: k.content ?? "",
-                dossier: k.dossier,
-              })),
-            documents: duDomaine
-              .filter((k) => k.kind === KnowledgeKind.file)
-              .map((k) => ({
-                nom: k.name,
-                etiquette: k.aiLabel,
-                resume: k.aiSummary,
-                dossier: k.dossier,
-              })),
-          }
-        : null,
+      : null,
   };
 }
 
@@ -611,7 +531,6 @@ export async function loadSubjectSheet(
       ouvertLe: subject.openedAt.toISOString(),
       situation: {
         attente: subject.situationWaitingFor,
-        echeance: jour(subject.situationDeadline),
       },
       resume: texteDuSujet(subject)?.texte ?? null,
       taches: tasks.map(projectTask),
@@ -713,10 +632,7 @@ export async function loadConversationSheet(
       enAttente: false,
       resolutionSuggeree: false,
       ouvertLe: conversation.createdAt.toISOString(),
-      situation: {
-        attente: null,
-        echeance: null,
-      },
+      situation: { attente: null },
       resume: conversation.actualiteSummary,
       taches: tasks.map(projectTask),
       contacts: premier

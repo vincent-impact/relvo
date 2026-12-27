@@ -48,8 +48,5 @@ export function instructionAEcrire(
 }
 
 /** La phrase sous le titre de la page : ce que ces instructions sont, et où sont les autres. */
-export function introDesInstructions(avecActivites: boolean): string {
-  return avecActivites
-    ? "Ce que Relvo doit savoir ou faire partout. Une activité peut avoir les siennes en plus."
-    : "Ce que Relvo doit savoir ou faire partout. Un dossier peut avoir les siennes en plus.";
-}
+export const INTRO_DES_INSTRUCTIONS =
+  "Ce que Relvo doit savoir ou faire partout. Une activité peut avoir les siennes en plus.";

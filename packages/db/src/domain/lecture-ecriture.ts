@@ -22,7 +22,6 @@ import {
   tenirNature,
   type ActualiteTenue,
 } from "./fiche-conversation";
-import { loadFolderTree, resoudreDossier } from "./folders";
 import type { TenantCreate } from "./helpers";
 import {
   contactMatchesEmail,
@@ -482,9 +481,8 @@ export async function appliquerLecture(
     } else rattachementEcarte = true;
   } else if (r?.vers === "nouveau") {
     const { indices, choix } = await leRangement();
-    // Dans une activité, le dossier se cherche parmi les siens ; sans
-    // activité, dans l'ancien arbre — « Général » ne range rien, un dossier
-    // retiré non plus.
+    // Le dossier se cherche parmi ceux de l'activité ; sans activité, il
+    // n'y a pas de dossier où ranger.
     let folderId: string | null = null;
     if (choix) {
       activite = { id: choix.activityId, preuve: choix.preuve };
@@ -494,13 +492,6 @@ export async function appliquerLecture(
             [],
           r.folderName,
         )?.id ?? null;
-    } else if (r.folderName) {
-      const dossier = resoudreDossier(
-        await loadFolderTree(db),
-        r.folderName,
-      ).dossier;
-      folderId =
-        dossier && dossier.isActive && !dossier.isDefault ? dossier.id : null;
     }
     const proche = r.procheDeId
       ? await db.subject.findFirst({

@@ -44,10 +44,12 @@ const compte: CompteContexte = {
   entreprise: "Tasty Crousty",
   messageries: ["contact@tastycrousty.fr"],
   secteurs: ["food", "construction"],
-  domaines: [
-    { nom: "Fournisseurs", description: "Achats et livraisons" },
-    { nom: "Général", description: null },
-    { nom: "RH", description: "Personnel, plannings" },
+  activites: [
+    {
+      nom: "Tasty Crousty",
+      metier: "restauration rapide",
+      dossiers: ["Fournisseurs", "RH"],
+    },
   ],
   instructionsGenerales: Array.from({ length: 5 }, (_, i) => ({
     titre: `Instruction ${i}`,
@@ -85,7 +87,6 @@ const sujet: SujetContexte = {
   ouvertLe: "2026-10-10T08:00:00.000Z",
   situation: {
     attente: "ClimaPro — la livraison",
-    echeance: "2026-10-16",
   },
   resume: "Une livraison de sauce blanche en retard de deux semaines.",
   taches: [
@@ -112,8 +113,10 @@ describe("contexte de l'échange — le cache est un préfixe", () => {
   const c = contexteEchange({
     compte,
     domaine: {
+      activite: "Tasty Crousty",
       nom: "Fournisseurs",
-      description: "Achats et livraisons",
+      chemin: ["Tasty Crousty", "Fournisseurs"],
+      description: null,
       instructions: [
         {
           titre: "Délais fournisseurs",

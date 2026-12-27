@@ -1,20 +1,19 @@
-import { enteteCompte, trierParNom } from "../contexte/couches";
+import { enteteCompte } from "../contexte/couches";
 import { plafonner } from "../contexte/hygiene";
 import type { CompteContexte } from "../contexte/types";
 import type { Secteur } from "../produit";
 
 // LE COMPTE, PARTIE FIXE DE LA LECTURE (M31.2) — ce qui ouvre le message de
 // l'appel, juste après les consignes : le dirigeant, son entreprise, ses
-// boîtes (« vous »), son secteur, ses dossiers par leur chemin, et les
-// instructions qu'il a écrites pour tout son compte (M31.6) — elles précisent
-// ce qui mérite d'être suivi. Identique d'un message à l'autre pour un même
-// compte : c'est ce que le cache relit.
+// boîtes (« vous »), son secteur, et les instructions qu'il a écrites pour
+// tout son compte (M31.6) — elles précisent ce qui mérite d'être suivi.
 //
-// UN COMPTE QUI A DES ACTIVITÉS (M36.6) : à la place de ses dossiers, le bloc
-// porte les activités où ranger ce que LA BOÎTE du message reçoit — une seule,
-// ou plusieurs si elle est partagée —, chacune avec ses dossiers et ses
-// instructions, qui ne valent que pour elle (invariant n° 42). Il est donc le
-// même d'un message à l'autre pour une même BOÎTE.
+// SES ACTIVITÉS (M36.6) : le bloc porte celles où ranger ce que LA BOÎTE du
+// message reçoit — une seule, ou plusieurs si elle est partagée —, chacune
+// avec ses dossiers et ses instructions, qui ne valent que pour elle
+// (invariant n° 42). Il est donc le même d'un message à l'autre pour une même
+// BOÎTE : c'est ce que le cache relit. UN COMPTE SANS ACTIVITÉ n'a aucun
+// dossier : le bloc le dit, et rien ne s'y range.
 //
 // ⚠️ RIEN de ce qui change avec le courrier n'entre ici — ni sujet ouvert, ni
 // date, ni compteur : un octet qui bouge annule le cache de tout ce qui suit.
@@ -27,20 +26,13 @@ export type CompteLecture = Pick<
   | "entreprise"
   | "messageries"
   | "secteurs"
-  | "domaines"
   | "instructionsGenerales"
 > & {
-  /** Les instructions écrites pour un dossier, par chemin de dossier (M31.12). */
-  instructionsDossiers?: readonly {
-    dossier: string;
-    titre: string;
-    contenu: string;
-  }[];
   /**
    * Les activités où ranger ce que la BOÎTE du message reçoit (M36.6), dans
    * l'ordre du dirigeant : une seule, la boîte la sert ; plusieurs, elle est
-   * partagée. Absent ou vide : le compte n'a pas d'activité, et ses dossiers
-   * sont ceux de l'ancien arbre.
+   * partagée. Absent ou vide : le compte n'a pas encore d'activité, et donc
+   * aucun dossier.
    */
   activites?: readonly ActiviteLecture[];
 };
@@ -170,9 +162,6 @@ export function blocCompteLecture(compte: CompteLecture): string {
       ...blocInstructionsActivites(compte.activites),
     ].join("\n");
   }
-  const dossiers = trierParNom(compte.domaines)
-    .filter((d) => d.nom !== "Général")
-    .map((d) => `- ${d.nom}${d.description ? ` — ${d.description}` : ""}`);
   return [
     `# Le compte`,
     ...enteteCompte({
@@ -182,20 +171,7 @@ export function blocCompteLecture(compte: CompteLecture): string {
     `Secteur : ${secteurs.join(", ") || "non précisé"}.`,
     ``,
     `## Dossiers du compte`,
-    dossiers.length
-      ? `Les dossiers du dirigeant, par leur chemin (un dossier rangé dans un autre s'écrit « Père › Fils »). Le champ « dossier » de ta sortie doit être l'un de ces chemins, EXACTEMENT, ou null.`
-      : `Ce compte n'a encore aucun dossier : laisse « dossier » à null.`,
-    ...dossiers,
+    `Ce compte n'a encore aucun dossier : laisse « dossier » à null.`,
     ...blocInstructionsLecture(compte.instructionsGenerales),
-    ...blocInstructionsLecture(
-      (compte.instructionsDossiers ?? []).map((i) => ({
-        titre: `${i.dossier} — ${i.titre}`,
-        contenu: i.contenu,
-      })),
-      [
-        `## Instructions des dossiers`,
-        `Écrites par le dirigeant pour un dossier : elles valent pour ce qui s'y range.`,
-      ],
-    ),
   ].join("\n");
 }

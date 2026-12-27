@@ -4,7 +4,6 @@
     "entreprise": null,
     "messageries": ["vincent@morin.example"],
     "secteurs": ["food"],
-    "dossiers": [],
     "instructions": [],
     "activites": [
       {

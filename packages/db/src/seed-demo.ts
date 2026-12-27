@@ -34,7 +34,9 @@ import {
   createChannel,
   createContact,
   createDraftReply,
-  createFolder,
+  createActivity,
+  createFolderInActivity,
+  setChannelActivities,
   createMessage,
   createSubject,
   createTask,
@@ -80,7 +82,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     where: { OR: [{ id: DEMO_ACCOUNT_ID }, { email: DEMO_EMAIL }] },
   });
 
-  // 2. Account + Folder « Général » (is_default).
+  // 2. Le compte.
   const account = await prisma.account.create({
     data: {
       id: DEMO_ACCOUNT_ID,
@@ -108,17 +110,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
         "$2b$12$I1MQwaKyGH7BTJY30LdBnegFL5lECVtWGDV6RqHZI/6qRxkg5bI.C",
     },
   });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      description:
-        "Connaissances transversales chargées dans le contexte de tous les sujets.",
-      isDefault: true,
-    },
-  });
-
   const db = tenantDb(account.id);
 
   // Clés des fichiers de démo (M4.6). Déterministes : les fixtures de
@@ -127,38 +118,50 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   const seedKey = (scope: "knowledge" | "attachments", filename: string) =>
     seedFileKey(account.id, scope, filename);
 
-  // 3. Dossiers métier (domaines de la mémoire de Relvo).
-  const rh = await createFolder(db, { name: "RH" });
-  const juridique = await createFolder(db, { name: "Juridique" });
-  const fournisseurs = await createFolder(db, { name: "Fournisseurs" });
-  const business = await createFolder(db, { name: "Business" });
-  const production = await createFolder(db, { name: "Production" });
-  const communication = await createFolder(db, { name: "Communication" });
+  // 3. L'activité — le restaurant — et ses dossiers. Tout ce que le compte
+  // porte s'y range : un sujet prend l'activité de son dossier.
+  const activite = await createActivity(db, {
+    name: "Tasty Crousty",
+    color: "ochre",
+    metier: "Restauration",
+  });
+  const dossier = (name: string) =>
+    createFolderInActivity(db, { activityId: activite.id, name });
+  const rh = await dossier("RH");
+  const juridique = await dossier("Juridique");
+  const fournisseurs = await dossier("Fournisseurs");
+  const business = await dossier("Business");
+  const production = await dossier("Production");
+  const communication = await dossier("Communication");
 
   // 4. Canaux (boîtes email + WhatsApp).
   const emailRh = await createChannel(db, {
     name: "Boîte RH",
     type: ChannelType.email,
     identifier: "rh@tastycrousty.fr",
-    folderIds: [rh.id],
   });
   const emailSupport = await createChannel(db, {
     name: "Boîte Restaurant",
     type: ChannelType.email,
     identifier: "epinay@tastycrousty.fr",
-    folderIds: [fournisseurs.id, production.id, business.id],
   });
   const emailCom = await createChannel(db, {
     name: "Boîte Partenariats",
     type: ChannelType.email,
     identifier: "partenariats@tastycrousty.fr",
-    folderIds: [communication.id],
   });
   const wa = await createChannel(db, {
     name: "WhatsApp Gérant",
     type: ChannelType.whatsapp,
     identifier: "+33600000000",
   });
+  // Chaque messagerie sert l'activité : c'est là que son courrier se range.
+  for (const canal of [emailRh, emailSupport, emailCom, wa]) {
+    await setChannelActivities(db, {
+      channelId: canal.id,
+      activityIds: [activite.id],
+    });
+  }
 
   // 5. Contacts.
   // — Fournisseurs —
@@ -174,14 +177,12 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     additionalEmails: ["commandes@sogood-distribution.fr"],
     company: "SoGood Distribution",
     jobTitle: "Responsable commercial",
-    defaultFolderId: fournisseurs.id,
     sourceActor: Actor.user,
   });
   const packplus = await createContact(db, {
     lastName: "PackPlus SARL",
     email: "ventes@packplus.fr",
     company: "PackPlus SARL",
-    defaultFolderId: fournisseurs.id,
     sourceActor: Actor.ai,
     status: ContactStatus.auto,
   });
@@ -191,7 +192,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "l.fontaine@avipro.fr",
     company: "Avipro Volailles",
     jobTitle: "Commerciale",
-    defaultFolderId: fournisseurs.id,
     sourceActor: Actor.user,
   });
   const moulins = await createContact(db, {
@@ -200,14 +200,12 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "h.cherif@grandsmoulins.fr",
     company: "Grands Moulins (riz & céréales)",
     jobTitle: "Chargé de compte",
-    defaultFolderId: fournisseurs.id,
     sourceActor: Actor.user,
   });
   const boissons = await createContact(db, {
     lastName: "France Boissons",
     email: "idf@france-boissons.fr",
     company: "France Boissons",
-    defaultFolderId: fournisseurs.id,
     sourceActor: Actor.ai,
     status: ContactStatus.auto,
   });
@@ -219,7 +217,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     phone: "+33 6 88 12 34 56",
     additionalEmails: ["sophie.blanchard@gmail.com"],
     jobTitle: "Assistante RH",
-    defaultFolderId: rh.id,
     sourceActor: Actor.user,
   });
   const yacine = await createContact(db, {
@@ -228,7 +225,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "yacine.traore@tastycrousty.fr",
     phone: "+33 6 73 45 12 89",
     jobTitle: "Équipier polyvalent",
-    defaultFolderId: rh.id,
     sourceActor: Actor.user,
   });
   const aicha = await createContact(db, {
@@ -236,7 +232,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     lastName: "Ndiaye",
     email: "aicha.ndiaye@email.com",
     jobTitle: "Candidate — équipier",
-    defaultFolderId: rh.id,
     sourceActor: Actor.ai,
     status: ContactStatus.auto,
   });
@@ -245,7 +240,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     lastName: "ClimaPro Services",
     email: "contact@climapro.fr",
     company: "ClimaPro Services",
-    defaultFolderId: juridique.id,
     sourceActor: Actor.ai,
     status: ContactStatus.auto,
   });
@@ -254,7 +248,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "ddpp@seine-saint-denis.gouv.fr",
     company: "Direction de la protection des populations",
     jobTitle: "Service inspection",
-    defaultFolderId: juridique.id,
     sourceActor: Actor.user,
   });
   const bailleur = await createContact(db, {
@@ -263,7 +256,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "gerant@sci-lestilleuls.fr",
     company: "SCI Les Tilleuls",
     jobTitle: "Bailleur",
-    defaultFolderId: juridique.id,
     sourceActor: Actor.user,
   });
   const siege = await createContact(db, {
@@ -272,7 +264,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "n.sow@tastycrousty.fr",
     company: "Tasty Crousty — Siège",
     jobTitle: "Animatrice réseau",
-    defaultFolderId: business.id,
     sourceActor: Actor.user,
   });
   // — Business —
@@ -280,7 +271,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     lastName: "Restaurant Le Palais",
     email: "compta@lepalais.fr",
     company: "Le Palais (traiteur événementiel)",
-    defaultFolderId: business.id,
     sourceActor: Actor.user,
   });
   const ubereats = await createContact(db, {
@@ -288,7 +278,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "partners-fr@uber.com",
     company: "Uber Eats",
     jobTitle: "Account Manager",
-    defaultFolderId: business.id,
     sourceActor: Actor.ai,
     status: ContactStatus.auto,
   });
@@ -297,14 +286,12 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     lastName: "FroidExpert SA",
     email: "sav@froidexpert.fr",
     company: "FroidExpert SA",
-    defaultFolderId: production.id,
     sourceActor: Actor.user,
   });
   const cuisinepro = await createContact(db, {
     lastName: "CuisinePro SAV",
     email: "sav@cuisinepro.fr",
     company: "CuisinePro (friteuses & équipements)",
-    defaultFolderId: production.id,
     sourceActor: Actor.user,
   });
   // — Communication —
@@ -314,7 +301,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "camille@parisfoodguide.fr",
     company: "ParisFoodGuide",
     jobTitle: "Créatrice de contenu food",
-    defaultFolderId: communication.id,
     sourceActor: Actor.ai,
     status: ContactStatus.auto,
   });
@@ -323,7 +309,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "partenariats@as-epinay.fr",
     company: "AS Épinay Football",
     jobTitle: "Responsable partenariats",
-    defaultFolderId: communication.id,
     sourceActor: Actor.user,
   });
 
@@ -1408,7 +1393,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "sofiane.merabet@tastycrousty.fr",
     company: "Tasty Crousty — Sarcelles",
     jobTitle: "Gérant",
-    defaultFolderId: business.id,
     sourceActor: Actor.user,
   });
   const rachid = await createContact(db, {
@@ -1417,7 +1401,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     email: "rachid.haddad@tastycrousty.fr",
     company: "Tasty Crousty — Garges",
     jobTitle: "Gérant",
-    defaultFolderId: business.id,
     sourceActor: Actor.user,
   });
   const sub233 = await createSubject(db, {
@@ -1660,12 +1643,11 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   }
 
   // ===== 9. Connaissances =====
-  const generalFolder = await db.folder.findFirstOrThrow({
-    where: { isDefault: true },
-  });
+  // Une instruction vaut PARTOUT (aucun domicile) ou pour UNE ACTIVITÉ ; un
+  // dossier n'en porte pas (M36.13). Le compte n'a qu'une activité : ce qui
+  // parle d'un pan du restaurant est donc une instruction de l'activité.
   await db.knowledgeDocument.create({
     data: {
-      folderId: generalFolder.id,
       kind: "note",
       name: "Tasty Crousty Épinay — l'essentiel",
       content:
@@ -1675,7 +1657,6 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   });
   await db.knowledgeDocument.create({
     data: {
-      folderId: generalFolder.id,
       kind: "note",
       name: "Ton et style des réponses",
       content:
@@ -1685,7 +1666,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   });
   await db.knowledgeDocument.create({
     data: {
-      folderId: fournisseurs.id,
+      activityId: activite.id,
       kind: "note",
       name: "Nos fournisseurs clés",
       content:
@@ -1695,7 +1676,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   });
   await db.knowledgeDocument.create({
     data: {
-      folderId: communication.id,
+      activityId: activite.id,
       kind: "note",
       name: "Charte partenariats & influence",
       content:
@@ -1706,14 +1687,15 @@ export async function seedDemoAccount(storage?: SeedStorage) {
 
   // ── Instructions « action » réalistes (consignes que Relvo applique) ─────────
   const addNote = (
-    folderId: string,
+    /** Où elle vaut : dans l'activité, ou partout. */
+    portee: "activite" | "partout",
     name: string,
     content: string,
     active = true,
   ) =>
     db.knowledgeDocument.create({
       data: {
-        folderId,
+        ...(portee === "activite" ? { activityId: activite.id } : {}),
         kind: "note",
         name,
         content,
@@ -1725,52 +1707,52 @@ export async function seedDemoAccount(storage?: SeedStorage) {
     });
 
   await addNote(
-    communication.id,
+    "activite",
     "Demandes de partenariat influenceur",
     "Quand tu reçois un message de demande de partenariat avec un influenceur, réponds automatiquement en demandant : le numéro de SIRET de son entreprise, ses tarifs, et ses 3 dernières collaborations. Précise ensuite que je reviendrai vers lui d'ici 15 jours maximum.",
   );
   await addNote(
-    communication.id,
+    "activite",
     "Sponsorings sportifs",
     "Décline poliment toute demande de sponsoring sportif au-delà de 500 € tant que je ne l'ai pas validée. En dessous, propose un menu offert pour l'équipe plutôt qu'un cachet.",
   );
   await addNote(
-    fournisseurs.id,
+    "activite",
     "Fournisseurs non agréés",
     "Tu refuses automatiquement toutes les propositions de fournisseurs qui ne sont pas déjà dans mes fournisseurs agréés. Réponse courtoise, sans engagement, et ne crée pas de sujet pour ces démarchages.",
   );
   await addNote(
-    fournisseurs.id,
+    "activite",
     "Rupture chez un fournisseur agréé",
     "Si un fournisseur agréé annonce une rupture, demande-lui systématiquement une référence de remplacement équivalente et le délai de retour à la normale, puis crée une tâche pour que je valide le remplacement.",
   );
   await addNote(
-    generalFolder.id,
+    "partout",
     "Briefing du matin",
     "Dans le briefing du matin, fais-moi un résumé des actions que tu as réalisées automatiquement durant la veille (réponses envoyées, contacts créés, sujets classés).",
   );
   await addNote(
-    generalFolder.id,
+    "partout",
     "Factures entrantes",
     "Quand un message contient une facture, classe-la dans le domaine du fournisseur concerné et signale-moi le montant et la date d'échéance.",
   );
   await addNote(
-    rh.id,
+    "activite",
     "Candidatures spontanées",
     "Pour toute candidature spontanée, réponds que nous conservons le CV et que nous recontacterons sous 30 jours en cas de besoin. Range l'expéditeur comme contact du pôle RH.",
   );
   await addNote(
-    juridique.id,
+    "activite",
     "Contrôle d'hygiène annoncé",
     "Si un contrôle d'hygiène (DDPP) est annoncé, crée une tâche urgente « Préparer le plan de maîtrise sanitaire » et rappelle-moi de sortir les relevés de température des 30 derniers jours.",
   );
   await addNote(
-    production.id,
+    "activite",
     "Panne d'équipement froid",
     "En cas de panne d'un équipement froid (congélateur, chambre froide), réponds au SAV en demandant une intervention sous 24 h et préviens-moi immédiatement.",
   );
   await addNote(
-    business.id,
+    "activite",
     "Demandes de devis traiteur",
     "Pour toute demande de devis traiteur ou événementiel, demande le nombre de couverts, la date, le lieu et le budget avant de me transmettre le dossier.",
     false, // désactivée — illustre l'interrupteur d'activation
@@ -1779,7 +1761,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   // Documents (kind=file) avec état d'absorption (✦ lu / écarté).
   await db.knowledgeDocument.create({
     data: {
-      folderId: fournisseurs.id,
+      activityId: activite.id,
       kind: "file",
       name: "catalogue-avipro-2026.pdf",
       mimeType: "application/pdf",
@@ -1792,7 +1774,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   });
   await db.knowledgeDocument.create({
     data: {
-      folderId: juridique.id,
+      activityId: activite.id,
       kind: "file",
       name: "plan-maitrise-sanitaire.pdf",
       mimeType: "application/pdf",
@@ -1805,7 +1787,7 @@ export async function seedDemoAccount(storage?: SeedStorage) {
   });
   await db.knowledgeDocument.create({
     data: {
-      folderId: communication.id,
+      activityId: activite.id,
       kind: "file",
       name: "media-kit-parisfoodguide.pdf",
       mimeType: "application/pdf",

@@ -22,6 +22,7 @@ import {
   setAssistantEnabled,
   tenantDb,
 } from "../src/index";
+import { rangementDEssai } from "./gestes";
 
 // L'ADMINISTRATION (M21) : trois gestes journalisés sur le compte visé, la
 // liste qui lit les mêmes fonctions que le produit, et la suppression —
@@ -262,14 +263,8 @@ describe("deleteAccount — définitif, tracé chez l'administrateur", () => {
         status: "connected",
       },
     });
-    const folder = await prisma.folder.create({
-      data: {
-        accountId: cible.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
-    });
+    // Une activité et son dossier : la suppression du compte les emporte.
+    const folder = (await rangementDEssai(db, ["Chartes"])).dossier("Chartes");
     const subject = await createSubject(db, {
       title: "Chantier",
       contactIds: [],

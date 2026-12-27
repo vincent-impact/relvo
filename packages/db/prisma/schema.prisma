@@ -358,11 +358,12 @@ model Account {
   /// dernières nouvelles (05 §11.12). Avance quand l'accueil est vu ; une visite
   /// n'est pas une décision, elle n'est pas journalisée.
   homeSeenAt            DateTime?   @map("home_seen_at")
-  /// ⚠️ PLUS LUE (M46.3) : la trace des diapositives de première connexion.
-  /// L'état des parcours l'a reprise (`AccountParcours`, « decouvrir »). La
-  /// colonne part dans une migration à part, après la mise en production de
-  /// la refonte (M49.8) : l'application d'avant la lit pendant le déploiement.
-  welcomeSeenAt         DateTime?   @map("welcome_seen_at")
+  /// ⚠️ PLUS LUE, ET IGNORÉE DU CLIENT (M46.3, M49.8) : la trace des
+  /// diapositives de première connexion, que l'état des parcours a reprise
+  /// (`AccountParcours`, « decouvrir »). La colonne est encore en base ; la
+  /// migration qui la retire part APRÈS cette version — celle d'avant la
+  /// nomme dans chaque lecture d'un compte, le temps du déploiement.
+  welcomeSeenAt         DateTime?   @map("welcome_seen_at") @ignore
   /// L'accès a été ouvert par un administrateur (M21.6). Null = compte créé par
   /// l'inscription, en attente de validation : il ne se connecte pas, il voit
   /// la page d'attente. Posée par la méthode du domaine qui active le compte,
@@ -371,13 +372,10 @@ model Account {
   /// Compte de test, marqué depuis le backoffice (M21.4) pour le distinguer des
   /// vrais dans les listes et les coûts. Journalisé.
   isTest                Boolean     @default(false) @map("is_test")
-  /// Le compte ATTEND SON PASSAGE aux activités (M37) : il portait des sujets,
-  /// des tâches ou des dossiers quand les activités sont arrivées, et sa carte
-  /// n'est pas encore jouée. Posée une fois, par la migration ; levée par le
-  /// passage (`migrerLeCompte`). Tant qu'elle tient, il ne crée pas d'activité
-  /// lui-même. Un compte né avec les activités ne l'a jamais. Elle part avec
-  /// l'ancien arbre (M37.10).
-  passagePending        Boolean     @default(false) @map("passage_pending")
+  /// ⚠️ PLUS LUE, ET IGNORÉE DU CLIENT (M37.10) : la marque d'un compte qui
+  /// attendait son passage aux activités — tous y sont. Encore en base ; la
+  /// migration qui la retire part APRÈS cette version.
+  passagePending        Boolean     @default(false) @map("passage_pending") @ignore
   createdAt             DateTime    @default(now()) @map("created_at")
   updatedAt             DateTime    @updatedAt @map("updated_at")
 
@@ -451,48 +449,50 @@ model Activity {
 // 2. Folder — conteneur métier (Sujets + Connaissances)
 // ─────────────────────────────────────────────────────────────
 
+/// UN DOSSIER appartient à UNE ACTIVITÉ, à un seul niveau (M36.2) : il ne
+/// contient que des sujets. Un nom et une icône, pas de couleur — la couleur
+/// est celle de son activité.
+///
+/// ⚠️ CE QUI RESTE DE L'ARBRE D'AVANT (M37.10) — `description`, `color`,
+/// `isDefault`, `parentId` et leurs relations sont IGNORÉS DU CLIENT : plus
+/// rien ne les lit ni ne les écrit. Les colonnes, leurs contraintes et le
+/// dossier « Général » des comptes nés avant sont encore en base ; la
+/// migration qui les retire part APRÈS cette version — celle d'avant les nomme
+/// dans chaque lecture d'un dossier, le temps du déploiement. D'ici là, un
+/// dossier SANS activité est ce reste : le code l'écarte.
 model Folder {
   id          String   @id @default(uuid()) @db.Uuid
   accountId   String   @map("account_id") @db.Uuid
   name        String
   slug        String
-  description String?
-  // Logo du domaine (Mémoire) : clés de palette/jeu d'icônes curés (cf.
-  // apps/web/src/lib/folders.ts). Null → repli sur le mapping par slug.
-  color       String?
+  description String?  @ignore
+  color       String?  @ignore
+  /// Clé du jeu d'icônes (`apps/web/src/lib/folders.ts`) ; nulle, le dossier
+  /// prend celle que son titre appelle (`iconeDuNom`).
   icon        String?
-  isDefault   Boolean  @default(false) @map("is_default")
+  isDefault   Boolean  @default(false) @map("is_default") @ignore
   isActive    Boolean  @default(true) @map("is_active")
-  // L'ARBRE (M23) : le père, nul pour la racine « Général » seulement — la
-  // contrainte `folders_parent_requis` le garantit en base. La profondeur
-  // (PROFONDEUR_MAX, domain/folders.ts) est bornée par le domaine et tenue par
-  // un test. Un dossier ne se supprime jamais avec ses fils : le domaine les
-  // remonte chez le père avant (Restrict).
-  parentId    String?  @map("parent_id") @db.Uuid
-  // L'ACTIVITÉ (M36.2) : un dossier qui en a une n'a PAS de père — il est à
-  // un seul niveau et ne contient que des sujets (contrainte
-  // `folders_un_niveau`, trigger `folders_un_niveau_dans_l_arbre`). Nulle sur
-  // un dossier de l'ancien arbre, tant que son compte n'est pas passé aux
-  // activités. Une activité ne se supprime jamais avec ses dossiers : le
-  // domaine les envoie ailleurs avant (Restrict).
+  parentId    String?  @map("parent_id") @ignore @db.Uuid
+  /// L'ACTIVITÉ du dossier (M36.2). Une activité ne se supprime jamais avec
+  /// ses dossiers : le domaine les supprime avant (Restrict). Nullable tant
+  /// que le reste de l'arbre d'avant est en base.
   activityId  String?  @map("activity_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   account            Account             @relation(fields: [accountId], references: [id], onDelete: Cascade)
   activity           Activity?           @relation(fields: [activityId], references: [id], onDelete: Restrict)
-  parent             Folder?             @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children           Folder[]            @relation("FolderTree")
+  parent             Folder?             @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict) @ignore
+  children           Folder[]            @relation("FolderTree") @ignore
   subjects           Subject[]
   knowledgeDocuments KnowledgeDocument[]
-  defaultForContacts Contact[]           @relation("ContactDefaultFolder")
+  defaultForContacts Contact[]           @relation("ContactDefaultFolder") @ignore
   relvoQuestions     RelvoQuestion[]
 
-  // Slug unique PAR PÈRE (M23.1) : « Montpellier » peut vivre sous Franchises
-  // et sous Fournisseurs.
+  // Reste de l'arbre d'avant : le slug unique par père. Part avec `parentId`.
   @@unique([accountId, parentId, slug])
-  // … et unique PAR ACTIVITÉ (M36.2) : deux activités peuvent avoir chacune
-  // leur dossier « Clients ».
+  // Un nom par ACTIVITÉ (M36.2) : deux activités peuvent avoir chacune leur
+  // dossier « Clients ».
   @@unique([activityId, slug])
   @@index([accountId])
   @@index([parentId])
@@ -517,7 +517,9 @@ model Contact {
   additionalPhones      String[]      @default([]) @map("additional_phones")
   company               String?
   jobTitle              String?       @map("job_title")
-  defaultFolderId       String?       @map("default_folder_id") @db.Uuid
+  /// ⚠️ PLUS LU, IGNORÉ DU CLIENT (M37.10) : le dossier habituel d'un contact,
+  /// dans l'arbre d'avant. Encore en base ; sa migration de retrait suit.
+  defaultFolderId       String?       @map("default_folder_id") @ignore @db.Uuid
   /// Le dirigeant a CORRIGÉ les activités de ce contact (M36.7) : Relvo n'y
   /// touche plus, sa version l'emporte sur toutes les réceptions suivantes.
   activitiesCorrectedAt DateTime?     @map("activities_corrected_at")
@@ -533,7 +535,7 @@ model Contact {
   updatedAt             DateTime      @updatedAt @map("updated_at")
 
   account          Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  defaultFolder    Folder?           @relation("ContactDefaultFolder", fields: [defaultFolderId], references: [id], onDelete: SetNull)
+  defaultFolder    Folder?           @relation("ContactDefaultFolder", fields: [defaultFolderId], references: [id], onDelete: SetNull) @ignore
   activities       ContactActivity[]
   sentMessages     Message[]         @relation("MessageSenderContact")
   receivedMessages Message[]         @relation("MessageRecipientContact")
@@ -556,7 +558,9 @@ model Channel {
   name       String
   type       ChannelType
   identifier String
-  folderIds  String[]    @map("folder_ids") @db.Uuid
+  /// ⚠️ PLUS LU, IGNORÉ DU CLIENT (M37.10) : les dossiers qu'une boîte citait,
+  /// dans l'arbre d'avant. Encore en base ; sa migration de retrait suit.
+  folderIds  String[]    @map("folder_ids") @ignore @db.Uuid
   isActive   Boolean     @default(true) @map("is_active")
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
@@ -647,7 +651,9 @@ model NotedInbox {
 /// aux activités : l'arbre de ses dossiers, leurs instructions, ses boîtes, le
 /// rattachement de chaque sujet et de chaque contact
 /// (`domain/migration-instantane.ts`). Il suffit à rejouer le rangement, et
-/// garde ce que le passage ne reprend pas — les instructions de « Général ».
+/// garde ce que le passage ne reprenait pas. Le passage lui-même a quitté le
+/// dépôt (M37.10) ; la ligne reste — c'est sa date qui ouvre « Ce qui change »
+/// (`passageDuCompte`).
 model OrganisationSnapshot {
   id          String    @id @default(uuid()) @db.Uuid
   accountId   String    @map("account_id") @db.Uuid
@@ -955,14 +961,16 @@ model Subject {
   lastActivityAt        DateTime?                @map("last_activity_at")
   lastOpenedAt          DateTime?                @map("last_opened_at")
   resolutionSuggestedAt DateTime?                @map("resolution_suggested_at")
-  /// Situation STRUCTURÉE en quatre champs courts, maintenue par Relvo à chaque
-  /// lecture (05 §1.6) : c'est ce que Relvo RELIT — jamais l'historique —, et ce
-  /// qui rend les sujets comparables entre eux. `summary` reste pour l'humain.
-  situationWhere        String?                  @map("situation_where")
-  situationNextStep     String?                  @map("situation_next_step")
+  /// CE QU'ON ATTEND, ET DE QUI — posé par la lecture avec l'attente du sujet,
+  /// levé avec elle (`waitingForReply`).
   situationWaitingFor   String?                  @map("situation_waiting_for")
-  situationDeadline     DateTime?                @map("situation_deadline") @db.Date
-  situationUpdatedAt    DateTime?                @map("situation_updated_at")
+  /// ⚠️ PLUS LUES, IGNORÉES DU CLIENT (M49.8) : le reste de la situation en
+  /// quatre champs, que le texte du sujet a reprise (M40.2). Encore en base ;
+  /// la migration qui les retire part APRÈS cette version.
+  situationWhere        String?                  @map("situation_where") @ignore
+  situationNextStep     String?                  @map("situation_next_step") @ignore
+  situationDeadline     DateTime?                @map("situation_deadline") @ignore @db.Date
+  situationUpdatedAt    DateTime?                @map("situation_updated_at") @ignore
   /// L'ACTIVITÉ du sujet (M36.3). Dès que son compte a une activité, un sujet
   /// en a une (trigger `subjects_activite_requise`) ; son dossier, s'il en a
   /// un, est de la même (trigger `subjects_dossier_de_l_activite`). Nulle
@@ -977,9 +985,9 @@ model Subject {
   /// ouverture, la lecture a trouvé un lien faible, qui ne rattache pas. Relvo
   /// ne fusionne jamais seul ; le dirigeant fusionne, ou retire la ligne.
   procheDeId            String?                  @map("proche_de_id") @db.Uuid
-  /// Vecteur plein texte (français) sur titre + situation, tenu par un TRIGGER
-  /// (`subjects_search_vector`) — sert à retrouver les précédents (05 §10.1),
-  /// sans base vectorielle. Colonne non supportée par l'ORM : jamais écrite par le code.
+  /// ⚠️ PLUS INTERROGÉ (M49.8) : le vecteur plein texte du sujet, tenu par un
+  /// TRIGGER (`subjects_search_vector`) — aucune requête ne le lit. Il part
+  /// avec son déclencheur dans la migration de retrait.
   searchVector          Unsupported("tsvector")? @map("search_vector")
   createdByActor        Actor                    @map("created_by_actor")
   createdAt             DateTime                 @default(now()) @map("created_at")
@@ -1367,9 +1375,9 @@ model KnowledgeDocument {
   accountId        String           @map("account_id") @db.Uuid
   /// LE DOMICILE (M36.8, M43.7) : un dossier, une activité, ou AUCUN — jamais
   /// les deux (vérification `knowledge_documents_un_domicile`). Sans domicile,
-  /// c'est une instruction qui VAUT PARTOUT (`…_partout_instruction`) ; tant
-  /// qu'un compte a l'arbre de ses dossiers, celles de « Général » valent
-  /// partout aussi. Dans le modèle des activités, instructions et
+  /// c'est une instruction qui VAUT PARTOUT (`…_partout_instruction`) — et,
+  /// tant que le « Général » d'avant reste en base (M37.10), celles qu'il
+  /// porte aussi. Dans le modèle des activités, instructions et
   /// connaissances sont sur l'activité, jamais sur un de ses dossiers (M36.13).
   folderId         String?          @map("folder_id") @db.Uuid
   activityId       String?          @map("activity_id") @db.Uuid

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   annulerFusion,
   createActivity,
-  createFolder,
   createFolderInActivity,
   createSubject,
   deleteFolderInActivity,
@@ -14,6 +13,7 @@ import {
   updateSubject,
   updateSubjectStatus,
 } from "../src/index";
+import { generalDAvant } from "./gestes";
 
 // LE SUJET PORTE SON ACTIVITÉ (M36.3). Dès que son compte a une activité, un
 // sujet en a une ; son dossier reste facultatif, et il est de la même activité.
@@ -23,15 +23,7 @@ async function makeAccount(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Vincent", lastName: "Morin" },
   });
-  const general = await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
-  });
-  return { account, general, db: tenantDb(account.id) };
+  return { account, db: tenantDb(account.id) };
 }
 
 async function deuxActivites(email: string) {
@@ -144,33 +136,26 @@ describe("créer un sujet", () => {
     ).rejects.toThrow(/Activité/);
   });
 
-  it("refuse un dossier de l'ancien arbre dès que le compte a une activité", async () => {
+  it("refuse le dossier sans activité qui reste d'avant elles (M37.10)", async () => {
     const c = await makeAccount("creer-s7@relvo.test");
-    const ancien = await createFolder(c.db, { name: "Clients" });
-    await createActivity(c.db, { name: "Coaching", color: "pink" });
+    const general = await generalDAvant(c.account.id);
 
     await expect(
-      createSubject(c.db, { title: "Séance du jeudi", folderId: ancien.id }),
-    ).rejects.toThrow(/aucune activité/);
+      createSubject(c.db, { title: "Séance du jeudi", folderId: general }),
+    ).rejects.toThrow(/dossier d'une activité/);
   });
 });
 
 describe("un compte sans activité", () => {
-  it("garde ses sujets sans activité, rangés dans l'ancien arbre", async () => {
+  it("garde ses sujets sans activité : il n'a aucun dossier où les ranger", async () => {
     const c = await makeAccount("sans-activite@relvo.test");
-    const ancien = await createFolder(c.db, { name: "Clients" });
 
-    const range = await createSubject(c.db, {
-      title: "Séance du jeudi",
-      folderId: ancien.id,
-    });
     const libre = await createSubject(c.db, { title: "Devis de la terrasse" });
 
-    expect(await rangement(range.id)).toEqual({
+    expect(await rangement(libre.id)).toEqual({
       activityId: null,
-      folderId: ancien.id,
+      folderId: null,
     });
-    expect((await rangement(libre.id)).activityId).toBeNull();
   });
 
   it("passe aux activités d'un seul tenant : l'activité, puis ses sujets", async () => {

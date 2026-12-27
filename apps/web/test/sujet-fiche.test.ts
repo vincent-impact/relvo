@@ -42,16 +42,6 @@ describe("où le sujet est rangé", () => {
     expect(r).toBeNull();
     expect(nomDuRangement(r)).toBe("Ranger dans un dossier");
   });
-
-  it("un compte sans activité montre le chemin de son dossier", () => {
-    expect(
-      rangementDeFiche({
-        activite: null,
-        dossier: { name: "Franchises", icon: null },
-        chemin: "Clients › Franchises",
-      }),
-    ).toEqual({ activite: null, dossier: "Clients › Franchises", icone: null });
-  });
 });
 
 describe("avec qui, et par où", () => {

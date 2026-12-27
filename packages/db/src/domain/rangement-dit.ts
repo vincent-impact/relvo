@@ -8,7 +8,7 @@ import { slugify } from "./helpers";
 //
 // Un nom que plusieurs rangements portent n'est jamais tranché en silence :
 // ils reviennent en candidats, et c'est à qui demande de préciser
-// (PITFALLS #68) — la même règle que `resoudreDossier` dans l'ancien arbre.
+// (PITFALLS #68).
 
 export type ArbreDActivites = readonly {
   id: string;

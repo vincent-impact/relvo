@@ -288,7 +288,7 @@ ou Relvo à qui on le demande. Sans cela ils n'en auraient jamais : rien ne naî
 mais rien ne rattrapait ce qui était né avant elle. Les activités suivantes n'adoptent rien ;
 le dirigeant déplace ce qui relève d'une autre, d'un geste, depuis la fiche du sujet. Le
 journal de l'activité dit ce qu'elle a pris (`adopterCeQuiEstSansActivite`,
-`domain/activities.ts` — le filet du passage d'un compte aux activités lit la même règle).
+`domain/activities.ts`).
 
 **Le contact apprend du rangement.** Sur une boîte qui ne dit pas l'activité à elle seule, le
 contact dont Relvo range le message dans un sujet prend l'activité de ce sujet — sur preuve
@@ -659,40 +659,24 @@ entreprise que si elle manque.
 
 ### Folder
 
-Un `Folder` est un **dossier de la mémoire de Relvo** : il regroupe les sujets d'un périmètre
-**et** les connaissances qui servent à les traiter.
+Un `Folder` est un **dossier** : il regroupe des sujets à l'intérieur d'une activité.
 
-Le folder **« Général »** est auto-créé, **purement documentaire**, et **non supprimable** : il
-ne contient jamais de sujet. Il accueille les connaissances transversales, chargées dans le
-contexte de tous les sujets. Un sujet que Relvo ne sait pas ranger reste **sans dossier** — il
-n'atterrit **pas** dans Général.
+**Un dossier appartient à une activité, à un seul niveau.** Il ne contient que des sujets,
+jamais un autre dossier, et ne porte ni instruction ni connaissance : ce qui se sait est à
+l'activité, ou vaut partout. Un compte qui n'a pas encore d'activité n'a aucun dossier. Un
+sujet que Relvo ne sait pas ranger reste **sans dossier** dans son activité — jamais dans un
+dossier fourre-tout.
 
-**Les dossiers s'emboîtent**, comme sur un ordinateur : « Général » est la racine,
-tout autre dossier a un père, un sujet se range à n'importe quelle profondeur. **Une
-instruction ou un document donnés à un père s'appliquent à tous ses fils et à leurs
-sujets** — ce n'est pas une option, c'est ce qu'un dossier veut dire ; la chaîne se lit du
-plus général au plus précis, et le plus précis précise les autres sans les effacer. Un dossier
-se **déplace** avec tout ce qu'il contient ; jamais la racine, jamais dans lui-même ni dans un
-de ses fils, jamais au-delà de la profondeur bornée. Un dossier se **supprime en remontant**
-ce qu'il contenait chez son père — ses dossiers, ses instructions, ses documents, ses sujets,
-ses messages classés, les contacts et canaux qui le citaient — ; rien n'est perdu. Quand le
-père est « Général », les sujets et les contacts redeviennent **sans dossier** plutôt que d'y
-entrer. Les questions de Relvo sur ce dossier tombent avec lui.
-
-**Un dossier n'est jamais créé par Relvo.** Quand aucun dossier ne convient, Relvo pose sur
-le sujet un **dossier proposé** ; quand il range, il parle en **chemins** (« Clients › Franchises »),
-le plus précis qui convient. Dès que plusieurs sujets portent la même proposition, l'interface
-suggère de créer le dossier et d'y ranger ces sujets — un geste, réversible. Une activité se
+**Un dossier n'est jamais créé par Relvo.** Quand aucun dossier de l'activité ne convient,
+Relvo pose sur le sujet un **dossier proposé**. Dès que plusieurs sujets d'une même activité
+portent la même proposition, l'interface suggère de créer le dossier dans cette activité et
+d'y ranger ces sujets — un geste, réversible. Une activité se
 crée par ailleurs avec les dossiers types de son métier, que le dirigeant retouche avant de la
 créer. Les dossiers **émergent du courrier** ; ils ne s'inventent pas devant un formulaire vide.
-Dans l'échange, Relvo liste, crée, déplace un dossier et range un sujet **à la demande du
-dirigeant**, par les fonctions de l'interface.
-
-**L'arbre des dossiers n'a plus d'écran.** Tant qu'un compte n'est pas passé aux activités, ses
-dossiers emboîtés restent ce qu'ils sont — Relvo y range ce qu'il lit, les lignes d'un sujet
-disent son chemin, l'échange les liste, en crée et en déplace à la demande — ; mais rien, à
-l'écran, ne les ouvre, ne les modifie ni n'y range un sujet. C'est son passage qui les range
-(« Le passage d'un compte aux activités »).
+Dans l'échange, Relvo liste les activités et leurs dossiers, crée un dossier dans une activité,
+le change d'activité et range un sujet **à la demande du dirigeant**, par les fonctions de
+l'interface ; tant que le compte n'a aucune activité, il le dit et propose le parcours qui crée
+la première.
 
 **Un sujet se range depuis sa fiche.** La pastille de tête dit où il est et ouvre la feuille
 « Ranger dans… » : les dossiers de **son** activité, « Sans dossier », et le chemin vers une
@@ -717,124 +701,20 @@ lui-même, il l'a vu** : il n'est ni nouveau, ni allumé.
 **Les instructions qui valent partout se donnent à Relvo, chez lui.** Elles n'ont ni dossier
 ni activité, et tout sujet les hérite ; elles se lisent et s'écrivent depuis l'échange, à côté
 de l'historique — une phrase par instruction, qu'on modifie, qu'on désactive sans l'effacer,
-qu'on supprime. Tant qu'un compte a l'arbre de ses dossiers, celles de « Général » s'y lisent
-avec elles. « Général » ne se montre pas dans l'arbre : il ne range aucun sujet.
+qu'on supprime.
 
-### Le passage d'un compte aux activités
+### Un compte venu de l'arbre des dossiers
 
-Un compte construit dans l'arbre des dossiers passe au modèle « Activité › Dossier » par un
-**rangement** : une règle le propose, le dirigeant l'ajuste, et rien ne s'y devine.
+Avant les activités, les dossiers d'un compte formaient un arbre. Chaque compte d'alors est
+passé au modèle « Activité › Dossier », une fois, par un rangement décidé compte par compte ;
+ce passage est fait pour tous, et rien du produit ne le rejoue.
 
-**Ce que la règle propose.** Un dossier **principal** — sous « Général » — devient une
-**activité**, à la couleur de la palette la plus proche de la sienne, la plus proche encore
-libre quand deux dossiers avaient la même. Ses sous-dossiers deviennent les **dossiers** de
-l'activité ; ce qui est plus profond **remonte** dans son dossier de second niveau. Les
-instructions et les connaissances d'un dossier, à tout niveau, rejoignent **l'activité**. Une
-boîte sert les activités de ses sujets rangés — à deux, elle est **partagée**, sans seuil ; à
-défaut, celles des dossiers que le dirigeant lui avait donnés. Un contact prend l'activité de
-son dossier habituel, sinon celle des boîtes où il a écrit, quand elles la disent seules,
-sinon celles des sujets où on l'a vu. Un
-sujet **sans dossier** suit sa boîte ; si elle ne dit pas l'activité, son contact ; sinon il se
-range **par défaut** — là où sa boîte a le plus de sujets, sinon dans la première activité —,
-et le relevé du rangement le compte : c'est ce que le dirigeant regarde avant de valider.
-
-**Ce qui vaut partout reste.** **« Général » disparaît, ses instructions lui survivent** : elles
-sortent de tout dossier, et valent partout comme avant — sur la page de Relvo.
-
-**Ce qui ne passe pas.** Ce qu'on avait déposé dans « Général » part avec lui ; un dossier qui
-disparaît — devenu activité, ou remonté dans un autre — perd sa description, et les questions de
-Relvo qui tenaient à lui tombent avec lui. L'instantané du compte les garde
-(`02-modele-donnees.md`).
-
-**La carte d'un compte : ce que la règle ne décide pas.** La règle reprend l'ancien arbre ; ce
-que l'organisation devrait être s'écrit, compte par compte, dans ses **ajustements** — sa
-carte. Elle dit :
-
-- **quelles sont les activités.** Un dossier principal qui n'est pas une entreprise —
-  « Personnel », « Fournisseurs » — **entre dans une activité** au lieu d'en devenir une : il y
-  devient un dossier, et ses sous-dossiers y remontent. Une activité prend **un autre nom**,
-  celui de l'entreprise. Une activité **naît** sans qu'aucun dossier ne la porte. Chacune dit
-  son **métier** ;
-- **quels dossiers elles ont.** Un dossier que l'activité n'avait pas est **créé**, même vide ;
-- **où va chaque sujet**, et chaque tâche sans sujet : dans telle activité, dans tel dossier ou
-  hors de tout dossier. La carte prime sur ce que la règle en aurait dit ;
-- **quelles activités sert une boîte**, quoi que disent ses sujets. Sans cela, une boîte sert
-  les activités où la carte a mis ses sujets.
-
-Ce que la carte ne place pas suit la règle : entre l'analyse et le passage, du courrier arrive.
-Un **nom** qui ne désigne rien est refusé, et un sujet placé deux fois aussi — rien ne se
-devine. Un sujet que la carte désigne et que le compte n'a plus, parce que le nettoyage est
-passé, n'empêche rien : il se compte, et le relevé le dit.
-
-**Un doute se tranche, il ne se remonte pas.** Celui qui construit la carte décide de chaque
-sujet : d'abord ce qui le prouve — qui y écrit, par quelle boîte il est arrivé — ; à défaut,
-l'activité qui hérite du dossier où il était ; à défaut encore, celle où sa boîte a le plus de
-sujets, hors de tout dossier. Aucun dossier ne se crée pour loger un doute. Le dirigeant du
-compte déplacera ce qui est mal placé, d'un geste, depuis la fiche du sujet.
-
-La règle est pure (`domain/migration-regle.ts`) : elle ne lit que l'instantané et les
-ajustements, si bien que la simulation et le passage calculent le même plan.
-
-**Un compte s'analyse avant de se passer, et sa carte se construit par jugement.** Une
-**carte** dit ce à quoi son organisation devrait ressembler : ses activités, leurs dossiers, où
-va chaque sujet. Elle ne sort pas de la règle, qui ne sait que reprendre l'ancien arbre — or
-un dossier d'avant est une habitude de rangement, souvent un mot de fonction, pas une
-entreprise. **Une activité est une entreprise**, ou un projet qui en tient lieu : ce qui la
-nomme se lit dans ce que le compte reçoit — l'adresse de ses boîtes d'abord, puis l'enseigne
-de ceux qui lui écrivent, ce que le dirigeant a écrit, ce dont parlent ses sujets. Dans chaque
-activité, la carte propose des dossiers d'après ce dont on y parle, place les sujets un par
-un, et dit ceux dont elle doute plutôt que de les laisser tomber par défaut.
-
-L'analyse se fait compte par compte, hors du produit, par l'IA en session avec le dirigeant.
-Elle ne lit aucun message. Les titres des sujets et des tâches, et l'enseigne de leurs
-interlocuteurs — leur entreprise ou le domaine de leur adresse, jamais leur nom —, ne se lisent
-que quand le dirigeant l'accorde ; sans eux, aucune carte ne se propose. Le dirigeant valide ou
-corrige la carte : c'est elle qui se simule, puis s'applique.
-
-**Puis le passage se simule.** La simulation lit le compte et rend le **relevé** du
-rangement — les activités, leurs dossiers, la part des sujets de chaque boîte par activité, ce
-qui se range par défaut, ce qui ne passe pas — sans rien écrire. Il nomme des dossiers et des
-boîtes, jamais un sujet ni un contact. C'est en le lisant que le dirigeant décide des
-ajustements du compte.
-
-**L'analyse, la simulation et le relevé des comptes préparent le passage : ils lisent aussi une
-base qui n'a pas encore les activités.** Une seule colonne les en sépare — celle qui distingue
-un dossier de l'arbre d'un dossier d'activité ; quand la base ne l'a pas, tout dossier est de
-l'arbre. C'est la base qui le dit, jamais celui qui lance la commande (`BaseLue`,
-`baseDAvantLesActivites`). Le passage, lui, écrit : il ne se fait que sur une base qui les a.
-
-**Tous les comptes d'avant passent, sans exception** — un compte vide comme un compte chargé.
-Un compte né avec les activités n'a rien à déménager : il ne passe pas, et ne figure pas au
-relevé de ce qui reste à passer.
-
-**En attendant son passage, un compte ne crée pas d'activité.** Un compte qui aurait des
-activités à lui et encore son ancien arbre ne peut plus être passé : sa carte nomme des
-activités qui n'existent pas, et la règle refuse de deviner laquelle des siennes hérite de quoi.
-Le compte porte donc une **marque** tant qu'il attend (`passageAttendu`,
-`domain/passage-attendu.ts`) : le domaine **refuse** la création d'une activité, le parcours
-« Créer une activité » ne lui est ni proposé ni ouvert, et la page Activités lui dit que ses
-activités arrivent, sans geste. Tout le reste lui reste ouvert, comme avant : ses sujets, ses
-tâches, ses messages, ses boîtes. **Ses messageries se montrent sur cette page**, faute de fiche
-d'activité où les trouver : ce que Relvo sait de chacune, et de quoi reconnecter celle qu'il ne
-peut plus lire — rien d'autre ne s'y règle. Le passage lève la marque ; il retrouve alors le
-parcours, fait, et en crée d'autres.
-
-**Le passage est d'un seul tenant, et il se décide.** Rien ne migre de lui-même, ni à
-l'ouverture de l'application ni par un cron : un compte passe quand on le passe, après sa
-simulation. L'instantané est pris et gardé, le plan calculé de lui, puis les activités naissent
-et tout ce que le compte porte y entre, dans une même transaction — ou tout passe, ou rien n'a
-bougé. Il est sans retour, et journalisé. Passer deux fois le même compte ne range rien de
-nouveau : ce qui serait resté sans activité rejoint la première. Un compte qui a déjà des
-activités et encore son arbre est refusé : ce mélange ne se range pas par règle
-(`domain/migration-passage.ts`).
-
-**Ce qui reste à passer se relève.** Un compte est à passer tant qu'il a un dossier de l'arbre ;
-le cron du matin compte ces comptes, une commande les liste. Ni l'un ni l'autre ne migre.
-
-**Un compte passé le sait, et Relvo le lui dit.** L'instantané appliqué date le passage
-(`passageDuCompte`) : c'est ce qui ouvre, à la première connexion qui suit, le parcours « Ce
-qui change » (`05-ia.md` §11.11) — une fois. Il montre les activités du compte telles qu'elles
-sont, pas le plan : ce que le dirigeant a corrigé depuis s'y lit.
+**Un compte passé le sait, et Relvo le lui dit.** Son passage a laissé un instantané de ce
+qu'il était (`02-modele-donnees.md`), et cet instantané le date (`passageDuCompte`) : c'est ce
+qui ouvre, à la première connexion qui suit, le parcours « Ce qui change » (`05-ia.md`
+§11.11) — une fois. Il montre les activités du compte telles qu'elles sont : ce que le
+dirigeant a corrigé depuis s'y lit. Un compte né avec les activités n'a rien à apprendre de ce
+parcours, et ne le voit pas.
 
 ### RelvoQuestion
 

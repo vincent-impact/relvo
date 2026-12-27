@@ -74,7 +74,6 @@ async function brouillonner(
       ouvertLe: premier.recuLe,
       situation: {
         attente: null,
-        echeance: null,
       },
       resume: null,
       taches: [{ ...tache, source: "relvo" }],

@@ -175,7 +175,7 @@ export async function getSenderProfile(
     }
     for (const l of c.subjects) sujets.set(l.subject.id, l.subject);
   }
-  // Le dossier habituel, par son chemin (M23.5).
+  // Le rangement habituel, par son chemin « Activité › Dossier ».
   const parDomaine = new Map<string, number>();
   for (const s of sujets.values()) {
     const chemin = presentationDe(tree, s.folderId, s.activityId)?.path;

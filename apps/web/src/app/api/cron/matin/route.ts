@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import {
   cleDeLaQuestion,
-  comptesAPasser,
   countPendingFileDeletions,
   debutDuJourParis,
   drainFileDeletions,
@@ -65,9 +64,6 @@ import { expireTenantData } from "@/server/cached";
 //      des références se complètent chez l'agrégateur. Le tri et les gestes
 //      de rattachement le font au fil de l'eau ; ce passage rattrape le reste
 //      (un rattachement depuis l'échange, une lecture interrompue).
-//   7. Le RELEVÉ des comptes à passer aux activités (M37.6) : ceux qui ont
-//      encore l'arbre de leurs dossiers. Un compte, pas une action : aucun
-//      compte ne migre d'ici — un passage se décide (`activites:migrer`).
 //
 // Appelable à la main avec le même secret :
 //   curl -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/cron/matin
@@ -203,16 +199,6 @@ export async function GET(request: Request) {
   const filet = await rattraperLesMessageries({ budgetMs: 30_000 });
   console.info("[cron] matin — filet de la messagerie", filet);
 
-  const restants = await comptesAPasser().catch((e) => {
-    console.error("[cron] matin — relevé des comptes à passer interrompu", e);
-    return null;
-  });
-  const aPasser = restants && {
-    comptes: restants.length,
-    actifs: restants.filter((c) => c.actif).length,
-  };
-  console.info("[cron] matin — comptes à passer aux activités", aPasser);
-
   return NextResponse.json({
     semaines,
     nettoyage,
@@ -224,6 +210,5 @@ export async function GET(request: Request) {
     groupes,
     pieces,
     serveur,
-    aPasser,
   });
 }

@@ -4,7 +4,7 @@ import { MobileFrame } from "@/components/layout/mobile-frame";
 import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { BoutonAjouter } from "@/components/shared/bouton-ajouter";
 import { Instructions } from "@/components/shared/instructions";
-import { introDesInstructions } from "@/lib/instructions";
+import { INTRO_DES_INSTRUCTIONS } from "@/lib/instructions";
 import { getTenantDb, requireAccount } from "@/server/auth-context";
 
 export const metadata: Metadata = { title: "Vos instructions — Relvo" };
@@ -13,18 +13,14 @@ export const metadata: Metadata = { title: "Vos instructions — Relvo" };
 // — ce que Relvo doit savoir ou faire, quelle que soit l'activité. Elles se
 // donnent à l'assistant, donc elles s'écrivent chez lui : c'est un écran
 // poussé depuis le portail, à côté de l'historique. Elles n'ont NI DOSSIER NI
-// ACTIVITÉ (invariant 42) — c'est ce qui les fait valoir partout ; tant qu'un
-// compte a encore l'arbre de ses dossiers, celles de « Général » se lisent ici
-// avec elles (`listerInstructionsPartout`). Seul le dirigeant les écrit
-// (invariant 20) : pas de signe de Relvo ici.
+// ACTIVITÉ (invariant 42) — c'est ce qui les fait valoir partout
+// (`listerInstructionsPartout`). Seul le dirigeant les écrit (invariant 20) :
+// pas de signe de Relvo ici.
 
 export default async function RelvoInstructionsPage() {
   await requireAccount();
   const db = await getTenantDb();
-  const [notes, activites] = await Promise.all([
-    listerInstructionsPartout(db),
-    db.activity.count(),
-  ]);
+  const notes = await listerInstructionsPartout(db);
 
   return (
     <MobileFrame>
@@ -37,7 +33,7 @@ export default async function RelvoInstructionsPage() {
         <Instructions
           domicile="partout"
           ajoutEnEntete
-          intro={introDesInstructions(activites > 0)}
+          intro={INTRO_DES_INSTRUCTIONS}
           instructions={notes.map((n) => ({
             id: n.id,
             name: n.name,

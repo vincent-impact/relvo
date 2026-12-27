@@ -1,10 +1,14 @@
 import {
+  type CouleurActivite,
   type TenantDb,
   attachConversationToSubject,
   attacherMessages,
+  createActivity,
   createContact,
+  createFolderInActivity,
   createSubject,
   getSubject,
+  prisma,
   splitFullName,
 } from "../src/index";
 
@@ -174,4 +178,49 @@ export async function sujetSurMessage(
 ) {
   const sujet = await ouvrirSujetSurMessage(db, messageId, { title });
   return { subjectId: sujet.id, reference: sujet.reference };
+}
+
+/**
+ * LE RANGEMENT D'UN COMPTE D'ESSAI : une activité, et ses dossiers par nom —
+ * par les gestes du produit. Un dossier n'existe que dans une activité.
+ */
+export async function rangementDEssai(
+  db: TenantDb,
+  dossiers: readonly string[] = [],
+  activite: { name?: string; color?: CouleurActivite } = {},
+) {
+  const cree = await createActivity(db, {
+    name: activite.name ?? "Tasty Crousty",
+    color: activite.color ?? "teal",
+  });
+  const parNom = new Map<string, { id: string; name: string }>();
+  for (const name of dossiers) {
+    parNom.set(
+      name,
+      await createFolderInActivity(db, { activityId: cree.id, name }),
+    );
+  }
+  return {
+    activite: cree,
+    /** Le dossier de ce nom — une faute de frappe casse le test, pas un `undefined`. */
+    dossier: (name: string) => {
+      const d = parNom.get(name);
+      if (!d) throw new Error(`pas de dossier d'essai « ${name} »`);
+      return d;
+    },
+  };
+}
+
+/**
+ * CE QUI RESTE D'AVANT LES ACTIVITÉS, tant que sa migration de retrait n'est
+ * pas passée (M37.10) : le dossier « Général » d'un compte né avant elle —
+ * sans activité, que le schéma ne sait plus décrire. Posé à la main, comme la
+ * base le garde ; rien ne doit plus le lire comme un dossier.
+ */
+export async function generalDAvant(accountId: string): Promise<string> {
+  const [ligne] = await prisma.$queryRaw<{ id: string }[]>`
+    INSERT INTO "folders" ("id", "account_id", "name", "slug", "is_default", "updated_at")
+    VALUES (gen_random_uuid(), ${accountId}::uuid, 'Général', 'general', true, now())
+    RETURNING "id"`;
+  return ligne!.id;
 }

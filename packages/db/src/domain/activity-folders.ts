@@ -20,10 +20,6 @@ import { iconeApresRenommage, iconeDuNom } from "./icone-de-dossier";
 // SON ICÔNE SE LIT DE SON TITRE (`icone-de-dossier.ts`) tant qu'on ne lui en a
 // pas choisi une : elle est posée à sa naissance, et suit un nouveau nom tant
 // que personne n'y a touché. Retirée par le dirigeant, elle reste retirée.
-//
-// Les dossiers de l'ancien arbre (un père, pas d'activité — `folders.ts`)
-// vivent à côté tant que leur compte n'est pas passé aux activités ; aucune
-// fonction d'ici ne les touche.
 
 const nom = z.string().trim().min(1, "Nom requis").max(80);
 const icone = z
@@ -77,7 +73,7 @@ async function assertNomLibre(
   }
 }
 
-/** Le dossier, s'il est bien celui d'une activité — sinon il est encore dans l'ancien arbre. */
+/** Le dossier, s'il est bien celui d'une activité. */
 async function dossierDActivite(tx: Tx, id: string) {
   const dossier = assertFound(
     await tx.folder.findFirst({ where: { id } }),
@@ -319,11 +315,10 @@ export async function moveFolderToActivity(
 
 /**
  * SUPPRIME un dossier d'activité : ses sujets ne partent pas avec lui, ils
- * redeviennent « sans dossier » dans leur activité ; un contact ou une boîte
- * qui le citaient ne le citent plus.
+ * redeviennent « sans dossier » dans leur activité.
  *
- * Ce qu'il porterait encore — une instruction, une connaissance venues de
- * l'ancien arbre — REJOINT SON ACTIVITÉ (M36.13) : la base l'effacerait avec
+ * Ce qu'il porterait encore — une instruction, une connaissance venues d'avant
+ * les activités — REJOINT SON ACTIVITÉ (M36.13) : la base l'effacerait avec
  * lui, et rien ne se perd.
  */
 export async function deleteFolderInActivity(db: TenantDb, id: string) {
@@ -334,26 +329,10 @@ export async function deleteFolderInActivity(db: TenantDb, id: string) {
       data: { folderId: null, activityId: dossier.activityId },
     });
 
-    const [sujets, contacts] = await Promise.all([
-      tx.subject.updateMany({
-        where: { folderId: id },
-        data: { folderId: null },
-      }),
-      tx.contact.updateMany({
-        where: { defaultFolderId: id },
-        data: { defaultFolderId: null },
-      }),
-    ]);
-    const canaux = await tx.channel.findMany({
-      where: { folderIds: { has: id } },
-      select: { id: true, folderIds: true },
+    const sujets = await tx.subject.updateMany({
+      where: { folderId: id },
+      data: { folderId: null },
     });
-    for (const c of canaux) {
-      await tx.channel.updateMany({
-        where: { id: c.id },
-        data: { folderIds: c.folderIds.filter((f) => f !== id) },
-      });
-    }
     const { count } = await tx.folder.deleteMany({ where: { id } });
     ensureAffected(count, "Dossier");
     await logEvent(tx as Tx, {
@@ -365,11 +344,7 @@ export async function deleteFolderInActivity(db: TenantDb, id: string) {
       metadata: {
         activityId: dossier.activityId,
         versLActivite: { connaissances: portees.count },
-        sansDossier: {
-          sujets: sujets.count,
-          contacts: contacts.count,
-          canaux: canaux.length,
-        },
+        sansDossier: { sujets: sujets.count },
       },
     });
     return { id };

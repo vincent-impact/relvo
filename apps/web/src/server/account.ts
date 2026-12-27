@@ -25,9 +25,9 @@ type CreateAccountInput = {
 };
 
 /**
- * Crée un Account et, dans la même transaction, le Folder « Général »
- * (`is_default`, documentaire transversal — invariant n°17) ainsi qu'un
- * EventLog `account_created`. L'email est supposé déjà normalisé (cf.
+ * Crée un Account et, dans la même transaction, un EventLog
+ * `account_created`. Il naît sans activité ni dossier : le parcours « Créer
+ * une activité » les lui donne. L'email est supposé déjà normalisé (cf.
  * emailSchema) et son unicité vérifiée par l'appelant.
  */
 export async function createAccount(
@@ -45,19 +45,6 @@ export async function createAccount(
         emailVerified: input.emailVerified ?? null,
         role: input.role ?? AccountRole.ceo,
         activatedAt: input.activated ? new Date() : null,
-      },
-    });
-
-    // Folder « Général » auto-créé : bac documentaire transversal, jamais de
-    // Subject (invariant n°17). Un seul is_default par compte.
-    await tx.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        description:
-          "Connaissances transversales chargées dans le contexte de tous les sujets.",
-        isDefault: true,
       },
     });
 

@@ -216,26 +216,14 @@ describe("lire par activité", () => {
       },
       { nom: "Coaching", metier: null, dossiers: [] },
     ]);
-    expect(compte.domaines.map((d) => d.nom)).toEqual([
-      "Le Comptoir des Arènes › Équipe",
-      "Le Comptoir des Arènes › Fournisseurs",
-    ]);
   });
 
-  it("un compte sans activité se décrit comme avant, par ses dossiers", async () => {
+  it("un compte sans activité ne se décrit par aucune : il n'a pas encore de dossier", async () => {
     const account = await prisma.account.create({
       data: {
         email: "ech-act-a4@relvo.test",
         firstName: "Awa",
         lastName: "Diallo",
-      },
-    });
-    await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
       },
     });
 
@@ -244,7 +232,7 @@ describe("lire par activité", () => {
     });
 
     expect(compte.activites).toBeUndefined();
-    expect(compte.domaines).toEqual([]);
+    expect(compte).not.toHaveProperty("domaines");
   });
 });
 

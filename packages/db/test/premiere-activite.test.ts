@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   createActivity,
-  createFolder,
   createSubject,
   createTask,
   fonderLActivite,
@@ -17,14 +16,6 @@ import {
 async function compte(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Galo", lastName: "Diallo" },
-  });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
   });
   return { account, db: tenantDb(account.id) };
 }
@@ -60,25 +51,6 @@ describe("la première activité d'un compte", () => {
       where: { accountId: c.account.id, entityId: activite.id },
     });
     expect(ligne.metadata).toMatchObject({ adoptes: { sujets: 2, taches: 1 } });
-  });
-
-  it("sort de l'ancien arbre un sujet qui y était rangé", async () => {
-    const c = await compte("arbre@relvo.test");
-    const ancien = await createFolder(c.db, { name: "Clients" });
-    const sujet = await createSubject(c.db, {
-      title: "Devis de la terrasse",
-      folderId: ancien.id,
-    });
-
-    const activite = await createActivity(c.db, {
-      name: "Mon restaurant",
-      color: "blue",
-    });
-
-    expect(await sujetEnBase(sujet.id)).toMatchObject({
-      activityId: activite.id,
-      folderId: null,
-    });
   });
 
   it("adopte aussi quand elle naît du parcours, avec ses dossiers", async () => {

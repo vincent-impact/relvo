@@ -3,7 +3,6 @@ import {
   EVENT_TYPES,
   actualiteApresLecture,
   appliquerLecture,
-  createFolder,
   createSubject,
   createTask,
   deleteSubject,
@@ -18,7 +17,9 @@ import {
   type AppliquerLectureInput,
   texteDuSujet,
   updateSubject,
+  setChannelActivities,
 } from "../src/index";
+import { rangementDEssai } from "./gestes";
 
 // L'ÉCRITURE DE LA LECTURE (M31.9) — le code décide, et garde la preuve : un
 // message entre dans un sujet sur preuve, il se range seul, et la mémoire
@@ -33,14 +34,6 @@ async function compte(email: string) {
       email,
       firstName: "Sabrina",
       lastName: "Haddad",
-    },
-  });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
     },
   });
   const whatsapp = await prisma.channel.create({
@@ -234,7 +227,14 @@ describe("actualiteApresLecture", () => {
 describe("appliquerLecture", () => {
   it("ouvre un sujet : les messages lus y entrent seuls, la tâche suit, l'actualité s'y rattache", async () => {
     const c = await compte("lecture-ouvre@relvo.test");
-    const clients = await createFolder(c.db, { name: "Clients" });
+    // Le compte a une activité, que son WhatsApp sert : le dossier nommé par
+    // la lecture se cherche parmi les siens.
+    const { activite, dossier } = await rangementDEssai(c.db, ["Clients"]);
+    await setChannelActivities(c.db, {
+      channelId: c.whatsapp.id,
+      activityIds: [activite.id],
+    });
+    const clients = dossier("Clients");
     const voisin = await createSubject(c.db, { title: "Livraisons Narbonne" });
     const avant = await recu(c, "Bonjour, vous allez bien ?", 60);
     const m1 = await recu(c, "Une palette de frites est bloquée.", 5);
@@ -391,9 +391,6 @@ describe("appliquerLecture", () => {
       where: { id: sujet.id },
     });
     expect(relu.summary).toBe("Commande 4512 expédiée.");
-    // Le texte de Relvo ne se répète pas : il n'est écrit que là (M40.2).
-    expect(relu.situationWhere).toBeNull();
-    expect(relu.situationUpdatedAt).toBeNull();
 
     // Ce que l'utilisateur a écrit du sujet remplace le texte de Relvo, et
     // une lecture qui repasse ne l'écrase pas : elle tient le sien dessous.
@@ -755,9 +752,6 @@ describe("appliquerLecture", () => {
       situationWaitingFor: "Karim doit rappeler",
       // Un seul texte, écrit une fois : il ne se recopie nulle part (M40.2).
       summary: "Une palette est bloquée ; Karim rappelle.",
-      situationWhere: null,
-      situationNextStep: null,
-      situationDeadline: null,
     });
     // La fiche naît avec le sujet, et Relvo la complète.
     expect(r.contact).toMatchObject({ created: true });

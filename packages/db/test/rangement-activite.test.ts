@@ -6,7 +6,6 @@ import {
   createActivity,
   createChannel,
   createContact,
-  createFolder,
   createFolderInActivity,
   createNote,
   createSubject,
@@ -30,14 +29,6 @@ import {
 async function decor(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Vincent", lastName: "Morin" },
-  });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
   });
   const db = tenantDb(account.id);
   const comptoir = await createActivity(db, {
@@ -239,7 +230,7 @@ describe("trancherActivite — la règle, pure", () => {
 });
 
 describe("indicesDActivite", () => {
-  it("un compte sans activité : l'ancien arbre range, rien à lire", async () => {
+  it("un compte sans activité : rien à lire, rien ne s'y range encore", async () => {
     const account = await prisma.account.create({
       data: { email: "rg-a1@relvo.test", firstName: "A", lastName: "B" },
     });
@@ -579,20 +570,11 @@ describe("la lecture range dans une activité", () => {
     ).toEqual({ activityId: c.coaching.id });
   });
 
-  it("un compte sans activité range comme avant, dans l'ancien arbre", async () => {
+  it("un compte sans activité ouvre le sujet sans activité ni dossier — même si la lecture en nomme un", async () => {
     const account = await prisma.account.create({
       data: { email: "rg-b11@relvo.test", firstName: "A", lastName: "B" },
     });
     const db = tenantDb(account.id);
-    await prisma.folder.create({
-      data: {
-        accountId: account.id,
-        name: "Général",
-        slug: "general",
-        isDefault: true,
-      },
-    });
-    const dossier = await createFolder(db, { name: "Fournisseurs" });
     const canal = await createChannel(db, {
       name: "a@",
       type: "email",
@@ -611,7 +593,7 @@ describe("la lecture range dans une activité", () => {
     expect(ecrit.activite).toBeNull();
     expect(await sujet(ecrit.subject!.id)).toEqual({
       activityId: null,
-      folderId: dossier.id,
+      folderId: null,
     });
   });
 });
@@ -701,17 +683,9 @@ describe("le contact prend l'activité du sujet où son message est rangé", () 
 });
 
 describe("getLectureAccount dans le monde des activités", () => {
-  it("les dossiers d'une activité ne sont pas « les dossiers du compte » : ils se lisent avec elle", async () => {
+  it("les instructions d'une activité ne sont pas celles du compte : elles se lisent avec elle", async () => {
     const c = await decor("rg-d1@relvo.test");
-    const general = await prisma.folder.findFirstOrThrow({
-      where: { accountId: c.account.id, isDefault: true },
-      select: { id: true },
-    });
-    await createNote(c.db, {
-      folderId: general.id,
-      name: "Urgences",
-      content: "Le froid presse.",
-    });
+    await createNote(c.db, { name: "Urgences", content: "Le froid presse." });
     await createNote(c.db, {
       activityId: c.comptoir.id,
       name: "Devis",
@@ -720,8 +694,7 @@ describe("getLectureAccount dans le monde des activités", () => {
 
     const compte = await getLectureAccount(c.db, c.account.id);
 
-    expect(compte.domaines).toEqual([]);
-    expect(compte.instructionsDossiers).toEqual([]);
+    expect(compte).not.toHaveProperty("domaines");
     expect(compte.instructionsGenerales).toEqual([
       { titre: "Urgences", contenu: "Le froid presse." },
     ]);

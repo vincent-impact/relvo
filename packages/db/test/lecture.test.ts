@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  createFolder,
   createNote,
   createSubject,
   ecrireActualite,
@@ -11,26 +10,18 @@ import {
   listLectureSubjects,
   prisma,
   tenantDb,
-  updateFolder,
   updateSubjectStatus,
 } from "../src/index";
+import { generalDAvant, rangementDEssai } from "./gestes";
 
 // LE COMPTE TEL QUE LA LECTURE LE LIT (M31.2) — la partie fixe de l'appel :
-// le dirigeant, ses boîtes actives, son secteur, ses dossiers par leur chemin.
+// le dirigeant, ses boîtes actives, son secteur, ses instructions.
 // Rien de ce qui change avec le courrier n'y entre, et deux lectures du même
 // compte rendent la même chose : c'est ce qui la laisse relire en cache.
 
 async function makeAccount(email: string) {
   const account = await prisma.account.create({
     data: { email, firstName: "Mam's", lastName: "Diallo", sectors: ["food"] },
-  });
-  await prisma.folder.create({
-    data: {
-      accountId: account.id,
-      name: "Général",
-      slug: "general",
-      isDefault: true,
-    },
   });
   return { account, db: tenantDb(account.id) };
 }
@@ -47,19 +38,9 @@ async function canal(
 }
 
 describe("getLectureAccount", () => {
-  it("rend le dirigeant, ses boîtes actives et ses dossiers par leur chemin, en ordre d'arbre", async () => {
+  it("rend le dirigeant, ses boîtes actives et son secteur — ses dossiers se lisent avec ses activités", async () => {
     const { account, db } = await makeAccount("lecture-compte@relvo.test");
-    const fournisseurs = await createFolder(db, {
-      name: "Fournisseurs",
-      description: "Achats et livraisons",
-    });
-    await createFolder(db, {
-      name: "Sauces du Sud",
-      parentId: fournisseurs.id,
-    });
-    await createFolder(db, { name: "Clients" });
-    const ancien = await createFolder(db, { name: "Ancien" });
-    await updateFolder(db, ancien.id, { isActive: false });
+    await rangementDEssai(db, ["Fournisseurs", "Clients"]);
     await canal(account.id, "whatsapp", "+33600000000");
     await canal(account.id, "email", "epinay@relvo.test");
     await canal(account.id, "email", "fermee@relvo.test", false);
@@ -70,44 +51,46 @@ describe("getLectureAccount", () => {
       entreprise: null,
       messageries: ["+33600000000", "epinay@relvo.test"],
       secteurs: ["food"],
-      domaines: [
-        { nom: "Clients", description: null },
-        { nom: "Fournisseurs", description: "Achats et livraisons" },
-        { nom: "Fournisseurs › Sauces du Sud", description: null },
-      ],
       instructionsGenerales: [],
-      instructionsDossiers: [],
     });
     // Deux lectures du même compte : la même partie fixe, à l'octet.
     expect(await getLectureAccount(db, account.id)).toEqual(compte);
   });
 
-  it("rend les instructions écrites pour tout le compte : celles qui n'ont aucun domicile et celles de « Général », par nom", async () => {
+  it("rend les instructions écrites pour tout le compte : celles qui n'ont aucun domicile — et celles du « Général » d'avant les activités, tant qu'il reste (M37.10) —, par nom", async () => {
     const { account, db } = await makeAccount("lecture-regles@relvo.test");
-    const general = await prisma.folder.findFirstOrThrow({
-      where: { accountId: account.id, isDefault: true },
-    });
-    const fournisseurs = await createFolder(db, { name: "Fournisseurs" });
-    await createNote(db, {
-      folderId: general.id,
-      name: "Urgences",
-      content: "Une panne de froid est toujours urgente.",
-    });
-    await createNote(db, {
-      folderId: general.id,
-      name: "Franchises",
-      content: "Toute demande d'un franchisé mérite un sujet.",
-    });
+    const general = await generalDAvant(account.id);
+    const { activite } = await rangementDEssai(db, ["Fournisseurs"]);
+    // Celles d'avant : écrites dans « Général », elles y sont restées.
+    for (const [name, content] of [
+      ["Urgences", "Une panne de froid est toujours urgente."],
+      ["Franchises", "Toute demande d'un franchisé mérite un sujet."],
+    ] as const) {
+      const note = await createNote(db, { name, content });
+      await prisma.knowledgeDocument.update({
+        where: { id: note.id },
+        data: { folderId: general },
+      });
+    }
     // Sans dossier ni activité, elle vaut partout (M43.7).
     await createNote(db, {
       name: "Signature",
       content: "Signer de mon prénom.",
     });
-    // L'instruction d'un dossier n'est pas une instruction de tout le compte.
+    // L'instruction d'une activité n'est pas une instruction de tout le compte.
     await createNote(db, {
-      folderId: fournisseurs.id,
+      activityId: activite.id,
       name: "Sauces",
       content: "Toujours demander le BL.",
+    });
+    // Désactivée, elle n'est pas lue.
+    const eteinte = await createNote(db, {
+      name: "Ancienne règle",
+      content: "Ne vaut plus.",
+    });
+    await prisma.knowledgeDocument.update({
+      where: { id: eteinte.id },
+      data: { absorptionStatus: "ignored" },
     });
     const compte = await getLectureAccount(db, account.id);
     expect(compte.instructionsGenerales).toEqual([
@@ -121,25 +104,17 @@ describe("getLectureAccount", () => {
         contenu: "Une panne de froid est toujours urgente.",
       },
     ]);
-    // Celle d'un dossier est rendue à part, avec le chemin du dossier (M31.12).
-    expect(compte.instructionsDossiers).toEqual([
-      {
-        dossier: "Fournisseurs",
-        titre: "Sauces",
-        contenu: "Toujours demander le BL.",
-      },
-    ]);
   });
 
   it("ne lit que le compte du client donné", async () => {
     const a = await makeAccount("lecture-a@relvo.test");
     const b = await makeAccount("lecture-b@relvo.test");
-    await createFolder(a.db, { name: "Chantiers" });
+    await createNote(a.db, { name: "Chantiers", content: "Toujours suivre." });
     await canal(a.account.id, "email", "a@relvo.test");
     await canal(b.account.id, "email", "b@relvo.test");
 
     const compte = await getLectureAccount(b.db, b.account.id);
-    expect(compte.domaines).toEqual([]);
+    expect(compte.instructionsGenerales).toEqual([]);
     expect(compte.messageries).toEqual(["b@relvo.test"]);
   });
 });

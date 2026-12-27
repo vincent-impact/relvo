@@ -19,7 +19,7 @@ export type Lecteur = Pick<
   | "conversation"
   | "message"
   | "subject"
-  | "folder"
+  | "activity"
   | "task"
   | "eventLog"
   | "knowledgeDocument"
@@ -117,15 +117,6 @@ export type SujetProd = {
   etat: "open" | "validated" | "closed";
   cree: string;
 };
-export type Dossier = {
-  id: string;
-  compte: string;
-  nom: string;
-  pere: string | null;
-  description: string;
-  /** « Général », la racine : il n'entre dans aucun chemin. */
-  defaut: boolean;
-};
 export type Compte = {
   id: string;
   email: string;
@@ -139,10 +130,19 @@ export type Compte = {
   dirigeant: string;
   /** Les boîtes et messageries ACTIVES : ce sur quoi le courrier arrive. */
   messageries: string[];
-  /** Les instructions écrites pour tout le compte : les notes lues de « Général ». */
+  /** Les instructions qui valent partout : les notes lues sans dossier ni activité. */
   instructions: { titre: string; contenu: string }[];
-  /** Les instructions écrites pour un dossier (M31.12) : les notes lues des autres dossiers actifs. */
-  instructionsDossiers: { dossier: string; titre: string; contenu: string }[];
+  /**
+   * Ses activités, dans leur ordre, chacune avec ses dossiers par nom et ses
+   * instructions lues. ⚠️ TOUTES celles du compte : le banc ne sait pas
+   * lesquelles la boîte de chaque message sert, quand la vraie lecture ne
+   * montre que celles-là (M36.6).
+   */
+  activites: {
+    nom: string;
+    dossiers: string[];
+    instructions: { titre: string; contenu: string }[];
+  }[];
 };
 /** Une tâche ouverte au début de la fenêtre, avec la conversation de son message. */
 export type TacheProd = {
@@ -167,7 +167,6 @@ export type Donnees = {
   emailsAvant: EmailAvant[];
   avant: Avant[];
   sujets: SujetProd[];
-  dossiers: Dossier[];
   taches: TacheProd[];
   /** Ce que la production a fait sur la même fenêtre — pour la comparaison. */
   production: {
@@ -235,22 +234,36 @@ export async function chargerComptes(
       config: { select: { provider: true } },
     },
   });
-  const notes = await db.knowledgeDocument.findMany({
-    where: {
-      accountId: { in: comptes.map((c) => c.id) },
-      kind: "note",
-      absorptionStatus: "read",
-      folder: { isActive: true },
-    },
-    select: {
-      accountId: true,
-      name: true,
-      content: true,
-      folderId: true,
-      folder: { select: { isDefault: true } },
-    },
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-  });
+  const ids = comptes.map((c) => c.id);
+  const [notes, activites] = await Promise.all([
+    // Celles qui valent partout : ni dossier ni activité — et, tant qu'il en
+    // reste, celles d'un dossier d'avant les activités (`INSTRUCTIONS_PARTOUT`).
+    db.knowledgeDocument.findMany({
+      where: {
+        accountId: { in: ids },
+        kind: "note",
+        absorptionStatus: "read",
+        activityId: null,
+        OR: [{ folderId: null }, { folder: { is: { activityId: null } } }],
+      },
+      select: { accountId: true, name: true, content: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    }),
+    db.activity.findMany({
+      where: { accountId: { in: ids } },
+      orderBy: [{ position: "asc" }, { id: "asc" }],
+      select: {
+        accountId: true,
+        name: true,
+        folders: { where: { isActive: true }, select: { name: true } },
+        instructions: {
+          where: { kind: "note", absorptionStatus: "read" },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          select: { name: true, content: true },
+        },
+      },
+    }),
+  ]);
   return comptes.map((c) => {
     const siens = canaux.filter((b) => b.accountId === c.id);
     return {
@@ -272,14 +285,19 @@ export async function chargerComptes(
         .map((b) => b.identifier)
         .sort(),
       instructions: notes
-        .filter((n) => n.accountId === c.id && n.folder?.isDefault)
+        .filter((n) => n.accountId === c.id)
         .map((n) => ({ titre: n.name, contenu: n.content ?? "" })),
-      instructionsDossiers: notes
-        .filter((n) => n.accountId === c.id && !n.folder?.isDefault)
-        .map((n) => ({
-          dossier: n.folderId ?? "",
-          titre: n.name,
-          contenu: n.content ?? "",
+      activites: activites
+        .filter((a) => a.accountId === c.id)
+        .map((a) => ({
+          nom: a.name,
+          dossiers: a.folders
+            .map((d) => d.name)
+            .sort((x, y) => x.localeCompare(y, "fr")),
+          instructions: a.instructions.map((i) => ({
+            titre: i.name,
+            contenu: i.content ?? "",
+          })),
         })),
     };
   });
@@ -302,7 +320,7 @@ export async function chargerDonnees(
   };
 
   const avecFil = new Set(args.comptes.flatMap((c) => c.boitesAvecFil));
-  const [bruts, convs, avantBrut, sujets, dossiers, taches, emailsAvant] =
+  const [bruts, convs, avantBrut, sujets, taches, emailsAvant] =
     await Promise.all([
       db.message.findMany({
         where: { ...duBanc, ...dateDuMessage({ gte: debut, lt: fin }) },
@@ -370,17 +388,6 @@ export async function chargerDonnees(
           summary: true,
           status: true,
           createdAt: true,
-        },
-      }),
-      db.folder.findMany({
-        where: { accountId: { in: ids }, isActive: true },
-        select: {
-          id: true,
-          accountId: true,
-          name: true,
-          parentId: true,
-          description: true,
-          isDefault: true,
         },
       }),
       // Ouvertes au début de la fenêtre : nées avant, pas encore cochées alors.
@@ -560,14 +567,6 @@ export async function chargerDonnees(
       resume: s.summary ?? "",
       etat: s.status,
       cree: s.createdAt.toISOString(),
-    })),
-    dossiers: dossiers.map((d) => ({
-      id: d.id,
-      compte: d.accountId,
-      nom: d.name,
-      pere: d.parentId,
-      description: d.description ?? "",
-      defaut: d.isDefault,
     })),
     taches: taches
       .filter(

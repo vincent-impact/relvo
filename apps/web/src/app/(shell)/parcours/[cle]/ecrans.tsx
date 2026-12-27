@@ -7,7 +7,6 @@ import {
   listActivities,
   messageriesReliees,
   METIERS,
-  passageAttendu,
   type TenantDb,
   messagerieBloquee,
   whatsappAuPassage,
@@ -58,7 +57,7 @@ import {
 import { lireLeBrouillonDeChange } from "@/lib/parcours-change";
 import { ECRANS_DE_DECOUVRIR } from "@/lib/parcours-decouvrir";
 import { departDInstaller, plateformeDe } from "@/lib/parcours-installer";
-import { aNePasProposer } from "@/lib/parcours-liste";
+import { dejaFaitsDuCompte } from "@/lib/parcours-liste";
 import {
   BOITE_A_RELIER,
   boiteDuRelais,
@@ -112,11 +111,10 @@ const decouvrir: EcransDeParcours = async ({
   depart,
   retour,
 }) => {
-  const [etats, activites, relie, attend] = await Promise.all([
+  const [etats, activites, relie] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
-    passageAttendu(db),
   ]);
   return (
     <Decouvrir
@@ -133,7 +131,7 @@ const decouvrir: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        aNePasProposer(faitsDe(activites, relie, attend, etats)),
+        dejaFaitsDuCompte(faitsDe(activites, relie, etats)),
       )}
     />
   );
@@ -159,11 +157,10 @@ const activite: EcransDeParcours = async ({
   brouillon,
   retour,
 }) => {
-  const [etats, activites, relie, attend] = await Promise.all([
+  const [etats, activites, relie] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
-    passageAttendu(db),
   ]);
   const lu = lireLeBrouillon(brouillon);
   return (
@@ -196,7 +193,7 @@ const activite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        aNePasProposer(faitsDe(activites, relie, attend, etats)),
+        dejaFaitsDuCompte(faitsDe(activites, relie, etats)),
       )}
     />
   );
@@ -220,11 +217,10 @@ const boite: EcransDeParcours = async ({
   retour,
   query,
 }) => {
-  const [etats, activites, relie, attend] = await Promise.all([
+  const [etats, activites, relie] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
-    passageAttendu(db),
   ]);
   const erreur = dit(query.erreur);
   const voulue = dit(query.activite);
@@ -335,7 +331,7 @@ const boite: EcransDeParcours = async ({
         parcours.cle,
         etats,
         undefined,
-        aNePasProposer(faitsDe(activites, relie, attend, etats)),
+        dejaFaitsDuCompte(faitsDe(activites, relie, etats)),
       )}
     />
   );
@@ -481,12 +477,11 @@ const installer: EcransDeParcours = async ({
   retour,
   query,
 }) => {
-  const [etats, activites, relie, entetes, attend] = await Promise.all([
+  const [etats, activites, relie, entetes] = await Promise.all([
     etatsDesParcours(db),
     listActivities(db),
     messageriesReliees(db),
     headers(),
-    passageAttendu(db),
   ]);
   return (
     <InstallerRelvo
@@ -498,7 +493,7 @@ const installer: EcransDeParcours = async ({
       clePublique={clePubliquePush()}
       chaineJouee={chaineJouee(
         etats,
-        aNePasProposer(faitsDe(activites, relie, attend, etats)),
+        dejaFaitsDuCompte(faitsDe(activites, relie, etats)),
         parcours.cle,
       )}
     />

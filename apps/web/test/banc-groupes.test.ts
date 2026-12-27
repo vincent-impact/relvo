@@ -268,9 +268,8 @@ const COMPTE_LU: CompteLecture = {
   entreprise: null,
   messageries: ["+33600000000"],
   secteurs: ["food"],
-  domaines: [{ nom: "Équipe", description: "Planning et vie du restaurant" }],
   instructionsGenerales: [],
-  instructionsDossiers: [],
+  activites: [{ nom: "Tasty Crousty", dossiers: ["Équipe"], instructions: [] }],
 };
 
 function contexte(messages: number, o: { membres?: number | null } = {}) {
@@ -444,7 +443,7 @@ function monde(o: {
         dirigeant: "Mam's Diallo",
         messageries: ["+33600000000"],
         instructions: [],
-        instructionsDossiers: [],
+        activites: [],
       },
     ],
     conversations: [],
@@ -452,7 +451,6 @@ function monde(o: {
     messages: [],
     avant: [],
     sujets: o.sujets ?? [],
-    dossiers: [],
     taches: [],
     production: {
       appels: 0,
@@ -966,9 +964,7 @@ describe("en production : quand un groupe se lit, ce qu'on en assemble, ce qu'on
         entreprise: null,
         messageries: ["33600000000"],
         secteurs: ["construction" as const],
-        domaines: [],
         instructionsGenerales: [],
-        instructionsDossiers: [],
       },
       evenement: evenement(),
       conversation: conversation(precedents),

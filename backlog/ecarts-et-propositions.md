@@ -3061,6 +3061,51 @@ refonte, le retrait aurait rendu tout passage impossible. Trois réponses :
 
 Épiques : M37 (M37.8, M37.10), M45 (M45.11, M45.12).
 
+### L'ancien arbre quitte le code, puis la base
+
+**`tranché`** par le dirigeant · Le 2026-12-27 (« commence par M37.10 et M49.8 »). Les dix-sept
+comptes d'avant sont passés aux activités depuis le 2026-12-23 : plus rien n'a besoin de
+l'arbre des dossiers, ni du code qui les a fait passer. Le retrait se livre **en deux fois**,
+comme les colonnes mortes de M34.6 : la version en service nomme chaque colonne d'une table
+dans chacune de ses lectures, et les lui retirer pendant qu'elle sert la casserait le temps
+d'un déploiement.
+
+- **Première livraison : le code.** Le domaine ne connaît plus de dossier à père : créer,
+  déplacer, supprimer un dossier de l'arbre, résoudre un chemin, « Général », le dossier
+  habituel d'un contact, les dossiers cités par une boîte. L'analyse, la simulation, le passage
+  et le relevé des comptes quittent le dépôt avec leurs scripts ; il en reste la lecture d'une
+  date — celle qui ouvre « Ce qui change » (`passageDuCompte`). La marque « attend son
+  passage », la page « Vos activités arrivent » et les messageries qu'elle montrait partent
+  aussi. Avec elles, ce que M49.8 nommait : la situation en quatre champs, dont il ne reste que
+  l'attente, et la trace des diapositives de bienvenue.
+- **Les colonnes restent en base, ignorées du client** (`@ignore`) : le schéma les décrit
+  encore, la base et lui s'accordent, et le client ne les nomme plus. C'est ce qui garde
+  l'intégration continue verte entre les deux livraisons — en M34.6, la première était rouge
+  sur la dérive.
+- **Seconde livraison : la base**, une fois la première en service. Une migration retire les
+  colonnes, leurs contraintes et leur trigger, le vecteur plein texte des sujets, et le
+  dossier « Général » des comptes nés avant — ses instructions passent « partout », ce
+  qu'elles étaient déjà. Un dossier a alors toujours une activité.
+
+**Ce que le retrait a trouvé.** Un compte né avec les activités recevait encore un « Général »,
+et, tant qu'il n'avait pas créé d'activité, l'échange lui laissait créer des dossiers dans
+l'arbre — que rien, à l'écran, ne montrait. Désormais un compte naît sans dossier, l'échange
+lui dit qu'il lui faut d'abord une activité et propose son parcours, et une instruction qu'il
+dicte vaut partout. La liste des dossiers à choisir (ouvrir un sujet depuis une conversation)
+n'était pas la même pour un compte passé et pour un compte né depuis : elle l'est.
+
+**Ce qui reste, hors de ce retrait.** Les consignes de l'IA — le socle, et celles de la
+lecture pour un compte sans activité — écrivent encore le rangement « un dossier dans un
+dossier, par son chemin » ; le bloc des activités, qui les suit, dit la règle vraie. Les
+récrire change ce que le modèle lit : à faire avec une passe du banc d'essai, pas sans. Le jeu
+de démonstration naît avec une activité et ses dossiers, les jeux d'essai suivent ; **aucun
+n'a été rejoué contre le modèle**. Le banc qui rejoue le courrier d'un compte montre toutes
+ses activités, quand la vraie lecture ne montre que celles de la boîte du message. Dans le
+rendu, la palette des dossiers d'avant et son repli par nom de dossier (`lib/folders.ts`)
+restent : ils ne servent plus qu'au neutre d'un compte sans activité.
+
+Épiques : M37 (M37.10), M49 (M49.8).
+
 ### On ajoute par un « + » en tête de page, plus par une ligne de la liste
 
 **`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production (« les actions

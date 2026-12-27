@@ -32,25 +32,6 @@ async function makeAccount(email: string) {
     },
   });
   const db = tenantDb(account.id);
-  const general = await db.folder.create({
-    data: { name: "Général", slug: "general", isDefault: true },
-  });
-  const fournisseurs = await db.folder.create({
-    data: {
-      name: "Fournisseurs",
-      slug: "fournisseurs",
-      description: "Achats et livraisons",
-      parentId: general.id,
-    },
-  });
-  await db.folder.create({
-    data: {
-      name: "Ancien",
-      slug: "ancien",
-      isActive: false,
-      parentId: general.id,
-    },
-  });
   const channel = await prisma.channel.create({
     data: {
       accountId: account.id,
@@ -59,7 +40,7 @@ async function makeAccount(email: string) {
       identifier: email,
     },
   });
-  return { account, db, general, fournisseurs, channel };
+  return { account, db, channel };
 }
 
 function mail(

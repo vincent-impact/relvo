@@ -35,7 +35,6 @@ import {
   type BoiteDeFiche,
   MOT_BLOQUE,
   MOT_INTERROMPU,
-  direDeLaMessagerie,
   direDeWhatsApp,
   etatDeWhatsApp,
   jusquA,
@@ -91,8 +90,6 @@ describe("bloqué par WhatsApp", () => {
       empeche: "bloque",
     });
     expect(MOT_BLOQUE).toBe("Bloqué par WhatsApp");
-    // Hors d'une fiche aussi — le compte qui attend ses activités.
-    expect(direDeLaMessagerie(bloque, now).empeche).toBe("bloque");
     // Sans échéance connue, le mot seul.
     expect(
       direDeWhatsApp(
@@ -166,11 +163,10 @@ describe("ce que l'écran en fait", () => {
     );
   });
 
-  it("« Reconnecter » ne s'offre que pour ce qui se reconnecte — dans les trois feuilles", () => {
+  it("« Reconnecter » ne s'offre que pour ce qui se reconnecte — dans les deux feuilles", () => {
     for (const f of [
       "src/components/activites/feuille-whatsapp.tsx",
       "src/components/activites/feuille-de-boite.tsx",
-      "src/components/activites/messageries-du-compte.tsx",
     ]) {
       expect(lire(f)).toMatch(/etat\.aReconnecter \? \(/);
       expect(lire(f)).not.toMatch(/etat\.ton === "alerte" \? \(/);

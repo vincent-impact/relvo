@@ -221,36 +221,23 @@ export type OptionsPasse = {
 
 /**
  * Le compte de chaque appel, tel que la lecture le lit : le dirigeant, ses
- * boîtes, son secteur, ses dossiers par leur chemin (« Général » exclu). Le
+ * boîtes, son secteur, ses instructions, ses activités et leurs dossiers. Le
  * banc le charge lui-même, par ses sélections explicites ; il est écrit par la
  * même fonction que celui d'un vrai appel (`blocCompteLecture`).
+ *
+ * ⚠️ Il montre TOUTES les activités du compte, quand la vraie lecture ne
+ * montre que celles que sert la boîte du message (`Compte.activites`).
  */
 export function comptesDeLecture(d: Donnees): Map<string, CompteLecture> {
   const comptes = new Map<string, CompteLecture>();
   for (const c of d.comptes) {
-    const siens = d.dossiers.filter((x) => x.compte === c.id);
-    const parId = new Map(siens.map((x) => [x.id, x]));
-    const chemin = (x: (typeof siens)[number]): string => {
-      const pere = x.pere ? parId.get(x.pere) : undefined;
-      return pere && !pere.defaut ? `${chemin(pere)} › ${x.nom}` : x.nom;
-    };
     comptes.set(c.id, {
       dirigeant: c.dirigeant,
       entreprise: null,
       messageries: c.messageries,
       secteurs: c.secteurs,
-      domaines: siens
-        .filter((x) => !x.defaut)
-        .map((x) => ({ nom: chemin(x), description: x.description || null })),
       instructionsGenerales: c.instructions,
-      // Par chemin de dossier, dans l'ordre des dossiers du compte.
-      instructionsDossiers: siens
-        .filter((x) => !x.defaut)
-        .flatMap((x) =>
-          c.instructionsDossiers
-            .filter((i) => i.dossier === x.id)
-            .map((i) => ({ ...i, dossier: chemin(x) })),
-        ),
+      ...(c.activites.length ? { activites: c.activites } : {}),
     });
   }
   return comptes;

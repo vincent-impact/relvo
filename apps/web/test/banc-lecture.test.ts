@@ -225,7 +225,13 @@ function monde(): Donnees {
         dirigeant: "Mam's Diallo",
         messageries: ["moi@relvo.test", "+33600000000"],
         instructions: [],
-        instructionsDossiers: [],
+        activites: [
+          {
+            nom: "Tasty Crousty",
+            dossiers: ["Fournisseurs"],
+            instructions: [],
+          },
+        ],
       },
     ],
     conversations: [
@@ -294,16 +300,6 @@ function monde(): Donnees {
           "Sauces du Sud livre la sauce blanche avec une semaine de retard.",
         etat: "open",
         cree: "2026-11-20T08:00:00.000Z",
-      },
-    ],
-    dossiers: [
-      {
-        id: "d1",
-        compte: COMPTE,
-        nom: "Fournisseurs",
-        pere: null,
-        description: "Achats et livraisons",
-        defaut: false,
       },
     ],
     taches: [
