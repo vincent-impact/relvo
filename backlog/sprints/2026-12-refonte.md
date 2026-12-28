@@ -2,12 +2,28 @@
 
 ## Démarrage à froid — à lire en premier
 
-> ▶ **En production depuis le 2026-12-23.** La refonte est fusionnée dans la branche principale
-> et déployée ; ses seize migrations sont appliquées. **Les comptes se passent aux activités un
-> par un** (`activites:simuler` puis `activites:migrer`, avec la carte de chaque compte, hors du
-> dépôt) : `activites:a-passer --production` dit ceux qui restent — tant qu'un compte attend, il
-> lit « Vos activités arrivent ». Les correctifs se font sur la branche principale, poussés sur
-> décision du dirigeant. Les deux dernières entrées du journal disent le détail.
+> ▶ **Où on en est (2026-12-28).** **La refonte est en production depuis le 2026-12-23**, et
+> finie pour l'essentiel : les dix-sept comptes sont passés aux activités, l'ancien arbre des
+> dossiers a quitté le code puis la base (M37.10, M49.8, 2026-12-27), et les consignes de l'IA
+> ne décrivent plus que les activités. Restent, hors construction : M46.12 (les captures) et
+> M49.7 (le logo chez Google), qui attendent le dirigeant. Les correctifs se font sur la branche
+> principale, poussés sur sa décision. Les dernières entrées du journal disent le détail.
+>
+> ▶ **À côté de la refonte : WhatsApp** (M51 — son épique et sa ligne de `product-backlog.md`
+> font foi, ce fichier n'en tient pas le journal). Le serveur de l'organisation est en service,
+> le compte du dirigeant y est passé et son essai court (M51.14) ; **l'agrégateur ne relie plus
+> rien et s'arrête le lundi 4 janvier 2027** — chaque testeur passe par son propre geste, et le
+> retrait du code de l'agrégateur (M51.17) vient après l'arrêt.
+>
+> ▶ **Le prochain chantier : le backoffice** (demandé par le dirigeant le 2026-12-27 ; `ecarts`,
+> « Le backoffice passe devant : l'état des serveurs et des utilisateurs »). Il veut y voir et y
+> comprendre mieux **l'état des serveurs et celui des utilisateurs**. **Rien n'est conçu ni
+> construit, et aucune épique n'est enregistrée.** On commence par regarder ce que `/admin`
+> montre aujourd'hui (`CLAUDE.md`, « Routes → écrans » ; M21, M25.1, M51.13), puis par lui
+> proposer **sur une page** ce qu'il devrait dire, avant d'écrire un écran. L'épique prend le
+> premier numéro libre, et le chantier ouvre son propre fichier de sprint. Ce qui tient : le
+> backoffice lit les fonctions du produit et n'a aucun compteur à lui ; un bouton y est un choix
+> à faire, jamais une tâche technique.
 >
 > ▶ **Ce qui a été construit** (2026-12-17 → 2026-12-22, sur la branche `refonte`) : M35 (le rendu
 > Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — ses neuf
@@ -19,20 +35,11 @@
 > (M36.7), les instructions sur l'activité (M36.8), la suppression qui n'efface rien (M36.9),
 > les couleurs qui suivent l'activité (M36.11), le domicile des connaissances (M36.13).
 > **L'échange parle et agit en « Activité › Dossier »** (M36.10), essayé contre le modèle sur
-> le jeu de démonstration local, que la migration a fait passer. **Reste dans M36** : les
-> dossiers types par métier (M36.12), ouverts, qui ne bloquent que M46.4. **M37, la migration des comptes, a ses outils** :
-> l'instantané (M37.1), la règle et ses ajustements (M37.2, M37.4), la simulation (M37.3), le
-> passage (M37.5), le relevé de ce qui reste à passer (M37.6), et le dossier d'analyse d'où se
-> propose la carte de chaque compte (M37.9) — **un compte s'analyse, reçoit sa carte, puis se
-> passe**. **Chaque compte qui porte des sujets a sa carte, simulée sur la production en
-> lecture seule** (2026-12-22) — elles sont hors du dépôt, une par compte ; **aucun compte
-> n'est passé** : le passage attend les migrations de la refonte, et chaque carte se resimule
-> juste avant d'être jouée, sur décision du dirigeant. **D'ici là, un compte qui attend son
-> passage ne crée pas d'activité** (2026-12-22) : il porte une marque, que seul le passage
-> lève, et la page Activités lui dit qu'elles arrivent. M37.7 est construit avec M46.9 ; **le retrait de l'ancien arbre se fait en
-> deux temps** (tranché le 2026-12-21) : ses écrans et ses gestes sont partis (M37.8), ses
-> colonnes et le code du passage partiront dans une migration à part, après le passage de tous
-> (M37.10). **M38, la tâche et l'accueil, est
+> le jeu de démonstration local, que la migration a fait passer. Les dossiers types par métier (M36.12)
+> sont venus avec M46.4. **M37, la migration des comptes, est finie** : les dix-sept comptes
+> sont passés aux activités le 2026-12-23, chacun d'après sa carte, puis l'ancien arbre et le
+> code du passage ont quitté le dépôt et la base (M37.10, 2026-12-27) ; il n'en reste que la
+> date du passage, qui ouvre « Ce qui change » (M37.7, M46.9). **M38, la tâche et l'accueil, est
 > construite** : la ligne d'une tâche (M38.1), son action unique (M38.2), sa feuille (M38.3),
 > « Nouvelle tâche » qui propose l'activité (M38.4), l'accueil en trois cases (M38.5), son
 > calendrier (M38.6), « À faire » et « En retard » (M38.7), le défilement (M38.8), le glisser
@@ -86,16 +93,13 @@
 > ▶ **L'étude** est dans [`etudes/refonte/`](../etudes/refonte/README.md), ses décisions dans
 > `ecarts` (« La refonte : activités, parcours, nouveau rendu » et les entrées qui la suivent),
 > ses quinze épiques dans `epics/M35-…` à `epics/M49-…`, leur ordre dans `product-backlog.md`.
-> `conception/` reçoit la refonte à la livraison de chaque comportement, sur la branche : les
-> deux mondes — l'ancien arbre des dossiers et les activités — y vivent côte à côte jusqu'au
-> retrait du premier : l'arbre n'a plus d'écran (M37.8), il reste dans le domaine jusqu'au
-> passage de tous les comptes (M37.10).
+> `conception/` décrit la refonte au présent : il n'y a plus qu'un monde, les activités —
+> l'ancien arbre des dossiers a quitté le code et la base (M37.10).
 >
-> ▶ **L'ordre.** M49 d'abord, **sur la branche principale** : elle ne dépend pas de la refonte.
-> Puis une branche longue, **`refonte`**, ouverte à partir de M35 : M35 → M36 (le verrou) → le
-> reste selon le chemin critique de `product-backlog.md`. **Une seule mise en production**, à la
-> fin ; chaque compte est alors passé aux activités, un à un, par script et après sa simulation
-> (M37), et voit le parcours « Ce qui change » (M46.9).
+> ▶ **L'ordre qui a été suivi.** M49 sur la branche principale ; le reste sur une branche
+> longue, `refonte`, fusionnée et livrée en une fois le 2026-12-23 ; chaque compte est alors
+> passé aux activités par script, d'après sa carte, et a vu le parcours « Ce qui change »
+> (M46.9).
 >
 > ▶ **Un item, un commit**, conforme à la Definition of Done : typage et lint à zéro, le
 > comportement couvert par un test, la migration et `conception/02` dans le même commit, tout
@@ -108,23 +112,6 @@
 > avant d'écrire l'écran. Ses chiffres et ses noms sont de démonstration. `maquettes/` ne se
 > builde ni ne se sert.
 >
-> ▶ **La suite** (2026-12-21). La construction sur la branche est finie. **La refonte part
-> directement en production** : la préproduction (M50) est enregistrée et **reportée**, les
-> corrections se feront à la volée. On reprend par **l'analyse des comptes réels** (M37.9).
-> **Elle lit la production telle qu'elle est** (2026-12-22) : l'analyse, la simulation et le
-> relevé des comptes demandent à la base si elle a déjà les activités. La première carte — le
-> compte du dirigeant — est sortie, et **il l'a refusée : elle sortait de la règle**. ⚠️ **Une
-> carte se construit par jugement** (`ecarts`, 2026-12-22) : une activité est une entreprise,
-> nommée par l'adresse des boîtes et par ceux qui écrivent, jamais par un dossier de l'ancien
-> arbre ; elle propose les dossiers de chaque activité et place chaque sujet. **Elle
-> s'applique** : les ajustements d'un compte créent des dossiers et placent sujets et tâches,
-> le passage les suit. **Un doute se tranche, il ne se pose pas au dirigeant** (`04`) : il ne
-> peut pas décider pour le compte d'un autre. La carte du dirigeant est écrite et simulée.
-> Les cartes des testeurs demandent son accord, compte par compte ; dossiers d'analyse et
-> cartes s'écrivent hors du dépôt.
-> ⚠️ **Jamais vu à l'écran : un compte pas encore passé aux
-> activités** — ce sera l'état de tous les comptes entre le déploiement et leur passage.
->
 > ▶ **S'arrêter et demander au dirigeant** — c'est sa consigne, elle prime sur l'autonomie
 > habituelle :
 >
@@ -133,26 +120,18 @@
 > - avant de lire le détail des messages d'un testeur, et avant toute écriture en production ;
 > - **à la fin de chaque épique**, pour rendre compte.
 >
-> ⚠️ **Ne pas pousser la branche `refonte` sans avoir vérifié l'isolation des migrations**
-> (`PITFALLS.md` #24) : le build d'une preview exécute les migrations, et sans isolation par
-> branche elles s'appliquent à la production. Pousser la branche principale, c'est la
-> production : M49 se pousse item par item, CI et déploiement vérifiés.
->
-> ⚠️ **Aucun chiffre du Bilan ne s'affiche avant M47.1** : un chiffre vrai est un chiffre testé.
+> ⚠️ **Pousser la branche principale, c'est la production**, migrations comprises : sur
+> décision du dirigeant, puis CI et déploiement vérifiés.
 
 ## Ce qui attend le dirigeant
 
-Le détail est dans `ecarts`, « La refonte : ce qui reste à trancher avant de construire ».
-Dans l'ordre où cela bloque :
-
-| Ce qui bloque | Item | Bloque |
+| Ce qui attend | Item | Ce que cela retient |
 | --- | --- | --- |
-| Ce que recouvrent « recherche améliorée » et « messages mieux compris » | M49.4, M49.5 | la fin de M49, le dernier écran de M46.9 |
-| La liste des métiers et leurs dossiers types | M36.12 | M46.4 |
-| « En attente de vous » et la ligne d'une question de Relvo sur l'accueil | M38.5 | l'invariant n° 36 |
-| La migration d'une boîte vers le relais Google, à dessiner | M45.10 | — |
-| Les captures : le lien masqué chez Google, l'adresse floutée, WhatsApp | M46.12 | M46.5, M46.7 |
-| Les définitions du Bilan ; le Bilan d'un compte neuf | M47.1, M47.9 | tout M47, M38.10 |
+| Les captures à refaire : le lien masqué chez Google, l'adresse floutée, WhatsApp | M46.12 | la fin de M46 |
+| Le logo retenu sur l'écran de consentement de Google | M49.7 | la fin de M49 |
+| La vérification de l'application par Google | M24.7 | l'avertissement que Google montre en reliant une boîte |
+| Le passage des testeurs hors de l'agrégateur, chacun par son geste, avant le 2027-01-04 | M51 | M51.17, le retrait du code de l'agrégateur |
+| Ce qu'il veut lire, au backoffice, de l'état des serveurs et des utilisateurs | à enregistrer | le prochain chantier |
 
 ## Ce que l'enregistrement a trouvé
 

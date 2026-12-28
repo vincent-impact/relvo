@@ -3113,6 +3113,23 @@ restent : ils ne servent plus qu'au neutre d'un compte sans activité.
 
 Épiques : M37 (M37.10), M49 (M49.8).
 
+### Le backoffice passe devant : l'état des serveurs et des utilisateurs
+
+**`tranché`** par le dirigeant, pour l'ordre · Le 2026-12-27 (« Après nous travaillerons sur
+l'interface du backoffice afin qu'elle m'offre une meilleure visibilité et une meilleure
+compréhension de l'état des serveurs et des utilisateurs »). Le backoffice de M21 a été écrit
+pour l'alpha : des comptes à voir, à ouvrir, à couper. Depuis, l'organisation tient un serveur
+WhatsApp à elle, des testeurs quittent l'agrégateur un à un, et ce que l'écran en dit — une
+carte pour le serveur (M51.13), une page pour le stockage (M25.1) — s'est ajouté sans dessin
+d'ensemble.
+
+**`proposé`**, pour le contenu · Rien n'est conçu. Ce que le backoffice doit dire se propose
+d'abord au dirigeant sur une page, et l'épique s'enregistre à ce moment-là, au premier numéro
+libre. Deux règles tiennent d'avance : il lit les fonctions du produit et n'a aucun compteur à
+lui ; un bouton y est un choix à faire, jamais une tâche technique.
+
+Épiques : M21, à enregistrer.
+
 ### On ajoute par un « + » en tête de page, plus par une ligne de la liste
 
 **`tranché`** par le dirigeant · Le 2026-12-23, au premier essai en production (« les actions
