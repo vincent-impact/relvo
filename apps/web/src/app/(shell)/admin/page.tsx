@@ -66,7 +66,7 @@ export default function AdminPage() {
           <WidgetUsage />
         </Suspense>
         <div className="grid grid-cols-2 gap-2.5">
-          <Suspense fallback={<WidgetEnLecture nom="Inférence" />}>
+          <Suspense fallback={<WidgetEnLecture nom="IA" />}>
             <WidgetInference />
           </Suspense>
           <Suspense fallback={<WidgetEnLecture nom="Stockage" />}>

@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -39,6 +39,33 @@ describe("les pages du backoffice", () => {
         `../src/app/(shell)${adresse}/page.tsx`,
       );
       expect(existsSync(page), adresse).toBe(true);
+    }
+  });
+});
+
+describe("le mot de l'écran", () => {
+  it("le backoffice dit « IA », jamais « inférence » — hors des commentaires", () => {
+    const racine = resolve(import.meta.dirname, "../src");
+    const fichiers = (dossier: string): string[] =>
+      readdirSync(resolve(racine, dossier), { withFileTypes: true }).flatMap(
+        (e) =>
+          e.isDirectory()
+            ? fichiers(`${dossier}/${e.name}`)
+            : /\.tsx?$/.test(e.name)
+              ? [`${dossier}/${e.name}`]
+              : [],
+      );
+    const ecrans = [
+      ...fichiers("app/(shell)/admin"),
+      ...fichiers("components/admin"),
+    ];
+    expect(ecrans.length).toBeGreaterThan(10);
+    for (const fichier of ecrans) {
+      const dit = readFileSync(resolve(racine, fichier), "utf8")
+        .split("\n")
+        .filter((ligne) => !/^\s*(\/\/|\/\*|\*)/.test(ligne))
+        .join("\n");
+      expect(dit, fichier).not.toMatch(/inférence/i);
     }
   });
 });

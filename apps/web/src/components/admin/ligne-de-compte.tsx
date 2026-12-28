@@ -120,7 +120,7 @@ export function LigneDeCompte({
           part={largeurDeRang(c.sujetsEnCours, plusCharge.sujets)}
         />
         <Charge
-          nom="Inférence ce mois"
+          nom="IA ce mois"
           dit={euros(c.coutMoisEur)}
           part={largeurDeRang(c.coutMoisEur, plusCharge.coutEur)}
         />

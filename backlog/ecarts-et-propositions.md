@@ -3153,8 +3153,8 @@ de mon utilisateur ; le nombre de sujets est un bon indicateur, et son coût IA 
 ligne de compte porte ses sujets en cours et son inférence du mois, lus face au compte le plus
 chargé, et la liste se trie par l'un ou par l'autre.
 
-**`proposé`** · Ce que la construction a ajusté, le même jour, par rapport aux planches — à
-valider par le dirigeant :
+**`tranché`** par le dirigeant · Le 2026-12-28, une fois le backoffice en production (« oui
+pour les sept ajustements »). Ce que la construction a ajusté par rapport aux planches :
 
 - **La page Serveur n'a pas les trois pastilles** « l'application, la base, les crons » : dès
   que la page s'affiche, les deux premières sont vertes par construction. Elle dit son état en
@@ -3176,6 +3176,13 @@ valider par le dirigeant :
   partir du premier passage qui suit la mise en production. Avant, la carte le dit et ne montre
   aucun chiffre.
 - **Les corrections se lisent par un script** (`admin:corrections`), une lecture.
+
+**`tranché`** par le dirigeant · Le même jour : **l'écran dit « IA », pas « inférence »** (« le
+terme "inférence" ne parle pas trop, il faudrait plutôt parler d'IA ou LLM »). Le widget, sa
+page (`/admin/ia`) et la charge d'un compte disent « IA » ; « inférence » reste le mot du code,
+de la conception et des commandes, où il désigne précisément l'appel au modèle. « LLM » a été
+écarté : c'est un sigle de plus, et « IA » est déjà le mot du dirigeant (« son coût IA »). Un
+test tient le mot sur les écrans du backoffice.
 
 Épiques : M21, M52.
 

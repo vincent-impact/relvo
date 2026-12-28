@@ -10,9 +10,12 @@
 >
 > ▶ **Ce qui attend le dirigeant.** (1) **Regarder le backoffice en production**, sur ses vrais
 > comptes : les trois graphiques dans le temps — la courbe du stockage, les deux semainiers —
-> **commencent vides** et se remplissent au fil des passages des crons. (2) **Valider les
-> ajustements** que la construction a faits par rapport aux planches (`ecarts`, « Le backoffice
-> passe devant », le paragraphe `proposé`).
+> **commencent vides** et se remplissent au fil des passages des crons. Les ajustements de la
+> construction par rapport aux planches sont **validés** (`ecarts`, « Le backoffice passe
+> devant »).
+>
+> ▶ **Le mot de l'écran.** Le backoffice dit **« IA »**, jamais « inférence » — tranché le même
+> jour, tenu par un test. « Inférence » reste le mot du code, de la conception et des commandes.
 >
 > ▶ **Ce qui tient.** Le backoffice lit les fonctions du produit et n'a aucun compteur à lui :
 > une matière (`matiereDuBackoffice`), des règles pures. Un bouton y est un choix à faire. Il
@@ -46,3 +49,6 @@ lisait encore — le plafond du test de l'ancien rendu descend d'autant.
   un ajout : chaque compte dit sa charge. L'épique et l'étude sont enregistrées, les neuf items
   construits, puis poussés le soir même sur sa décision. Un piège remonte au registre (#101 : une migration ancienne retouchée fait
   refuser `prisma migrate dev`).
+- **2026-12-28, ensuite** — Le dirigeant valide les sept ajustements, et demande que l'écran
+  dise « IA » plutôt qu'« inférence » : le widget, sa page (`/admin/ia`) et la charge d'un
+  compte changent de mot.

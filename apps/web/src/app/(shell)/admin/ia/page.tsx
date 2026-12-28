@@ -25,10 +25,11 @@ import {
 import { nombre } from "@/lib/stockage";
 import { matiere, plafondDeLInference } from "@/server/backoffice";
 
-export const metadata: Metadata = { title: "Inférence — Backoffice Relvo" };
+export const metadata: Metadata = { title: "IA — Backoffice Relvo" };
 export const dynamic = "force-dynamic";
 
-// L'INFÉRENCE (M52.5, planche `Inference`) — ce que le modèle coûte : le mois
+// L'IA (M52.5, planche `Inference`) — l'inférence, sous le mot que l'écran
+// emploie : ce que le modèle coûte : le mois
 // contre le plafond de la clé et où il finira, chaque jour, où part l'argent,
 // qui coûte, ce qui échoue. Le montant est celui que Relvo compte à chaque
 // appel (le journal des sollicitations), pas la facture du fournisseur.
@@ -54,7 +55,7 @@ export default async function InferencePage() {
     <Screen bottomInset={12} entree>
       <EnteteDEcran
         retour={BACKOFFICE}
-        titre="Inférence"
+        titre="IA"
         etat={`OpenAI · ${moisDe(m.aujourdhui)}`}
         grand
       />
@@ -91,7 +92,7 @@ export default async function InferencePage() {
               valeurs={i.jours.map((j) => j.coutEur)}
               hauteur={84}
               moyenne
-              label={`Coût de l'inférence chaque jour sur trente jours, le plus haut à ${euros(plusHaut.coutEur)} le ${jourCourt(plusHaut.jour)}`}
+              label={`Coût de l'IA chaque jour sur trente jours, le plus haut à ${euros(plusHaut.coutEur)} le ${jourCourt(plusHaut.jour)}`}
             />
           </div>
           <Bornes

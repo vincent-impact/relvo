@@ -978,7 +978,8 @@ messagerie reliée. L'écran s'ouvre toujours.
 Le backoffice dit à l'administrateur **si Relvo tourne, et s'il sert** : les **services** dont
 il dépend — l'inférence, le stockage, le serveur, le serveur WhatsApp — et l'**usage**. Chacun est un widget
 de son accueil, qui dit **un état en un mot et une couleur**, un chiffre et un petit graphique,
-puis une page. Un état est vert quand tout va, ambre quand quelque chose attend, rouge quand
+puis une page. **À l'écran, l'inférence s'appelle « IA »** : c'est le mot de qui lit le
+backoffice ; « inférence » reste celui du code. Un état est vert quand tout va, ambre quand quelque chose attend, rouge quand
 quelque chose est cassé ; rien ne s'allume sans raison.
 
 **Il n'a aucun compteur à lui.** Chaque compte est **mesuré par les fonctions que le produit

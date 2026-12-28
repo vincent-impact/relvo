@@ -257,7 +257,7 @@ export default async function CompteAdminPage({
               <Chiffre taille="petit" unite="€">
                 {coutMois.toFixed(2).replace(".", ",")}
               </Chiffre>
-              <Petit>d&apos;inférence</Petit>
+              <Petit>d&apos;IA</Petit>
             </div>
             <div>
               <Chiffre taille="petit" unite="%">
@@ -279,11 +279,11 @@ export default async function CompteAdminPage({
                   valeurs={coutParJourDuCompte(compte, jourParis(now))}
                   hauteur={40}
                   dernierPlein={false}
-                  label={`Son inférence chaque jour sur trente jours, ${euros(coutMois)} ce mois`}
+                  label={`Son coût d'IA chaque jour sur trente jours, ${euros(coutMois)} ce mois`}
                 />
               </div>
               <Petit className="mt-1">
-                Son inférence, jour après jour, sur trente jours.
+                Son coût d&apos;IA, jour après jour, sur trente jours.
               </Petit>
             </>
           ) : null}

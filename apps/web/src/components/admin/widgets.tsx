@@ -128,8 +128,8 @@ export async function WidgetInference() {
   return (
     <Widget
       href={PAGES_DU_BACKOFFICE.inference}
-      nom="Inférence"
-      label={`Inférence : ${euros(i.coutMoisEur)} sur ${euros(i.plafondEur, true)} ce mois`}
+      nom="IA"
+      label={`IA : ${euros(i.coutMoisEur)} sur ${euros(i.plafondEur, true)} ce mois`}
     >
       <Puce {...etatDeLInference(i)} className="mt-2 self-start" />
       <div className="mt-2.5">

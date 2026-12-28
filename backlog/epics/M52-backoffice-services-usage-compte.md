@@ -32,9 +32,10 @@ journalisation ne changent pas.
   `ia:journal`.
 - **Le rendu d'avant la refonte** (le ciel, les cartes blanches) → le verre.
 
-**Où elle en est.** Les neuf items sont **construits et en production** depuis le 2026-12-28,
-vus en local sur le compte administrateur d'essai avant de partir. Ce que la construction a ajusté par rapport aux
-planches est dans `ecarts`, même entrée — à valider par le dirigeant.
+**Où elle en est.** Les neuf items sont **construits et en production** depuis le 2026-12-28.
+Les ajustements de la construction par rapport aux planches sont validés par le dirigeant
+(`ecarts`, même entrée). **À l'écran, l'inférence s'appelle « IA »** — son mot, tranché le même
+jour : ce fichier garde « inférence », le mot du code.
 
 ## Les items
 

@@ -10,12 +10,17 @@ import { SEUIL_ALERTE_STOCKAGE, nombre } from "@/lib/stockage";
 export const BACKOFFICE = "/admin";
 export const PAGES_DU_BACKOFFICE = {
   usage: "/admin/usage",
-  inference: "/admin/inference",
+  // L'inférence, sous le mot que l'écran emploie : « IA ».
+  inference: "/admin/ia",
   stockage: "/admin/stockage",
   serveur: "/admin/serveur",
   whatsapp: "/admin/whatsapp",
 } as const;
 export const adresseDuCompte = (id: string) => `/admin/comptes/${id}`;
+
+// ⚠️ LE MOT DE L'ÉCRAN EST « IA », jamais « inférence » : le second est le mot
+// du code et de la conception, il ne parle pas à qui lit le backoffice. Tenu
+// par `test/backoffice.test.ts`.
 
 // ── Les états : un mot, une couleur ────────────────────────────────────────
 
