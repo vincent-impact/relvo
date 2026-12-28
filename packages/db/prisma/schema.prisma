@@ -1558,6 +1558,31 @@ model DailyTally {
   @@map("daily_tallies")
 }
 
+/// Un passage d'un cron (M52.9) — le journal que les deux crons tiennent
+/// d'eux-mêmes, hors de tout compte : quand, combien de temps, ce qui s'est
+/// interrompu, et deux mesures qu'on ne retrouve nulle part après coup — le
+/// poids stocké ce jour-là, et si le serveur WhatsApp a répondu.
+///
+/// Une ligne s'écrit À LA FIN du passage : un cron qui n'est pas allé au bout
+/// n'en laisse pas, et c'est ce que le backoffice montre. Rien ne l'efface.
+model CronRun {
+  id            String   @id @default(uuid()) @db.Uuid
+  /// « matin » ou « mi-journee » (`CRONS`, `domain/passages-des-crons.ts`).
+  cron          String
+  startedAt     DateTime @map("started_at")
+  durationMs    Int      @map("duration_ms")
+  /// Les étapes qui se sont interrompues, par leur nom ; vide quand tout est allé au bout.
+  interrupted   String[] @default([])
+  /// Le poids stocké à ce passage, en octets ; nul quand il ne s'est pas lu.
+  storageBytes  BigInt?  @map("storage_bytes")
+  /// Le serveur WhatsApp a-t-il répondu ; nul quand aucun serveur n'est réglé.
+  wahaResponded Boolean? @map("waha_responded")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([startedAt])
+  @@map("cron_runs")
+}
+
 /// Outbox de suppression de fichiers (M4.6).
 ///
 /// Alimentée par un TRIGGER PostgreSQL (`enqueue_file_deletion`) posé sur toute

@@ -83,4 +83,6 @@ export * from "./migration-gmail";
 export * from "./passage-whatsapp";
 export * from "./notifications";
 export * from "./admin";
+export * from "./backoffice";
+export * from "./passages-des-crons";
 export * from "./dictee";

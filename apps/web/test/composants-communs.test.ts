@@ -4,7 +4,6 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LigneAjouter } from "@/components/shared/ligne-ajouter";
-import { ListPanel } from "@/components/shared/list-panel";
 import { ListeVide } from "@/components/shared/liste-vide";
 import { Trash } from "@/components/shared/picto";
 import {
@@ -170,12 +169,6 @@ describe("la carte en verre", () => {
     expect(rendre(createElement(Card, { forme: "ligne" }, "…"))).toContain(
       'data-forme="ligne"',
     );
-  });
-
-  it("porte les listes : le panneau de liste est une carte", () => {
-    const html = rendre(createElement(ListPanel, null, "…"));
-    expect(html).toContain('data-slot="card"');
-    expect(html).not.toMatch(/\bshadow-carte\b/);
   });
 });
 

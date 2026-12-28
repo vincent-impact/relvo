@@ -27,6 +27,7 @@ const TABLES = [
   "activities",
   "accounts",
   "verification_tokens",
+  "cron_runs",
   // Outbox de suppression de fichiers (M4.6) : sans ça, la file d'un test
   // déborderait sur le suivant.
   // NB : TRUNCATE ne déclenche PAS les triggers ON DELETE (doc PostgreSQL), donc

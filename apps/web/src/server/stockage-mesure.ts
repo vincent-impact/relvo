@@ -99,3 +99,17 @@ export async function mesureDuStockage(
     quotaOctets: quotaDuCompte(),
   };
 }
+
+/** Ce qui est stocké : le bucket quand il se lit, sinon ce que la base connaît. */
+export const poidsStocke = (m: MesureDuStockage) =>
+  m.bucket?.total.octets ?? m.pieces.total.octets + m.connaissances.octets;
+
+/**
+ * Le poids stocké, lu À L'INSTANT chez le fournisseur — sans la lecture gardée
+ * du backoffice : c'est ce que le cron du matin note (M52.9), une fois le
+ * nettoyage et le drainage passés.
+ */
+export async function poidsStockeALInstant(): Promise<number> {
+  const listing = await getStorage().list();
+  return listing.objects.reduce((somme, o) => somme + o.size, 0);
+}

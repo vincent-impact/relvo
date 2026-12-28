@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { adminDeleteAccountAction } from "@/server/actions/admin";
 
 // Supprimer un compte (M21.4) — la seule opération irréversible du produit. Un
-// lien en pied de fiche, rouge ; la confirmation fait RETAPER l'e-mail du
+// geste en rouge dans le menu de la fiche (M52.4) ; la confirmation fait RETAPER l'e-mail du
 // compte : pas une case à cocher, une preuve qu'on sait ce qu'on supprime.
 // Primitive `alert-dialog` du registre, couleurs posées (PITFALLS #51).
 
@@ -51,7 +51,7 @@ export function DeleteAccount({
         { duration: echecs ? 12_000 : 5_000 },
       );
       setOpen(false);
-      router.replace("/admin");
+      router.replace("/admin/usage");
     });
   }
 
@@ -60,10 +60,10 @@ export function DeleteAccount({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mx-auto mt-8 flex h-11 items-center gap-1.5 px-3 text-[13px] font-medium text-urgent"
+        className="flex h-[54px] w-full items-center gap-3.5 rounded-(--rayon-bloc) border border-filet px-3.5 text-left text-[15px] font-bold text-urgent active:bg-fond-puce"
       >
-        <Trash className="size-[15px]" />
-        Supprimer ce compte…
+        <Trash aria-hidden className="size-5 flex-none" />
+        Supprimer le compte
       </button>
 
       <AlertDialog
@@ -74,9 +74,9 @@ export function DeleteAccount({
           if (!o) setSaisie("");
         }}
       >
-        <AlertDialogContent className="bg-white text-(--text-primary) ring-(--hairline)">
+        <AlertDialogContent className="bg-white text-encre-feuille ring-filet-plein">
           <AlertDialogHeader>
-            <AlertDialogMedia className="bg-(--red-50) text-(--red-600)">
+            <AlertDialogMedia className="bg-urgent/12 text-urgent">
               <Trash />
             </AlertDialogMedia>
             <AlertDialogTitle>
@@ -87,7 +87,7 @@ export function DeleteAccount({
               tout ce qu&apos;il contient — sujets, conversations, messages,
               pièces jointes, documents, journal — sera effacé. Il n&apos;y a
               pas de corbeille. Pour confirmer, retapez son adresse :{" "}
-              <span className="font-medium text-noir">{email}</span>
+              <span className="font-bold text-encre-feuille">{email}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input

@@ -862,9 +862,10 @@ sujets et connaissances · ingestion e-mail **et** messagerie · pièces jointes
 automatique de premier niveau · échange avec Relvo action-capable et conscient de la page,
 **dicté** aussi bien que tapé — on maintient le micro, on relâche, la transcription part ·
 citations activées avec un affichage minimal · **administration** : un rôle d'administrateur,
-une inscription libre dont l'accès s'ouvre sur validation, et depuis un backoffice la lecture de
-chaque compte (coût d'inférence compris), la coupure de son assistant et sa **suppression
-définitive** — la seule destruction du produit, l'agrégateur déconnecté d'abord.
+une inscription libre dont l'accès s'ouvre sur validation, et depuis un backoffice l'état des
+services dont Relvo dépend, l'usage et la charge de chaque compte (§16), la coupure de son
+assistant et sa **suppression définitive** — la seule destruction du produit, l'agrégateur
+déconnecté d'abord.
 
 ### Ce qui reste manuel en V1
 
@@ -971,3 +972,48 @@ envoyées ou non.
 **Sans matière, une carte le dit, et ne montre aucun chiffre.** L'efficacité attend la
 première tâche ; la performance et l'élan, deux semaines d'historique ; la pression, une
 messagerie reliée. L'écran s'ouvre toujours.
+
+## 16. Le backoffice : ce que chaque écran lit
+
+Le backoffice dit à l'administrateur **si Relvo tourne, et s'il sert** : les **services** dont
+il dépend — l'inférence, le stockage, le serveur, le serveur WhatsApp — et l'**usage**. Chacun est un widget
+de son accueil, qui dit **un état en un mot et une couleur**, un chiffre et un petit graphique,
+puis une page. Un état est vert quand tout va, ambre quand quelque chose attend, rouge quand
+quelque chose est cassé ; rien ne s'allume sans raison.
+
+**Il n'a aucun compteur à lui.** Chaque compte est **mesuré par les fonctions que le produit
+utilise déjà pour lui** — son relevé quotidien, le journal de ses appels au modèle, ses sujets
+en cours, l'état de ses messageries — et des règles pures additionnent cette matière. Un chiffre
+qui s'affiche est une fonction du domaine, et un test fabrique la matière puis relit le chiffre.
+
+**L'usage** est celui des comptes ouverts qui ne sont pas des comptes test. Un compte est
+**actif** le jour où son dirigeant a agi dans Relvo ; les messages lus, les tâches et les sujets
+sont le relevé de chacun, additionné. **« À regarder »** rassemble les alertes que l'application
+montre déjà au dirigeant — une messagerie à reconnecter, une lecture du courrier restée en
+échec, un compte sans messagerie, un assistant coupé — par les mêmes règles ; une messagerie
+bloquée par WhatsApp n'en est pas une, le dirigeant n'y peut rien.
+
+**La charge d'un compte** se dit par ses **sujets en cours** et par son **inférence depuis le
+premier du mois**. Chacune se lit face au compte le plus chargé, et la liste se trie
+par l'une, par l'autre, ou par dernière activité.
+
+**L'inférence** est le montant que Relvo compte à chaque appel — pas la facture du fournisseur —,
+tous comptes confondus, tests compris : c'est de l'argent. Le plafond est celui de la clé chez
+le fournisseur, une configuration. **Où le mois finira** se tire du rythme des derniers jours,
+prolongé jusqu'à la fin du mois.
+
+**Le serveur** se juge à ce qui arrive : les messages reçus, heure par heure, d'après l'heure
+que le fournisseur leur donne — une lecture de courrier ancien n'y fait pas un pic. Un long
+silence, un échec du jour ou un passage de cron manqué changent son état.
+
+**Certaines choses ne se retrouvent pas après coup** : le poids du stockage un jour donné, le
+passage d'un cron, la réponse du serveur WhatsApp à un instant. Les crons les **notent à la fin
+de leur passage** (`02-modele-donnees.md`, « Passage d'un cron ») : c'est leur journal,
+que le backoffice lit. Un jour sans ligne est un passage manqué ; avant la première ligne, et
+aujourd'hui tant que le cron n'est pas passé, on n'en dit rien.
+
+**La fiche d'un compte** dit comment ce dirigeant se sert de Relvo — sa présence jour par jour,
+les cartes de son Bilan, ce que Relvo a fait pour lui, ses messageries, sa charge. Elle ne
+montre **aucun contenu** : ni message, ni sujet, ni journal. Ce que l'administrateur peut
+décider pour un compte — couper l'assistant, le marquer « test », le supprimer — est dans son
+menu.

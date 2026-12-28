@@ -1250,3 +1250,21 @@ fonction pure dont plusieurs modules ont besoin vit dans un fichier qui n'import
 avant de pousser : `pnpm test`, pas seulement celle du paquet. Les fichiers concernés se
 trouvent en cherchant `packages/db/src/domain` dans `apps/web/test`.
 
+### #101 — `prisma migrate dev` veut remettre la base locale à zéro : une migration déjà jouée a été retouchée
+
+**Symptôme** : pour créer la migration de M52.9, `pnpm db:migrate` a refusé — « The migration
+`…_m37_passage_attendu` was modified after it was applied. We need to reset the "public"
+schema » — et proposé d'effacer toute la base de développement.
+
+**Cause** : le fichier d'une migration ancienne a été corrigé après avoir été joué en local. La
+commande compare l'empreinte de chaque migration jouée à son fichier ; au premier écart, elle
+ne sait plus que tout rejouer.
+
+**Règle** : **ne pas remettre la base à zéro pour autant.** Écrire la migration à la main, dans
+un dossier daté, sur le modèle de celles que l'outil produit ; la jouer par
+`prisma migrate deploy`, qui ne compare pas les empreintes ; régénérer le client
+(`pnpm db:generate`, #33) ; puis **prouver qu'il ne reste aucun écart** :
+`prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` doit
+rendre une migration vide. ⚠️ Un serveur de développement lancé avant garde l'ancien client en
+mémoire : le relancer, sinon le nouveau modèle est `undefined`.
+

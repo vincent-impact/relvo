@@ -1,42 +1,56 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
-  CORRECTIONS_JOURS,
-  getAccountCorrections,
-  getAccountForAdmin,
-  getAccountJournal,
+  arbreDesActivites,
+  coutDepuis,
+  coutParJourDuCompte,
+  debutDuMoisParis,
+  derniersMessagesDuCompte,
+  jourParis,
+  joursDePresence,
+  lireLeBilan,
+  mesureDuCompte,
+  nomDuCompte,
+  tenantDb,
 } from "@relvo/db";
-import { AccountGestes } from "@/components/admin/account-gestes";
-import { AccountJournal } from "@/components/admin/account-journal";
-import { Ligne } from "@/components/admin/ligne";
-import {
-  StockageDuCompteEnDirect,
-  StockageEnLecture,
-} from "@/components/admin/stockage";
 import { ActivateButton } from "@/components/admin/activate-button";
-import { DeleteAccount } from "@/components/admin/delete-account";
+import { Carte, Chiffre, Petit, Puce, Tete } from "@/components/admin/cadre";
 import {
   dateCourte,
   depuis,
-  eur,
   libelleFournisseur,
-  libelleStatutCanal,
-  LIBELLE_SECTEUR,
 } from "@/components/admin/format";
-import { RelvoHeader } from "@/components/layout/relvo-header";
+import { Barres, Jauge } from "@/components/admin/graphiques";
+import { MenuDuCompte } from "@/components/admin/menu-du-compte";
+import {
+  CarteEfficacite,
+  CartePerformance,
+} from "@/components/bilan/indicateurs";
+import { EnteteDEcran } from "@/components/layout/entete-d-ecran";
 import { Screen } from "@/components/layout/screen";
-import { ListPanel } from "@/components/shared/list-panel";
-import { ZoneHeading } from "@/components/shared/zone-heading";
-import { requireAdmin } from "@/server/admin";
+import { couleurActivite } from "@/lib/activites";
+import {
+  PAGES_DU_BACKOFFICE,
+  etatDeLaMessagerie,
+  euros,
+  niveauxDePresence,
+} from "@/lib/backoffice";
+import { pourcentDuQuota } from "@/lib/medias";
+import { nombre } from "@/lib/stockage";
 import { cn } from "@/lib/utils";
+import { requireAdmin } from "@/server/admin";
+import { espaceDuCompte } from "@/server/depot";
 
 export const metadata: Metadata = { title: "Compte — Backoffice Relvo" };
 export const dynamic = "force-dynamic";
 
-// La fiche d'un compte, tranche 1 (M21.2, M21.4) : ce que la liste sait, en
-// entier, et les gestes. Le journal de l'inférence rendu en page viendra en
-// tranche 2 (M21.3).
+// LA FICHE D'UN COMPTE (M52.4, planche `Compte`) — comment ce dirigeant se sert
+// de Relvo, en un écran : sa présence, son efficacité et sa performance (les
+// cartes de SON Bilan, lues de `lireLeBilan`), ce que Relvo a fait pour lui,
+// ses messageries, sa charge. Ni journal, ni questions, ni rattrapages : le
+// détail de l'inférence se lit par `ia:journal`. Les gestes sont dans le menu.
+
+const NIVEAUX = ["bg-relvo/14", "bg-relvo/55", "bg-relvo"] as const;
 
 export default async function CompteAdminPage({
   params,
@@ -46,188 +60,33 @@ export default async function CompteAdminPage({
   const admin = await requireAdmin();
   const { id } = await params;
   const now = new Date();
-  const compte = await getAccountForAdmin(id, { now });
+  const compte = await mesureDuCompte(id, { now });
   if (!compte) notFound();
-  const [fiche, corrections] = await Promise.all([
-    getAccountJournal(compte.id, { now }),
-    getAccountCorrections(compte.id, now),
+  const db = tenantDb(compte.id);
+  const [bilan, espace, derniers, activites] = await Promise.all([
+    lireLeBilan(db, now),
+    espaceDuCompte(compte.id),
+    derniersMessagesDuCompte(compte.id),
+    arbreDesActivites(db),
   ]);
-  // Une part, dite avec ses deux nombres : « 2 sur 31 (6 %) ».
-  const part = (n: number, sur: number) =>
-    sur > 0 ? `${n} sur ${sur} (${Math.round((100 * n) / sur)} %)` : `${n}`;
+  const nom = nomDuCompte(compte);
   const enAttente = compte.activatedAt === null;
-  const nom = `${compte.firstName} ${compte.lastName}`.trim() || compte.email;
-  const soiMeme = compte.id === admin.id;
+  const coutMois = coutDepuis(compte, debutDuMoisParis(now));
+  const presence = joursDePresence(compte);
+  const fait = bilan.relvo.mois;
 
   return (
     <Screen bottomInset={12} entree>
-      <RelvoHeader
-        title={nom}
-        subtitle={compte.email}
-        back="/admin"
-        wrapTitle
-        className="pb-9"
-      />
-      <div className="relative z-3 -mt-5 flex flex-col gap-5">
-        {enAttente ? (
-          <div className="mx-4 flex items-center gap-3 rounded-(--rayon-carte) border border-(--filet) bg-white px-4 py-3.5 shadow-carte">
-            <div className="min-w-0 flex-1">
-              <div className="text-[14.5px] font-normal text-noir">
-                Demande en attente
-              </div>
-              <div className="mt-0.5 text-[13px] leading-[18px] font-light text-gris">
-                Inscrit le {dateCourte(compte.createdAt)}. Ouvrir l&apos;accès
-                lui envoie un e-mail.
-              </div>
-            </div>
-            <ActivateButton accountId={compte.id} email={compte.email} />
-          </div>
-        ) : null}
-
-        <section>
-          <ZoneHeading label="Compte" />
-          <ListPanel>
-            <Ligne label="Créé le">{dateCourte(compte.createdAt)}</Ligne>
-            <Ligne label="Accès">
-              {compte.activatedAt
-                ? `ouvert le ${dateCourte(compte.activatedAt)}`
-                : "en attente"}
-            </Ligne>
-            <Ligne label="Rôle">{compte.role}</Ligne>
-            <Ligne label="Secteurs">
-              {compte.sectors.length
-                ? compte.sectors.map((s) => LIBELLE_SECTEUR[s] ?? s).join(", ")
-                : "—"}
-            </Ligne>
-            <Ligne label="Dernière activité">
-              {depuis(compte.lastActivityAt, now)}
-            </Ligne>
-            <Ligne
-              label="Assistant"
-              tone={compte.assistantEnabled ? undefined : "urgent"}
-            >
-              {compte.assistantEnabled ? "actif" : "coupé"}
-            </Ligne>
-          </ListPanel>
-        </section>
-
-        <section>
-          <ZoneHeading label="Inférence" hint="journal des sollicitations" />
-          <ListPanel>
-            <Ligne label="7 derniers jours">{eur(compte.coutEurCourt)}</Ligne>
-            <Ligne label="30 derniers jours">
-              {eur(compte.coutEurLong)}
-              <span className="font-light text-gris">
-                {" "}
-                · {compte.appelsLong} appel{compte.appelsLong > 1 ? "s" : ""}
-              </span>
-            </Ligne>
-          </ListPanel>
-        </section>
-
-        <section>
-          <ZoneHeading label="Activité" />
-          <ListPanel>
-            <Ligne label="Sujets en cours">{compte.openSubjects}</Ligne>
-            <Ligne
-              label="Questions ouvertes"
-              tone={compte.openQuestions ? "attente" : undefined}
-            >
-              {compte.openQuestions}
-            </Ligne>
-            <Ligne label="Appareils abonnés au push">
-              {compte.pushDevices}
-            </Ligne>
-          </ListPanel>
-        </section>
-
-        {/* Les corrections (M31.13) : ce que le dirigeant défait de ce que
-            Relvo range — de quoi régler la lecture. */}
-        <section>
-          <ZoneHeading
-            label="Corrections"
-            hint={`${CORRECTIONS_JOURS} derniers jours`}
-          />
-          <ListPanel>
-            <Ligne label="Rattachements déliés">
-              {part(corrections.detachements, corrections.rattachements)}
-            </Ligne>
-            <Ligne label="Sujets fusionnés">
-              {part(corrections.fusions, corrections.sujetsOuverts)}
-            </Ligne>
-            <Ligne label="Conversations réactivées">
-              {part(corrections.reactivations, corrections.ignorees)}
-            </Ligne>
-            <Ligne label="« Proche de » écartés">
-              {corrections.prochesEcartes}
-            </Ligne>
-          </ListPanel>
-        </section>
-
-        <section>
-          <ZoneHeading
-            label="Messageries"
-            hint={
-              compte.channels.length ? `${compte.channels.length}` : undefined
-            }
-          />
-          {compte.channels.length ? (
-            <ListPanel>
-              {compte.channels.map((c) => (
-                <div
-                  key={c.id}
-                  data-list-row
-                  className="flex items-center justify-between gap-3 border-b border-(--filet) px-4 py-2.5 text-[14px]"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate font-normal text-noir">
-                      {c.name}
-                    </div>
-                    <div className="truncate text-[12.5px] font-light text-gris">
-                      {c.type === "email" ? "e-mail" : c.type}
-                      {c.provider ? ` · ${libelleFournisseur(c.provider)}` : ""}
-                      {" · "}
-                      {c.identifier}
-                    </div>
-                  </div>
-                  <span
-                    className={cn(
-                      "flex-none text-[12.5px] font-normal",
-                      c.status === "connected" && "text-(--fait)",
-                      c.status === "error" && "text-urgent",
-                      c.status === "pending" && "text-(--attente)",
-                      !c.status && "text-gris",
-                    )}
-                  >
-                    {libelleStatutCanal(c.status)}
-                  </span>
-                </div>
-              ))}
-            </ListPanel>
-          ) : (
-            <p className="px-4 text-[14px] font-light text-gris">
-              Aucune messagerie reliée.
-            </p>
-          )}
-        </section>
-
-        <Suspense
-          fallback={
-            <section>
-              <ZoneHeading label="Stockage" />
-              <StockageEnLecture />
-            </section>
-          }
-        >
-          <StockageDuCompteEnDirect accountId={compte.id} />
-        </Suspense>
-
-        <AccountJournal fiche={fiche} now={now} />
-
-        <section>
-          <ZoneHeading label="Gestes" />
-          {/* Projection explicite (PITFALLS #41) : jamais la ligne entière. */}
-          <AccountGestes
+      <EnteteDEcran
+        retour={PAGES_DU_BACKOFFICE.usage}
+        titre={nom}
+        etat={compte.email}
+        grand
+        action={
+          <MenuDuCompte
+            nom={nom}
+            soiMeme={compte.id === admin.id}
+            // Projection explicite (PITFALLS #41) : jamais la ligne entière.
             compte={{
               id: compte.id,
               email: compte.email,
@@ -236,14 +95,199 @@ export default async function CompteAdminPage({
               enAttente,
             }}
           />
-          {soiMeme ? (
-            <p className="mt-4 px-4 text-center text-[12.5px] font-light text-gris">
-              C&apos;est votre compte : il ne se supprime pas d&apos;ici.
-            </p>
+        }
+      />
+      <div className="flex flex-col gap-2.5 px-4">
+        <div className="flex flex-wrap gap-1.5 px-1 pb-0.5">
+          {enAttente ? (
+            <Puce mot="Demande en attente" ton="attente" />
           ) : (
-            <DeleteAccount accountId={compte.id} email={compte.email} />
+            <Puce
+              mot={
+                compte.lastActivityAt
+                  ? `Dernier geste ${depuis(compte.lastActivityAt, now)}`
+                  : "Jamais venu"
+              }
+              ton={compte.lastActivityAt ? "fait" : "neutre"}
+            />
           )}
-        </section>
+          <Puce
+            mot={`Inscrit le ${dateCourte(compte.createdAt)}`}
+            ton="neutre"
+          />
+          {compte.isTest ? <Puce mot="Compte test" ton="neutre" /> : null}
+          {!compte.assistantEnabled ? (
+            <Puce mot="Assistant coupé" ton="attente" />
+          ) : null}
+          {activites.map((a) => (
+            <span
+              key={a.id}
+              className="inline-flex items-center gap-1.5 rounded-(--rayon-pilule) bg-fond-puce py-[3px] pr-2.5 pl-2 text-xs leading-4 font-bold text-secondaire"
+            >
+              <span
+                aria-hidden
+                className="size-[7px] rounded-full"
+                style={{
+                  background: couleurActivite(a.color) ?? "var(--contour)",
+                }}
+              />
+              {a.name}
+            </span>
+          ))}
+        </div>
+
+        {enAttente ? (
+          <div className="verre flex items-center gap-3 rounded-(--rayon-ligne) px-3.5 py-3">
+            <p className="min-w-0 flex-1 text-[13.5px] leading-[19px] text-secondaire">
+              Ouvrir l&apos;accès lui envoie un e-mail.
+            </p>
+            <ActivateButton
+              accountId={compte.id}
+              email={compte.email}
+              className="h-11 flex-none rounded-full bg-relvo px-4 text-sm font-bold text-white hover:bg-relvo/90"
+            />
+          </div>
+        ) : null}
+
+        <Carte>
+          <Tete nom="Sa présence" sous="trente jours" />
+          <div className="mt-2.5 flex items-center gap-3.5">
+            <div className="flex-none">
+              <Chiffre unite={presence > 1 ? "jours" : "jour"}>
+                {presence}
+              </Chiffre>
+              <Petit>sur 30</Petit>
+            </div>
+            <span
+              role="img"
+              aria-label={`Il a utilisé Relvo ${presence} jours sur les trente derniers`}
+              className="grid flex-1 grid-cols-10 gap-1"
+            >
+              {niveauxDePresence(compte.gestes).map((n, i) => (
+                <span
+                  key={i}
+                  className={cn("aspect-square rounded-[5px]", NIVEAUX[n])}
+                />
+              ))}
+            </span>
+          </div>
+          <Petit className="mt-2">
+            Un carré par jour : plus il est plein, plus il a agi dans Relvo.
+          </Petit>
+        </Carte>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <CarteEfficacite efficacite={bilan.efficacite} />
+          <CartePerformance performance={bilan.performance} />
+        </div>
+
+        <Carte>
+          <Tete nom="Ce que Relvo a fait pour lui" sous="ce mois" />
+          <div className="mt-2.5 grid grid-cols-3 gap-2">
+            {(
+              [
+                [fait.lus, "messages lus"],
+                [fait.sansTache, "ne demandaient rien"],
+                [fait.preparees, "réponses préparées"],
+              ] as const
+            ).map(([n, mot]) => (
+              <div key={mot}>
+                <Chiffre taille="petit">{nombre(n)}</Chiffre>
+                <p className="text-xs leading-4 text-secondaire">{mot}</p>
+              </div>
+            ))}
+          </div>
+        </Carte>
+
+        <Carte>
+          <Tete
+            nom="Ses messageries"
+            sous={
+              compte.messageries.length
+                ? String(compte.messageries.length)
+                : null
+            }
+          />
+          {compte.messageries.length ? (
+            <div className="mt-1.5">
+              {compte.messageries.map((ms) => {
+                const dernier = derniers.get(ms.id) ?? null;
+                return (
+                  <p
+                    key={ms.id}
+                    className="flex items-center justify-between gap-2.5 border-t border-(--filet) py-[9px]"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13.5px] leading-[18px] font-bold text-encre">
+                        {ms.type === "whatsapp" ? "WhatsApp" : ms.identifier}
+                      </span>
+                      <span className="block truncate text-[12.5px] leading-[17px] text-secondaire">
+                        {[
+                          ms.provider ? libelleFournisseur(ms.provider) : null,
+                          dernier ? depuis(dernier, now) : "aucun message",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <Puce {...etatDeLaMessagerie(ms)} className="flex-none" />
+                  </p>
+                );
+              })}
+            </div>
+          ) : (
+            <Petit className="mt-2.5">
+              Aucune messagerie n&apos;est reliée.
+            </Petit>
+          )}
+        </Carte>
+
+        <Carte>
+          <Tete nom="Sa charge" sous="ce mois" />
+          <div className="mt-2.5 grid grid-cols-3 gap-3">
+            <div>
+              <Chiffre taille="petit">{nombre(compte.sujetsEnCours)}</Chiffre>
+              <Petit>
+                {compte.sujetsEnCours > 1
+                  ? "sujets en cours"
+                  : "sujet en cours"}
+              </Petit>
+            </div>
+            <div>
+              <Chiffre taille="petit" unite="€">
+                {coutMois.toFixed(2).replace(".", ",")}
+              </Chiffre>
+              <Petit>d&apos;inférence</Petit>
+            </div>
+            <div>
+              <Chiffre taille="petit" unite="%">
+                {pourcentDuQuota(espace.part)}
+              </Chiffre>
+              <Petit>de son espace</Petit>
+              <div className="mt-2">
+                <Jauge
+                  part={espace.part}
+                  ton={espace.part >= 0.8 ? "attente" : "fait"}
+                />
+              </div>
+            </div>
+          </div>
+          {coutMois > 0 ? (
+            <>
+              <div className="mt-3">
+                <Barres
+                  valeurs={coutParJourDuCompte(compte, jourParis(now))}
+                  hauteur={40}
+                  dernierPlein={false}
+                  label={`Son inférence chaque jour sur trente jours, ${euros(coutMois)} ce mois`}
+                />
+              </div>
+              <Petit className="mt-1">
+                Son inférence, jour après jour, sur trente jours.
+              </Petit>
+            </>
+          ) : null}
+        </Carte>
       </div>
     </Screen>
   );

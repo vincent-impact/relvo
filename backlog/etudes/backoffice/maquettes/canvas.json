@@ -1,0 +1,138 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T16:07:46Z"
+ },
+ "title": "Backoffice Relvo — services, usage, compte",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Accueil du backoffice",
+   "is_interactive": true
+  },
+  "Inference.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1062,
+   "title": "2 · Inférence",
+   "is_interactive": true
+  },
+  "Stockage.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1119,
+   "title": "3 · Stockage",
+   "is_interactive": true
+  },
+  "Serveur.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 941,
+   "title": "4 · Serveur",
+   "is_interactive": true
+  },
+  "WhatsApp.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 911,
+   "title": "5 · Serveur WhatsApp",
+   "is_interactive": true
+  },
+  "Usage.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 1860,
+   "title": "6 · Usage et comptes",
+   "is_interactive": true
+  },
+  "Compte.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 1091,
+   "title": "7 · Un compte",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Inference.dc.html",
+  "Stockage.dc.html",
+  "Serveur.dc.html",
+  "WhatsApp.dc.html",
+  "Usage.dc.html",
+  "Compte.dc.html"
+ ],
+ "notes": {
+  "titre": {
+   "x": 0,
+   "y": -330,
+   "text": "Backoffice — proposition",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "n1": {
+   "x": 0,
+   "y": 1980,
+   "w": 390,
+   "text": "Cinq widgets : l'usage, puis les quatre services. Chacun dit son état en un mot — vert, ambre, rouge —, un chiffre et un petit graphique. Un appui l'ouvre. La seule chose à décider, une demande à ouvrir, passe devant.",
+   "fill": "purple"
+  },
+  "n2": {
+   "x": 470,
+   "y": 1980,
+   "w": 390,
+   "text": "Existe déjà : chaque appel au modèle est journalisé avec son coût — par jour, par ce que Relvo fait, par compte —, les échecs, le plafond.\n\nÀ trancher : comparer avec ce qu'OpenAI facture vraiment.",
+   "fill": "green"
+  },
+  "n3": {
+   "x": 940,
+   "y": 1980,
+   "w": 390,
+   "text": "Existe déjà : le poids contre le repère, par type, par compte, ce que le nettoyage retirera.\n\nÀ ajouter : la courbe. Le poids n'est gardé nulle part : il faut le noter chaque matin.",
+   "fill": "orange"
+  },
+  "n4": {
+   "x": 1410,
+   "y": 1980,
+   "w": 390,
+   "text": "Existe déjà : les messages reçus heure par heure, les échecs, le poids de la base.\n\nÀ ajouter : la trace de chaque passage des crons, la version en service.",
+   "fill": "orange"
+  },
+  "n5": {
+   "x": 1880,
+   "y": 1980,
+   "w": 390,
+   "text": "Existe déjà : répond-il, sa version, l'état de chaque messagerie, ce qu'il reçoit, où en est le passage.\n\nÀ ajouter : la trace de ses réponses, notée aux deux crons.",
+   "fill": "orange"
+  },
+  "n6": {
+   "x": 2350,
+   "y": 1980,
+   "w": 390,
+   "text": "Tout existe : c'est le relevé quotidien de chaque compte — celui du Bilan —, additionné. « À regarder » reprend les alertes que l'application montre déjà au dirigeant. Chaque compte dit sa charge : ses sujets en cours et son inférence du mois, face au compte le plus chargé.",
+   "fill": "green"
+  },
+  "n7": {
+   "x": 2820,
+   "y": 1980,
+   "w": 390,
+   "text": "Tout existe : c'est son Bilan, lu par l'administrateur.\n\nSortent de l'écran : le journal, les questions ouvertes, les rattrapages, les silencieux, les sollicitations, les corrections. Les gestes (assistant, test, suppression) passent dans le menu.",
+   "fill": "green"
+  }
+ },
+ "designSystems": []
+}

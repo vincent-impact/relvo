@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { noterLePassage } from "@relvo/db";
 import { lancerLectureDesGroupes } from "@/server/ia/pipeline/groupes-du-jour";
 import { rattraperLesCanauxDus } from "@/server/ia/pipeline/rattrapage";
 import { completerLesPiecesPortees } from "@/server/medias";
@@ -53,6 +54,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
+  // Ce passage se note à la fin (M52.9).
+  const debut = new Date();
+
   const groupes = await lancerLectureDesGroupes();
   console.info("[cron] mi-journée — lecture des groupes lancée", groupes);
 
@@ -89,6 +93,13 @@ export async function GET(request: Request) {
   // La sonde : un rattrapage qui finit en « erreur » plusieurs nuits de suite
   // ne se clôt jamais seul — c'est ce qu'il faut regarder ici.
   console.info("[cron] catch-up", bilans);
+  await noterLePassage({
+    cron: "mi-journee",
+    startedAt: debut,
+    durationMs: Date.now() - debut.getTime(),
+    wahaResponded: serveur.regle ? serveur.repond : null,
+  }).catch((e) => console.error("[cron] mi-journée — passage non noté", e));
+
   return NextResponse.json({
     groupes,
     pieces,

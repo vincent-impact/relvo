@@ -210,8 +210,8 @@ d'un état.
 
 ## L'ancien rendu
 
-Le backoffice, et quelques pièces qui n'ont pas été redessinées — les dialogues où l'on choisit
-un sujet depuis une conversation, l'aperçu d'une pièce —, lisent un second jeu de tokens : un
+Quelques pièces qui n'ont pas été redessinées — les dialogues où l'on choisit un sujet depuis
+une conversation, l'aperçu d'une pièce — lisent un second jeu de tokens : un
 en-tête en dégradé violet, des gris et des ombres de carte, rangés à part dans `globals.css`
 sous leur marque. **Un composant neuf n'y touche pas.** Le test compte les fichiers qui le
 lisent encore : ce compte ne peut que baisser, et le bloc disparaît avec le dernier.

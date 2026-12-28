@@ -3123,12 +3123,62 @@ WhatsApp à elle, des testeurs quittent l'agrégateur un à un, et ce que l'écr
 carte pour le serveur (M51.13), une page pour le stockage (M25.1) — s'est ajouté sans dessin
 d'ensemble.
 
-**`proposé`**, pour le contenu · Rien n'est conçu. Ce que le backoffice doit dire se propose
-d'abord au dirigeant sur une page, et l'épique s'enregistre à ce moment-là, au premier numéro
-libre. Deux règles tiennent d'avance : il lit les fonctions du produit et n'a aucun compteur à
-lui ; un bouton y est un choix à faire, jamais une tâche technique.
+**`tranché`** par le dirigeant, pour le contenu · Le 2026-12-28, sur sept planches
+(`backlog/etudes/backoffice/`). Sa demande du jour : mettre le backoffice au rendu de
+l'application ; le découper en **services** — l'inférence, le stockage, le serveur, le serveur
+WhatsApp —, chacun un widget sur l'accueil puis une page « en exploitant au maximum des graphs
+plutôt que des lignes de % obscurs et indigestes » ; l'**usage**, un widget de plus, qui ouvre
+la liste des comptes ; et une fiche de compte **concise** : « pas besoin de journal, pas de
+questions ouvertes, pas de rattrapages, pas de silencieux… même la sollicitation n'apporte
+rien », quelque chose qui « pourrait se rapprocher de sa page Bilan ». Sept points lui ont été
+soumis avec les planches, tous acceptés (« c'est parfait ») :
 
-Épiques : M21, à enregistrer.
+- **L'usage est en tête de l'accueil**, les quatre services dessous.
+- **« Serveur »** désigne l'application et la base ensemble.
+- **Les deux crons notent** ce que trois graphiques demandent et que rien ne gardait : le poids
+  du stockage jour après jour, chaque passage d'un cron, la réponse du serveur WhatsApp. C'est
+  un journal des crons que le backoffice lit — pas un compteur du backoffice.
+- **Le montant de l'inférence est celui que Relvo compte** à chaque appel ; lire la facture du
+  fournisseur demanderait une clé d'administration chez lui — non fait.
+- **La fiche d'un compte** perd aussi les **corrections** (M31.13), qu'il n'avait pas citées :
+  elles servaient à régler la lecture, pas à comprendre un compte. Les gestes passent dans le
+  menu de la fiche.
+- **Ni l'agrégateur ni Google n'ont de widget** : le passage est une carte de la page WhatsApp
+  jusqu'à l'arrêt, une boîte à reconnecter remonte dans « À regarder ».
+- **Le cadre reste celui du téléphone** : « plus tard, la page Backoffice aura un véritable
+  outil qui lui sera dédié ».
+
+Il a ajouté : **chaque compte dit sa charge** (« j'ai besoin de mesurer la "charge" ou le poids
+de mon utilisateur ; le nombre de sujets est un bon indicateur, et son coût IA aussi »). Chaque
+ligne de compte porte ses sujets en cours et son inférence du mois, lus face au compte le plus
+chargé, et la liste se trie par l'un ou par l'autre.
+
+**`proposé`** · Ce que la construction a ajusté, le même jour, par rapport aux planches — à
+valider par le dirigeant :
+
+- **La page Serveur n'a pas les trois pastilles** « l'application, la base, les crons » : dès
+  que la page s'affiche, les deux premières sont vertes par construction. Elle dit son état en
+  une phrase, et les crons ont leur semainier.
+- **« Où part l'argent » ne sépare pas les groupes WhatsApp du reste de la lecture** : c'est le
+  même appel au modèle, journalisé sous un seul nom. Les parts sont : lire les messages,
+  échanger avec Relvo, préparer les réponses, la dictée, le reste.
+- **Le stockage ne dit pas quand le repère sera atteint** : une projection demanderait une
+  courbe déjà longue. Il porte en plus « ce qui reste, ce qui partira » — le poids porté par un
+  sujet face à celui qui expirera.
+- **Les cartes Efficacité et Performance d'un compte sont celles de son Bilan, mot pour mot** :
+  elles disent « votre moyenne », comme le dirigeant les lit.
+- **La liste des comptes n'est pas repliée** : tous les comptes ouverts se voient, les comptes
+  test à part.
+- **L'état du serveur** tient à trois signes, du plus grave au moins grave : un passage de cron
+  manqué hier ou avant-hier, aucun message reçu depuis douze heures, un échec de lecture ou
+  d'échange aujourd'hui.
+- **Les trois graphiques dans le temps commencent vides** : le journal des crons s'écrit à
+  partir du premier passage qui suit la mise en production. Avant, la carte le dit et ne montre
+  aucun chiffre.
+- **Les corrections se lisent par un script** (`admin:corrections`), une lecture.
+
+Épiques : M21, M52.
+
 
 ### On ajoute par un « + » en tête de page, plus par une ligne de la liste
 

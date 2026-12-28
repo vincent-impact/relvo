@@ -797,8 +797,8 @@ Deux familles d'entrées portent la **boucle d'apprentissage** et la **maîtrise
   disjoncteur, pas la facture. **Un appel qui échoue** avant ou pendant sa réponse est une entrée
   à part — sollicitation, motif, détail — ; sa mesure, quand il a coûté, reste une sollicitation.
 
-Le backoffice lit ces entrées **par compte**, avec les mêmes fonctions que les rapports : il n'a
-aucun compteur à lui.
+Le backoffice lit ces entrées **par compte**, avec les mêmes fonctions que les rapports, puis
+les additionne : il n'a aucun compteur à lui (`04 §16`).
 
 ## KnowledgeDocument
 
@@ -922,6 +922,21 @@ prépare.
 Le **dimanche** porte en plus ce qui était encore en retard à la fin de la semaine : nul tant
 que la semaine n'est pas jugée, jugé une fois par le cron du matin, et gardé. C'est l'étoile
 d'une semaine.
+
+## Passage d'un cron (`CronRun`)
+
+**Le journal que les crons tiennent d'eux-mêmes**, hors de tout compte. Chacun y écrit **une
+ligne à la fin de son passage** : lequel, quand il a commencé, combien de temps
+il a duré, et les étapes qui se sont interrompues, par leur nom.
+
+**Un cron qui n'est pas allé au bout ne laisse pas de ligne.** C'est ce qui fait qu'un jour sans
+ligne se lit comme un passage manqué — et qu'avant la première ligne jamais écrite, on n'en dit
+rien.
+
+La ligne porte aussi **des mesures qu'on ne retrouve nulle part après coup** : le poids stocké
+à ce passage — noté le matin, une fois le nettoyage et le drainage passés — et si le serveur
+WhatsApp a répondu ; chacune est nulle quand elle ne s'est pas lue. Aucun contenu, aucun
+identifiant. Rien n'efface ces lignes ; seul le backoffice les lit (`04 §16`).
 
 ## PushSubscription
 

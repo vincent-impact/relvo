@@ -51,8 +51,11 @@ bouton de page. La flèche est à gauche, les boutons de la page à droite, et *
 n'existe que sur un écran poussé** — elle fait repartir l'écran vers la droite.
 
 Le portail de Relvo, un parcours et les écrans par où l'on entre ont leur propre tête (plus
-bas). Le **backoffice** garde un en-tête en dégradé violet : il n'est lu que par les
-administrateurs, et n'a pas été redessiné.
+bas). Le **backoffice** est au même rendu : son accueil porte des **widgets** — une
+carte entière qui s'ouvre d'un appui, avec un état en un mot, un chiffre et un petit graphique
+—, et chaque page qu'il ouvre est un écran poussé. Ses graphiques sont du SVG sans
+bibliothèque : des barres, deux courbes, une surface, un anneau, une bande partagée dont la
+légende est en montants, un semainier.
 
 ### Le dock
 

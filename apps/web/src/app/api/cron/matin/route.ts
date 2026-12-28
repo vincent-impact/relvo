@@ -10,6 +10,7 @@ import {
   poserReleveIgnorees,
   tenantDb,
   wasPushSentSince,
+  noterLePassage,
 } from "@relvo/db";
 import { getStorage } from "@relvo/storage";
 import { renouvelerLesAbonnements } from "@/server/gmail/abonnement";
@@ -24,6 +25,7 @@ import {
 import { finirLesPassages } from "@/server/waha/passage";
 import { veilleDesCrons } from "@/server/waha/veille";
 import { passerLeNettoyage } from "@/server/nettoyage";
+import { poidsStockeALInstant } from "@/server/stockage-mesure";
 import { notificationDuMatin } from "@/server/push/brief";
 import { envoyerNotification } from "@/server/push/envoyer";
 import { notifierQuestion } from "@/server/push/questions";
@@ -93,9 +95,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
+  // Ce passage se note à la fin (M52.9) : quand, combien de temps, et ce qui
+  // s'est interrompu en route.
+  const debut = new Date();
+  const interrompues: string[] = [];
+
   // Les semaines finies se jugent avant que le nettoyage n'efface quoi que ce soit.
   const semaines = await jugerLesSemainesFinies().catch((e) => {
     console.error("[cron] matin — jugement des semaines interrompu", e);
+    interrompues.push("jugement des semaines");
     return null;
   });
   console.info("[cron] matin — semaines jugées", semaines);
@@ -104,6 +112,7 @@ export async function GET(request: Request) {
   // demain. Une erreur ici ne prive personne de son brief.
   const nettoyage = await passerLeNettoyage({ budgetMs: 90_000 }).catch((e) => {
     console.error("[cron] matin — nettoyage interrompu", e);
+    interrompues.push("nettoyage");
     return null;
   });
   console.info("[cron] matin — nettoyage", nettoyage);
@@ -111,6 +120,7 @@ export async function GET(request: Request) {
   // Le filet de la déduplication, avant le drainage qui emporte ce qu'il lâche.
   const deduplication = await passerLaDeduplication().catch((e) => {
     console.error("[cron] matin — déduplication interrompue", e);
+    interrompues.push("déduplication");
     return null;
   });
   console.info("[cron] matin — déduplication", deduplication);
@@ -198,6 +208,22 @@ export async function GET(request: Request) {
   }
   const filet = await rattraperLesMessageries({ budgetMs: 30_000 });
   console.info("[cron] matin — filet de la messagerie", filet);
+
+  // Le poids stocké, une fois par jour, après le nettoyage et le drainage :
+  // c'est la courbe du stockage, que rien d'autre ne garde.
+  const poids = await poidsStockeALInstant().catch((e) => {
+    console.error("[cron] matin — stockage non mesuré", e);
+    interrompues.push("mesure du stockage");
+    return null;
+  });
+  await noterLePassage({
+    cron: "matin",
+    startedAt: debut,
+    durationMs: Date.now() - debut.getTime(),
+    interrupted: interrompues,
+    storageBytes: poids,
+    wahaResponded: serveur.regle ? serveur.repond : null,
+  }).catch((e) => console.error("[cron] matin — passage non noté", e));
 
   return NextResponse.json({
     semaines,

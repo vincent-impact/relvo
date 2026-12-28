@@ -15,15 +15,8 @@
 > rien et s'arrête le lundi 4 janvier 2027** — chaque testeur passe par son propre geste, et le
 > retrait du code de l'agrégateur (M51.17) vient après l'arrêt.
 >
-> ▶ **Le prochain chantier : le backoffice** (demandé par le dirigeant le 2026-12-27 ; `ecarts`,
-> « Le backoffice passe devant : l'état des serveurs et des utilisateurs »). Il veut y voir et y
-> comprendre mieux **l'état des serveurs et celui des utilisateurs**. **Rien n'est conçu ni
-> construit, et aucune épique n'est enregistrée.** On commence par regarder ce que `/admin`
-> montre aujourd'hui (`CLAUDE.md`, « Routes → écrans » ; M21, M25.1, M51.13), puis par lui
-> proposer **sur une page** ce qu'il devrait dire, avant d'écrire un écran. L'épique prend le
-> premier numéro libre, et le chantier ouvre son propre fichier de sprint. Ce qui tient : le
-> backoffice lit les fonctions du produit et n'a aucun compteur à lui ; un bouton y est un choix
-> à faire, jamais une tâche technique.
+> ▶ **Le chantier en cours : le backoffice** (M52) — il a son propre fichier,
+> [`2026-12-backoffice.md`](2026-12-backoffice.md), à lire en premier.
 >
 > ▶ **Ce qui a été construit** (2026-12-17 → 2026-12-22, sur la branche `refonte`) : M35 (le rendu
 > Verre, le fond à motifs, les patterns, « réponse préparée », la page Paramètres — ses neuf

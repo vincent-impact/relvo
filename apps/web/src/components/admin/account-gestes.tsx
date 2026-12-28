@@ -14,9 +14,9 @@ import type { CompteAdminVue } from "./format";
 // Les deux interrupteurs du backoffice sur un compte (M21.4) : l'assistant —
 // la méthode du domaine que l'utilisateur actionne lui-même dans ses
 // Préférences, ici avec l'acteur `system` et un motif — et la marque « test ».
-// Même carte, même grammaire que les Préférences : une ligne, un interrupteur.
+// Une ligne, un interrupteur — dans la feuille du menu de la fiche (M52.4).
 
-const LIGNE = "flex items-center gap-3 px-4 py-3.5";
+const LIGNE = "flex items-center gap-3 px-3.5 py-3.5";
 
 export function AccountGestes({ compte }: { compte: CompteAdminVue }) {
   const [assistant, setAssistant] = useState(compte.assistantEnabled);
@@ -57,13 +57,13 @@ export function AccountGestes({ compte }: { compte: CompteAdminVue }) {
   }
 
   return (
-    <div className="mx-4 overflow-hidden rounded-(--rayon-carte) border border-(--filet) bg-white shadow-carte">
-      <label className={`${LIGNE} cursor-pointer border-b border-(--filet)`}>
+    <div className="overflow-hidden rounded-(--rayon-bloc) border border-filet">
+      <label className={`${LIGNE} cursor-pointer border-b border-filet`}>
         <div className="min-w-0 flex-1">
-          <div className="text-[14.5px] font-normal text-noir">
+          <div className="text-[15px] font-bold text-encre-feuille">
             Assistant Relvo
           </div>
-          <div className="mt-0.5 text-[13px] leading-[18px] font-light text-gris">
+          <div className="mt-0.5 text-[13px] leading-[18px] text-secondaire">
             Coupé, Relvo ne lit plus rien de lui-même sur ce compte. Le motif
             part dans le journal.
           </div>
@@ -75,7 +75,7 @@ export function AccountGestes({ compte }: { compte: CompteAdminVue }) {
           aria-label="Assistant Relvo"
         />
       </label>
-      <div className="border-b border-(--filet) px-4 py-3">
+      <div className="border-b border-filet px-3.5 py-3">
         <Input
           value={motif}
           onChange={(e) => setMotif(e.target.value)}
@@ -87,8 +87,10 @@ export function AccountGestes({ compte }: { compte: CompteAdminVue }) {
       </div>
       <label className={`${LIGNE} cursor-pointer`}>
         <div className="min-w-0 flex-1">
-          <div className="text-[14.5px] font-normal text-noir">Compte test</div>
-          <div className="mt-0.5 text-[13px] leading-[18px] font-light text-gris">
+          <div className="text-[15px] font-bold text-encre-feuille">
+            Compte test
+          </div>
+          <div className="mt-0.5 text-[13px] leading-[18px] text-secondaire">
             Une étiquette pour distinguer les essais des vrais comptes. Ne
             change rien au produit.
           </div>
